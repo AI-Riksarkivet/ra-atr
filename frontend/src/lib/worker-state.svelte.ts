@@ -148,6 +148,9 @@ export class HTRWorkerState {
 		this.detectWorker.onmessage = (e: MessageEvent) => this.handleDetectMessage(e.data);
 	}
 
+	/** The kind of reader the transcription workers were made for. */
+	private transcribeKind: 'trocr' | 'minicpm' | null = null;
+
 	private createTranscribeWorkers(count: number) {
 		// Terminate existing
 		for (const w of this.transcribeWorkers) w.terminate();
@@ -156,7 +159,8 @@ export class HTRWorkerState {
 
 		// One worker file a kind of reader; both take and send the same messages. The URLs are written out
 		// so that Vite finds both workers.
-		const minicpm = getSelectedProfile().reader === 'minicpm';
+		this.transcribeKind = getSelectedProfile().reader;
+		const minicpm = this.transcribeKind === 'minicpm';
 		for (let i = 0; i < count; i++) {
 			const worker = minicpm
 				? new Worker(new URL('../worker-transcribe-minicpm.ts', import.meta.url), {
@@ -354,9 +358,18 @@ export class HTRWorkerState {
 	loadModels() {
 		this.stage = 'loading_models';
 
-		// Create transcribe workers if not yet created
-		if (this.transcribeWorkers.length === 0) {
+		// Create transcribe workers if not yet created, or made for another kind of reader than the profile
+		// chosen now (the start screen can be gone back to)
+		if (
+			this.transcribeWorkers.length === 0 ||
+			this.transcribeKind !== getSelectedProfile().reader
+		) {
 			this.createTranscribeWorkers(this.poolSize);
+			for (const [imageId, imageData] of this.storedImages) {
+				for (const w of this.transcribeWorkers) {
+					w.postMessage({ type: 'add_image', payload: { imageId, imageData: imageData.slice(0) } });
+				}
+			}
 		}
 
 		// Create layout worker eagerly
