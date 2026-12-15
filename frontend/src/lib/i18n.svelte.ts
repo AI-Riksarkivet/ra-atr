@@ -228,8 +228,8 @@ const translations: Record<string, Record<Locale, string>> = {
 		sv: 'Inget grafikkort med WebGPU hittades',
 	},
 	'reader.cpu.body': {
-		en: 'The page reader can run on the processor instead: about one to two minutes a page, and several GB of memory.',
-		sv: 'Sidläsaren kan köras på processorn i stället: ungefär en till två minuter per sida, och flera GB minne.',
+		en: 'The page reader can run on the processor instead. It is slower (half a minute a page or more), needs several GB of memory, and reads the page at a reduced size, so small handwriting is read worse.',
+		sv: 'Sidläsaren kan köras på processorn i stället. Det går långsammare (en halv minut per sida eller mer), kräver flera GB minne, och sidan läses i mindre storlek, så liten handstil läses sämre.',
 	},
 	'reader.cpu.continue': { en: 'Continue anyway', sv: 'Fortsätt ändå' },
 	'reader.back': { en: 'Back', sv: 'Tillbaka' },
