@@ -46,6 +46,7 @@ The text models are other people's models, converted to ONNX for the browser. Ea
 |---------|-------|----------------|---------|
 | Swedish Lion 2024 | [carpelan/htr-onnx-models](https://huggingface.co/carpelan/htr-onnx-models) | [Riksarkivet/trocr-base-handwritten-hist-swe-2](https://huggingface.co/Riksarkivet/trocr-base-handwritten-hist-swe-2) (v0.2.0) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | Swedish Lion 2026 (large) | [carpelan/swedish-lion-trocr-large-char-onnx](https://huggingface.co/carpelan/swedish-lion-trocr-large-char-onnx) | [Riksarkivet/swedish-lion-trocr-large-handwritten-char](https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char) (v1.0.0) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| MiniCPM-OCR 2026 (diffu) | [carpelan/diffu-minicpm-ocr-htr-onnx](https://huggingface.co/carpelan/diffu-minicpm-ocr-htr-onnx) | [Gabriel/diffu-minicpm-ocr-htr](https://huggingface.co/Gabriel/diffu-minicpm-ocr-htr), a fine-tune of [openbmb/MiniCPM-OCR-1.0](https://huggingface.co/openbmb/MiniCPM-OCR-1.0); decoder graph from [onnx-community/Qwen3.5-0.8B-ONNX](https://huggingface.co/onnx-community/Qwen3.5-0.8B-ONNX) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0), all three |
 
 The Tridis profile's files and the two detection models have no model card where they are stored; their original models and licences are not recorded here.
 
