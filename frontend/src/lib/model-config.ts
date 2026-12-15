@@ -96,7 +96,10 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 		},
 		reader: 'minicpm',
 		// The browser pack of Gabriel/diffu-minicpm-ocr-htr, made by tools/export-minicpm.
-		baseUrl: 'https://huggingface.co/carpelan/diffu-minicpm-ocr-htr-onnx/resolve/main',
+		// A pack is addressed by its revision: a browser keeps the files under their address, so a new
+		// pack must not appear under an old one (docs/getting-started/configuration.md).
+		baseUrl:
+			'https://huggingface.co/carpelan/diffu-minicpm-ocr-htr-onnx/resolve/17d3b1425da6aabda67f80517cc13d63f8ed55d7',
 		detectionBaseUrl: 'https://huggingface.co/carpelan/htr-onnx-models/resolve/main',
 		totalSize: '~2.5 GB',
 		modelSizes: {
