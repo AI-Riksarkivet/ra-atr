@@ -2,13 +2,18 @@
 // Model profiles & configuration
 // ---------------------------------------------------------------------------
 
-export type ModelProfileId = 'swedish-lion' | 'tridis';
+export type ModelProfileId = 'swedish-lion' | 'swedish-lion-large-char' | 'tridis';
 
 export interface ModelProfile {
 	id: ModelProfileId;
 	name: { en: string; sv: string };
 	description: { en: string; sv: string };
+	/** Where encoder.onnx, decoder.onnx and tokenizer.json are. */
 	baseUrl: string;
+	/** Where the region and line detection models are, when not beside the text models. */
+	detectionBaseUrl?: string;
+	/** The line image size the encoder was exported for. */
+	lineImage: { width: number; height: number };
 	totalSize: string;
 	modelSizes: {
 		layout: string;
@@ -22,12 +27,15 @@ export interface ModelProfile {
 export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 	'swedish-lion': {
 		id: 'swedish-lion',
-		name: { en: 'Swedish Lion', sv: 'Svenska Lejonet' },
+		// The 2024-08 release (v0.2.0), Riksarkivet/trocr-base-handwritten-hist-swe-2: its weights are these
+		// files' weights, byte for byte. The name carries the release year so that the releases can be told apart.
+		name: { en: 'Swedish Lion 2024', sv: 'Svenska Lejonet 2024' },
 		description: {
 			en: '17th\u201319th century Swedish handwriting',
 			sv: 'Svensk handskrift 1600\u20131800-tal',
 		},
 		baseUrl: 'https://huggingface.co/carpelan/htr-onnx-models/resolve/main',
+		lineImage: { width: 384, height: 384 },
 		totalSize: '~1.8 GB',
 		modelSizes: {
 			layout: '97 MB',
@@ -35,6 +43,27 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 			encoder: '329 MB',
 			decoder: '1.2 GB',
 			tokenizer: '2 MB',
+		},
+	},
+	'swedish-lion-large-char': {
+		id: 'swedish-lion-large-char',
+		name: { en: 'Swedish Lion 2026 (large)', sv: 'Svenska Lejonet 2026 (stor)' },
+		description: {
+			en: '17th\u201319th century Swedish handwriting, read character by character',
+			sv: 'Svensk handskrift 1600\u20131800-tal, l\u00e4ser tecken f\u00f6r tecken',
+		},
+		// The 2026 release (v1.0.0), exported from Riksarkivet/swedish-lion-trocr-large-handwritten-char by
+		// tools/export-trocr.
+		baseUrl: 'https://huggingface.co/carpelan/swedish-lion-trocr-large-char-onnx/resolve/main',
+		detectionBaseUrl: 'https://huggingface.co/carpelan/htr-onnx-models/resolve/main',
+		lineImage: { width: 1024, height: 192 },
+		totalSize: '~2.2 GB',
+		modelSizes: {
+			layout: '97 MB',
+			yolo: '229 MB',
+			encoder: '1.2 GB',
+			decoder: '773 MB',
+			tokenizer: '1 KB',
 		},
 	},
 	tridis: {
@@ -45,6 +74,7 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 			sv: 'Medeltida latinska och skandinaviska handskrifter',
 		},
 		baseUrl: 'https://huggingface.co/carpelan/tridis/resolve/main',
+		lineImage: { width: 384, height: 384 },
 		totalSize: '~2.6 GB',
 		modelSizes: {
 			layout: '102 MB',
@@ -111,12 +141,13 @@ export function isHuggingFaceUrl(): boolean {
 }
 
 export function getModelUrls() {
+	const detection = getSelectedProfile().detectionBaseUrl ?? getModelBase();
 	return {
-		yolo: getModelUrl('yolo-lines.onnx'),
+		yolo: `${detection}/yolo-lines.onnx`,
 		encoder: getModelUrl('encoder.onnx'),
 		decoder: getModelUrl('decoder.onnx'),
 		tokenizer: getModelUrl('tokenizer.json'),
-		layout: getModelUrl('rtmdet-regions.onnx'),
+		layout: `${detection}/rtmdet-regions.onnx`,
 	};
 }
 

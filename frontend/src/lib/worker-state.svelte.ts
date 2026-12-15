@@ -69,7 +69,7 @@ type LayoutWorkerMessage =
 	| WorkerErrorMessage
 	| WorkerLayoutResultMessage;
 import { isGpuServerEnabled, gpuDetectLayout, gpuDetectLines, gpuTranscribe } from './gpu-client';
-import { getModelUrls, getModelFetchHeaders } from './model-config';
+import { getModelUrls, getModelFetchHeaders, getSelectedProfile } from './model-config';
 
 export class HTRWorkerState {
 	stage = $state<PipelineStage>('idle');
@@ -189,6 +189,7 @@ export class HTRWorkerState {
 							decoder: getModelUrls().decoder,
 							tokenizer: getModelUrls().tokenizer,
 						},
+						lineImage: getSelectedProfile().lineImage,
 						headers,
 					},
 				});
@@ -372,6 +373,7 @@ export class HTRWorkerState {
 						decoder: getModelUrls().decoder,
 						tokenizer: getModelUrls().tokenizer,
 					},
+					lineImage: getSelectedProfile().lineImage,
 					headers,
 				},
 			});

@@ -40,31 +40,30 @@ export function preprocessYolo(
 }
 
 /**
- * Resize and normalize image for TrOCR encoder.
- * Returns Float32Array in NCHW [1, 3, 384, 384] normalized with mean=0.5, std=0.5.
+ * Resize and normalize a line image for a TrOCR encoder: the line is stretched to the model's fixed
+ * width x height (384 x 384 for the first models, 1024 x 192 for Swedish Lion 2026), as the model's own
+ * processor does. Returns Float32Array in NCHW [1, 3, height, width] normalized with mean=0.5, std=0.5.
  */
-export function preprocessTrOCR(imageData: ImageData): Float32Array {
-	const size = 384;
-	const canvas = new OffscreenCanvas(size, size);
+export function preprocessTrOCR(imageData: ImageData, width = 384, height = 384): Float32Array {
+	const canvas = new OffscreenCanvas(width, height);
 	const ctx = canvas.getContext('2d')!;
 
-	// Draw source image resized to 384x384
+	// Draw the source image stretched to width x height
 	const srcCanvas = new OffscreenCanvas(imageData.width, imageData.height);
 	const srcCtx = srcCanvas.getContext('2d')!;
 	srcCtx.putImageData(imageData, 0, 0);
-	ctx.drawImage(srcCanvas, 0, 0, size, size);
+	ctx.drawImage(srcCanvas, 0, 0, width, height);
 
-	const resized = ctx.getImageData(0, 0, size, size);
-	const pixels = resized.data;
+	const pixels = ctx.getImageData(0, 0, width, height).data;
 
 	// NCHW, normalize: (pixel/255 - 0.5) / 0.5 = pixel/127.5 - 1.0
-	const chw = new Float32Array(3 * size * size);
-	for (let i = 0; i < size * size; i++) {
+	const area = width * height;
+	const chw = new Float32Array(3 * area);
+	for (let i = 0; i < area; i++) {
 		chw[i] = pixels[i * 4] / 127.5 - 1.0;
-		chw[size * size + i] = pixels[i * 4 + 1] / 127.5 - 1.0;
-		chw[2 * size * size + i] = pixels[i * 4 + 2] / 127.5 - 1.0;
+		chw[area + i] = pixels[i * 4 + 1] / 127.5 - 1.0;
+		chw[2 * area + i] = pixels[i * 4 + 2] / 127.5 - 1.0;
 	}
-
 	return chw;
 }
 

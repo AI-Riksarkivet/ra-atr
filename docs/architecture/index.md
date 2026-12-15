@@ -19,7 +19,7 @@
 2. Line Detection (YOLO, 229MB)
    Input: region crop → Output: line bounding boxes
 
-3. Transcription (TrOCR, 1.5GB)
+3. Transcription (TrOCR, 1.5–2.3GB by model)
    Input: line crop → Output: text + confidence
 ```
 

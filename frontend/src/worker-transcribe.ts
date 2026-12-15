@@ -1,7 +1,7 @@
 import * as ort from 'onnxruntime-web';
 import { downloadAndCacheModel } from './lib/model-cache';
 import { preprocessTrOCR, decodeImage, cropImageData } from './lib/preprocessing';
-import { BpeTokenizer } from './lib/tokenizer';
+import { createTokenizer, type LineTokenizer } from './lib/tokenizer';
 
 // Transcription worker: encoder + decoder, share CPU with siblings
 const hasSharedBuffer = typeof SharedArrayBuffer !== 'undefined';
@@ -28,7 +28,9 @@ let modelUrls = {
 
 let encoderSession: ort.InferenceSession | null = null;
 let decoderSession: ort.InferenceSession | null = null;
-let tokenizer: BpeTokenizer | null = null;
+let tokenizer: LineTokenizer | null = null;
+/** The size the encoder was exported for; a line is stretched to it. */
+let lineImage = { width: 384, height: 384 };
 let ready = false;
 let useKVCache = false;
 let numLayers = 0;
@@ -61,6 +63,7 @@ self.onmessage = async (e: MessageEvent) => {
 
 			case 'load_models': {
 				if (e.data.payload?.modelUrls) modelUrls = { ...modelUrls, ...e.data.payload.modelUrls };
+				if (e.data.payload?.lineImage) lineImage = e.data.payload.lineImage;
 				const headers: Record<string, string> = e.data.payload?.headers ?? {};
 				const progress = (p: { model: string; percent: number }) => {
 					self.postMessage({
@@ -104,7 +107,7 @@ self.onmessage = async (e: MessageEvent) => {
 					payload: { model: 'trocr-decoder', status: 'loaded' },
 				});
 
-				tokenizer = new BpeTokenizer(new TextDecoder().decode(tokenizerBytes));
+				tokenizer = createTokenizer(new TextDecoder().decode(tokenizerBytes));
 				self.postMessage({
 					type: 'model_status',
 					payload: { model: 'tokenizer', status: 'loaded' },
@@ -182,11 +185,16 @@ async function processNext() {
 		const lh = Math.max(1, Math.min(Math.round(bbox.h), origH - ly));
 
 		const lineCrop = cropImageData(imgData, lx, ly, lw, lh);
-		const encoderInput = preprocessTrOCR(lineCrop);
+		const encoderInput = preprocessTrOCR(lineCrop, lineImage.width, lineImage.height);
 
 		// Encoder
 		const t0 = performance.now();
-		const pixelValues = new ort.Tensor('float32', encoderInput, [1, 3, 384, 384]);
+		const pixelValues = new ort.Tensor('float32', encoderInput, [
+			1,
+			3,
+			lineImage.height,
+			lineImage.width,
+		]);
 		const encResult = await encoderSession.run({
 			[encoderSession.inputNames[0]]: pixelValues,
 		});
@@ -196,7 +204,7 @@ async function processNext() {
 		// Greedy decoding
 		const decodeStart = performance.now();
 		const maxLength = 256;
-		const tokenIds: number[] = [0]; // BOS
+		const tokenIds: number[] = [tokenizer.startTokenId];
 
 		// KV cache: stores decoder self-attention keys/values between steps
 		let pastKV: ort.Tensor[] | null = null;
@@ -280,14 +288,16 @@ async function processNext() {
 			const seqLen = logitsRaw.dims[1];
 			const offset = (seqLen - 1) * vocabSize;
 
-			// no_repeat_ngram_size=3
 			const bannedTokens = new Set<number>();
-			bannedTokens.add(1); // suppress PAD
-			if (tokenIds.length >= 2) {
-				const prefix = tokenIds.slice(-2);
-				for (let j = 0; j <= tokenIds.length - 3; j++) {
-					if (tokenIds[j] === prefix[0] && tokenIds[j + 1] === prefix[1]) {
-						bannedTokens.add(tokenIds[j + 2]);
+			bannedTokens.add(tokenizer.padTokenId);
+			// The tokenizer's no-repeat rule (3 for the word-piece models, none for the character models):
+			// a token is banned if it would complete a run of n tokens that the line already holds.
+			const n = tokenizer.noRepeatNgramSize;
+			if (n > 0 && tokenIds.length >= n - 1) {
+				const prefix = tokenIds.slice(tokenIds.length - (n - 1));
+				for (let j = 0; j <= tokenIds.length - n; j++) {
+					if (prefix.every((id, k) => tokenIds[j + k] === id)) {
+						bannedTokens.add(tokenIds[j + n - 1]);
 					}
 				}
 			}
