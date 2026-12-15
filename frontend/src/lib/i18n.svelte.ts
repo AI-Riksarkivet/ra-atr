@@ -202,6 +202,75 @@ const translations: Record<string, Record<Locale, string>> = {
 		sv: 'Inga regioner hittades',
 	},
 
+	// Page reader
+	'reader.name': { en: 'Page reader (diffu)', sv: 'Sidläsare (diffu)' },
+	'reader.desc': {
+		en: 'Reads a whole page in one pass, block by block in reading order',
+		sv: 'Läser en hel sida i ett svep, block för block i läsordning',
+	},
+	'reader.private': {
+		en: 'Runs in your browser. Nothing is uploaded.',
+		sv: 'Körs i din webbläsare. Inget laddas upp.',
+	},
+	'reader.ready': { en: 'Page reader ready', sv: 'Sidläsaren är redo' },
+	'reader.starting': { en: 'Starting', sv: 'Startar' },
+	'reader.step.selfcheck': { en: 'Checking the graphics card', sv: 'Kontrollerar grafikkortet' },
+	'reader.step.download': { en: 'Downloading the model', sv: 'Laddar ner modellen' },
+	'reader.step.session': { en: 'Preparing the model', sv: 'Förbereder modellen' },
+	'reader.step.warmup': { en: 'Warming up', sv: 'Värmer upp' },
+	'reader.fromDisk': {
+		en: "from this browser's storage",
+		sv: 'från webbläsarens lagring',
+	},
+	'reader.of': { en: 'of', sv: 'av' },
+	'reader.cpu.title': {
+		en: 'No graphics card with WebGPU found',
+		sv: 'Inget grafikkort med WebGPU hittades',
+	},
+	'reader.cpu.body': {
+		en: 'The page reader can run on the processor instead: about one to two minutes a page, and several GB of memory.',
+		sv: 'Sidläsaren kan köras på processorn i stället: ungefär en till två minuter per sida, och flera GB minne.',
+	},
+	'reader.cpu.continue': { en: 'Continue anyway', sv: 'Fortsätt ändå' },
+	'reader.back': { en: 'Back', sv: 'Tillbaka' },
+	'reader.failed': { en: 'The page reader did not load', sv: 'Sidläsaren kunde inte laddas' },
+	'reader.read': { en: 'Read page', sv: 'Läs sidan' },
+	'reader.reread': { en: 'Read page again', sv: 'Läs sidan igen' },
+	'reader.shiftVolume': { en: 'Shift+click: whole volume', sv: 'Skift+klick: hela volymen' },
+	'reader.stop': { en: 'Stop reading', sv: 'Avbryt läsningen' },
+	'reader.region': {
+		en: 'Draw a region to read as a page of its own (for example one page of an opening)',
+		sv: 'Rita en region som läses som en egen sida (till exempel ena sidan i ett uppslag)',
+	},
+	'reader.readStep.prepare': { en: 'Preparing the image', sv: 'Förbereder bilden' },
+	'reader.readStep.vision': { en: 'Looking at the page', sv: 'Tittar på sidan' },
+	'reader.readStep.write': { en: 'Writing', sv: 'Skriver' },
+	'reader.waiting': { en: 'Waiting', sv: 'Väntar' },
+	'reader.status.incomplete': {
+		en: 'Incomplete: the reading was cut off at the length limit. Read the page in regions.',
+		sv: 'Ofullständig: läsningen bröts vid längdgränsen. Läs sidan i regioner.',
+	},
+	'reader.status.stopped': {
+		en: 'Stopped: the reading is not complete.',
+		sv: 'Avbruten: läsningen är inte fullständig.',
+	},
+	'reader.status.error': { en: 'The reading failed', sv: 'Läsningen misslyckades' },
+	'reader.status.tooLarge': {
+		en: 'The page is too large for this graphics card.',
+		sv: 'Sidan är för stor för det här grafikkortet.',
+	},
+	'reader.status.readScaled': { en: 'Read scaled down', sv: 'Läs nedskalad' },
+	'reader.status.scaled': {
+		en: 'Read scaled down to {px} px on the longer side.',
+		sv: 'Läst nedskalad till {px} px på längsta sidan.',
+	},
+	'reader.status.region': { en: 'Region', sv: 'Region' },
+	'reader.notSaved': {
+		en: 'Not saved to the server: pages read by the page reader stay in this browser tab.',
+		sv: 'Sparas inte på servern: sidor som lästs av sidläsaren finns bara i den här webbläsarfliken.',
+	},
+	'reader.pressPlay': { en: 'to read the page', sv: 'för att läsa sidan' },
+
 	// Theme
 	'theme.toggle': { en: 'Toggle theme', sv: 'Byt tema' },
 };

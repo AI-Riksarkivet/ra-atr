@@ -4,19 +4,32 @@
 	import AppHeader from '$lib/components/layout/app-header.svelte';
 	import ModelManager from '$lib/components/ModelManager.svelte';
 	import ModePicker from '$lib/components/ModePicker.svelte';
+	import ReaderLoader from '$lib/components/ReaderLoader.svelte';
 	import { gpuServerUrl } from '$lib/gpu-client';
-	import { setSelectedModelId, MODEL_PROFILES, type ModelProfileId } from '$lib/model-config';
+	import {
+		setSelectedModelId,
+		MODEL_PROFILES,
+		PAGE_READER_ID,
+		type ModelProfileId,
+	} from '$lib/model-config';
+	import { READER_TOTAL_SIZE } from '$lib/reader-config';
 	import { t, locale } from '$lib/i18n.svelte';
 
-	let mode = $state<'model' | 'pick' | 'wasm'>('model');
+	let mode = $state<'model' | 'pick' | 'wasm' | 'reader'>('model');
 	function handleModelSelected(id: ModelProfileId) {
 		setSelectedModelId(id);
 		mode = 'pick';
 	}
 
-	// Redirect to viewer once models are ready (WASM loaded)
+	// The page reader has no GPU-server mode: it loads at once.
+	function handleReaderSelected() {
+		setSelectedModelId(PAGE_READER_ID);
+		mode = 'reader';
+	}
+
+	// Redirect to viewer once models are ready (WASM loaded, or the page reader)
 	$effect(() => {
-		if (appState.htr.modelsReady) goto('/viewer');
+		if (appState.htr.modelsReady || appState.reader.ready) goto('/viewer');
 	});
 
 	function handleChooseGpu() {
@@ -64,7 +77,25 @@
 						</p>
 					</button>
 				{/each}
+				<button
+					class="rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm p-5 text-left hover:border-primary/50 transition-colors"
+					onclick={handleReaderSelected}
+				>
+					<div class="flex items-center justify-between gap-2">
+						<h3 class="text-sm font-semibold">{t('reader.name')}</h3>
+						<span
+							class="rounded-full border border-border px-2 py-0.5 text-[0.6rem] font-medium text-muted-foreground"
+							>WebGPU</span
+						>
+					</div>
+					<p class="text-xs text-muted-foreground mt-1">{t('reader.desc')}</p>
+					<p class="text-[0.65rem] text-muted-foreground/60 font-mono mt-2">
+						{READER_TOTAL_SIZE}
+					</p>
+				</button>
 			</div>
+		{:else if mode === 'reader'}
+			<ReaderLoader onBack={() => (mode = 'model')} />
 		{:else if mode === 'pick'}
 			<ModePicker onChooseGpu={handleChooseGpu} onChooseWasm={handleChooseWasm} />
 		{:else}
