@@ -11,7 +11,7 @@ const cores = navigator.hardwareConcurrency || 4;
 ort.env.wasm.numThreads = hasSharedBuffer ? Math.min(2, Math.max(1, Math.floor(cores / 4))) : 1;
 // The runtime's WebAssembly build is served by this site (static/ort, scripts/copy-ort.mjs): the installed
 // version's files, not a CDN's.
-if (!DEV) ort.env.wasm.wasmPaths = new URL('/ort/', self.location.origin).href;
+if (!DEV) ort.env.wasm.wasmPaths = new URL(__ORT_BASE__, self.location.origin).href;
 
 let modelUrl = '/models/rtmdet-regions.onnx';
 const INPUT_SIZE = 640;

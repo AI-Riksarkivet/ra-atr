@@ -104,7 +104,7 @@ export class PageReaderState {
 				modelBase: READER_MODEL_BASE,
 				packFolders: READER_PACK_FOLDERS,
 				tokenizerBase: READER_TOKENIZER_BASE,
-				ortBase: here('/ort/'),
+				ortBase: here(__ORT_BASE__),
 				selfcheckBase: here('/selfcheck/'),
 				pack: 'auto',
 				backend: 'auto',
