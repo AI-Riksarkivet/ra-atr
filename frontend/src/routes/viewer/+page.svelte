@@ -631,7 +631,7 @@
 				onRedetectRegion={(x, y, w, h) => {
 					if (!activeDoc) return '';
 					if (readerMode) {
-						// Read the region as a page of its own; the blocks centred in it are replaced.
+						// Read the region as a page of its own; the blocks it covers are replaced.
 						rightCollapsed = false;
 						return reader.readRegion(activeDoc.id, { x, y, w, h });
 					}

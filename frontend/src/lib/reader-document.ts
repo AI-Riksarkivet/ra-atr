@@ -59,9 +59,16 @@ export function clearFailedReads(doc: ImageDocument): void {
 	);
 }
 
-/** The groups whose rectangle's centre lies inside `rect`: what a region drawn there replaces. */
-export function groupsCentredIn(doc: ImageDocument, rect: Rect): string[] {
-	return doc.groups.filter((g) => g.rect && centreIn(g.rect, rect)).map((g) => g.id);
+/**
+ * What a region drawn at `rect` replaces: the groups whose centre lies in the region, and the groups the
+ * region's own centre lies in. The second matters when one block spans what the user now reads in parts
+ * (an opening read as one page, then its left half drawn): without it the old block would stay under the
+ * new ones and its text would be on the page twice.
+ */
+export function groupsReplacedBy(doc: ImageDocument, rect: Rect): string[] {
+	return doc.groups
+		.filter((g) => g.rect && (centreIn(g.rect, rect) || centreIn(rect, g.rect)))
+		.map((g) => g.id);
 }
 
 /** Start a read: its record on the document. `replaces` are removed first (their reads with them). */

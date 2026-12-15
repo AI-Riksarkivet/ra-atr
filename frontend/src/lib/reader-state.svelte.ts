@@ -13,7 +13,7 @@ import {
 	beginRead,
 	clearFailedReads,
 	finishRead,
-	groupsCentredIn,
+	groupsReplacedBy,
 	rereadPlan,
 	type PlannedRead,
 	type Rect,
@@ -155,8 +155,9 @@ export class PageReaderState {
 	}
 
 	/**
-	 * Read a region the user drew, as a page of its own. Every block whose centre lies in the region is
-	 * replaced. Returns a ticket; `onTicketDone` is called with it when the read has ended.
+	 * Read a region the user drew, as a page of its own. It replaces the blocks centred in it and the block
+	 * it lies in (reader-document.ts groupsReplacedBy). Returns a ticket; `onTicketDone` is called with it
+	 * when the read has ended.
 	 */
 	readRegion(docId: string, rect: Rect): string {
 		const ticket = `read-ticket-${++this.#tickets}`;
@@ -280,7 +281,7 @@ export class PageReaderState {
 
 		doc = this.#host.document(docId);
 		if (!doc) return;
-		const replaces = job.ticket ? groupsCentredIn(doc, plan.rect) : plan.replaces;
+		const replaces = job.ticket ? groupsReplacedBy(doc, plan.rect) : plan.replaces;
 		const read = beginRead(doc, plan.rect, plan.whole, replaces, plan.maxSide);
 		const readId = read.id;
 		this.current = { docId, readId };

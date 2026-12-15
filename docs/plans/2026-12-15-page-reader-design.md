@@ -249,8 +249,12 @@ has no interface for. The price is a manual merge when upstream's worker changes
 - **A region drawn over existing blocks.** Today a marquee that contains the centre of a line selects (a no-op in
   the viewer) and starts no read; with reader lines carrying their block's rect, that would block drawing over a
   page already read. In reader mode a drawn region always starts a region read, and every block whose centre lies
-  inside the region is removed first, whichever read it came from. So: Run on an opening, see a bad reading, draw
-  the left half, draw the right half, and the page holds two region reads and no leftovers.
+  inside the region is removed first, whichever read it came from, together with any block the region's own
+  centre lies in. So: Run on an opening, see a bad reading, draw the left half, draw the right half, and the page
+  holds two region reads and no leftovers. *Changed while building:* the second clause was added after the first
+  real read, where the model wrote the whole page as one block. A region drawn inside such a block does not
+  contain its centre, so under the first clause alone the old block stayed under the new ones and its text was on
+  the page (and in the exports) twice.
 - **Reading a page again.** Today a re-run reads each existing group's `rect` as a region. For the reader that
   would read every block as a page of its own, which is wrong. Instead: if the document has region reads, each is
   repeated and replaces its own groups, and other blocks are left alone; if it has only the whole-page read, the

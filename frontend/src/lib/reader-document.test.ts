@@ -6,7 +6,7 @@ import {
 	blockLines,
 	clearFailedReads,
 	finishRead,
-	groupsCentredIn,
+	groupsReplacedBy,
 	OPEN_BLOCK_NAME,
 	readerLineIds,
 	removeGroups,
@@ -211,13 +211,27 @@ describe('rereadPlan', () => {
 	});
 });
 
-describe('groupsCentredIn', () => {
-	it('names the groups whose centre lies in the rectangle', () => {
+describe('groupsReplacedBy', () => {
+	it('names the groups whose centre lies in the region', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
 		const raw = block(0, 0, 'a', 0.2, 0.1, 'Text') + block(0.5, 0.5, 'b', 0.9, 0.6, 'Text');
 		applyBlocks(d, read.id, splitBlocks(raw), SIZE);
-		expect(groupsCentredIn(d, { x: 400, y: 900, w: 600, h: 400 })).toEqual([d.groups[1].id]);
+		expect(groupsReplacedBy(d, { x: 400, y: 900, w: 600, h: 400 })).toEqual([d.groups[1].id]);
+	});
+
+	it('names the block the region lies in: an opening read as one block, then its left half drawn', () => {
+		const d = doc();
+		const read = beginRead(d, WHOLE, true);
+		applyBlocks(d, read.id, splitBlocks(block(0.05, 0.05, 'a', 0.95, 0.95, 'Text')), SIZE);
+		expect(groupsReplacedBy(d, { x: 0, y: 0, w: 480, h: 2000 })).toEqual([d.groups[0].id]);
+	});
+
+	it('leaves a block beside the region alone', () => {
+		const d = doc();
+		const read = beginRead(d, WHOLE, true);
+		applyBlocks(d, read.id, splitBlocks(block(0.6, 0.1, 'a', 0.9, 0.9, 'Text')), SIZE);
+		expect(groupsReplacedBy(d, { x: 0, y: 0, w: 480, h: 2000 })).toEqual([]);
 	});
 });
 
