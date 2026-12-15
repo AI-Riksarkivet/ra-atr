@@ -154,10 +154,17 @@ export class HTRWorkerState {
 		this.transcribeWorkers = [];
 		this.transcribeReadyCount = 0;
 
+		// One worker file a kind of reader; both take and send the same messages. The URLs are written out
+		// so that Vite finds both workers.
+		const minicpm = getSelectedProfile().reader === 'minicpm';
 		for (let i = 0; i < count; i++) {
-			const worker = new Worker(new URL('../worker-transcribe.ts', import.meta.url), {
-				type: 'module',
-			});
+			const worker = minicpm
+				? new Worker(new URL('../worker-transcribe-minicpm.ts', import.meta.url), {
+						type: 'module',
+					})
+				: new Worker(new URL('../worker-transcribe.ts', import.meta.url), {
+						type: 'module',
+					});
 			worker.onmessage = (e: MessageEvent) => this.handleTranscribeMessage(e.data);
 			// Send worker config (id/pool) — used to be URL params but that broke Vite's worker detection
 			worker.postMessage({
@@ -168,8 +175,22 @@ export class HTRWorkerState {
 		}
 	}
 
+	/** What a transcription worker is told to load, for the selected profile. */
+	private transcribeModels(headers: Record<string, string>) {
+		const profile = getSelectedProfile();
+		if (profile.reader === 'minicpm') return { baseUrl: profile.baseUrl, headers };
+		const urls = getModelUrls();
+		return {
+			modelUrls: { encoder: urls.encoder, decoder: urls.decoder, tokenizer: urls.tokenizer },
+			lineImage: profile.lineImage,
+			headers,
+		};
+	}
+
 	/** Change pool size. Only allowed before workers have been used (no images added). */
 	setPoolSize(n: number) {
+		// MiniCPM-OCR runs on the GPU: one worker, one copy of the model.
+		if (getSelectedProfile().reader === 'minicpm') return;
 		n = Math.max(1, Math.min(8, n));
 		if (n === this.poolSize) return;
 		// Don't allow resize after images have been sent to workers
@@ -181,18 +202,7 @@ export class HTRWorkerState {
 			this.modelsReady = false;
 			const headers = getModelFetchHeaders();
 			for (const w of this.transcribeWorkers) {
-				w.postMessage({
-					type: 'load_models',
-					payload: {
-						modelUrls: {
-							encoder: getModelUrls().encoder,
-							decoder: getModelUrls().decoder,
-							tokenizer: getModelUrls().tokenizer,
-						},
-						lineImage: getSelectedProfile().lineImage,
-						headers,
-					},
-				});
+				w.postMessage({ type: 'load_models', payload: this.transcribeModels(headers) });
 			}
 		}
 	}
@@ -266,6 +276,8 @@ export class HTRWorkerState {
 							regionId,
 							lineIndex,
 							bbox: { x: det.x, y: det.y, w: det.w, h: det.h },
+							// The line's outline: MiniCPM-OCR reads the line white outside it.
+							polygon: det.polygon,
 							confidence: det.confidence,
 						},
 					});
@@ -365,18 +377,7 @@ export class HTRWorkerState {
 			payload: { modelUrl: getModelUrls().layout, headers },
 		});
 		for (const w of this.transcribeWorkers) {
-			w.postMessage({
-				type: 'load_models',
-				payload: {
-					modelUrls: {
-						encoder: getModelUrls().encoder,
-						decoder: getModelUrls().decoder,
-						tokenizer: getModelUrls().tokenizer,
-					},
-					lineImage: getSelectedProfile().lineImage,
-					headers,
-				},
-			});
+			w.postMessage({ type: 'load_models', payload: this.transcribeModels(headers) });
 		}
 	}
 
