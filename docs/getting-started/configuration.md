@@ -83,7 +83,9 @@ Its folder (`baseUrl`) holds a browser pack instead of the three TrOCR files:
 uv run tools/export-minicpm/export_minicpm.py out/ --check line1.jpg line2.jpg
 ```
 
-It downloads about 10 GB and needs no graphics card. `--fixtures frontend/src/lib` rewrites the two fixtures of the frontend's tests (the processor's output for synthetic images, and token ids with their text).
+A browser keeps every file of the pack, `config.json` included, under its address, so a pack made anew goes to a new address (a new folder or revision in `baseUrl`), never over the old one.
+
+The script downloads about 10 GB and needs no graphics card. `--fixtures frontend/src/lib` rewrites the two fixtures of the frontend's tests (the processor's output for synthetic images, and token ids with their text).
 
 What was measured, on 64 lines of `Riksarkivet/eval_htr_out_of_domain_lines` in Chromium on WebGPU: the pack reads with the same character error as the full-precision export (6.29 %), and 54 of the 64 lines token for token the same. A decoder with weights in 4 bits is 360 MB smaller and was not chosen: 0.4 points more character error. A line takes about 2.7 s on an NVIDIA card (0.2 s for the image, 1.7 s for the prompt, 23 ms a token).
 
