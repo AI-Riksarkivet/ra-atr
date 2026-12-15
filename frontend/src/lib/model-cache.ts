@@ -59,33 +59,66 @@ export async function downloadAndCacheModel(
 		throw new Error(`Failed to download ${modelName}: ${response.status}`);
 	}
 
-	const contentLength = Number(response.headers.get('Content-Length') ?? 0);
-	const reader = response.body!.getReader();
-	const chunks: Uint8Array[] = [];
-	let loaded = 0;
-
-	while (true) {
-		const { done, value } = await reader.read();
-		if (done) break;
-		chunks.push(value);
-		loaded += value.length;
+	const stored = store(url, response.clone(), modelName);
+	const bytes = await readBody(response, (loaded, total) =>
 		onProgress({
 			model: modelName,
 			loaded,
-			total: contentLength,
-			percent: contentLength > 0 ? Math.round((loaded / contentLength) * 100) : 0,
-		});
-	}
+			total,
+			percent: total > 0 ? Math.round((loaded / total) * 100) : 0,
+		}),
+	);
+	await stored;
+	return bytes.buffer as ArrayBuffer;
+}
 
-	const blob = new Blob(chunks as BlobPart[]);
+/**
+ * A response's body in one buffer of its own, filled as it arrives.
+ *
+ * Not collected in a Blob: the browser has a limit on the Blob data it holds at one time (2 GB in Chromium),
+ * and reading a Blob made past it fails with "The requested file could not be read". A profile whose files
+ * are downloaded together passes that limit.
+ */
+async function readBody(
+	response: Response,
+	onLoaded: (loaded: number, total: number) => void,
+): Promise<Uint8Array> {
+	const total = Number(response.headers.get('Content-Length') ?? 0);
+	const reader = response.body!.getReader();
+	let bytes = new Uint8Array(total);
+	let loaded = 0;
+	for (;;) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		if (loaded + value.length > bytes.length) {
+			// No length was given, or it was the length of a compressed transfer.
+			const grown = new Uint8Array(Math.max(bytes.length * 2, loaded + value.length));
+			grown.set(bytes.subarray(0, loaded));
+			bytes = grown;
+		}
+		bytes.set(value, loaded);
+		loaded += value.length;
+		onLoaded(loaded, total);
+	}
+	return loaded === bytes.length ? bytes : bytes.slice(0, loaded);
+}
+
+/**
+ * Keep a download in the browser's cache, as it arrives; a failure only means it is downloaded again next
+ * time (a private window keeps nothing large).
+ *
+ * The cache takes the download's own stream. Given the finished bytes instead, Chromium stores nothing over
+ * about 500 MB ("Unexpected internal error").
+ */
+async function store(url: string, copy: Response, modelName: string): Promise<void> {
 	try {
 		const cache = await caches.open(getCacheName());
-		await cache.put(url, new Response(blob.slice(0)));
+		await cache.put(url, new Response(copy.body));
 	} catch (e) {
 		console.warn(`[model-cache] Failed to cache ${modelName}, continuing without cache:`, e);
+		// Let go of what the copy still holds of the download.
+		await copy.body?.cancel().catch(() => {});
 	}
-
-	return blob.arrayBuffer();
 }
 
 export async function isModelCached(url: string): Promise<boolean> {
