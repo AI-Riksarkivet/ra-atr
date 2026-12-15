@@ -72,6 +72,10 @@ Runs either in-browser (WASM) or on GPU server. User chooses inference mode on t
 3. Update `frontend/src/lib/worker-state.svelte.ts` with loading logic
 4. Update `frontend/src/lib/model-config.ts` with URL
 
+### Add a TrOCR text model
+A new TrOCR model needs no worker: export it with `tools/export-trocr/export_trocr.py` and add a profile
+in `frontend/src/lib/model-config.ts` (see `docs/getting-started/configuration.md`).
+
 ### Deploy to HuggingFace Space
 ```bash
 make deploy
