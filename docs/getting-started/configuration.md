@@ -92,6 +92,23 @@ What was measured, on 64 lines of `Riksarkivet/eval_htr_out_of_domain_lines` in 
 
 Two things in the pack are there for speed in the browser, and `config.json` and the export script say why: the loops of the model's linear-attention layers are kept on the processor (on the graphics card the prompt took 40 s), and the decoder scores only the last position.
 
+## Page reader
+
+The page reader's files are not configured by `VITE_MODEL_BASE`. They come from the model repository
+`Gabriel/diffu-nemotron-parse-htr` at one pinned revision, set in `frontend/src/lib/reader-config.ts`:
+
+| Constant | Value |
+|----------|-------|
+| `READER_REPO` | `Gabriel/diffu-nemotron-parse-htr` |
+| `READER_REVISION` | `894043daec2b2d27270f0777138d9c083208149f` |
+
+The table of packs in `frontend/src/lib/reader/types.ts` hard-codes the size of every file, so the revision and
+that table are changed together (with the upstream code they come from, see
+`frontend/src/lib/reader/PROVENANCE.md`). No Hugging Face token is sent for these files.
+
+The page reader needs a browser with WebGPU and a graphics card for usable speed; without one it runs on the
+CPU. The site must be cross-origin isolated (COOP and COEP headers), as for the line pipeline.
+
 ## GPU Server
 
 The frontend auto-detects a GPU server at `localhost:8080`. To use a remote GPU server:

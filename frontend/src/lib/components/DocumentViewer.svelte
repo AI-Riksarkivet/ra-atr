@@ -3,6 +3,7 @@
 	import { CanvasController } from '$lib/canvas';
 	import { onMount } from 'svelte';
 	import { t } from '$lib/i18n.svelte';
+	import { readerLineIds } from '$lib/reader-document';
 
 	interface Props {
 		imageUrl: string | null;
@@ -20,6 +21,8 @@
 		showTextOverlay: boolean;
 		showBoxes?: boolean;
 		imageFilter?: string;
+		/** Page reader: a drawn rectangle always starts a region read, also over text that is there. */
+		regionAlways?: boolean;
 	}
 
 	let {
@@ -38,7 +41,14 @@
 		showTextOverlay,
 		showBoxes = true,
 		imageFilter = '',
+		regionAlways = false,
 	}: Props = $props();
+
+	/**
+	 * Lines of page-reader blocks. The model gives one rectangle a block and none for a line (such a line's
+	 * `bbox` is its block's rectangle), so nothing is drawn per line for them: the block is drawn instead.
+	 */
+	let readerLines = $derived(readerLineIds(groups));
 	let canvasEl: HTMLCanvasElement;
 	let controller: CanvasController;
 	let img: HTMLImageElement | null = null;
@@ -186,7 +196,12 @@
 			canvasEl.title = '';
 		} else {
 			const line = idx >= 0 ? lines.find((l) => l.id === idx) : null;
-			canvasEl.title = line?.complete ? line.text : '';
+			const block = readerLines.has(idx) ? groups.find((g) => g.lineIds.includes(idx)) : null;
+			canvasEl.title = block
+				? block.lineIds.map((id) => lines.find((l) => l.id === id)?.text ?? '').join('\n')
+				: line?.complete
+					? line.text
+					: '';
 		}
 	}
 
@@ -195,7 +210,7 @@
 			isMarquee = false;
 			canvasEl.releasePointerCapture(e.pointerId);
 			const indices = linesInRect(marqueeStart.x, marqueeStart.y, marqueeEnd.x, marqueeEnd.y);
-			if (indices.length > 0) {
+			if (indices.length > 0 && !regionAlways) {
 				onMarqueeSelect(indices);
 			} else {
 				// Empty selection — detect lines in this region
@@ -268,6 +283,7 @@
 				if (!img) return;
 				for (const line of lines) {
 					if (!showBoxes && !showTextOverlay) continue;
+					if (readerLines.has(line.id)) continue;
 					const isCurrent = line.id === currentLine;
 					const isHovered = line.id === hoveredLine;
 					const isSelected = selectedLines.has(line.id);
@@ -425,17 +441,49 @@
 					}
 				}
 
+				// Page-reader blocks: the block's text laid out inside its rectangle, its lines evenly spaced.
+				// These are not line positions: the model gives none.
+				if (showTextOverlay) {
+					for (const g of groups) {
+						if (!g.reader || !g.rect) continue;
+						const texts = g.lineIds
+							.map((id) => lines.find((l) => l.id === id)?.text ?? '')
+							.filter(Boolean);
+						if (texts.length === 0) continue;
+						const { x, y, w, h } = g.rect;
+						const dimmed = hoveredLine >= 0 && !g.lineIds.includes(hoveredLine);
+						const rowHeight = h / texts.length;
+						const pad = Math.min(rowHeight * 0.15, w * 0.02);
+						let fontSize = rowHeight * 0.75;
+						ctx.font = `500 ${fontSize}px system-ui, sans-serif`;
+						const widest = Math.max(...texts.map((text) => ctx.measureText(text).width));
+						if (widest + pad * 2 > w) {
+							fontSize *= (w - pad * 2) / widest;
+							ctx.font = `500 ${fontSize}px system-ui, sans-serif`;
+						}
+						ctx.fillStyle = dimmed ? 'rgba(0, 0, 0, 0.15)' : 'rgba(0, 0, 0, 0.7)';
+						ctx.fillRect(x, y, w, h);
+						ctx.textAlign = 'left';
+						ctx.textBaseline = 'middle';
+						ctx.fillStyle = dimmed ? 'rgba(255, 255, 255, 0.12)' : '#fff';
+						texts.forEach((text, row) => {
+							ctx.fillText(text, x + pad, y + rowHeight * (row + 0.55));
+						});
+					}
+				}
+
 				// Draw persistent group region boxes with labels
 				for (let gi = 0; gi < groups.length; gi++) {
 					const g = groups[gi];
 					if (!g.rect) continue;
-					const color = GROUP_COLORS[gi % GROUP_COLORS.length];
+					const hovered = g.reader === true && hoveredLine >= 0 && g.lineIds.includes(hoveredLine);
+					const color = hovered ? '#ff6b00' : GROUP_COLORS[gi % GROUP_COLORS.length];
 					const { x, y, w, h } = g.rect;
 
 					// Region outline
 					ctx.strokeStyle = color;
-					ctx.lineWidth = 2 / transform.scale;
-					ctx.setLineDash([6 / transform.scale, 4 / transform.scale]);
+					ctx.lineWidth = (hovered ? 3 : 2) / transform.scale;
+					ctx.setLineDash(hovered ? [] : [6 / transform.scale, 4 / transform.scale]);
 					ctx.fillStyle = hexToRgba(color, 0.04);
 					ctx.beginPath();
 					ctx.rect(x, y, w, h);
@@ -453,7 +501,8 @@
 					const px = 5 / transform.scale;
 					const py = 3 / transform.scale;
 					const labelX = x + px;
-					const labelY = y + py;
+					// A reader block's label sits above its rectangle, clear of the block's text.
+					const labelY = g.reader ? Math.max(py, y - fontSize - py) : y + py;
 					ctx.fillStyle = hexToRgba(color, 0.85);
 					ctx.beginPath();
 					ctx.roundRect(
