@@ -21,6 +21,9 @@ import {
 import { READER_MODEL_BASE, READER_PACK_FOLDERS, READER_TOKENIZER_BASE } from './reader-config';
 import type { ImageDocument, PageRead } from './types';
 
+/** How many times a load is tried when the network cuts a download off. */
+const LOAD_ATTEMPTS = 3;
+
 /** What this browser can run the reader on, found before anything is downloaded. */
 export type ReaderSupport = 'unknown' | 'gpu' | 'cpu';
 
@@ -100,16 +103,27 @@ export class PageReaderState {
 			// Ask the browser not to evict the packs; a refusal changes nothing here.
 			await navigator.storage?.persist?.().catch(() => false);
 			const here = (path: string) => new URL(path, location.origin).href;
-			await this.client.initialize({
-				modelBase: READER_MODEL_BASE,
-				packFolders: READER_PACK_FOLDERS,
-				tokenizerBase: READER_TOKENIZER_BASE,
-				ortBase: here(__ORT_BASE__),
-				selfcheckBase: here('/selfcheck/'),
-				pack: 'auto',
-				backend: 'auto',
-				cache: true,
-			});
+			for (let attempt = 1; ; attempt++) {
+				try {
+					await this.client.initialize({
+						modelBase: READER_MODEL_BASE,
+						packFolders: READER_PACK_FOLDERS,
+						tokenizerBase: READER_TOKENIZER_BASE,
+						ortBase: here(__ORT_BASE__),
+						selfcheckBase: here('/selfcheck/'),
+						pack: 'auto',
+						backend: 'auto',
+						cache: true,
+					});
+					break;
+				} catch (e) {
+					// A download cut off by the network (fetch reports those as a TypeError: a dropped
+					// connection, a change of network) is tried again: the files that arrived whole are kept in
+					// the browser, so only the others are fetched. Anything else is the model's or the device's.
+					// The worker's errors arrive as plain Errors that carry the original's name.
+					if ((e as Error).name !== 'TypeError' || attempt >= LOAD_ATTEMPTS) throw e;
+				}
+			}
 		} catch (e) {
 			const error = e as Error;
 			if (error.name !== 'AbortError') this.loadError = error.message;
