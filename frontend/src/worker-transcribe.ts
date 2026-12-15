@@ -13,7 +13,7 @@ const DEV = self.location?.hostname === 'localhost';
 ort.env.wasm.numThreads = hasSharedBuffer ? Math.min(4, Math.max(1, Math.floor(cores / 2))) : 1;
 // The runtime's WebAssembly build is served by this site (static/ort, scripts/copy-ort.mjs): the installed
 // version's files, not a CDN's.
-if (!DEV) ort.env.wasm.wasmPaths = new URL('/ort/', self.location.origin).href;
+if (!DEV) ort.env.wasm.wasmPaths = new URL(__ORT_BASE__, self.location.origin).href;
 console.log(
 	`[transcribe] threads: ${ort.env.wasm.numThreads}, cores: ${cores}, SAB: ${hasSharedBuffer}, isolated: ${self.crossOriginIsolated}`,
 );
