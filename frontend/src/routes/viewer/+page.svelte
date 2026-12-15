@@ -10,6 +10,8 @@
 	import CatalogPanel from '$lib/components/CatalogPanel.svelte';
 	import UploadPanel from '$lib/components/UploadPanel.svelte';
 	import { isGpuServerEnabled } from '$lib/gpu-client';
+	import { removeGroups } from '$lib/reader-document';
+	import { t } from '$lib/i18n.svelte';
 
 	import {
 		Maximize2,
@@ -26,6 +28,7 @@
 		Type,
 		SunMedium,
 		BoxSelect,
+		Square,
 	} from 'lucide-svelte';
 
 	let leftWidth = $state(20);
@@ -43,11 +46,18 @@
 	let pipelineActive = $state(false);
 	let flashPulse = $state(false);
 
-	// Redirect to home if neither WASM models loaded nor GPU server connected
+	// The page reader was chosen on the start screen: pages are read whole, by one model, into blocks.
+	const reader = appState.reader;
+	let readerMode = $derived(reader.ready);
+	/** A volume is being read page by page. */
+	let volumeRead = $state<{ stopped: boolean } | null>(null);
+
+	// Redirect to home if neither WASM models loaded, nor the page reader, nor GPU server connected
 	$effect(() => {
 		if (
 			appState.htr.cacheChecked &&
 			!appState.htr.modelsReady &&
+			!reader.ready &&
 			appState.htr.stage === 'idle' &&
 			!isGpuServerEnabled()
 		)
@@ -112,6 +122,12 @@
 		if (!activeDoc) return;
 		const group = activeDoc.groups.find((g) => g.id === groupId);
 		if (!group) return;
+		if (group.reader) {
+			// A reader block: that block only (its read's record goes with its last block).
+			removeGroups(activeDoc, [groupId]);
+			appState.documents = [...appState.documents];
+			return;
+		}
 		if (group.regionId) {
 			appState.htr.cancelRegion(group.regionId);
 		}
@@ -245,6 +261,7 @@
 
 	/** Run the HTR pipeline on a single page: layout → lines → transcription */
 	async function transcribePage(doc: import('$lib/types').ImageDocument) {
+		if (readerMode) return readPage(doc);
 		// Don't re-run if already working on this page
 		if (pipelineActive || appState.htr.pendingImageIds.has(doc.id) || appState.htr.running) return;
 
@@ -284,6 +301,43 @@
 		pipelineActive = false;
 	}
 
+	/** Page reader: read the page, or read again what was read on it (rereadPlan in reader-document.ts). */
+	async function readPage(doc: import('$lib/types').ImageDocument) {
+		if (reader.busyDocIds.has(doc.id)) return;
+		flashPulse = true;
+		setTimeout(() => (flashPulse = false), 400);
+		if (!appState.htr.storedImages.has(doc.id)) await appState.loadDocumentImage(doc.id);
+		rightCollapsed = false;
+		await reader.readDocument(doc.id);
+	}
+
+	/** Page reader: the pages of a volume that have no text yet, one after another. */
+	async function readVolume(manifestId: string) {
+		if (volumeRead) return;
+		const toRead = appState.documents
+			.filter((d) => d.manifestId === manifestId)
+			.sort((a, b) => (a.pageNumber ?? 0) - (b.pageNumber ?? 0))
+			.filter((d) => d.groups.length === 0 || d.lines.length === 0);
+		if (toRead.length === 0) return;
+		const run = { stopped: false };
+		volumeRead = run;
+		try {
+			for (const page of toRead) {
+				if (run.stopped) break;
+				await appState.loadDocumentImage(page.id);
+				appState.activeDocumentId = page.id;
+				await readPage(page);
+			}
+		} finally {
+			volumeRead = null;
+		}
+	}
+
+	function stopReading() {
+		if (volumeRead) volumeRead.stopped = true;
+		reader.stop();
+	}
+
 	/** Wait until the HTR pipeline finishes all stages for the current page */
 	function waitForPipelineDone(): Promise<void> {
 		return new Promise((resolve) => {
@@ -303,6 +357,7 @@
 	}
 
 	async function transcribeVolume(manifestId: string) {
+		if (readerMode) return readVolume(manifestId);
 		const pages = appState.documents
 			.filter((d) => d.manifestId === manifestId)
 			.sort((a, b) => (a.pageNumber ?? 0) - (b.pageNumber ?? 0));
@@ -330,6 +385,9 @@
 		probeBackend().then((ok) => {
 			backendAvailable = ok;
 		});
+
+		// Page reader: a drawn region's read has ended
+		reader.onTicketDone = (ticket) => docViewer?.clearRedetecting(ticket);
 
 		// Route region detections to the right document
 		appState.htr.onRegionDetected = (imageId, regionId, _startIndex, bboxes) => {
@@ -421,6 +479,7 @@
 
 		window.addEventListener('keydown', onKeyDown);
 		return () => {
+			reader.onTicketDone = null;
 			window.removeEventListener('keydown', onKeyDown);
 			document.removeEventListener('fullscreenchange', onFullscreenChange);
 		};
@@ -480,6 +539,41 @@
 		>
 	</div>
 {/if}
+{#if readerMode && activeDoc}
+	{#each (activeDoc.reads ?? []).filter((r) => r.status !== 'reading' && (r.status !== 'done' || r.scaledTo)) as read (read.id)}
+		<div
+			class="flex items-center gap-2 px-4 py-1.5 text-xs shrink-0 {read.status === 'done'
+				? 'bg-muted text-muted-foreground'
+				: read.status === 'error'
+					? 'bg-destructive/10 text-destructive'
+					: 'bg-amber-500/10 text-amber-700 dark:text-amber-400'}"
+			data-read-status={read.status}
+		>
+			<span class="flex-1">
+				{#if !read.whole}<span class="font-medium">{t('reader.status.region')}:</span>{/if}
+				{#if read.status === 'incomplete'}
+					{t('reader.status.incomplete')}
+				{:else if read.status === 'stopped'}
+					{t('reader.status.stopped')}
+				{:else if read.status === 'error'}
+					{read.fitSide
+						? t('reader.status.tooLarge')
+						: `${t('reader.status.error')}: ${read.error ?? ''}`}
+				{/if}
+				{#if read.scaledTo}
+					{t('reader.status.scaled').replace('{px}', String(read.scaledTo))}
+				{/if}
+			</span>
+			{#if read.status === 'error' && read.fitSide}
+				<button
+					class="rounded border border-current px-2 py-0.5 font-medium cursor-pointer hover:bg-destructive/10"
+					onclick={() => reader.readScaledDown(activeDoc.id, read.id)}
+					>{t('reader.status.readScaled')} ({read.fitSide} px)</button
+				>
+			{/if}
+		</div>
+	{/each}
+{/if}
 {#if catalogLoading}
 	<div class="bg-muted px-4 py-1.5 text-xs text-muted-foreground animate-pulse shrink-0">
 		{catalogLoading}
@@ -533,8 +627,14 @@
 				selectedLines={new Set()}
 				onSelectLine={() => {}}
 				onMarqueeSelect={() => {}}
+				regionAlways={readerMode}
 				onRedetectRegion={(x, y, w, h) => {
 					if (!activeDoc) return '';
+					if (readerMode) {
+						// Read the region as a page of its own; the blocks centred in it are replaced.
+						rightCollapsed = false;
+						return reader.readRegion(activeDoc.id, { x, y, w, h });
+					}
 					const regionId = appState.htr.transcribeRegion(activeDoc.id, x, y, w, h);
 					activeDoc.groupCounter++;
 					activeDoc.groups = [
@@ -600,8 +700,10 @@
 			<!-- Floating toolbar -->
 			{@const pageTranscribed =
 				activeDoc && activeDoc.lines.length > 0 && activeDoc.lines.every((l) => l.complete)}
-			{@const isRunning =
-				pipelineActive || (appState.htr.stage !== 'idle' && appState.htr.stage !== 'done')}
+			{@const isRunning = readerMode
+				? reader.busyDocIds.has(activeDoc.id) || volumeRead !== null
+				: pipelineActive || (appState.htr.stage !== 'idle' && appState.htr.stage !== 'done')}
+			{@const readStep = reader.client.state.step}
 			{@const totalLines = activeDoc?.lines.length ?? 0}
 			{@const completedLines = activeDoc?.lines.filter((l) => l.complete).length ?? 0}
 			<div
@@ -645,6 +747,17 @@
 						>{appState.htr.pendingLines} in-flight</span
 					>
 				{/if}
+				{#if readerMode && reader.busy}
+					<span class="text-orange-400" data-reader-step={readStep ?? 'waiting'}>
+						{#if reader.current?.docId !== activeDoc.id}
+							{t('reader.waiting')}
+						{:else if readStep === 'prepare' || readStep === 'vision'}
+							{t(`reader.readStep.${readStep}`)}
+						{:else}
+							{t('reader.readStep.write')}
+						{/if}
+					</span>
+				{/if}
 				{#if appState.saving}
 					<span class="text-white/40 animate-pulse" title="Saving transcriptions to server"
 						>saving</span
@@ -666,9 +779,12 @@
 							}
 						}
 					}}
-					title={pageTranscribed
-						? 'Re-transcribe page (Shift+click: whole volume)'
-						: 'Transcribe page (Shift+click: whole volume)'}
+					title={readerMode
+						? `${t(pageTranscribed ? 'reader.reread' : 'reader.read')} (${t('reader.shiftVolume')})`
+						: pageTranscribed
+							? 'Re-transcribe page (Shift+click: whole volume)'
+							: 'Transcribe page (Shift+click: whole volume)'}
+					data-action="transcribe"
 				>
 					{#if pageTranscribed}
 						<RotateCcw class="size-4" />
@@ -676,13 +792,24 @@
 						<Play class="size-4" />
 					{/if}
 				</button>
+				{#if readerMode && reader.busy}
+					<button
+						class="size-8 rounded-full bg-destructive/80 flex items-center justify-center text-white hover:bg-destructive transition-all cursor-pointer"
+						onclick={stopReading}
+						title={t('reader.stop')}
+						data-action="stop"><Square class="size-3.5" fill="currentColor" /></button
+					>
+				{/if}
 				<button
 					class="size-8 rounded-full flex items-center justify-center transition-all cursor-pointer {appState.selectMode
 						? 'bg-primary text-white ring-2 ring-primary/40'
 						: 'bg-white/10 text-white/70 hover:text-white hover:bg-white/20'}"
 					onclick={() => (appState.selectMode = !appState.selectMode)}
-					title={appState.selectMode ? 'Switch to pan mode' : 'Draw region to transcribe'}
-					><PenTool class="size-4" /></button
+					title={appState.selectMode
+						? 'Switch to pan mode'
+						: readerMode
+							? t('reader.region')
+							: 'Draw region to transcribe'}><PenTool class="size-4" /></button
 				>
 				<button
 					class="size-8 rounded-full flex items-center justify-center transition-all cursor-pointer {showBoxes
@@ -816,7 +943,7 @@
 				<div class="relative w-full max-w-md space-y-5 p-8">
 					<UploadPanel
 						onUpload={handleUpload}
-						disabled={!appState.htr.modelsReady && !isGpuServerEnabled()}
+						disabled={!appState.htr.modelsReady && !reader.ready && !isGpuServerEnabled()}
 					/>
 				</div>
 			</div>
@@ -885,7 +1012,9 @@
 				}}
 				selectMode={appState.selectMode}
 				pendingRegions={appState.htr.pendingRegions}
-				pendingImageIds={appState.htr.pendingImageIds}
+				pendingImageIds={readerMode ? reader.busyDocIds : appState.htr.pendingImageIds}
+				{readerMode}
+				reading={reader.current}
 			/>
 		</div>
 	{/if}
