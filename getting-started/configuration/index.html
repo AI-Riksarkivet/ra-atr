@@ -604,6 +604,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#minicpm-ocr" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MiniCPM-OCR
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -909,6 +920,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#minicpm-ocr" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MiniCPM-OCR
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1030,6 +1052,12 @@
 <td>~2.2 GB</td>
 </tr>
 <tr>
+<td>MiniCPM-OCR 2026 (diffu)</td>
+<td><code>Gabriel/diffu-minicpm-ocr-htr</code>: a small vision-language model, fine-tuned on the Swedish Lion's training lines</td>
+<td>sized by the model, about 448 x 448 pixels' worth</td>
+<td>~2.5 GB</td>
+</tr>
+<tr>
 <td>Tridis (Medieval)</td>
 <td>TrOCR large, word pieces</td>
 <td>384 x 384</td>
@@ -1038,6 +1066,7 @@
 </tbody>
 </table>
 <p>Each browser keeps the downloaded files in its Cache Storage, one cache per profile.</p>
+<p>The TrOCR profiles run on the processor (WebAssembly). MiniCPM-OCR runs on the graphics card and needs a browser with WebGPU; without one the start screen shows the choice disabled. See <a href="#minicpm-ocr">MiniCPM-OCR</a> below.</p>
 <h3 id="model-files">Model Files<a class="headerlink" href="#model-files" title="Permanent link">&para;</a></h3>
 <p>A profile's folder (<code>baseUrl</code>) holds five files with fixed names:</p>
 <table>
@@ -1095,6 +1124,12 @@
 <td><a href="https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char">Riksarkivet/swedish-lion-trocr-large-handwritten-char</a> (v1.0.0)</td>
 <td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td>
 </tr>
+<tr>
+<td>MiniCPM-OCR 2026 (diffu)</td>
+<td><a href="https://huggingface.co/carpelan/diffu-minicpm-ocr-htr-onnx">carpelan/diffu-minicpm-ocr-htr-onnx</a></td>
+<td><a href="https://huggingface.co/Gabriel/diffu-minicpm-ocr-htr">Gabriel/diffu-minicpm-ocr-htr</a>, a fine-tune of <a href="https://huggingface.co/openbmb/MiniCPM-OCR-1.0">openbmb/MiniCPM-OCR-1.0</a>; decoder graph from <a href="https://huggingface.co/onnx-community/Qwen3.5-0.8B-ONNX">onnx-community/Qwen3.5-0.8B-ONNX</a></td>
+<td><a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a>, all three</td>
+</tr>
 </tbody>
 </table>
 <p>The Tridis profile's files and the two detection models have no model card where they are stored; their original models and licences are not recorded here.</p>
@@ -1106,6 +1141,46 @@
 </code></pre></div>
 <p>Then upload the folder to a model repository and add a profile with its address and the model's line image size (the script prints it).</p>
 <p>A character model's <code>tokenizer.json</code> is the script's own small format (<code>"type": "byt5"</code>); a word-piece model uses the <code>tokenizer.json</code> of its Hugging Face repository. The worker picks the tokenizer by that file, and with it the decoding rules: the character models start from another token and must be free to repeat runs of characters.</p>
+<h3 id="minicpm-ocr">MiniCPM-OCR<a class="headerlink" href="#minicpm-ocr" title="Permanent link">&para;</a></h3>
+<p>The MiniCPM-OCR profile (<code>reader: 'minicpm'</code>) reads lines with <code>Gabriel/diffu-minicpm-ocr-htr</code> in its own worker, <code>frontend/src/worker-transcribe-minicpm.ts</code>. The regions and lines are found as for the other profiles; each line is then cut out white outside its outline, which is how the model was trained, and read on its own.</p>
+<p>Its folder (<code>baseUrl</code>) holds a browser pack instead of the three TrOCR files:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>config.json</code></td>
+<td>The prompt around the image, the tokens that end a reading, the file names, and the decoder nodes kept on the processor</td>
+</tr>
+<tr>
+<td><code>vision_encoder.onnx</code> + <code>vision_encoder.onnx_data</code></td>
+<td>A line's patches to the rows that stand for the image in the prompt (848 MB)</td>
+</tr>
+<tr>
+<td><code>decoder_model_merged.onnx</code> + <code>decoder_model_merged.onnx_data</code></td>
+<td>The language model, its state passed in and out a call; weights in 8 bits (811 MB)</td>
+</tr>
+<tr>
+<td><code>embed_tokens.bin</code></td>
+<td>The token table in half precision; the worker looks rows up itself (485 MB)</td>
+</tr>
+<tr>
+<td><code>tokenizer.json</code></td>
+<td>The model's own tokenizer file (19 MB)</td>
+</tr>
+</tbody>
+</table>
+<p><code>tools/export-minicpm/export_minicpm.py</code> makes the pack from the Hugging Face Hub. It takes the published browser graph of Qwen3.5-0.8B, whose shape MiniCPM-OCR's language model has, checks how that graph stores each weight against the original Qwen weights, and puts the fine-tuned weights in the same way; the vision half is exported from PyTorch. With <code>--check</code> it reads line images with PyTorch and with the graphs and fails unless the full-precision graphs give PyTorch's tokens:</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>tools/export-minicpm/export_minicpm.py<span class="w"> </span>out/<span class="w"> </span>--check<span class="w"> </span>line1.jpg<span class="w"> </span>line2.jpg
+</code></pre></div>
+<p>A browser keeps every file of the pack, <code>config.json</code> included, under its address, so a pack made anew goes to a new address (a new folder or revision in <code>baseUrl</code>), never over the old one.</p>
+<p>The script downloads about 10 GB and needs no graphics card. <code>--fixtures frontend/src/lib</code> rewrites the two fixtures of the frontend's tests (the processor's output for synthetic images, and token ids with their text).</p>
+<p>What was measured, on 64 lines of <code>Riksarkivet/eval_htr_out_of_domain_lines</code> in Chromium on WebGPU: the pack reads with the same character error as the full-precision export (6.29 %), and 54 of the 64 lines token for token the same. A decoder with weights in 4 bits is 360 MB smaller and was not chosen: 0.4 points more character error. A line takes about 2.7 s on an NVIDIA card (0.2 s for the image, 1.7 s for the prompt, 23 ms a token).</p>
+<p>Two things in the pack are there for speed in the browser, and <code>config.json</code> and the export script say why: the loops of the model's linear-attention layers are kept on the processor (on the graphics card the prompt took 40 s), and the decoder scores only the last position.</p>
 <h2 id="gpu-server">GPU Server<a class="headerlink" href="#gpu-server" title="Permanent link">&para;</a></h2>
 <p>The frontend auto-detects a GPU server at <code>localhost:8080</code>. To use a remote GPU server:</p>
 <div class="highlight"><pre><span></span><code><span class="nv">VITE_GPU_SERVER</span><span class="o">=</span>https://my-gpu-server.example.com<span class="w"> </span>make<span class="w"> </span>dev

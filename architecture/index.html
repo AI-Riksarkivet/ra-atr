@@ -1066,7 +1066,7 @@
 2. Line Detection (YOLO, 229MB)
    Input: region crop → Output: line bounding boxes
 
-3. Transcription (TrOCR, 1.5–2.3GB by model)
+3. Transcription (TrOCR, 1.5–2.3GB by model, or MiniCPM-OCR, 2.2GB)
    Input: line crop → Output: text + confidence
 </code></pre></div>
 <h2 id="inference-modes">Inference Modes<a class="headerlink" href="#inference-modes" title="Permanent link">&para;</a></h2>
@@ -1074,7 +1074,8 @@
 <p>All models run in-browser via ONNX Runtime Web workers:
 - <code>worker-layout.ts</code> — RTMDet regions
 - <code>worker-detect.ts</code> — YOLO lines
-- <code>worker-transcribe.ts</code> — TrOCR encoder/decoder (pool of 1-8 workers)</p>
+- <code>worker-transcribe.ts</code> — TrOCR encoder/decoder (pool of 1-8 workers)
+- <code>worker-transcribe-minicpm.ts</code> — MiniCPM-OCR, for its profile: the same messages as the TrOCR worker, but on WebGPU (one worker)</p>
 <h3 id="gpu-server-optional">GPU Server (Optional)<a class="headerlink" href="#gpu-server-optional" title="Permanent link">&para;</a></h3>
 <p>When a GPU server URL is configured (auto-detected at localhost:8080):
 - Frontend sends image data to GPU server via fetch

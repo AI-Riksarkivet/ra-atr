@@ -991,12 +991,13 @@ make<span class="w"> </span>dev<span class="w">     </span><span class="c1"># St
 <h2 id="features">Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>In-browser HTR</strong> — ONNX Runtime Web (WASM) with multi-threaded inference</li>
+<li><strong>A choice of text models</strong> — Swedish Lion TrOCR on the processor, or MiniCPM-OCR on the graphics card (WebGPU)</li>
 <li><strong>GPU acceleration</strong> — Optional GPU server for faster inference</li>
 <li><strong>Export</strong> — ALTO XML, PAGE XML, JSON, plain text</li>
 <li><strong>i18n</strong> — Swedish and English</li>
 </ul>
 <h2 id="htr-pipeline">HTR Pipeline<a class="headerlink" href="#htr-pipeline" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>Layout Detection (RTMDet) → Line Detection (YOLO) → Transcription (TrOCR)
+<div class="highlight"><pre><span></span><code>Layout Detection (RTMDet) → Line Detection (YOLO) → Transcription (TrOCR or MiniCPM-OCR)
 </code></pre></div>
 <h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
 <ul>
