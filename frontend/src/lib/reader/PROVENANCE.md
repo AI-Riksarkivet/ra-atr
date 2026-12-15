@@ -4,9 +4,9 @@ The files here are the model-facing code of the page reader's upstream demo, tak
 `Borg93/diffu2`, folder `demo/`, at commit `8f4686fca9b2f2e0423f2da04314d1eae4c4b721` (15 December 2026). They read a page with the
 model `Gabriel/diffu-nemotron-parse-htr` on onnxruntime-web 1.31.1.
 
-**Licence.** The upstream repository carries no licence file. This code may be published with ra-atr
-(Apache-2.0) only once its author has permitted that; the grant is to be recorded here. Until then the branch
-that holds this folder is not pushed.
+**Licence.** The upstream repository carries no licence file. That this code may be published with ra-atr
+(Apache-2.0) was checked by ra-atr's owner, who confirmed it on 15 December 2026; the branch was published
+after that. A licence file upstream would replace this note.
 
 ra-atr's own code for the reader (state, start screen, documents, exports) lives outside this folder. Nothing
 here is formatted by Prettier (`frontend/.prettierignore`), and ESLint's `no-useless-assignment` is off for it

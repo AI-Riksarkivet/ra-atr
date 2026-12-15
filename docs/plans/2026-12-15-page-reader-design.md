@@ -305,6 +305,8 @@ separate piece of work in the backend's repository.
   copied files is **not pushed** and no pull request is opened: pushing would publish unlicensed code and cannot be
   taken back. The owner obtains the grant. Work proceeds locally meanwhile, and the CI commands (`npm ci`,
   `svelte-check`, the build) are run under Docker in place of CI. *Proposed and approved; the owner may lift it.*
+  **Lifted on 15 December 2026:** the owner checked and confirmed that the code may be published; the branch was
+  pushed after that (see `frontend/src/lib/reader/PROVENANCE.md`).
 - The files copied unchanged are formatted wider than ra-atr's 100 columns; they are listed in `.prettierignore`
   rather than reformatted.
 - No scan of an archive page is added to git: tests use synthetic answer strings, and the upstream example pages are
@@ -339,7 +341,7 @@ Three questions were put to the owner with a proposal each; all three were appro
 1. The pack on GPUs with `shader-f16`: upstream's ladder as it is (not `fast32w16d` everywhere).
 2. Autosave of reader documents to the shared backend: left out of this version (not included with a backend
    change).
-3. Pushing the branch before the upstream author's grant: not pushed.
+3. Pushing the branch before the upstream author's grant: not pushed until the owner confirmed it on 15 December 2026.
 
 ## Left to the builder
 
