@@ -29,6 +29,7 @@ make dev     # Start frontend dev server at http://localhost:5173
 ## Features
 
 - **In-browser HTR** — ONNX Runtime Web (WASM) with multi-threaded inference
+- **Page reader** — a whole-page model on WebGPU that reads a page in one pass, as blocks in reading order
 - **GPU acceleration** — Optional GPU server for faster inference
 - **Export** — ALTO XML, PAGE XML, JSON, plain text
 - **i18n** — Swedish and English
@@ -38,6 +39,11 @@ make dev     # Start frontend dev server at http://localhost:5173
 ```
 Layout Detection (RTMDet) → Line Detection (YOLO) → Transcription (TrOCR)
 ```
+
+The start screen also offers the **page reader**, a second way to read: one model
+(`Gabriel/diffu-nemotron-parse-htr`) takes the whole page and writes its text block by block, each block with
+a rectangle and a class. It runs in the browser on WebGPU (on the CPU without one, slowly) and gives no line
+positions. See [Frontend Architecture](docs/architecture/frontend.md#page-reader).
 
 ## Requirements
 
