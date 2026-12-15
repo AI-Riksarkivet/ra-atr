@@ -1,0 +1,1517 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Collaborative handwritten text recognition app for historical documents from Sweden&#x27;s National Archives.">
+      
+      
+        <meta name="author" content="carpelan">
+      
+      
+        <link rel="canonical" href="https://AI-Riksarkivet.github.io/ra-atr/plans/2026-12-15-page-reader-design/">
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.6">
+    
+    
+      
+        <title>Page reader in the browser: design - ra-atr</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="ra-atr" class="md-header__button md-logo" aria-label="ra-atr" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ra-atr
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Page reader in the browser: design
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/AI-Riksarkivet/ra-atr" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    AI-Riksarkivet/ra-atr
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../.." class="md-tabs__link">
+          
+  
+  ra-atr
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/" class="md-tabs__link">
+          
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../architecture/" class="md-tabs__link">
+          
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ra-atr" class="md-nav__button md-logo" aria-label="ra-atr" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    ra-atr
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/AI-Riksarkivet/ra-atr" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    AI-Riksarkivet/ra-atr
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ra-atr
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  ra-atr
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ra-atr
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting Started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting Started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick Start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Architecture
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/frontend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Frontend
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/inference.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inference Server
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/search.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Search Backend
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#intent" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Intent
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Goals
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#non-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Non-goals
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#anti-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Anti-goals
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-exists" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What exists
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What exists">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ra-atr-originmain-at-03597bf" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ra-atr (origin/main at 03597bf)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-model-repo-revision-894043daec2b2d27270f0777138d9c083208149f" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The model repo (revision 894043daec2b2d27270f0777138d9c083208149f)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-upstream-reader-borg93diffu2-demo-commit-8f4686f" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The upstream reader (Borg93/diffu2, <code>demo/</code>, commit 8f4686f)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#approaches" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Approaches
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The design
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-the-ported-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. The ported code
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-the-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. The runtime
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-model-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Model files
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-start-screen-and-loading" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Start screen and loading
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Reading
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-blocks-in-ra-atrs-document" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. Blocks in ra-atr's document
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-exports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7. Exports
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-the-backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        8. The backend
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        9. Documentation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Constraints
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Verification
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Decisions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#left-to-the-builder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Left to the builder
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/AI-Riksarkivet/ra-atr/edit/master/docs/plans/2026-12-15-page-reader-design.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/AI-Riksarkivet/ra-atr/raw/master/docs/plans/2026-12-15-page-reader-design.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
+    </a>
+  
+
+
+<h1 id="page-reader-in-the-browser-design">Page reader in the browser: design<a class="headerlink" href="#page-reader-in-the-browser-design" title="Permanent link">&para;</a></h1>
+<p>Date: 2026-12-15. Status: approved by the owner on 2026-12-15, with the three proposals under "Decisions" as proposed.</p>
+<h2 id="intent">Intent<a class="headerlink" href="#intent" title="Permanent link">&para;</a></h2>
+<p>ra-atr reads a page in three steps today: regions (RTMDet), lines (YOLO), then one TrOCR call per line. This adds a
+second way to read: the whole-page reader <code>Gabriel/diffu-nemotron-parse-htr</code> (a fine-tune of NVIDIA Nemotron 3.5
+Parse), run in the browser with onnxruntime-web. One call per page returns the text in reading order as blocks, each
+with a box and a class.</p>
+<p>Why: the owner wants this model to run as ONNX in the web browser, inside ra-atr. The model card reports 5.23 %
+character error rate on 195 test pages against 13.28 % for the YOLO + Swedish Lion pipeline that ra-atr runs today.</p>
+<h2 id="goals">Goals<a class="headerlink" href="#goals" title="Permanent link">&para;</a></h2>
+<ol>
+<li>A third choice on the start screen, beside Swedish Lion and Tridis, that loads the page reader.</li>
+<li>A page read on WebGPU in the browser, from the model's published browser packs, with nothing uploaded.</li>
+<li>The result in ra-atr's own viewer, transcription panel and exports, streaming while it is written.</li>
+<li>The existing line pipeline (both profiles, WASM and GPU-server modes) works as before.</li>
+</ol>
+<h2 id="non-goals">Non-goals<a class="headerlink" href="#non-goals" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The reader on ra-atr's optional GPU server. Browser only.</li>
+<li>Line or word positions for the reader's text. The model gives one box per block.</li>
+<li>The upstream demo's interface: its reading-room look, Details drawer, timings, profiler, <code>/desk</code> and <code>/webnn</code> pages.</li>
+<li>Running the line pipeline and the reader on the same page in one session. The choice is made on the start screen.</li>
+<li>Training, export or changes to the model repo.</li>
+</ul>
+<h2 id="anti-goals">Anti-goals<a class="headerlink" href="#anti-goals" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Invented geometry.</strong> No line box that the model did not give may reach an export, the canvas or the backend as if
+  it were a line box.</li>
+<li><strong>A silently wrong reading.</strong> The upstream self-check exists because some WebGPU drivers compute the fused attention
+  wrongly. A pack whose probe failed is never read with. Do not port the reader without the self-check.</li>
+<li><strong>A regression in the line pipeline</strong> from the runtime upgrade.</li>
+</ul>
+<h2 id="what-exists">What exists<a class="headerlink" href="#what-exists" title="Permanent link">&para;</a></h2>
+<h3 id="ra-atr-originmain-at-03597bf">ra-atr (origin/main at 03597bf)<a class="headerlink" href="#ra-atr-originmain-at-03597bf" title="Permanent link">&para;</a></h3>
+<ul>
+<li>SvelteKit static site, Svelte 5, <code>onnxruntime-web</code> ^1.24.3 on the WASM provider. Workers: <code>worker-layout.ts</code>,
+  <code>worker-detect.ts</code>, <code>worker-transcribe.ts</code> (a pool). Each sets <code>ort.env.wasm.wasmPaths</code> to the jsDelivr copy of
+  1.24.3 outside dev.</li>
+<li><code>lib/model-config.ts</code>: <code>MODEL_PROFILES</code> (<code>swedish-lion</code>, <code>tridis</code>), each a base URL with five fixed file names. The
+  choice is kept in localStorage (<code>ra-atr-model</code>). Models are kept in Cache Storage, one cache per profile.</li>
+<li><code>routes/+page.svelte</code>: choose a profile, then <code>ModePicker</code> (in the browser, or a GPU server), then <code>ModelManager</code>
+  shows the download; when <code>appState.htr.modelsReady</code> it goes to <code>/viewer</code>.</li>
+<li><code>lib/worker-state.svelte.ts</code> (<code>HTRWorkerState</code>): owns the workers and the run API the viewer uses (<code>run</code>,
+  <code>runMultiple</code>, <code>transcribeRegion</code>, <code>cancelRegion</code>, <code>stopAll</code>, <code>addImage</code>, <code>removeImage</code>, <code>modelsReady</code>, <code>stage</code>,
+  <code>modelProgress</code>, <code>pending*</code>). It already branches on <code>isGpuServerEnabled()</code> inside <code>run</code> and <code>transcribeRegion</code>.
+  Results reach <code>app-state.svelte.ts</code> through callbacks: <code>onRegionDetected</code> (line boxes first), then <code>onToken</code> and
+  <code>onLineComplete</code> per line.</li>
+<li><code>lib/types.ts</code>: an <code>ImageDocument</code> holds <code>lines: Line[]</code> (each with a required <code>bbox</code> and <code>confidence</code>) and
+  <code>groups: LineGroup[]</code> (name, <code>lineIds</code>, optional <code>rect</code>, optional <code>regionId</code>).</li>
+<li><code>DocumentViewer.svelte</code> draws a box, a text overlay and a colour dot per line from <code>line.bbox</code>, and each group's
+  <code>rect</code> with a label. <code>TranscriptionPanel.svelte</code> lists groups and lines, shows a crop preview per line and a
+  confidence badge per line.</li>
+<li><code>lib/export.ts</code>: plain text, JSON, ALTO 4.4 and PAGE 2019, all built from line boxes.</li>
+<li>With a backend (<code>lib/api.ts</code>), documents from a Riksarkivet volume autosave as groups of lines, each line with a
+  <code>bbox</code> and <code>source: 'htr' | 'human'</code>.</li>
+<li>Riksarkivet pages are fetched at <code>/full/max/</code>.</li>
+<li>CI: <code>npm ci</code>, <code>svelte-check --threshold error</code>, <code>npm run build</code>. vitest is configured; the repo has no tests.</li>
+</ul>
+<h3 id="the-model-repo-revision-894043daec2b2d27270f0777138d9c083208149f">The model repo (revision 894043daec2b2d27270f0777138d9c083208149f)<a class="headerlink" href="#the-model-repo-revision-894043daec2b2d27270f0777138d9c083208149f" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>onnx/web/fast32w16d/</code> is the default browser pack, 1.44 GB: <code>vision_encoder.onnx</code> (+ data, 879 MB),
+  <code>decoder_model_merged.onnx</code> (+ data, 231 MB), <code>draft.onnx</code> (+ data, 181 MB), <code>table_t.bin</code> (149 MB). Weights are
+  stored in float16 and computed in float32, so <code>shader-f16</code> is not needed. The draft proposes 16 tokens and the
+  decoder verifies them in one call; the text is the one-token loop's.</li>
+<li>Fallbacks: <code>onnx/web/fast32w16/</code> (no draft), <code>onnx/web/fast16/</code> (float16 vision encoder), <code>onnx/web/q8v/</code> (8-bit),
+  <code>onnx/fp16/</code> (three graphs, 1.4 GB, for the CPU: one to two minutes a page, up to 5.4 GB of memory).</li>
+<li><code>tokenizer.json</code> (7.6 MB) and <code>tokenizer_config.json</code> at the repo root.</li>
+<li>The Hub serves these with <code>access-control-allow-origin</code> and byte ranges (checked).</li>
+<li>Licence of the model: OpenMDW-1.1.</li>
+</ul>
+<h3 id="the-upstream-reader-borg93diffu2-demo-commit-8f4686f">The upstream reader (Borg93/diffu2, <code>demo/</code>, commit 8f4686f)<a class="headerlink" href="#the-upstream-reader-borg93diffu2-demo-commit-8f4686f" title="Permanent link">&para;</a></h3>
+<p><code>demo/src/lib/reader/</code>, about 4,900 lines, onnxruntime-web 1.31.1 and <code>@huggingface/tokenizers</code> 0.2.0:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Lines</th>
+<th>What</th>
+<th>Depends on the runtime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>answer.ts</code></td>
+<td>106</td>
+<td>the raw answer split into blocks (class, box, text), also while it streams</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>preprocess.ts</code></td>
+<td>313</td>
+<td>the processor's resize and normalisation, the position weights</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>runner.ts</code></td>
+<td>759</td>
+<td>the graphs and the decoding loop under the published rule</td>
+<td>handed in</td>
+</tr>
+<tr>
+<td><code>draft.ts</code></td>
+<td>154</td>
+<td>draft-and-verify decoding</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>fast-decode.ts</code></td>
+<td>45</td>
+<td>a faster tokenizer decode</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>half.ts</code></td>
+<td>31</td>
+<td>float16 to float32</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>selfcheck.ts</code></td>
+<td>575</td>
+<td>the probe's judgement and the ladder that picks the pack</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>download.ts</code></td>
+<td>275</td>
+<td>parallel range downloads, files kept in OPFS (<code>htr-packs</code>)</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>gpu-kind.ts</code></td>
+<td>54</td>
+<td>the adapter in words</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>speed.ts</code></td>
+<td>82</td>
+<td>is this GPU too slow for a full-size page</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>startup.ts</code></td>
+<td>173</td>
+<td>start-up timings for the Details drawer</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>profile.ts</code></td>
+<td>125</td>
+<td>the runtime's profile as text</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>types.ts</code></td>
+<td>403</td>
+<td>the packs table and the worker's messages</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>reader.worker.ts</code></td>
+<td>1,701</td>
+<td>sessions, provider choice, self-check, warm-up, reads</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>reader.svelte.ts</code></td>
+<td>149</td>
+<td><code>ReaderClient</code>: the page's handle on the worker</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>Other pieces: <code>static/selfcheck/</code> (two probe graphs, <code>probe.json</code>, <code>expected.bin</code>, 335 KB together),
+<code>scripts/copy_ort.mjs</code> (copies the runtime's <code>ort-wasm-simd-threaded.asyncify.{mjs,wasm}</code> into <code>static/ort/</code> so the
+site serves them itself), <code>src/lib/export.ts</code> (ALTO and PAGE from blocks; adapted from ra-atr's own <code>export.ts</code>),
+and unit tests under <code>test/</code> written for <code>bun test</code>.</p>
+<p>The worker's contract: <code>initialize</code> (pack <code>auto</code>, backend <code>auto</code>, base URLs) resolves when a pack is ready; <code>read</code>
+takes an image <code>Blob</code> and posts <code>page</code>, then <code>tokens</code> (the raw answer so far, at most every 80 ms), then a result with
+<code>blocks</code>, <code>raw</code> and <code>finish</code> (<code>stop</code>, <code>length</code> or <code>stopped</code>). Requests run one at a time. A read can be cancelled; a
+page too large for the device's buffers fails with <code>PageTooLarge</code> and a <code>fitSide</code>.</p>
+<p><strong>The upstream repo has no licence file.</strong> ra-atr is Apache-2.0.</p>
+<h2 id="approaches">Approaches<a class="headerlink" href="#approaches" title="Permanent link">&para;</a></h2>
+<p><strong>A. Port the upstream reader core and keep ra-atr's interface. Chosen by the owner.</strong> The model-facing code is
+reused, with the self-check and the draft model. Cost: the runtime upgrade for the whole app, and the upstream
+author's permission.</p>
+<p><strong>B. A lean reader written from the published ONNX contracts.</strong> About 700 lines of our own against the pack without
+the draft. No licence question, but slower reading, no self-check, and preprocessing parity re-derived. Rejected: it
+redoes correctness work that exists.</p>
+<p><strong>C. Link or embed the upstream demo.</strong> A day's work, but not integration: no ra-atr volumes, editing or exports.</p>
+<h2 id="the-design">The design<a class="headerlink" href="#the-design" title="Permanent link">&para;</a></h2>
+<h3 id="1-the-ported-code">1. The ported code<a class="headerlink" href="#1-the-ported-code" title="Permanent link">&para;</a></h3>
+<ul>
+<li>New folder <code>frontend/src/lib/reader/</code>.</li>
+<li><strong>Copied unchanged</strong> (so a later upstream change can be diffed in): <code>answer.ts</code>, <code>preprocess.ts</code>, <code>runner.ts</code>,
+  <code>draft.ts</code>, <code>fast-decode.ts</code>, <code>half.ts</code>, <code>selfcheck.ts</code>, <code>download.ts</code>, <code>gpu-kind.ts</code>, <code>speed.ts</code>. Changes are
+  allowed only where ra-atr's TypeScript or lint settings force them, and each is noted in the provenance file.</li>
+<li><strong>Trimmed</strong>: <code>reader.worker.ts</code> and <code>types.ts</code> lose the profiler (<code>profile</code> request, <code>profile.ts</code>), the start-up
+  timings (<code>startup.ts</code>), GPU-program counting, the verbose log, and the URL-parameter test switches. The part of
+  the console tap that reads where the runtime placed each node stays: the self-check counts a probe whose
+  attention nodes ran on the CPU as failed. <code>ReaderClient</code> loses <code>profile</code> and <code>log</code>. What stays: the self-check and its ladder, pack and backend
+  choice <code>auto</code>, the draft path, the warm-up, the speed measurement, reads with streaming, cancel, <code>PageTooLarge</code>.</li>
+<li><strong>Not ported</strong>: every <code>.svelte</code> file, <code>desk/</code>, <code>webnn</code>, <code>offer.ts</code>, <code>i18n</code>, <code>riksarkivet.ts</code>, the e2e scripts,
+  the example pages.</li>
+<li><code>frontend/static/selfcheck/</code> gets the four probe files, unchanged.</li>
+<li>A provenance file in <code>lib/reader/</code> names the upstream repository, the commit (8f4686f), the files taken, which
+  are unchanged and what was cut from the others.</li>
+</ul>
+<p><em>My call:</em> trimming the worker rather than taking it whole. It removes about a third of it and every feature ra-atr
+has no interface for. The price is a manual merge when upstream's worker changes.</p>
+<h3 id="2-the-runtime">2. The runtime<a class="headerlink" href="#2-the-runtime" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>onnxruntime-web</code> goes to exactly <code>1.31.1</code> (the version upstream tested), with <code>onnxruntime-common</code> at the same
+  version and <code>@huggingface/tokenizers</code> at <code>0.2.0</code>. <code>@webgpu/types</code> as a dev dependency.</li>
+<li>The reader worker imports <code>onnxruntime-web/webgpu</code> and loads the asyncify build from this site (<code>/ort/</code>). A script
+  run before <code>dev</code> and <code>build</code> copies the two files from <code>node_modules</code> into <code>frontend/static/ort/</code> (git-ignored).
+  It runs on Node (the repo uses npm, not bun). The Makefile's <code>deploy</code> and the Docker and Dagger builds must still
+  carry <code>ort/</code> and <code>selfcheck/</code> into what they ship.</li>
+<li>The three existing workers keep the WASM provider. Their <code>wasmPaths</code> must point at the files of the installed
+  version. <em>My call:</em> serve those from this site too (the same copy script), so that no worker depends on a CDN
+  version string that can drift from <code>package.json</code>. If that proves awkward, bumping the CDN version to 1.31.1 is
+  acceptable.</li>
+</ul>
+<h3 id="3-model-files">3. Model files<a class="headerlink" href="#3-model-files" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Base URLs point at the model repo at a <strong>pinned revision</strong> (894043d…), not <code>main</code>:
+  <code>…/resolve/&lt;revision&gt;/onnx/web/</code> for the packs, with <code>packFolders: { fp16: '../fp16' }</code>, and
+  <code>…/resolve/&lt;revision&gt;/</code> for the tokenizer. The packs table hard-codes file sizes, so the revision and the table
+  move together. One constant holds the revision.</li>
+<li><strong>Which pack is read with.</strong> Upstream's ladder is kept as it is (<code>selfcheck.ts</code> unchanged): on an adapter with
+  <code>shader-f16</code> whose probes pass it takes <code>fast16v</code> (the float16 vision encoder, upstream's default since
+  14 December: 0.70 to 0.75 of the wait on an Intel integrated GPU, the same error rate, but every box and class
+  tag kept on 56 of 65 test pages against 64); otherwise <code>fast32w16d</code>; then the fallbacks. <em>Proposed and approved
+  (see Decisions).</em> The alternative was to read with <code>fast32w16d</code> everywhere, which the model card describes as
+  the default, at the price of a change to the ladder.</li>
+<li>No Hugging Face token is sent for these files (the repo is public; upstream's downloader takes no headers).</li>
+<li>Files are kept in OPFS by upstream's <code>download.ts</code> (folder <code>htr-packs</code>), not in ra-atr's Cache Storage.
+  <code>clearModelCache()</code> in <code>model-cache.ts</code> (exported, not yet called from the interface) must also remove that
+  folder, so that one call still clears everything ra-atr stored.</li>
+</ul>
+<h3 id="4-start-screen-and-loading">4. Start screen and loading<a class="headerlink" href="#4-start-screen-and-loading" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The first screen lists three choices. The third is the page reader, with its name, one line of description and its
+  size ("~1.4 GB").</li>
+</ul>
+<div class="highlight"><pre><span></span><code>  Choose a model
+  ┌───────────────────────────────────────────────┐
+  │ Swedish Lion                                   │
+  │ 17th–19th century Swedish handwriting   ~1.8 GB│
+  ├───────────────────────────────────────────────┤
+  │ Tridis (Medieval)                              │
+  │ Medieval Latin and Scandinavian…        ~2.6 GB│
+  ├───────────────────────────────────────────────┤
+  │ Page reader (diffu)                    WebGPU  │
+  │ Reads a whole page in one pass          ~1.4 GB│
+  └───────────────────────────────────────────────┘
+</code></pre></div>
+<ul>
+<li>Choosing it skips <code>ModePicker</code> (there is no GPU-server option for it) and starts the load at once. The load screen
+  shows the worker's real state: self-check, download (MB of MB), sessions, warm-up. When ready it goes to <code>/viewer</code>.</li>
+<li><strong>Without WebGPU</strong> (<code>navigator.gpu</code> missing, or only a software adapter) the ladder falls back to the CPU pack.
+  The card then says so before the download starts: about one to two minutes a page and several GB of memory, with
+  a button to go on anyway. <em>My call:</em> allow it with that warning rather than block it. <em>Changed while building:</em>
+  the first CPU read in a browser failed. The one to two minutes and 4.4 to 5.4 GB are the model repository's
+  numbers for Python; in a browser the CPU path is WebAssembly, whose memory ends at 4 GB, and the vision encoder's
+  attention does not fit for a full-size page (<code>std::bad_alloc</code>; 1536 px on the longer side failed too, 1280 px
+  read to the end in 25 s on this 20-core machine). So on the CPU a page is scaled down to a patch count that fits
+  (<code>reader-size.ts</code>), the page says at which size it was read, and the card's warning says that pages are read at
+  a reduced size.</li>
+<li>The choice is kept in localStorage like the profiles. It is not a <code>ModelProfile</code> (it has no five-file layout); how
+  the selection type is widened is left to the builder.</li>
+<li>In this mode the layout, line-detection and transcription workers load no models, and the pool-size control is
+  hidden.</li>
+<li>Strings in Swedish and English in <code>i18n.svelte.ts</code>.</li>
+</ul>
+<h3 id="5-reading">5. Reading<a class="headerlink" href="#5-reading" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>HTRWorkerState</code> gains a third branch beside WASM and GPU server, or a sibling class with the same surface; the
+  viewer keeps calling <code>run</code>, <code>runMultiple</code>, <code>transcribeRegion</code>, <code>stopAll</code>. Which of the two is left to the builder.</li>
+<li><strong>Run on a page</strong> reads the whole image.</li>
+<li><strong>A region drawn by the user</strong> is cut out and read as a page of its own; block boxes are shifted back into the
+  image's coordinates. This is how a two-page opening is read: the model takes one page per image, and the model card
+  says to cut an opening at its fold. <em>My call.</em></li>
+<li><strong>Several pages</strong> are read one after another (the worker runs one request at a time).</li>
+<li><strong>Stop.</strong> The viewer has no Stop control today (<code>stopAll</code> has no caller). Reader mode gets one: it aborts the
+  read, what was written is kept, and the page is marked as stopped.</li>
+<li>A read that ends with <code>finish: 'length'</code> hit the token limit and is incomplete. Decoding is deterministic, so
+  reading it again gives the same cut-off answer. The page is marked "incomplete: read it in regions", and is not
+  presented as a finished reading. No per-read token limit is added.</li>
+<li><code>PageTooLarge</code>: the page shows the error with one action, "Read scaled down", which reads at the <code>fitSide</code> the
+  worker returned. Not automatic, because a smaller page reads worse.</li>
+<li>On a GPU the speed measurement finds too slow, upstream reads at a reduced size unless the visitor chose one.
+  Keep that behaviour and say on the page that it was read scaled down.</li>
+<li>Riksarkivet pages are fetched as today (<code>/full/max/</code>); the reader's preprocessing resizes them. Whether to fetch
+  at <code>!2048,2048</code> in reader mode, as upstream does, is left to the builder.</li>
+</ul>
+<h3 id="6-blocks-in-ra-atrs-document">6. Blocks in ra-atr's document<a class="headerlink" href="#6-blocks-in-ra-atrs-document" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Each finished block becomes a <code>LineGroup</code>: its <code>rect</code> is the block's box in image pixels, its name the class and a
+  running number ("Text 3"). The group is marked as a reader block and keeps the class (two new optional fields on
+  <code>LineGroup</code>).</li>
+<li>Each line of the block's text (split on the model's newlines) becomes a <code>Line</code> in that group. <code>Line.bbox</code> stays
+  required in the type: a reader line carries <strong>its block's rect</strong> there, so that code which only needs "where is
+  this line, roughly" (jump to it, copy the line's image) keeps working. <em>My call</em>, in place of
+  making <code>bbox</code> optional across the viewer.</li>
+<li>Everything that <strong>shows or publishes</strong> line geometry treats reader groups at block level:</li>
+<li>The canvas draws the block's rectangle and label, and no per-line boxes or dots. The text overlay for a reader
+    block is the block's text laid out inside its rectangle, not one line per box. Hovering a line highlights its
+    block.</li>
+<li>The panel shows no per-line confidence badge (the model gives none; <code>confidence</code> is stored as 0 and never shown
+    or exported for reader lines). Copying a line's image copies its block.</li>
+<li>While a page is being written, the block in progress has only its top-left corner (the model writes the closing
+  corner and the class after the text). It shows in the panel as text under "…" and gets its rectangle when it
+  closes. The existing callbacks (boxes first, text after) do not fit this; a new callback carrying the blocks so
+  far is needed. Line ids must stay stable across updates so that the panel does not flicker and an edit made while
+  a later block streams is not lost.</li>
+<li>Lines stay editable, as today. The line-end mark <code>¬</code> is kept as written.</li>
+<li><strong>Reads are recorded.</strong> Every read (the whole page, or one drawn region) has an id and its extent, kept on the
+  document, and its groups carry that id.</li>
+<li><strong>A region drawn over existing blocks.</strong> Today a marquee that contains the centre of a line selects (a no-op in
+  the viewer) and starts no read; with reader lines carrying their block's rect, that would block drawing over a
+  page already read. In reader mode a drawn region always starts a region read, and every block whose centre lies
+  inside the region is removed first, whichever read it came from, together with any block the region's own
+  centre lies in. So: Run on an opening, see a bad reading, draw the left half, draw the right half, and the page
+  holds two region reads and no leftovers. <em>Changed while building:</em> the second clause was added after the first
+  real read, where the model wrote the whole page as one block. A region drawn inside such a block does not
+  contain its centre, so under the first clause alone the old block stayed under the new ones and its text was on
+  the page (and in the exports) twice.</li>
+<li><strong>Reading a page again.</strong> Today a re-run reads each existing group's <code>rect</code> as a region. For the reader that
+  would read every block as a page of its own, which is wrong. Instead: if the document has region reads, each is
+  repeated and replaces its own groups, and other blocks are left alone; if it has only the whole-page read, the
+  whole page is read again. A group with no read record (made by the line pipeline, or loaded from the backend) is
+  treated as a drawn region: its <code>rect</code> is read and its blocks replace it. As today, there is no confirmation and
+  edits in the replaced groups are lost.</li>
+<li>Deleting a reader group removes that block only.</li>
+</ul>
+<h3 id="7-exports">7. Exports<a class="headerlink" href="#7-exports" title="Permanent link">&para;</a></h3>
+<p>For reader groups, follow the shapes upstream settled in <code>demo/src/lib/export.ts</code>:</p>
+<ul>
+<li><strong>ALTO 4.4</strong>: a <code>TextBlock</code> per block with its box and its class as a tag (<code>OtherTag</code>, <code>TAGREFS</code>); a <code>TextLine</code>
+  per text line <strong>without coordinates</strong> (the schema's position attributes are optional); a <code>String</code> per word,
+  without <code>WC</code>.</li>
+<li><strong>PAGE 2019</strong>: a <code>TextRegion</code> per block with its box, its class in <code>custom="structure {type:…}"</code>, and the block's
+  text as the region's own <code>TextEquiv</code>, lines kept as newlines. No <code>TextLine</code> (PAGE requires <code>Coords</code> on it).</li>
+<li><strong>JSON</strong>: groups carry <code>class</code> and <code>rect</code>; reader lines carry text only.</li>
+<li><strong>Plain text</strong>: blocks in the model's reading order, not sorted by <code>bbox.y</code> as today.</li>
+<li>The page's width and height in ALTO come from the image, not from the outermost line boxes.</li>
+<li>A document made by the line pipeline exports exactly as today.</li>
+</ul>
+<h3 id="8-the-backend">8. The backend<a class="headerlink" href="#8-the-backend" title="Permanent link">&para;</a></h3>
+<p>Autosave posts lines with a <code>bbox</code>, and loading (<code>populateFromBackend</code>) rebuilds every saved line as an ordinary
+line with that <code>bbox</code>; <code>TranscriptionGroup</code> has no field for a block's class or for the reader mark. A reader page
+saved and loaded again would come back as stacked line boxes, which is the invented geometry this design forbids.
+So in this version <strong>documents read by the reader are not autosaved</strong>, and the panel says so. <em>Proposed and
+approved (see Decisions).</em> Saving them properly needs a change to the backend's format, which is a
+separate piece of work in the backend's repository.</p>
+<h3 id="9-documentation">9. Documentation<a class="headerlink" href="#9-documentation" title="Permanent link">&para;</a></h3>
+<ul>
+<li>README: the reader beside the three-step pipeline. <code>docs/architecture/frontend.md</code>: the reader worker, the packs,
+  the self-check, OPFS. <code>docs/getting-started/configuration.md</code>: the pinned revision.</li>
+<li>No person's name in any of it; the upstream project is named by its repository.</li>
+</ul>
+<h2 id="constraints">Constraints<a class="headerlink" href="#constraints" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Licence.</strong> The upstream repository is public but has no licence. Until its author has permitted reuse under
+  Apache-2.0 (a licence file upstream, or a written grant recorded in the provenance file), the branch with the
+  copied files is <strong>not pushed</strong> and no pull request is opened: pushing would publish unlicensed code and cannot be
+  taken back. The owner obtains the grant. Work proceeds locally meanwhile, and the CI commands (<code>npm ci</code>,
+  <code>svelte-check</code>, the build) are run under Docker in place of CI. <em>Proposed and approved; the owner may lift it.</em>
+  <strong>Lifted on 15 December 2026:</strong> the owner checked and confirmed that the code may be published; the branch was
+  pushed after that (see <code>frontend/src/lib/reader/PROVENANCE.md</code>).</li>
+<li>The files copied unchanged are formatted wider than ra-atr's 100 columns; they are listed in <code>.prettierignore</code>
+  rather than reformatted.</li>
+<li>No scan of an archive page is added to git: tests use synthetic answer strings, and the upstream example pages are
+  not copied.</li>
+<li>Cross-origin isolation (COOP and COEP) stays as it is; the Hub's CORS headers satisfy both <code>require-corp</code> (dev)
+  and <code>credentialless</code> (the Space).</li>
+<li>This host has no Node; npm runs in <code>node:22-slim</code> under Docker.</li>
+<li>Work happens on a feature branch off <code>origin/main</code>, never on <code>security-fixes</code> (an open pull request).</li>
+<li>Commits are small, one logical step each.</li>
+</ul>
+<h2 id="verification">Verification<a class="headerlink" href="#verification" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Unit tests</strong> (vitest): the upstream tests of the modules kept (<code>draft</code>, <code>half</code>, <code>selfcheck</code>, <code>fast-decode</code>,
+   <code>gpu-kind</code>, <code>speed</code>), moved from <code>bun test</code> to vitest; new tests for blocks-to-document (including an open block
+   and stable ids across updates), the region offset, and each export for a reader document. The ALTO and PAGE
+   outputs are validated against their XSDs.</li>
+<li><strong>A real read</strong>: Chromium with WebGPU on this machine's GPU, a page read end to end through ra-atr's own
+   interface, with the self-check passing. On this machine the ladder is expected to choose <code>fast32w16d</code>
+   (Chromium hides <code>shader-f16</code> on NVIDIA under Vulkan with this driver), so the half-precision rung is <strong>not
+   verified here</strong>: it rests on upstream's measurements until a page is read on a GPU with <code>shader-f16</code>. The reference is the same image read by the
+   model repo's <code>onnx/run_onnx.py --published</code>; the two answers must have the same number of blocks and differ by
+   under 1 % of characters (upstream measured 63 of 65 pages token-identical, so exact equality is not required).</li>
+<li><strong>The CPU fallback</strong>: one page read with WebGPU disabled, to completion.</li>
+<li><strong>No regression</strong>: one page through Swedish Lion on WASM after the runtime upgrade, with the same text as on
+   <code>origin/main</code> before it.</li>
+<li><code>svelte-check</code>, the build, eslint and prettier pass; CI is green.</li>
+</ol>
+<h2 id="decisions">Decisions<a class="headerlink" href="#decisions" title="Permanent link">&para;</a></h2>
+<p>Three questions were put to the owner with a proposal each; all three were approved as proposed.</p>
+<ol>
+<li>The pack on GPUs with <code>shader-f16</code>: upstream's ladder as it is (not <code>fast32w16d</code> everywhere).</li>
+<li>Autosave of reader documents to the shared backend: left out of this version (not included with a backend
+   change).</li>
+<li>Pushing the branch before the upstream author's grant: not pushed until the owner confirmed it on 15 December 2026.</li>
+</ol>
+<h2 id="left-to-the-builder">Left to the builder<a class="headerlink" href="#left-to-the-builder" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Whether the reader lives inside <code>HTRWorkerState</code> or beside it, and the exact callback and selection types.</li>
+<li>How the trimmed worker is cut, as long as the kept list in section 1 holds.</li>
+<li>The layout of the text overlay inside a block's rectangle.</li>
+<li>The fetch size of Riksarkivet pages in reader mode.</li>
+<li>File and component names.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 carpelan
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.tabs.link","content.tooltips","content.footnote.tooltips","navigation.footer","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
+      
+    
+  </body>
+</html>

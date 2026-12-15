@@ -621,6 +621,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#page-reader" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Page reader
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#gpu-server" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -937,6 +948,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#page-reader" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Page reader
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#gpu-server" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1181,6 +1203,32 @@
 <p>The script downloads about 10 GB and needs no graphics card. <code>--fixtures frontend/src/lib</code> rewrites the two fixtures of the frontend's tests (the processor's output for synthetic images, and token ids with their text).</p>
 <p>What was measured, on 64 lines of <code>Riksarkivet/eval_htr_out_of_domain_lines</code> in Chromium on WebGPU: the pack reads with the same character error as the full-precision export (6.29 %), and 54 of the 64 lines token for token the same. A decoder with weights in 4 bits is 360 MB smaller and was not chosen: 0.4 points more character error. A line takes about 2.7 s on an NVIDIA card (0.2 s for the image, 1.7 s for the prompt, 23 ms a token).</p>
 <p>Two things in the pack are there for speed in the browser, and <code>config.json</code> and the export script say why: the loops of the model's linear-attention layers are kept on the processor (on the graphics card the prompt took 40 s), and the decoder scores only the last position.</p>
+<h2 id="page-reader">Page reader<a class="headerlink" href="#page-reader" title="Permanent link">&para;</a></h2>
+<p>The page reader's files are not configured by <code>VITE_MODEL_BASE</code>. They come from the model repository
+<code>Gabriel/diffu-nemotron-parse-htr</code> at one pinned revision, set in <code>frontend/src/lib/reader-config.ts</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>READER_REPO</code></td>
+<td><code>Gabriel/diffu-nemotron-parse-htr</code></td>
+</tr>
+<tr>
+<td><code>READER_REVISION</code></td>
+<td><code>894043daec2b2d27270f0777138d9c083208149f</code></td>
+</tr>
+</tbody>
+</table>
+<p>The table of packs in <code>frontend/src/lib/reader/types.ts</code> hard-codes the size of every file, so the revision and
+that table are changed together (with the upstream code they come from, see
+<code>frontend/src/lib/reader/PROVENANCE.md</code>). No Hugging Face token is sent for these files.</p>
+<p>The page reader needs a browser with WebGPU and a graphics card for usable speed; without one it runs on the
+CPU. The site must be cross-origin isolated (COOP and COEP headers), as for the line pipeline.</p>
 <h2 id="gpu-server">GPU Server<a class="headerlink" href="#gpu-server" title="Permanent link">&para;</a></h2>
 <p>The frontend auto-detects a GPU server at <code>localhost:8080</code>. To use a remote GPU server:</p>
 <div class="highlight"><pre><span></span><code><span class="nv">VITE_GPU_SERVER</span><span class="o">=</span>https://my-gpu-server.example.com<span class="w"> </span>make<span class="w"> </span>dev
