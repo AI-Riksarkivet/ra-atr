@@ -81,6 +81,36 @@ export interface LineGroup {
 	regionId?: string;
 	/** Region bounds in image coordinates (persists until group deleted) */
 	rect?: { x: number; y: number; w: number; h: number };
+	/**
+	 * A block written by the page reader. The model gives one rectangle a block (`rect`, once the block is
+	 * closed) and no line positions: the group's lines carry the block's rectangle in `bbox`, and nothing
+	 * may draw or export a position for a single line of it.
+	 */
+	reader?: boolean;
+	/** A reader block's class as the model named it (Text, Title, Table, ...), once the block is closed. */
+	blockClass?: string;
+	/** The read that wrote this group (`PageRead.id`). */
+	readId?: string;
+}
+
+/** One read by the page reader: the whole image, or a region the user drew, read as a page of its own. */
+export interface PageRead {
+	id: string;
+	/** What was read, in image pixels. */
+	rect: { x: number; y: number; w: number; h: number };
+	whole: boolean;
+	/**
+	 * `reading` until the answer ends; `done`: the model ended it; `incomplete`: the token limit cut it off;
+	 * `stopped`: the user stopped it; `error`: it failed (`error` says why).
+	 */
+	status: 'reading' | 'done' | 'incomplete' | 'stopped' | 'error';
+	error?: string;
+	/** After a `PageTooLarge` error: the longer side at which this page fits the GPU. */
+	fitSide?: number;
+	/** The longer side the image was scaled down to before it was read; unset: read as it is. */
+	scaledTo?: number;
+	/** The group of each block of the answer, by the block's place in it. */
+	groupIds: string[];
 }
 
 export interface ImageDocument {
@@ -98,4 +128,9 @@ export interface ImageDocument {
 	pageNumber?: number;
 	/** True if image has not been fetched yet */
 	placeholder?: boolean;
+	/** The page reader's reads of this image, oldest first. */
+	reads?: PageRead[];
+	readCounter?: number;
+	/** The image's size in pixels, known once the page reader has decoded it. */
+	imageSize?: { width: number; height: number };
 }
