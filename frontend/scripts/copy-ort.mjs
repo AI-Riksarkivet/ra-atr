@@ -3,7 +3,7 @@
 // The version is in the path (vite.config.ts gives it to the code as __ORT_BASE__): the file names carry no
 // hash, so behind a cache a new .mjs could otherwise meet an old .wasm after an upgrade.
 //   jsep      the build `onnxruntime-web` loads: the layout, line and transcription workers (WASM provider)
-//   asyncify  the build `onnxruntime-web/webgpu` loads: the page reader's worker
+//   asyncify  the build `onnxruntime-web/webgpu` loads: the MiniCPM-OCR worker and the page reader's worker
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

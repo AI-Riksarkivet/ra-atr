@@ -29,6 +29,7 @@ make dev     # Start frontend dev server at http://localhost:5173
 ## Features
 
 - **In-browser HTR** — ONNX Runtime Web (WASM) with multi-threaded inference
+- **A choice of text models** — Swedish Lion TrOCR on the processor, or MiniCPM-OCR on the graphics card (WebGPU)
 - **Page reader** — a whole-page model on WebGPU that reads a page in one pass, as blocks in reading order
 - **GPU acceleration** — Optional GPU server for faster inference
 - **Export** — ALTO XML, PAGE XML, JSON, plain text
@@ -37,7 +38,7 @@ make dev     # Start frontend dev server at http://localhost:5173
 ## HTR Pipeline
 
 ```
-Layout Detection (RTMDet) → Line Detection (YOLO) → Transcription (TrOCR)
+Layout Detection (RTMDet) → Line Detection (YOLO) → Transcription (TrOCR or MiniCPM-OCR)
 ```
 
 The start screen also offers the **page reader**, a second way to read: one model

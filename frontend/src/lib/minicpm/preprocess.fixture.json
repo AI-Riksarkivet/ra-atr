@@ -1,0 +1,124 @@
+{
+	"formula": "v(x, y, c) = (3x^2 + 5y^2 + 7xy + 61c + 11((x >> 3) ^ (y >> 2))) mod 256",
+	"cases": [
+		{
+			"width": 1500,
+			"height": 130,
+			"rows": 10,
+			"cols": 108,
+			"pixelValues": "54709114a4dd04ad6c0f891e8cc5283e8421e752488adc54f4967591c23b2c68",
+			"first": [
+				-1.0,
+				-0.9764705896377563,
+				-0.9058823585510254,
+				-0.7882353067398071,
+				-0.6392157077789307,
+				-0.4274509847164154
+			],
+			"positionIds": "9c22950b75d62b03f8b7322e8faf59ca0304ad945b9a694c92ce809fed55804f",
+			"mergeIndex": "caa4634bd0d64a245e38acef78e662406c1b100dc9073d4f30eed91887e93a51"
+		},
+		{
+			"width": 300,
+			"height": 40,
+			"rows": 12,
+			"cols": 88,
+			"pixelValues": "3fdc9b3924fad177774cbcc30df84a616130347047139f3c7b24b87968073b42",
+			"first": [
+				-1.0,
+				-1.0,
+				-1.0,
+				-1.0,
+				-1.0,
+				-0.9921568632125854
+			],
+			"positionIds": "6c1c0f83e6ceba04e7eb1eca64fba0c513bb83469579d4b28734136dd7028993",
+			"mergeIndex": "ffabd51722a13d3e2b28c84b3bb9cdbee64ac42a5b4b4c2940e38930363fca05"
+		},
+		{
+			"width": 448,
+			"height": 448,
+			"rows": 32,
+			"cols": 32,
+			"pixelValues": "8f6eec7ef283a3feb3706ce2a100c423cec53e81fc083266d27e0f6844f02ef4",
+			"first": [
+				-1.0,
+				-0.9764705896377563,
+				-0.9058823585510254,
+				-0.7882353067398071,
+				-0.6235294342041016,
+				-0.4117647111415863
+			],
+			"positionIds": "805a9a2ab341c580da12d4a816fdcbf3b24913fb471a63b2ee22646de02e247b",
+			"mergeIndex": "aeea6a0b0c4f9c07abe138497543098d229b46edc2f859fb5ad9112ec8a1e356"
+		},
+		{
+			"width": 97,
+			"height": 31,
+			"rows": 18,
+			"cols": 56,
+			"pixelValues": "a868986c9bba25f08aa7f7bf723393758feb7ee5ba8f1e2c6d91d243a11d0661",
+			"first": [
+				-1.0,
+				-1.0,
+				-1.0,
+				-1.0,
+				-1.0,
+				-1.0
+			],
+			"positionIds": "5cce72b159eb7d0bee2f3b7d90217a91b7b31e1fd4db43ce521d4638b03fcbe4",
+			"mergeIndex": "772abd949ceb15d966e89d49e4e14a63f5142f5487f230fb7fed0eb7d381707f"
+		},
+		{
+			"width": 2869,
+			"height": 275,
+			"rows": 10,
+			"cols": 104,
+			"pixelValues": "49688ecf7d109086d433254ab5ee6df3c57780d795117db5b7b74fea89ac4171",
+			"first": [
+				-0.9607843160629272,
+				-0.772549033164978,
+				-0.35686275362968445,
+				0.12156862765550613,
+				0.003921568859368563,
+				0.027450980618596077
+			],
+			"positionIds": "6bd37d5f94f85dde5e0531a41bc124d67628babac950334c5a24538dd4f3f8fb",
+			"mergeIndex": "164e027c43234e38740cdd5fa441f1937ee93fe64bb0023683750a6d8f908539"
+		},
+		{
+			"width": 640,
+			"height": 640,
+			"rows": 32,
+			"cols": 32,
+			"pixelValues": "e6f456daf0fc1ee058ccc90103f0590fe6e9d2aa80dc854d84cab828d0afa39e",
+			"first": [
+				-0.9921568632125854,
+				-0.9058823585510254,
+				-0.7254902124404907,
+				-0.4588235318660736,
+				-0.04313725605607033,
+				0.2549019753932953
+			],
+			"positionIds": "805a9a2ab341c580da12d4a816fdcbf3b24913fb471a63b2ee22646de02e247b",
+			"mergeIndex": "aeea6a0b0c4f9c07abe138497543098d229b46edc2f859fb5ad9112ec8a1e356"
+		},
+		{
+			"width": 60,
+			"height": 400,
+			"rows": 82,
+			"cols": 12,
+			"pixelValues": "c1b23e30063454c8859ab59d3fccf932b42d295e55004e42ebb37099da8917fc",
+			"first": [
+				-1.0,
+				-1.0,
+				-1.0,
+				-0.9921568632125854,
+				-0.9764705896377563,
+				-0.9686274528503418
+			],
+			"positionIds": "80980556c083a4a2f05f5b3c277c7a1211ae635b719115cce6a8642893587b3e",
+			"mergeIndex": "1f126759310ee48b057adab8af5915c9a3e020531b4681b3d8b32e2bb78de271"
+		}
+	]
+}
