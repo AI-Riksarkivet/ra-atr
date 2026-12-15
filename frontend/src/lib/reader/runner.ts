@@ -1,0 +1,759 @@
+/**
+ * The reader's three ONNX graphs driven as `runs/htr/onnx/run_onnx.py` drives them: the vision encoder with the
+ * position weights computed here, the token table, and the greedy loop over the decoder with its KV cache, under
+ * the decoding rule of the published scores (`runs/htr/onnx/read_split.py`).
+ *
+ * The ONNX runtime and the tokenizer are handed in, so the same code runs on onnxruntime-web in the worker and on
+ * onnxruntime-node in the Node check (`test/step_a.ts`), which compares its token ids with the Python runner's.
+ */
+import type { Tokenizer } from '@huggingface/tokenizers';
+import type { InferenceSession, Tensor as OrtTensor, TensorConstructor } from 'onnxruntime-common';
+import { PROMPT, answerOf, splitBlocks, type Block } from './answer';
+import { Chooser, MASK_TOKEN, accept, walk, type DraftStats } from './draft';
+import { fastDecoder } from './fast-decode';
+import { PATCH, SOURCE_GRID, positionWeights, type Page } from './preprocess';
+
+export const LAYERS = 10;
+export const KV_HEADS = 8;
+export const HEAD_DIM = 64;
+export const HIDDEN = 1024;
+export const EOS = 2;
+/** read_split.py MAX_NEW. */
+export const MAX_NEW = 4000;
+export const GRAPHS = ['vision_encoder', 'embed_tokens', 'decoder_model_merged'] as const;
+/** The draft packs add the DFlash2 draft (draft.onnx). */
+export type Graph = (typeof GRAPHS)[number] | 'draft';
+
+/** What is added to argmax. */
+export interface Rule {
+	repetitionPenalty: number;
+	/** No n-gram of this size twice; 0 switches it off. */
+	noRepeatNgram: number;
+	/** The last token allowed by the limit is `</s>`, as `generate` forces it. */
+	forcedEos: boolean;
+}
+export const PLAIN: Rule = { repetitionPenalty: 1.0, noRepeatNgram: 0, forcedEos: false };
+/** The rule of the published scores (read_split.py, hf_norepeat10); at most MAX_NEW new tokens there. */
+export const PUBLISHED: Rule = { repetitionPenalty: 1.1, noRepeatNgram: 10, forcedEos: true };
+
+const PRESENT: string[] = [];
+const PAST: string[] = [];
+/** The draft's own context cache (3 layers): its inputs and outputs. */
+const DRAFT_PAST = [0, 1, 2].flatMap((i) => [`past_key.${i}`, `past_value.${i}`]);
+const DRAFT_PRESENT = [0, 1, 2].flatMap((i) => [`present_key.${i}`, `present_value.${i}`]);
+/** No prefix rows after the first call (a tensor with a zero dimension stays on the CPU). */
+const EMPTY_EMBEDS = (Tensor: TensorConstructor) =>
+	new Tensor('float32', new Float32Array(0), [1, 0, HIDDEN]);
+for (let index = 0; index < LAYERS; index++) {
+	for (const kind of ['key', 'value']) {
+		PRESENT.push(`present.${index}.${kind}`);
+		PAST.push(`past_key_values.${index}.${kind}`);
+	}
+}
+
+/**
+ * The outputs of the decoder that stay in GPU buffers on WebGPU: the KV cache. Only the logits come back to
+ * JavaScript at each step.
+ */
+export function decoderOutputLocations(verify = false): Record<string, 'cpu' | 'gpu-buffer'> {
+	const locations: Record<string, 'cpu' | 'gpu-buffer'> = { logits: 'cpu' };
+	for (const name of PRESENT) locations[name] = 'gpu-buffer';
+	// The verify decoder's layer states go straight into the draft.
+	if (verify) locations.aux_states = 'gpu-buffer';
+	return locations;
+}
+
+/** The draft's outputs: its candidates and scores to JavaScript, its context cache stays on the GPU. */
+export function draftOutputLocations(): Record<string, 'cpu' | 'gpu-buffer'> {
+	const locations: Record<string, 'cpu' | 'gpu-buffer'> = { candidate_ids: 'cpu', scores: 'cpu' };
+	for (const name of DRAFT_PRESENT) locations[name] = 'gpu-buffer';
+	return locations;
+}
+
+/**
+ * run_onnx.apply_rule on the logits, in place: Transformers' RepetitionPenaltyLogitsProcessor, then
+ * NoRepeatNGramLogitsProcessor, over prompt + generated. `seen` holds the ids so far.
+ */
+export function applyRule(
+	logits: Float32Array,
+	ids: readonly number[],
+	seen: ReadonlySet<number>,
+	followers: ReadonlyMap<string, Set<number>>,
+	rule: Rule,
+): Float32Array {
+	if (rule.repetitionPenalty !== 1.0) {
+		const penalty = Math.fround(rule.repetitionPenalty); // float32 arithmetic, as numpy and torch do it
+		for (const id of seen) {
+			const value = logits[id]!;
+			logits[id] = value < 0 ? value * penalty : value / penalty;
+		}
+	}
+	const size = rule.noRepeatNgram;
+	if (size && ids.length + 1 >= size) {
+		const banned = followers.get(ids.slice(ids.length + 1 - size).join(','));
+		if (banned) for (const id of banned) logits[id] = -Infinity;
+	}
+	return logits;
+}
+
+/** run_onnx.remember: record the n-gram that the last id completed. */
+function remember(ids: readonly number[], followers: Map<string, Set<number>>, size: number): void {
+	if (!size || ids.length < size) return;
+	const key = ids.slice(ids.length - size, ids.length - 1).join(',');
+	let set = followers.get(key);
+	if (!set) {
+		set = new Set();
+		followers.set(key, set);
+	}
+	set.add(ids[ids.length - 1]!);
+}
+
+/** numpy argmax: the first index of the largest value. */
+export function argmax(values: Float32Array): number {
+	let best = 0;
+	let bestValue = values[0]!;
+	for (let i = 1; i < values.length; i++) {
+		if (values[i]! > bestValue) {
+			bestValue = values[i]!;
+			best = i;
+		}
+	}
+	return best;
+}
+
+function dispose(tensors: readonly (OrtTensor | undefined)[]): void {
+	for (const tensor of tensors) {
+		try {
+			tensor?.dispose();
+		} catch {
+			// already released
+		}
+	}
+}
+
+export interface Sessions {
+	vision: InferenceSession;
+	/** Absent in the fused layout, whose decoder takes token ids (the table folded into its tied lm_head). */
+	embed?: InferenceSession | undefined;
+	decoder: InferenceSession;
+	/** The draft packs (fast32w16d, fast16v): the DFlash2 draft; the decoder is then the block-verifying one. */
+	draft?: InferenceSession | undefined;
+}
+
+/**
+ * How the reader's key/value cache is kept on the draft path:
+ * - `in-place`: one static buffer a layer and kind ([1, 8, capacity, 64], on the GPU), bound as past AND as the
+ *   pre-allocated present; GroupQueryAttention writes only the new rows at total - seq and reads nothing past
+ *   total (the attention mask's length). Rolling back to the accepted length is the next call's shorter mask.
+ * - `gpu-copy`: the static buffers fed as past, the runtime allocates the present (capacity rows, past copied in).
+ * - `cpu-slice`: the cache comes back to the CPU each call (a device made by the page, or WASM): the present is
+ *   cut to the accepted rows in JavaScript and fed again (a dynamic cache, as the one-token loop's).
+ */
+export type CacheMode = 'in-place' | 'gpu-copy' | 'cpu-slice';
+
+/** What the draft path needs beside the sessions. */
+export interface DraftConfig {
+	/** The tied table [1024, vocab] in the decoder's float type, fed to the verify decoder and the draft. */
+	table: OrtTensor;
+	tableOnGpu: boolean;
+	/** Tokens the draft proposes a call (1..32). */
+	k: number;
+	/** The cache to try first; `in-place` falls back to `gpu-copy` when the runtime refuses the binding. */
+	cacheMode: CacheMode;
+	/** For `in-place` / `gpu-copy`: 2 x LAYERS static cache tensors of `capacity` rows (GPU buffers). */
+	makeCache?: ((capacity: number) => OrtTensor[]) | undefined;
+	/** Why the cache mode changed during this worker's life (the first refused binding), for Details. */
+	cacheNote?: string | undefined;
+}
+
+export interface GreedyOptions {
+	maxNewTokens?: number;
+	rule?: Rule;
+	/** Called after each new token with all ids so far (prompt + generated); awaited. */
+	onToken?: (token: number, ids: readonly number[], step: number) => void | Promise<void>;
+	/** Checked after each token: true stops the loop. */
+	cancelled?: () => boolean;
+	/** Draft packs: 0 reads one token a call (the verify decoder as a plain decoder); unset: the runner's k. */
+	draftK?: number;
+	/** The start-up's warm-up: on the draft path the end token does not stop it (a draft and a verify call run). */
+	warmup?: boolean;
+}
+
+export interface Decoded {
+	/** Prompt + generated, like `model.generate`. */
+	ids: number[];
+	promptLength: number;
+	/** The first decoder call: the whole prefix (page + prompt) at once. */
+	firstStepSeconds: number;
+	decodeSeconds: number;
+	/** Steps after the first: seconds inside `session.run` (decoder and token table), summed. */
+	runSeconds: number;
+	stopped: boolean;
+	/** The draft path's statistics. */
+	draft?: DraftStats | undefined;
+}
+
+/** read_split.py's row for one page, in short. */
+export interface Read {
+	ids: number[];
+	newIds: number[];
+	raw: string;
+	blocks: Block[];
+	tokens: number;
+	finish: 'stop' | 'length' | 'stopped';
+	ended: boolean;
+	prefixLength: number;
+	visionSeconds: number;
+	firstStepSeconds: number;
+	decodeSeconds: number;
+	/** Steps after the first: seconds inside `session.run`, summed (the rest is JavaScript and messages). */
+	runSeconds: number;
+	draft?: DraftStats | undefined;
+}
+
+export class Runner {
+	readonly #Tensor: TensorConstructor;
+	readonly #sessions: Sessions;
+	readonly #tokenizer: Tokenizer;
+	/** The tokenizer's decode without its per-token scan of the added tokens (fast-decode.ts), when it applies. */
+	readonly #fastDecode: ((ids: readonly number[]) => string) | undefined;
+	readonly #runOptions: InferenceSession.RunOptions;
+	/** The decoder takes input_ids (fused layout) rather than embeddings. */
+	readonly #fused: boolean;
+	/** The type of the decoder's cache inputs: float16 in the fused layout's fp16 graphs, else float32. */
+	readonly #cacheType: 'float16' | 'float32';
+	#ones = new BigInt64Array(0);
+	/** The verify decoder takes the tied table as an input (draft packs). */
+	readonly #takesTable: boolean;
+	#draft: DraftConfig | undefined;
+
+	/** `Tensor` is the runtime's tensor class (`ort.Tensor`); `runOptions` go to every `session.run`. */
+	constructor(
+		Tensor: TensorConstructor,
+		sessions: Sessions,
+		tokenizer: Tokenizer,
+		runOptions: InferenceSession.RunOptions = {},
+	) {
+		this.#Tensor = Tensor;
+		this.#sessions = sessions;
+		this.#tokenizer = tokenizer;
+		this.#fastDecode = fastDecoder(tokenizer);
+		this.#runOptions = runOptions;
+		this.#fused = sessions.decoder.inputNames.includes('input_ids');
+		const cache = sessions.decoder.inputMetadata.find((m) => m.name === PAST[0]);
+		this.#cacheType = cache?.isTensor && cache.type === 'float16' ? 'float16' : 'float32';
+		this.#takesTable = sessions.decoder.inputNames.includes('table_t');
+	}
+
+	/** Draft packs: the table, k and the cache mode (reader.worker.ts). */
+	setDraft(config: DraftConfig | undefined): void {
+		this.#draft = config;
+	}
+
+	get draft(): DraftConfig | undefined {
+		return this.#draft;
+	}
+
+	/** A graph's session (Details → Profile swaps one for a profiling session of the same graph, and back). */
+	session(kind: 'vision' | 'decoder' | 'draft'): InferenceSession | undefined {
+		return this.#sessions[kind];
+	}
+
+	setSession(kind: 'vision' | 'decoder' | 'draft', session: InferenceSession): void {
+		this.#sessions[kind] = session;
+	}
+
+	/** One token's embedding needs no session of its own (fused layout). */
+	get fused(): boolean {
+		return this.#fused;
+	}
+
+	promptIds(prompt: string = PROMPT): number[] {
+		return this.#tokenizer.encode(prompt, { add_special_tokens: false }).ids.map(Number);
+	}
+
+	/** Token ids -> text, special tokens kept (`batch_decode(skip_special_tokens=False)`). */
+	decode(ids: readonly number[]): string {
+		if (this.#fastDecode) return this.#fastDecode(ids);
+		return this.#tokenizer.decode([...ids], {
+			skip_special_tokens: false,
+			clean_up_tokenization_spaces: false,
+		});
+	}
+
+	/** The answer so far: the text of prompt + generated ids, cut after the prompt and cleaned. */
+	answer(ids: readonly number[], prompt: string = PROMPT): string {
+		return answerOf(this.decode(ids), prompt);
+	}
+
+	#stream: { ids: readonly number[]; count: number; text: string } | undefined;
+
+	/**
+	 * `answer` for the text streamed while a page is read (14 Dec): the same string, but the decoded text of all but
+	 * the last few dozen ids is kept between calls, so a call decodes only the tail. Decoding all ids each time cost
+	 * about 0.11 ms a token a call (68 ms at 600 tokens, every 8 tokens: most of a long page's decoding time). The
+	 * byte-level decoder's text of a sequence is the concatenation of its pieces' texts as long as no piece ends
+	 * inside a character (no U+FFFD), which is checked before a piece is kept. `ids` must be the one growing array
+	 * of a read (the Chooser's); another array starts afresh.
+	 */
+	streamAnswer(ids: readonly number[], prompt: string = PROMPT): string {
+		const CHUNK = 32;
+		if (this.#stream?.ids !== ids || this.#stream.count > ids.length)
+			this.#stream = { ids, count: 0, text: '' };
+		const s = this.#stream;
+		while (ids.length - s.count > 2 * CHUNK) {
+			// A piece that ends inside a character is lengthened by up to 3 ids (a character is at most 4 bytes).
+			let kept = false;
+			for (let size = CHUNK; size <= CHUNK + 3 && !kept; size++) {
+				const piece = this.decode(ids.slice(s.count, s.count + size));
+				if (piece.includes('\uFFFD')) continue;
+				s.text += piece;
+				s.count += size;
+				kept = true;
+			}
+			if (!kept) break;
+		}
+		return answerOf(s.text + this.decode(ids.slice(s.count)), prompt);
+	}
+
+	/** run_onnx.encode_page: the page's prefix embeddings [1, rows * cols / 4 + 1, 1024], on the CPU. */
+	/**
+	 * The vision output can come in a GPU buffer (the worker's preferredOutputLocation when the runtime owns the
+	 * device); with this set (the decoder is not on that GPU) it is read to the CPU first.
+	 */
+	featuresToCpu = false;
+
+	async encodePage(page: Page): Promise<OrtTensor> {
+		const Tensor = this.#Tensor;
+		const [contentHeight, contentWidth] = page.contentSize;
+		if (Math.min(contentHeight, contentWidth) <= PATCH) {
+			throw new Error('A page of at most 16 px on a side cannot be read (that branch is not exported).');
+		}
+		const feeds: Record<string, OrtTensor> = {
+			pixel_values: new Tensor('float32', page.pixelValues, [page.rows, page.cols, 768]),
+		};
+		if (this.#sessions.vision.inputNames.includes('pos_wy')) {
+			feeds.pos_wy = new Tensor('float32', positionWeights(page.rows, contentHeight), [
+				page.rows,
+				SOURCE_GRID,
+			]);
+			feeds.pos_wx = new Tensor('float32', positionWeights(page.cols, contentWidth), [
+				page.cols,
+				SOURCE_GRID,
+			]);
+		} else {
+			const sizes = BigInt64Array.from([BigInt(contentHeight), BigInt(contentWidth)]);
+			feeds.content_sizes = new Tensor('int64', sizes, [1, 2]);
+		}
+		try {
+			const outputs = await this.#sessions.vision.run(feeds, this.#runOptions);
+			const features = outputs.image_features!;
+			if (features.location !== 'gpu-buffer' || !this.featuresToCpu) return features;
+			const data = (await features.getData(true)) as Float32Array;
+			return new Tensor('float32', data, features.dims as number[]);
+		} finally {
+			dispose(Object.values(feeds));
+		}
+	}
+
+	async embed(ids: readonly number[]): Promise<OrtTensor> {
+		if (!this.#sessions.embed) throw new Error('This pack has no token table session (fused layout).');
+		const input = new this.#Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]);
+		try {
+			const outputs = await this.#sessions.embed!.run({ input_ids: input }, this.#runOptions);
+			return outputs.inputs_embeds!;
+		} finally {
+			dispose([input]);
+		}
+	}
+
+	/** run_onnx.decoder_step: the logits of the last position and the new cache. */
+	async step(
+		embeds: OrtTensor,
+		total: number,
+		past: readonly OrtTensor[],
+		ids?: readonly number[],
+	): Promise<{ logits: Float32Array; present: OrtTensor[] }> {
+		if (this.#ones.length < total) this.#ones = new BigInt64Array(total + 4096).fill(1n);
+		const mask = new this.#Tensor('int64', this.#ones.subarray(0, total), [1, total]);
+		const feeds: Record<string, OrtTensor> = { inputs_embeds: embeds, attention_mask: mask };
+		// Fused layout: the new tokens go in as ids, embedded inside the decoder (one session.run a step).
+		const idTensor = ids && new this.#Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]);
+		if (idTensor) feeds.input_ids = idTensor;
+		for (let index = 0; index < PAST.length; index++) feeds[PAST[index]!] = past[index]!;
+		if (this.#takesTable) {
+			if (!this.#draft) throw new Error('This decoder takes the token table as an input: setDraft first.');
+			feeds.table_t = this.#draft.table;
+		}
+		try {
+			const outputs = await this.#sessions.decoder.run(feeds, this.#runOptions);
+			// The verify decoder returns every new row's logits and the draft's states: the last row is the step's.
+			const all = outputs.logits!;
+			const vocab = all.dims[all.dims.length - 1]!;
+			const data = all.data as Float32Array;
+			const logits = data.length > vocab ? data.slice(data.length - vocab) : data;
+			outputs.aux_states?.dispose();
+			return { logits, present: PRESENT.map((name) => outputs[name]!) };
+		} finally {
+			if (idTensor) dispose([idTensor]);
+		}
+	}
+
+	/** run_onnx.greedy: argmax decoding under `rule`; stops after the end token or at `maxNewTokens`. */
+	async greedy(
+		features: OrtTensor,
+		promptIds: readonly number[],
+		{ maxNewTokens = MAX_NEW, rule = PUBLISHED, onToken, cancelled }: GreedyOptions = {},
+	): Promise<Decoded> {
+		const Tensor = this.#Tensor;
+		const started = performance.now();
+		const ids: number[] = [];
+		const seen = new Set<number>();
+		const followers = new Map<string, Set<number>>();
+		for (const id of promptIds) {
+			ids.push(id);
+			seen.add(id);
+			remember(ids, followers, rule.noRepeatNgram);
+		}
+		const fused = this.#fused;
+		const prefix = features.dims[1]!;
+		let total = prefix + promptIds.length;
+		/** Fused layout: the ids of this call (the prompt, then one token); the image prefix goes in as embeddings. */
+		let stepIds: number[] | undefined;
+		let embeds: OrtTensor;
+		if (fused) {
+			embeds = features; // owned by read(): not disposed here
+			stepIds = [...promptIds];
+		} else {
+			const promptEmbeds = await this.embed(promptIds);
+			const joined = new Float32Array((prefix + promptIds.length) * HIDDEN);
+			joined.set(
+				(features.location === 'gpu-buffer' ? await features.getData() : features.data) as Float32Array,
+				0,
+			);
+			joined.set(promptEmbeds.data as Float32Array, prefix * HIDDEN);
+			dispose([promptEmbeds]);
+			embeds = new Tensor('float32', joined, [1, total, HIDDEN]);
+		}
+		// A tensor with a zero dimension has no data: onnxruntime-web keeps it on the CPU whatever the session.
+		let past: OrtTensor[] = PAST.map(() =>
+			this.#cacheType === 'float16'
+				? new Tensor('float16', new Uint16Array(0), [1, KV_HEADS, 0, HEAD_DIM])
+				: new Tensor('float32', new Float32Array(0), [1, KV_HEADS, 0, HEAD_DIM]),
+		);
+		let firstStepSeconds = 0;
+		let runSeconds = 0;
+		let stopped = false;
+		try {
+			for (let step = 0; step < maxNewTokens; step++) {
+				const runStarted = performance.now();
+				const { logits, present } = await this.step(embeds, total, past, stepIds);
+				if (step > 0) runSeconds += (performance.now() - runStarted) / 1000;
+				dispose(past);
+				if (embeds !== features) dispose([embeds]);
+				past = present;
+				if (step === 0) firstStepSeconds = (performance.now() - started) / 1000;
+				const token =
+					rule.forcedEos && step === maxNewTokens - 1
+						? EOS
+						: argmax(applyRule(logits, ids, seen, followers, rule));
+				ids.push(token);
+				seen.add(token);
+				remember(ids, followers, rule.noRepeatNgram);
+				if (onToken) await onToken(token, ids, step);
+				if (token === EOS) break;
+				if (cancelled?.()) {
+					stopped = true;
+					break;
+				}
+				if (fused) {
+					embeds = new Tensor('float32', new Float32Array(0), [1, 0, HIDDEN]);
+					stepIds = [token];
+				} else {
+					const embedStarted = performance.now();
+					embeds = await this.embed([token]);
+					runSeconds += (performance.now() - embedStarted) / 1000;
+				}
+				total += 1;
+			}
+		} finally {
+			dispose(past);
+		}
+		return {
+			ids,
+			promptLength: promptIds.length,
+			firstStepSeconds,
+			decodeSeconds: (performance.now() - started) / 1000,
+			runSeconds,
+			stopped,
+		};
+	}
+
+	/** One preprocessed page -> token ids, text and blocks. */
+	async read(
+		page: Page,
+		options: GreedyOptions & { prompt?: string; onVisionDone?: (seconds: number) => void } = {},
+	): Promise<Read> {
+		const prompt = options.prompt ?? PROMPT;
+		const maxNewTokens = options.maxNewTokens ?? MAX_NEW;
+		const promptIds = this.promptIds(prompt);
+		const visionStarted = performance.now();
+		const features = await this.encodePage(page);
+		const visionSeconds = (performance.now() - visionStarted) / 1000;
+		options.onVisionDone?.(visionSeconds);
+		const prefixLength = features.dims[1]!;
+		let decoded: Decoded;
+		const k = options.draftK ?? this.#draft?.k ?? 0;
+		try {
+			decoded =
+				this.#sessions.draft && this.#draft && k > 0
+					? await this.speculative(features, promptIds, { ...options, maxNewTokens }, k)
+					: await this.greedy(features, promptIds, { ...options, maxNewTokens });
+		} finally {
+			dispose([features]);
+		}
+		const newIds = decoded.ids.slice(decoded.promptLength);
+		const raw = this.answer(decoded.ids, prompt);
+		const capped = newIds.length >= maxNewTokens;
+		return {
+			ids: decoded.ids,
+			newIds,
+			raw,
+			blocks: splitBlocks(raw),
+			tokens: newIds.length,
+			finish: decoded.stopped ? 'stopped' : capped ? 'length' : 'stop',
+			ended: newIds[newIds.length - 1] === EOS && !capped,
+			prefixLength,
+			visionSeconds,
+			firstStepSeconds: decoded.firstStepSeconds,
+			decodeSeconds: decoded.decodeSeconds,
+			runSeconds: decoded.runSeconds,
+			draft: decoded.draft,
+		};
+	}
+
+	/**
+	 * Draft-and-verify (runs/htr/onnx/spec_decode.py read_spec): the verify decoder reads the page and the prompt;
+	 * then each round the draft proposes k tokens after the anchor (the last token chosen, not yet in the reader's
+	 * cache) from the reader's states of the rows accepted last round, the verify decoder reads [anchor, d_0..d_{k-1}]
+	 * in one call, and `accept` keeps the rule's choice row by row up to the first that is not the next draft. The
+	 * cache keeps the anchor and the accepted drafts; the last choice is the next anchor. Logits come back once a
+	 * call (k + 1 rows), the draft's candidates and scores once a draft call; nothing else is read back on the GPU
+	 * paths.
+	 */
+	async speculative(
+		features: OrtTensor,
+		promptIds: readonly number[],
+		{ maxNewTokens = MAX_NEW, rule = PUBLISHED, onToken, cancelled, warmup = false }: GreedyOptions,
+		k: number,
+	): Promise<Decoded> {
+		const Tensor = this.#Tensor;
+		const config = this.#draft;
+		const draftSession = this.#sessions.draft;
+		if (!config || !draftSession) throw new Error('No draft loaded.');
+		const decoder = this.#sessions.decoder;
+		const started = performance.now();
+		const chooser = new Chooser(promptIds, rule, maxNewTokens, warmup);
+		const prefix = features.dims[1]!;
+		const capacity = prefix + promptIds.length + maxNewTokens + k + 1;
+		const half = this.#cacheType === 'float16';
+		const empty = (dims: number[]) =>
+			half
+				? new Tensor('float16', new Uint16Array(0), dims)
+				: new Tensor('float32', new Float32Array(0), dims);
+		let mode: CacheMode = config.makeCache ? config.cacheMode : 'cpu-slice';
+		let cache: OrtTensor[] =
+			mode === 'cpu-slice' ? PAST.map(() => empty([1, KV_HEADS, 0, HEAD_DIM])) : config.makeCache!(capacity);
+		let draftPast: OrtTensor[] = DRAFT_PAST.map(() => empty([KV_HEADS, 0, HEAD_DIM]));
+		let valid = 0;
+		const stats: DraftStats = {
+			k,
+			targetCalls: 0,
+			draftCalls: 0,
+			keptPerCall: [],
+			verifySeconds: 0,
+			draftSeconds: 0,
+			cacheMode: mode,
+			tableOnGpu: config.tableOnGpu,
+			outside: { propose: 0, verify: 0, choose: 0, onToken: 0 },
+		};
+		const outside = stats.outside!;
+		const sameBuffer = (a: OrtTensor, b: OrtTensor) =>
+			a === b || (a.location === 'gpu-buffer' && b.location === 'gpu-buffer' && a.gpuBuffer === b.gpuBuffer);
+		const cut = (t: OrtTensor, rows: number): OrtTensor => {
+			const [batch, heads, length, width] = t.dims as [number, number, number, number];
+			if (length === rows) return t;
+			const data = t.data as Uint16Array | Float32Array;
+			const out = new (data.constructor as { new (n: number): Uint16Array | Float32Array })(
+				heads * rows * width,
+			);
+			for (let h = 0; h < heads; h++)
+				out.set(data.subarray(h * length * width, h * length * width + rows * width), h * rows * width);
+			const made = new Tensor(t.type as 'float16' | 'float32', out as never, [batch, heads, rows, width]);
+			dispose([t]);
+			return made;
+		};
+
+		const verify = async (embeds: OrtTensor, ids: readonly number[]) => {
+			const total = valid + embeds.dims[1]! + ids.length;
+			if (this.#ones.length < total) this.#ones = new BigInt64Array(total + 4096).fill(1n);
+			const mask = new Tensor('int64', this.#ones.subarray(0, total), [1, total]);
+			const idTensor = new Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]);
+			const feeds: Record<string, OrtTensor> = {
+				inputs_embeds: embeds,
+				input_ids: idTensor,
+				attention_mask: mask,
+				table_t: config.table,
+			};
+			for (let i = 0; i < PAST.length; i++) feeds[PAST[i]!] = cache[i]!;
+			const runStarted = performance.now();
+			let outputs: Record<string, OrtTensor>;
+			try {
+				if (mode === 'in-place') {
+					const fetches: Record<string, OrtTensor | null> = { logits: null, aux_states: null };
+					for (let i = 0; i < PRESENT.length; i++) fetches[PRESENT[i]!] = cache[i]!;
+					try {
+						outputs = (await decoder.run(feeds, fetches, this.#runOptions)) as Record<string, OrtTensor>;
+					} catch (e) {
+						// The runtime refused a pre-allocated present bound to the past: let it allocate the present.
+						mode = config.cacheMode = 'gpu-copy';
+						config.cacheNote ??= `present bound to the past refused: ${String(e).slice(0, 160)}`;
+						outputs = (await decoder.run(feeds, this.#runOptions)) as Record<string, OrtTensor>;
+					}
+				} else outputs = (await decoder.run(feeds, this.#runOptions)) as Record<string, OrtTensor>;
+			} finally {
+				dispose([idTensor]);
+			}
+			const seconds = (performance.now() - runStarted) / 1000;
+			stats.targetCalls++;
+			const present = PRESENT.map((name) => outputs[name]!);
+			if (mode === 'cpu-slice') {
+				dispose(cache);
+				cache = present;
+			} else {
+				for (let i = 0; i < PRESENT.length; i++) {
+					if (sameBuffer(present[i]!, cache[i]!)) continue;
+					if (mode === 'in-place') {
+						mode = config.cacheMode = 'gpu-copy';
+						config.cacheNote ??= 'the runtime returned the present in buffers of its own';
+					}
+					dispose([cache[i]]);
+					cache[i] = present[i]!;
+				}
+			}
+			const all = outputs.logits!;
+			return {
+				logits: all.data as Float32Array,
+				vocab: all.dims[all.dims.length - 1]!,
+				aux: outputs.aux_states!,
+				seconds,
+			};
+		};
+
+		const propose = async (aux: OrtTensor, n: number, anchor: number): Promise<number[]> => {
+			const ids = new Tensor(
+				'int64',
+				BigInt64Array.from([anchor, ...Array<number>(k).fill(MASK_TOKEN)], BigInt),
+				[k + 1],
+			);
+			const ctxLen = new Tensor('int64', BigInt64Array.from([BigInt(n)]), [1]);
+			const feeds: Record<string, OrtTensor> = {
+				ctx_states_all: aux,
+				ctx_len: ctxLen,
+				input_ids: ids,
+				table_t: config.table,
+			};
+			for (let i = 0; i < DRAFT_PAST.length; i++) feeds[DRAFT_PAST[i]!] = draftPast[i]!;
+			const runStarted = performance.now();
+			let outputs: Record<string, OrtTensor>;
+			try {
+				outputs = (await draftSession.run(feeds, this.#runOptions)) as Record<string, OrtTensor>;
+			} finally {
+				dispose([ids, ctxLen]);
+			}
+			stats.draftSeconds += (performance.now() - runStarted) / 1000;
+			stats.draftCalls++;
+			dispose(draftPast);
+			draftPast = DRAFT_PRESENT.map((name) => outputs[name]!);
+			const candidates = outputs.candidate_ids!;
+			const scores = outputs.scores!;
+			const tokens = walk(candidates.data as BigInt64Array, scores.data as Float32Array, k);
+			dispose([candidates, scores]);
+			return tokens;
+		};
+
+		let stopped = false;
+		let firstStepSeconds = 0;
+		let aux: OrtTensor | undefined;
+		try {
+			const first = await verify(features, promptIds);
+			valid = prefix + promptIds.length;
+			aux = first.aux;
+			let n = aux.dims[1]!;
+			const rows = first.logits.length / first.vocab;
+			let anchor = chooser.choose(first.logits.subarray((rows - 1) * first.vocab));
+			let done = chooser.keep(anchor);
+			firstStepSeconds = (performance.now() - started) / 1000;
+			if (onToken) await onToken(anchor, chooser.ids, 0);
+			if (!done && cancelled?.()) stopped = done = true;
+			while (!done) {
+				let t = performance.now();
+				const draftBefore = stats.draftSeconds;
+				const proposal = await propose(aux, n, anchor);
+				dispose([aux]);
+				aux = undefined;
+				outside.propose += (performance.now() - t) / 1000 - (stats.draftSeconds - draftBefore);
+				t = performance.now();
+				const call = await verify(EMPTY_EMBEDS(Tensor), [anchor, ...proposal]);
+				outside.verify += (performance.now() - t) / 1000 - call.seconds;
+				stats.verifySeconds += call.seconds;
+				aux = call.aux;
+				t = performance.now();
+				let tokenSeconds = 0;
+				const result = await accept(
+					chooser,
+					proposal,
+					(i) => call.logits.subarray(i * call.vocab, (i + 1) * call.vocab),
+					async (token) => {
+						const t0 = performance.now();
+						if (onToken) await onToken(token, chooser.ids, chooser.generated - 1);
+						tokenSeconds += (performance.now() - t0) / 1000;
+						if (cancelled?.()) {
+							stopped = true;
+							return true;
+						}
+						return false;
+					},
+				);
+				outside.onToken += tokenSeconds;
+				outside.choose += (performance.now() - t) / 1000 - tokenSeconds;
+				done = result.done;
+				stats.keptPerCall.push(result.kept.length);
+				// The anchor and the accepted drafts are in the cache now; the last choice is the next anchor.
+				valid += result.kept.length;
+				if (mode === 'cpu-slice') cache = cache.map((t) => cut(t, valid));
+				n = result.kept.length;
+				anchor = result.kept[result.kept.length - 1]!;
+			}
+		} finally {
+			dispose([aux]);
+			dispose(cache);
+			dispose(draftPast);
+		}
+		stats.cacheMode = mode;
+		return {
+			ids: chooser.ids,
+			promptLength: promptIds.length,
+			firstStepSeconds,
+			decodeSeconds: (performance.now() - started) / 1000,
+			runSeconds: stats.verifySeconds + stats.draftSeconds,
+			stopped,
+			draft: stats,
+		};
+	}
+
+	async release(): Promise<void> {
+		for (const session of Object.values(this.#sessions))
+			if (session) await (session as InferenceSession).release();
+	}
+}

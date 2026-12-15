@@ -50,6 +50,14 @@ export default ts.config(
     },
   },
   {
+    // The page reader's model code is kept as its upstream wrote it (src/lib/reader/PROVENANCE.md). It sets a
+    // variable to undefined to let go of a model's bytes before the next await, which this rule reports.
+    files: ['src/lib/reader/**'],
+    rules: {
+      'no-useless-assignment': 'off',
+    },
+  },
+  {
     ignores: [
       '.svelte-kit/',
       'build/',
