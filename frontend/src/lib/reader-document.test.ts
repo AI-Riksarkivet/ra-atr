@@ -4,6 +4,7 @@ import {
 	applyBlocks,
 	beginRead,
 	blockLines,
+	clearFailedReads,
 	finishRead,
 	groupsCentredIn,
 	OPEN_BLOCK_NAME,
@@ -142,6 +143,35 @@ describe('removeGroups', () => {
 	});
 });
 
+describe('a read that failed', () => {
+	it('stays when another block is deleted, and goes when the user starts something new', () => {
+		const d = doc();
+		const ok = beginRead(d, WHOLE, true);
+		applyBlocks(d, ok.id, splitBlocks(block(0, 0, 'x', 1, 1, 'Text')), SIZE);
+		finishRead(d, ok.id, { status: 'done' });
+		const rect = { x: 0, y: 0, w: 10, h: 10 };
+		const failed = beginRead(d, rect, false);
+		finishRead(d, failed.id, { status: 'error', error: 'too large', fitSide: 1280 });
+
+		removeGroups(d, [d.groups[0].id]);
+		expect(d.reads?.map((r) => r.id)).toEqual([failed.id]);
+		expect(rereadPlan(d, { width: 1000, height: 2000 })).toEqual([
+			{ rect, whole: false, replaces: [], maxSide: undefined },
+		]);
+
+		clearFailedReads(d);
+		expect(d.reads).toEqual([]);
+	});
+
+	it('is repeated at the size the user asked for', () => {
+		const d = doc();
+		const read = beginRead(d, WHOLE, true, [], 1280);
+		applyBlocks(d, read.id, splitBlocks(block(0, 0, 'x', 1, 1, 'Text')), SIZE);
+		finishRead(d, read.id, { status: 'done', scaledTo: 1280 });
+		expect(rereadPlan(d, { width: 1000, height: 2000 })[0].maxSide).toBe(1280);
+	});
+});
+
 describe('rereadPlan', () => {
 	const image = { width: 1000, height: 2000 };
 
@@ -151,7 +181,7 @@ describe('rereadPlan', () => {
 		applyBlocks(d, read.id, splitBlocks(block(0, 0, 'x', 1, 1, 'Text')), SIZE);
 		finishRead(d, read.id, { status: 'done' });
 		expect(rereadPlan(d, image)).toEqual([
-			{ rect: WHOLE, whole: true, replaces: [d.groups[0].id] },
+			{ rect: WHOLE, whole: true, replaces: [d.groups[0].id], maxSide: undefined },
 		]);
 	});
 
@@ -167,7 +197,9 @@ describe('rereadPlan', () => {
 			height: 500,
 		});
 		finishRead(d, region.id, { status: 'done' });
-		expect(rereadPlan(d, image)).toEqual([{ rect, whole: false, replaces: [d.groups[1].id] }]);
+		expect(rereadPlan(d, image)).toEqual([
+			{ rect, whole: false, replaces: [d.groups[1].id], maxSide: undefined },
+		]);
 	});
 
 	it('reads the rectangle of a group that no read wrote, and replaces that group', () => {

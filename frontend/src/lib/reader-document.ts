@@ -32,7 +32,10 @@ const centreIn = (inner: Rect, outer: Rect) => {
 	return cx >= outer.x && cx <= outer.x + outer.w && cy >= outer.y && cy <= outer.y + outer.h;
 };
 
-/** Remove groups and their lines; reads that are left without a group are forgotten. */
+/**
+ * Remove groups and their lines. A read that ended and is left without a group is forgotten; one that
+ * failed stays until `clearFailedReads`, so that its error can be shown.
+ */
 export function removeGroups(doc: ImageDocument, groupIds: Iterable<string>): void {
 	const gone = new Set(groupIds);
 	if (gone.size === 0) return;
@@ -40,8 +43,20 @@ export function removeGroups(doc: ImageDocument, groupIds: Iterable<string>): vo
 	doc.lines = doc.lines.filter((line) => !lineIds.has(line.id));
 	doc.groups = doc.groups.filter((g) => !gone.has(g.id));
 	const alive = new Set(doc.groups.map((g) => g.readId));
-	// A read in progress keeps its record even while it has no block yet.
-	doc.reads = (doc.reads ?? []).filter((r) => r.status === 'reading' || alive.has(r.id));
+	doc.reads = (doc.reads ?? []).filter(
+		(r) => r.status === 'reading' || r.status === 'error' || alive.has(r.id),
+	);
+}
+
+/**
+ * Forget the reads that failed and those that ended without a block. Called when the user starts
+ * something new on the page (not between the reads of one request, which may each fail).
+ */
+export function clearFailedReads(doc: ImageDocument): void {
+	const alive = new Set(doc.groups.map((g) => g.readId));
+	doc.reads = (doc.reads ?? []).filter(
+		(r) => r.status === 'reading' || (r.status !== 'error' && alive.has(r.id)),
+	);
 }
 
 /** The groups whose rectangle's centre lies inside `rect`: what a region drawn there replaces. */
@@ -55,6 +70,7 @@ export function beginRead(
 	rect: Rect,
 	whole: boolean,
 	replaces: Iterable<string> = [],
+	requestedSide?: number,
 ): PageRead {
 	removeGroups(doc, replaces);
 	doc.readCounter = (doc.readCounter ?? 0) + 1;
@@ -64,6 +80,7 @@ export function beginRead(
 		whole,
 		status: 'reading',
 		groupIds: [],
+		...(requestedSide ? { requestedSide } : {}),
 	};
 	doc.reads = [...(doc.reads ?? []), read];
 	return read;
@@ -188,6 +205,8 @@ export interface PlannedRead {
 	whole: boolean;
 	/** Groups the read replaces. */
 	replaces: string[];
+	/** Scale the image down to this longer side before reading; unset: the reader's own choice. */
+	maxSide?: number;
 }
 
 /**
@@ -205,7 +224,7 @@ export function rereadPlan(
 	const byRead = (id: string) => doc.groups.filter((g) => g.readId === id).map((g) => g.id);
 	const regions: PlannedRead[] = reads
 		.filter((r) => !r.whole)
-		.map((r) => ({ rect: r.rect, whole: false, replaces: byRead(r.id) }));
+		.map((r) => ({ rect: r.rect, whole: false, replaces: byRead(r.id), maxSide: r.requestedSide }));
 	const orphans: PlannedRead[] = doc.groups
 		.filter((g): g is LineGroup & { rect: Rect } => !!g.rect && !(g.readId && known.has(g.readId)))
 		.map((g) => ({ rect: g.rect, whole: false, replaces: [g.id] }));
@@ -215,6 +234,7 @@ export function rereadPlan(
 			rect: { x: 0, y: 0, w: image.width, h: image.height },
 			whole: true,
 			replaces: doc.groups.map((g) => g.id),
+			maxSide: reads.find((r) => r.whole)?.requestedSide,
 		},
 	];
 }

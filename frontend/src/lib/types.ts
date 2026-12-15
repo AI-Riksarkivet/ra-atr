@@ -109,6 +109,8 @@ export interface PageRead {
 	fitSide?: number;
 	/** The longer side the image was scaled down to before it was read; unset: read as it is. */
 	scaledTo?: number;
+	/** The longer side the user asked for ("Read scaled down"); a repeat of this read keeps it. */
+	requestedSide?: number;
 	/** The group of each block of the answer, by the block's place in it. */
 	groupIds: string[];
 }
