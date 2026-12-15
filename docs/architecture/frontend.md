@@ -49,6 +49,19 @@ either the line pipeline or the page reader.
 Image → page reader (vision encoder → decoder with draft) → blocks (rectangle, class, text)
 ```
 
+### Model and licence
+
+The reader's files are not copied anywhere: the page downloads them from the model's own repository at a
+pinned revision (`READER_REPO` and `READER_REVISION` in `lib/reader-config.ts`).
+
+| Model | What it is here | Licence |
+|-------|-----------------|---------|
+| [Gabriel/diffu-nemotron-parse-htr](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr), revision `894043daec2b2d27270f0777138d9c083208149f` | The ONNX packs the page loads, made by the model's author | [OpenMDW-1.1](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr/blob/894043daec2b2d27270f0777138d9c083208149f/LICENSE); its tokenizer is under MIT, as that file says |
+| [nvidia/Nemotron-3.5-Parse](https://huggingface.co/nvidia/Nemotron-3.5-Parse) | The model it was fine-tuned from, by its model card | OpenMDW-1.1 |
+
+The licence of the reader's code, ported from the model author's demo, is a separate matter: see
+`lib/reader/PROVENANCE.md`.
+
 ### Modules
 
 - `frontend/src/lib/reader/` — the model-facing code, ported from the model's upstream demo: the worker,
