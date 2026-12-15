@@ -22,6 +22,8 @@ import {
 import { indexVectors, prepareLine } from './lib/minicpm/preprocess';
 
 ort.env.wasm.wasmPaths = new URL(__ORT_BASE__, self.location.origin).href;
+// On a machine with two graphics cards, the stronger one.
+ort.env.webgpu.powerPreference = 'high-performance';
 // The CPU does little here (the linear-attention loops of the prompt's call); threads need isolation.
 ort.env.wasm.numThreads = self.crossOriginIsolated
 	? Math.min(4, Math.max(1, Math.floor((navigator.hardwareConcurrency || 4) / 2)))
