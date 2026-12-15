@@ -133,7 +133,15 @@
 	<div class="ml-auto flex items-center gap-1">
 		{#if isViewer}
 			<div class="relative">
-				{#if appState.htr.modelsReady && gpuConnected}
+				{#if appState.reader.ready}
+					{@const loaded = appState.reader.client.loaded}
+					<span
+						class="inline-flex items-center gap-1.5 rounded-full border border-green-500/30 bg-green-500/10 px-2.5 py-1 text-[0.65rem] font-medium text-green-600 dark:text-green-400"
+						title="{t('reader.name')}: {loaded?.pack ?? ''}"
+					>
+						<Server class="size-3" />{loaded?.backend === 'webgpu' ? 'WebGPU' : 'CPU'}
+					</span>
+				{:else if appState.htr.modelsReady && gpuConnected}
 					<button
 						class="inline-flex items-center gap-1.5 rounded-full border border-green-500/30 bg-green-500/10 px-2.5 py-1 text-[0.65rem] font-medium text-green-600 dark:text-green-400 cursor-pointer hover:bg-green-500/20 transition-colors"
 						onclick={() => (showGpuSettings = !showGpuSettings)}

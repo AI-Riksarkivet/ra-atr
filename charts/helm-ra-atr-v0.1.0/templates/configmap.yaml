@@ -26,6 +26,14 @@ data:
         try_files $uri $uri/ /index.html;
       }
 
+      # The page reader's self-check files keep their names when they change: never cached as immutable.
+      location ^~ /selfcheck/ {
+        add_header Cache-Control "no-cache";
+        add_header Cross-Origin-Opener-Policy "same-origin" always;
+        add_header Cross-Origin-Embedder-Policy "credentialless" always;
+        add_header Cross-Origin-Resource-Policy "cross-origin" always;
+      }
+
       # Cache static assets
       location ~* \.(js|css|wasm|onnx|jpg|png|svg|ico)$ {
         expires 7d;

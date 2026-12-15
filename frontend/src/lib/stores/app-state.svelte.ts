@@ -1,4 +1,5 @@
 import { HTRWorkerState } from '$lib/worker-state.svelte';
+import { PageReaderState } from '$lib/reader-state.svelte';
 import type { ImageDocument, Line, LineGroup } from '$lib/types';
 import { BACKEND_ENABLED, type TranscriptionGroup, type CatalogResult } from '$lib/api';
 
@@ -7,6 +8,14 @@ const MAX_CACHED_IMAGES = 10;
 
 class AppState {
 	htr = $state(new HTRWorkerState());
+	/** The page reader: the other way to read a page. A session loads this or the line pipeline. */
+	reader = new PageReaderState({
+		document: (docId) => this.documents.find((d) => d.id === docId),
+		image: (docId) => this.htr.storedImages.get(docId),
+		changed: () => {
+			this.documents = [...this.documents];
+		},
+	});
 	documents = $state<ImageDocument[]>([]);
 	activeDocumentId = $state<string | null>(null);
 	hoveredLine = $state(-1);
@@ -253,7 +262,11 @@ class AppState {
 		referenceCode: string;
 		groups: TranscriptionGroup[];
 	} | null {
-		const docs = this.documents.filter((d) => d.manifestId && d.groups.length > 0);
+		// A page with page-reader blocks is left out: the saved format has a box for every line and no field
+		// for a block's class, so it would come back as stacked line boxes the model never gave.
+		const docs = this.documents.filter(
+			(d) => d.manifestId && d.groups.length > 0 && !d.groups.some((g) => g.reader),
+		);
 		if (docs.length === 0) return null;
 
 		const manifestId = docs[0].manifestId!;

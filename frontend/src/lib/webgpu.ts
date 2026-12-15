@@ -1,4 +1,7 @@
-/** The part of WebGPU's API this page asks about, without the full type package. */
+/**
+ * The part of WebGPU's API this page asks about. Its own description, not the type package's: the package
+ * has dropped the adapter's `isFallbackAdapter`, which older browsers still answer with.
+ */
 interface GpuLike {
 	requestAdapter(options?: { powerPreference?: 'high-performance' | 'low-power' }): Promise<{
 		info?: { isFallbackAdapter?: boolean };
@@ -11,7 +14,7 @@ interface GpuLike {
  * a model of gigabytes would take minutes a line on it.
  */
 export async function hasWebGpu(): Promise<boolean> {
-	const gpu = (navigator as Navigator & { gpu?: GpuLike }).gpu;
+	const gpu = (navigator as { gpu?: GpuLike }).gpu;
 	if (!gpu) return false;
 	try {
 		const adapter =

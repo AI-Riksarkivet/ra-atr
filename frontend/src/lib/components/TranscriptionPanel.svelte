@@ -3,6 +3,7 @@
 	import type { Action } from 'svelte/action';
 	import { Play } from 'lucide-svelte';
 	import { t } from '$lib/i18n.svelte';
+	import { BACKEND_ENABLED } from '$lib/api';
 
 	const scrollIfActive: Action<HTMLElement, boolean> = (node, active) => {
 		if (active) node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -35,6 +36,10 @@
 		selectMode: boolean;
 		pendingRegions: Set<string>;
 		pendingImageIds: Set<string>;
+		/** The page reader is loaded: pages are read into blocks. */
+		readerMode?: boolean;
+		/** The read the page reader is writing now. */
+		reading?: { docId: string; readId: string } | null;
 	}
 
 	let {
@@ -56,6 +61,8 @@
 		selectMode,
 		pendingRegions,
 		pendingImageIds,
+		readerMode = false,
+		reading = null,
 	}: Props = $props();
 
 	let panelEl: HTMLDivElement;
@@ -443,11 +450,20 @@
 
 								{#if !isCollapsed && isActive}
 									<div class="pl-3">
+										{#if BACKEND_ENABLED && doc.groups.some((g) => g.reader)}
+											<p class="text-[0.7rem] text-muted-foreground font-sans px-2 py-1">
+												{t('reader.notSaved')}
+											</p>
+										{/if}
 										{#each doc.groups as group, gi (group.id)}
 											{#if !filter || groupHasMatches(doc, group.lineIds)}
-												{@const groupWorking = group.regionId
-													? pendingRegions.has(group.regionId)
-													: false}
+												{@const groupWorking = group.reader
+													? !group.rect &&
+														reading?.docId === doc.id &&
+														reading.readId === group.readId
+													: group.regionId
+														? pendingRegions.has(group.regionId)
+														: false}
 												{@render groupBlock(doc, group, gi, groupWorking)}
 											{/if}
 										{/each}
@@ -459,7 +475,7 @@
 													class="not-italic rounded border border-border bg-muted px-1.5 py-0.5 text-xs font-mono"
 													>&#9654;</kbd
 												>
-												{t('transcription.toTranscribe')}
+												{readerMode ? t('reader.pressPlay') : t('transcription.toTranscribe')}
 											</p>
 										{/if}
 									</div>
@@ -578,14 +594,14 @@
 		{#if !group.collapsed}
 			<div class="pl-1">
 				{#each group.lineIds as lineId, li (lineId)}
-					{@render lineRow(doc, lineId, li)}
+					{@render lineRow(doc, lineId, li, group.reader === true)}
 				{/each}
 			</div>
 		{/if}
 	</div>
 {/snippet}
 
-{#snippet lineRow(doc: ImageDocument, lineId: number, lineNum: number)}
+{#snippet lineRow(doc: ImageDocument, lineId: number, lineNum: number, readerLine: boolean)}
 	{@const line = doc.lines.find((l) => l.id === lineId)}
 	{#if line && lineMatches(doc, lineId)}
 		<div
@@ -635,7 +651,8 @@
 							class="streaming-cursor"
 						></span>{/if}
 				</span>
-				{#if line.complete}
+				{#if line.complete && !readerLine}
+					<!-- A reader block's line has no confidence badge: the model gives none. -->
 					<span
 						class="text-xs font-mono px-1.5 py-0.5 rounded"
 						style="background: oklch(0.65 0.18 {line.confidence > 0.7
@@ -649,6 +666,8 @@
 								? 75
 								: 25})">{(line.confidence * 100).toFixed(0)}%</span
 					>
+				{/if}
+				{#if line.complete}
 					<button
 						class="bg-transparent border-none text-muted-foreground cursor-pointer px-0.5 text-xs opacity-0 group-hover/line:opacity-50 hover:!opacity-100 transition-opacity"
 						onclick={(e) => {
@@ -663,7 +682,8 @@
 							e.stopPropagation();
 							copyLineImage(doc, lineId);
 						}}
-						title="Copy line image">{copiedLineIdx === lineId ? '\u2713' : '\u{1F5BC}'}</button
+						title={readerLine ? 'Copy block image' : 'Copy line image'}
+						>{copiedLineIdx === lineId ? '\u2713' : '\u{1F5BC}'}</button
 					>
 				{/if}
 			{/if}

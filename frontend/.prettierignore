@@ -1,0 +1,3 @@
+# The page reader's model code keeps its upstream's formatting, so that a later upstream change can be
+# diffed in (src/lib/reader/PROVENANCE.md).
+src/lib/reader/
