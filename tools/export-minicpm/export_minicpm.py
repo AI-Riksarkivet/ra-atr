@@ -548,11 +548,11 @@ def check(full, processor, full_dir: Path, pack: Path, table: np.ndarray, images
         same_exact += got_exact == want
         same_pack += got_pack == want
         text = processor.tokenizer.decode(want, skip_special_tokens=True)
-        print(
-            f"  {path.name}: full precision {'same' if got_exact == want else 'DIFFERS'}, pack {'same' if got_pack == want else 'differs'} | {text!r}"
-        )
-        if got_pack != want:
-            print(f"      pack: {processor.tokenizer.decode(got_pack, skip_special_tokens=True)!r}")
+        pack_text = processor.tokenizer.decode(got_pack, skip_special_tokens=True)
+        verdict = "same" if got_pack == want else "same text, other tokens" if pack_text == text else "differs"
+        print(f"  {path.name}: full precision {'same' if got_exact == want else 'DIFFERS'}, pack {verdict} | {text!r}")
+        if pack_text != text:
+            print(f"      pack: {pack_text!r}")
     print(f"check: full precision {same_exact} of {len(images)} lines token-identical to PyTorch, the pack {same_pack}")
     if same_exact != len(images):
         raise SystemExit("the full-precision graphs do not reproduce PyTorch: the export is wrong")
