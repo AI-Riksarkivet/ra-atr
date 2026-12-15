@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -6,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Collaborative handwritten text recognition app for historical documents from Sweden's National Archives.">
+        <meta name="description" content="Collaborative handwritten text recognition app for historical documents from Sweden&#x27;s National Archives.">
       
       
         <meta name="author" content="carpelan">
@@ -17,11 +19,13 @@
       
       
       
+      
+      
         
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.0.30">
+      <meta name="generator" content="zensical-0.1.6">
     
     
       
@@ -32,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.3b031116.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
       
         
           
         
-        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.dfe2e883.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
       
       
 
@@ -51,14 +56,14 @@
         
         
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
         <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
       
     
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,a=__md_scope)=>JSON.parse(t.getItem(a.pathname+"."+e)),__md_set=(e,t,a=localStorage,_=__md_scope)=>{try{a.setItem(_.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -79,14 +84,11 @@
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
     <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
-    <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
     <div data-md-component="skip">
-      
-        
-        <a href="#dual-model-support-implementation-plan" class="md-skip">
-          Skip to content
-        </a>
-      
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
     </div>
     <div data-md-component="announce">
       
@@ -102,12 +104,13 @@
     <a href="../.." title="ra-atr" class="md-header__button md-logo" aria-label="ra-atr" data-md-component="logo">
       
   
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
 
     </a>
-    <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
+    <label class="md-header__button md-icon" for="__drawer">
       
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
     </label>
     <div class="md-header__title" data-md-component="header-title">
       <div class="md-header__ellipsis">
@@ -132,7 +135,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="none" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
     
       <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -142,7 +145,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="none" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
     
       <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
@@ -159,9 +162,10 @@
     
       
       
-        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+        <label class="md-header__button md-icon" for="__search">
           
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
         </label>
         <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
   <button type="button" class="md-search__button">
@@ -175,7 +179,7 @@
         <a href="https://github.com/AI-Riksarkivet/ra-atr" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
   </div>
   <div class="md-source__repository">
     AI-Riksarkivet/ra-atr
@@ -197,6 +201,9 @@
   
   
     
+      
+    
+    
     
       <li class="md-tabs__item">
         <a href="../.." class="md-tabs__link">
@@ -216,6 +223,9 @@
   
   
     
+      
+    
+    
     
       <li class="md-tabs__item">
         <a href="../../getting-started/" class="md-tabs__link">
@@ -234,6 +244,9 @@
   
   
   
+    
+      
+    
     
     
       <li class="md-tabs__item">
@@ -279,7 +292,7 @@
     <a href="../.." title="ra-atr" class="md-nav__button md-logo" aria-label="ra-atr" data-md-component="logo">
       
   
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
 
     </a>
     ra-atr
@@ -289,7 +302,7 @@
       <a href="https://github.com/AI-Riksarkivet/ra-atr" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path fill="currentColor" d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
   </div>
   <div class="md-source__repository">
     AI-Riksarkivet/ra-atr
@@ -327,8 +340,7 @@
   <span class="md-ellipsis">
     
   
-    ra-atr
-  
+  ra-atr
 
     
   </span>
@@ -338,19 +350,19 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_1">
-            <span class="md-nav__icon md-icon"></span>
-            
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_1">
+              <span class="md-nav__icon md-icon"></span>
+              
   
-    ra-atr
-  
+  ra-atr
 
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
               
                 
+                  
   
   
   
@@ -363,8 +375,7 @@
   <span class="md-ellipsis">
     
   
-    ra-atr
-  
+  ra-atr
 
     
   </span>
@@ -375,10 +386,11 @@
     </li>
   
 
+                
               
-            
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        
       
     </li>
   
@@ -412,8 +424,7 @@
   <span class="md-ellipsis">
     
   
-    Getting Started
-  
+  Getting Started
 
     
   </span>
@@ -423,19 +434,19 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
-            <span class="md-nav__icon md-icon"></span>
-            
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
   
-    Getting Started
-  
+  Getting Started
 
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
               
                 
+                  
   
   
   
@@ -448,8 +459,7 @@
   <span class="md-ellipsis">
     
   
-    Quick Start
-  
+  Quick Start
 
     
   </span>
@@ -460,10 +470,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -476,8 +486,7 @@
   <span class="md-ellipsis">
     
   
-    Configuration
-  
+  Configuration
 
     
   </span>
@@ -488,10 +497,11 @@
     </li>
   
 
+                
               
-            
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        
       
     </li>
   
@@ -525,8 +535,7 @@
   <span class="md-ellipsis">
     
   
-    Architecture
-  
+  Architecture
 
     
   </span>
@@ -536,19 +545,19 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3">
-            <span class="md-nav__icon md-icon"></span>
-            
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
   
-    Architecture
-  
+  Architecture
 
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
               
                 
+                  
   
   
   
@@ -561,8 +570,7 @@
   <span class="md-ellipsis">
     
   
-    Overview
-  
+  Overview
 
     
   </span>
@@ -573,10 +581,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -589,8 +597,7 @@
   <span class="md-ellipsis">
     
   
-    Frontend
-  
+  Frontend
 
     
   </span>
@@ -601,10 +608,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -617,8 +624,7 @@
   <span class="md-ellipsis">
     
   
-    Inference Server
-  
+  Inference Server
 
     
   </span>
@@ -629,10 +635,10 @@
     </li>
   
 
-              
-            
+                
               
                 
+                  
   
   
   
@@ -645,8 +651,7 @@
   <span class="md-ellipsis">
     
   
-    Search Backend
-  
+  Search Backend
 
     
   </span>
@@ -657,10 +662,11 @@
     </li>
   
 
+                
               
-            
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        
       
     </li>
   
@@ -677,10 +683,17 @@
               <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
                 <div class="md-sidebar__scrollwrap">
                   
-                    <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-                    <div class="md-sidebar-button__wrapper">
-                      <label class="md-sidebar-button" for="__toc"></label>
-                    </div>
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -702,9 +715,9 @@
         <li class="md-nav__item">
   <a href="#task-1-add-model-profiles-to-model-configts" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Task 1: Add model profiles to model-config.ts
-      
+      </span>
     </span>
   </a>
   
@@ -713,9 +726,9 @@
         <li class="md-nav__item">
   <a href="#task-2-namespace-the-model-cache-per-profile" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Task 2: Namespace the model cache per profile
-      
+      </span>
     </span>
   </a>
   
@@ -724,9 +737,9 @@
         <li class="md-nav__item">
   <a href="#task-3-auto-detect-kv-cache-architecture-in-worker-transcribets" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Task 3: Auto-detect KV cache architecture in worker-transcribe.ts
-      
+      </span>
     </span>
   </a>
   
@@ -735,9 +748,9 @@
         <li class="md-nav__item">
   <a href="#task-4-add-model-picker-to-start-screen" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Task 4: Add model picker to start screen
-      
+      </span>
     </span>
   </a>
   
@@ -746,9 +759,9 @@
         <li class="md-nav__item">
   <a href="#task-5-pass-selected-model-cache-name-to-workers" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Task 5: Pass selected model cache name to workers
-      
+      </span>
     </span>
   </a>
   
@@ -757,9 +770,9 @@
         <li class="md-nav__item">
   <a href="#task-6-update-modewasmcondownload-size-to-be-dynamic" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Task 6: Update mode.wasm.con.download size to be dynamic
-      
+      </span>
     </span>
   </a>
   
@@ -768,9 +781,9 @@
         <li class="md-nav__item">
   <a href="#task-7-end-to-end-verification" class="md-nav__link">
     <span class="md-ellipsis">
-      
+      <span class="md-typeset">
         Task 7: End-to-end verification
-      
+      </span>
     </span>
   </a>
   
@@ -791,17 +804,20 @@
 
 
 
-  
-
 
               
               <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
                 
                   
+
   
     <a href="https://github.com/AI-Riksarkivet/ra-atr/edit/master/docs/plans/2026-03-31-dual-model-support-plan.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
     </a>
   
   
@@ -810,7 +826,10 @@
     
     <a href="https://github.com/AI-Riksarkivet/ra-atr/raw/master/docs/plans/2026-03-31-dual-model-support-plan.md" title="View source of this page" class="md-content__button md-icon">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
     </a>
   
 
@@ -828,7 +847,7 @@
 - Modify: <code>frontend/src/lib/model-config.ts</code> (full file, 42 lines)</p>
 <p><strong>Step 1: Add the model profiles and selection logic</strong></p>
 <p>Replace the entire <code>model-config.ts</code> with:</p>
-<div class="highlight"><pre><span></span><code><span class="k">export</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="nx">ModelProfileId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;swedish-lion&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;tridis&#39;</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><span class="k">export</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="nx">ModelProfileId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'swedish-lion'</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">'tridis'</span><span class="p">;</span>
 
 <span class="k">export</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="nx">ModelProfile</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">ModelProfileId</span><span class="p">;</span>
@@ -846,47 +865,47 @@
 <span class="p">}</span>
 
 <span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">MODEL_PROFILES</span><span class="o">:</span><span class="w"> </span><span class="kt">Record</span><span class="o">&lt;</span><span class="nx">ModelProfileId</span><span class="p">,</span><span class="w"> </span><span class="nx">ModelProfile</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="s1">&#39;swedish-lion&#39;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;swedish-lion&#39;</span><span class="p">,</span>
-<span class="w">        </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">en</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Swedish Lion&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">sv</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Svenska Lejonet&#39;</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="s1">'swedish-lion'</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="s1">'swedish-lion'</span><span class="p">,</span>
+<span class="w">        </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">en</span><span class="o">:</span><span class="w"> </span><span class="s1">'Swedish Lion'</span><span class="p">,</span><span class="w"> </span><span class="nx">sv</span><span class="o">:</span><span class="w"> </span><span class="s1">'Svenska Lejonet'</span><span class="w"> </span><span class="p">},</span>
 <span class="w">        </span><span class="nx">description</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">            </span><span class="nx">en</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;17th–19th century Swedish handwriting&#39;</span><span class="p">,</span>
-<span class="w">            </span><span class="nx">sv</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Svensk handskrift 1600–1800-tal&#39;</span><span class="p">,</span>
+<span class="w">            </span><span class="nx">en</span><span class="o">:</span><span class="w"> </span><span class="s1">'17th–19th century Swedish handwriting'</span><span class="p">,</span>
+<span class="w">            </span><span class="nx">sv</span><span class="o">:</span><span class="w"> </span><span class="s1">'Svensk handskrift 1600–1800-tal'</span><span class="p">,</span>
 <span class="w">        </span><span class="p">},</span>
-<span class="w">        </span><span class="nx">baseUrl</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;https://huggingface.co/carpelan/htr-onnx-models/resolve/main&#39;</span><span class="p">,</span>
-<span class="w">        </span><span class="nx">totalSize</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;~1.8 GB&#39;</span><span class="p">,</span>
+<span class="w">        </span><span class="nx">baseUrl</span><span class="o">:</span><span class="w"> </span><span class="s1">'https://huggingface.co/carpelan/htr-onnx-models/resolve/main'</span><span class="p">,</span>
+<span class="w">        </span><span class="nx">totalSize</span><span class="o">:</span><span class="w"> </span><span class="s1">'~1.8 GB'</span><span class="p">,</span>
 <span class="w">        </span><span class="nx">modelSizes</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">            </span><span class="nx">layout</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;97 MB&#39;</span><span class="p">,</span>
-<span class="w">            </span><span class="nx">yolo</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;229 MB&#39;</span><span class="p">,</span>
-<span class="w">            </span><span class="nx">encoder</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;329 MB&#39;</span><span class="p">,</span>
-<span class="w">            </span><span class="nx">decoder</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;1.2 GB&#39;</span><span class="p">,</span>
-<span class="w">            </span><span class="nx">tokenizer</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;2 MB&#39;</span><span class="p">,</span>
+<span class="w">            </span><span class="nx">layout</span><span class="o">:</span><span class="w"> </span><span class="s1">'97 MB'</span><span class="p">,</span>
+<span class="w">            </span><span class="nx">yolo</span><span class="o">:</span><span class="w"> </span><span class="s1">'229 MB'</span><span class="p">,</span>
+<span class="w">            </span><span class="nx">encoder</span><span class="o">:</span><span class="w"> </span><span class="s1">'329 MB'</span><span class="p">,</span>
+<span class="w">            </span><span class="nx">decoder</span><span class="o">:</span><span class="w"> </span><span class="s1">'1.2 GB'</span><span class="p">,</span>
+<span class="w">            </span><span class="nx">tokenizer</span><span class="o">:</span><span class="w"> </span><span class="s1">'2 MB'</span><span class="p">,</span>
 <span class="w">        </span><span class="p">},</span>
 <span class="w">    </span><span class="p">},</span>
 <span class="w">    </span><span class="nx">tridis</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;tridis&#39;</span><span class="p">,</span>
-<span class="w">        </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">en</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Tridis (Medieval)&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">sv</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Tridis (Medeltida)&#39;</span><span class="w"> </span><span class="p">},</span>
+<span class="w">        </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="s1">'tridis'</span><span class="p">,</span>
+<span class="w">        </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">en</span><span class="o">:</span><span class="w"> </span><span class="s1">'Tridis (Medieval)'</span><span class="p">,</span><span class="w"> </span><span class="nx">sv</span><span class="o">:</span><span class="w"> </span><span class="s1">'Tridis (Medeltida)'</span><span class="w"> </span><span class="p">},</span>
 <span class="w">        </span><span class="nx">description</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">            </span><span class="nx">en</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Medieval Latin and Scandinavian manuscripts&#39;</span><span class="p">,</span>
-<span class="w">            </span><span class="nx">sv</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Medeltida latinska och skandinaviska handskrifter&#39;</span><span class="p">,</span>
+<span class="w">            </span><span class="nx">en</span><span class="o">:</span><span class="w"> </span><span class="s1">'Medieval Latin and Scandinavian manuscripts'</span><span class="p">,</span>
+<span class="w">            </span><span class="nx">sv</span><span class="o">:</span><span class="w"> </span><span class="s1">'Medeltida latinska och skandinaviska handskrifter'</span><span class="p">,</span>
 <span class="w">        </span><span class="p">},</span>
-<span class="w">        </span><span class="nx">baseUrl</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;https://huggingface.co/carpelan/tridis/resolve/main&#39;</span><span class="p">,</span>
-<span class="w">        </span><span class="nx">totalSize</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;~2.6 GB&#39;</span><span class="p">,</span>
+<span class="w">        </span><span class="nx">baseUrl</span><span class="o">:</span><span class="w"> </span><span class="s1">'https://huggingface.co/carpelan/tridis/resolve/main'</span><span class="p">,</span>
+<span class="w">        </span><span class="nx">totalSize</span><span class="o">:</span><span class="w"> </span><span class="s1">'~2.6 GB'</span><span class="p">,</span>
 <span class="w">        </span><span class="nx">modelSizes</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">            </span><span class="nx">layout</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;102 MB&#39;</span><span class="p">,</span>
-<span class="w">            </span><span class="nx">yolo</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;239 MB&#39;</span><span class="p">,</span>
-<span class="w">            </span><span class="nx">encoder</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;1.2 GB&#39;</span><span class="p">,</span>
-<span class="w">            </span><span class="nx">decoder</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;1.1 GB&#39;</span><span class="p">,</span>
-<span class="w">            </span><span class="nx">tokenizer</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;1 MB&#39;</span><span class="p">,</span>
+<span class="w">            </span><span class="nx">layout</span><span class="o">:</span><span class="w"> </span><span class="s1">'102 MB'</span><span class="p">,</span>
+<span class="w">            </span><span class="nx">yolo</span><span class="o">:</span><span class="w"> </span><span class="s1">'239 MB'</span><span class="p">,</span>
+<span class="w">            </span><span class="nx">encoder</span><span class="o">:</span><span class="w"> </span><span class="s1">'1.2 GB'</span><span class="p">,</span>
+<span class="w">            </span><span class="nx">decoder</span><span class="o">:</span><span class="w"> </span><span class="s1">'1.1 GB'</span><span class="p">,</span>
+<span class="w">            </span><span class="nx">tokenizer</span><span class="o">:</span><span class="w"> </span><span class="s1">'1 MB'</span><span class="p">,</span>
 <span class="w">        </span><span class="p">},</span>
 <span class="w">    </span><span class="p">},</span>
 <span class="p">};</span>
 
-<span class="kd">const</span><span class="w"> </span><span class="nx">STORAGE_KEY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;ra-atr-model&#39;</span><span class="p">;</span>
-<span class="kd">const</span><span class="w"> </span><span class="nx">DEFAULT_PROFILE</span><span class="o">:</span><span class="w"> </span><span class="kt">ModelProfileId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;swedish-lion&#39;</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">STORAGE_KEY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'ra-atr-model'</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">DEFAULT_PROFILE</span><span class="o">:</span><span class="w"> </span><span class="kt">ModelProfileId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'swedish-lion'</span><span class="p">;</span>
 
 <span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">getSelectedModelId</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="nx">ModelProfileId</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="ow">typeof</span><span class="w"> </span><span class="nx">localStorage</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;undefined&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="ow">typeof</span><span class="w"> </span><span class="nx">localStorage</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">'undefined'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">stored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">localStorage</span><span class="p">.</span><span class="nx">getItem</span><span class="p">(</span><span class="nx">STORAGE_KEY</span><span class="p">);</span>
 <span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">stored</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">stored</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nx">MODEL_PROFILES</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nx">stored</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">ModelProfileId</span><span class="p">;</span>
 <span class="w">    </span><span class="p">}</span>
@@ -894,7 +913,7 @@
 <span class="p">}</span>
 
 <span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">setSelectedModelId</span><span class="p">(</span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">ModelProfileId</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="ow">typeof</span><span class="w"> </span><span class="nx">localStorage</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">&#39;undefined&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="ow">typeof</span><span class="w"> </span><span class="nx">localStorage</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s1">'undefined'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">        </span><span class="nx">localStorage</span><span class="p">.</span><span class="nx">setItem</span><span class="p">(</span><span class="nx">STORAGE_KEY</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">);</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="p">}</span>
@@ -908,7 +927,7 @@
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="sb">`htr-models-</span><span class="si">${</span><span class="nx">getSelectedModelId</span><span class="p">()</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
 <span class="p">}</span>
 
-<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">DEFAULT_GPU_SERVER</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">import</span><span class="p">.</span><span class="nx">meta</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">VITE_GPU_SERVER</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">&#39;&#39;</span><span class="p">;</span>
+<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">DEFAULT_GPU_SERVER</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">import</span><span class="p">.</span><span class="nx">meta</span><span class="p">.</span><span class="nx">env</span><span class="p">.</span><span class="nx">VITE_GPU_SERVER</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">''</span><span class="p">;</span>
 
 <span class="kd">function</span><span class="w"> </span><span class="nx">getModelBase</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="c1">// VITE_MODEL_BASE overrides profile URLs (for local dev)</span>
@@ -922,23 +941,23 @@
 <span class="p">}</span>
 
 <span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">isHuggingFaceUrl</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">getModelBase</span><span class="p">().</span><span class="nx">startsWith</span><span class="p">(</span><span class="s1">&#39;https://huggingface.co&#39;</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">getModelBase</span><span class="p">().</span><span class="nx">startsWith</span><span class="p">(</span><span class="s1">'https://huggingface.co'</span><span class="p">);</span>
 <span class="p">}</span>
 
 <span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">getModelUrls</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="nx">yolo</span><span class="o">:</span><span class="w"> </span><span class="kt">getModelUrl</span><span class="p">(</span><span class="s1">&#39;yolo-lines.onnx&#39;</span><span class="p">),</span>
-<span class="w">        </span><span class="nx">encoder</span><span class="o">:</span><span class="w"> </span><span class="kt">getModelUrl</span><span class="p">(</span><span class="s1">&#39;encoder.onnx&#39;</span><span class="p">),</span>
-<span class="w">        </span><span class="nx">decoder</span><span class="o">:</span><span class="w"> </span><span class="kt">getModelUrl</span><span class="p">(</span><span class="s1">&#39;decoder.onnx&#39;</span><span class="p">),</span>
-<span class="w">        </span><span class="nx">tokenizer</span><span class="o">:</span><span class="w"> </span><span class="kt">getModelUrl</span><span class="p">(</span><span class="s1">&#39;tokenizer.json&#39;</span><span class="p">),</span>
-<span class="w">        </span><span class="nx">layout</span><span class="o">:</span><span class="w"> </span><span class="kt">getModelUrl</span><span class="p">(</span><span class="s1">&#39;rtmdet-regions.onnx&#39;</span><span class="p">),</span>
+<span class="w">        </span><span class="nx">yolo</span><span class="o">:</span><span class="w"> </span><span class="kt">getModelUrl</span><span class="p">(</span><span class="s1">'yolo-lines.onnx'</span><span class="p">),</span>
+<span class="w">        </span><span class="nx">encoder</span><span class="o">:</span><span class="w"> </span><span class="kt">getModelUrl</span><span class="p">(</span><span class="s1">'encoder.onnx'</span><span class="p">),</span>
+<span class="w">        </span><span class="nx">decoder</span><span class="o">:</span><span class="w"> </span><span class="kt">getModelUrl</span><span class="p">(</span><span class="s1">'decoder.onnx'</span><span class="p">),</span>
+<span class="w">        </span><span class="nx">tokenizer</span><span class="o">:</span><span class="w"> </span><span class="kt">getModelUrl</span><span class="p">(</span><span class="s1">'tokenizer.json'</span><span class="p">),</span>
+<span class="w">        </span><span class="nx">layout</span><span class="o">:</span><span class="w"> </span><span class="kt">getModelUrl</span><span class="p">(</span><span class="s1">'rtmdet-regions.onnx'</span><span class="p">),</span>
 <span class="w">    </span><span class="p">};</span>
 <span class="p">}</span>
 
 <span class="cm">/** Get HF token from sessionStorage, if set */</span>
 <span class="k">export</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="nx">getHfToken</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">sessionStorage</span><span class="p">.</span><span class="nx">getItem</span><span class="p">(</span><span class="s1">&#39;hf_token&#39;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nx">sessionStorage</span><span class="p">.</span><span class="nx">getItem</span><span class="p">(</span><span class="s1">'hf_token'</span><span class="p">);</span>
 <span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">{</span>
 <span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
 <span class="w">    </span><span class="p">}</span>
@@ -950,7 +969,7 @@
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">isHuggingFaceUrl</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
 <span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">getHfToken</span><span class="p">();</span>
 <span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">token</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">            </span><span class="nx">headers</span><span class="p">[</span><span class="s1">&#39;Authorization&#39;</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`Bearer </span><span class="si">${</span><span class="nx">token</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+<span class="w">            </span><span class="nx">headers</span><span class="p">[</span><span class="s1">'Authorization'</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`Bearer </span><span class="si">${</span><span class="nx">token</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
 <span class="w">        </span><span class="p">}</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">headers</span><span class="p">;</span>
@@ -960,7 +979,7 @@
 <p>Run: <code>cd frontend &amp;&amp; npx svelte-check --tsconfig ./tsconfig.json 2&gt;&amp;1 | head -30</code></p>
 <p><strong>Step 3: Commit</strong></p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>add<span class="w"> </span>frontend/src/lib/model-config.ts
-git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;Add model profiles for Swedish Lion and Tridis&quot;</span>
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Add model profiles for Swedish Lion and Tridis"</span>
 </code></pre></div>
 <hr />
 <h3 id="task-2-namespace-the-model-cache-per-profile">Task 2: Namespace the model cache per profile<a class="headerlink" href="#task-2-namespace-the-model-cache-per-profile" title="Permanent link">&para;</a></h3>
@@ -969,10 +988,10 @@ git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </sp
 - Modify: <code>frontend/src/lib/model-cache.ts:28-29,81-82,91-92,97-98,103-104</code> (all <code>caches.open</code> calls)</p>
 <p><strong>Step 1: Replace hardcoded CACHE_NAME with dynamic function</strong></p>
 <p>In <code>model-cache.ts</code>, replace line 1:
-<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">CACHE_NAME</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;htr-models-v3&#39;</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">CACHE_NAME</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'htr-models-v3'</span><span class="p">;</span>
 </code></pre></div>
 with:
-<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">getCacheName</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;./model-config&#39;</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">getCacheName</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./model-config'</span><span class="p">;</span>
 </code></pre></div></p>
 <p>Then replace every <code>CACHE_NAME</code> reference with <code>getCacheName()</code>:
 - Line 29: <code>caches.open(CACHE_NAME)</code> → <code>caches.open(getCacheName())</code>
@@ -984,7 +1003,7 @@ with:
 <p>Run: <code>cd frontend &amp;&amp; npx svelte-check --tsconfig ./tsconfig.json 2&gt;&amp;1 | head -30</code></p>
 <p><strong>Step 3: Commit</strong></p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>add<span class="w"> </span>frontend/src/lib/model-cache.ts
-git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;Namespace model cache per profile&quot;</span>
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Namespace model cache per profile"</span>
 </code></pre></div>
 <hr />
 <h3 id="task-3-auto-detect-kv-cache-architecture-in-worker-transcribets">Task 3: Auto-detect KV cache architecture in worker-transcribe.ts<a class="headerlink" href="#task-3-auto-detect-kv-cache-architecture-in-worker-transcribets" title="Permanent link">&para;</a></h3>
@@ -1008,14 +1027,14 @@ git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </sp
 <p>After line 95 (<code>useKVCache = decoderSession.inputNames.some(...)</code>), add:
 <div class="highlight"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">useKVCache</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="c1">// Detect architecture from input shapes</span>
-<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">pastKeyNames</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">decoderSession</span><span class="p">.</span><span class="nx">inputNames</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">endsWith</span><span class="p">(</span><span class="s1">&#39;.key&#39;</span><span class="p">));</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">pastKeyNames</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">decoderSession</span><span class="p">.</span><span class="nx">inputNames</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">endsWith</span><span class="p">(</span><span class="s1">'.key'</span><span class="p">));</span>
 <span class="w">    </span><span class="nx">numLayers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">pastKeyNames</span><span class="p">.</span><span class="nx">length</span><span class="p">;</span>
 <span class="w">    </span><span class="c1">// Shape of past.0.key is [1, NUM_HEADS, 0, HEAD_DIM]</span>
-<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">shape</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">decoderSession</span><span class="p">.</span><span class="nx">inputNames</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="s1">&#39;past.0.key&#39;</span><span class="p">)</span>
-<span class="w">        </span><span class="o">?</span><span class="w"> </span><span class="p">(</span><span class="nx">decoderSession</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">any</span><span class="p">).</span><span class="nx">_model</span><span class="o">?</span><span class="p">.</span><span class="nx">graph</span><span class="o">?</span><span class="p">.</span><span class="nx">input</span><span class="o">?</span><span class="p">.</span><span class="nx">find</span><span class="o">?</span><span class="p">.((</span><span class="nx">i</span><span class="o">:</span><span class="w"> </span><span class="kt">any</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">i</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;past.0.key&#39;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">shape</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">decoderSession</span><span class="p">.</span><span class="nx">inputNames</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="s1">'past.0.key'</span><span class="p">)</span>
+<span class="w">        </span><span class="o">?</span><span class="w"> </span><span class="p">(</span><span class="nx">decoderSession</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">any</span><span class="p">).</span><span class="nx">_model</span><span class="o">?</span><span class="p">.</span><span class="nx">graph</span><span class="o">?</span><span class="p">.</span><span class="nx">input</span><span class="o">?</span><span class="p">.</span><span class="nx">find</span><span class="o">?</span><span class="p">.((</span><span class="nx">i</span><span class="o">:</span><span class="w"> </span><span class="kt">any</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">i</span><span class="p">.</span><span class="nx">name</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">'past.0.key'</span><span class="p">)</span>
 <span class="w">        </span><span class="o">:</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
-<span class="w">    </span><span class="c1">// Fallback: try creating a test run or use the first past tensor&#39;s expected shape</span>
-<span class="w">    </span><span class="c1">// ONNX Runtime Web doesn&#39;t expose input shapes directly, so we parse from inputNames</span>
+<span class="w">    </span><span class="c1">// Fallback: try creating a test run or use the first past tensor's expected shape</span>
+<span class="w">    </span><span class="c1">// ONNX Runtime Web doesn't expose input shapes directly, so we parse from inputNames</span>
 <span class="w">    </span><span class="c1">// and rely on the model metadata or use sensible defaults that work for both models</span>
 <span class="p">}</span>
 </code></pre></div></p>
@@ -1025,13 +1044,13 @@ git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </sp
 <div class="highlight"><pre><span></span><code><span class="kd">let</span><span class="w"> </span><span class="nx">pastKV</span><span class="o">:</span><span class="w"> </span><span class="kt">ort.Tensor</span><span class="p">[]</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
 <span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">useKVCache</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="c1">// Count layers from input names</span>
-<span class="w">    </span><span class="nx">numLayers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">decoderSession</span><span class="p">.</span><span class="nx">inputNames</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">endsWith</span><span class="p">(</span><span class="s1">&#39;.key&#39;</span><span class="p">)).</span><span class="nx">length</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">numLayers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">decoderSession</span><span class="p">.</span><span class="nx">inputNames</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">n</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">n</span><span class="p">.</span><span class="nx">endsWith</span><span class="p">(</span><span class="s1">'.key'</span><span class="p">)).</span><span class="nx">length</span><span class="p">;</span>
 <span class="w">    </span><span class="c1">// Initialize with zero-length — dims will be detected from first output</span>
 <span class="w">    </span><span class="nx">pastKV</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
 <span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">let</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">numLayers</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">        </span><span class="c1">// Use [1, 1, 0, 1] as placeholder shape — actual dims come from present.0.key after step 0</span>
-<span class="w">        </span><span class="nx">pastKV</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">ort</span><span class="p">.</span><span class="nx">Tensor</span><span class="p">(</span><span class="s1">&#39;float32&#39;</span><span class="p">,</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Float32Array</span><span class="p">(</span><span class="mf">0</span><span class="p">),</span><span class="w"> </span><span class="p">[</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">]));</span>
-<span class="w">        </span><span class="nx">pastKV</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">ort</span><span class="p">.</span><span class="nx">Tensor</span><span class="p">(</span><span class="s1">&#39;float32&#39;</span><span class="p">,</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Float32Array</span><span class="p">(</span><span class="mf">0</span><span class="p">),</span><span class="w"> </span><span class="p">[</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">]));</span>
+<span class="w">        </span><span class="nx">pastKV</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">ort</span><span class="p">.</span><span class="nx">Tensor</span><span class="p">(</span><span class="s1">'float32'</span><span class="p">,</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Float32Array</span><span class="p">(</span><span class="mf">0</span><span class="p">),</span><span class="w"> </span><span class="p">[</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">]));</span>
+<span class="w">        </span><span class="nx">pastKV</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="ow">new</span><span class="w"> </span><span class="nx">ort</span><span class="p">.</span><span class="nx">Tensor</span><span class="p">(</span><span class="s1">'float32'</span><span class="p">,</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nb">Float32Array</span><span class="p">(</span><span class="mf">0</span><span class="p">),</span><span class="w"> </span><span class="p">[</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">]));</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div></p>
@@ -1043,7 +1062,7 @@ git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </sp
 <span class="p">}</span>
 <span class="c1">// Detect dims from first output (once)</span>
 <span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">step</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">numHeads</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">shape</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">decResult</span><span class="p">[</span><span class="s1">&#39;present.0.key&#39;</span><span class="p">].</span><span class="nx">dims</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">shape</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">decResult</span><span class="p">[</span><span class="s1">'present.0.key'</span><span class="p">].</span><span class="nx">dims</span><span class="p">;</span>
 <span class="w">    </span><span class="nx">numHeads</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">shape</span><span class="p">[</span><span class="mf">1</span><span class="p">];</span>
 <span class="w">    </span><span class="nx">headDim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">shape</span><span class="p">[</span><span class="mf">3</span><span class="p">];</span>
 <span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="sb">`[transcribe-</span><span class="si">${</span><span class="nx">workerId</span><span class="si">}</span><span class="sb">] detected: layers=</span><span class="si">${</span><span class="nx">numLayers</span><span class="si">}</span><span class="sb">, heads=</span><span class="si">${</span><span class="nx">numHeads</span><span class="si">}</span><span class="sb">, headDim=</span><span class="si">${</span><span class="nx">headDim</span><span class="si">}</span><span class="sb">`</span><span class="p">);</span>
@@ -1055,7 +1074,7 @@ git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </sp
 <p>Run: <code>cd frontend &amp;&amp; npx svelte-check --tsconfig ./tsconfig.json 2&gt;&amp;1 | head -30</code></p>
 <p><strong>Step 5: Commit</strong></p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>add<span class="w"> </span>frontend/src/worker-transcribe.ts
-git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;Auto-detect KV cache architecture from ONNX session&quot;</span>
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Auto-detect KV cache architecture from ONNX session"</span>
 </code></pre></div>
 <hr />
 <h3 id="task-4-add-model-picker-to-start-screen">Task 4: Add model picker to start screen<a class="headerlink" href="#task-4-add-model-picker-to-start-screen" title="Permanent link">&para;</a></h3>
@@ -1065,39 +1084,39 @@ git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </sp
 - Modify: <code>frontend/src/lib/components/ModelManager.svelte</code> (dynamic model sizes from profile)</p>
 <p><strong>Step 1: Update +page.svelte to add model-pick step</strong></p>
 <p>Replace the <code>mode</code> state and add model selection:</p>
-<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">getSelectedModelId</span><span class="p">,</span><span class="w"> </span><span class="nx">setSelectedModelId</span><span class="p">,</span><span class="w"> </span><span class="nx">getSelectedProfile</span><span class="p">,</span><span class="w"> </span><span class="nx">MODEL_PROFILES</span><span class="p">,</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="nx">ModelProfileId</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;$lib/model-config&#39;</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">getSelectedModelId</span><span class="p">,</span><span class="w"> </span><span class="nx">setSelectedModelId</span><span class="p">,</span><span class="w"> </span><span class="nx">getSelectedProfile</span><span class="p">,</span><span class="w"> </span><span class="nx">MODEL_PROFILES</span><span class="p">,</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="nx">ModelProfileId</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'$lib/model-config'</span><span class="p">;</span>
 
-<span class="kd">let</span><span class="w"> </span><span class="nx">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">$state</span><span class="o">&lt;</span><span class="s1">&#39;model&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;pick&#39;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">&#39;wasm&#39;</span><span class="o">&gt;</span><span class="p">(</span><span class="s1">&#39;model&#39;</span><span class="p">);</span>
+<span class="kd">let</span><span class="w"> </span><span class="nx">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">$state</span><span class="o">&lt;</span><span class="s1">'model'</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">'pick'</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="s1">'wasm'</span><span class="o">&gt;</span><span class="p">(</span><span class="s1">'model'</span><span class="p">);</span>
 <span class="kd">let</span><span class="w"> </span><span class="nx">selectedModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">$state</span><span class="o">&lt;</span><span class="nx">ModelProfileId</span><span class="o">&gt;</span><span class="p">(</span><span class="nx">getSelectedModelId</span><span class="p">());</span>
 
 <span class="kd">function</span><span class="w"> </span><span class="nx">handleModelSelected</span><span class="p">(</span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">ModelProfileId</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nx">selectedModel</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">id</span><span class="p">;</span>
 <span class="w">    </span><span class="nx">setSelectedModelId</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span>
-<span class="w">    </span><span class="nx">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;pick&#39;</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'pick'</span><span class="p">;</span>
 <span class="p">}</span>
 </code></pre></div>
 <p>Update the template to show a model picker when <code>mode === 'model'</code>:</p>
-<div class="highlight"><pre><span></span><code>{#if mode === &#39;model&#39;}
+<div class="highlight"><pre><span></span><code>{#if mode === 'model'}
     &lt;!-- Model picker cards: Swedish Lion / Tridis --&gt;
-    &lt;div class=&quot;space-y-3 text-center mb-6&quot;&gt;
-        &lt;h1 class=&quot;text-3xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/60 bg-clip-text text-transparent&quot;&gt;
-            {t(&#39;app.title&#39;)}
+    &lt;div class="space-y-3 text-center mb-6"&gt;
+        &lt;h1 class="text-3xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/60 bg-clip-text text-transparent"&gt;
+            {t('app.title')}
         &lt;/h1&gt;
-        &lt;p class=&quot;text-sm text-muted-foreground&quot;&gt;{t(&#39;model.choose&#39;)}&lt;/p&gt;
+        &lt;p class="text-sm text-muted-foreground"&gt;{t('model.choose')}&lt;/p&gt;
     &lt;/div&gt;
-    &lt;div class=&quot;flex flex-col gap-3 w-full max-w-md mx-auto&quot;&gt;
+    &lt;div class="flex flex-col gap-3 w-full max-w-md mx-auto"&gt;
         {#each Object.values(MODEL_PROFILES) as profile}
             &lt;button
-                class=&quot;rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm p-5 text-left hover:border-primary/50 transition-colors {selectedModel === profile.id ? &#39;border-primary&#39; : &#39;&#39;}&quot;
+                class="rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm p-5 text-left hover:border-primary/50 transition-colors {selectedModel === profile.id ? 'border-primary' : ''}"
                 onclick={() =&gt; handleModelSelected(profile.id)}
             &gt;
-                &lt;h3 class=&quot;text-sm font-semibold&quot;&gt;{profile.name[locale()]}&lt;/h3&gt;
-                &lt;p class=&quot;text-xs text-muted-foreground mt-1&quot;&gt;{profile.description[locale()]}&lt;/p&gt;
-                &lt;p class=&quot;text-[0.65rem] text-muted-foreground/60 font-mono mt-2&quot;&gt;{profile.totalSize}&lt;/p&gt;
+                &lt;h3 class="text-sm font-semibold"&gt;{profile.name[locale()]}&lt;/h3&gt;
+                &lt;p class="text-xs text-muted-foreground mt-1"&gt;{profile.description[locale()]}&lt;/p&gt;
+                &lt;p class="text-[0.65rem] text-muted-foreground/60 font-mono mt-2"&gt;{profile.totalSize}&lt;/p&gt;
             &lt;/button&gt;
         {/each}
     &lt;/div&gt;
-{:else if mode === &#39;pick&#39;}
+{:else if mode === 'pick'}
     &lt;ModePicker onChooseGpu={handleChooseGpu} onChooseWasm={handleChooseWasm} /&gt;
 {:else}
     &lt;ModelManager ... /&gt;
@@ -1105,29 +1124,29 @@ git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </sp
 </code></pre></div>
 <p><strong>Step 2: Update ModelManager to use dynamic sizes from profile</strong></p>
 <p>In <code>ModelManager.svelte</code>, import <code>getSelectedProfile</code> and replace the hardcoded <code>models</code> array sizes:</p>
-<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">getSelectedProfile</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;$lib/model-config&#39;</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">getSelectedProfile</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'$lib/model-config'</span><span class="p">;</span>
 
 <span class="kd">const</span><span class="w"> </span><span class="nx">profile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">$derived</span><span class="p">(</span><span class="nx">getSelectedProfile</span><span class="p">());</span>
 
 <span class="kd">const</span><span class="w"> </span><span class="nx">models</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">$derived</span><span class="p">([</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;layout&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">labelKey</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;model.layout&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">descKey</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;model.layout.desc&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">size</span><span class="o">:</span><span class="w"> </span><span class="kt">profile.modelSizes.layout</span><span class="p">,</span><span class="w"> </span><span class="nx">icon</span><span class="o">:</span><span class="w"> </span><span class="kt">Scan</span><span class="w"> </span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;yolo&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">labelKey</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;model.yolo&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">descKey</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;model.yolo.desc&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">size</span><span class="o">:</span><span class="w"> </span><span class="kt">profile.modelSizes.yolo</span><span class="p">,</span><span class="w"> </span><span class="nx">icon</span><span class="o">:</span><span class="w"> </span><span class="kt">SplitSquareHorizontal</span><span class="w"> </span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;trocr-encoder&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">labelKey</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;model.encoder&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">descKey</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;model.encoder.desc&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">size</span><span class="o">:</span><span class="w"> </span><span class="kt">profile.modelSizes.encoder</span><span class="p">,</span><span class="w"> </span><span class="nx">icon</span><span class="o">:</span><span class="w"> </span><span class="kt">FileKey</span><span class="w"> </span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;trocr-decoder&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">labelKey</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;model.decoder&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">descKey</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;model.decoder.desc&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">size</span><span class="o">:</span><span class="w"> </span><span class="kt">profile.modelSizes.decoder</span><span class="p">,</span><span class="w"> </span><span class="nx">icon</span><span class="o">:</span><span class="w"> </span><span class="kt">PenLine</span><span class="w"> </span><span class="p">},</span>
-<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;tokenizer&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">labelKey</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;model.tokenizer&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">descKey</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;model.tokenizer.desc&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">size</span><span class="o">:</span><span class="w"> </span><span class="kt">profile.modelSizes.tokenizer</span><span class="p">,</span><span class="w"> </span><span class="nx">icon</span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="s1">'layout'</span><span class="p">,</span><span class="w"> </span><span class="nx">labelKey</span><span class="o">:</span><span class="w"> </span><span class="s1">'model.layout'</span><span class="p">,</span><span class="w"> </span><span class="nx">descKey</span><span class="o">:</span><span class="w"> </span><span class="s1">'model.layout.desc'</span><span class="p">,</span><span class="w"> </span><span class="nx">size</span><span class="o">:</span><span class="w"> </span><span class="kt">profile.modelSizes.layout</span><span class="p">,</span><span class="w"> </span><span class="nx">icon</span><span class="o">:</span><span class="w"> </span><span class="kt">Scan</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="s1">'yolo'</span><span class="p">,</span><span class="w"> </span><span class="nx">labelKey</span><span class="o">:</span><span class="w"> </span><span class="s1">'model.yolo'</span><span class="p">,</span><span class="w"> </span><span class="nx">descKey</span><span class="o">:</span><span class="w"> </span><span class="s1">'model.yolo.desc'</span><span class="p">,</span><span class="w"> </span><span class="nx">size</span><span class="o">:</span><span class="w"> </span><span class="kt">profile.modelSizes.yolo</span><span class="p">,</span><span class="w"> </span><span class="nx">icon</span><span class="o">:</span><span class="w"> </span><span class="kt">SplitSquareHorizontal</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="s1">'trocr-encoder'</span><span class="p">,</span><span class="w"> </span><span class="nx">labelKey</span><span class="o">:</span><span class="w"> </span><span class="s1">'model.encoder'</span><span class="p">,</span><span class="w"> </span><span class="nx">descKey</span><span class="o">:</span><span class="w"> </span><span class="s1">'model.encoder.desc'</span><span class="p">,</span><span class="w"> </span><span class="nx">size</span><span class="o">:</span><span class="w"> </span><span class="kt">profile.modelSizes.encoder</span><span class="p">,</span><span class="w"> </span><span class="nx">icon</span><span class="o">:</span><span class="w"> </span><span class="kt">FileKey</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="s1">'trocr-decoder'</span><span class="p">,</span><span class="w"> </span><span class="nx">labelKey</span><span class="o">:</span><span class="w"> </span><span class="s1">'model.decoder'</span><span class="p">,</span><span class="w"> </span><span class="nx">descKey</span><span class="o">:</span><span class="w"> </span><span class="s1">'model.decoder.desc'</span><span class="p">,</span><span class="w"> </span><span class="nx">size</span><span class="o">:</span><span class="w"> </span><span class="kt">profile.modelSizes.decoder</span><span class="p">,</span><span class="w"> </span><span class="nx">icon</span><span class="o">:</span><span class="w"> </span><span class="kt">PenLine</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nx">key</span><span class="o">:</span><span class="w"> </span><span class="s1">'tokenizer'</span><span class="p">,</span><span class="w"> </span><span class="nx">labelKey</span><span class="o">:</span><span class="w"> </span><span class="s1">'model.tokenizer'</span><span class="p">,</span><span class="w"> </span><span class="nx">descKey</span><span class="o">:</span><span class="w"> </span><span class="s1">'model.tokenizer.desc'</span><span class="p">,</span><span class="w"> </span><span class="nx">size</span><span class="o">:</span><span class="w"> </span><span class="kt">profile.modelSizes.tokenizer</span><span class="p">,</span><span class="w"> </span><span class="nx">icon</span><span class="o">:</span><span class="w"> </span><span class="kt">Type</span><span class="w"> </span><span class="p">},</span>
 <span class="p">]);</span>
 
 <span class="kd">const</span><span class="w"> </span><span class="nx">totalSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">$derived</span><span class="p">(</span><span class="nx">profile</span><span class="p">.</span><span class="nx">totalSize</span><span class="p">);</span>
 </code></pre></div>
 <p><strong>Step 3: Add i18n key for model chooser</strong></p>
 <p>In <code>i18n.svelte.ts</code>, add:
-<div class="highlight"><pre><span></span><code><span class="s1">&#39;model.choose&#39;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">en</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Choose transcription model&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">sv</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Välj transkriptionsmodell&#39;</span><span class="w"> </span><span class="p">},</span>
+<div class="highlight"><pre><span></span><code><span class="s1">'model.choose'</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">en</span><span class="o">:</span><span class="w"> </span><span class="s1">'Choose transcription model'</span><span class="p">,</span><span class="w"> </span><span class="nx">sv</span><span class="o">:</span><span class="w"> </span><span class="s1">'Välj transkriptionsmodell'</span><span class="w"> </span><span class="p">},</span>
 </code></pre></div></p>
 <p><strong>Step 4: Verify no type errors and test visually</strong></p>
 <p>Run: <code>cd frontend &amp;&amp; npx svelte-check --tsconfig ./tsconfig.json 2&gt;&amp;1 | head -30</code></p>
 <p><strong>Step 5: Commit</strong></p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>add<span class="w"> </span>frontend/src/routes/+page.svelte<span class="w"> </span>frontend/src/lib/components/ModePicker.svelte<span class="w"> </span>frontend/src/lib/components/ModelManager.svelte<span class="w"> </span>frontend/src/lib/i18n.svelte.ts
-git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;Add model picker to start screen&quot;</span>
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Add model picker to start screen"</span>
 </code></pre></div>
 <hr />
 <h3 id="task-5-pass-selected-model-cache-name-to-workers">Task 5: Pass selected model cache name to workers<a class="headerlink" href="#task-5-pass-selected-model-cache-name-to-workers" title="Permanent link">&para;</a></h3>
@@ -1139,22 +1158,22 @@ git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </sp
 <p>Workers run in a separate scope and can't import from <code>model-config.ts</code> reactively (the <code>localStorage</code> call in <code>getCacheName()</code> works because workers have access to <code>localStorage</code>). However, to be explicit and avoid any issues, we should pass <code>cacheName</code> in the <code>load_models</code> message.</p>
 <p><strong>Step 1: Update worker-state.svelte.ts to pass cacheName</strong></p>
 <p>In the <code>loadModels()</code> method (line 341-378), add <code>cacheName</code> to each <code>load_models</code> payload:</p>
-<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">getModelUrls</span><span class="p">,</span><span class="w"> </span><span class="nx">getModelFetchHeaders</span><span class="p">,</span><span class="w"> </span><span class="nx">getCacheName</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;./model-config&#39;</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">getModelUrls</span><span class="p">,</span><span class="w"> </span><span class="nx">getModelFetchHeaders</span><span class="p">,</span><span class="w"> </span><span class="nx">getCacheName</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'./model-config'</span><span class="p">;</span>
 
 <span class="c1">// In loadModels():</span>
 <span class="kd">const</span><span class="w"> </span><span class="nx">cacheName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">getCacheName</span><span class="p">();</span>
 
 <span class="k">this</span><span class="p">.</span><span class="nx">detectWorker</span><span class="p">.</span><span class="nx">postMessage</span><span class="p">({</span>
-<span class="w">    </span><span class="kr">type</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;load_models&#39;</span><span class="p">,</span>
+<span class="w">    </span><span class="kr">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'load_models'</span><span class="p">,</span>
 <span class="w">    </span><span class="nx">payload</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">modelUrl</span><span class="o">:</span><span class="w"> </span><span class="kt">getModelUrls</span><span class="p">().</span><span class="nx">yolo</span><span class="p">,</span><span class="w"> </span><span class="nx">headers</span><span class="p">,</span><span class="w"> </span><span class="nx">cacheName</span><span class="w"> </span><span class="p">},</span>
 <span class="p">});</span>
 <span class="k">this</span><span class="p">.</span><span class="nx">layoutWorker</span><span class="p">.</span><span class="nx">postMessage</span><span class="p">({</span>
-<span class="w">    </span><span class="kr">type</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;load_model&#39;</span><span class="p">,</span>
+<span class="w">    </span><span class="kr">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'load_model'</span><span class="p">,</span>
 <span class="w">    </span><span class="nx">payload</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">modelUrl</span><span class="o">:</span><span class="w"> </span><span class="kt">getModelUrls</span><span class="p">().</span><span class="nx">layout</span><span class="p">,</span><span class="w"> </span><span class="nx">headers</span><span class="p">,</span><span class="w"> </span><span class="nx">cacheName</span><span class="w"> </span><span class="p">},</span>
 <span class="p">});</span>
 <span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">w</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">transcribeWorkers</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nx">w</span><span class="p">.</span><span class="nx">postMessage</span><span class="p">({</span>
-<span class="w">        </span><span class="kr">type</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;load_models&#39;</span><span class="p">,</span>
+<span class="w">        </span><span class="kr">type</span><span class="o">:</span><span class="w"> </span><span class="s1">'load_models'</span><span class="p">,</span>
 <span class="w">        </span><span class="nx">payload</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">            </span><span class="nx">modelUrls</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">encoder</span><span class="o">:</span><span class="w"> </span><span class="kt">getModelUrls</span><span class="p">().</span><span class="nx">encoder</span><span class="p">,</span><span class="w"> </span><span class="nx">decoder</span><span class="o">:</span><span class="w"> </span><span class="kt">getModelUrls</span><span class="p">().</span><span class="nx">decoder</span><span class="p">,</span><span class="w"> </span><span class="nx">tokenizer</span><span class="o">:</span><span class="w"> </span><span class="kt">getModelUrls</span><span class="p">().</span><span class="nx">tokenizer</span><span class="w"> </span><span class="p">},</span>
 <span class="w">            </span><span class="nx">headers</span><span class="p">,</span>
@@ -1166,7 +1185,7 @@ git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </sp
 <p>Also update <code>setPoolSize()</code> similarly (line 182-196).</p>
 <p><strong>Step 2: Update worker-transcribe.ts to use cacheName</strong></p>
 <p>In the <code>load_models</code> handler, receive <code>cacheName</code> and pass it to <code>downloadAndCacheModel</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">cacheName</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">data</span><span class="p">.</span><span class="nx">payload</span><span class="o">?</span><span class="p">.</span><span class="nx">cacheName</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">&#39;htr-models&#39;</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">cacheName</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">data</span><span class="p">.</span><span class="nx">payload</span><span class="o">?</span><span class="p">.</span><span class="nx">cacheName</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="s1">'htr-models'</span><span class="p">;</span>
 </code></pre></div>
 <p><strong>Step 3: Update model-cache.ts to accept optional cacheName parameter</strong></p>
 <p>Add <code>cacheName</code> parameter to <code>downloadAndCacheModel</code> and other functions:</p>
@@ -1187,7 +1206,7 @@ git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </sp
 <p>Run: <code>cd frontend &amp;&amp; npx svelte-check --tsconfig ./tsconfig.json 2&gt;&amp;1 | head -30</code></p>
 <p><strong>Step 5: Commit (if any changes were needed)</strong></p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>add<span class="w"> </span>frontend/src/lib/worker-state.svelte.ts
-git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;Ensure selected model propagates to worker cache&quot;</span>
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Ensure selected model propagates to worker cache"</span>
 </code></pre></div>
 <hr />
 <h3 id="task-6-update-modewasmcondownload-size-to-be-dynamic">Task 6: Update mode.wasm.con.download size to be dynamic<a class="headerlink" href="#task-6-update-modewasmcondownload-size-to-be-dynamic" title="Permanent link">&para;</a></h3>
@@ -1195,21 +1214,21 @@ git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </sp
 - Modify: <code>frontend/src/lib/components/ModePicker.svelte:76-79</code></p>
 <p><strong>Step 1: Show model-specific download size</strong></p>
 <p>Import <code>getSelectedProfile</code> and <code>locale</code> in <code>ModePicker.svelte</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">getSelectedProfile</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;$lib/model-config&#39;</span><span class="p">;</span>
-<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">locale</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">&#39;$lib/i18n.svelte&#39;</span><span class="p">;</span>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">getSelectedProfile</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'$lib/model-config'</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">locale</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s1">'$lib/i18n.svelte'</span><span class="p">;</span>
 
 <span class="kd">const</span><span class="w"> </span><span class="nx">profile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">$derived</span><span class="p">(</span><span class="nx">getSelectedProfile</span><span class="p">());</span>
 </code></pre></div>
 <p>Replace the hardcoded download size line (line 79):
-<div class="highlight"><pre><span></span><code>&lt;span&gt;{t(&#39;mode.wasm.con.download&#39;)}&lt;/span&gt;
+<div class="highlight"><pre><span></span><code>&lt;span&gt;{t('mode.wasm.con.download')}&lt;/span&gt;
 </code></pre></div>
 with a dynamic version showing profile's <code>totalSize</code>. Either update the i18n string to accept a parameter, or just interpolate directly:
-<div class="highlight"><pre><span></span><code>&lt;span&gt;{t(&#39;mode.wasm.con.download.prefix&#39;)} {profile.totalSize} {t(&#39;mode.wasm.con.download.suffix&#39;)}&lt;/span&gt;
+<div class="highlight"><pre><span></span><code>&lt;span&gt;{t('mode.wasm.con.download.prefix')} {profile.totalSize} {t('mode.wasm.con.download.suffix')}&lt;/span&gt;
 </code></pre></div></p>
 <p>Or simpler — just replace the hardcoded <code>~1.8 GB</code> references in <code>i18n.svelte.ts</code> at the <code>mode.wasm.con.download</code> and <code>mode.wasm.desc</code> keys to be template-friendly, or use <code>profile.totalSize</code> inline.</p>
 <p><strong>Step 2: Commit</strong></p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>add<span class="w"> </span>frontend/src/lib/components/ModePicker.svelte<span class="w"> </span>frontend/src/lib/i18n.svelte.ts
-git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;Show model-specific download size in mode picker&quot;</span>
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Show model-specific download size in mode picker"</span>
 </code></pre></div>
 <hr />
 <h3 id="task-7-end-to-end-verification">Task 7: End-to-end verification<a class="headerlink" href="#task-7-end-to-end-verification" title="Permanent link">&para;</a></h3>
@@ -1225,7 +1244,7 @@ git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </sp
 - Click "Run in browser" → ModelManager shows correct sizes for Swedish Lion
 - Go back, pick Tridis → verify sizes update</p>
 <p><strong>Step 4: Commit any fixes</strong></p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;Fix issues found during verification&quot;</span>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Fix issues found during verification"</span>
 </code></pre></div>
 
 
@@ -1284,7 +1303,7 @@ git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </sp
 </footer>
       
     </div>
-    <div class="md-dialog" data-md-component="dialog">
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
       <div class="md-dialog__inner md-typeset"></div>
     </div>
     
@@ -1292,10 +1311,15 @@ git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </sp
     
       
       
-      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.tabs.link","content.tooltips","content.footnote.tooltips","navigation.footer","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight"],"search":"../../assets/javascripts/workers/search.e2d2d235.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.tabs.link","content.tooltips","content.footnote.tooltips","navigation.footer","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.66be65ca.min.js"></script>
+      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
       
     
   </body>
