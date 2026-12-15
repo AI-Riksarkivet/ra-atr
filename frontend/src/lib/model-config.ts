@@ -9,6 +9,8 @@ export interface ModelProfile {
 	name: { en: string; sv: string };
 	description: { en: string; sv: string };
 	baseUrl: string;
+	/** The line image size the encoder was exported for. */
+	lineImage: { width: number; height: number };
 	totalSize: string;
 	modelSizes: {
 		layout: string;
@@ -28,6 +30,7 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 			sv: 'Svensk handskrift 1600\u20131800-tal',
 		},
 		baseUrl: 'https://huggingface.co/carpelan/htr-onnx-models/resolve/main',
+		lineImage: { width: 384, height: 384 },
 		totalSize: '~1.8 GB',
 		modelSizes: {
 			layout: '97 MB',
@@ -45,6 +48,7 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 			sv: 'Medeltida latinska och skandinaviska handskrifter',
 		},
 		baseUrl: 'https://huggingface.co/carpelan/tridis/resolve/main',
+		lineImage: { width: 384, height: 384 },
 		totalSize: '~2.6 GB',
 		modelSizes: {
 			layout: '102 MB',

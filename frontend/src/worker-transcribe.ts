@@ -29,6 +29,8 @@ let modelUrls = {
 let encoderSession: ort.InferenceSession | null = null;
 let decoderSession: ort.InferenceSession | null = null;
 let tokenizer: LineTokenizer | null = null;
+/** The size the encoder was exported for; a line is stretched to it. */
+let lineImage = { width: 384, height: 384 };
 let ready = false;
 let useKVCache = false;
 let numLayers = 0;
@@ -61,6 +63,7 @@ self.onmessage = async (e: MessageEvent) => {
 
 			case 'load_models': {
 				if (e.data.payload?.modelUrls) modelUrls = { ...modelUrls, ...e.data.payload.modelUrls };
+				if (e.data.payload?.lineImage) lineImage = e.data.payload.lineImage;
 				const headers: Record<string, string> = e.data.payload?.headers ?? {};
 				const progress = (p: { model: string; percent: number }) => {
 					self.postMessage({
@@ -182,11 +185,16 @@ async function processNext() {
 		const lh = Math.max(1, Math.min(Math.round(bbox.h), origH - ly));
 
 		const lineCrop = cropImageData(imgData, lx, ly, lw, lh);
-		const encoderInput = preprocessTrOCR(lineCrop);
+		const encoderInput = preprocessTrOCR(lineCrop, lineImage.width, lineImage.height);
 
 		// Encoder
 		const t0 = performance.now();
-		const pixelValues = new ort.Tensor('float32', encoderInput, [1, 3, 384, 384]);
+		const pixelValues = new ort.Tensor('float32', encoderInput, [
+			1,
+			3,
+			lineImage.height,
+			lineImage.width,
+		]);
 		const encResult = await encoderSession.run({
 			[encoderSession.inputNames[0]]: pixelValues,
 		});
