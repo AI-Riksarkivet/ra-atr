@@ -40,6 +40,9 @@ let tokenizer: ByteLevelDecoder | null = null;
 let stateShapes: { name: string; dims: number[] }[] = [];
 let stateOutputs: string[] = [];
 let ends = new Set<number>();
+/** The address of the pack that is loaded, and the load under way or last made. */
+let loadedFrom: string | null = null;
+let loading: Promise<void> = Promise.resolve();
 
 const imageStore = new Map<string, ImageData>();
 
@@ -64,7 +67,14 @@ self.onmessage = async (e: MessageEvent) => {
 			}
 
 			case 'load_models': {
-				await load(e.data.payload.baseUrl, e.data.payload?.headers ?? {});
+				const { baseUrl, headers } = e.data.payload;
+				// One load at a time, and none for what is loaded: a retry while a load is under way would
+				// otherwise download and build everything a second time.
+				const next = loading
+					.catch(() => {})
+					.then(() => (loadedFrom === baseUrl ? undefined : load(baseUrl, headers ?? {})));
+				loading = next;
+				await next;
 				self.postMessage({ type: 'ready' });
 				break;
 			}
@@ -107,10 +117,20 @@ async function load(baseUrl: string, headers: Record<string, string>) {
 	if (!('gpu' in navigator)) {
 		throw new Error('This reader needs WebGPU, which this browser does not offer.');
 	}
-	const hasHeaders = Object.keys(headers).length > 0;
-	const response = await fetch(`${baseUrl}/config.json`, hasHeaders ? { headers } : undefined);
-	if (!response.ok) throw new Error(`Failed to download the reader's config: ${response.status}`);
-	const pack = (await response.json()) as PackConfig;
+	// What an earlier load made, whole or in part, off the GPU first.
+	loadedFrom = null;
+	await vision?.release();
+	await decoder?.release();
+	vision = null;
+	decoder = null;
+
+	// The config comes from the cache like the files it describes: a browser that has the pack has all of
+	// one pack. A new pack goes to a new address.
+	const pack = JSON.parse(
+		new TextDecoder().decode(
+			await downloadAndCacheModel(`${baseUrl}/config.json`, 'config', () => {}, headers),
+		),
+	) as PackConfig;
 	if (pack.format !== 1) throw new Error(`This page cannot read a pack of format ${pack.format}.`);
 
 	// The loading screen has three rows for the text model: the vision graph is its "encoder", the language
@@ -192,6 +212,7 @@ async function load(baseUrl: string, headers: Record<string, string>) {
 	stateOutputs = decoder.outputNames.filter((n) => n.startsWith('present'));
 	ends = new Set(pack.eos_token_ids);
 	config = pack;
+	loadedFrom = baseUrl;
 	loaded('trocr-decoder');
 	console.log(
 		`[transcribe-${workerId}] MiniCPM-OCR on WebGPU: ${stateShapes.length} state tensors, ${pack.cpu_nodes.length} nodes kept on the CPU`,
@@ -224,6 +245,7 @@ async function processNext() {
 	}
 
 	let state: Record<string, ort.Tensor> = {};
+	const written: number[] = [];
 	try {
 		if (!config || !vision || !decoder || !table || !tokenizer)
 			throw new Error('Models not loaded');
@@ -254,7 +276,6 @@ async function processNext() {
 		}
 
 		const decodeStart = performance.now();
-		const written: number[] = [];
 		let length = ids.length; // tokens in this call
 		let total = ids.length; // tokens so far
 		let promptTime = 0;
@@ -270,9 +291,16 @@ async function processNext() {
 				position_ids: new ort.Tensor('int64', position, [3, 1, length]),
 				...state,
 			});
-			const scores = (await outs.logits.getData(true)) as Float32Array;
+			// The new state is ours to dispose from here on, whatever happens to the scores.
 			dispose(state);
 			state = Object.fromEntries(stateOutputs.map((name) => [toPast(name), outs[name]]));
+			let scores: Float32Array;
+			try {
+				scores = (await outs.logits.getData(true)) as Float32Array;
+			} catch (err) {
+				outs.logits.dispose();
+				throw err;
+			}
 			if (!promptTime) promptTime = performance.now() - decodeStart;
 
 			const token = pick(scores, config.vocab);
@@ -300,10 +328,22 @@ async function processNext() {
 			});
 		}
 	} catch (err: unknown) {
-		self.postMessage({
-			type: 'error',
-			payload: { message: err instanceof Error ? err.message : String(err) },
-		});
+		const message = err instanceof Error ? err.message : String(err);
+		console.error(`[transcribe-${workerId} line ${lineIndex}] failed:`, message);
+		self.postMessage({ type: 'error', payload: { message } });
+		// The line is over all the same, with what was read of it: the page waits for every line.
+		if (!cancelledRegions.has(regionId)) {
+			self.postMessage({
+				type: 'line_done',
+				payload: {
+					imageId,
+					regionId,
+					lineIndex,
+					text: tokenizer ? tokenizer.decode(written) : '',
+					confidence,
+				},
+			});
+		}
 	} finally {
 		dispose(state);
 	}
