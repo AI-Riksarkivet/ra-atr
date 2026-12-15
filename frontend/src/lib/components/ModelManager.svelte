@@ -45,14 +45,14 @@
 		{
 			key: 'trocr-encoder',
 			labelKey: 'model.encoder',
-			descKey: 'model.encoder.desc',
+			descKey: profile.reader === 'minicpm' ? 'model.encoder.desc.minicpm' : 'model.encoder.desc',
 			size: profile.modelSizes.encoder,
 			icon: FileKey,
 		},
 		{
 			key: 'trocr-decoder',
 			labelKey: 'model.decoder',
-			descKey: 'model.decoder.desc',
+			descKey: profile.reader === 'minicpm' ? 'model.decoder.desc.minicpm' : 'model.decoder.desc',
 			size: profile.modelSizes.decoder,
 			icon: PenLine,
 		},

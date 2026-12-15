@@ -28,6 +28,10 @@ const translations: Record<string, Record<Locale, string>> = {
 	'models.failed': { en: 'Download failed', sv: 'Nedladdning misslyckades' },
 	'models.retry': { en: 'Retry', sv: 'Försök igen' },
 	'model.choose': { en: 'Choose transcription model', sv: 'Välj transkriptionsmodell' },
+	'model.needsWebGpu': {
+		en: 'No graphics card with WebGPU found in this browser.',
+		sv: 'Inget grafikkort med WebGPU hittades i den här webbläsaren.',
+	},
 
 	// Mode picker
 	'mode.choose': { en: 'Choose inference mode', sv: 'Välj inferensläge' },
@@ -99,6 +103,11 @@ const translations: Record<string, Record<Locale, string>> = {
 	'model.encoder.desc': { en: 'TrOCR vision', sv: 'TrOCR-vision' },
 	'model.decoder': { en: 'Text Decoder', sv: 'Textavkodare' },
 	'model.decoder.desc': { en: 'TrOCR language', sv: 'TrOCR-språk' },
+	'model.encoder.desc.minicpm': { en: 'MiniCPM-OCR vision', sv: 'MiniCPM-OCR-vision' },
+	'model.decoder.desc.minicpm': {
+		en: 'MiniCPM-OCR language model and token table',
+		sv: 'MiniCPM-OCR-språkmodell och tokentabell',
+	},
 	'model.tokenizer': { en: 'Tokenizer', sv: 'Tokeniserare' },
 	'model.tokenizer.desc': { en: 'Vocabulary', sv: 'Vokabulär' },
 
