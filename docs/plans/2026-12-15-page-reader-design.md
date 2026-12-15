@@ -195,7 +195,13 @@ has no interface for. The price is a manual merge when upstream's worker changes
   shows the worker's real state: self-check, download (MB of MB), sessions, warm-up. When ready it goes to `/viewer`.
 - **Without WebGPU** (`navigator.gpu` missing, or only a software adapter) the ladder falls back to the CPU pack.
   The card then says so before the download starts: about one to two minutes a page and several GB of memory, with
-  a button to go on anyway. *My call:* allow it with that warning rather than block it.
+  a button to go on anyway. *My call:* allow it with that warning rather than block it. *Changed while building:*
+  the first CPU read in a browser failed. The one to two minutes and 4.4 to 5.4 GB are the model repository's
+  numbers for Python; in a browser the CPU path is WebAssembly, whose memory ends at 4 GB, and the vision encoder's
+  attention does not fit for a full-size page (`std::bad_alloc`; 1536 px on the longer side failed too, 1280 px
+  read to the end in 25 s on this 20-core machine). So on the CPU a page is scaled down to a patch count that fits
+  (`reader-size.ts`), the page says at which size it was read, and the card's warning says that pages are read at
+  a reduced size.
 - The choice is kept in localStorage like the profiles. It is not a `ModelProfile` (it has no five-file layout); how
   the selection type is widened is left to the builder.
 - In this mode the layout, line-detection and transcription workers load no models, and the pool-size control is

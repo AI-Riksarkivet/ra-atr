@@ -66,9 +66,12 @@ Image → page reader (vision encoder → decoder with draft) → blocks (rectan
 The model is published as several *packs* (the same weights in different number formats and graph layouts).
 On load the worker runs a **self-check**: small probe graphs (`frontend/static/selfcheck/`) are computed on the
 visitor's GPU and compared with known answers, because some WebGPU drivers compute this model's attention
-wrongly. A ladder then takes the fastest pack whose probe passed; without a usable GPU it takes the CPU pack
-(one to two minutes a page, several GB of memory, which the start screen says before the download). A pack
-whose probe failed is never read with.
+wrongly. A ladder then takes the fastest pack whose probe passed; without a usable GPU it takes the CPU pack,
+which the start screen says before the download. A pack whose probe failed is never read with.
+
+On the CPU the reader runs in WebAssembly, whose memory ends at 4 GB, and a full-size page does not fit the
+vision encoder there. `frontend/src/lib/reader-size.ts` scales such a page down to a number of patches that
+was measured to fit (the page then says at which size it was read); small handwriting reads worse at that size.
 
 The pack's files (about 1.4 GB) are downloaded in parallel ranges and kept in the browser's origin private
 file system (folder `htr-packs`), not in Cache Storage. A download cut off by the network is tried again; the
