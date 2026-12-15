@@ -100,7 +100,7 @@ const translations: Record<string, Record<Locale, string>> = {
 	'model.decoder': { en: 'Text Decoder', sv: 'Textavkodare' },
 	'model.decoder.desc': { en: 'TrOCR language', sv: 'TrOCR-språk' },
 	'model.tokenizer': { en: 'Tokenizer', sv: 'Tokeniserare' },
-	'model.tokenizer.desc': { en: 'BPE vocab', sv: 'BPE-vokabulär' },
+	'model.tokenizer.desc': { en: 'Vocabulary', sv: 'Vokabulär' },
 
 	// Upload panel
 	'upload.drop': {

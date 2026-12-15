@@ -2,7 +2,7 @@
 // Model profiles & configuration
 // ---------------------------------------------------------------------------
 
-export type ModelProfileId = 'swedish-lion' | 'tridis';
+export type ModelProfileId = 'swedish-lion' | 'swedish-lion-large-char' | 'tridis';
 
 export interface ModelProfile {
 	id: ModelProfileId;
@@ -43,6 +43,27 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 			encoder: '329 MB',
 			decoder: '1.2 GB',
 			tokenizer: '2 MB',
+		},
+	},
+	'swedish-lion-large-char': {
+		id: 'swedish-lion-large-char',
+		name: { en: 'Swedish Lion 2026 (large)', sv: 'Svenska Lejonet 2026 (stor)' },
+		description: {
+			en: '17th\u201319th century Swedish handwriting, read character by character',
+			sv: 'Svensk handskrift 1600\u20131800-tal, l\u00e4ser tecken f\u00f6r tecken',
+		},
+		// The 2026 release (v1.0.0), exported from Riksarkivet/swedish-lion-trocr-large-handwritten-char by
+		// tools/export-trocr.
+		baseUrl: 'https://huggingface.co/carpelan/swedish-lion-trocr-large-char-onnx/resolve/main',
+		detectionBaseUrl: 'https://huggingface.co/carpelan/htr-onnx-models/resolve/main',
+		lineImage: { width: 1024, height: 192 },
+		totalSize: '~2.2 GB',
+		modelSizes: {
+			layout: '97 MB',
+			yolo: '229 MB',
+			encoder: '1.2 GB',
+			decoder: '773 MB',
+			tokenizer: '1 KB',
 		},
 	},
 	tridis: {

@@ -41,7 +41,7 @@ export function preprocessYolo(
 
 /**
  * Resize and normalize a line image for a TrOCR encoder: the line is stretched to the model's fixed
- * width x height (384 x 384 for the first models, 1024 x 192 for Swedish Lion 2), as the model's own
+ * width x height (384 x 384 for the first models, 1024 x 192 for Swedish Lion 2026), as the model's own
  * processor does. Returns Float32Array in NCHW [1, 3, height, width] normalized with mean=0.5, std=0.5.
  */
 export function preprocessTrOCR(imageData: ImageData, width = 384, height = 384): Float32Array {
