@@ -17,7 +17,12 @@ const config: PackConfig = {
 	eos_token_ids: [2],
 	prompt: { head: [0], tail: [1, 2] },
 	max_new_tokens: 8,
-	files: { vision: '', decoder: '', embed: '', tokenizer: '' },
+	files: {
+		vision: { graph: '', data: '' },
+		decoder: { graph: '', data: '' },
+		embed: '',
+		tokenizer: '',
+	},
 	cpu_nodes: [],
 };
 

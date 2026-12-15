@@ -24,8 +24,9 @@ export interface PackConfig {
 	prompt: { head: number[]; tail: number[] };
 	max_new_tokens: number;
 	files: {
-		vision: string;
-		decoder: string;
+		/** A graph, and the file its weights are in (named in the graph). */
+		vision: { graph: string; data: string };
+		decoder: { graph: string; data: string };
 		embed: string;
 		tokenizer: string;
 	};
