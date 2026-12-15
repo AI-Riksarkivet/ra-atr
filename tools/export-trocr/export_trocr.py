@@ -234,7 +234,14 @@ def write_fixture(tok, path: Path, cases: list[dict], vocab: int, start_id: int)
     for _ in range(40):
         ids = [rng.randrange(vocab) for _ in range(rng.randrange(1, 40))]
         cases.append({"ids": ids, "text": tok.decode(ids, skip_special_tokens=True)})
-    for text in ["Åke, Örjan och Ärla på ön", "rågån¬", "Oß effter naturen", "é ü ø — ‘quoted’ ½"]:
+    for text in [
+        "Åke, Örjan och Ärla på ön",
+        "rågån¬",
+        "Oß effter naturen",
+        "é ü ø — ‘quoted’ ½",
+        "a\ufffdb",
+        "\ufeffa",
+    ]:
         ids = tok(text, add_special_tokens=False).input_ids
         cases.append({"ids": ids, "text": tok.decode(ids, skip_special_tokens=True)})
     payload = {"tokenizer": tokenizer_file(tok, start_id), "cases": cases}
