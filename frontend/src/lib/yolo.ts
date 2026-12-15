@@ -134,7 +134,7 @@ export function parseYoloOutput(
  * Multiply mask coefficients with prototype masks, crop to bbox,
  * threshold, and extract contour polygon in original image coordinates.
  */
-function extractPolygon(
+export function extractPolygon(
 	coeffs: Float32Array,
 	protoData: Float32Array,
 	protoDims: readonly number[],
@@ -200,6 +200,14 @@ function extractPolygon(
 	}
 
 	if (leftEdge.length < 2) return [];
+
+	// A row's points are at its top edge: close the outline at the bottom edge of the last row, as the
+	// right edge is at the far side of the last column. Without it the outline stops a mask row short,
+	// and a reader that whites out what is outside the outline loses the foot of every line.
+	const lastLeft = leftEdge[leftEdge.length - 1];
+	const lastRight = rightEdge[rightEdge.length - 1];
+	leftEdge.push({ x: lastLeft.x, y: lastLeft.y + 1 });
+	rightEdge.push({ x: lastRight.x, y: lastRight.y + 1 });
 
 	// Form closed polygon: left edge top→bottom, then right edge bottom→top
 	const contour = [...leftEdge, ...rightEdge.reverse()];

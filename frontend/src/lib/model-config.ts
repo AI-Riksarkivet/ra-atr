@@ -2,18 +2,20 @@
 // Model profiles & configuration
 // ---------------------------------------------------------------------------
 
-export type ModelProfileId = 'swedish-lion' | 'swedish-lion-large-char' | 'tridis';
+export type ModelProfileId =
+	| 'swedish-lion'
+	| 'swedish-lion-large-char'
+	| 'minicpm-ocr-htr'
+	| 'tridis';
 
-export interface ModelProfile {
+interface ProfileBase {
 	id: ModelProfileId;
 	name: { en: string; sv: string };
 	description: { en: string; sv: string };
-	/** Where encoder.onnx, decoder.onnx and tokenizer.json are. */
+	/** Where the text model's files are. */
 	baseUrl: string;
 	/** Where the region and line detection models are, when not beside the text models. */
 	detectionBaseUrl?: string;
-	/** The line image size the encoder was exported for. */
-	lineImage: { width: number; height: number };
 	totalSize: string;
 	modelSizes: {
 		layout: string;
@@ -23,6 +25,23 @@ export interface ModelProfile {
 		tokenizer: string;
 	};
 }
+
+/** A TrOCR model: encoder.onnx, decoder.onnx and tokenizer.json, run on the CPU (worker-transcribe.ts). */
+export interface TrocrProfile extends ProfileBase {
+	reader: 'trocr';
+	/** The line image size the encoder was exported for. */
+	lineImage: { width: number; height: number };
+}
+
+/**
+ * MiniCPM-OCR: a browser pack (lib/minicpm/pack.ts) run on WebGPU (worker-transcribe-minicpm.ts). In the
+ * loading screen its vision graph is the "encoder" and its language model with the token table the "decoder".
+ */
+export interface MiniCpmProfile extends ProfileBase {
+	reader: 'minicpm';
+}
+
+export type ModelProfile = TrocrProfile | MiniCpmProfile;
 
 export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 	'swedish-lion': {
@@ -34,6 +53,7 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 			en: '17th\u201319th century Swedish handwriting',
 			sv: 'Svensk handskrift 1600\u20131800-tal',
 		},
+		reader: 'trocr',
 		baseUrl: 'https://huggingface.co/carpelan/htr-onnx-models/resolve/main',
 		lineImage: { width: 384, height: 384 },
 		totalSize: '~1.8 GB',
@@ -55,6 +75,7 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 		// The 2026 release (v1.0.0), exported from Riksarkivet/swedish-lion-trocr-large-handwritten-char by
 		// tools/export-trocr.
 		baseUrl: 'https://huggingface.co/carpelan/swedish-lion-trocr-large-char-onnx/resolve/main',
+		reader: 'trocr',
 		detectionBaseUrl: 'https://huggingface.co/carpelan/htr-onnx-models/resolve/main',
 		lineImage: { width: 1024, height: 192 },
 		totalSize: '~2.2 GB',
@@ -66,6 +87,29 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 			tokenizer: '1 KB',
 		},
 	},
+	'minicpm-ocr-htr': {
+		id: 'minicpm-ocr-htr',
+		name: { en: 'MiniCPM-OCR 2026 (diffu)', sv: 'MiniCPM-OCR 2026 (diffu)' },
+		description: {
+			en: '17th\u201319th century Swedish handwriting, read by a small language model. Needs a graphics card (WebGPU).',
+			sv: 'Svensk handskrift 1600\u20131800-tal, l\u00e4st av en liten spr\u00e5kmodell. Kr\u00e4ver grafikkort (WebGPU).',
+		},
+		reader: 'minicpm',
+		// The browser pack of Gabriel/diffu-minicpm-ocr-htr, made by tools/export-minicpm.
+		// A pack is addressed by its revision: a browser keeps the files under their address, so a new
+		// pack must not appear under an old one (docs/getting-started/configuration.md).
+		baseUrl:
+			'https://huggingface.co/carpelan/diffu-minicpm-ocr-htr-onnx/resolve/17d3b1425da6aabda67f80517cc13d63f8ed55d7',
+		detectionBaseUrl: 'https://huggingface.co/carpelan/htr-onnx-models/resolve/main',
+		totalSize: '~2.5 GB',
+		modelSizes: {
+			layout: '97 MB',
+			yolo: '229 MB',
+			encoder: '848 MB',
+			decoder: '1.3 GB',
+			tokenizer: '19 MB',
+		},
+	},
 	tridis: {
 		id: 'tridis',
 		name: { en: 'Tridis (Medieval)', sv: 'Tridis (Medeltida)' },
@@ -73,6 +117,7 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 			en: 'Medieval Latin and Scandinavian manuscripts',
 			sv: 'Medeltida latinska och skandinaviska handskrifter',
 		},
+		reader: 'trocr',
 		baseUrl: 'https://huggingface.co/carpelan/tridis/resolve/main',
 		lineImage: { width: 384, height: 384 },
 		totalSize: '~2.6 GB',

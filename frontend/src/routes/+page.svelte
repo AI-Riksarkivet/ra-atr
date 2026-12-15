@@ -7,8 +7,14 @@
 	import { gpuServerUrl } from '$lib/gpu-client';
 	import { setSelectedModelId, MODEL_PROFILES, type ModelProfileId } from '$lib/model-config';
 	import { t, locale } from '$lib/i18n.svelte';
+	import { hasWebGpu } from '$lib/webgpu';
 
 	let mode = $state<'model' | 'pick' | 'wasm'>('model');
+	/** null until the browser has answered. */
+	let webGpu = $state<boolean | null>(null);
+	$effect(() => {
+		hasWebGpu().then((has) => (webGpu = has));
+	});
 	function handleModelSelected(id: ModelProfileId) {
 		setSelectedModelId(id);
 		mode = 'pick';
@@ -53,12 +59,19 @@
 			</div>
 			<div class="flex flex-col gap-3 w-full max-w-md mx-auto">
 				{#each Object.values(MODEL_PROFILES) as profile (profile.id)}
+					{@const unavailable = profile.reader === 'minicpm' && webGpu === false}
 					<button
-						class="rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm p-5 text-left hover:border-primary/50 transition-colors"
+						class="rounded-xl border border-border/50 bg-card/50 backdrop-blur-sm p-5 text-left hover:border-primary/50 transition-colors disabled:opacity-50 disabled:hover:border-border/50 disabled:cursor-not-allowed"
+						disabled={unavailable}
 						onclick={() => handleModelSelected(profile.id)}
 					>
 						<h3 class="text-sm font-semibold">{profile.name[locale()]}</h3>
 						<p class="text-xs text-muted-foreground mt-1">{profile.description[locale()]}</p>
+						{#if unavailable}
+							<p class="text-xs text-amber-600 dark:text-amber-400 mt-1" data-needs-webgpu>
+								{t('model.needsWebGpu')}
+							</p>
+						{/if}
 						<p class="text-[0.65rem] text-muted-foreground/60 font-mono mt-2">
 							{profile.totalSize}
 						</p>
