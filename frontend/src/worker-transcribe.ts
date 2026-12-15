@@ -11,8 +11,9 @@ const DEV = self.location?.hostname === 'localhost';
 // ORT recommends: min(cores/2, 4). Budget 4 threads for transcribe (the heavy worker).
 // Must be set before any InferenceSession.create() — cannot be changed after.
 ort.env.wasm.numThreads = hasSharedBuffer ? Math.min(4, Math.max(1, Math.floor(cores / 2))) : 1;
-// Use CDN for WASM files to avoid HF LFS CORS issues
-if (!DEV) ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.3/dist/';
+// The runtime's WebAssembly build is served by this site (static/ort, scripts/copy-ort.mjs): the installed
+// version's files, not a CDN's.
+if (!DEV) ort.env.wasm.wasmPaths = new URL('/ort/', self.location.origin).href;
 console.log(
 	`[transcribe] threads: ${ort.env.wasm.numThreads}, cores: ${cores}, SAB: ${hasSharedBuffer}, isolated: ${self.crossOriginIsolated}`,
 );

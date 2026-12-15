@@ -9,7 +9,7 @@ setup:
 
 ## dev: start frontend dev server
 dev:
-	cd frontend && npx vite dev --port 5173
+	cd frontend && npm run dev -- --port 5173
 
 ## build: production build
 build:
@@ -18,7 +18,7 @@ build:
 ## deploy: build and deploy to HF Space
 deploy:
 	cd frontend && VITE_DISABLE_BACKEND=true npm run build
-	rm -rf space/_app space/viewer space/*.html space/*.jpg space/*.svg space/*.mp4
+	rm -rf space/_app space/viewer space/ort space/selfcheck space/*.html space/*.jpg space/*.svg space/*.mp4
 	mkdir -p space/viewer
 	rsync -a --exclude='models' frontend/build/ space/
 	cp space/viewer.html space/viewer/index.html
