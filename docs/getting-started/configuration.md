@@ -35,6 +35,17 @@ A profile's folder (`baseUrl`) holds five files with fixed names:
 
 A profile that only brings a new text model sets `detectionBaseUrl` to the folder of a profile whose detection models it shares, and holds only the last three files.
 
+### Source Models and Licences
+
+The text models are other people's models, converted to ONNX for the browser. Each profile's files, the model they were made from, and that model's licence:
+
+| Profile | Files | Original model | Licence |
+|---------|-------|----------------|---------|
+| Swedish Lion 2024 | [carpelan/htr-onnx-models](https://huggingface.co/carpelan/htr-onnx-models) | [Riksarkivet/trocr-base-handwritten-hist-swe-2](https://huggingface.co/Riksarkivet/trocr-base-handwritten-hist-swe-2) (v0.2.0) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| Swedish Lion 2026 (large) | [carpelan/swedish-lion-trocr-large-char-onnx](https://huggingface.co/carpelan/swedish-lion-trocr-large-char-onnx) | [Riksarkivet/swedish-lion-trocr-large-handwritten-char](https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char) (v1.0.0) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+The Tridis profile's files and the two detection models have no model card where they are stored; their original models and licences are not recorded here.
+
 ### Adding a Swedish Lion TrOCR Model
 
 `tools/export-trocr/export_trocr.py` turns a Swedish Lion TrOCR model from the Hugging Face Hub into `encoder.onnx`, `decoder.onnx` and, for a character model, `tokenizer.json`. With `--check` it reads line images both with PyTorch and with the exported files and fails unless the two give the same tokens:
