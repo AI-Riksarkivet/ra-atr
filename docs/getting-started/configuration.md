@@ -17,9 +17,12 @@ The Swedish Lion profiles are named by the year of the release they hold.
 |---------|------------|------------|----------|
 | Swedish Lion 2024 | `trocr-base-handwritten-hist-swe-2` (v0.2.0): TrOCR base, word pieces | 384 x 384 | ~1.8 GB |
 | Swedish Lion 2026 (large) | `swedish-lion-trocr-large-handwritten-char` (v1.0.0): TrOCR large, character by character | 1024 x 192 | ~2.2 GB |
+| MiniCPM-OCR 2026 (diffu) | `Gabriel/diffu-minicpm-ocr-htr`: a small vision-language model, fine-tuned on the Swedish Lion's training lines | sized by the model, about 448 x 448 pixels' worth | ~2.5 GB |
 | Tridis (Medieval) | TrOCR large, word pieces | 384 x 384 | ~2.6 GB |
 
 Each browser keeps the downloaded files in its Cache Storage, one cache per profile.
+
+The TrOCR profiles run on the processor (WebAssembly). MiniCPM-OCR runs on the graphics card and needs a browser with WebGPU; without one the start screen shows the choice disabled. See [MiniCPM-OCR](#minicpm-ocr) below.
 
 ### Model Files
 
@@ -59,6 +62,32 @@ uv run tools/export-trocr/export_trocr.py \
 Then upload the folder to a model repository and add a profile with its address and the model's line image size (the script prints it).
 
 A character model's `tokenizer.json` is the script's own small format (`"type": "byt5"`); a word-piece model uses the `tokenizer.json` of its Hugging Face repository. The worker picks the tokenizer by that file, and with it the decoding rules: the character models start from another token and must be free to repeat runs of characters.
+
+### MiniCPM-OCR
+
+The MiniCPM-OCR profile (`reader: 'minicpm'`) reads lines with `Gabriel/diffu-minicpm-ocr-htr` in its own worker, `frontend/src/worker-transcribe-minicpm.ts`. The regions and lines are found as for the other profiles; each line is then cut out white outside its outline, which is how the model was trained, and read on its own.
+
+Its folder (`baseUrl`) holds a browser pack instead of the three TrOCR files:
+
+| File | Purpose |
+|------|---------|
+| `config.json` | The prompt around the image, the tokens that end a reading, the file names, and the decoder nodes kept on the processor |
+| `vision_encoder.onnx` + `vision_encoder.onnx_data` | A line's patches to the rows that stand for the image in the prompt (848 MB) |
+| `decoder_model_merged.onnx` + `decoder_model_merged.onnx_data` | The language model, its state passed in and out a call; weights in 8 bits (811 MB) |
+| `embed_tokens.bin` | The token table in half precision; the worker looks rows up itself (485 MB) |
+| `tokenizer.json` | The model's own tokenizer file (19 MB) |
+
+`tools/export-minicpm/export_minicpm.py` makes the pack from the Hugging Face Hub. It takes the published browser graph of Qwen3.5-0.8B, whose shape MiniCPM-OCR's language model has, checks how that graph stores each weight against the original Qwen weights, and puts the fine-tuned weights in the same way; the vision half is exported from PyTorch. With `--check` it reads line images with PyTorch and with the graphs and fails unless the full-precision graphs give PyTorch's tokens:
+
+```bash
+uv run tools/export-minicpm/export_minicpm.py out/ --check line1.jpg line2.jpg
+```
+
+It downloads about 10 GB and needs no graphics card. `--fixtures frontend/src/lib` rewrites the two fixtures of the frontend's tests (the processor's output for synthetic images, and token ids with their text).
+
+What was measured, on 64 lines of `Riksarkivet/eval_htr_out_of_domain_lines` in Chromium on WebGPU: the pack reads with the same character error as the full-precision export (6.29 %), and 54 of the 64 lines token for token the same. A decoder with weights in 4 bits is 360 MB smaller and was not chosen: 0.4 points more character error. A line takes about 2.7 s on an NVIDIA card (0.2 s for the image, 1.7 s for the prompt, 23 ms a token).
+
+Two things in the pack are there for speed in the browser, and `config.json` and the export script say why: the loops of the model's linear-attention layers are kept on the processor (on the graphics card the prompt took 40 s), and the decoder scores only the last position.
 
 ## GPU Server
 
