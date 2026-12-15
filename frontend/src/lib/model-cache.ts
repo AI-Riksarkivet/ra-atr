@@ -59,6 +59,8 @@ export async function downloadAndCacheModel(
 		throw new Error(`Failed to download ${modelName}: ${response.status}`);
 	}
 
+	if (!response.body) throw new Error(`Failed to download ${modelName}: empty response`);
+
 	const stored = store(url, response.clone(), modelName);
 	const bytes = await readBody(response, (loaded, total) =>
 		onProgress({

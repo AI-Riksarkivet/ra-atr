@@ -113,6 +113,17 @@ describe('downloadAndCacheModel', () => {
 		expect(stored.get('https://models/s')).toEqual(expected(600));
 	});
 
+	it('does not store a response without a body as the file', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response(null, { status: 200 })),
+		);
+		await expect(downloadAndCacheModel('https://models/n', 'n', () => {})).rejects.toThrow(
+			'empty response',
+		);
+		expect(stored.size).toBe(0);
+	});
+
 	it('takes a stored file from the cache without downloading', async () => {
 		stored.set('https://models/h', expected(20));
 		const fetched = vi.fn();
