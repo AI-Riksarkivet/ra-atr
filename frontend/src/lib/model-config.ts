@@ -58,6 +58,13 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 
 export const DEFAULT_MODEL_ID: ModelProfileId = 'swedish-lion';
 
+/**
+ * The page reader as a choice on the start screen. It is not a profile: it has no five-file layout, and
+ * its files are described in reader-config.ts.
+ */
+export const PAGE_READER_ID = 'page-reader';
+export type ModelChoice = ModelProfileId | typeof PAGE_READER_ID;
+
 // ---------------------------------------------------------------------------
 // localStorage persistence (key: ra-atr-model)
 // ---------------------------------------------------------------------------
@@ -76,7 +83,17 @@ export function getSelectedModelId(): ModelProfileId {
 	return DEFAULT_MODEL_ID;
 }
 
-export function setSelectedModelId(id: ModelProfileId): void {
+/** What was chosen on the start screen last: a profile, or the page reader. */
+export function getModelChoice(): ModelChoice {
+	try {
+		if (localStorage.getItem(STORAGE_KEY) === PAGE_READER_ID) return PAGE_READER_ID;
+	} catch {
+		// localStorage unavailable
+	}
+	return getSelectedModelId();
+}
+
+export function setSelectedModelId(id: ModelChoice): void {
 	try {
 		localStorage.setItem(STORAGE_KEY, id);
 	} catch {
