@@ -27,7 +27,9 @@ export interface ModelProfile {
 export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 	'swedish-lion': {
 		id: 'swedish-lion',
-		name: { en: 'Swedish Lion', sv: 'Svenska Lejonet' },
+		// The 2024-08 release (v0.2.0), Riksarkivet/trocr-base-handwritten-hist-swe-2: its weights are these
+		// files' weights, byte for byte. The name carries the release year so that the releases can be told apart.
+		name: { en: 'Swedish Lion 2024', sv: 'Svenska Lejonet 2024' },
 		description: {
 			en: '17th\u201319th century Swedish handwriting',
 			sv: 'Svensk handskrift 1600\u20131800-tal',
