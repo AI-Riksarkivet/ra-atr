@@ -112,6 +112,85 @@ export class ByT5Tokenizer implements LineTokenizer {
 }
 
 /**
+ * Byte-level BPE writes each byte of the text as one character: the inverse of GPT-2's bytes_to_unicode().
+ * Printable bytes stand for themselves, the others are moved to U+0100 and up.
+ */
+function byteLevelDecoder(): Map<string, number> {
+	const bs: number[] = [];
+	for (let i = 0x21; i <= 0x7e; i++) bs.push(i); // ! to ~
+	for (let i = 0xa1; i <= 0xac; i++) bs.push(i); // ¡ to ¬
+	for (let i = 0xae; i <= 0xff; i++) bs.push(i); // ® to ÿ
+	const cs = [...bs];
+	let n = 0;
+	for (let b = 0; b < 256; b++) {
+		if (!bs.includes(b)) {
+			bs.push(b);
+			cs.push(256 + n);
+			n++;
+		}
+	}
+	const decoder = new Map<string, number>();
+	for (let i = 0; i < bs.length; i++) decoder.set(String.fromCodePoint(cs[i]), bs[i]);
+	return decoder;
+}
+
+/** The parts of a Hugging Face tokenizer.json that ByteLevelDecoder reads. */
+interface ByteLevelTokenizerFile {
+	model: { vocab: Record<string, number> };
+	added_tokens?: Array<{ id: number; content: string; special?: boolean }>;
+}
+
+/**
+ * Token ids to text for a byte-level BPE tokenizer as a language model has it (Qwen's, in MiniCPM-OCR), read
+ * from the model's own tokenizer.json. The model writes the text; nothing is encoded here.
+ *
+ * As the Python tokenizer with skip_special_tokens: special tokens are left out, the other tokens' bytes are
+ * joined and decoded as UTF-8, and bytes that form no character become U+FFFD.
+ */
+export class ByteLevelDecoder {
+	private tokens = new Map<number, Uint8Array>();
+	private special = new Set<number>();
+	private utf8 = new TextDecoder('utf-8', { ignoreBOM: true });
+
+	constructor(data: ByteLevelTokenizerFile) {
+		const byteOf = byteLevelDecoder();
+		const encoder = new TextEncoder();
+		for (const [token, id] of Object.entries(data.model.vocab)) {
+			const bytes: number[] = [];
+			for (const ch of token) {
+				const b = byteOf.get(ch);
+				if (b !== undefined) bytes.push(b);
+			}
+			this.tokens.set(id, Uint8Array.from(bytes));
+		}
+		for (const added of data.added_tokens ?? []) {
+			if (added.special) this.special.add(added.id);
+			// An added token is its text as written, not byte-level characters.
+			else this.tokens.set(added.id, encoder.encode(added.content));
+		}
+	}
+
+	decode(ids: number[]): string {
+		const parts: Uint8Array[] = [];
+		let length = 0;
+		for (const id of ids) {
+			if (this.special.has(id)) continue;
+			const bytes = this.tokens.get(id);
+			if (!bytes) continue;
+			parts.push(bytes);
+			length += bytes.length;
+		}
+		const all = new Uint8Array(length);
+		let at = 0;
+		for (const bytes of parts) {
+			all.set(bytes, at);
+			at += bytes.length;
+		}
+		return this.utf8.decode(all);
+	}
+}
+
+/**
  * Minimal BPE tokenizer for TrOCR decoding.
  * Parses HuggingFace tokenizer.json format.
  * Handles RoBERTa byte-level BPE: tokens are sequences of Unicode codepoints
@@ -149,26 +228,7 @@ export class BpeTokenizer implements LineTokenizer {
 		this.padTokenId = 1;
 		this.eosTokenId = 2;
 
-		// Build byte decoder: maps Unicode codepoints back to byte values
-		// This is the inverse of GPT-2/RoBERTa's bytes_to_unicode() mapping
-		this.byteDecoder = new Map();
-		const bs: number[] = [];
-		// Printable ASCII ranges that map to themselves
-		for (let i = 0x21; i <= 0x7e; i++) bs.push(i); // ! to ~
-		for (let i = 0xa1; i <= 0xac; i++) bs.push(i); // ¡ to ¬
-		for (let i = 0xae; i <= 0xff; i++) bs.push(i); // ® to ÿ
-		const cs = [...bs];
-		let n = 0;
-		for (let b = 0; b < 256; b++) {
-			if (!bs.includes(b)) {
-				bs.push(b);
-				cs.push(256 + n);
-				n++;
-			}
-		}
-		for (let i = 0; i < bs.length; i++) {
-			this.byteDecoder.set(String.fromCodePoint(cs[i]), bs[i]);
-		}
+		this.byteDecoder = byteLevelDecoder();
 	}
 
 	/** Decode a single token ID to its raw BPE string (for streaming display). */
