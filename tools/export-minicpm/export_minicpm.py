@@ -74,6 +74,7 @@ from safetensors import safe_open
 from torch import nn
 
 MODEL = ("Gabriel/diffu-minicpm-ocr-htr", "f42a03d36b53d338980a4e015d88af5a6f652324")
+BASE = "openbmb/MiniCPM-OCR-1.0"  # what the fine-tune started from, by its model card
 QWEN = ("Qwen/Qwen3.5-0.8B", "2fc06364715b967f1860aea9cf38778875588b17")
 QWEN_ONNX = ("onnx-community/Qwen3.5-0.8B-ONNX", "8fe9dbe3fb39fe902e18df9be84b6a0ac77ae0f6")
 
@@ -383,6 +384,21 @@ onnxruntime-web on WebGPU, made by `tools/export-minicpm` of
 [ra-atr](https://github.com/AI-Riksarkivet/ra-atr), which loads it. The weights are that model's; nothing was
 trained here.
 
+## Source models and licences
+
+| Model | What it is here | Licence |
+|---|---|---|
+| [{model}](https://huggingface.co/{model}), revision `{revision}` | The weights in this pack: MiniCPM-OCR fine-tuned for historical Swedish handwriting | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| [{base}](https://huggingface.co/{base}) | The model that fine-tune started from | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| [{qwen_onnx}](https://huggingface.co/{qwen_onnx}), revision `{qwen_onnx_revision}` | The decoder graph, here filled with the fine-tuned weights | [Apache-2.0](https://huggingface.co/{qwen}/blob/main/LICENSE) |
+| [{qwen}](https://huggingface.co/{qwen}), revision `{qwen_revision}` | MiniCPM-OCR's language model has its shape; its original weights were used to check how the graph stores each weight | [Apache-2.0](https://huggingface.co/{qwen}/blob/main/LICENSE) |
+
+This pack is under Apache-2.0 like its sources. What was changed from them: the model was converted to ONNX;
+the vision weights are stored in float16; the language model's MatMul weights are in {bits} bits; the
+language model gives scores for the last position only.
+
+## Files
+
 | File | What |
 |---|---|
 | `vision_encoder.onnx` + `.onnx_data` | A line's patches to the rows that stand for it in the prompt. Weights stored in float16, widened to float32 when the session is made. |
@@ -390,11 +406,6 @@ trained here.
 | `embed_tokens.bin` | The token table, [{vocab}, {hidden}] in float16. |
 | `tokenizer.json` | The model's tokenizer file. |
 | `config.json` | The prompt around the image tokens, the ids that end a reading, the decoder nodes to keep on the CPU. |
-
-The decoder graph is the one of [{qwen_onnx}](https://huggingface.co/{qwen_onnx})
-(revision `{qwen_onnx_revision}`), whose weight layout was checked against
-[{qwen}](https://huggingface.co/{qwen}) and then filled with the fine-tuned weights. All three are
-Apache-2.0.
 """
 
 
@@ -434,7 +445,9 @@ def write_pack(full_dir: Path, model_dir: Path, table: np.ndarray, processor, ou
             bits=DECODER_BITS,
             vocab=table.shape[0],
             hidden=table.shape[1],
+            base=BASE,
             qwen=QWEN[0],
+            qwen_revision=QWEN[1],
             qwen_onnx=QWEN_ONNX[0],
             qwen_onnx_revision=QWEN_ONNX[1],
         )
@@ -651,6 +664,7 @@ def main() -> None:
     parser.add_argument("out", type=Path, help="the pack's folder")
     parser.add_argument("--work", type=Path, help="folder for the full-precision graphs (default: <out>-work)")
     parser.add_argument("--model-dir", type=Path, help=f"a local copy of {MODEL[0]} instead of downloading it")
+    parser.add_argument("--model-revision", help="the revision that local copy is, to record in the pack")
     parser.add_argument("--qwen-dir", type=Path, help=f"a local copy of {QWEN[0]}")
     parser.add_argument("--qwen-onnx-dir", type=Path, help=f"a local copy of {QWEN_ONNX[0]}")
     parser.add_argument(
@@ -664,6 +678,7 @@ def main() -> None:
     from transformers import AutoModelForImageTextToText, AutoProcessor
 
     model_dir, revision = fetch(MODEL, args.model_dir, ["*.json", "*.jinja", "*.safetensors"])
+    revision = revision or args.model_revision
     qwen_dir, _ = fetch(QWEN, args.qwen_dir, ["*.safetensors"])
     qwen_onnx_dir, _ = fetch(QWEN_ONNX, args.qwen_onnx_dir, ["onnx/decoder_model_merged.onnx*"])
     (qwen_weights,) = sorted(qwen_dir.glob("*.safetensors"))
