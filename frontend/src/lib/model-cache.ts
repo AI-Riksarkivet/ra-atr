@@ -1,4 +1,5 @@
 import { getCacheName } from './model-config';
+import { STORE_DIR } from './reader/download';
 
 export interface DownloadProgress {
 	model: string;
@@ -102,4 +103,11 @@ export async function areAllModelsCached(urls: string[]): Promise<boolean> {
 
 export async function clearModelCache(): Promise<void> {
 	await caches.delete(getCacheName());
+	// The page reader's packs are kept in the origin's private file system, not in Cache Storage.
+	try {
+		const root = await navigator.storage.getDirectory();
+		await root.removeEntry(STORE_DIR, { recursive: true });
+	} catch {
+		// Nothing stored there, or no private file system in this browser.
+	}
 }
