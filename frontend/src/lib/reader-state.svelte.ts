@@ -19,6 +19,7 @@ import {
 	type Rect,
 } from './reader-document';
 import { READER_MODEL_BASE, READER_PACK_FOLDERS, READER_TOKENIZER_BASE } from './reader-config';
+import { CPU_MAX_PATCHES, sideWithin } from './reader-size';
 import type { ImageDocument, PageRead } from './types';
 
 /** How many times a load is tried when the network cuts a download off. */
@@ -305,7 +306,13 @@ export class PageReaderState {
 		try {
 			const blob = await this.#imageFor(bytes, plan);
 			// On a GPU the speed measurement found slow, a full-size page is read scaled down (speed.ts).
-			const maxSide = plan.maxSide ?? autoSideFor(this.client.loaded?.speed?.estimate);
+			// On the CPU it is scaled to what WebAssembly's memory holds (reader-size.ts), whatever was asked.
+			const loaded = this.client.loaded;
+			const visionOnCpu =
+				loaded?.sessions.find((s) => s.graph === 'vision_encoder')?.backend === 'wasm';
+			const fits = visionOnCpu ? sideWithin(plan.rect.w, plan.rect.h, CPU_MAX_PATCHES) : 0;
+			const wanted = plan.maxSide ?? (visionOnCpu ? 0 : autoSideFor(loaded?.speed?.estimate));
+			const maxSide = fits && (!wanted || wanted > fits) ? fits : wanted;
 			const result: ReadResult = await this.client.read(
 				blob,
 				{ rule: 'published', maxSide },
