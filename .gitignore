@@ -20,11 +20,18 @@ dist
 # Models (loaded from HuggingFace)
 models/
 *.onnx
+# ...except the page reader's two tiny self-check graphs, which the site serves itself
+!frontend/static/selfcheck/*.onnx
+
+# ONNX Runtime's WebAssembly builds, copied from node_modules by frontend/scripts/copy-ort.mjs
+frontend/static/ort/
 
 # Build & deploy
 build/
 space/_app/
 space/viewer/
+space/ort/
+space/selfcheck/
 space/*.html
 space/*.jpg
 space/*.svg
