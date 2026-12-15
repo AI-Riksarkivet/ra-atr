@@ -8,7 +8,10 @@ export interface ModelProfile {
 	id: ModelProfileId;
 	name: { en: string; sv: string };
 	description: { en: string; sv: string };
+	/** Where encoder.onnx, decoder.onnx and tokenizer.json are. */
 	baseUrl: string;
+	/** Where the region and line detection models are, when not beside the text models. */
+	detectionBaseUrl?: string;
 	/** The line image size the encoder was exported for. */
 	lineImage: { width: number; height: number };
 	totalSize: string;
@@ -115,12 +118,13 @@ export function isHuggingFaceUrl(): boolean {
 }
 
 export function getModelUrls() {
+	const detection = getSelectedProfile().detectionBaseUrl ?? getModelBase();
 	return {
-		yolo: getModelUrl('yolo-lines.onnx'),
+		yolo: `${detection}/yolo-lines.onnx`,
 		encoder: getModelUrl('encoder.onnx'),
 		decoder: getModelUrl('decoder.onnx'),
 		tokenizer: getModelUrl('tokenizer.json'),
-		layout: getModelUrl('rtmdet-regions.onnx'),
+		layout: `${detection}/rtmdet-regions.onnx`,
 	};
 }
 
