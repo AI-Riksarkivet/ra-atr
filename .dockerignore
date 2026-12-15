@@ -1,0 +1,7 @@
+# The image installs and builds for itself: nothing built or installed on the host goes into it.
+.git
+.worktrees
+**/node_modules
+frontend/.svelte-kit
+frontend/build
+frontend/storybook-static
