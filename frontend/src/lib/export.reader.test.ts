@@ -13,6 +13,7 @@ function readerDoc(): ImageDocument {
 		id: 'doc-1',
 		name: 'A&B.jpg',
 		imageUrl: '',
+		imageData: new ArrayBuffer(0),
 		lines: [],
 		groups: [],
 		lineCounter: 0,
@@ -35,6 +36,7 @@ function pipelineDoc(): ImageDocument {
 		id: 'doc-2',
 		name: 'page.jpg',
 		imageUrl: '',
+		imageData: new ArrayBuffer(0),
 		lines: [
 			{
 				id: 0,

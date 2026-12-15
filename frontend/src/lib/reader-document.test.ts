@@ -18,6 +18,7 @@ const doc = (): ImageDocument => ({
 	id: 'doc-1',
 	name: 'page.jpg',
 	imageUrl: '',
+	imageData: new ArrayBuffer(0),
 	lines: [],
 	groups: [],
 	lineCounter: 0,
