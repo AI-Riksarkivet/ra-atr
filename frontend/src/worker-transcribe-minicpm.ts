@@ -329,7 +329,8 @@ async function processNext() {
 		}
 	} catch (err: unknown) {
 		const message = err instanceof Error ? err.message : String(err);
-		console.error(`[transcribe-${workerId} line ${lineIndex}] failed:`, message);
+		// A constant format: the ids come in a message, and a log's first argument is a format string.
+		console.error('[transcribe-%s line %d] failed:', workerId, lineIndex, message);
 		self.postMessage({ type: 'error', payload: { message } });
 		// The line is over all the same, with what was read of it: the page waits for every line.
 		if (!cancelledRegions.has(regionId)) {
