@@ -59,6 +59,7 @@ Runs either in-browser (WASM) or on GPU server. User chooses inference mode on t
 - `frontend/src/lib/model-config.ts` — Model URL configuration
 - `frontend/src/worker-detect.ts` — YOLO line detection worker
 - `frontend/src/worker-transcribe.ts` — TrOCR transcription worker
+- `frontend/src/worker-transcribe-minicpm.ts` — MiniCPM-OCR transcription worker (WebGPU), with `frontend/src/lib/minicpm/`
 - `frontend/src/worker-layout.ts` — RTMDet layout detection worker
 - `frontend/src/lib/components/TranscriptionPanel.svelte` — Right panel (workspace tree)
 - `frontend/src/lib/components/CatalogPanel.svelte` — Left panel (archive search)
@@ -71,6 +72,14 @@ Runs either in-browser (WASM) or on GPU server. User chooses inference mode on t
 2. Add worker in `frontend/src/worker-*.ts`
 3. Update `frontend/src/lib/worker-state.svelte.ts` with loading logic
 4. Update `frontend/src/lib/model-config.ts` with URL
+
+### Add a TrOCR text model
+A new TrOCR model needs no worker: export it with `tools/export-trocr/export_trocr.py` and add a profile
+in `frontend/src/lib/model-config.ts` (see `docs/getting-started/configuration.md`).
+
+### Rebuild the MiniCPM-OCR pack
+`tools/export-minicpm/export_minicpm.py` makes the browser pack and, with `--fixtures frontend/src/lib`, the
+fixtures of `lib/minicpm/preprocess.test.ts` and `lib/tokenizer.test.ts` (see `docs/getting-started/configuration.md`).
 
 ### Deploy to HuggingFace Space
 ```bash

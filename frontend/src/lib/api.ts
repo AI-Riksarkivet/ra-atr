@@ -1,14 +1,20 @@
 const API_BASE = import.meta.env.VITE_API_URL || '';
 export let BACKEND_ENABLED = import.meta.env.VITE_DISABLE_BACKEND !== 'true';
 
-/** Probe the backend and disable if unreachable */
+/**
+ * Probe the backend and disable if it is not there.
+ *
+ * Only the backend's own answer counts, `{"status": "ok"}`. A host that serves the page for every path
+ * (the nginx image, a static host's fallback) answers `/health` with 200 and the page's HTML, and the
+ * catalog search would be shown with nothing behind it.
+ */
 export async function probeBackend(): Promise<boolean> {
 	if (!BACKEND_ENABLED) return false;
 	try {
 		const res = await fetch(`${API_BASE}/health`, {
 			signal: AbortSignal.timeout(2000),
 		});
-		BACKEND_ENABLED = res.ok;
+		BACKEND_ENABLED = res.ok && (await res.json())?.status === 'ok';
 	} catch {
 		BACKEND_ENABLED = false;
 	}

@@ -10,6 +10,13 @@ data:
       listen 80;
       root /usr/share/nginx/html;
 
+      # nginx's own type table has no .mjs: the ONNX Runtime's loader (ort/<version>/*.mjs) is imported
+      # as a module, which a browser refuses unless it is served as JavaScript.
+      include /etc/nginx/mime.types;
+      types {
+        application/javascript mjs;
+      }
+
       # Required for SharedArrayBuffer (multi-threaded WASM)
       add_header Cross-Origin-Opener-Policy "same-origin" always;
       add_header Cross-Origin-Embedder-Policy "credentialless" always;
