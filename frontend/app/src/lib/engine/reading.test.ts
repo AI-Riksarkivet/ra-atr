@@ -638,6 +638,34 @@ describe('a scan that is looked at before it is read', () => {
 		expect(reading.done).toEqual([]);
 	});
 
+	it('is read with what the person has chosen meanwhile, once that is loaded', async () => {
+		scans.settle.mockImplementationOnce(async () => engine.unload());
+		answers.set(pages[0].id, ['by the other one']);
+		await read([pages[0]]);
+		expect(engine.starts).toBe(2);
+		expect(textOf(pages[0])).toBe('by the other one');
+	});
+
+	it('is not read when its volume is closed while that is loaded', async () => {
+		const other = library.addArchive({ id: 'R2', title: '', pages: [{ number: 1, size }] });
+		const asked = Promise.withResolvers<void>();
+		const loaded = Promise.withResolvers<boolean>();
+		scans.settle.mockImplementationOnce(async () => {
+			vi.spyOn(engine, 'ready').mockImplementationOnce(() => {
+				asked.resolve();
+				return loaded.promise;
+			});
+		});
+		const readDocument = vi.spyOn(engine.blocks, 'readDocument');
+		reading.readPages([pages[0], ...other.pages]);
+		await asked.promise;
+		reading.leave(library.volume('R1')!);
+		loaded.resolve(true);
+		await vi.waitUntil(() => !reading.busy);
+		expect(readDocument.mock.calls.map(([id]) => id)).toEqual(['R2/1']);
+		library.remove('R2');
+	});
+
 	it('is not read when the reading is stopped as it is cut', async () => {
 		scans.settle.mockImplementation(async () => {
 			edits.arrange(pages[0], halves, false);
@@ -1031,6 +1059,29 @@ describe('an engine that reads several pages at once', () => {
 		expect(reading.goOn()).toBe(true);
 		expect(await end()).toEqual(left);
 		await end(...left);
+		await idle();
+	});
+
+	it('is not asked for a page whose scan was looked at still when it failed, and that is left too', async () => {
+		const looked = Promise.withResolvers<void>();
+		scans.settle.mockImplementation(async (page) => {
+			if (page === pages[1]) await looked.promise;
+		});
+		answers.set('R1/1', [full, 'one']);
+		engine.can = 1;
+		expect(await begin(pages)).toEqual(['R1/1']);
+		await end('R1/1');
+		expect(engine.phase).toBe('failed');
+		looked.resolve();
+		await idle();
+		expect(engine.blocks.readDocument).toHaveBeenCalledOnce();
+		expect(engine.fail).toHaveBeenCalledOnce();
+		expect(reading.statusOf(pages[1])).toBe('unread');
+		Object.assign(engine, { can: Infinity, atOnce: 4 });
+		expect(reading.goOn()).toBe(true);
+		const all = pages.map(({ id }) => id);
+		expect(await end()).toEqual(all);
+		await end(...all);
 		await idle();
 	});
 

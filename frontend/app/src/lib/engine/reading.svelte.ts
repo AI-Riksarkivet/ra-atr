@@ -139,7 +139,7 @@ class Reading {
 	readonly #setbacks = new OfPages<Setback>();
 	/** By page: the region of it that was read last, where that was not the page, or the line of which it is the box. */
 	readonly #regions = new WeakMap<ImageDocument, Pick<Wish, 'line' | 'asTable'> & { rect: Rect }>();
-	/** What the engine broke down over, one after another. */
+	/** What the engine broke down over, one after another, and what it was about to read when it failed. */
 	#broken: readonly Wish[] = [];
 	/** What waited when it failed. */
 	#dropped: readonly Wish[] = [];
@@ -470,7 +470,15 @@ class Reading {
 		this.#stopped = false;
 		this.#settling.add(page);
 		await this.#settle(wish).finally(() => this.#settling.delete(page));
-		if (course.stop.signal.aborted || (wish.unlessCover && outcomeOf(page) === 'cover')) return;
+		const { signal } = course.stop;
+		if (signal.aborted || (wish.unlessCover && outcomeOf(page) === 'cover')) return;
+		// Meanwhile it may have failed over another page, or the person may have chosen another one.
+		const readsStill = await this.#readsStill();
+		if (signal.aborted) return;
+		if (!readsStill) {
+			this.#broken = [...this.#broken, wish];
+			return this.#giveUp();
+		}
 		this.#seeAhead();
 		const trouble = await this.#read(wish);
 		this.#done = [...this.#done.filter((each) => each !== page), page];
@@ -481,6 +489,11 @@ class Reading {
 		if (trouble && this.#broken.length === BREAKDOWNS && engine.phase !== 'failed')
 			engine.fail(trouble);
 		if (engine.phase === 'failed') this.#giveUp();
+	}
+
+	/** Whether the engine can read what it was to read next. One that has failed is started again by the person alone. */
+	async #readsStill(): Promise<boolean> {
+		return engine.phase !== 'failed' && (await engine.ready());
 	}
 
 	/** The engine cannot read. What waits is dropped, and is there for another try where it has failed. */
