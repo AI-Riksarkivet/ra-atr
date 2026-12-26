@@ -29,7 +29,9 @@ pub fn bring_forward(window: &WebviewWindow) {
     let _ = window.set_focus();
 }
 
-/// Also one that is minimized, which Tauri's own calls leave where it is.
+/// Also one that is minimized, which Tauri's own calls leave where it is. A window that somebody works in gives way only
+/// to one that was asked for later: it says when, in milliseconds as X counts them. Wayland goes by a token instead, which
+/// Tauri's plugins do not pass on: there the window only asks for attention.
 #[cfg(target_os = "linux")]
 pub fn bring_forward(window: &WebviewWindow) {
     use gtk::prelude::GtkWindowExt;
@@ -37,7 +39,7 @@ pub fn bring_forward(window: &WebviewWindow) {
     let brought = window.clone();
     let _ = window.run_on_main_thread(move || {
         if let Ok(window) = brought.gtk_window() {
-            window.present();
+            window.present_with_time((gtk::glib::monotonic_time() / 1000) as u32);
         }
     });
 }
