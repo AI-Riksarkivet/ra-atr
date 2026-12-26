@@ -78,6 +78,25 @@ class Options:
     telemetry: str | None
 
 
+FORGET = """() => new Promise((done, refused) => {
+	localStorage.clear();
+	const asked = indexedDB.deleteDatabase('ra-atr');
+	asked.onsuccess = () => done(true);
+	asked.onerror = () => refused(asked.error);
+})"""
+
+
+# A model may be done with a short page before a picture of it is taken. The app is given no more than its first lines.
+HALF_AN_ANSWER = """globalThis.Worker = class extends Worker {
+	constructor(...given) {
+		super(...given);
+		this.addEventListener('message', (e) => {
+			if (document.querySelectorAll('[data-line]').length >= 12) e.stopImmediatePropagation();
+		});
+	}
+}"""
+
+
 class Camera:
     """A window of the app, and what is done in it for a picture."""
 
@@ -89,6 +108,11 @@ class Camera:
     def open(self, address: str, there: str) -> None:
         self.page.goto(self.options.app + address)
         self.page.locator(there).first.wait_for()
+
+    def anew(self) -> None:
+        """Forget the volumes and the choices of earlier pictures, which are kept in the same folder as the models."""
+        self.page.goto(f"{self.options.app}/favicon.svg")
+        self.page.evaluate(FORGET)
 
     def volumes(self) -> None:
         self.open("/", "[data-volume]")
@@ -187,12 +211,12 @@ class Camera:
 
     # The picture
 
-    def window(self, height: int = WINDOW["height"]) -> None:
+    def window(self, height: int = WINDOW["height"], part: str = "") -> None:
         """The whole window, or a lower one where the rest of it would be empty."""
         if height != WINDOW["height"]:
             self.page.set_viewport_size({**WINDOW, "height": height})
             self.settle()
-        self._keep(0, 0, WINDOW["width"], height)
+        self._keep(0, 0, WINDOW["width"], height, self._name(part))
 
     def corner(self, width: int, height: int) -> None:
         """As much of the window as is wanted from its top left corner."""
@@ -200,15 +224,16 @@ class Camera:
 
     def dialog(self, part: str = "") -> None:
         """What is open over the window. The docs show it in its own size."""
-        self.over("[role=dialog]", part)
+        self.over("[role=dialog]", part=part)
 
-    def over(self, thing: str, part: str = "") -> None:
-        """Something that lies over the window, with a little of the window round it."""
-        box, margin, window = self._box(thing), 20, self.page.viewport_size or WINDOW
-        left, top = max(0, int(box["x"]) - margin), max(0, int(box["y"]) - margin)
-        right = min(window["width"], math.ceil(box["x"] + box["width"]) + margin)
-        bottom = min(window["height"], math.ceil(box["y"] + box["height"]) + margin)
-        self._keep(left, top, right - left, bottom - top, f"{self.name}-{part}" if part else "")
+    def over(self, *things: str, part: str = "", margin: int = 20) -> None:
+        """Something that lies over the window, or several things, with a little of the window round them."""
+        boxes, window = [self._box(thing) for thing in things], self.page.viewport_size or WINDOW
+        left = max(0, min(int(box["x"]) for box in boxes) - margin)
+        top = max(0, min(int(box["y"]) for box in boxes) - margin)
+        right = min(window["width"], max(math.ceil(box["x"] + box["width"]) for box in boxes) + margin)
+        bottom = min(window["height"], max(math.ceil(box["y"] + box["height"]) for box in boxes) + margin)
+        self._keep(left, top, right - left, bottom - top, self._name(part))
 
     def piece(self, part: str) -> None:
         """A piece of the page round the corner of its text, so large that two stand beside each other in the docs."""
@@ -216,13 +241,21 @@ class Camera:
         self._keep(int(box["x"]) + 40, int(box["y"]) + 24, 340, 250, f"marks-{part}")
 
     def number(self, *things: tuple[str, str]) -> None:
-        """Put 1, 2, 3 … beside parts of the window: to the left of each, below it or in its corner."""
+        """Put 1, 2, 3 … beside parts of the window: to the left or right of each, below it or in its corner."""
         for n, (thing, where) in enumerate(things, 1):
             box = self._box(thing)
             left, top, middle = box["x"], box["y"], box["y"] + box["height"] / 2
             below = (left + box["width"] / 2, top + box["height"] + 11)
-            at = {"left": (left - 15, middle), "below": below, "corner": (left + 17, top + 17)}[where]
+            at = {
+                "left": (left - 15, middle),
+                "right": (left + box["width"] + 17, middle),
+                "below": below,
+                "corner": (left + 17, top + 17),
+            }[where]
             self.page.evaluate(NUMBER, [n, *at])
+
+    def _name(self, part: str) -> str:
+        return f"{self.name}-{part}" if part else self.name
 
     def _box(self, thing: str | Locator) -> dict[str, float]:
         found = self.page.locator(thing).first if isinstance(thing, str) else thing
@@ -333,7 +366,7 @@ def overview(camera: Camera) -> None:
         ("[data-action=export]", "below"),
         ("nav:has([data-scan])", "corner"),
         ("[data-testid=page-stage]", "corner"),
-        ("button[aria-label*=opy]", "left"),
+        ("[data-action=versions]", "right"),
     )
     camera.window()
 
@@ -367,14 +400,37 @@ def marks(camera: Camera) -> None:
 
 
 @shot(needs=("models",))
-def lines(camera: Camera) -> None:
+def marks_lines(camera: Camera) -> None:
     """The same piece, read by a line model."""
     camera.choose("swedish-lion")
     camera.read(EXAMPLES / "letter-1882.jpg")
     camera.wait_until_read()
-    camera.window()
     camera.zoom_in(3, 0.2, 0.11)
     camera.piece("lines")
+
+
+@shot(needs=("models",))
+def compare(camera: Camera) -> None:
+    """The letter as two models have read it: beside the page, on the full screen, and in the list of its texts."""
+    camera.choose("swedish-lion")
+    camera.example("1")
+    camera.click("[role=toolbar] [data-action=transcribe]")
+    kept = camera.page.locator("[data-sonner-toast]", has_text="The former text is kept")
+    kept.wait_for(timeout=600_000)
+    kept.get_by_role("button", name="Compare").click()
+    # As much room for the text as there is: the two stand beside each other then.
+    camera.page.locator("[data-divider=after]").press("End")
+    camera.click("[data-pair]:has-text('erhållit')")
+    camera.settle()
+    camera.window()
+    camera.page.keyboard.press("Shift+F")
+    camera.settle()
+    camera.window(part="full")
+    camera.page.keyboard.press("Escape")
+    camera.click("[data-text-as=lines]")
+    camera.click("[data-action=versions]")
+    camera.settle()
+    camera.over("[data-action=versions]", "[data-versions]", part="texts", margin=12)
 
 
 @shot()
@@ -434,12 +490,6 @@ def table(camera: Camera) -> None:
 
 @shot(needs=("models", "card"))
 def log(camera: Camera) -> None:
-    """From an empty log: the folder with the models keeps that of earlier pictures too."""
-    camera.volumes()
-    camera.click("[data-help]")
-    camera.click("[data-action=log]")
-    if camera.page.locator("[data-action=clear-log]").is_enabled():
-        camera.click("[data-action=clear-log]")
     camera.choose("page-reader")
     camera.read(EXAMPLES / "letter-1882.jpg")
     camera.wait_until_read()
@@ -542,11 +592,11 @@ def reading_volume(camera: Camera) -> None:
 @shot(needs=("models", "card"))
 def reading(camera: Camera) -> None:
     """Half a page is written, and the place is lit where the model looks."""
+    camera.page.add_init_script(HALF_AN_ANSWER)
     camera.choose("page-reader")
     camera.read(EXAMPLES / "letter-1882.jpg")
-    enough = "document.querySelectorAll('[data-line]').length >= 9"
-    camera.page.wait_for_function(enough, timeout=600_000)
-    camera.page.wait_for_timeout(300)
+    camera.page.wait_for_function("document.querySelectorAll('[data-line]').length >= 12", timeout=600_000)
+    camera.page.wait_for_timeout(600)
     camera.window()
 
 
@@ -593,7 +643,10 @@ def main() -> None:
                 try:
                     page = context.pages[0]
                     page.set_default_timeout(15_000)
-                    take(Camera(page, options, name))
+                    camera = Camera(page, options, name)
+                    if "models" in needs:
+                        camera.anew()
+                    take(camera)
                 finally:
                     context.close()
 

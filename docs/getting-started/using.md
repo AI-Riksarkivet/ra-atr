@@ -16,8 +16,9 @@ A page that has been read. This is page 2 of the examples that come with the app
 5. **[Export](#export)** the text.
 6. **The other pages** of the volume. A green dot stands for a page that has been read.
 7. **The page.** The line that the pointer is on in the text is marked in it.
-8. **The text**, with [how sure the model was](#check-and-correct) of each line. Above it you can
-   [search](#search-the-text) and filter.
+8. **The text**, under the name of the model that has read it, with [how sure it was](#check-and-correct) of each line.
+   You can [search](#search-the-text) and filter it, and [compare it](#compare-two-texts-of-a-page) with other texts of
+   the page.
 
 ## Open pages
 
@@ -126,10 +127,10 @@ To read only a part, press ++r++ and draw a frame round it. On a page that has t
 takes the place of the lines in it, and the other lines stay. A server that reads whole pages may not say where each line
 stands: there the whole region that the frame lies in is replaced, and ra-atr asks first.
 
-**Read again** replaces the text of the page. Lines that you have corrected or checked are not lost without a question,
-and Undo brings them back. If you correct a page while it waits to be read again, it keeps its text and says so, with a
-button that reads it anyway. Where you had only parts of a page read, it reads these again, and **Read the whole page**
-reads everything.
+**Read again** gives the page a new text, and keeps the one that was there, with your corrections, so that you can
+[compare the two](#compare-two-texts-of-a-page) and go back. If you correct a page while it waits to be read again, it
+stays as it is and says so, with a button that reads it anyway. Where you had only parts of a page read, it reads these
+again, and **Read the whole page** reads everything.
 
 ### Long readings
 
@@ -264,6 +265,62 @@ The note in the margin is a region of its own. Its frame is open to be changed
 
 A line that a line model has found has a frame of its own, and can be changed in the same way.
 
+## Compare two texts of a page
+
+When a page is read again, its former text is kept as a *version* of the page. So you can let another model try a page,
+and see which of the two did better. A notice says when the page is done, and **Compare** in it shows both texts. Later you
+find **Compare** (:lucide-columns-2:) above the text, beside **Lines** and **Running text**.
+
+![A letter with some of its words marked. Beside it stand its lines in two columns, under "Swedish Lion 2024" and "Swemotron-HTR", with the letters that differ marked in both](../images/compare.webp){ width="1080" height="680" loading=lazy }
+/// caption
+A letter that Swemotron-HTR had read, read again by Swedish Lion 2024. The new text has the place in line 1 right, the
+former one the word "den" in line 10
+///
+
+At the left stands the text that is on the page, at the right the other one. Words that differ are marked in both, their
+different letters strongest, and on the page as well. Lines that are the same are folded away until you press **Show all
+lines**. ++d++ goes to the next line that differs, and ++shift+d++ to the one before.
+
+Above the chosen line stands what is written on the page, which shows who is right:
+
+- The arrow between the two, or ++t++, takes the line of the other text. If the page does not have that line at all, it is
+  added.
+- The bin removes a line that only the page has.
+- ++e++ opens the line of the page, if neither is right.
+
+A green check marks the lines that have become the same, and Undo takes each step back. **Use this text**, or just **Use**
+where there is little room, puts the whole other text on the page and keeps the one that was there in its place.
+
+If the window is narrow, the two texts stand one under the other. Pull the edge between the page and its text to give them
+more room, or give them the whole screen.
+
+### On the full screen
+
+++shift+f++, or the button with the two arrows (:lucide-maximize-2:) above the texts, leaves only the comparison on the
+screen. Every line that differs now has its piece of the page above it, so that you can judge one after the other on your
+way down.
+
+![The two texts fill the window. A strip of handwriting stands above each line that differs. At the left is the whole letter, small, with the same lines marked](../images/compare-full.webp){ width="1080" height="680" loading=lazy }
+/// caption
+The small page at the left shows where the differences are. The bright part of it is what you see in the list
+///
+
+Press on the small page to go to a line. ++arrow-right++ goes on to the next page, and ++esc++ leads back.
+
+### All texts of a page
+
+The button above the text names the model that has read it, and opens the list of the page's texts: which model read each
+of them and when, how many lines it has, and how many of these you have corrected or checked. There you can compare one
+with the text on the page, put it there, or remove it.
+
+![The list says "Swedish Lion 2024, on the page" and below it "Swemotron-HTR", with the buttons "Compare" and "Use" and a bin](../images/compare-texts.webp){ width="456" height="173" loading=lazy }
+/// caption
+The letter has two texts. The first is the one on the page
+///
+
+The versions stay on your computer with the volume, and go along when you [save it as a file](#take-a-volume-along). An
+export has the text that is on the page. If a model gives the same text again, no version is added.
+
 ## Work on a whole volume
 
 The **gallery** (++g++) shows every scan with the regions that were found on it. Beneath each stand its number, a mark for
@@ -291,9 +348,9 @@ for the right half of an opening. An opening that is still one page is cut when 
 ### Take a volume along
 
 **Save the whole volume**, in the menu beside a volume's name, writes everything to one file that ends with `.ra-atr`: the
-text, your corrections, how the scans are cut, and the pictures that you opened. Pictures from Riksarkivet are not in the
-file; they are fetched from there again. Open it in ra-atr on any computer, in a browser or in the desktop app, and go on
-where you were.
+text, your corrections, the [former texts](#compare-two-texts-of-a-page) of each page, how the scans are cut, and the
+pictures that you opened. Pictures from Riksarkivet are not in the file; they are fetched from there again. Open it in
+ra-atr on any computer, in a browser or in the desktop app, and go on where you were.
 
 ![The menu beside the name of a volume: Rename, Export, Save the whole volume, Remove from this computer](../images/volume-menu.webp){ width="560" height="340" loading=lazy }
 /// caption
@@ -384,6 +441,9 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++delete++ | Remove the chosen region or line, or empty the cell |
 | ++ctrl+z++ ++ctrl+shift+z++ | Undo, redo |
 | ++slash++ | Search the page; ++enter++ goes to the next find, ++shift+enter++ to the one before |
+| ++shift+f++ | Compare two texts of the page on the full screen |
+| ++d++ ++shift+d++ | While you compare: the next line that differs, the one before |
+| ++t++ | While you compare: take the line of the other text |
 | ++esc++ | Put the tool away, then let go of what is chosen |
 
 | In the text | |

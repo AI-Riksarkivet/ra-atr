@@ -24,9 +24,19 @@ A police report from 1874, read by Swemotron-HTR. The line under the pointer is 
 [Tables as tables](getting-started/using.md#see-where-it-stands)
 ///
 
-![A line of the text is open for correction, below it the same line as it stands in the picture](images/correct.webp){ width="1080" height="680" loading=lazy }
+![A line of the text is open for correction, above it the same line as it stands in the picture](images/correct.webp){ width="1080" height="680" loading=lazy }
 /// caption
 [Correct beside the picture](getting-started/using.md#check-and-correct)
+///
+
+![Two texts of a letter in two columns, with the letters that differ marked, and beside them the letter as a small map](images/compare-full.webp){ width="1080" height="680" loading=lazy }
+/// caption
+[Two models side by side](getting-started/using.md#compare-two-texts-of-a-page)
+///
+
+![A scan of an open book with a blue line along the fold](images/cut.webp){ width="1080" height="680" loading=lazy }
+/// caption
+[Openings become pages](getting-started/using.md#openings-covers-and-pages-on-their-side)
 ///
 
 ![The export window: a list of nine formats, and what the file will hold](images/export.webp){ width="936" height="666" loading=lazy }

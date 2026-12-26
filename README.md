@@ -46,6 +46,7 @@ make dev     # Start frontend dev server at http://localhost:5173
 - **Whole volumes** — pictures, PDFs, TIFFs or a folder of them from the computer, or a volume from Riksarkivet by its reference code or image ID; a gallery of its pages shows what is read, and searches all of it; a volume saved as one file opens on another computer with its corrections
 - **Openings become pages** — an opening is cut at its gutter, a page on its side is turned, and covers are left out, by itself or by hand
 - **The text beside the page** — point at a line, a word or a table's cell, and see where it stands in the picture, or where the model looked; search, also for old spellings, filter by how sure the model was, correct, undo
+- **Two texts side by side** — a page that is read again keeps its former text; the two stand beside each other, on the full screen too, with every difference marked and the handwriting above it, and each line can be taken from either
 - **Regions that can be changed** — draw one, move it, resize it, read it again or remove it, on the page itself
 - **Export** — plain text, Markdown, PDF, ALTO, PAGE, hOCR, TEI, CSV and JSON
 - **For everyone** — Swedish and English, light, dark and high contrast, everything by keyboard

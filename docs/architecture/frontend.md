@@ -58,6 +58,10 @@ flowchart LR
   next visit takes up a note that is still there. While a page is read again, its former text is held beside the new one
   (`library.formerOf`): a correction stays with the text that it was made in, and if the reading comes to nothing, the
   former text stands there again with what was corrected meanwhile.
+- **`library/versions.ts`** knows the other texts of a page. The page's record lists them, with the model, the date and
+  the number of lines of each (`TextVersion`). The texts themselves have a store of their own and are fetched when one is
+  compared or used. A version belongs to the part of the scan that it was read on. If the scan is cut or turned
+  afterwards, `textOn` puts its lines where they stand on the page as it is now.
 - **`engine/reading.svelte.ts`** takes what the person asks for (a page, a volume, a drawn region) and gives it to the
   engine, as many at once as that reads at once. A wish follows its page when the scan is cut meanwhile, and falls when the
   volume is closed. A page on which more lines were corrected since it was asked for keeps its text and says so
@@ -108,8 +112,11 @@ an opening go at the same time as well when only that scan is read. Each time th
 one page fewer at a time, down to one.
 
 **Text is not lost to a reading.** What stands on a page stays until the new reading of it is there, and a reading that
-fails leaves it as it was. Reading a page again asks first where a person has corrected lines (`workspace/read.ts`, which
-every button that reads goes through), and is one step of the page's undo, as every correction, removed block and cut is.
+fails leaves it as it was. When a whole page has been read again, its former text is kept as a version, unless the same
+model has said the same again. A region or a line that is read again leaves no version, so the app asks first if a
+person has corrected lines there (`workspace/read.ts`, which every button that reads goes through). It also asks before
+several such pages are read again. Every reading is one step of the page's undo, as every correction, removed block and
+cut is.
 
 ## The line pipeline
 
@@ -535,7 +542,7 @@ Nothing of it leaves the browser.
 
 | Where | What |
 |---|---|
-| IndexedDB `ra-atr` | The open volumes, what was read on their pages, the pictures from the computer and all small pictures, each kind in a store of its own (`library/shelf.ts`). Pictures are written once: Safari drops the file behind a picture whose record is written over |
+| IndexedDB `ra-atr` | The open volumes, what was read on their pages, the pages' other texts, the pictures from the computer and all small pictures, each kind in a store of its own (`library/shelf.ts`). Pictures are written once: Safari drops the file behind a picture whose record is written over |
 | Cache Storage | The line models, and the networks that look at scans. In the desktop app on Linux: the folder `models` |
 | Origin private file system | The page readers' weights |
 | Local storage | Choices: language, theme, engine, widths, colours, the export format, whether telemetry may be sent (`kept.ts`). For a moment also the line that was just corrected, until IndexedDB has it. The log of the last three visits (`log/visits.ts`) |
@@ -550,12 +557,18 @@ A browser may clear all of it when the disk is full, and Safari does so after se
 asks it to keep the data (`navigator.storage.persist()`), and where it has not promised to, the tooltip of "Kept on this
 computer" says so.
 
+A new version of the app may need another store in the database. The browser adds it only when no window with an older
+version has the database open. The new window then says that it waits for the other one to be closed, and goes on by
+itself once it is. An older window that has lost the database to a newer version says that it keeps nothing any more, and
+offers to load that version (`shell/OtherWindows.svelte`).
+
 ### A volume as a file
 
 With no server, a file is how a volume gets to another computer. `library/volume-file.ts` describes the format: a ZIP with
-the opened pictures as they were, and one JSON file per scan with the same record that IndexedDB has. `library/zip.ts`
-writes and reads it without holding it in memory: the pictures go in as the browser's own references to files, and are
-read when each is asked for. It writes 64-bit sizes where they are needed; a file of 4.5 GB was written and read.
+the opened pictures as they were, one JSON file per scan with the same record that IndexedDB has, and one for each other
+text of its pages. `library/zip.ts` writes and reads it without holding it in memory: the pictures go in as the browser's
+own references to files, and are read when each is asked for. It writes 64-bit sizes where they are needed; a file of
+4.5 GB was written and read.
 
 - **What a file says is not trusted.** It may be damaged, or changed by somebody. `library/saved-shape.ts` has a rule for
   every field and makes a new record of those that pass. A page that lacks something is left out and named, and a field
@@ -678,6 +691,18 @@ so it is lit there and on the page. That holds for as long as the field has as m
 `cellOfWords` in `@ra-atr/document` says for all of the app which cell a word stands in. A cell that is pointed at in one
 place lights up in the other: on the page it is the box round its words, as no model gives the places of cells. A row is
 corrected cell by cell.
+
+**Two texts of a page stand beside each other** in a view of their own (`workspace/CompareView.svelte`): a row for each
+line of the page, with what the other text has for it. One colour stands for what differs, in both texts and on the page.
+How sure the model was, the search and the filters are left out there, because they would point at other things.
+
+`compareTexts` in `@ra-atr/document` goes through the words of both in reading order, whatever line they stand in: two
+models rarely break a page into the same lines. It looks for the fewest letters to change, and finds a line that the
+other text has in another place. How a word is divided at the end of a line does not count, as every transcription has
+its own sign for that.
+
+On the full screen (`FullComparison.svelte`) the page becomes a small map (`CompareMap.svelte`), and every line that
+differs has its piece of the page above it, all of them in one scale.
 
 **A box can be changed on the page.** The chosen region has a frame whose edges and corners are pulled with the pointer
 or the arrow keys (`Frame.svelte` in the viewer's package), and a bar that moves it, has it read again or removes it. The

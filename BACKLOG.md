@@ -35,9 +35,8 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 
 | | A person can | Closes when | Waits for | Taken by |
 |---|---|---|---|---|
-| RA-133 | keep every reading of a page, and see how two of them differ | a page that is read again keeps its former text as a version, with the model's name and the date. Any two versions stand side by side with the differences marked, and each can be made the page's text again. They are kept on the computer and in a saved volume | — | |
-| RA-132 | bring a transcription that another program or a person has made | ALTO, PAGE XML and plain text open beside their pictures, or as a version of a page that is there already, and leave corrected in the same format | RA-133 | |
-| RA-147 | know how well a model reads one's own documents | where one version is the right text, brought along or checked by hand, the comparison says how many characters and words the other one got wrong, for the page and for the volume | RA-133 | |
+| RA-132 | bring a transcription that another program or a person has made | ALTO, PAGE XML and plain text open beside their pictures, or as a version of a page that is there already, and leave corrected in the same format | | |
+| RA-147 | know how well a model reads one's own documents | where one version is the right text, brought along or checked by hand, the comparison says how many characters and words the other one got wrong, for the page and for the volume | | |
 | RA-127 | see what ra-atr keeps on the computer, and remove it all | the settings name every volume and model with the space it takes, and one button leaves nothing behind, for a computer that others use too | — | |
 | RA-128 | correct the same word in a whole volume | what is found in the volume is replaced in all places or in those one picks, and one Undo takes it back | — | |
 | RA-103 | go from one unsure line to the next, on whichever page it is, and correct each beside its place in the picture | in a volume that is read, one key goes to the next unsure line, that line of the picture is shown above its text, and a corrected line does not come back. Within a page the filter "Unsure" lists them already | — | |
