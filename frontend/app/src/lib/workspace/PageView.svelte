@@ -239,9 +239,14 @@
 		nextApart: () => follow(view.stepApart(1)),
 		beforeApart: () => follow(view.stepApart(-1)),
 		take: () => view.takeOther(view.compared?.pair(view.chosenPair)),
-		// Where there is nothing to compare with, that is said beside the page.
-		compareFull: () =>
-			library.versionsOf(page).length > 0 ? comparing.fill(!comparing.isFull) : comparing.start(),
+		compareFull: () => {
+			if (comparing.isFull) comparing.fill(false);
+			// Its text is not all there yet.
+			else if (view.isWritten) return;
+			// Where there is nothing to compare with, that is said beside the page.
+			else if (library.versionsOf(page).length > 0) comparing.fill(true);
+			else comparing.start();
+		},
 	};
 	/** What the tools over the page do: these are not there while two texts have the window to themselves. */
 	const BY_TOOLS: readonly (keyof typeof PAGE_KEYS)[] = [

@@ -103,7 +103,7 @@
 	);
 
 	const { isFull } = $derived(comparing);
-	const as = $derived<Way>(comparing.isOn ? 'compare' : look.textAs);
+	const as = $derived<Way>(view.isCompared ? 'compare' : look.textAs);
 	function showAs(way: Way): void {
 		if (way === 'compare') return comparing.start();
 		comparing.end();
@@ -382,6 +382,7 @@
 					{#each WAYS as { as, Icon } (as)}
 						<ToggleGroup.Item
 							value={as}
+							disabled={as === 'compare' && view.isWritten}
 							class="@max-xl/text:w-7 @max-xl/text:px-0"
 							data-text-as={as}
 							><Icon class="size-3.5 @xl/text:hidden" /><span class="@max-xl/text:sr-only"
