@@ -18,7 +18,7 @@
 	import { saveVolume } from '#lib/shell/volume-files.svelte.ts';
 	import { saveFile } from '#lib/computer.ts';
 	import type { ImageDocument } from '#lib/types.ts';
-	import { pdfPicture, withoutPicture } from './pdf-pictures.ts';
+	import { pdfPicture, pdfWords, withoutPicture } from './pdf-pages.ts';
 
 	let {
 		open = $bindable(false),
@@ -94,6 +94,7 @@
 						if (!picture) missing.push(page);
 						return picture;
 					},
+					placed: (each) => pdfWords(each as ImageDocument),
 					onPage: (n) => (done = n),
 				});
 				note('info', 'volume.export', 'Pages were exported', {

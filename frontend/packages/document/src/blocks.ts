@@ -12,6 +12,8 @@ import {
 import { scanPoint, scanRect, type Turn } from './part.ts';
 
 export interface WrittenLine {
+	/** The line's own, by which the PDF finds where its words stand. No file has it. */
+	id: number;
 	/** A row of a table has a tab between its cells. */
 	text: string;
 	/** Null for a page-reader line: the model gives no position for a single line. */
@@ -68,6 +70,7 @@ function writtenLine(line: Line, size: Size | undefined): WrittenLine {
 		return { x: point.x, y: point.y };
 	});
 	return {
+		id: line.id,
 		text: line.text,
 		place: {
 			rect: within(line.bbox, size),
@@ -92,7 +95,7 @@ export function writtenBlocks(page: Page): WrittenBlock[] {
 			rect: group.rect ? within(group.rect, size) : null,
 			model: group.model ?? null,
 			lines: group.reader
-				? lines.map(({ text }) => ({ text, place: null, confidence: null }))
+				? lines.map(({ id, text }) => ({ id, text, place: null, confidence: null }))
 				: lines.map((line) => writtenLine(line, size)),
 		};
 	};

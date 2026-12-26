@@ -1,7 +1,7 @@
 /**
  * Keeps the words of the page that is open on its ink, so that a word of the text can be shown on the page and the
- * other way round, whichever model read it. It is done in a worker, when the page has been read or opened, and again
- * for a line that has been corrected.
+ * other way round, whichever model read it. It is done in a worker, when the page has been read or opened, again for a
+ * line that has been corrected, and for every page that is saved as a PDF.
  */
 import { boxed, placeable, type LineToPlace } from '@ra-atr/reading';
 import { library } from '#lib/library/library.svelte.ts';
@@ -17,42 +17,47 @@ class WordPlaces {
 	#worker: Worker | null = null;
 	#asks = new Map<number, (places: Places | null) => void>();
 	#count = 0;
-	#busy = new Set<string>();
+	/** The pages it is at work on. */
+	#running = new Map<string, Promise<void>>();
 	/** The picture that was sent last, and how many went before it. */
 	#sent: Blob | null = null;
 	#pictures = 0;
 
-	/** Give the words that have no place on the page theirs. What it reads of the page is read before it waits. */
+	/**
+	 * Give the words that have no place on the page theirs; resolves when they have them, or cannot have any. What it reads
+	 * of the page is read before it waits.
+	 */
 	async place(page: ImageDocument): Promise<void> {
 		// Asked first, as it is told at once: what is known of the lines takes a while to work out on a long page.
 		if (page.lines.every((line) => isDone(line) || !line.complete || line.text === '')) return;
-		if (this.#busy.has(page.id)) return;
-		this.#busy.add(page.id);
-		try {
-			// A line may be corrected while its words are placed: then once more.
-			for (;;) {
-				// All of the page's lines are asked for: together they tell how wide this hand writes.
-				const lines = placeable(page);
-				if (lines.every(({ line }) => isDone(line)) || !library.page(page.id)) return;
-				const texts = lines.map(({ line }) => line.text);
-				const picture = await library.picture(page);
-				const places =
-					picture &&
-					(await this.#ask(
-						picture,
-						lines.map(({ known }) => known),
-					));
-				if (!places) return;
-				lines.forEach(({ line }, i) => {
-					if (isDone(line) || line.text !== texts[i]) return;
-					line.words = boxed(line, places[i]);
-					line.placed = true;
-					line.stale = undefined;
-				});
-				library.keepFound(page);
-			}
-		} finally {
-			this.#busy.delete(page.id);
+		const running =
+			this.#running.get(page.id) ?? this.#place(page).finally(() => this.#running.delete(page.id));
+		this.#running.set(page.id, running);
+		await running;
+	}
+
+	async #place(page: ImageDocument): Promise<void> {
+		// A line may be corrected while its words are placed: then once more.
+		for (;;) {
+			// All of the page's lines are asked for: together they tell how wide this hand writes.
+			const lines = placeable(page);
+			if (lines.every(({ line }) => isDone(line)) || !library.page(page.id)) return;
+			const texts = lines.map(({ line }) => line.text);
+			const picture = await library.picture(page);
+			const places =
+				picture &&
+				(await this.#ask(
+					picture,
+					lines.map(({ known }) => known),
+				));
+			if (!places) return;
+			lines.forEach(({ line }, i) => {
+				if (isDone(line) || line.text !== texts[i]) return;
+				line.words = boxed(line, places[i]);
+				line.placed = true;
+				line.stale = undefined;
+			});
+			library.keepFound(page);
 		}
 	}
 

@@ -201,8 +201,8 @@ searchable PDF, ALTO, PAGE XML, hOCR, TEI, CSV or JSON. The beginning of the fil
 If the picture of a page could not be fetched for a PDF, the page has its text only, and the dialog says which pages those
 are.
 
-The places of single words are not in any export: they are the app's estimates, good enough to point at a word, and
-those formats would state them as facts.
+A search in the PDF marks the word itself on the picture. Where a word stands is the app's estimate, so now and then a
+mark lies beside its word. No other format holds the places of single words, because it would state them as facts.
 
 ## When something goes wrong
 

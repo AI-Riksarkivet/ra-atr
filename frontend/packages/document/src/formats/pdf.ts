@@ -3,7 +3,8 @@
  *
  * The text is written in a font made here: a Type 3 font whose every glyph is empty and half as wide as it is high,
  * with a table that says which character each code stands for. Nothing has to be embedded, and any character works.
- * Each piece of text is stretched to the width of its box.
+ * Each piece of text is stretched to the width of its box, and a blank follows it: programs that go by the distance
+ * between two words alone take some for one.
  */
 import { zlibSync } from 'fflate';
 import { pageSize, writtenBlocks } from '../blocks.ts';
@@ -22,10 +23,12 @@ const DPI = 300;
 const POINTS = 72 / DPI;
 /** Codes 1 to 255 of a font; 0 is left out, which some readers take as the end of the text. */
 const CODES = 255;
-/** A glyph's width in the font, in thousandths of its size. */
-const GLYPH_WIDTH = 500;
 /** How far up from the bottom of a line's box its letters stand. */
 const BASELINE = 0.22;
+/** A glyph's width in the font, in thousandths of its size. */
+const GLYPH_WIDTH = 500;
+/** What a glyph fills: from its left and lower edge to its right and upper one. */
+const GLYPH_BOX = `0 ${-1000 * BASELINE} ${GLYPH_WIDTH} ${1000 * (1 - BASELINE)}`;
 
 const ascii = new TextEncoder();
 const number = (value: number) => Number(value.toFixed(3)).toString();
@@ -62,7 +65,7 @@ function textAt(text: string, box: Rect, height: number, characters: Characters)
 	const x = box.x * POINTS;
 	const y = (height - box.y - box.h * (1 - BASELINE)) * POINTS;
 	const runs: { font: number; codes: string }[] = [];
-	for (const letter of letters) {
+	for (const letter of [...letters, ' ']) {
 		const { font, code } = characters.code(letter);
 		const last = runs.at(-1);
 		if (last?.font === font) last.codes += hex(code, 2);
@@ -183,12 +186,14 @@ export interface PdfOptions {
 	now: Date;
 	/** A page's image; null leaves the page white with its text unseen on it. */
 	image(page: Page): Promise<PageImage | null>;
+	/** The page with all that can be known of where its words stand. */
+	placed(page: Page): Promise<Page>;
 	onPage?(done: number): void;
 }
 
 export async function writePdf(
 	pages: readonly Page[],
-	{ name, now, image, onPage }: PdfOptions,
+	{ name, now, image, placed, onPage }: PdfOptions,
 ): Promise<Uint8Array<ArrayBuffer>> {
 	const file = new PdfFile();
 	const characters = new Characters();
@@ -196,10 +201,10 @@ export async function writePdf(
 	const resources = file.reserve();
 	const kids: number[] = [];
 
-	for (const [index, page] of pages.entries()) {
+	for (const [index, given] of pages.entries()) {
 		// One image at a time: a volume's images together would not fit in memory before they are written.
 		// oxlint-disable-next-line no-await-in-loop
-		const picture = await image(page);
+		const [picture, page] = await Promise.all([image(given), placed(given)]);
 		const known = page.imageSize ?? picture ?? pageSize(page, writtenBlocks(page));
 		const { width, height } =
 			known.width > 0 && known.height > 0 ? known : { width: 2480, height: 3508 };
@@ -226,11 +231,12 @@ export async function writePdf(
 		onPage?.(index + 1);
 	}
 
-	const empty = file.compressed(`${GLYPH_WIDTH} 0 d0`);
+	// Nothing is drawn, but it says how large a letter is: PDFium takes the letters for flat otherwise.
+	const empty = file.compressed(`${GLYPH_WIDTH} 0 ${GLYPH_BOX} d1`);
 	const fonts = characters.fonts().map((own, f) => {
 		const table = file.compressed(characterTable(own));
 		const font = file.object(
-			`<< /Type /Font /Subtype /Type3 /Name /T${f} /FontBBox [0 -220 ${GLYPH_WIDTH} 780] /FontMatrix [0.001 0 0 0.001 0 0] /Resources << >> /CharProcs << /e ${empty} 0 R >> /Encoding << /Type /Encoding /Differences [1${' /e'.repeat(own.length)}] >> /FirstChar 1 /LastChar ${own.length} /Widths [${own.map(() => GLYPH_WIDTH).join(' ')}] /ToUnicode ${table} 0 R >>`,
+			`<< /Type /Font /Subtype /Type3 /Name /T${f} /FontBBox [${GLYPH_BOX}] /FontMatrix [0.001 0 0 0.001 0 0] /Resources << >> /CharProcs << /e ${empty} 0 R >> /Encoding << /Type /Encoding /Differences [1${' /e'.repeat(own.length)}] >> /FirstChar 1 /LastChar ${own.length} /Widths [${own.map(() => GLYPH_WIDTH).join(' ')}] /ToUnicode ${table} 0 R >>`,
 		);
 		return `/T${f} ${font} 0 R`;
 	});

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { linePage, readerPage } from './fixtures.ts';
 import { hiddenText } from './hidden-text.ts';
-import type { Page, Rect } from './page.ts';
+import type { Line, Page, Rect } from './page.ts';
 
 const size = { width: 1000, height: 2000 };
 
@@ -17,6 +17,18 @@ function pageOf(blocks: { cls?: string; rect?: Rect; lines: string[] }[]): Page 
 		return { id: `g${i}`, name: '', lineIds, collapsed: false, reader: true, blockClass, rect };
 	});
 	return { name: 'a.jpg', imageSize: size, groups, lines };
+}
+/** A word and where it stands: from where on, how wide, how far from the top and how high. */
+type Placed = [word: string, x: number, w: number, y?: number, h?: number];
+
+/** Say where the words of a line stand. One that is 0 wide has no place. */
+function placed(line: Line | undefined, ...words: Placed[]): void {
+	if (!line) throw new Error('no line');
+	line.words = words.map(([text, x, w, y = 10, h = 20]) => ({
+		text,
+		bbox: { x, y, w, h: w && h },
+	}));
+	line.placed = true;
 }
 const laid = (blocks: Parameters<typeof pageOf>[0]) => hiddenText(pageOf(blocks), size);
 const words = (count: number) => Array.from({ length: count }, (_, i) => `ordet${i}`).join(' ');
@@ -115,6 +127,32 @@ describe('the unseen text of a PDF', () => {
 		for (const [i, { box }] of all.entries())
 			expect(box.y + box.h).toBeCloseTo(all[i + 1]?.box.y ?? size.height);
 	});
+	it('has a line where nobody knows its place at its share of the block, beside those that are known', () => {
+		const rect = { x: 100, y: 400, w: 800, h: 120 };
+		const page = pageOf([{ rect, lines: ['Kära Syster', 'och kära Broder', 'och alla andra'] }]);
+		placed(page.lines[0], ['Kära', 150, 70], ['Syster', 260, 100]);
+		placed(page.lines[2], ['och', 150, 60], ['alla', 230, 70], ['andra', 320, 90]);
+		expect(hiddenText(page, size).map(({ text, box }) => [text, box.x, box.y])).toEqual([
+			['Kära', 150, 10],
+			['Syster', 260, 10],
+			['och kära Broder', 100, 440],
+			['och', 150, 10],
+			['alla', 230, 10],
+			['andra', 320, 10],
+		]);
+	});
+	it('has a word at its place that belongs to a block without one', () => {
+		const page = pageOf([{ lines: ['Kära Syster', 'och Broder'] }]);
+		placed(page.lines[0], ['Kära', 150, 70], ['Syster', 260, 100]);
+		const all = hiddenText(page, size);
+		expect(all.map(({ text }) => text)).toEqual(['Kära', 'Syster', 'och', 'Broder']);
+		expect(all.map(({ box }) => box.x)).toEqual([150, 260, 0, 0]);
+		// What is left has the whole page.
+		expect(all.slice(2).map(({ box }) => [box.y, box.h])).toEqual([
+			[0, 1000],
+			[1000, 1000],
+		]);
+	});
 	it('has none for a picture, and none on an empty page', () => {
 		expect(laid([{ cls: 'Picture', rect: { x: 0, y: 0, w: 9, h: 9 }, lines: [] }])).toEqual([]);
 		expect(laid([])).toEqual([]);
@@ -124,5 +162,81 @@ describe('the unseen text of a PDF', () => {
 			'och Svåger',
 			'afbrutet',
 		]);
+	});
+});
+
+describe('words that have a place', () => {
+	/** Each piece of a line's text, where it begins and how wide it is. */
+	const pieces = (...words: Placed[]) => {
+		const rect = { x: 0, y: 1000, w: 1000, h: 40 };
+		const page = pageOf([{ rect, lines: [words.map(([word]) => word).join(' ')] }]);
+		placed(page.lines[0], ...words);
+		return hiddenText(page, size).map(({ text, box: { x, w } }) => [text, x, w]);
+	};
+	const estimate = (text: string) => [[text, 0, 1000]];
+
+	it('stand there, each for itself, on whichever row that is', () => {
+		const words: Placed[] = [
+			['Kära', 700, 80],
+			['Syster', 800, 100],
+			['och', 100, 60, 40],
+			['Svåger', 180, 120, 40],
+		];
+		expect(pieces(...words)).toEqual(words.map(([text, x, w]) => [text, x, w]));
+	});
+	it('leave a blank before the next one on the row, and only there', () => {
+		// A blank is at least a tenth as wide as the writing is high.
+		expect(pieces(['Kära', 100, 80], ['Syster', 180, 100])).toEqual([
+			['Kära', 100, 78],
+			['Syster', 180, 100],
+		]);
+		// A low one is on the row that it stands in the middle of.
+		expect(pieces(['Kära', 100, 80, 10, 60], ['och', 180, 100, 35, 10])[0]).toEqual([
+			'Kära',
+			100,
+			74,
+		]);
+		expect(pieces(['Kära', 100, 80, 10, 60], ['och', 180, 100, 10, 10])[0]).toEqual([
+			'Kära',
+			100,
+			80,
+		]);
+		expect(pieces(['Kära', 100, 80], ['Syster', 90, 100, 40])).toEqual([
+			['Kära', 100, 80],
+			['Syster', 90, 100],
+		]);
+	});
+	it('are written together where one of them has no place, or none for itself', () => {
+		expect(pieces(['Kära', 100, 80], ['min', 0, 0], ['Syster', 300, 100])).toEqual([
+			['Kära min', 100, 80],
+			['Syster', 300, 100],
+		]);
+		expect(pieces(['O', 0, 0], ['Kära', 100, 80])).toEqual([['O Kära', 100, 80]]);
+		// Four letters and the blank need 14.
+		expect(pieces(['Kära', 100, 80], ['Syster', 113, 100])).toEqual([['Kära Syster', 100, 113]]);
+		expect(pieces(['Kära', 100, 80], ['Syster', 114, 100])).toEqual([
+			['Kära', 100, 12],
+			['Syster', 114, 100],
+		]);
+	});
+	it('are as wide as their letters need, and on the page', () => {
+		// Three hundredths of the writing's height for each letter would be none to tell from another.
+		expect(pieces(['Landshövding', 100, 7])).toEqual([['Landshövding', 100, 36]]);
+		expect(pieces(['Landshövding', 990, 7])).toEqual([['Landshövding', 964, 36]]);
+	});
+	it('are left to the block where most of them have no place, or they are not the line’s', () => {
+		expect(pieces(['Kära', 100, 80], ['min', 0, 0], ['Syster', 0, 0])).toEqual(
+			estimate('Kära min Syster'),
+		);
+		const rect = { x: 0, y: 1000, w: 1000, h: 40 };
+		const page = pageOf([{ rect, lines: ['Kära Syster'] }]);
+		placed(page.lines[0], ['Kära', 100, 80], ['lilla', 200, 80], ['Syster', 300, 80]);
+		const now = () => hiddenText(page, size).map(({ text, box: { x, w } }) => [text, x, w]);
+		expect(now()).toEqual(estimate('Kära Syster'));
+		placed(page.lines[0], ['Kära', 100, 80], ['Syster', 300, 80]);
+		expect(now()).toHaveLength(2);
+		// They stand where the model looked, not on the ink.
+		page.lines[0]!.placed = false;
+		expect(now()).toEqual(estimate('Kära Syster'));
 	});
 });

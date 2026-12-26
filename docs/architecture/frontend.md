@@ -393,8 +393,9 @@ How good it is was measured on four sets of pages:
 It does worst where text does not run in rows, as the numbers and names strewn over a chart, and in headings that stand over
 several columns of a table.
 
-These places are **estimates, not measurements**. No export (ALTO, PAGE, JSON, text) and no saved transcription carries
-them, nor the attention; `frontend/packages/document/src/export.test.ts` checks that.
+These places are **estimates, not measurements**. A PDF has its unseen text there, for a search to mark the word. No other
+export (ALTO, PAGE, JSON, text) and no saved transcription carries them, and none has the attention;
+`frontend/packages/document/src/export.test.ts` checks that.
 
 ## How sure a reading is
 
@@ -722,11 +723,18 @@ file a page or one for the volume. Its tests check ALTO and PAGE against the for
 written in the order that the region has them (`lineIds`), as they are shown beside the page, and a line that a person
 has corrected or found right has no confidence.
 
-**A block without a line's places** still has to be found in the PDF. `hidden-text.ts` lays its text over the block's box, a
-paragraph in as many rows as its letters fill and a table in its columns. On 142 printed pages a search in the PDF found
-99 % of the words that way, against 65 % when each line was stretched over the box. Those places are for the search in that
-file and are not written anywhere else. A block that has no box either is put on the page's whole area. PAGE XML, which
-wants an outline for every region, gets the page's own with `conf="0"` and a comment that says so.
+**The unseen text of a PDF** is what a search in it finds and marks. `hidden-text.ts` puts each word where it stands. If
+that is not known, the line has its own place, or its share of the block's box: a paragraph is laid out in as many rows as
+its letters fill, a table in its columns. A block that has no box either is put on the page's whole area. The app works out
+the places of a page's words when the page is opened; for a PDF it does so for each page in turn
+(`workspace/pdf-pages.ts`).
+
+On 142 printed pages, the engines of Chrome, Firefox and Evince find 99.5 % of the words, and their mark touches the right
+word for 97 %. With the boxes of the blocks alone it is 62 %. How close together words and letters may stand before one of
+the three runs them together is in `hidden-text.ts`.
+
+PAGE XML wants an outline for every region. One without a box gets the page's own, with `conf="0"` and a comment that says
+so.
 
 A format is a file in `packages/document/src/formats/` and a row in the table in `export.ts`; the dialog and its preview
 take it from there.

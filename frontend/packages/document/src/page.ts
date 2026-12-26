@@ -50,7 +50,8 @@ export interface Line {
 	reshaped?: boolean | undefined;
 	/**
 	 * The line's words in their order, and where each stands in page pixels. A word whose place is not known has an
-	 * empty box. Estimates for pointing at a word on the screen: no export and no saved transcription may carry them.
+	 * empty box. They are estimates, for pointing at a word on the screen, and in a PDF for what a search marks: no other
+	 * export and no saved transcription may carry them.
 	 */
 	words?: LineWord[];
 	/**
@@ -96,7 +97,7 @@ export interface LineGroup {
 	/**
 	 * A block written by the page reader. The model gives one rectangle a block (`rect`, once the block is
 	 * closed) and no line positions: the group's lines carry the block's rectangle in `bbox`, and nothing
-	 * may draw or export a position for a single line of it.
+	 * may draw or export it as the place of a single line.
 	 */
 	reader?: boolean;
 	/** A reader block's class as the model named it (Text, Title, Table, ...), once the block is closed. */

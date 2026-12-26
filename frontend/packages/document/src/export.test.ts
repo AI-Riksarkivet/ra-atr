@@ -1,5 +1,5 @@
 import { unzipSync, unzlibSync } from 'fflate';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { EXPORT_FORMATS, exportPages, previewPage, type FormatId } from './export.ts';
 import { linePage, partPages, readerPage } from './fixtures.ts';
 import type { Page } from './page.ts';
@@ -45,8 +45,10 @@ describe('what every format keeps to', () => {
 
 	it.each(formats)('%s: never a position for a single line of a reader block', (format) => {
 		const page = readerPage();
-		// The block's own rectangle may stand in the file; the place where the model looked for a word may not.
-		expect(written(page, format)).not.toMatch(/\b(123|456)\b/);
+		// The block's own rectangle may stand in the file. Where the model looked for a word may not, nor where it stands.
+		expect(written(page, format)).not.toMatch(/\b(123|345|456)\b/);
+		for (const line of page.lines) line.placed = true;
+		expect(written(page, format)).not.toMatch(/\b(123|345|456)\b/);
 	});
 	it.each(formats)('%s: nothing that is only for the screen', (format) => {
 		const page = readerPage();
@@ -293,6 +295,39 @@ describe('several pages', () => {
 	});
 });
 
+/** What stands on the first page of a PDF, for a program that shows it: every piece of text, and its box on the picture. */
+function laidIn(bytes: Uint8Array) {
+	const raw = new TextDecoder('latin1').decode(bytes);
+	const streams = [...raw.matchAll(/\/FlateDecode >>\nstream\n/g)].map(({ index, 0: { length } }) =>
+		text(unzlibSync(bytes.subarray(index + length, raw.indexOf('\nendstream', index + length)))),
+	);
+	const [content = ''] = streams;
+	const letters = new Map(
+		[...streams.join('\n').matchAll(/^<(..)> <(....)>$/gm)].map(([, code, letter = '']) => [
+			code,
+			String.fromCharCode(Number.parseInt(letter, 16)),
+		]),
+	);
+	const height = Number(/MediaBox \[0 0 \S+ (\S+)\]/.exec(raw)?.[1]);
+	const pixels = (points: number) => Math.round((points * 300) / 72);
+	const pieces = [
+		...content.matchAll(/BT (\S+) Tz 1 0 0 1 (\S+) (\S+) Tm \/T0 (\S+) Tf <(\w+)> Tj ET/g),
+	].map(([, stretch, x, y, size, codes = '']) => {
+		const written = (codes.match(/../g) ?? []).map((code) => letters.get(code)).join('');
+		const letter = (Number(size) / 2) * (Number(stretch) / 100);
+		return {
+			text: written,
+			x: pixels(Number(x)),
+			// Its letters stand on a line that is a little over the lower edge of its box.
+			y: pixels(height - Number(y) - 0.78 * Number(size)),
+			// The blank at its end does not count.
+			w: pixels(letter * written.trimEnd().length),
+			h: pixels(Number(size)),
+		};
+	});
+	return { pieces, streams };
+}
+
 describe('PDF', () => {
 	it('is asked for the pages’ images one at a time and says how far it is', async () => {
 		const asked: string[] = [];
@@ -325,6 +360,32 @@ describe('PDF', () => {
 		const start = raw.indexOf('stream\n') + 'stream\n'.length;
 		const content = text(unzlibSync(bytes.subarray(start, raw.indexOf('\nendstream'))));
 		expect(content.match(/ Tj/g)).toHaveLength(2);
+	});
+	it('has every word that stands somewhere at its place, and a blank between two', async () => {
+		const page = linePage();
+		const [second, first] = page.lines;
+		if (!second || !first) throw new Error('no lines');
+		const at = (x: number, w: number) => ({ x, y: 8, w, h: 32 });
+		const words = [
+			{ text: 'första', bbox: at(10, 150) },
+			{ text: 'raden', bbox: at(200, 130) },
+		];
+		const placed = vi.fn(async (each: Page) => ({
+			...each,
+			lines: each.lines.map((line) => (line === first ? { ...line, words, placed: true } : line)),
+		}));
+		const { bytes } = await exportPages([page], { format: 'pdf', name: 'x', now: NOW, placed });
+		expect(placed.mock.calls).toEqual([[page]]);
+		expect(laidIn(bytes).pieces).toEqual([
+			{ text: 'första ', x: 10, y: 8, w: 150, h: 32 },
+			{ text: 'raden ', x: 200, y: 8, w: 130, h: 32 },
+			// The other line has its own place only.
+			{ text: 'andra raden ', x: 0, y: 50, w: 400, h: 40 },
+		]);
+	});
+	it('says how large its letters are, which are not drawn: PDFium takes them for flat otherwise', async () => {
+		const { bytes } = await exportPages([linePage()], { format: 'pdf', name: 'x', now: NOW });
+		expect(laidIn(bytes).streams).toContain('500 0 0 -220 500 780 d1');
 	});
 	it('has a table of contents that points at every object', async () => {
 		const { bytes } = await exportPages([linePage()], { format: 'pdf', name: 'x', now: NOW });

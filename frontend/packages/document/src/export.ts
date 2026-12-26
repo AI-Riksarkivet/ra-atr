@@ -69,6 +69,8 @@ export interface ExportOptions {
 	joined?: boolean;
 	/** A page's image, asked for by the PDF only, one page at a time. Without it the PDF's pages are white. */
 	image?(page: Page): Promise<PageImage | null>;
+	/** The page with the places of its words, asked for by the PDF only, together with its image. */
+	placed?(page: Page): Promise<Page>;
 	/** Called after each page of a PDF. */
 	onPage?(done: number): void;
 	/** The time written into the files; now, unless a test says otherwise. */
@@ -97,7 +99,7 @@ const encoder = new TextEncoder();
  */
 export async function exportPages(
 	pages: readonly Page[],
-	{ format, name, joined = false, image, onPage, now = new Date() }: ExportOptions,
+	{ format, name, joined = false, image, placed, onPage, now = new Date() }: ExportOptions,
 ): Promise<ExportedFile> {
 	const { extension, type, write, join } = WRITERS[format];
 	const [first] = pages;
@@ -108,6 +110,7 @@ export async function exportPages(
 			name: whole,
 			now,
 			image: image ?? (() => Promise.resolve(null)),
+			placed: placed ?? ((page) => Promise.resolve(page)),
 			onPage,
 		});
 		return { name: `${whole}${extension}`, type, bytes };

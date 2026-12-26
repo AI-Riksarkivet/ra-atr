@@ -7,7 +7,7 @@ import type { PlacesAnswer, PlacesAsk } from '../../worker-word-places.ts';
 const { library, asked } = vi.hoisted(() => ({
 	library: {
 		page: vi.fn((_: string): unknown => ({})),
-		picture: vi.fn(async () => new Blob()),
+		picture: vi.fn(async (): Promise<Blob | null> => new Blob()),
 		keepFound: vi.fn(),
 	},
 	asked: [] as PlacesAsk[],
@@ -17,8 +17,14 @@ vi.mock('#lib/library/library.svelte.ts', () => ({ library }));
 /** It lays the words of a line side by side, ten pixels each, and knows no place for a word with a `?`. */
 class InkWorker extends EventTarget {
 	onmessage?: (e: { data: PlacesAnswer }) => void;
+	onerror?: () => void;
+	terminate = vi.fn();
 	postMessage(ask: PlacesAsk): void {
 		asked.push(ask);
+		if (ask.lines.some(({ words }) => words.includes('breaks'))) {
+			queueMicrotask(() => this.onerror?.());
+			return;
+		}
 		const places = ask.lines.map(({ words }) =>
 			words.map((word, i) => (word.includes('?') ? null : { x: 10 * i, y: 1, w: 9, h: 5 })),
 		);
@@ -72,8 +78,10 @@ it('gives the words of every line their places, and asks no more after that', as
 
 it('is at work on a page once at a time', async () => {
 	const doc = page(line(1, 'Kära Syster'));
-	await Promise.all([wordPlaces.place(doc), wordPlaces.place(doc)]);
-	expect(asked).toHaveLength(1);
+	void wordPlaces.place(doc);
+	// Whoever asks meanwhile waits for the same.
+	await wordPlaces.place(doc);
+	expect([asked.length, doc.lines[0].placed]).toEqual([1, true]);
 });
 
 it('lays a corrected line on the ink again, and the others stay where they are', async () => {
@@ -117,4 +125,23 @@ it('leaves a page alone that is not open any more', async () => {
 	const doc = page(line(1, 'Kära'));
 	await wordPlaces.place(doc);
 	expect([asked.length, doc.lines[0].placed]).toEqual([0, undefined]);
+});
+
+it('ends quietly without a picture, and tries again the next time', async () => {
+	library.picture.mockResolvedValueOnce(null);
+	const doc = page(line(1, 'Kära Syster'));
+	await wordPlaces.place(doc);
+	expect([asked.length, doc.lines[0].placed]).toEqual([0, undefined]);
+	expect(library.keepFound).not.toHaveBeenCalled();
+	await wordPlaces.place(doc);
+	expect(doc.lines[0].placed).toBe(true);
+});
+
+it('ends quietly when its worker breaks, and starts another', async () => {
+	const doc = page(line(1, 'Kära breaks'));
+	await wordPlaces.place(doc);
+	expect([asked.length, doc.lines[0].placed]).toEqual([1, undefined]);
+	doc.lines[0].text = 'Kära Syster';
+	await wordPlaces.place(doc);
+	expect(doc.lines[0].placed).toBe(true);
 });

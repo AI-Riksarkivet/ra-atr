@@ -20,7 +20,10 @@ export function readerPage(): Page {
 			line(0, 'Bref <1882>', title),
 			{
 				...line(1, 'Kära Syster', text),
-				words: [{ text: 'Kära', bbox: { x: 123, y: 456, w: 78, h: 90 } }],
+				words: [
+					{ text: 'Kära', bbox: { x: 123, y: 456, w: 78, h: 90 } },
+					{ text: 'Syster', bbox: { x: 345, y: 456, w: 78, h: 90 } },
+				],
 			},
 			line(2, 'och Svåger', text),
 			line(3, 'afbrutet'),
