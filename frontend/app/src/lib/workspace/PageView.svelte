@@ -217,6 +217,7 @@
 			if (comparing.isFull) comparing.fill(false);
 			else if (document.fullscreenEnabled) fullscreen();
 		},
+		print: () => window.print(),
 		// One after the other.
 		leave: () => {
 			if (comparing.isFull) comparing.fill(false);
@@ -254,6 +255,7 @@
 		'region',
 		'hand',
 		'arrange',
+		'print',
 		'regions',
 		'lines',
 		'words',

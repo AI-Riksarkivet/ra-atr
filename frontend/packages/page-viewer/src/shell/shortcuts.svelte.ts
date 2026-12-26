@@ -81,7 +81,7 @@ const ARROWS = ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown'];
 /** Each way of pressing `shortcut` as its keys are printed. The four arrows are one key cap; `=` and `_`, the keys + and
  *  − stand on, pressed with and without Shift, are named by them alone. */
 export function printed(shortcut: Shortcut): string[][] {
-	const presses = shortcut.press.filter((press) => press !== '=' && press !== '_');
+	const presses = shortcut.press.filter((press) => !/(?:^|\+)[=_]$/.test(press));
 	const first = presses[0] ?? '';
 	const held = first.slice(0, first.length - parts(first).key.length);
 	return presses.length === ARROWS.length && ARROWS.every((key) => presses.includes(held + key))

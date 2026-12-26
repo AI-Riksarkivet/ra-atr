@@ -50,6 +50,7 @@
 	/** The page whose scan is being cut or cropped, over the gallery. */
 	let arranging = $state.raw<ImageDocument | null>(null);
 	let list = $state<HTMLElement>();
+	let searchField = $state<HTMLElement | null>(null);
 
 	const wanted = $derived(gallery.query.trim());
 	/** They stay when other pages come and go: they come in their hundreds while a folder's scans are cut. */
@@ -196,7 +197,9 @@
 		const key = keyIn(GALLERY_KEYS, e);
 		if (!key) return;
 		e.preventDefault();
-		void show(key === 'fit' ? null : nextTo(layout.columns, key === 'larger', choicesFor(view)));
+		if (key === 'search') searchField?.focus();
+		else
+			void show(key === 'fit' ? null : nextTo(layout.columns, key === 'larger', choicesFor(view)));
 	}
 
 	function pick(page: ImageDocument, row: boolean): void {
@@ -219,6 +222,7 @@
 			aria-label={t('gallery.tools')}
 		>
 			<SearchInput
+				bind:ref={searchField}
 				bind:value={gallery.query}
 				label={t('gallery.search')}
 				clearLabel={t('search.clear')}

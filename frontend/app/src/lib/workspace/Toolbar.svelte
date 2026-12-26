@@ -169,7 +169,12 @@
 					onclick={onfullscreen}
 				/>
 			{/if}
-			<ToolButton label={t('tools.print')} icon={Printer} onclick={() => window.print()} />
+			<ToolButton
+				label={t('tools.print')}
+				icon={Printer}
+				key={PAGE_KEYS.print}
+				onclick={() => window.print()}
+			/>
 		</ToolGroup>
 		<ReadButton {volume} {page} />
 		<Button

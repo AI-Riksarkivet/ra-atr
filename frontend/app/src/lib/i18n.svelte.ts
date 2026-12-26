@@ -114,6 +114,7 @@ const translations = {
 		sv: 'Flytta över sidan, med Skift snabbare',
 	},
 	'keys.pages': { en: 'Gallery', sv: 'Galleri' },
+	'keys.search': { en: 'Search the volume', sv: 'Sök i volymen' },
 	'keys.larger': {
 		en: 'Larger pictures, in fewer columns',
 		sv: 'Större bilder, i färre kolumner',
@@ -124,6 +125,9 @@ const translations = {
 	},
 	'keys.fit': { en: 'As many columns as fit', sv: 'Så många kolumner som får plats' },
 	'keys.everywhere': { en: 'Everywhere', sv: 'Överallt' },
+	'keys.window.larger': { en: 'Everything larger', sv: 'Allt större' },
+	'keys.window.smaller': { en: 'Everything smaller', sv: 'Allt mindre' },
+	'keys.window.usual': { en: 'The usual size', sv: 'Vanlig storlek' },
 
 	// The start page
 	'add.drop': {

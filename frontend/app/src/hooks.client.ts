@@ -17,6 +17,7 @@ const signatureKept = keepSignature();
 onNote((noted) => void tellFault(noted));
 void telemetry.start().then(tellOfSharing);
 watchFaults();
+if (isTauri()) void import('#lib/desktop-window.ts').then(({ actAsWindow }) => actAsWindow());
 note('info', 'app.open', 'The app was opened', {
 	facts: { version: versionText, in: isTauri() ? 'desktop app' : 'browser' },
 });

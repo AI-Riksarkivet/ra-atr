@@ -2,6 +2,7 @@
  * The app's keys, in one table: the handlers ask it what a key does, the buttons that do the same name the key in their
  * tips, and the list of all keys shows it (`shell/KeySheet.svelte`).
  */
+import { isTauri } from '@tauri-apps/api/core';
 import { ariaKeys, pressed, STAGE_KEYS, type Shortcut } from '@ra-atr/page-viewer';
 import type { TranslationKey } from '#lib/i18n.svelte.ts';
 
@@ -9,6 +10,9 @@ import type { TranslationKey } from '#lib/i18n.svelte.ts';
 export interface Key extends Shortcut {
 	readonly does: TranslationKey;
 }
+
+/** Where the browser searches the page itself, the key is the browser's. The desktop app's window has none around it. */
+const SEARCH = isTauri() ? (['/', 'Mod+F'] as const) : (['/'] as const);
 
 const PAGES = {
 	before: { press: ['ArrowLeft', 'PageUp'], does: 'pager.before' },
@@ -23,6 +27,7 @@ const TOOLS = {
 	hand: { press: ['H'], does: 'tools.hand' },
 	arrange: { press: ['C'], does: 'tools.arrange' },
 	fullscreen: { press: ['F'], does: 'tools.fullscreen' },
+	print: { press: ['Mod+P'], does: 'tools.print' },
 	leave: { press: ['Escape'], does: 'keys.leave' },
 } as const satisfies Record<string, Key>;
 
@@ -42,7 +47,7 @@ const TEXT = {
 	remove: { press: ['Delete', 'Backspace'], does: 'keys.remove' },
 	undo: { press: ['Mod+Z'], does: 'undo' },
 	redo: { press: ['Mod+Shift+Z', 'Mod+Y'], does: 'redo' },
-	search: { press: ['/'], does: 'text.search' },
+	search: { press: SEARCH, does: 'text.search' },
 } as const satisfies Record<string, Key>;
 
 /** While the page is compared with another one of its texts. */
@@ -58,6 +63,7 @@ export const PAGE_KEYS = { ...PAGES, ...TOOLS, ...MARKS, ...TEXT, ...COMPARED };
 
 /** In the gallery, wherever the keyboard is but in a field, a menu or a dialog. */
 export const GALLERY_KEYS = {
+	search: { press: SEARCH, does: 'keys.search' },
 	larger: { press: STAGE_KEYS.zoomIn.press, does: 'keys.larger' },
 	smaller: { press: STAGE_KEYS.zoomOut.press, does: 'keys.smaller' },
 	fit: { press: STAGE_KEYS.fit.press, does: 'keys.fit' },
@@ -87,6 +93,13 @@ export const EVERYWHERE = {
 	sheet: { press: ['?'], does: 'keys.title' },
 } as const satisfies Record<string, Key>;
 
+/** In the desktop app's window, wherever the keyboard is. In a browser they are the browser's. */
+export const WINDOW_KEYS = {
+	larger: { press: ['Mod++', 'Mod+='], does: 'keys.window.larger' },
+	smaller: { press: ['Mod+-'], does: 'keys.window.smaller' },
+	usual: { press: ['Mod+0'], does: 'keys.window.usual' },
+} as const satisfies Record<string, Key>;
+
 /** All of them, as they are listed. The picture's own are the viewer's. */
 export const KEY_GROUPS: readonly {
 	heading: TranslationKey;
@@ -109,7 +122,7 @@ export const KEY_GROUPS: readonly {
 		},
 	},
 	{ heading: 'keys.pages', keys: GALLERY_KEYS },
-	{ heading: 'keys.everywhere', keys: EVERYWHERE },
+	{ heading: 'keys.everywhere', keys: isTauri() ? { ...EVERYWHERE, ...WINDOW_KEYS } : EVERYWHERE },
 ];
 
 /** Which of the table's keys was pressed. Where two fit, the later one is meant: Ctrl+Shift+Z is Ctrl+Z with Shift. */
