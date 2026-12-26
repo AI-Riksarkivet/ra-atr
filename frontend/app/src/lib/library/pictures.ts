@@ -1,6 +1,7 @@
 /** Pictures as the browser takes them in: their size, small copies, and parts of them. */
 import { partSize, type Part, type Size } from '@ra-atr/document';
 import { isUpright } from '@ra-atr/reading';
+import { jpegSize } from './jpeg-size.ts';
 
 const TYPES: Readonly<Record<string, string>> = {
 	pdf: 'application/pdf',
@@ -31,6 +32,30 @@ export function copyFor(high: number): number | null {
 	const least = high / 1.25;
 	if (least <= THUMB_HEIGHT) return null;
 	return LARGER.find((height) => height >= least) ?? LARGER[1];
+}
+
+/**
+ * A picture's size as its first bytes give it, without drawing it; null for a file that this browser does not know. The
+ * rest of the file may be damaged.
+ */
+export const sizeAtStart = async (picture: Blob): Promise<Size | null> =>
+	// Most scans are JPEGs, and the browser would load the whole of each.
+	(await jpegSize(picture)) ?? sizeAsImage(picture);
+
+async function sizeAsImage(picture: Blob): Promise<Size | null> {
+	const image = new Image();
+	image.src = URL.createObjectURL(picture);
+	try {
+		await new Promise((resolve, reject) => {
+			image.onload = resolve;
+			image.onerror = reject;
+		});
+		return { width: image.naturalWidth, height: image.naturalHeight };
+	} catch {
+		return null;
+	} finally {
+		URL.revokeObjectURL(image.src);
+	}
 }
 
 /** A picture's size in pixels; null for a file this browser cannot show. */

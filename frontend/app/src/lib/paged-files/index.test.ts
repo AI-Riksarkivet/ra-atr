@@ -2,8 +2,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Drawn, Pages, Wanted } from './index.ts';
 
-const { pdf, tiff, closed, full } = vi.hoisted(() => {
+const { pdf, tiff, closed, full, size } = vi.hoisted(() => {
 	const full = { width: 3000, height: 4000 };
+	const size = async () => full;
 	const closed: string[] = [];
 	/** Two pages of each, which are drawn as its name and the number. */
 	const opener = (kind: string) =>
@@ -12,15 +13,16 @@ const { pdf, tiff, closed, full } = vi.hoisted(() => {
 			return {
 				count: 2,
 				draw: async (page) => ({ picture: new Blob([`${name} ${page}`]), full }),
+				size,
 				close: () => void closed.push(name),
 			};
 		});
-	return { pdf: opener('pdf'), tiff: opener('tiff'), closed, full };
+	return { pdf: opener('pdf'), tiff: opener('tiff'), closed, full, size };
 });
 vi.mock('./pdf.ts', () => ({ open: pdf }));
 vi.mock('./tiff.ts', () => ({ open: tiff }));
 
-const { PagesError, pagesIn, pictureOf, smallOf } = await import('./index.ts');
+const { PagesError, pagesIn, pictureOf, sizeIn, smallOf } = await import('./index.ts');
 
 const PDF = '%PDF-1.7 and so on';
 const file = (start: string, name: string, type = '') => new File([start], name, { type });
@@ -66,6 +68,33 @@ describe('a file', () => {
 	});
 });
 
+describe('how large a page is', () => {
+	/** A browser's picture: it knows the size of a file that begins as one. */
+	class StandIn {
+		naturalWidth = 30;
+		naturalHeight = 20;
+		onload!: () => void;
+		onerror!: () => void;
+		#src = '';
+		get src(): string {
+			return this.#src;
+		}
+		set src(address: string) {
+			this.#src = address;
+			void fetch(address)
+				.then((answer) => answer.text())
+				.then((text) => (text.startsWith('\xff\xd8') ? this.onload() : this.onerror()));
+		}
+	}
+
+	it('is known without drawing it', async () => {
+		vi.stubGlobal('Image', StandIn);
+		expect(await sizeIn(file(PDF, 'a.pdf'), 2)).toBe(full);
+		expect(await sizeIn(file('\xff\xd8\xff', 'a.jpg'), 1)).toEqual({ width: 30, height: 20 });
+		expect(await sizeIn(file('a text', 'a.jpg'), 1)).toBeNull();
+	});
+});
+
 describe('a file of pages', () => {
 	it('is opened once for all that is asked of it', async () => {
 		const brev = file(PDF, 'brev');
@@ -90,6 +119,7 @@ describe('a file of pages', () => {
 		pdf.mockResolvedValueOnce({
 			count: 1,
 			draw: () => isDrawn,
+			size,
 			close: () => void closed.push('at work'),
 		});
 		const picture = drawn(file(PDF, 'slow'));
@@ -111,6 +141,7 @@ describe('a file of pages', () => {
 				asked.push(wanted);
 				return { picture: new Blob(), full };
 			},
+			size,
 		});
 		const brev = file(PDF, 'brev');
 		await pictureOf(brev, 1);
@@ -123,7 +154,7 @@ describe('a file of pages', () => {
 
 	it('is drawn once for two that ask for the same page one after the other', async () => {
 		const draw = vi.fn(async (page: number) => ({ picture: new Blob([String(page)]), full }));
-		pdf.mockResolvedValueOnce({ count: 9, draw });
+		pdf.mockResolvedValueOnce({ count: 9, draw, size });
 		const brev = file(PDF, 'brev');
 		const asked = await Promise.all([1, 1, 2, 2, 1].map((page) => pictureOf(brev, page)));
 		expect(await Promise.all(asked.map((picture) => picture.text()))).toEqual([...'11221']);
@@ -138,7 +169,8 @@ describe('a file of pages', () => {
 	it('is opened anew after a page could not be drawn, and closed when nobody is at work with it', async () => {
 		const { promise: isDrawn, resolve } = Promise.withResolvers<Drawn>();
 		const draw = vi.fn().mockReturnValueOnce(isDrawn).mockRejectedValueOnce(new Error('gone'));
-		pdf.mockResolvedValueOnce({ count: 9, draw, close: () => void closed.push('the first') });
+		const close = () => void closed.push('the first');
+		pdf.mockResolvedValueOnce({ count: 9, draw, size, close });
 		const brev = file(PDF, 'brev');
 		const [slow, failing] = [drawn(brev, 1), drawn(brev, 2)];
 		await expect(failing).rejects.toThrow('gone');

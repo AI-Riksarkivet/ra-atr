@@ -3,7 +3,7 @@
  * asked for, and what draws it is fetched with the first of its kind.
  */
 import type { Size } from '@ra-atr/document';
-import { smaller } from '#lib/library/pictures.ts';
+import { sizeAtStart, smaller } from '#lib/library/pictures.ts';
 import { PagesError } from './error.ts';
 
 export { PagesError };
@@ -25,6 +25,8 @@ export interface Pages {
 	count: number;
 	/** The page with that number, from 1. */
 	draw: (page: number, wanted: Wanted) => Promise<Drawn>;
+	/** How large it is drawn as a whole, without drawing it. */
+	size: (page: number) => Promise<Size>;
 	close?: () => void;
 }
 
@@ -109,6 +111,12 @@ const close = ({ pages }: Opened): void =>
 export async function pagesIn(file: File): Promise<number> {
 	const kind = await kindOf(file);
 	return kind ? using(file, kind, ({ count }) => count) : 1;
+}
+
+/** The size of a page of the file in pixels, without drawing it; null for a file this browser cannot show. */
+export async function sizeIn(file: Blob, page: number): Promise<Size | null> {
+	const kind = await kindOf(file);
+	return kind ? using(file, kind, ({ size }) => size(page)) : sizeAtStart(file);
 }
 
 /** A page of the file as a picture that a browser shows; the file itself where it is one. */

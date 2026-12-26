@@ -4,6 +4,8 @@ import type { TiffAnswer, TiffAsk } from '../../worker-tiff.ts';
 import { PagesError } from './error.ts';
 import type { Drawn, Pages, Wanted } from './index.ts';
 import { pagesOf } from './tiff/directory.ts';
+import { uprightSize } from './tiff/orientation.ts';
+import { pageAt } from './tiff/pieces.ts';
 
 class Drawer {
 	#worker: Worker | null = null;
@@ -50,5 +52,6 @@ export async function open(file: Blob): Promise<Pages> {
 	return {
 		count: places.length,
 		draw: (page, wanted) => drawer.draw(file, places[page - 1], wanted),
+		size: async (page) => uprightSize(await pageAt(file, places[page - 1])),
 	};
 }

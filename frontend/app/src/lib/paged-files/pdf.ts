@@ -8,6 +8,7 @@ import {
 	PDFWorker,
 	type PDFPageProxy,
 } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import type { Size } from '@ra-atr/document';
 import { overhear } from '#lib/log/note.ts';
 import { PagesError } from './error.ts';
 import type { Drawn, Pages, Wanted } from './index.ts';
@@ -94,6 +95,7 @@ export async function open(file: Blob): Promise<Pages> {
 			count: pdf.numPages,
 			draw: (number, wanted) =>
 				Promise.race([pdf.getPage(number).then((page) => drawn(page, wanted)), lost]),
+			size: (number) => Promise.race([pdf.getPage(number).then(sizeOf), lost]),
 			close,
 		};
 	} catch (cause) {
@@ -104,13 +106,15 @@ export async function open(file: Blob): Promise<Pages> {
 	}
 }
 
-async function drawn(page: PDFPageProxy, { height, quality }: Wanted): Promise<Drawn> {
+function sizeOf(page: PDFPageProxy): Size {
 	const points = page.getViewport({ scale: 1 });
 	const scale = scaleOf(points);
-	const full = {
-		width: Math.round(points.width * scale),
-		height: Math.round(points.height * scale),
-	};
+	return { width: Math.round(points.width * scale), height: Math.round(points.height * scale) };
+}
+
+async function drawn(page: PDFPageProxy, { height, quality }: Wanted): Promise<Drawn> {
+	const full = sizeOf(page);
+	const scale = scaleOf(page.getViewport({ scale: 1 }));
 	const viewport = page.getViewport({ scale: scale * Math.min(1, height / full.height) });
 	const canvas = document.createElement('canvas');
 	canvas.width = Math.max(1, Math.round(viewport.width));

@@ -19,7 +19,7 @@ import type { CatalogResult } from '#lib/api.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { keep, recall } from '#lib/kept.ts';
 import { note } from '#lib/log/note.ts';
-import { PagesError, pictureOf, smallOf } from '#lib/paged-files/index.ts';
+import { PagesError, pictureOf, sizeIn, smallOf } from '#lib/paged-files/index.ts';
 import { moveText, type Reading } from '#lib/scans/move-text.ts';
 import { byScan } from '#lib/scans/pages.ts';
 import type { ImageDocument, TextVersion } from '#lib/types.ts';
@@ -677,6 +677,15 @@ class Library {
 				error instanceof TypeError ? t('page.unreachable') : (error as Error).message;
 			return null;
 		}
+	}
+
+	/**
+	 * The size of the scan that the page is on, by its file and sooner than its picture; null where that is not here or
+	 * cannot be read.
+	 */
+	async sizeOfScan(page: ImageDocument): Promise<Size | null> {
+		const { file, page: number } = await this.#fileOf(page);
+		return file ? sizeIn(file, number).catch(() => null) : null;
 	}
 
 	/** The scan's picture as its owner has it. */

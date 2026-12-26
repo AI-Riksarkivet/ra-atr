@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isOnItsSide, uprightFrom } from './orientation.ts';
+import { uprightFrom, uprightSize } from './orientation.ts';
 
 type Edge = 'top' | 'bottom' | 'left' | 'right';
 
@@ -21,7 +21,8 @@ it.each(Object.entries(SEEN))(
 		const stored = { width: 30, height: 20 };
 		const orientation = Number(number);
 		const [a, b, c, d, e, f] = uprightFrom(orientation, stored);
-		const [width, height] = isOnItsSide(orientation) ? [20, 30] : [30, 20];
+		const { width, height } = uprightSize({ ...stored, orientation });
+		expect([width, height]).toEqual(orientation > 4 ? [20, 30] : [30, 20]);
 		const at = { top: [1, 0], bottom: [1, height], left: [0, 0], right: [0, width] } as const;
 		const seen = (x: number, y: number) => [a * x + c * y + e, b * x + d * y + f];
 		for (const part of [0, 0.3, 1]) {
@@ -38,8 +39,9 @@ it.each(Object.entries(SEEN))(
 );
 
 it('is left as it is where the number says nothing', () => {
-	for (const number of [0, 9]) {
-		expect(uprightFrom(number, { width: 30, height: 20 })).toEqual([1, 0, 0, 1, 0, 0]);
-		expect(isOnItsSide(number)).toBe(false);
+	const stored = { width: 30, height: 20 };
+	for (const orientation of [0, 9]) {
+		expect(uprightFrom(orientation, stored)).toEqual([1, 0, 0, 1, 0, 0]);
+		expect(uprightSize({ ...stored, orientation })).toEqual(stored);
 	}
 });

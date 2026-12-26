@@ -81,6 +81,12 @@ describe('a TIFF', () => {
 		expect((await next).full).toEqual(full);
 	});
 
+	it('says how large its pages are without drawing them', async () => {
+		const { size } = await open(file);
+		expect(await size(1)).toEqual(full);
+		expect(workers).toEqual([]);
+	});
+
 	it('is broken where it is something else', async () => {
 		const text = new File(['This is only a text.'], 'brev.tif');
 		await expect(open(text)).rejects.toMatchObject({ why: 'broken', file: 'brev.tif' });

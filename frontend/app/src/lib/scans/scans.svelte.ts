@@ -195,14 +195,12 @@ function isOpen(page: ImageDocument): boolean {
 }
 
 /**
- * The size of a scan that is one page still; null when its picture cannot be had. A person's file was measured when it
- * was taken in. A list of the archive's can be wrong: then the small picture has another shape, and the whole one is
- * measured.
+ * The size of a scan that is one page still; null when its picture cannot be had. A person's file says it itself. A list
+ * of the archive's can be wrong: then the small picture has another shape, and the whole one is measured.
  */
 export async function trueSize(page: ImageDocument): Promise<Size | null> {
-	if (page.imageSize && library.volumeOf(page)?.kind === 'files') {
-		return $state.snapshot(page.imageSize);
-	}
+	if (library.volumeOf(page)?.kind === 'files')
+		return $state.snapshot(page.imageSize) ?? library.sizeOfScan(page);
 	const small = await library.smallPicture(page);
 	const seen = small && (await sizeOf(small));
 	// It was made into its pages meanwhile, and measured for that.

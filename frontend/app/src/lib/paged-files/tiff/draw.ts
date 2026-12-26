@@ -1,6 +1,6 @@
 /** Draws a page of a TIFF. In a worker: it takes a tenth of a second and more. */
 import type { Drawn, Wanted } from '../index.ts';
-import { isOnItsSide, uprightFrom } from './orientation.ts';
+import { uprightFrom, uprightSize } from './orientation.ts';
 import { pageAt } from './pieces.ts';
 
 /** The page that is described there in the file (directory.ts, `pagesOf`). */
@@ -9,7 +9,8 @@ export async function drawPage(
 	at: number,
 	{ height: most, quality }: Wanted,
 ): Promise<Drawn> {
-	const { width, height, orientation, pieces } = await pageAt(file, at);
+	const page = await pageAt(file, at);
+	const { width, height, orientation, pieces } = page;
 	const stored = canvasOf(width, height);
 	for await (const piece of pieces) {
 		if ('jpeg' in piece) {
@@ -18,7 +19,7 @@ export async function drawPage(
 			bitmap.close();
 		} else stored.putImageData(new ImageData(piece.rgba, piece.width), piece.x, piece.y);
 	}
-	const full = isOnItsSide(orientation) ? { width: height, height: width } : { width, height };
+	const full = uprightSize(page);
 	const scale = Math.min(1, most / full.height);
 	let shown = stored;
 	if (orientation !== 1 || scale < 1) {

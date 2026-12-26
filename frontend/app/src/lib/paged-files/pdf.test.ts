@@ -78,6 +78,18 @@ describe('a PDF', () => {
 		await vi.waitFor(() => expect(range.given).toEqual([[5, '1.7']]));
 	});
 
+	it('says how large a page is without drawing it: as fine as text is scanned', async () => {
+		const getViewport = ({ scale }: { scale: number }) => ({
+			width: 595 * scale,
+			height: 842 * scale,
+		});
+		const getPage = vi.fn(async () => ({ getViewport }));
+		getDocument.mockImplementation(() => answer(Promise.resolve({ numPages: 3, getPage })));
+		const { size } = await open(file());
+		expect(await size(2)).toEqual({ width: 2479, height: 3508 });
+		expect(getPage).toHaveBeenCalledWith(2);
+	});
+
 	it('is drawn by the window in WebKit, where a scan is lost on its way to a worker', async () => {
 		await open(file());
 		expect(asked(0)).not.toHaveProperty('isOffscreenCanvasSupported');
