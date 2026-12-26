@@ -1,22 +1,28 @@
-import type { HandleClientError } from '@sveltejs/kit/hooks';
+import type { ClientInit, HandleClientError } from '@sveltejs/kit/hooks';
 import { isTauri } from '@tauri-apps/api/core';
 import { acquireGpu, startPerf } from '@ra-atr/page-viewer';
 import { nameOf, watchFaults } from '#lib/log/faults.ts';
 import { log } from '#lib/log/log.svelte.ts';
 import { faultOf, note, onNote } from '#lib/log/note.ts';
 import { tellFault } from '#lib/log/tell-fault.ts';
+import { keepSignature } from '#lib/private-space.ts';
 import { telemetry } from '#lib/telemetry/telemetry.svelte.ts';
 import { tellOfSharing } from '#lib/telemetry/tell.ts';
 import { versionText } from '#lib/version.ts';
 
 // First, so that nothing goes wrong unheard.
 log.start();
+// Before anything is fetched.
+const signatureKept = keepSignature();
 onNote((noted) => void tellFault(noted));
 void telemetry.start().then(tellOfSharing);
 watchFaults();
 note('info', 'app.open', 'The app was opened', {
 	facts: { version: versionText, in: isTauri() ? 'desktop app' : 'browser' },
 });
+
+/** What the first page waits for. */
+export const init: ClientInit = () => signatureKept;
 
 /** A page could not be shown. What stands in its place says so (routes/+error.svelte). */
 export const handleError: HandleClientError = ({ kind, error }) => {

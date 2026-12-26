@@ -78,6 +78,13 @@ export default defineConfig({
 	worker: {
 		format: 'es',
 	},
+	build: {
+		modulePreload: {
+			// The page asks for each part of the app before a script imports it. Vite leaves out one that needs no other,
+			// but a private Space lets the page's requests through, and not a script's (lib/private-space.ts).
+			resolveDependencies: (part, all) => (all.length > 0 ? all : [part]),
+		},
+	},
 	test: {
 		environment: './src/test-environment.ts',
 	},

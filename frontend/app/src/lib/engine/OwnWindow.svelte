@@ -5,13 +5,14 @@
 	import { ExternalLink } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { t } from '#lib/i18n.svelte.ts';
+	import { signed } from '#lib/private-space.ts';
 </script>
 
 <Button
 	size="xs"
 	variant="secondary"
 	class="self-start"
-	href={resolve('/')}
+	href={signed(resolve('/'))}
 	target="_blank"
 	rel="noreferrer"
 	data-action="own-window"

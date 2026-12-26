@@ -13,9 +13,10 @@ const OPEN = ['huggingface.co', 'svelte.dev'];
 const ARCHIVE = /(?:^|\.)riksarkivet\.se$/;
 
 function nameless(address: string): string {
-	const { hostname = '', pathname = '' } = URL.parse(address) ?? {};
+	const { hostname = '', pathname = '', search = '' } = URL.parse(address) ?? {};
 	const [own] = OWN.exec(pathname) ?? [];
-	if (own) return own;
+	// Where in the file it was stands at the end, behind what else the address holds.
+	if (own) return own + (/(?::\d+){1,2}$/.exec(search)?.[0] ?? '');
 	if (OPEN.includes(hostname)) return hostname + pathname;
 	return ARCHIVE.test(hostname) ? `<${hostname}>` : '<address>';
 }

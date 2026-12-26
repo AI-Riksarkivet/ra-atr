@@ -595,6 +595,12 @@ repeats in its `configmap.yaml`):
   ask for everything else at each visit. Compressed, the runtime with WebGPU is 9 MB instead of 29, and in Chrome and Edge
   5 instead of 18.
 
+**A private Space of Hugging Face** opens the app in a frame, with a signature in the address (`?__sign=…`). It refuses
+every request that carries the signature neither in its own address nor in that of whoever asks. So the app's address
+keeps it (`lib/private-space.ts`), and workers and the stylesheet get it into theirs, because they ask for files by
+themselves. Each part of the app is asked for by the page before a script imports it (`modulePreload` in
+`vite.config.ts`).
+
 ## The interface
 
 | Route | What it is |

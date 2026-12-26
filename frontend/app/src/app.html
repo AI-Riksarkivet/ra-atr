@@ -6,7 +6,8 @@
 		<title>ra-atr</title>
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
 		<script>
-			if (location.pathname === '/index.html') history.replaceState(null, '', '/');
+			if (location.pathname === '/index.html')
+				history.replaceState(null, '', '/' + location.search);
 		</script>
 		<script src="%sveltekit.assets%/appearance-boot.js"></script>
 		%sveltekit.head%

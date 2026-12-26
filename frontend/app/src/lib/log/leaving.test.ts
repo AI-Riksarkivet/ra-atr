@@ -40,6 +40,11 @@ describe('before it leaves the computer, what an error says', () => {
 			'at f (/_app/immutable/chunks/x.js:1:23)',
 		],
 		['f@tauri://localhost/_app/immutable/chunks/x.js:1:23', 'f@/_app/immutable/chunks/x.js:1:23'],
+		// The signature lets whoever has it into a private Space.
+		[
+			'at f (https://a.example/_app/immutable/workers/x.js?__sign=eyJh.b-c_d:1:23)',
+			'at f (/_app/immutable/workers/x.js:1:23)',
+		],
 		[
 			'Could not load https://a.example/decoders/q8v.onnx (404).',
 			'Could not load /decoders/q8v.onnx (404).',
