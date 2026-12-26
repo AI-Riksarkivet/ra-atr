@@ -106,8 +106,8 @@
 	});
 	/** The search has found something in a text, not only a page's number: then all the tiles have room for that. */
 	const finds = $derived(wanted !== '' && shown.some(({ text }) => text.has(wanted)));
-	/** All of the volume is asked for: the button that did it stops it. */
-	const stops = $derived(reading.busy && unread === 0);
+	/** All that is left of the volume is asked for: the button that did it stops it. */
+	const stops = $derived(unread === 0 && volume.pages.some((page) => reading.isAsked(page)));
 
 	/** Those that its range lets through. Unless it is set, what it is about is not worked out for the whole volume. */
 	function within(what: 'certainty' | 'length', facts: PageFacts[]): PageFacts[] {
