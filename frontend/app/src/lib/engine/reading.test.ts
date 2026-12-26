@@ -155,6 +155,7 @@ beforeEach(() => {
 	Object.assign(engine, { phase: 'off', failure: null, starts: 0, can: Infinity });
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
+	vi.spyOn(library, 'picture').mockResolvedValue(new Blob());
 	scans.settle.mockReset();
 	pages = library.addArchive({
 		id: 'R1',
