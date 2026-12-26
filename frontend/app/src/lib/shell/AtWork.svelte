@@ -1,15 +1,19 @@
 <script lang="ts">
-	// Nothing to be seen: while the app works on what a person waits for, the computer stays awake and the tab goes on
-	// behind others, the window is not closed over something that would be lost without a question, and the log knows what
-	// it was busy with should the browser end it.
+	// Nothing to be seen in the app: while it works on what a person waits for, the computer stays awake and the tab goes
+	// on behind others, the window is not closed over something that would be lost without a question, whoever is in
+	// another window hears of it when a reading has to wait for long and sees on the desktop app's icon how far it is, and
+	// the log knows what it was busy with should the browser end it.
 	import { onMount, untrack } from 'svelte';
 	import { askBeforeClosing } from '#lib/computer.ts';
+	import { awayInWords } from '#lib/engine/away-in-words.ts';
 	import { engine } from '#lib/engine/engine.svelte.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { log } from '#lib/log/log.svelte.ts';
 	import { tellBrokenOff } from '#lib/log/tell-broken-off.ts';
+	import { showProgress } from '#lib/notify.ts';
 	import { atWork } from './at-work.svelte.ts';
 	import { awake, workOn } from './awake.svelte.ts';
+	import { bell } from './bell.svelte.ts';
 	import { ask } from './question.svelte.ts';
 
 	$effect(() => {
@@ -17,6 +21,25 @@
 	});
 	$effect(() => {
 		if (atWork.isBusy && awake.wanted) return untrack(() => awake.hold());
+	});
+
+	/** What a reading waits for. */
+	const absence = $derived(reading.busy ? (engine.absence ?? reading.picturesAway) : null);
+	$effect(() => void showProgress?.(atWork.share, absence !== null));
+
+	/** In milliseconds: what is back before that is not worth a word, as a server that is started anew. */
+	const LONG = 5 * 60_000;
+	$effect(() => {
+		if (!absence) return;
+		let hush = (): void => {};
+		const waiting = setTimeout(() => {
+			const { title, about: body } = awayInWords(absence === reading.picturesAway);
+			hush = bell.ring({ title, body });
+		}, LONG);
+		return () => {
+			clearTimeout(waiting);
+			hush();
+		};
 	});
 
 	/** A model on this computer that is being started or reads: it may be more than the computer has room for. */

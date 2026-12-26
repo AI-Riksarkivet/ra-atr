@@ -21,6 +21,17 @@ class AtWork {
 		this.#files > 0 || library.isCopying || reading.busy || engine.phase === 'loading',
 	);
 
+	/**
+	 * How much is done of a reading, or of the start of what reads, from 0 to 1; null where there is no telling. Of a server
+	 * that is asked again in the middle of a reading there is none: the reading stays where it is.
+	 */
+	readonly share: number | null = $derived.by(() => {
+		const { percent } = engine.progress;
+		if (engine.phase === 'loading' && percent !== null) return percent / 100;
+		const { at, of } = reading.progress;
+		return reading.busy && of > 1 ? (at - 1) / of : null;
+	});
+
 	/** The worst of what would be lost; null for nothing. */
 	readonly loss: Loss | null = $derived.by(() => {
 		const isLost = library.outdated

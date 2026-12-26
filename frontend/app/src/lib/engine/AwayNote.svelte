@@ -4,8 +4,9 @@
 	import * as Alert from '@ui-kit/core/alert';
 	import { Button } from '@ui-kit/core/button';
 	import { Spinner } from '@ui-kit/core/spinner';
-	import { getLocale, t } from '#lib/i18n.svelte.ts';
+	import { t } from '#lib/i18n.svelte.ts';
 	import { engineDialog } from '#lib/shell/engine-dialog.svelte.ts';
+	import { awayInWords } from './away-in-words.ts';
 	import { engine } from './engine.svelte.ts';
 	import { reading } from './reading.svelte.ts';
 
@@ -19,35 +20,14 @@
 		pictures?: boolean;
 	} = $props();
 
-	const WHYS = ['busy', 'network', 'closed', 'answer'] as const;
-	const why = $derived(
-		pictures ? 'pictures' : (WHYS.find((why) => why === engine.failure?.trouble) ?? 'unreachable'),
-	);
-	const what = $derived.by(() => {
-		if (why === 'pictures') return 'away.pictures.reading';
-		if (why === 'network') return 'away.network.do';
-		return reading.busy ? 'away.reading' : 'away.idle';
-	});
-	const absence = $derived(pictures ? reading.picturesAway : engine.absence);
-	const time = $derived.by((): string => {
-		// Told anew with each try: by then it may be another day.
-		void absence?.isTried;
-		const since = new Date(absence?.since ?? Date.now());
-		const isToday = since.toDateString() === new Date().toDateString();
-		const said = since.toLocaleString(getLocale(), {
-			...(!isToday && { dateStyle: 'medium' }),
-			timeStyle: 'short',
-		});
-		// "7:33" and "PM" stay on one line.
-		return said.replace(/ (?=[AP]M$)/, '\u00a0');
-	});
+	const { why, absence, title, about } = $derived(awayInWords(pictures));
 </script>
 
 <Alert.Root variant="warning" size="sm" data-away={why}>
-	<Alert.Title>{t(`away.${why}`, { time })}</Alert.Title>
+	<Alert.Title>{title}</Alert.Title>
 	<Alert.Description class="gap-2 pb-1">
 		<p class="text-pretty">
-			{t(what)}
+			{about}
 			<!-- It looks the same from here when something else refuses the app while the server is gone. -->
 			{#if why === 'closed'}{t('away.closed.key')}{/if}
 		</p>

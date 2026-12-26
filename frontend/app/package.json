@@ -39,6 +39,7 @@
 		"@tauri-apps/api": "^2.13.0",
 		"@tauri-apps/plugin-dialog": "^2.9.0",
 		"@tauri-apps/plugin-fs": "^2.8.0",
+		"@tauri-apps/plugin-notification": "^2.8.1",
 		"@ui-kit/core": "github:AI-Riksarkivet/ui#b63bd9ab8049ccab360c44878fa6c56dd8e5c18e",
 		"bits-ui": "2.24.1",
 		"gsap": "^3.15.1",

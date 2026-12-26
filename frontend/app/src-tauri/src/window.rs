@@ -6,6 +6,7 @@ use std::error::Error;
 use tauri::plugin::TauriPlugin;
 use tauri::webview::PageLoadEvent;
 use tauri::{App, Manager, WebviewWindow, WebviewWindowBuilder, Wry};
+use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_window_state::StateFlags;
 
 use crate::closing::{self, Closing};
@@ -72,6 +73,10 @@ pub fn open(app: &mut App) -> Result<(), Box<dyn Error>> {
         })
         .build()?;
     closing::watch(&window);
+    // Whoever presses a notification wants to see what it is about; the page leads there.
+    let told = window.clone();
+    app.notification()
+        .on_action(move |_| bring_forward(&told))?;
     #[cfg(target_os = "linux")]
     page::loads_again(&window)?;
     #[cfg(target_os = "macos")]

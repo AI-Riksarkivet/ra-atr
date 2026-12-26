@@ -13,7 +13,7 @@ const { library, reading, engine } = vi.hoisted(() => ({
 		isAhead: false,
 	},
 	reading: { busy: false, progress: { at: 1, of: 1 } },
-	engine: { phase: 'ready' },
+	engine: { phase: 'ready', progress: { percent: null as number | null } },
 }));
 const states = vi.hoisted(() => ({ now: {} as Record<string, unknown> }));
 vi.mock('#lib/library/library.svelte.ts', () => ({ library: watched(library) }));
@@ -37,7 +37,7 @@ const its = states.now as unknown as {
 		isAhead: boolean;
 	};
 	busy: { busy: boolean; progress: { at: number; of: number } };
-	phase: { phase: string };
+	phase: { phase: string; progress: { percent: number | null } };
 };
 const unread = { groups: [] };
 const read = { groups: [{}] };
@@ -46,7 +46,7 @@ beforeEach(() => {
 	const nothing = { isCopying: false, volumes: [], outdated: false, isAhead: false };
 	Object.assign(its.keeps, { keeps: true, ...nothing });
 	Object.assign(its.busy, { busy: false, progress: { at: 1, of: 1 } });
-	its.phase.phase = 'ready';
+	Object.assign(its.phase, { phase: 'ready', progress: { percent: null } });
 });
 
 /** A file that is being written until it is said to be done. */
@@ -76,6 +76,40 @@ describe('the app is at work', () => {
 		two.fail(new Error('full'));
 		await expect(two.work).rejects.toThrow('full');
 		expect(atWork.isBusy).toBe(false);
+	});
+});
+
+describe('how much of it is done', () => {
+	it('is told of a reading by the pages that are behind it', () => {
+		expect(atWork.share).toBeNull();
+		Object.assign(its.busy, { busy: true, progress: { at: 1, of: 8 } });
+		expect(atWork.share).toBe(0);
+		its.busy.progress = { at: 7, of: 8 };
+		expect(atWork.share).toBe(0.75);
+		its.busy.busy = false;
+		expect(atWork.share).toBeNull();
+	});
+
+	it('is not told of a single page', () => {
+		Object.assign(its.busy, { busy: true, progress: { at: 1, of: 1 } });
+		expect(atWork.share).toBeNull();
+	});
+
+	it('is told of what reads while that is loaded, where it can be', () => {
+		its.phase.phase = 'loading';
+		expect(atWork.share).toBeNull();
+		its.phase.progress = { percent: 40 };
+		expect(atWork.share).toBe(0.4);
+		its.phase.phase = 'ready';
+		expect(atWork.share).toBeNull();
+	});
+
+	it('stays where it is while a server is asked again in the middle of a reading', () => {
+		Object.assign(its.busy, { busy: true, progress: { at: 3, of: 8 } });
+		its.phase.phase = 'loading';
+		expect(atWork.share).toBe(0.25);
+		its.phase.progress = { percent: 40 };
+		expect(atWork.share).toBe(0.4);
 	});
 });
 

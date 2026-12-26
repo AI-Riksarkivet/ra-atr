@@ -494,11 +494,31 @@ const translations = {
 		en: 'The computer is kept awake until this is done, as long as this window can be seen',
 		sv: 'Datorn hålls vaken tills det här är klart, så länge fönstret syns',
 	},
-	'awake.framed': {
-		en: 'The page that the app is shown in does not allow it. In its own window the app can do it. What is open here does not come along.',
-		sv: 'Sidan som appen visas i tillåter det inte. I ett eget fönster kan appen göra det. Det som är öppet här följer inte med.',
+	bell: { en: 'Tell me when the reading is done', sv: 'Säg till när läsningen är klar' },
+	'bell.about': {
+		en: 'With a notification from the computer, while you are in another window. You also hear of it when the reading has waited for five minutes, such as for a server that does not answer.',
+		sv: 'Med en notis från datorn, medan du är i ett annat fönster. Du får också veta när läsningen har väntat i fem minuter, till exempel på en server som inte svarar.',
 	},
-	'awake.barred': { en: 'This browser cannot do that.', sv: 'Den här webbläsaren kan inte det.' },
+	'bell.sample': {
+		en: 'This is how you hear that the reading is done',
+		sv: 'Så här får du veta att läsningen är klar',
+	},
+	'bell.denied': {
+		en: 'The browser does not show this page’s notifications',
+		sv: 'Webbläsaren visar inte sidans notiser',
+	},
+	'bell.denied.do': {
+		en: 'You can allow them in its settings for this page.',
+		sv: 'Du kan tillåta dem i dess inställningar för sidan.',
+	},
+	'meanwhile.framed': {
+		en: 'The page that the app is shown in does not allow this. In its own window the app can do it. What is open here does not come along.',
+		sv: 'Sidan som appen visas i tillåter inte det här. I ett eget fönster kan appen göra det. Det som är öppet här följer inte med.',
+	},
+	'meanwhile.barred': {
+		en: 'This browser cannot do that.',
+		sv: 'Den här webbläsaren kan inte det.',
+	},
 	leave: { en: 'Close anyway', sv: 'Stäng ändå' },
 	'leave.reading': { en: 'Close before all is read?', sv: 'Stänga innan allt är läst?' },
 	'leave.rest.one': {
@@ -926,6 +946,7 @@ const translations = {
 		sv: 'Den är på {size}. Den laddas ner en gång, sparas på den här datorn och körs här, så ingen sida lämnar den.',
 	},
 	'download.yes': { en: 'Download and read', sv: 'Ladda ner och läs' },
+	'ended.broken': { en: 'The reading has stopped', sv: 'Läsningen har avbrutits' },
 	'ended.one': { en: '{n} page is read', sv: '{n} sida är läst' },
 	'ended.many': { en: '{n} pages are read', sv: '{n} sidor är lästa' },
 	'ended.failed.one': { en: '{n} page could not be read', sv: '{n} sida kunde inte läsas' },

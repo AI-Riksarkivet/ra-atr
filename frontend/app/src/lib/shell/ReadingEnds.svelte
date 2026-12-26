@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Says that a reading has come to its end. Whoever has the page before them sees its text, and a screen reader says
 	// how much of it there is; they hear of the text that was there before, which they can compare it with. Whoever is
-	// elsewhere meanwhile gets a notice, with the way there.
+	// elsewhere meanwhile gets a notice, with the way there, and in another window one of the computer's.
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -12,11 +12,12 @@
 	import { foundNothing, resultOf } from '#lib/engine/page-status.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { library } from '#lib/library/library.svelte.ts';
+	import { library, type Volume } from '#lib/library/library.svelte.ts';
 	import { opened } from '#lib/opened.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { comparing } from '#lib/workspace/comparing.svelte.ts';
+	import { bell } from './bell.svelte.ts';
 	import { endingOf } from './ending.ts';
 	import { engineDialog } from './engine-dialog.svelte.ts';
 	import { volumeActions } from './volume-actions.svelte.ts';
@@ -52,34 +53,37 @@
 		});
 	});
 
+	/** The volume that all of the pages are of. */
+	function volumeOf(pages: readonly ImageDocument[]): Volume | undefined {
+		const volume = library.volumeOf(pages[0]);
+		return pages.every(({ volumeId }) => volumeId === volume?.id) ? volume : undefined;
+	}
+
 	/** To the page that was read, or the volume; undefined where the person is there, or there is more than one. */
 	function wayTo(pages: readonly ImageDocument[]): (() => void) | undefined {
-		const [first] = pages;
-		if (pages.length === 1) return () => void goto(resolve(pagePath(first)));
-		const isOne = pages.every(({ volumeId }) => volumeId === first.volumeId);
-		const isThere = opened.volumeId === first.volumeId && !opened.page;
-		return isOne && !isThere ? () => void goto(resolve(volumePath(first.volumeId))) : undefined;
+		if (pages.length === 1) return () => void goto(resolve(pagePath(pages[0])));
+		const volume = volumeOf(pages);
+		const isThere = opened.volumeId === volume?.id && !opened.page;
+		return volume && !isThere ? () => void goto(resolve(volumePath(volume.id))) : undefined;
 	}
 
 	/** To how the readings compare, where several pages of a volume have had a text before. */
 	function comparisonOf(pages: readonly ImageDocument[]) {
-		const volume = library.volumeOf(pages[0]);
-		const isOne = pages.every(({ volumeId }) => volumeId === volume?.id);
+		const volume = volumeOf(pages);
 		const isAny = pages.length > 1 && pages.some((page) => library.versionsOf(page).length > 0);
-		if (!volume || !isOne || !isAny) return;
+		if (!volume || !isAny) return;
 		return { label: t('accuracy'), onClick: () => volumeActions.ask('accuracy', volume) };
 	}
 
 	function tell(): void {
 		const { done, stopped } = reading;
 		if (engine.phase === 'failed') {
-			// An open volume says so itself, with what can be done about it.
-			if (opened.volume) return;
 			const { trouble } = engine.failure ?? {};
-			toast.error(t(trouble ? `trouble.${trouble}` : 'engine.failed'), {
-				...notice,
-				action: { label: t('show'), onClick: () => (engineDialog.open = true) },
-			});
+			const why = t(trouble ? `trouble.${trouble}` : 'engine.failed');
+			// An open volume says so itself, with what can be done about it.
+			const show = opened.volume ? undefined : () => void (engineDialog.open = true);
+			bell.ring({ title: t('ended.broken'), body: why, onpress: show });
+			if (show) toast.error(why, { ...notice, action: { label: t('show'), onClick: show } });
 			return;
 		}
 		if (stopped) {
@@ -89,6 +93,16 @@
 		}
 		const [first] = done;
 		if (!first) return;
+		const { kind, title, description } = endingOf(
+			done.map((page) => ({
+				number: numberOf(page),
+				result: resultOf(page),
+				setback: reading.setbackOf(page)?.why,
+			})),
+		);
+		const go = wayTo(done);
+		const about = [volumeOf(done)?.title, description].filter(Boolean).join('. ');
+		bell.ring({ title, body: about, onpress: go });
 		if (done.length === 1 && first === opened.page) {
 			const former = reading.formerOf(first);
 			if (former)
@@ -98,14 +112,6 @@
 				});
 			return;
 		}
-		const { kind, title, description } = endingOf(
-			done.map((page) => ({
-				number: numberOf(page),
-				result: resultOf(page),
-				setback: reading.setbackOf(page)?.why,
-			})),
-		);
-		const go = wayTo(done);
 		const show = go && { label: t('show'), onClick: go };
 		const compare = comparisonOf(done);
 		toast[kind](title, {

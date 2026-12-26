@@ -15,6 +15,8 @@ tauri = "2.13.1"
 # Where to save an export, and writing it there.
 tauri-plugin-dialog = "2.9.0"
 tauri-plugin-fs = "2.8.0"
+# A person in another window hears that a reading is done.
+tauri-plugin-notification = "2.8.1"
 # Links to other sites open in the person's browser.
 tauri-plugin-opener = "2.7.3"
 # Whoever starts the app again gets the window that is open.

@@ -1,11 +1,13 @@
 <script lang="ts">
 	// What reads, on every page: where it runs, its name, and how far it is with what it does; and the choice of another
-	// behind it. Joined to it is the way to stop a reading, which goes on whatever page is open.
+	// behind it. Joined to it are the way to stop a reading, which goes on whatever page is open, and for a longer one the
+	// wish to be told when it is done.
 	import { Button } from '@ui-kit/core/button';
 	import { Dialog } from '@ui-kit/core/dialog';
 	import { Spinner } from '@ui-kit/core/spinner';
 	import { StatusMark, type StatusMarkTone } from '@ui-kit/core/status-mark';
-	import { ChevronDown, Monitor, Server, Square } from '@lucide/svelte';
+	import { toast } from '@ui-kit/core/toast';
+	import { Bell, BellRing, ChevronDown, Monitor, Server, Square } from '@lucide/svelte';
 	import AwayNote from '#lib/engine/AwayNote.svelte';
 	import EngineChoice from '#lib/engine/EngineChoice.svelte';
 	import { engine, type EnginePhase } from '#lib/engine/engine.svelte.ts';
@@ -15,8 +17,9 @@
 	import { JOINED } from '#lib/ui/joined.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import { awake } from './awake.svelte.ts';
+	import { bell } from './bell.svelte.ts';
 	import { engineDialog } from './engine-dialog.svelte.ts';
-	import KeepAwake from './KeepAwake.svelte';
+	import Meanwhile from './Meanwhile.svelte';
 
 	const TONES: Readonly<Record<EnginePhase, StatusMarkTone>> = {
 		off: 'neutral',
@@ -44,11 +47,24 @@
 	);
 	const Where = $derived(engine.model ? Monitor : Server);
 
-	/** The way to stop has the keyboard: it stays until that is elsewhere. */
+	/** One of those that come with a reading has the keyboard: they stay until that is elsewhere. */
 	let holds = $state(false);
+
+	/** Where the browser was told no before, it does not ask again. */
+	async function turnBell(): Promise<void> {
+		await bell.turn(!bell.isOn);
+		if (bell.mute === 'denied')
+			toast.warning(t('bell.denied'), { id: 'bell', description: t('bell.denied.do') });
+	}
 </script>
 
-<div class={JOINED}>
+<div
+	class={JOINED}
+	onfocusin={({ target }) =>
+		(holds = (target as Element).matches(':focus-visible:not([data-engine])'))}
+	onfocusout={({ currentTarget, relatedTarget }) =>
+		(holds &&= currentTarget.contains(relatedTarget as Node | null))}
+>
 	<Button
 		variant="secondary"
 		onclick={() => (engineDialog.open = true)}
@@ -79,6 +95,20 @@
 		<ChevronDown data-icon="inline-end" class="text-muted-foreground -mx-0.5" />
 	</Button>
 	{#if reading.busy || holds}
+		<!-- One page is soon read. Where no bell can ring there is none; the dialog says why. -->
+		{#if reading.progress.of > 1 && (!bell.mute || bell.mute === 'denied')}
+			<Button
+				variant="secondary"
+				size="icon"
+				class="border-l-border border-l!"
+				aria-label={t('bell')}
+				aria-pressed={bell.isOn}
+				onclick={turnBell}
+				data-action="bell"
+			>
+				{#if bell.isOn}<BellRing />{:else}<Bell />{/if}
+			</Button>
+		{/if}
 		<Button
 			variant="secondary"
 			size="icon"
@@ -86,9 +116,6 @@
 			aria-label={t('read.stop.what')}
 			aria-disabled={!reading.busy}
 			onclick={() => reading.stop()}
-			onfocus={({ currentTarget }: FocusEvent) =>
-				(holds = (currentTarget as Element).matches(':focus-visible'))}
-			onblur={() => (holds = false)}
 			data-action="stop-reading"><Square fill="currentColor" /></Button
 		>
 	{/if}
@@ -103,7 +130,7 @@
 			</div>
 			{#if reading.picturesAway}<AwayNote pictures />{/if}
 			<EngineChoice />
-			<KeepAwake />
+			<Meanwhile />
 		</div>
 		<div class="border-border flex justify-end border-t px-7 py-4">
 			<Button variant="secondary" onclick={() => (engineDialog.open = false)}>{t('done')}</Button>

@@ -35,11 +35,13 @@ desktop-check:
 	cd frontend/app/src-tauri && cargo clippy --locked --all-targets -- --deny warnings
 	cd frontend/app/src-tauri && cargo test --locked
 
-## desktop-icons: make the desktop app's icons from frontend/app/src-tauri/app-icon.svg
+## desktop-icons: make the desktop app's icons, and the one of the page's notifications, from frontend/app/src-tauri/app-icon.svg
 desktop-icons:
 	rm -rf frontend/app/src-tauri/target/icons
 	cd frontend/app && bunx tauri icon src-tauri/app-icon.svg -o src-tauri/target/icons
 	cd frontend/app/src-tauri && cp target/icons/32x32.png target/icons/128x128.png target/icons/128x128@2x.png target/icons/icon.icns target/icons/icon.ico icons/
+	@# In a browser, the page's notifications show it.
+	cp frontend/app/src-tauri/icons/128x128.png frontend/app/static/icon.png
 
 ## deploy: build and deploy to a static Space of Hugging Face, the public one or SPACE=you/yours
 SPACE ?= Riksarkivet/ra-atr
