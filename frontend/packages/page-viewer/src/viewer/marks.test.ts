@@ -259,6 +259,27 @@ describe('markFlags', () => {
 		expect(of(onLine, NONE)).toEqual([STYLE_SELECTED, STYLE_HIDDEN]);
 	});
 
+	it('lets lines and blocks step back from what was found on all of the page', () => {
+		const text = page([group('a', [1, 2])], [line(1), line(2, { words, placed: true })]);
+		const all = pageMarks(text);
+		const found = foundWords([{ rect: words[0]!.bbox, word: { line: 2, word: 0 } }]);
+		const of = (more: Partial<Showing>) => {
+			const now = showing({ placed: new Placed(text, all), shown: ALL, found, ...more });
+			return Object.fromEntries(all.map((mark) => [mark.key, markFlags(mark, now)]));
+		};
+		const marks = of({});
+		expect([marks['region:a'], marks['line:1'], marks['line:2'], marks['word:2:0']]).toEqual([
+			STYLE_DIMMED,
+			STYLE_DIMMED,
+			STYLE_DIMMED,
+			0,
+		]);
+		expect(of({ focus: onLine })['line:1']).toBe(STYLE_SELECTED);
+		// Where it is a part of the page that is asked for, that part stands out.
+		const only = { groups: new Set(['a']), lines: new Set([2]), eachLine: false };
+		expect([of({ only })['line:1'], of({ only })['line:2']]).toEqual([STYLE_DIMMED, 0]);
+	});
+
 	describe('while a part of the page is asked for', () => {
 		const two = page(
 			[group('a', [1, 2]), group('b', [3], { reader: true })],

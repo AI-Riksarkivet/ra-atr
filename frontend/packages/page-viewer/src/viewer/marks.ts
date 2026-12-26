@@ -306,7 +306,9 @@ export function markFlags(mark: Mark, showing: Showing): number {
 	const isLeftOut =
 		only !== null &&
 		!(mark.line === null ? only.groups.has(mark.group) : only.lines.has(mark.line));
-	const rest = isLeftOut ? STYLE_DIMMED : 0;
+	// What a person asks for stands out: a part of the page, or on all of it what was found.
+	const stepsBack = isLeftOut || (only === null && found.size > 0 && !found.has(mark.key));
+	const rest = stepsBack ? STYLE_DIMMED : 0;
 	const lit = (isChosen: boolean, isPointedAt: boolean): number =>
 		(isChosen ? STYLE_SELECTED : 0) | (isPointedAt ? STYLE_HOVERED : 0);
 	// Nobody asks for all the cells at once: they are drawn where the person is.

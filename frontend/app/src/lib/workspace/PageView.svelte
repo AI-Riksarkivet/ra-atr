@@ -159,9 +159,12 @@
 		void readRegion(page, rect);
 	}
 
-	/** Another box for a block of the page, or for a line. While the page is read they come and go. */
+	/**
+	 * Another box for a block of the page, or for a line. While the page is read they come and go, and beside two texts it is
+	 * these that a person looks at.
+	 */
 	const boxes = $derived<Boxes | null>(
-		reading.isAsked(page)
+		reading.isAsked(page) || view.isCompared
 			? null
 			: {
 					words: {
