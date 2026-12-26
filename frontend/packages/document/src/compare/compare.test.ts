@@ -1,0 +1,229 @@
+import { describe, expect, it } from 'vitest';
+import { compareTexts, type Comparison } from './compare.ts';
+
+/** Each line with what differs in [brackets], and the other text's below it where it is not the same. */
+function shown(comparison: Comparison, text: readonly string[]): string[] {
+	const marked = (line: string, apart: Comparison['lines'][number]['apart']): string =>
+		apart.reduceRight(
+			(left, { range: [from, to] }) =>
+				`${left.slice(0, from)}[${left.slice(from, to)}]${left.slice(to)}`,
+			line,
+		);
+	return comparison.lines.flatMap(({ line, apart, other, isSame, isMoved }) => [
+		...(line === null ? [] : [`${isMoved ? '~ ' : ''}${marked(text[line]!, apart)}`]),
+		...(isSame ? [] : [`  > ${marked(other.text, other.apart)}`]),
+	]);
+}
+
+const compare = (text: string[], other: string[]) => {
+	const comparison = compareTexts(text, other);
+	return { ...comparison, shown: shown(comparison, text) };
+};
+
+describe('two texts of a page', () => {
+	it('are the same', () => {
+		const text = ['Stockholm den 5 maj', '', 'Kära Syster'];
+		const { shown, apart, lines } = compare(text, text);
+		expect(shown).toEqual(text);
+		expect(apart).toEqual({ letters: 0, words: 0 });
+		expect(lines.every(({ isSame }) => isSame)).toBe(true);
+	});
+
+	it('differ in some words, and in some letters of them', () => {
+		const text = ['Stockholm den 5 maj 1882', 'min kära Syster'];
+		const { shown, apart, other, lines } = compare(text, [
+			'Stokholm den 3 maj 1882',
+			'min kära Syster',
+		]);
+		expect(shown).toEqual([
+			'[Stockholm] den [5] maj 1882',
+			'  > [Stokholm] den [3] maj 1882',
+			'min kära Syster',
+		]);
+		expect(apart).toEqual({ letters: 2, words: 2 });
+		expect(other).toEqual({ letters: 'Stokholm den 3 maj 1882 min kära Syster'.length, words: 8 });
+		expect(lines[0]!.apart).toEqual([
+			{ range: [0, 9], letters: [[3, 4]] },
+			{ range: [14, 15], letters: [[14, 15]] },
+		]);
+		expect(lines[0]!.other.apart[0]).toEqual({ range: [0, 8], letters: [] });
+	});
+
+	it('cut their lines at other words', () => {
+		const text = ['belägen å ofvanberörde ställe, så har,', 'efter det att af det tillgripne'];
+		const other = ['belägen å ofvanberörde', 'ställe, så har, efter det', 'att af de tillgripne'];
+		const { shown, apart } = compare(text, other);
+		expect(shown).toEqual([
+			'belägen å ofvanberörde ställe, så har,',
+			'efter det att af [det] tillgripne',
+			'  > efter det att af [de] tillgripne',
+		]);
+		expect(apart).toEqual({ letters: 1, words: 1 });
+	});
+
+	it('write a word as two, and two as one', () => {
+		const { shown, apart } = compare(
+			['det till kom ett bref ifrån dem'],
+			['det tillkom ett bref i från dem'],
+		);
+		expect(shown).toEqual([
+			'det [till] [kom] ett bref [ifrån] dem',
+			'  > det [tillkom] ett bref [i] [från] dem',
+		]);
+		expect(apart.letters).toBe(2);
+	});
+
+	it('have a sign of their own for a word that goes on in the next line', () => {
+		const { apart, lines } = compare(
+			['tillgripne åter¬', 'funnits 190'],
+			['tillgripne åter-', 'funnits 190'],
+		);
+		expect(apart).toEqual({ letters: 0, words: 0 });
+		expect(lines.every(({ isSame }) => isSame)).toBe(true);
+		// Not one that stands alone.
+		expect(compare(['summa ¬'], ['summa -']).apart.words).toBe(1);
+	});
+
+	it('are written with other signs for the same letters', () => {
+		const { apart } = compare(['Fo\u0308rsamling å'], ['Församling a\u030a']);
+		expect(apart).toEqual({ letters: 0, words: 0 });
+	});
+
+	it('have lines that the other has not', () => {
+		const text = ['Kära Syster', 'Tack för brefvet', 'som kom i går', 'Din Broder'];
+		const other = [
+			'N:o 17',
+			'Kära Syster',
+			'Tack för brefvet',
+			'Alla äro friska här',
+			'Din Broder',
+		];
+		const { shown, apart } = compare(text, other);
+		expect(shown).toEqual([
+			'  > [N:o] [17]',
+			'Kära Syster',
+			'Tack för brefvet',
+			'[som] [kom] [i] [går]',
+			'  > [Alla] [äro] [friska] [här]',
+			'Din Broder',
+		]);
+		expect(apart.words).toBe(2 + 4);
+	});
+
+	it('have a line twice that the other has once', () => {
+		const text = ['och hans hustru', 'och hans son', 'och hans dotter'];
+		const { shown } = compare(text, ['och hans hustru', 'och hans dotter']);
+		expect(shown).toEqual(['och hans hustru', '[och] [hans] [son]', '  > ', 'och hans dotter']);
+		// The other way round it is a line of its own.
+		expect(compare(['och hans hustru', 'och hans dotter'], text).shown).toEqual([
+			'och hans hustru',
+			'  > [och] [hans] [son]',
+			'och hans dotter',
+		]);
+	});
+
+	it('have a line in another place: that is no difference', () => {
+		const lines = [
+			'Protokoll hållet vid lagtima ting',
+			'närvarande nämndemännen från orten',
+			'sedan tinget blifvit utlyst',
+		];
+		const note = 'afsked beviljadt den 3 juni';
+		const { shown, apart } = compare([...lines, note], [note.replace('3', '8'), ...lines]);
+		expect(shown).toEqual([
+			...lines,
+			'~ afsked beviljadt den [3] juni',
+			'  > afsked beviljadt den [8] juni',
+		]);
+		expect(apart).toEqual({ letters: 1, words: 1 });
+	});
+
+	it('read two columns in another order', () => {
+		const left = [
+			'Anders Persson bonde i Näs',
+			'Olof Nilsson torpare i Berg',
+			'Brita Larsdotter änka',
+		];
+		const right = [
+			'född 1801 i Umeå socken',
+			'flyttade 1833 till Skellefteå',
+			'död af hetsig feber',
+		];
+		const { shown, apart } = compare([...left, ...right], [...right, ...left]);
+		expect(shown.map((line) => line.replace('~ ', ''))).toEqual([...left, ...right]);
+		expect(apart).toEqual({ letters: 0, words: 0 });
+	});
+
+	it('have nothing in common', () => {
+		const { shown, apart, other } = compare(['Räkning'], ['Kära Syster och Broder']);
+		expect(shown).toEqual(['[Räkning]', '  > [Kära] [Syster] [och] [Broder]']);
+		expect(apart.words).toBe(4);
+		expect(apart.letters).toBeLessThanOrEqual(other.letters);
+	});
+
+	it('are empty, one of them or both', () => {
+		expect(compare([], [])).toMatchObject({ lines: [], apart: { letters: 0, words: 0 } });
+		expect(compare(['Kära Syster'], [])).toMatchObject({
+			shown: ['[Kära] [Syster]', '  > '],
+			apart: { letters: 11, words: 2 },
+			other: { letters: 0, words: 0 },
+		});
+		expect(compare([], ['Kära', 'Syster'])).toMatchObject({
+			shown: ['  > [Kära]', '  > [Syster]'],
+			apart: { letters: 11, words: 2 },
+		});
+	});
+});
+
+describe('tables', () => {
+	it('keep the cells of the other text', () => {
+		const { lines, shown } = compare(['Mjöl\t12\t3 50'], ['Mjöl\t17\t3 50']);
+		expect(shown).toEqual(['Mjöl\t[12]\t3 50', '  > Mjöl\t[17]\t3 50']);
+		expect(lines[0]!.other.text).toBe('Mjöl\t17\t3 50');
+	});
+
+	it('are not the same where the same words stand in other cells', () => {
+		const { lines, apart } = compare(['Mjöl\t\t12'], ['Mjöl\t12']);
+		expect(lines[0]).toMatchObject({ isSame: false, apart: [], other: { text: 'Mjöl\t12' } });
+		expect(apart).toEqual({ letters: 0, words: 0 });
+	});
+
+	it('are the same as their rows written without cells', () => {
+		expect(compare(['Mjöl\t12\t3 50'], ['Mjöl  12 3 50']).lines[0]!.isSame).toBe(true);
+	});
+});
+
+it('counts as the plain way does, however the two are cut into lines', () => {
+	const plain = (a: string, b: string): number => {
+		let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+		for (let i = 1; i <= a.length; i++) {
+			const next = [i];
+			for (let j = 1; j <= b.length; j++)
+				next.push(
+					Math.min(row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1), row[j]! + 1, next[j - 1]! + 1),
+				);
+			row = next;
+		}
+		return row[b.length]!;
+	};
+	let seed = 1;
+	const random = (below: number): number => (seed = (seed * 48271) % 2147483647) % below;
+	const word = (): string => 'abcdeåäö'.slice(random(4), 4 + random(5)).repeat(1 + random(2));
+	const lines = (words: string[], length: number): string[] =>
+		Array.from({ length: Math.ceil(words.length / length) }, (_, i) =>
+			words.slice(i * length, (i + 1) * length).join(' '),
+		);
+	for (let round = 0; round < 60; round++) {
+		const words = Array.from({ length: random(60) }, word).filter(Boolean);
+		const others = words.flatMap(
+			(it) => [[it], [it], [it], [], [word()], [it, word()]][random(6)]!,
+		);
+		const other = others.filter(Boolean);
+		const { apart, lines: compared } = compareTexts(lines(words, 7), lines(other, 5));
+		if (compared.some(({ isMoved }) => isMoved)) continue;
+		expect(apart.letters).toBe(plain(words.join(' '), other.join(' ')));
+		// Every word of the other text stands somewhere, once.
+		const kept = compared.flatMap((line) => line.other.text.split(' ')).filter(Boolean);
+		expect(kept.sort()).toEqual(other.toSorted());
+	}
+});

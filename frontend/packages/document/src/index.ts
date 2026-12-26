@@ -19,6 +19,13 @@ export {
 	type Arrangement,
 } from './arrangement.ts';
 export { fromBase64, toBase64 } from './base64.ts';
+export {
+	compareTexts,
+	type Amount,
+	type Apart,
+	type ComparedLine,
+	type Comparison,
+} from './compare/compare.ts';
 export { cellOfWords, classKey, isHeading, isTable, tableRows } from './blocks.ts';
 export { certaintyOf, certaintyOver, UNSURE_LINE, UNSURE_WORD } from './certainty.ts';
 export type { PageImage } from './formats/pdf.ts';
