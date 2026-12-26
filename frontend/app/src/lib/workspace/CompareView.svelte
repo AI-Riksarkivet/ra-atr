@@ -163,9 +163,16 @@
 						variant="secondary"
 						size="sm"
 						class="shrink-0"
+						aria-label={t('compare.use')}
 						disabled={!canUseText(page)}
 						data-action="use"
-						onclick={() => useText(page, other)}>{t('compare.use')}</Button
+						onclick={() => useText(page, other)}
+						><!-- In two narrow columns the name of the text needs the room. --><span
+							class="@max-[41rem]/text:@lg/text:hidden"
+							>{t('compare.use')}</span
+						><span class="hidden @max-[41rem]/text:@lg/text:inline">{t(
+							'version.use',
+						)}</span></Button
 					>
 				</div>
 			</div>

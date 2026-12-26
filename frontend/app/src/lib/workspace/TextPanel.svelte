@@ -382,9 +382,9 @@
 					{#each WAYS as { as, Icon } (as)}
 						<ToggleGroup.Item
 							value={as}
-							class="@max-lg/text:w-7 @max-lg/text:px-0"
+							class="@max-xl/text:w-7 @max-xl/text:px-0"
 							data-text-as={as}
-							><Icon class="size-3.5 @lg/text:hidden" /><span class="@max-lg/text:sr-only"
+							><Icon class="size-3.5 @xl/text:hidden" /><span class="@max-xl/text:sr-only"
 								>{t(`text.as.${as}`)}</span
 							></ToggleGroup.Item
 						>
