@@ -156,6 +156,40 @@ describe('downloadAndCacheModel', () => {
 		expect(await howMuchIsKept([URL_])).toBe('all');
 	});
 
+	it.each([
+		['shorter', 7],
+		['empty', 0],
+		['longer', PART + 1],
+	])('fetches a part again that is %s on this computer than it was', async (_, length) => {
+		const state = server({ [URL_]: LARGE });
+		await downloadAndCacheModel(URL_, 'decoder', () => {});
+		const [parts] = browser.stored.values();
+		const second = [...parts!.keys()].find((name) => name.includes(`bytes=${PART}-`))!;
+		parts!.set(second, file(length));
+
+		state.asked.length = 0;
+		const got = await downloadAndCacheModel(URL_, 'decoder', () => {});
+		expect(same(got, LARGE)).toBe(true);
+		expect(state.asked).toEqual([`bytes=${PART}-${2 * PART - 1}`]);
+		// It is kept again.
+		state.asked.length = 0;
+		await downloadAndCacheModel(URL_, 'decoder', () => {});
+		expect(state.asked).toEqual([]);
+	});
+
+	it('fetches a small file again of which half is gone', async () => {
+		const state = server({ [URL_]: file(20) });
+		await downloadAndCacheModel(URL_, 'decoder', () => {});
+		const [parts] = browser.stored.values();
+		parts!.set(
+			[...parts!.keys()].find((name) => name.includes('bytes=0-'))!,
+			file(10),
+		);
+		state.asked.length = 0;
+		expect(same(await downloadAndCacheModel(URL_, 'decoder', () => {}), file(20))).toBe(true);
+		expect(state.asked).toEqual(['bytes=0-19']);
+	});
+
 	it('asks for a part again when the connection breaks, and counts its bytes once', async () => {
 		const state = server({ [URL_]: LARGE });
 		let left = 2;

@@ -56,21 +56,28 @@ async function indexIn(store: ModelStore, url: string): Promise<Index | null> {
 const write = (store: ModelStore, url: string, index: Index): Promise<void> =>
 	store.put(indexOf(url), new TextEncoder().encode(JSON.stringify(index)));
 
-/** The whole file as it is kept; null when it is not, or when a part of it is gone. */
+/**
+ * The whole file as it is kept; null when it is not, or when a part of it is gone or damaged: a model that is put
+ * together from such parts would be broken at every start.
+ */
 async function keptFile(store: ModelStore, url: string): Promise<ArrayBuffer | null> {
 	const index = await indexIn(store, url);
 	if (!index || index.unfinished) return null;
 	const { size, parts } = index;
-	if (parts.length === 1) return store.get(parts[0]);
+	if (parts.length === 1) {
+		const whole = await store.get(parts[0]);
+		// Of a file that an earlier version kept, the size is not known.
+		return size === 0 || whole?.byteLength === size ? whole : null;
+	}
 	const bytes = new Uint8Array(size);
 	let at = 0;
 	for (const name of parts) {
 		const part = await store.get(name);
-		if (!part) return null;
+		if (!part || at + part.byteLength > size) return null;
 		bytes.set(new Uint8Array(part), at);
 		at += part.byteLength;
 	}
-	return bytes.buffer;
+	return at === size ? bytes.buffer : null;
 }
 
 export async function downloadAndCacheModel(
@@ -139,7 +146,7 @@ async function inParts(
 	const load = async (from: number) => {
 		const part = bytes.subarray(from, from + PART);
 		const here = await store.get(partOf(file, from));
-		if (here) {
+		if (here?.byteLength === part.length) {
 			part.set(new Uint8Array(here));
 			count(part.length);
 			return;

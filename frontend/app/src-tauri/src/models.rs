@@ -1,17 +1,22 @@
-//! A folder on this computer for the files of the models. WebKitGTK gives everything that the app keeps in its web view
-//! one gigabyte, and one model is larger: it was downloaded again at every start.
+//! A folder on this computer for the files of the models. WebKitGTK gives the files that an app keeps in its web view one
+//! gigabyte together, and one model is larger: it was downloaded again at every start.
 //!
 //! The app asks at `models://localhost/<path>` (src/lib/model-store.ts): GET, HEAD, PUT and DELETE of a file there.
 
-use std::fs;
-use std::io::{self, ErrorKind};
+use std::fs::{self, File};
+use std::io::{self, ErrorKind, Write};
 use std::path::{Component, Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
-use tauri::http::{header, Method, Request, Response, StatusCode};
+use tauri::http::{Method, Request, Response, StatusCode, header};
 use tauri::{Builder, Manager, Wry};
 
 /// Where the app's own pages come from: no other page may ask.
 const APP: &str = "tauri://localhost";
+
+/// Held by whoever writes or removes a file. The web view asks for several at once, and two of one name would get into
+/// each other.
+static CHANGE: Mutex<()> = Mutex::new(());
 
 pub fn serve(app: Builder<Wry>) -> Builder<Wry> {
     app.register_asynchronous_uri_scheme_protocol("models", |context, request, responder| {
@@ -50,48 +55,84 @@ fn answer(folder: &Path, request: &Request<Vec<u8>>) -> Response<Vec<u8>> {
 
 fn ask(folder: &Path, request: &Request<Vec<u8>>) -> io::Result<(StatusCode, Vec<u8>)> {
     let done = |()| (StatusCode::OK, Vec::new());
-    let file = file_in(folder, request.uri().path())?;
-    match *request.method() {
+    let place = Place::at(folder, request.uri().path())?;
+    match (request.method(), &place) {
         // The web view asks whether it may, before it changes anything.
-        Method::OPTIONS => Ok(done(())),
+        (&Method::OPTIONS, _) => Ok(done(())),
         // Whether there is such a folder here.
-        Method::GET if file == folder => fs::create_dir_all(folder).map(done),
+        (&Method::GET, Place::Folder) => fs::create_dir_all(folder).map(done),
         // A folder is there as well, and is no file.
-        Method::HEAD if file.is_file() => Ok(done(())),
-        Method::GET if file.is_file() => fs::read(&file).map(|bytes| (StatusCode::OK, bytes)),
-        Method::HEAD | Method::GET => Err(ErrorKind::NotFound.into()),
-        Method::PUT => write(&file, request.body()).map(done),
-        Method::DELETE => remove(folder, &file).map(done),
+        (&Method::HEAD, Place::File(file)) if file.is_file() => Ok(done(())),
+        (&Method::GET, Place::File(file)) if file.is_file() => {
+            fs::read(file).map(|bytes| (StatusCode::OK, bytes))
+        }
+        (&Method::HEAD | &Method::GET, Place::File(_)) => Err(ErrorKind::NotFound.into()),
+        (&Method::PUT, Place::File(file)) => write(file, request.body()).map(done),
+        (&Method::DELETE, Place::File(file)) => remove(folder, file).map(done),
         _ => Ok((StatusCode::METHOD_NOT_ALLOWED, Vec::new())),
     }
 }
 
-/// The file that an address names; an address that leads out of the folder names none.
-fn file_in(folder: &Path, address: &str) -> io::Result<PathBuf> {
-    let name = Path::new(address.trim_start_matches('/'));
-    if name
-        .components()
-        .all(|part| matches!(part, Component::Normal(_)))
-    {
-        Ok(folder.join(name).components().collect())
-    } else {
-        Err(ErrorKind::InvalidInput.into())
+/// What an address names here.
+enum Place {
+    Folder,
+    /// Somewhere in the folder, whether there is one or not.
+    File(PathBuf),
+}
+
+impl Place {
+    /// An address that leads out of the folder names nothing.
+    fn at(folder: &Path, address: &str) -> io::Result<Self> {
+        let name = Path::new(address.trim_start_matches('/'));
+        if name.as_os_str().is_empty() {
+            return Ok(Self::Folder);
+        }
+        if name
+            .components()
+            .all(|part| matches!(part, Component::Normal(_)))
+        {
+            Ok(Self::File(folder.join(name).components().collect()))
+        } else {
+            Err(ErrorKind::InvalidInput.into())
+        }
     }
 }
 
-/// Under another name until all of it is there: a computer that goes off meanwhile leaves no half of a file.
+/// The other name under which a file is written until it is whole. What lies there is removed when this goes out of
+/// scope, whether the writing succeeded or not. A program that is killed leaves it, for whoever writes or removes that
+/// file next.
+struct Begun(PathBuf);
+
+impl Begun {
+    fn of(file: &Path) -> Self {
+        let mut name = file.as_os_str().to_owned();
+        name.push(".begun");
+        Self(name.into())
+    }
+}
+
+impl Drop for Begun {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.0);
+    }
+}
+
+/// All of the file or none of it, even on a computer that goes off meanwhile.
 fn write(file: &Path, bytes: &[u8]) -> io::Result<()> {
-    let begun = file.with_extension("begun");
+    let _alone = CHANGE.lock().unwrap_or_else(PoisonError::into_inner);
     fs::create_dir_all(file.parent().ok_or(ErrorKind::InvalidInput)?)?;
-    fs::write(&begun, bytes)
-        .and_then(|()| fs::rename(&begun, file))
-        .inspect_err(|_| {
-            let _ = fs::remove_file(&begun);
-        })
+    let begun = Begun::of(file);
+    let mut to = File::create(&begun.0)?;
+    to.write_all(bytes)?;
+    // Without this the name may be on the disk before the bytes are.
+    to.sync_all()?;
+    fs::rename(&begun.0, file)
 }
 
 /// With the folders that are empty then.
 fn remove(folder: &Path, file: &Path) -> io::Result<()> {
+    let _alone = CHANGE.lock().unwrap_or_else(PoisonError::into_inner);
+    drop(Begun::of(file));
     match fs::remove_file(file) {
         Err(error) if error.kind() != ErrorKind::NotFound => return Err(error),
         _ => {}
@@ -177,5 +218,75 @@ mod tests {
             assert_eq!(folder.ask(Method::PUT, path, b"abc").0, 400, "{path}");
         }
         assert_eq!(folder.ask(Method::POST, PART, b"").0, 405);
+    }
+
+    /// As a program that was killed while it wrote leaves it.
+    fn half_of(folder: &Folder, part: &str) -> PathBuf {
+        folder.ask(Method::PUT, part, b"abc");
+        let file = folder.0.join(part);
+        let mut name = file.file_name().unwrap().to_owned();
+        name.push(".begun");
+        let begun = file.with_file_name(name);
+        fs::rename(&file, &begun).unwrap();
+        begun
+    }
+
+    #[test]
+    fn goes_over_what_a_killed_program_had_begun() {
+        let folder = Folder::new("begun-again");
+        let begun = half_of(&folder, PART);
+        assert_eq!(folder.ask(Method::GET, PART, b"").0, 404);
+        assert_eq!(folder.ask(Method::PUT, PART, b"abc").0, 200);
+        assert!(!begun.exists());
+    }
+
+    #[test]
+    fn removes_what_a_killed_program_had_begun() {
+        let folder = Folder::new("begun-removed");
+        half_of(&folder, PART);
+        assert_eq!(folder.ask(Method::DELETE, PART, b"").0, 200);
+        assert_eq!(fs::read_dir(&folder.0).unwrap().count(), 0);
+    }
+
+    #[test]
+    fn leaves_nothing_of_a_file_that_it_could_not_write() {
+        let folder = Folder::new("fails");
+        folder.ask(Method::PUT, PART, b"abc");
+        // A folder has the name.
+        assert_eq!(folder.ask(Method::PUT, FILE, b"abc").0, 500);
+        let beside = folder.0.join(FILE).parent().unwrap().to_owned();
+        assert_eq!(fs::read_dir(beside).unwrap().count(), 1);
+        assert_eq!(folder.ask(Method::GET, PART, b""), (200, b"abc".to_vec()));
+    }
+
+    #[test]
+    fn keeps_files_apart_that_are_written_at_once() {
+        let folder = Folder::new("at-once");
+        let names = ["some/a.onnx", "some/a.onnx_data", "some/a.json"];
+        std::thread::scope(|threads| {
+            for (n, name) in names.into_iter().cycle().take(64).enumerate() {
+                let folder = &folder;
+                threads.spawn(move || {
+                    // What is in it says which one it is, and is long enough to be on its way for a while.
+                    let bytes = name.as_bytes().repeat(100_000);
+                    assert_eq!(folder.ask(Method::PUT, name, &bytes).0, 200, "{n}: {name}");
+                });
+            }
+        });
+        for name in names {
+            let (_, kept) = folder.ask(Method::GET, name, b"");
+            assert!(kept == name.as_bytes().repeat(100_000), "{name}");
+        }
+        assert_eq!(fs::read_dir(folder.0.join("some")).unwrap().count(), 3);
+    }
+
+    #[test]
+    fn is_not_changed_itself() {
+        let folder = Folder::new("itself");
+        folder.ask(Method::PUT, PART, b"abc");
+        for method in [Method::PUT, Method::DELETE, Method::HEAD] {
+            assert_eq!(folder.ask(method.clone(), "", b"abc").0, 405, "{method}");
+        }
+        assert_eq!(folder.ask(Method::GET, PART, b"").0, 200);
     }
 }
