@@ -472,6 +472,12 @@
 	/** Without a GPU device the page is drawn in 2D: the line models read it without one too. */
 	let flat = $state<boolean | null>(null);
 	acquireGpu().then((gpu) => (flat = 'reason' in gpu));
+
+	/** The device was lost, and no other came: the page is put on a stage that needs none. */
+	function drawFlat(): void {
+		shownUrl = '';
+		flat = true;
+	}
 </script>
 
 <div
@@ -480,8 +486,8 @@
 	bind:clientHeight={size.height}
 	data-testid="page-stage"
 >
-	{#if url !== ''}
-		{#if flat !== null}
+	{#if url !== '' && flat !== null}
+		{#key flat}
 			<ImageStage
 				{url}
 				label={page.name}
@@ -497,8 +503,8 @@
 					onshown?.(next);
 				}}
 				onerror={({ kind, message }) => {
-					// A refused device is the stage's own to say.
-					if (kind === 'load') failed = message;
+					if (kind === 'gpu') drawFlat();
+					else failed = message;
 				}}
 				onviewport={() => {
 					const view = untrack(() => image);
@@ -610,7 +616,7 @@
 					</div>
 				{/if}
 			</ImageStage>
-		{/if}
+		{/key}
 	{/if}
 
 	{#if error || failed}

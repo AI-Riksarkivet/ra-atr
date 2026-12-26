@@ -141,86 +141,94 @@
 	/** Without a GPU device the scan is drawn in 2D. */
 	let flat = $state<boolean | null>(null);
 	acquireGpu().then((gpu) => (flat = 'reason' in gpu));
+
+	/** The device was lost, and no other came: the scan is put on a stage that needs none. */
+	function drawFlat(): void {
+		shownUrl = '';
+		flat = true;
+	}
 </script>
 
 <div class="relative h-full min-h-0 w-full" data-testid="scan-stage">
 	{#if url !== '' && flat !== null}
-		<ImageStage
-			{url}
-			{label}
-			{wording}
-			keyboard
-			fitPadding={24}
-			{flat}
-			canPan={() => !cropping}
-			onready={({ image: view }) => {
-				image = view;
-				return () => (image = null);
-			}}
-			onshown={(next) => {
-				shownUrl = next;
-				failed = null;
-			}}
-			onerror={({ kind, message }) => {
-				// A refused device is the stage's own to say.
-				if (kind === 'load') failed = message;
-			}}
-			onviewport={() => {
-				const now = untrack(() => image);
-				if (now) view = { zoom: now.zoom, panX: now.panX, panY: now.panY };
-			}}
-		>
-			{#if image && mark && !covered}
-				{const { zoom, panX, panY } = $derived(view.zoom === 1 && !view.panX ? image : view)}
-				<div class="pointer-events-none absolute inset-0 z-10 overflow-hidden">
-					<div
-						class="absolute top-0 left-0"
-						style:width="{image.imageWidth * zoom}px"
-						style:height="{image.imageHeight * zoom}px"
-						style:transform="translate({panX}px, {panY}px)"
-						data-testid="scan-marks"
-					>
-						{#if 'cut' in mark}
-							{const { cut } = $derived(mark)}
-							{#each names as name, i (i)}
-								<span
-									class="bg-card/90 text-card-foreground border-border absolute top-2 -translate-x-1/2 rounded-sm border px-2 py-1 text-xs whitespace-nowrap shadow-sm"
-									style:left="{100 * (i === 0 ? cut / 2 : (1 + cut) / 2)}%">{name}</span
+		{#key flat}
+			<ImageStage
+				{url}
+				{label}
+				{wording}
+				keyboard
+				fitPadding={24}
+				{flat}
+				canPan={() => !cropping}
+				onready={({ image: view }) => {
+					image = view;
+					return () => (image = null);
+				}}
+				onshown={(next) => {
+					shownUrl = next;
+					failed = null;
+				}}
+				onerror={({ kind, message }) => {
+					if (kind === 'gpu') drawFlat();
+					else failed = message;
+				}}
+				onviewport={() => {
+					const now = untrack(() => image);
+					if (now) view = { zoom: now.zoom, panX: now.panX, panY: now.panY };
+				}}
+			>
+				{#if image && mark && !covered}
+					{const { zoom, panX, panY } = $derived(view.zoom === 1 && !view.panX ? image : view)}
+					<div class="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+						<div
+							class="absolute top-0 left-0"
+							style:width="{image.imageWidth * zoom}px"
+							style:height="{image.imageHeight * zoom}px"
+							style:transform="translate({panX}px, {panY}px)"
+							data-testid="scan-marks"
+						>
+							{#if 'cut' in mark}
+								{const { cut } = $derived(mark)}
+								{#each names as name, i (i)}
+									<span
+										class="bg-card/90 text-card-foreground border-border absolute top-2 -translate-x-1/2 rounded-sm border px-2 py-1 text-xs whitespace-nowrap shadow-sm"
+										style:left="{100 * (i === 0 ? cut / 2 : (1 + cut) / 2)}%">{name}</span
+									>
+								{/each}
+								<Handle
+									label={words.cut}
+									at={cut}
+									across
+									says={words.at}
+									class="inset-y-0 w-7 -translate-x-1/2 cursor-ew-resize"
+									onpointerdown={pullingCut}
+									onstep={(by) => onmark(cutAt(cut + by * SHARES.step))}
 								>
-							{/each}
-							<Handle
-								label={words.cut}
-								at={cut}
-								across
-								says={words.at}
-								class="inset-y-0 w-7 -translate-x-1/2 cursor-ew-resize"
-								onpointerdown={pullingCut}
-								onstep={(by) => onmark(cutAt(cut + by * SHARES.step))}
-							>
-								<span
-									class="bg-primary absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 shadow-[0_0_0_1px_var(--background)]"
-								></span>
-								<span
-									class="border-background bg-primary absolute top-1/2 left-1/2 h-10 w-3 -translate-1/2 rounded-full border-2"
-								></span>
-							</Handle>
-						{:else}
-							{const stage = $derived(image)}
-							<!-- What is left out lies in the shade. -->
-							<Frame
-								frame={mark.crop}
-								room={SHARES}
-								{words}
-								pointAt={(e) => shareAt(stage, e)}
-								class="border-2 border-(--frame) [--frame:var(--primary)] [box-shadow:0_0_0_1px_var(--background),0_0_0_200vmax_color-mix(in_oklab,var(--background)_70%,transparent)]"
-								onpull={(crop) => onmark({ crop })}
-								data-testid="scan-frame"
-							/>
-						{/if}
+									<span
+										class="bg-primary absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 shadow-[0_0_0_1px_var(--background)]"
+									></span>
+									<span
+										class="border-background bg-primary absolute top-1/2 left-1/2 h-10 w-3 -translate-1/2 rounded-full border-2"
+									></span>
+								</Handle>
+							{:else}
+								{const stage = $derived(image)}
+								<!-- What is left out lies in the shade. -->
+								<Frame
+									frame={mark.crop}
+									room={SHARES}
+									{words}
+									pointAt={(e) => shareAt(stage, e)}
+									class="border-2 border-(--frame) [--frame:var(--primary)] [box-shadow:0_0_0_1px_var(--background),0_0_0_200vmax_color-mix(in_oklab,var(--background)_70%,transparent)]"
+									onpull={(crop) => onmark({ crop })}
+									data-testid="scan-frame"
+								/>
+							{/if}
+						</div>
 					</div>
-				</div>
-			{/if}
-		</ImageStage>
+				{/if}
+			</ImageStage>
+		{/key}
 	{/if}
 
 	{#if failed}

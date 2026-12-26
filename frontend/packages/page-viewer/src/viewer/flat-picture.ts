@@ -46,12 +46,17 @@ export class FlatPicture {
 	#size = { width: 1, height: 1 };
 	#view: View = { zoom: 1, panX: 0, panY: 0 };
 	#frame = 0;
+	readonly #closed = new AbortController();
 
 	constructor(canvas: HTMLCanvasElement) {
 		this.#canvas = canvas;
 		this.#over = canvas.cloneNode() as HTMLCanvasElement;
 		this.#over.removeAttribute('data-testid');
 		canvas.after(this.#over);
+		// A browser whose graphics process ends empties its canvases, and says when they can be drawn on again.
+		const { signal } = this.#closed;
+		for (const each of [this.#canvas, this.#over])
+			each.addEventListener('contextrestored', () => this.requestDraw(), { signal });
 	}
 
 	get viewSize(): { readonly width: number; readonly height: number } {
@@ -150,6 +155,7 @@ export class FlatPicture {
 	}
 
 	close(): void {
+		this.#closed.abort();
 		cancelAnimationFrame(this.#frame);
 		this.#painters.length = 0;
 		this.#over.remove();
