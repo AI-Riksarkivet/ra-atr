@@ -204,6 +204,13 @@ describe('ALTO', () => {
 		for (const line of xml.split('\n').filter((l) => l.includes('<TextLine')))
 			expect(line).not.toMatch(/HPOS|VPOS|WIDTH|HEIGHT|WC=/);
 	});
+	it('keeps a row of a table whole, with its cells apart also where nobody knows its place', () => {
+		const table = readerPage();
+		Object.assign(table.lines[1]!, { text: 'Kära Syster\t12\t' });
+		expect(written(table, 'alto')).toContain(
+			'<TextLine ID="block_1_line_0"><String CONTENT="Kära Syster&#9;12&#9;"/></TextLine>',
+		);
+	});
 	it('writes a measured line as one string in the line’s own box: no word gets a box that nobody measured', () => {
 		expect(written(linePage(), 'alto')).toContain(
 			'<TextLine ID="block_0_line_0" HPOS="0" VPOS="5" WIDTH="400" HEIGHT="40"><Shape><Polygon POINTS="0,6 400,5 400,45 0,44"/></Shape><String CONTENT="första raden" HPOS="0" VPOS="5" WIDTH="400" HEIGHT="40" WC="0.900"/></TextLine>',
