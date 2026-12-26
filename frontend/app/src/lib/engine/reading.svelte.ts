@@ -25,7 +25,15 @@ import { OfPages } from '#lib/library/of-pages.svelte.ts';
 import { note } from '#lib/log/note.ts';
 import { addGroup, clearFailedReads, removeGroups, rereadPlan } from '#lib/reader-document.ts';
 import { scans } from '#lib/scans/scans.svelte.ts';
-import type { BBox, ImageDocument, Line, LineGroup, PageRead, Rect } from '#lib/types.ts';
+import type {
+	BBox,
+	ImageDocument,
+	Line,
+	LineGroup,
+	PageRead,
+	Rect,
+	TextVersion,
+} from '#lib/types.ts';
 import { engine } from './engine.svelte.ts';
 import { failureOf, type Failure } from './failure.ts';
 import { isLeft, outcomeOf, type Outcome } from './outcome.svelte.ts';
@@ -137,6 +145,8 @@ class Reading {
 	#stopped = false;
 	/** By page, until it is read again. */
 	readonly #setbacks = new OfPages<Setback>();
+	/** By page, until it is read again: its former text, where the last reading took the place of that and it is kept. */
+	readonly #formers = new OfPages<TextVersion>();
 	/** By page: the region of it that was read last, where that was not the page, or the line of which it is the box. */
 	readonly #regions = new WeakMap<ImageDocument, Pick<Wish, 'line' | 'asTable'> & { rect: Rect }>();
 	/** What the engine broke down over, one after another, and what it was about to read when it failed. */
@@ -256,6 +266,11 @@ class Reading {
 	/** What came in the way of reading the page again, so that its former text is there still. */
 	setbackOf(page: ImageDocument): Setback | undefined {
 		return this.#setbacks.get(page);
+	}
+
+	/** What the page said before it was read again, as the version of it that this is now. */
+	formerOf(page: ImageDocument): TextVersion | undefined {
+		return this.#formers.get(page);
 	}
 
 	/**
@@ -568,6 +583,7 @@ class Reading {
 		if (rect) this.#regions.set(page, { rect, line, asTable });
 		else this.#regions.delete(page);
 		this.#setbacks.delete(page);
+		this.#formers.delete(page);
 		const corrected = correctedOn(page, wish);
 		if (corrected > wish.corrected) {
 			this.#setbacks.set(page, { why: 'corrected' });
@@ -599,7 +615,8 @@ class Reading {
 		const [isBack, isWhole] = [!!setback, !rect];
 		const isFirst = former.groups.length === 0;
 		if (!isBack && page.groups.length > 0 && (isWhole || isFirst)) page.made = { at: Date.now() };
-		edits.readAgain(page, former, { isBack, isWhole });
+		const version = edits.readAgain(page, former, { isBack, isWhole });
+		if (version) this.#formers.set(page, version);
 		library.release(page);
 		library.changed(page);
 		// At once: what a model took its time for does not go with a window that is closed now.

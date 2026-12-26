@@ -20,8 +20,8 @@ export interface ComparedLine {
 	/** Which of the text's lines it is; null for what only the other text has. */
 	line: number | null;
 	apart: Apart[];
-	/** What the other text has for it, '' where that has nothing. */
-	other: { text: string; apart: Apart[] };
+	/** What the other text has for it, '' where that has nothing; and in which of its lines that stands. */
+	other: { text: string; apart: Apart[]; lines: number[] };
 	/** The other text has the same. */
 	isSame: boolean;
 	/** The other text has it in another place. */
@@ -237,7 +237,7 @@ function written(
 		text += lines[line]!.slice(...range);
 		if (letters) apart.push({ range: [from, text.length], letters });
 	}
-	return { text, apart };
+	return { text, apart, lines: [...new Set(places.map((at) => words[at]!.line))] };
 }
 
 /** The same words in other cells of a table are not the same. */

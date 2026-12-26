@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Says that a reading has come to its end. Whoever has the page before them sees its text, and a screen reader says
-	// how much of it there is; whoever is elsewhere meanwhile gets a notice, with the way there.
+	// how much of it there is; they hear of the text that was there before, which they can compare it with. Whoever is
+	// elsewhere meanwhile gets a notice, with the way there.
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -14,6 +15,7 @@
 	import { opened } from '#lib/opened.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import type { ImageDocument } from '#lib/types.ts';
+	import { comparing } from '#lib/workspace/comparing.svelte.ts';
 	import { endingOf } from './ending.ts';
 	import { engineDialog } from './engine-dialog.svelte.ts';
 
@@ -74,7 +76,16 @@
 			return;
 		}
 		const [first] = done;
-		if (!first || (done.length === 1 && first === opened.page)) return;
+		if (!first) return;
+		if (done.length === 1 && first === opened.page) {
+			const former = reading.formerOf(first);
+			if (former)
+				toast(t('version.kept'), {
+					...notice,
+					action: { label: t('version.compare'), onClick: () => comparing.with(first, former) },
+				});
+			return;
+		}
 		const { kind, title, description } = endingOf(
 			done.map((page) => ({
 				number: numberOf(page),

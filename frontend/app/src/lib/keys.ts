@@ -45,8 +45,16 @@ const TEXT = {
 	search: { press: ['/'], does: 'text.search' },
 } as const satisfies Record<string, Key>;
 
+/** While the page is compared with another one of its texts. */
+const COMPARED = {
+	nextApart: { press: ['D'], does: 'compare.next' },
+	beforeApart: { press: ['Shift+D'], does: 'compare.before' },
+	take: { press: ['T'], does: 'compare.take' },
+	compareFull: { press: ['Shift+F'], does: 'compare.full' },
+} as const satisfies Record<string, Key>;
+
 /** On the open page, wherever the keyboard is but in a field, a menu or a dialog. */
-export const PAGE_KEYS = { ...PAGES, ...TOOLS, ...MARKS, ...TEXT };
+export const PAGE_KEYS = { ...PAGES, ...TOOLS, ...MARKS, ...TEXT, ...COMPARED };
 
 /** In the gallery, wherever the keyboard is but in a field, a menu or a dialog. */
 export const GALLERY_KEYS = {
@@ -89,6 +97,7 @@ export const KEY_GROUPS: readonly {
 	{ heading: 'tools.marks', keys: MARKS },
 	{ heading: 'text.title', keys: { ...TEXT, ...ALONG_KEYS, ...SEARCH_KEYS } },
 	{ heading: 'keys.editing', keys: EDIT_KEYS },
+	{ heading: 'compare', keys: COMPARED },
 	{
 		heading: 'keys.picture',
 		keys: {

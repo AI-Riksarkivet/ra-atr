@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The writing that is being corrected, cut out of the page's picture right above its field: the line, or of a table's
 	// row the cell. The word that the person is at is lit in it, as on the page. Where there is not room for all of it at a
-	// size that can be read, it moves along with that word.
+	// size that can be read, it moves along with that word. Between two texts it shows what is written where they differ.
 	import { boundsOf, cellOfWords, placeOfLine } from '@ra-atr/document';
 	import { cssFilter } from '@ra-atr/page-viewer';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -13,10 +13,19 @@
 	let {
 		view,
 		line,
+		place: known,
+		found = [],
+		among = 0,
 		atEnd = false,
 	}: {
 		view: TextView;
 		line: Line;
+		/** Where it stands, for one that is not a line of the page's. */
+		place?: Rect;
+		/** Places in it that are marked as with a highlighter. */
+		found?: readonly Rect[];
+		/** How wide the widest is of the lines that stand under each other: all of them are shown to one scale. */
+		among?: number;
 		/** Where it is narrower than its place, it stands at the end of that. */
 		atEnd?: boolean;
 	} = $props();
@@ -28,6 +37,7 @@
 	const words = $derived((line.words ?? []).map(({ bbox }) => bbox));
 	/** Of a cell with nothing in it nobody knows more than its row. */
 	const place = $derived.by((): Rect | null => {
+		if (known) return known;
 		const group = view.groupOf(line.id);
 		if (!group) return null;
 		const cells = cell === null ? [] : cellOfWords(line.text);
@@ -45,6 +55,8 @@
 		const at = chosenWord?.line === line.id ? words[chosenWord.word] : undefined;
 		return at && at.w > 0 ? at : null;
 	});
+	/** What is seen of it where there is not room for all. */
+	const shown = $derived(lit ?? found[0]);
 
 	/**
 	 * The picture is unpacked beside the page's own drawing, which would wait for it otherwise: 0.2 s for a large scan.
@@ -54,13 +66,15 @@
 
 	let width = $state(0);
 	let frame = $state<HTMLElement>();
-	const zoom = $derived(cut ? zoomIn(cut, high, width) : 1);
+	const zoom = $derived(cut ? zoomIn({ ...cut, w: Math.max(cut.w, among) }, high, width) : 1);
 
 	$effect(() => {
-		if (!frame || !cut || !lit) return;
+		if (!frame || !cut || !shown) return;
 		frame.scrollTo({
-			left: (lit.x + lit.w / 2 - cut.x) * zoom - frame.clientWidth / 2,
-			top: (lit.y + lit.h / 2 - cut.y) * zoom - frame.clientHeight / 2,
+			left: (shown.x + shown.w / 2 - cut.x) * zoom - frame.clientWidth / 2,
+			top: (shown.y + shown.h / 2 - cut.y) * zoom - frame.clientHeight / 2,
+			// It moves along with the word, and is where it should be to begin with.
+			behavior: lit ? 'auto' : 'instant',
 		});
 	});
 </script>
@@ -97,6 +111,16 @@
 					height={page.imageSize!.height}
 					style:filter={cssFilter(look.adjust)}
 				/>
+				{#each found as { x, y, w, h }, i (i)}
+					<rect
+						{x}
+						{y}
+						width={w}
+						height={h}
+						class="fill-highlight/20 stroke-highlight stroke-2"
+						vector-effect="non-scaling-stroke"
+					/>
+				{/each}
 				{#if lit}
 					<rect
 						x={lit.x}

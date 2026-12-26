@@ -19,7 +19,7 @@
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import LinePicture from './LinePicture.svelte';
 	import { cellTexts, rowText, wordReadAt } from './pieces.ts';
-	import { canRemoveLines, remove } from './remove.ts';
+	import { canChangeLines, remove } from './remove.ts';
 	import type { TextView } from './text-view.svelte.ts';
 
 	let {
@@ -27,6 +27,7 @@
 		group,
 		line,
 		cells,
+		isPictured = true,
 		onfollow,
 	}: {
 		view: TextView;
@@ -35,6 +36,8 @@
 		line: Line;
 		/** How many cells it has, where it is a table's row. */
 		cells: number | undefined;
+		/** What is written on the page stands over the field; not where it is shown there already. */
+		isPictured?: boolean;
 		onfollow: (target: PageTarget) => void;
 	} = $props();
 
@@ -184,12 +187,14 @@
 			aria-label={t('row.edit')}
 		>
 			<!-- Above its cell, and towards the middle of the row, where there is room for more than the cell is wide. -->
-			<div
-				class="row-start-1 px-1 py-1.5"
-				style:grid-column={isLate ? `1 / ${shown + 2}` : `${shown + 1} / -1`}
-			>
-				<LinePicture {view} {line} atEnd={isLate} />
-			</div>
+			{#if isPictured}
+				<div
+					class="row-start-1 px-1 py-1.5"
+					style:grid-column={isLate ? `1 / ${shown + 2}` : `${shown + 1} / -1`}
+				>
+					<LinePicture {view} {line} atEnd={isLate} />
+				</div>
+			{/if}
 			{#each texts as _, i (i)}
 				<Textarea
 					bind:value={texts[i]}
@@ -209,7 +214,7 @@
 			{/each}
 		</div>
 	{:else}
-		<LinePicture {view} {line} />
+		{#if isPictured}<LinePicture {view} {line} />{/if}
 		<Textarea
 			bind:value={texts[0]}
 			rows={1}
@@ -230,7 +235,7 @@
 	>
 		<Button size="xs" onclick={() => save(0)}><Check />{t('save')}</Button>
 		<Button size="xs" variant="ghost" onclick={cancel}><X />{t('cancel')}</Button>
-		{#if canRemoveLines(own.view.page)}
+		{#if canChangeLines(own.view.page)}
 			<Button
 				size="icon-xs"
 				variant="ghost"

@@ -411,6 +411,42 @@ describe('what is noted of a reading', () => {
 	});
 });
 
+describe('what a page said before it was read again', () => {
+	const former = async (page: ImageDocument) => {
+		const version = reading.formerOf(page);
+		return version && textOf((await library.versionText(page, version)) as ImageDocument);
+	};
+
+	it('is told of until its next reading, where it is kept', async () => {
+		const [page] = pages;
+		answers.set(page.id, ['one', 'two', 'two', 'three', 'three']);
+		await read([page]);
+		// It has said nothing before.
+		expect(await former(page)).toBeUndefined();
+		await read([page]);
+		expect(await former(page)).toBe('one');
+		// The model says the same again.
+		await read([page]);
+		expect(await former(page)).toBeUndefined();
+		expect(library.versionsOf(page)).toHaveLength(1);
+		await read([page]);
+		expect(await former(page)).toBe('two');
+		// Of a region there is no version: that is a change of the text that is there.
+		reading.readRegion(page, { x: 0, y: 0, w: 1000, h: 1000 });
+		await vi.waitUntil(() => !reading.busy);
+		expect(await former(page)).toBeUndefined();
+	});
+
+	it('is there still, and told of as nothing else, when the reading comes to nothing', async () => {
+		const [page] = pages;
+		answers.set(page.id, ['one', '']);
+		await read([page]);
+		await read([page]);
+		expect([textOf(page), await former(page)]).toEqual(['one', undefined]);
+		expect(library.versionsOf(page)).toEqual([]);
+	});
+});
+
 describe('a region of a page that was read', () => {
 	let page: ImageDocument;
 	/** Round the third of five lines. */

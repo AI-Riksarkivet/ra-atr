@@ -5,6 +5,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { toast } from '@ui-kit/core/toast';
 	import {
 		marksOf,
 		nearest,
@@ -26,13 +27,16 @@
 	import { opened } from '#lib/opened.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import { PATIENCE, scans } from '#lib/scans/scans.svelte.ts';
+	import { textName } from '#lib/text-names.ts';
 	import type { ImageDocument, Rect } from '#lib/types.ts';
 	import { Panes } from '#lib/ui/panes/index.ts';
 	import { wordPlaces } from '#lib/word-places/word-places.svelte.ts';
 	import { isArrangeable } from './arrangeable.ts';
 	import BoxActions from './BoxActions.svelte';
 	import { checkOn } from './check-on.ts';
+	import { comparing } from './comparing.svelte.ts';
 	import ExportDialog from './ExportDialog.svelte';
+	import FullComparison from './FullComparison.svelte';
 	import { look, stageWording } from './look.svelte.ts';
 	import Pager from './Pager.svelte';
 	import PageStrip from './PageStrip.svelte';
@@ -114,6 +118,19 @@
 		});
 	});
 
+	// The text that it is compared with is fetched when it is asked for, and again where the page is another part of its
+	// scan.
+	$effect(() => {
+		const other = comparing.otherOf(page);
+		void page.part;
+		const beside = view;
+		void untrack(async () => {
+			if ((await beside.compareWith(other)) || !other) return;
+			comparing.end();
+			toast.error(t('version.gone', { name: textName(other) }));
+		});
+	});
+
 	// Its words get their places when it has been read, and a corrected line's again.
 	$effect(() => {
 		if (status === null) void wordPlaces.place(page);
@@ -125,8 +142,8 @@
 		if (to) void goto(resolve(pagePath(to)), { replace: true, reset: false });
 	}
 
-	function follow(target: PageTarget | null): void {
-		if (target) stage?.follow(target);
+	function follow(to: PageTarget | Rect | null): void {
+		if (to) stage?.follow(to);
 	}
 
 	async function arranged(): Promise<void> {
@@ -193,9 +210,16 @@
 		region: () => (look.tool = 'region'),
 		hand: () => (look.tool = 'hand'),
 		arrange: () => (arranging = arrangeable),
-		fullscreen: () => document.fullscreenEnabled && fullscreen(),
+		fullscreen: () => {
+			if (comparing.isFull) comparing.fill(false);
+			else if (document.fullscreenEnabled) fullscreen();
+		},
 		// One after the other.
-		leave: () => (look.tool === 'hand' ? focus.clear() : (look.tool = 'hand')),
+		leave: () => {
+			if (comparing.isFull) comparing.fill(false);
+			else if (look.tool === 'hand') view.clear();
+			else look.tool = 'hand';
+		},
 		regions: () => draw('regions'),
 		lines: () => draw('lines'),
 		words: () => draw('words'),
@@ -209,7 +233,25 @@
 		undo: () => follow(view.goBack('undo')),
 		redo: () => follow(view.goBack('redo')),
 		search: () => area?.querySelector<HTMLElement>('[data-text-search]')?.focus(),
+		nextApart: () => follow(view.stepApart(1)),
+		beforeApart: () => follow(view.stepApart(-1)),
+		take: () => view.takeOther(view.compared?.pair(view.chosenPair)),
+		// Where there is nothing to compare with, that is said beside the page.
+		compareFull: () =>
+			library.versionsOf(page).length > 0 ? comparing.fill(!comparing.isFull) : comparing.start(),
 	};
+	/** What the tools over the page do: these are not there while two texts have the window to themselves. */
+	const BY_TOOLS: readonly (keyof typeof PAGE_KEYS)[] = [
+		'read',
+		'region',
+		'hand',
+		'arrange',
+		'regions',
+		'lines',
+		'words',
+		'attention',
+		'bare',
+	];
 
 	/** What the keys that move something move by themselves. */
 	const MOVED = '[role=slider], [role=radiogroup]';
@@ -217,7 +259,7 @@
 	function onkeydown(e: KeyboardEvent): void {
 		if (e.defaultPrevented || arranging || takesKeys(e.target)) return;
 		const key = keyIn(PAGE_KEYS, e);
-		if (!key) return;
+		if (!key || (comparing.isFull && BY_TOOLS.includes(key))) return;
 		if (/^(Arrow|Page)/.test(e.key) && (e.target as Element).closest?.(MOVED)) return;
 		e.preventDefault();
 		does[key]();
@@ -268,6 +310,7 @@
 				{status}
 				onregion={read}
 				onretry={() => library.show(page)}
+				onshown={() => follow(view.chosen)}
 			>
 				{#if upright.current && volume.pages.length > 1}<Pager {volume} {page} floating />{/if}
 				{#if arrangeable}<ScanOffer {page} />{/if}
@@ -301,6 +344,8 @@
 	<h1 class="sr-only">{titleOf(volume)}, {t('page.number', { n: numberOf(page) })}</h1>
 	{#if arranging}
 		<ScanArranger {page} onclose={arranged} />
+	{:else if comparing.isFull}
+		<FullComparison {view} stacked={upright.current}>{@render text()}</FullComparison>
 	{:else}
 		<Toolbar
 			{volume}

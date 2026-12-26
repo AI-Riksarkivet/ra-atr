@@ -540,6 +540,47 @@ describe('a line that is removed', () => {
 	});
 });
 
+describe('a line that is added', () => {
+	const { id: _, ...added } = { ...line(0, 150), text: 'added', edited: true as const };
+
+	it('stands after the one that is named, or as the first of its block, and is gone after Undo', () => {
+		const before = contentOf(page);
+		expect(edits.addLine(page, { group: 'group-1', line: 0 }, added)).toEqual({
+			group: 'group-1',
+			line: 3,
+		});
+		expect([page.groups[0].lineIds, page.lines.at(-1)]).toEqual([[0, 3, 1], { ...added, id: 3 }]);
+		edits.addLine(page, { group: 'group-2', line: null }, added);
+		expect(page.groups[1].lineIds).toEqual([4, 2]);
+		expect(edits.undo(page)).toBeNull();
+		edits.undo(page);
+		expect(contentOf(page)).toMatchObject({ groups: before.groups, lines: before.lines });
+		expect(edits.redo(page)).toEqual({ group: 'group-1', line: 3 });
+		expect(page.groups[0].lineIds).toEqual([0, 3, 1]);
+	});
+
+	it('is one that no other line of the page is or has been', () => {
+		edits.addLine(page, { group: 'group-1', line: 0 }, added);
+		edits.undo(page);
+		edits.addLine(page, { group: 'group-1', line: 1 }, added);
+		expect([page.groups[0].lineIds, page.lineCounter]).toEqual([[0, 1, 4], 5]);
+	});
+
+	it('can say where the model looked', () => {
+		const looked = { spot: [10, 10] as [number, number], at: new Float32Array([1, 2, 0.5]) };
+		const words = [{ text: 'added', bbox: { x: 1, y: 1, w: 9, h: 9 }, looked }];
+		edits.addLine(page, { group: 'group-1', line: 0 }, { ...added, words });
+		edits.removeLine(page, page.lines.at(-1)!);
+		edits.undo(page);
+		expect(page.lines.at(-1)?.words).toEqual(words);
+	});
+
+	it('is none where its block is gone', () => {
+		expect(edits.addLine(page, { group: 'group-9', line: null }, added)).toBeNull();
+		expect([page.lines.length, edits.canUndo(page)]).toEqual([3, false]);
+	});
+});
+
 describe('a box that is changed', () => {
 	const box = { x: 90, y: 80, w: 500, h: 70 };
 

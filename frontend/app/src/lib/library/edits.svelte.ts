@@ -85,6 +85,24 @@ const linesOf = ({ lines }: Content, { lineIds }: LineGroup): Line[] => {
 	return lines.filter(({ id }) => own.has(id));
 };
 
+/** Have a line in that place of its block. */
+function putLine(on: Content, group: string, at: number, line: Line): Changed | null {
+	const block = groupOn(on, group);
+	if (!block) return null;
+	block.lineIds.splice(at, 0, line.id);
+	on.lines.push(structuredClone(line));
+	on.lineCounter = Math.max(on.lineCounter, line.id + 1);
+	return { group, line: line.id };
+}
+
+/** Have it no longer. Its block stays, though it was the last one in it. */
+function dropLine(on: Content, group: string, id: number): null {
+	const block = groupOn(on, group);
+	if (block) block.lineIds = block.lineIds.filter((each) => each !== id);
+	on.lines = on.lines.filter((line) => line.id !== id);
+	return null;
+}
+
 /** What changes in a line when a person has written this for it; null where that says nothing new. */
 function writtenFor(line: Line, text: string): Partial<Line> | null {
 	if (text === line.text) return isSeen(line) || !line.complete ? null : { checked: true };
@@ -281,26 +299,37 @@ class Edits {
 	/** Take a line from the page. Its block stays, though it was the last one in it. */
 	removeLine(page: ImageDocument, { id }: Line): void {
 		void this.#make(page, (on) => {
-			const line = $state.snapshot(lineOn(on, id));
+			const line = plain(lineOn(on, id));
 			const inBlock = on.groups.find(({ lineIds }) => lineIds.includes(id));
 			if (!line || !inBlock) return null;
 			const [group, at] = [inBlock.id, inBlock.lineIds.indexOf(id)];
 			return {
-				undo: (on) => {
-					const block = groupOn(on, group);
-					if (!block) return null;
-					block.lineIds.splice(at, 0, id);
-					on.lines.push(structuredClone(line));
-					return { group, line: id };
-				},
-				redo: (on) => {
-					const block = groupOn(on, group);
-					if (block) block.lineIds = block.lineIds.filter((each) => each !== id);
-					on.lines = on.lines.filter((line) => line.id !== id);
-					return null;
-				},
+				undo: (on) => putLine(on, group, at, line),
+				redo: (on) => dropLine(on, group, id),
 			};
 		});
+	}
+
+	/**
+	 * Put a line on the page that it has not: in that block, after the line that is named, or as its first one. Says where
+	 * it is; null where the block is gone.
+	 */
+	addLine(
+		page: ImageDocument,
+		{ group, line: after }: Changed,
+		added: Omit<Line, 'id'>,
+	): Changed | null {
+		const line = { ...plain(added), id: page.lineCounter };
+		const isMade = this.#make(page, (on) => {
+			const block = groupOn(on, group);
+			if (!block) return null;
+			const at = after === null ? 0 : block.lineIds.indexOf(after) + 1;
+			return {
+				undo: (on) => dropLine(on, group, line.id),
+				redo: (on) => putLine(on, group, at, line),
+			};
+		});
+		return isMade ? { group, line: line.id } : null;
 	}
 
 	/**
@@ -364,7 +393,7 @@ class Edits {
 	 */
 	async use(page: ImageDocument, version: TextVersion): Promise<boolean> {
 		const text = await library.versionText(page, version);
-		if (!text || !this.#isFree(page)) return false;
+		if (!text || !this.#isFree(page, version)) return false;
 		// One of another part of the scan has more in it than comes on this page, and stays where it is.
 		const isKept = isSamePart(text.part, contentOf(page).part);
 		const away = { text: textOn(text, page), isKept, ...(isKept && { version }) };
@@ -377,7 +406,7 @@ class Edits {
 	/** Take one of the page's other texts away. */
 	async removeVersion(page: ImageDocument, version: TextVersion): Promise<void> {
 		const text = await library.versionText(page, version);
-		if (!this.#isFree(page)) return;
+		if (!this.#isFree(page, version)) return;
 		if (!text) {
 			// Nothing is there to bring back.
 			library.putVersion(page, null, version);
@@ -413,9 +442,10 @@ class Edits {
 		return isFirst ? 'text' : 'version';
 	}
 
-	/** Whether another text can be put on the page: it is open, and nothing is being written on its scan. */
-	#isFree(page: ImageDocument): boolean {
-		return library.page(page.id) === page && !library.isRead(page);
+	/** Whether that text can be put on the page: it is there still, and nothing is being written on the page's scan. */
+	#isFree(page: ImageDocument, { id }: TextVersion): boolean {
+		const isThere = library.versionsOf(page).some((version) => version.id === id);
+		return isThere && library.page(page.id) === page && !library.isRead(page);
 	}
 
 	/** The page is about to be read. Until `readAgain`, only what is changed meanwhile goes back. */
@@ -431,18 +461,20 @@ class Edits {
 
 	/**
 	 * The reading has ended. `former`: what stood on the page before it, and stands there again with `isBack`. Where all of
-	 * the page was read (`isWhole`), the former text is one of its other texts from now on.
+	 * the page was read (`isWhole`), the former text is one of its other texts from now on. Says which; null for none.
 	 */
 	readAgain(
 		page: ImageDocument,
 		former: Content,
 		{ isBack, isWhole }: { isBack: boolean; isWhole: boolean },
-	): void {
+	): TextVersion | null {
 		const { done, undone, before = [] } = this.#of(page);
 		const ofFormer = done.flatMap(({ former }) => former ?? []);
 		const ofNew = done.filter(({ former }) => !former);
-		const set = (steps: readonly Step[], undone: readonly Step[] = []) =>
+		const set = (steps: readonly Step[], undone: readonly Step[] = []): null => {
 			this.#histories.set(page, { done: steps.slice(-KEPT), undone });
+			return null;
+		};
 		if (isBack) return set([...before, ...ofFormer]);
 		// What was taken back of both is not made again on the one that is left.
 		const again = undone.some(({ former }) => former) ? [] : undone;
@@ -453,12 +485,14 @@ class Edits {
 			const version = isKept ? library.putVersion(page, former) : undefined;
 			const step = exchange(page, { text: former, isKept, ...(version && { version }) }, isKept);
 			// It comes under the changes that were made to its text.
-			return set([...before, ...ofFormer, step, ...ofNew], again);
+			set([...before, ...ofFormer, step, ...ofNew], again);
+			return version ?? null;
 		}
 		if (page.groups.length === 0) return set([...before, ...done], again);
 		// Nobody means to lose the first text of a page by taking back what was done before it was there.
 		set(ofNew, again);
 		this.#leaveBehind(page, { done: true, undone: true });
+		return null;
 	}
 
 	/**

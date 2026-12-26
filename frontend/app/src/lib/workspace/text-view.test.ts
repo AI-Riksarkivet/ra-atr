@@ -1,14 +1,25 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PageFocus } from '@ra-atr/page-viewer';
+import { contentOf, type Content } from '#lib/library/content.ts';
 import { library } from '#lib/library/library.svelte.ts';
-import type { ImageDocument, Line, LineGroup } from '#lib/types.ts';
+import type { ImageDocument, Line, LineGroup, TextVersion } from '#lib/types.ts';
+import { comparing } from './comparing.svelte.ts';
 import { look } from './look.svelte.ts';
 import { ALL_TEXT, type TextFilter } from './text-filter.ts';
 import { TextView } from './text-view.svelte.ts';
 
-const { state } = vi.hoisted(() => ({ state: { result: 'read' as string | null } }));
-vi.mock('#lib/engine/reading.svelte.ts', () => ({ reading: { resultOf: () => state.result } }));
+const { state } = vi.hoisted(() => ({
+	state: { result: 'read' as string | null, pages: [] as unknown[] },
+}));
+vi.mock('#lib/engine/reading.svelte.ts', () => ({
+	reading: {
+		resultOf: () => state.result,
+		get pages() {
+			return state.pages;
+		},
+	},
+}));
 
 /** A line whose words stand side by side. The place of a word with a `?` before it is not known. */
 function line(id: number, text: string, certainty = 0.95): Line {
@@ -60,8 +71,10 @@ beforeEach(() => {
 		block('text', 'Text', [2, 3]),
 		block('foot', 'Page-footer', [4]),
 	];
-	state.result = 'read';
+	Object.assign(state, { result: 'read', pages: [] });
 	look.only = ALL_TEXT;
+	comparing.end();
+	comparing.isWhole = false;
 	focus = new PageFocus();
 	view = new TextView(page, focus);
 });
@@ -540,4 +553,176 @@ describe('the row whose editor is left by a press on another line', () => {
 it('a line that is left as it was says nothing', () => {
 	view.keep(3, 'den hustru som den', true);
 	expect(page.lines[2].checked).toBeUndefined();
+});
+
+describe('beside another one of the page’s texts', () => {
+	/** Give the page a text that says something else here and there, and have it beside its own. */
+	async function compare(change: (text: Content) => void): Promise<TextVersion> {
+		page.lineCounter = 6;
+		const text = contentOf(page);
+		change(text);
+		const version = library.putVersion(page, text)!;
+		comparing.with(page, version);
+		expect(await view.compareWith(version)).toBe(true);
+		return version;
+	}
+	const rows = () =>
+		view.compared?.rows.map((row) => (row.kind === 'pair' ? row.pair.id : row.kind)) ?? [];
+	/** One line is another, and between two of them it has one more. */
+	const usual = (text: Content): void => {
+		text.lines[2].text = 'den hustrun som den';
+		text.lines.push({ ...line(5, 'i Upsala'), bbox: { ...line(5, '').bbox, y: 250 } });
+		text.lines.at(-1)!.words = [];
+		text.groups[1].lineIds = [2, 5, 3];
+		text.groups[1].reader = false;
+	};
+	const extra = { x: 0, y: 250, w: 1000, h: 40, confidence: 1 };
+
+	it('all of it is there, whatever was asked for', async () => {
+		view.query = 'Protokoll';
+		asked({ states: ['unsure'] });
+		expect(shown()).toEqual([]);
+		await compare(usual);
+		expect(rows()).toEqual(['fold', 'other-2', 'line-3', 'line-4']);
+		expect([view.wanted, view.finds]).toEqual(['', []]);
+		comparing.end();
+		expect(view.compared).toBeNull();
+		expect(view.wanted).toBe('Protokoll');
+	});
+
+	it('it is by itself while it is written', async () => {
+		await compare(usual);
+		state.result = null;
+		view = new TextView(page, focus);
+		expect([view.isCompared, view.compared]).toEqual([false, null]);
+	});
+
+	it('a line that differs is gone to, on the page too, and so is one that only the other text has', async () => {
+		await compare(usual);
+		expect(view.stepApart(1)).toEqual(extra);
+		expect([view.chosenPair, focus.chosenLine, view.chosen]).toEqual(['other-2', null, extra]);
+		expect(view.stepApart(1)).toMatchObject({ group: 'text', line: 3 });
+		expect([view.chosenPair, focus.chosenLine]).toEqual(['line-3', 3]);
+		expect(view.chosen).toMatchObject({ group: 'text', line: 3 });
+		expect(view.stepApart(1)).toEqual(extra);
+		view.stepApart(-1);
+		expect(view.chosenPair).toBe('line-3');
+		// The keys that go from line to line pass over what is folded away.
+		view.stepLine(1);
+		expect(view.chosenPair).toBe('line-4');
+		view.clear();
+		expect([view.chosenPair, view.chosen]).toEqual([null, null]);
+	});
+
+	it('nothing is chosen any more of a line that only the other text has once one of the page is', async () => {
+		await compare(usual);
+		view.stepApart(1);
+		view.choose({ group: 'foot', line: 4 });
+		expect(view.chosenPair).toBe('line-4');
+		focus.clear();
+		expect(view.chosenPair).toBeNull();
+	});
+
+	it('the page shows what differs, and where it is pointed at', async () => {
+		await compare(usual);
+		const lit = () => view.found.filter(({ isLit }) => isLit).map(({ rect }) => rect);
+		const word = { x: 100, y: 300, w: 90, h: 40 };
+		expect(view.found.map(({ rect }) => rect)).toEqual([word, extra]);
+		expect(lit()).toEqual([]);
+		view.pointAt(view.compared!.pair('other-2')!);
+		expect([view.pointedPair, lit(), focus.hoveredLine]).toEqual(['other-2', [extra], null]);
+		view.pointAt(view.compared!.of(3)!);
+		expect([view.pointedPair, lit(), focus.hoveredLine]).toEqual(['line-3', [], 3]);
+		// The word that the pointer is on, and not only its line.
+		view.pointAt(view.compared!.of(3)!, { group: 'text', line: 3, word: { line: 3, word: 1 } });
+		expect(focus.hoveredWord).toEqual({ line: 3, word: 1 });
+		view.pointAt(null);
+		expect([view.pointedPair, focus.hoveredLine]).toEqual([null, null]);
+		view.stepApart(1);
+		expect(lit()).toEqual([extra]);
+	});
+
+	describe('what that has can be taken', () => {
+		const take = (id: string) => view.takeOther(view.compared!.pair(id));
+
+		it('for a line of the page, which is there still', async () => {
+			await compare(usual);
+			expect(view.compared!.count).toBe(2);
+			take('line-3');
+			expect(page.lines[2]).toMatchObject({ text: 'den hustrun som den', edited: true });
+			expect(rows()).toEqual(['fold', 'other-2', 'line-3', 'line-4']);
+			expect(view.compared!.count).toBe(1);
+			view.goBack('undo');
+			expect(page.lines[2].text).toBe('den hustru som den');
+			expect(view.compared!.count).toBe(2);
+		});
+
+		it('for a line that the page has not, which is chosen then if it was before', async () => {
+			await compare(usual);
+			view.stepApart(1);
+			take('other-2');
+			expect(page.groups[1].lineIds).toEqual([2, 6, 3]);
+			expect([view.chosenPair, focus.chosenLine]).toEqual(['line-6', 6]);
+			expect(rows()).toEqual(['fold', 'line-6', 'line-3', 'line-4']);
+			expect(view.goBack('undo')).toBeNull();
+			expect(rows()).toEqual(['fold', 'other-2', 'line-3', 'line-4']);
+			// Another one that is chosen stays so.
+			view.choosePair(view.compared!.of(3)!);
+			take('other-2');
+			expect(view.chosenPair).toBe('line-3');
+		});
+
+		it('but not where the two are the same, or where that has nothing', async () => {
+			await compare((text) => (text.groups[2].lineIds = []));
+			const may = (line: number) => view.canTake(view.compared!.of(line)!);
+			expect([may(1), may(4)]).toEqual([false, false]);
+			const before = contentOf(page);
+			for (const pair of ['line-1', 'line-4', 'line-99']) take(pair);
+			expect(contentOf(page)).toEqual(before);
+		});
+
+		it('nor a line more while the page’s lines are counted', async () => {
+			await compare(usual);
+			const may = (id: string) => view.canTake(view.compared!.pair(id)!);
+			expect([may('other-2'), may('line-3')]).toEqual([true, true]);
+			state.pages = [page];
+			expect([may('other-2'), may('line-3')]).toEqual([false, true]);
+			take('other-2');
+			expect(page.groups[1].lineIds).toEqual([2, 3]);
+		});
+	});
+
+	it('a line is corrected there, and not in the list of lines', async () => {
+		await compare(usual);
+		look.textAs = 'text';
+		view.edit(1);
+		// It was folded away.
+		expect(rows()).toEqual(['line-1', 'line-2', 'other-2', 'line-3', 'line-4']);
+		expect(look.textAs).toBe('text');
+		view.save(1, 'Protokoll', 0);
+		view.edit(null);
+		comparing.end();
+		view.edit(1);
+		expect(look.textAs).toBe('lines');
+	});
+
+	it('it stays as it is until the next one is there, and that is the one asked for last', async () => {
+		const first = await compare(usual);
+		const second = library.putVersion(page, contentOf(page))!;
+		const both = [view.compareWith(first), view.compareWith(second)];
+		expect(view.compared?.version.id).toBe(first.id);
+		const third = view.compareWith(first);
+		expect(await Promise.all([...both, third])).toEqual([true, true, true]);
+		expect(view.compared?.version.id).toBe(first.id);
+		await view.compareWith(null);
+		expect(view.compared).toBeNull();
+	});
+
+	it('it says so where the other one cannot be had any more', async () => {
+		const version = await compare(usual);
+		await view.compareWith(null);
+		library.putVersion(page, null, version);
+		expect(await view.compareWith(version)).toBe(false);
+		expect(view.compared).toBeNull();
+	});
 });

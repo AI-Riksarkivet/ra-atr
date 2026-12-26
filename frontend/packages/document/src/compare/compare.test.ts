@@ -61,6 +61,22 @@ describe('two texts of a page', () => {
 		expect(apart).toEqual({ letters: 1, words: 1 });
 	});
 
+	it('say which of the lines of the other text stand for each', () => {
+		const text = ['belägen å ofvanberörde ställe, så har,', 'efter det att af det tillgripne'];
+		const other = [
+			'belägen å ofvanberörde',
+			'ställe, så har, efter det',
+			'att af de tillgripne',
+			'N:o 7',
+		];
+		const { lines } = compareTexts(text, other);
+		expect(lines.map(({ line, other }) => [line, other.lines])).toEqual([
+			[0, [0, 1]],
+			[1, [1, 2]],
+			[null, [3]],
+		]);
+	});
+
 	it('write a word as two, and two as one', () => {
 		const { shown, apart } = compare(
 			['det till kom ett bref ifrån dem'],

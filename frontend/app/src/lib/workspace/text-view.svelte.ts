@@ -29,9 +29,14 @@ import { reading } from '#lib/engine/reading.svelte.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { edits } from '#lib/library/edits.svelte.ts';
 import { library } from '#lib/library/library.svelte.ts';
-import type { ImageDocument, Line, LineGroup } from '#lib/types.ts';
+import { textOn } from '#lib/library/versions.ts';
+import type { ImageDocument, Line, LineGroup, Rect, TextVersion } from '#lib/types.ts';
+import { InView } from '#lib/ui/in-view.svelte.ts';
+import { ComparedPage, type Pair } from './compared-page.svelte.ts';
+import { comparing } from './comparing.svelte.ts';
 import { look } from './look.svelte.ts';
 import { cellTexts, lineText, rowText, tableOf, type Table } from './pieces.ts';
+import { canChangeLines } from './remove.ts';
 import {
 	ALL_TEXT,
 	asksForLines,
@@ -66,6 +71,15 @@ export class TextView {
 	query = $state('');
 	/** The kind of block that is pointed at in the filter: the page shows where they are. */
 	pointedKind = $state<string | null>(null);
+	#beside = $state.raw<ComparedPage | null>(null);
+	/** Names the text that was asked for last to have the page beside, and the part of the scan that it is of. */
+	#besideOf: string | null = null;
+	/** The line that is chosen of those that only the other text has, by its `Pair`. The page has none to choose. */
+	#extra = $state<string | null>(null);
+	/** The one of these that is pointed at. */
+	#pointedExtra = $state<string | null>(null);
+	/** Of the comparison, the lines that its list has in view, by their `Pair`. */
+	readonly inView = new InView();
 	/** The line that is being corrected. */
 	editing = $state<number | null>(null);
 	/** The columns of the table that is being written in, once what is written there asks for others than it has. */
@@ -87,7 +101,21 @@ export class TextView {
 
 	/** The whole page is being read: its text is shown as it comes, whatever is asked for else. */
 	readonly isWritten: boolean = $derived.by(() => reading.resultOf(this.page) === null);
-	readonly #asked: TextFilter = $derived(this.isWritten ? ALL_TEXT : look.only);
+	/** Its text stands beside another one: all of it, whatever is asked for else. */
+	readonly isCompared: boolean = $derived(comparing.isOn && !this.isWritten);
+	readonly #asked: TextFilter = $derived(this.isWritten || this.isCompared ? ALL_TEXT : look.only);
+	/** What the two have alike, and what not; null until the other text is here. */
+	readonly compared: ComparedPage | null = $derived(this.isCompared ? this.#beside : null);
+	#pairOf(line: number | null): string | undefined {
+		return line === null ? undefined : this.compared?.of(line)?.id;
+	}
+	/** The line of the comparison that is chosen, and the one that is pointed at: its `Pair`. */
+	readonly chosenPair: string | null = $derived.by(
+		() => this.#pairOf(this.focus.chosenLine) ?? this.#extra,
+	);
+	readonly pointedPair: string | null = $derived.by(
+		() => this.#pairOf(this.focus.hoveredLine) ?? this.#pointedExtra,
+	);
 
 	readonly #lines: Map<number, Line> = $derived.by(
 		() => new Map(this.page.lines.map((line) => [line.id, line])),
@@ -97,7 +125,7 @@ export class TextView {
 		const lines = this.page.groups.flatMap(({ lineIds }) => lineIds);
 		return new Map(lines.filter((id) => this.#lines.has(id)).map((id, i) => [id, i + 1]));
 	});
-	readonly wanted: string = $derived(this.query.trim());
+	readonly wanted: string = $derived(this.isCompared ? '' : this.query.trim());
 	readonly #text = $derived.by(() => new PageText(this.page));
 	/** Every place of what is searched for, on the whole page. */
 	readonly #sought: Find[] = $derived.by(() => this.#text.finds(this.wanted));
@@ -195,9 +223,10 @@ export class TextView {
 
 	/** The lines that are shown, in reading order. */
 	readonly order: { group: string; line: number }[] = $derived(
-		this.blocks.flatMap(({ group, lines }) =>
-			lines.map(({ id: line }) => ({ group: group.id, line })),
-		),
+		this.compared?.order ??
+			this.blocks.flatMap(({ group, lines }) =>
+				lines.map(({ id: line }) => ({ group: group.id, line })),
+			),
 	);
 
 	/** Every place of what is searched for; else, while only what the model doubted is shown, every doubt. */
@@ -267,14 +296,28 @@ export class TextView {
 		};
 	}
 
-	/** Where on the page the other finds stand: their words, or the line where no more is known. */
-	readonly found: Found[] = $derived.by(() =>
-		foundOn(
-			this.page,
-			// The first word of the one that is stepped to is chosen there, and marked as that.
-			this.finds.flatMap((find, i) => partsOfFind(find).slice(i === this.at ? 1 : 0)),
-		),
-	);
+	/**
+	 * Where on the page the other finds stand: their words, or the line where no more is known. Beside another text, what
+	 * that has otherwise, and the lines that only that has.
+	 */
+	readonly found: Found[] = $derived.by(() => {
+		if (this.compared) {
+			const { finds, cuts } = this.compared;
+			const lit = [this.#extra, this.#pointedExtra];
+			const added = cuts.filter(({ pair }) => pair.extra);
+			return [
+				...foundOn(this.page, finds),
+				...added.map(({ pair, place }) => ({
+					rect: place,
+					word: null,
+					isLit: lit.includes(pair.id),
+				})),
+			];
+		}
+		// The first word of the one that is stepped to is chosen there, and marked as that.
+		const others = this.finds.flatMap((find, i) => partsOfFind(find).slice(i === this.at ? 1 : 0));
+		return foundOn(this.page, others);
+	});
 
 	/** Go to the next find, or the one before; round at the ends. */
 	step(by: 1 | -1): PageTarget | null {
@@ -297,6 +340,83 @@ export class TextView {
 		const next = this.finds.findIndex(({ line }) => place.get(line)! >= from);
 		if (by > 0) return Math.max(0, next);
 		return (next <= 0 ? this.finds.length : next) - 1;
+	}
+
+	/**
+	 * Have the page beside that one of its texts, or by itself. False where the text cannot be had any more. What was
+	 * compared before stays until it is there.
+	 */
+	async compareWith(version: TextVersion | null): Promise<boolean> {
+		const of = version && JSON.stringify([version.id, this.page.part]);
+		if (of === this.#besideOf) return true;
+		this.#besideOf = of;
+		const text = version && (await library.versionText(this.page, version));
+		// Another one was asked for meanwhile.
+		if (of !== this.#besideOf) return true;
+		this.#extra = null;
+		this.#beside =
+			version &&
+			text &&
+			new ComparedPage(this.page, version, textOn(text, this.page), (line) =>
+				[this.editing, this.#edited, this.focus.chosenLine].includes(line),
+			);
+		return !version || text !== null;
+	}
+
+	/** Choose a line of the comparison; of one that only the other text has, the place on the page that it says. */
+	choosePair({ id, line, group, extra }: Pair): PageTarget | Rect | null {
+		if (line && group) return this.goTo({ group: group.id, line: line.id });
+		this.focus.choose(null);
+		this.#extra = id;
+		return extra?.place ?? null;
+	}
+
+	/** The pointer is over a line of the comparison, or over none. `on`: what of the page's line it is over. */
+	pointAt(pair: Pair | null, on: PageTarget | null = null): void {
+		const { line, group } = pair ?? {};
+		this.focus.point(on ?? (line && group ? { group: group.id, line: line.id } : null));
+		this.#pointedExtra = pair?.extra ? pair.id : null;
+	}
+
+	/** Go to the next line that the two texts do not have alike, or to the one before; round at the ends. */
+	stepApart(by: 1 | -1): PageTarget | Rect | null {
+		const next = this.compared?.next(this.chosenPair, by);
+		return next ? this.choosePair(next) : null;
+	}
+
+	/** Whether the page can have what the other text has for a line: that is something else, or a line more. */
+	canTake({ line, other, isSame }: Pair): boolean {
+		const canAdd = this.page.lines.length > 0 && canChangeLines(this.page);
+		return !isSame && other.text !== '' && (line !== null || canAdd);
+	}
+
+	/** Have on the page what the other text has for a line: in place of what the page has, or as a line more. */
+	takeOther(pair: Pair | undefined): void {
+		if (!pair || !this.canTake(pair)) return;
+		if (pair.line) {
+			this.keep(pair.line.id, pair.other.text);
+			return;
+		}
+		const own = this.compared?.asOwn(pair);
+		if (!own) return;
+		const { after, line } = own;
+		const text = this.tables.has(after.group) ? line.text : lineText(line.text);
+		const added = edits.addLine(this.page, after, { ...line, text });
+		if (added && this.#extra === pair.id) this.choose(added);
+	}
+
+	/** Where on the page what is chosen is to be brought into view. */
+	get chosen(): PageTarget | Rect | null {
+		const { chosenGroup, chosenLine: line, chosenCell: cell, chosenWord: word } = this.focus;
+		const group = this.groupOf(line)?.id ?? chosenGroup;
+		if (group !== null) return { group, line, cell, word };
+		return this.compared?.pair(this.#extra)?.extra?.place ?? null;
+	}
+
+	/** Nothing is chosen any more, on the page and beside it. */
+	clear(): void {
+		this.#extra = null;
+		this.focus.clear();
 	}
 
 	/** Choose the next line, or the one before; from a block its first line, or the one before that. */
@@ -366,6 +486,7 @@ export class TextView {
 	choose({ group, line, word = null, cell }: PageTarget): PageTarget {
 		if (line !== null) this.fold(group, false);
 		const target = { group, line, cell: cell ?? (word && this.#cellOf(word)), word };
+		this.#extra = null;
 		this.focus.choose(target);
 		return target;
 	}
@@ -432,11 +553,11 @@ export class TextView {
 		return where && this.choose(where);
 	}
 
-	/** Correct a line, or none. Only the list of lines has a field for it, and only where the line's block is open. */
+	/** Correct a line, or none. Running text has no field for it, and a list only where the line's block is open. */
 	edit(line: number | null): void {
 		const group = this.groupOf(line);
 		if (group) {
-			look.textAs = 'lines';
+			if (!this.isCompared) look.textAs = 'lines';
 			this.fold(group.id, false);
 			// The click has come to what it was for.
 			this.letGo();

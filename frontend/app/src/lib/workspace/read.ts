@@ -46,33 +46,39 @@ async function mayDownload(): Promise<boolean> {
 	return yes;
 }
 
-/** `lines`: those that a new reading takes away. */
-async function mayReplace(lines: readonly Line[]): Promise<boolean> {
+/** `lines`: those that a new reading takes away; `body`: what is said of so many that a person has worked on. */
+async function mayReplace(
+	lines: readonly Line[],
+	body: 'again.body' | 'again.pages.body' = 'again.body',
+): Promise<boolean> {
 	const { length: n } = lines.filter(isSeen);
 	return (
 		n === 0 ||
-		(await ask({
-			title: t('again.title'),
-			body: amountOf('again.body', n),
-			yes: t('read.again'),
-		}))
+		(await ask({ title: t('again.title'), body: amountOf(body, n), yes: t('read.again') }))
 	);
 }
 
-/** Read a page, or read it again; `whole`: also what of it was not read before. */
+/**
+ * Read a page, or read it again; `whole`: also what of it was not read before. Nothing is asked of the text that is
+ * there: it is one of the page's versions then, which is said when the page is read.
+ */
 export async function readPage(page: ImageDocument, whole = false): Promise<void> {
-	if ((await mayReplace(page.lines)) && (await mayDownload())) reading.readPage(page, whole);
+	if (await mayDownload()) reading.readPage(page, whole);
 }
 
 /** Read a page, or the region of it, that was too large for the graphics card, at the size that fits. */
 export async function readSmaller(page: ImageDocument, read: PageRead): Promise<void> {
-	const { lines } = givingWay(page, read.rect);
+	const lines = read.whole ? [] : givingWay(page, read.rect).lines;
 	if ((await mayReplace(lines)) && (await mayDownload())) reading.readSmaller(page, read);
 }
 
-/** Read pages after what waits, of a volume or `picked` in it; false: the person thought better of it. */
+/**
+ * Read pages after what waits, of a volume or `picked` in it; false: the person thought better of it. Each keeps its
+ * former text, but to have it on many pages again is a long way.
+ */
 export async function readPages(pages: readonly ImageDocument[], picked = false): Promise<boolean> {
-	const may = (await mayReplace(pages.flatMap(({ lines }) => lines))) && (await mayDownload());
+	const lines = pages.flatMap(({ lines }) => lines);
+	const may = (await mayReplace(lines, 'again.pages.body')) && (await mayDownload());
 	if (may) reading.readPages(pages, picked);
 	return may;
 }

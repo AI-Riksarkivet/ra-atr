@@ -9,12 +9,13 @@
 	import { foundNothing } from '#lib/engine/page-status.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import type { Volume } from '#lib/library/library.svelte.ts';
+	import { library, type Volume } from '#lib/library/library.svelte.ts';
 	import { engineDialog } from '#lib/shell/engine-dialog.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import type { Note } from './read-notes.ts';
 	import ReadNotes from './ReadNotes.svelte';
 	import { downloadFirst, readPages, volumeLabel } from './read.ts';
+	import Versions from './Versions.svelte';
 
 	let {
 		volume,
@@ -39,6 +40,11 @@
 	<Button variant="secondary" size="sm" onclick={() => (engineDialog.open = true)}
 		>{t('engine.other')}</Button
 	>
+{/snippet}
+
+<!-- Its text was taken from it, and there are others. -->
+{#snippet versions()}
+	{#if library.versionsOf(page).length > 0}<Versions {page} />{/if}
 {/snippet}
 
 {#if inTheWay.length > 0}
@@ -76,7 +82,7 @@
 			<Empty.Title>{t('text.nothing')}</Empty.Title>
 			<Empty.Description>{t('text.nothing.how')}</Empty.Description>
 		</Empty.Header>
-		<Empty.Content>{@render elsewhere()}</Empty.Content>
+		<Empty.Content>{@render elsewhere()}{@render versions()}</Empty.Content>
 	</Empty.Root>
 {:else}
 	<Empty.Root class="min-h-full">
@@ -113,6 +119,7 @@
 						>{t('reads.change')}</Button
 					>
 				</p>
+				{@render versions()}
 			</Empty.Content>
 		{/if}
 	</Empty.Root>

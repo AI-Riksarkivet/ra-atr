@@ -79,14 +79,10 @@ describe('before a page is read', () => {
 		expect(reading.readPage).toHaveBeenCalledExactlyOnceWith(page, true);
 	});
 
-	it('is asked whether lines may go that the person corrected or checked', async () => {
+	it('nothing is asked of the text that is there, which is kept as a version', async () => {
 		const page = pageOf([corrected, {}, checked]);
-		ask.mockResolvedValue(false);
 		await readPage(page);
-		expect(ask.mock.calls[0][0].body).toContain('2 lines');
-		expect(reading.readPage).not.toHaveBeenCalled();
-		ask.mockResolvedValue(true);
-		await readPage(page);
+		expect(ask).not.toHaveBeenCalled();
 		expect(reading.readPage).toHaveBeenCalledOnce();
 	});
 
@@ -173,7 +169,7 @@ describe('before a page is read', () => {
 it('pages are asked about together, and it is told what the person said', async () => {
 	const pages = [pageOf([corrected]), pageOf([{}, checked])];
 	expect(await readPages(pages)).toBe(true);
-	expect(ask.mock.calls[0][0].body).toContain('2 lines');
+	expect(ask.mock.calls[0][0].body).toMatch(/2 lines .*Each page keeps its former text/);
 	expect(reading.readPages).toHaveBeenCalledExactlyOnceWith(pages, false);
 	ask.mockResolvedValue(false);
 	expect(await readPages(pages, true)).toBe(false);
@@ -253,13 +249,17 @@ it('what was too large is asked about like any reading, before it is read smalle
 	);
 	const whole = { id: 'read-1', whole: true, rect: { x: 0, y: 0, w: 100, h: 30 } } as PageRead;
 	const lower = { ...whole, whole: false, rect: { x: 0, y: 10, w: 100, h: 20 } };
-	await readSmaller(page, lower);
-	expect(ask).not.toHaveBeenCalled();
-	expect(reading.readSmaller).toHaveBeenCalledExactlyOnceWith(page, lower);
+	const upper = { ...lower, rect: { x: 0, y: 0, w: 100, h: 20 } };
 	ask.mockResolvedValue(false);
+	await readSmaller(page, lower);
+	expect(reading.readSmaller).toHaveBeenCalledExactlyOnceWith(page, lower);
+	// The text of the page is kept, that of a region is not.
 	await readSmaller(page, whole);
+	expect(ask).not.toHaveBeenCalled();
+	expect(reading.readSmaller).toHaveBeenLastCalledWith(page, whole);
+	await readSmaller(page, upper);
 	expect(ask).toHaveBeenCalledOnce();
-	expect(reading.readSmaller).toHaveBeenCalledOnce();
+	expect(reading.readSmaller).toHaveBeenCalledTimes(2);
 });
 
 it('a button says how much is downloaded first, where it is all still to come', () => {

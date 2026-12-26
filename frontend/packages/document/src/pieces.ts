@@ -1,5 +1,6 @@
-/** A line of text cut into the pieces it is shown in: its words, and what was found in it. */
+/** A line of text cut into the pieces it is shown in: its words, what was found in it, and what another text has otherwise. */
 import { UNSURE_WORD } from './certainty.ts';
+import type { Apart } from './compare/compare.ts';
 import { isSeen, type Line } from './page.ts';
 import { wordRanges, type Range } from './search.ts';
 
@@ -13,15 +14,18 @@ export interface Piece {
 	unsure?: number;
 	/** It lies in this one of the ranges that were given. */
 	found?: number;
+	/** It is of a word that the other text has otherwise; `letters`: these letters of it are others there. */
+	apart?: 'word' | 'letters';
 }
 
 /**
- * The line in pieces: the words that can be shown on the page or were doubted, and `found`, over the rest. What a
- * person has written or seen is in no doubt.
+ * The line in pieces: the words that can be shown on the page or were doubted, `found`, and what another text has
+ * otherwise (`apart`), over the rest. What a person has written or seen is in no doubt.
  */
 export function piecesOf(
 	line: Pick<Line, 'text' | 'words' | 'placed' | 'edited' | 'checked'>,
 	found: readonly Range[] = [],
+	apart: readonly Apart[] = [],
 ): Piece[] {
 	const isSure = isSeen(line);
 	const words = wordRanges(line).flatMap((range, word) => {
@@ -33,15 +37,18 @@ export function piecesOf(
 		};
 		return about.placed || about.unsure !== undefined ? [{ range, about }] : [];
 	});
-	const ends = [0, line.text.length, ...found.flat(), ...words.flatMap(({ range }) => range)];
-	const cuts = [...new Set(ends)].sort((a, b) => a - b);
+	const marked = [...found, ...words.map(({ range }) => range)];
+	for (const { range, letters } of apart) marked.push(range, ...letters);
+	const cuts = [...new Set([0, line.text.length, ...marked.flat()])].sort((a, b) => a - b);
 	return cuts.slice(1).map((to, i) => {
 		const within = ([from, end]: Range) => from <= cuts[i]! && to <= end;
 		const at = found.findIndex(within);
+		const word = apart.find(({ range }) => within(range));
 		return {
 			text: line.text.slice(cuts[i], to),
 			...words.find(({ range }) => within(range))?.about,
 			...(at >= 0 && { found: at }),
+			...(word && { apart: word.letters.some(within) ? 'letters' : 'word' }),
 		};
 	});
 }

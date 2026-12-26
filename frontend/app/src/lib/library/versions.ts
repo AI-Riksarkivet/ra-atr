@@ -5,22 +5,22 @@
 import { isSamePart, isSeen, partSize, wholeOf, type Part } from '@ra-atr/document';
 import { moveText } from '#lib/scans/move-text.ts';
 import type { ImageDocument, TextVersion } from '#lib/types.ts';
-import type { Content } from './content.ts';
+import { linesInOrder, type Content } from './content.ts';
 import { plain } from './plain.ts';
 
 const modelsIn = ({ groups }: Content): string[] => [
 	...new Set(groups.flatMap(({ model }) => model ?? [])),
 ];
 
-/** What is known of a text that is kept as a version with that id. */
-export const versionOf = (text: Content, id: string): TextVersion => ({
-	id,
+/** What is known of a text, as of the ones that are kept as versions. */
+export const aboutText = (text: Content): Omit<TextVersion, 'id'> => ({
 	...(text.part && { part: text.part }),
 	...(text.made && { made: text.made }),
 	models: modelsIn(text),
 	lines: text.lines.length,
 	seen: text.lines.filter(isSeen).length,
 });
+export const versionOf = (text: Content, id: string): TextVersion => ({ id, ...aboutText(text) });
 
 /** So much of a page a text is of that is one of the page's. That of one half of an opening is none of the whole. */
 const COVERS = 2 / 3;
@@ -50,12 +50,10 @@ export function textOn(
 	return { ...text, ...moved, ...own, imageSize: partSize(to) };
 }
 
-const linesIn = ({ groups, lines }: Content): string[] => {
-	const byId = new Map(lines.map((line) => [line.id, line.text]));
-	return groups.flatMap(({ lineIds }) => lineIds.map((id) => byId.get(id) ?? ''));
-};
-
 /** Whether the same models say the same again, as they do of the same picture. */
-export const isSameAgain = (one: Content, other: Content): boolean =>
-	JSON.stringify([modelsIn(one), linesIn(one)]) ===
-	JSON.stringify([modelsIn(other), linesIn(other)]);
+export function isSameAgain(...both: [one: Content, other: Content]): boolean {
+	const [one, other] = both.map((text) =>
+		JSON.stringify([modelsIn(text), linesInOrder(text).map(({ text }) => text)]),
+	);
+	return one === other;
+}

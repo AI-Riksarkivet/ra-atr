@@ -8,7 +8,19 @@
 	import type { FileTreeNode } from '@ui-kit/core/file-tree';
 	import { SearchInput } from '@ui-kit/core/search-input';
 	import * as ToggleGroup from '@ui-kit/core/toggle-group';
-	import { ChevronDown, ChevronUp, CircleQuestionMark, Copy, Redo2, Undo2 } from '@lucide/svelte';
+	import {
+		ChevronDown,
+		ChevronUp,
+		CircleQuestionMark,
+		Columns2,
+		Copy,
+		ListOrdered,
+		Maximize2,
+		Minimize2,
+		Redo2,
+		TextAlignStart,
+		Undo2,
+	} from '@lucide/svelte';
 	import { pageText, similarIn } from '@ra-atr/document';
 	import { targetOf, type PageTarget } from '@ra-atr/page-viewer';
 	import { amountOf } from '#lib/amounts.ts';
@@ -19,16 +31,20 @@
 	import { keyIn, keyOf, PAGE_KEYS, SEARCH_KEYS, type Key } from '#lib/keys.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
 	import type { Volume } from '#lib/library/library.svelte.ts';
-	import type { Line } from '#lib/types.ts';
+	import type { Line, Rect } from '#lib/types.ts';
 	import { Along } from '#lib/ui/along.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { showTip, tip } from '#lib/ui/tips/index.ts';
 	import { firstRows, Tree } from '#lib/ui/tree/index.ts';
 	import BlockRow, { nameOfBlock } from './BlockRow.svelte';
+	import CompareTools from './CompareTools.svelte';
+	import CompareView from './CompareView.svelte';
+	import { comparing } from './comparing.svelte.ts';
 	import FilterButton from './FilterButton.svelte';
 	import LineRow, { nameOfLine } from './LineRow.svelte';
 	import { look } from './look.svelte.ts';
 	import NoText from './NoText.svelte';
+	import Pager from './Pager.svelte';
 	import { notesOn } from './read-notes.ts';
 	import ReadNotes from './ReadNotes.svelte';
 	import { remove } from './remove.ts';
@@ -37,6 +53,7 @@
 	import { ALL_TEXT, askedFor } from './text-filter.ts';
 	import type { ShownBlock, TextView } from './text-view.svelte.ts';
 	import TextFilterPanel from './TextFilterPanel.svelte';
+	import Versions from './Versions.svelte';
 	import VolumeDetails from './VolumeDetails.svelte';
 
 	let {
@@ -49,12 +66,19 @@
 		volume: Volume;
 		view: TextView;
 		/** Bring what was chosen into view on the page. */
-		onfollow: (target: PageTarget | null) => void;
+		onfollow: (to: PageTarget | Rect | null) => void;
 		/** Show a block whole on the page. */
 		onshow: (group: string) => void;
 		/** Have its box moved and resized there; null while that cannot be done. */
 		onreshape: ((group: string) => void) | null;
 	} = $props();
+
+	const WAYS = [
+		{ as: 'lines', Icon: ListOrdered },
+		{ as: 'text', Icon: TextAlignStart },
+		{ as: 'compare', Icon: Columns2 },
+	] as const;
+	type Way = (typeof WAYS)[number]['as'];
 
 	const filterId = $props.id();
 	const page = $derived(view.page);
@@ -77,6 +101,20 @@
 	const notes = $derived(
 		notesOn(page, { status, setback: reading.setbackOf(page), phase: engine.told }),
 	);
+
+	const { isFull } = $derived(comparing);
+	const as = $derived<Way>(comparing.isOn ? 'compare' : look.textAs);
+	function showAs(way: Way): void {
+		if (way === 'compare') return comparing.start();
+		comparing.end();
+		look.textAs = way;
+	}
+	/** Give the two texts the window, or their place beside the page again. There, the button for the way back has the keyboard. */
+	async function fill(isFull: boolean): Promise<void> {
+		comparing.fill(isFull);
+		await tick();
+		document.querySelector<HTMLElement>('[data-fill]')?.focus();
+	}
 
 	interface Row {
 		block: ShownBlock;
@@ -177,7 +215,7 @@
 
 	/** Pressed in the panel, beside the line that is being corrected: what is pressed on stays where it is. */
 	function onmousedown({ button, target }: MouseEvent): void {
-		const row = list?.querySelector(`[data-line="${view.editing}"]`);
+		const row = panel.querySelector(`[data-line="${view.editing}"]`);
 		if (button !== 0 || !panel.contains(target as Node) || row?.contains(target as Node)) return;
 		view.press(row?.getBoundingClientRect().height);
 	}
@@ -265,24 +303,41 @@
 {/snippet}
 
 <aside
-	class="border-border bg-card flex h-full w-full min-w-0 flex-col overflow-hidden md:rounded-lg md:border low:overflow-y-auto"
+	class="border-border bg-card @container/text flex h-full w-full min-w-0 flex-col overflow-hidden md:rounded-lg md:border low:overflow-y-auto"
 	aria-label={t('text.label')}
 	data-print="hide"
 	bind:this={panel}
 	{onscroll}
 >
-	{#if page.groups.length > 0}
-		{#if notes.length > 0}
-			<div class="border-border flex flex-col gap-3 border-b p-3"><ReadNotes {page} {notes} /></div>
-		{/if}
-		<div class="flex items-center gap-2 pt-2.5 pr-2 pl-3">
-			<h2 class="text-base">{t('text.title')}</h2>
-			<span class="text-muted-foreground min-w-0 flex-1 truncate text-xs tabular-nums"
-				>{view.narrowed
-					? t('lines.some', { n: view.order.length, total: lineCount })
-					: `${amountOf('regions', page.groups.length)} · ${amountOf('lines', lineCount)}`}</span
+	{#if page.groups.length > 0 && notes.length > 0}
+		<div class="border-border flex flex-col gap-3 border-b p-3"><ReadNotes {page} {notes} /></div>
+	{/if}
+	{#if page.groups.length > 0 || isFull}
+		<div
+			class={[
+				'flex items-center gap-2 pt-2.5 pr-2 pl-3',
+				view.isCompared && 'pb-2.5',
+				isFull && '@max-lg/text:flex-wrap',
+			]}
+		>
+			<h2 class="sr-only">{t('text.title')}</h2>
+			{#if isFull && volume.pages.length > 1}
+				<!-- The tools that it stands among otherwise are not shown. -->
+				<Pager {volume} {page} />
+			{/if}
+			<div
+				class={[
+					'flex min-w-0 flex-1 items-center',
+					isFull && '@max-lg/text:order-last @max-lg/text:basis-full',
+				]}
 			>
-			<div class="flex shrink-0 items-center">
+				{#if view.isCompared && comparing.otherOf(page)}
+					<CompareTools {view} {onfollow} />
+				{:else if page.groups.length > 0}
+					<Versions {page} />
+				{/if}
+			</div>
+			<div class="ml-auto flex shrink-0 items-center">
 				{#if edits.canUndo(page) || edits.canRedo(page)}
 					<Button
 						variant="ghost"
@@ -303,13 +358,65 @@
 						onclick={() => onfollow(view.goBack('redo'))}><Redo2 /></Button
 					>
 				{/if}
-				{@render tool(t('text.copy'), Copy, () => copy({ text: pageText(page) }))}
+				{#if !view.isCompared}
+					{@render tool(t('text.copy'), Copy, () => copy({ text: pageText(page) }))}
+				{/if}
 			</div>
-			<ToggleGroup.Root bind:value={look.textAs} label={t('text.as')} size="sm">
-				<ToggleGroup.Item value="lines">{t('text.as.lines')}</ToggleGroup.Item>
-				<ToggleGroup.Item value="text">{t('text.as.text')}</ToggleGroup.Item>
-			</ToggleGroup.Root>
+			{#if isFull}
+				<Button
+					variant="secondary"
+					size="sm"
+					class="@max-3xl/text:w-7 @max-3xl/text:px-0"
+					aria-keyshortcuts={keyOf(PAGE_KEYS.leave)}
+					data-action="leave-full"
+					data-fill
+					onclick={() => fill(false)}
+					><Minimize2 /><span class="@max-3xl/text:sr-only">{t('compare.full.leave')}</span></Button
+				>
+			{:else}
+				<ToggleGroup.Root
+					bind:value={() => as, (way) => showAs(way as Way)}
+					label={t('text.as')}
+					size="sm"
+				>
+					{#each WAYS as { as, Icon } (as)}
+						<ToggleGroup.Item
+							value={as}
+							class="@max-lg/text:w-7 @max-lg/text:px-0"
+							data-text-as={as}
+							><Icon class="size-3.5 @lg/text:hidden" /><span class="@max-lg/text:sr-only"
+								>{t(`text.as.${as}`)}</span
+							></ToggleGroup.Item
+						>
+					{/each}
+				</ToggleGroup.Root>
+				{#if view.compared}
+					<Button
+						variant="ghost"
+						size="icon-sm"
+						class="-ml-1"
+						aria-label={t('compare.full')}
+						aria-keyshortcuts={keyOf(PAGE_KEYS.compareFull)}
+						data-action="compare-full"
+						data-fill
+						onclick={() => fill(true)}><Maximize2 /></Button
+					>
+				{/if}
+			{/if}
 		</div>
+	{/if}
+	{#if view.isCompared && page.groups.length > 0}
+		<CompareView {view} {onfollow} />
+	{:else}
+		{@render readText()}
+	{/if}
+	<p class="sr-only" aria-live="polite">{view.said}</p>
+
+	{#if !isFull}<VolumeDetails {volume} />{/if}
+</aside>
+
+{#snippet readText()}
+	{#if page.groups.length > 0}
 		<div class="flex items-center gap-1 py-2 pr-2 pl-3">
 			<!-- The field keeps Escape for itself; Enter goes from find to find. -->
 			<div
@@ -363,11 +470,16 @@
 		{#if look.filterOpen && !view.isWritten}
 			<TextFilterPanel id={filterId} {view} {underWay} />
 		{/if}
-		{#if !asText && view.blocks.length > 0}
-			<!-- Over the column at the end of the rows: what its figures are. -->
-			<div
-				class="border-border text-muted-foreground flex h-7 shrink-0 items-center justify-end border-t pr-1 text-xs"
+		<div
+			class="border-border text-muted-foreground flex h-7 shrink-0 items-center justify-between gap-2 border-t pr-1 pl-3 text-xs"
+		>
+			<span class="truncate tabular-nums" data-text-amount
+				>{view.narrowed
+					? t('lines.some', { n: view.order.length, total: lineCount })
+					: `${amountOf('regions', page.groups.length)} · ${amountOf('lines', lineCount)}`}</span
 			>
+			{#if !asText && view.blocks.length > 0}
+				<!-- Over the column at the end of the rows: what its figures are. -->
 				<button
 					type="button"
 					class="focus-visible:ring-ring hover:text-foreground flex h-5 cursor-help items-center gap-1 rounded-sm px-1 outline-none focus-visible:ring-2"
@@ -378,8 +490,8 @@
 						class="size-3"
 					/></button
 				>
-			</div>
-		{/if}
+			{/if}
+		</div>
 	{/if}
 
 	<!-- As a tree it is moved through row by row; running text has nothing for the keyboard to stand on but itself. -->
@@ -474,7 +586,4 @@
 			<SimilarWords bind:query={view.query} finds={view.finds.length > 0} />
 		{/if}
 	</div>
-	<p class="sr-only" aria-live="polite">{view.said}</p>
-
-	<VolumeDetails {volume} />
-</aside>
+{/snippet}

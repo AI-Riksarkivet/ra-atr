@@ -9,7 +9,7 @@
 /* A pane (`lib/ui/panes`) that is too low for a list of its own below the rest: all of it is scrolled as one. */
 @custom-variant low (@container (max-height: 26rem));
 
-/* What a search found in a text: the mark of a highlighter, in no other use. */
+/* What a search found in a text, and what two texts do not have alike: the mark of a highlighter, in no other use. */
 :root {
 	--highlight: oklch(0.72 0.15 75);
 }

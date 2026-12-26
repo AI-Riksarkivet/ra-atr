@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { compareTexts } from './compare/compare.ts';
 import { cellsOf, piecesOf } from './pieces.ts';
 import { rangesOf } from './search.ts';
 
@@ -36,6 +37,30 @@ describe('piecesOf', () => {
 			{ text: '  ', found: 0 },
 			{ text: 'Sy', word: 1, placed: true, unsure: 0.4, found: 0 },
 			{ text: 'ster', word: 1, placed: true, unsure: 0.4 },
+			{ text: ' och' },
+		]);
+	});
+
+	it('marks the words that another text has otherwise, and which letters of them', () => {
+		const apart = (text: string, other: string) => compareTexts([text], [other]).lines[0]!.apart;
+		expect(piecesOf(line, [], apart(line.text, 'Kära Systor och'))).toEqual([
+			{ text: 'Kära', word: 0, placed: true },
+			{ text: '  ' },
+			{ text: 'Syst', word: 1, placed: true, unsure: 0.4, apart: 'word' },
+			{ text: 'e', word: 1, placed: true, unsure: 0.4, apart: 'letters' },
+			{ text: 'r', word: 1, placed: true, unsure: 0.4, apart: 'word' },
+			{ text: ' och' },
+		]);
+		const text = 'Kära och';
+		// The other one has a letter more: there is none here to mark.
+		expect(piecesOf({ text }, [], apart(text, 'Kärra och'))).toEqual([
+			{ text: 'Kära', apart: 'word' },
+			{ text: ' och' },
+		]);
+		// What was found in it is marked as that too.
+		expect(piecesOf({ text }, [[0, 2]], apart(text, 'Min och'))).toEqual([
+			{ text: 'Kä', found: 0, apart: 'letters' },
+			{ text: 'ra', apart: 'letters' },
 			{ text: ' och' },
 		]);
 	});

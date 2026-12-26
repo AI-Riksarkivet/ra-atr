@@ -8,8 +8,11 @@ import type { ImageDocument } from '#lib/types.ts';
 import { tellChange } from './change-notice.svelte.ts';
 import type { TextView } from './text-view.svelte.ts';
 
-/** While a page is written its lines are counted: the words that come last are given to them by their places. */
-export const canRemoveLines = (page: ImageDocument): boolean => !reading.pages.includes(page);
+/**
+ * Whether a person can add lines to the page and remove them. While it is written its lines are counted: the words that
+ * come last are given to them by their places.
+ */
+export const canChangeLines = (page: ImageDocument): boolean => !reading.pages.includes(page);
 
 /** Remove a line, or a block with its lines. What comes after it, or before the last one; null where none is left. */
 export function remove(view: TextView, { group: id, line: lineId }: PageTarget): PageTarget | null {
@@ -36,7 +39,7 @@ export function removeChosen(view: TextView): PageTarget | null {
 	const { chosenGroup, chosenLine, chosenCell } = view.focus;
 	if (chosenCell) view.emptyCell();
 	const group = chosenLine === null ? chosenGroup : view.groupOf(chosenLine)?.id;
-	if (chosenCell || !group || (chosenLine !== null && !canRemoveLines(view.page))) return null;
+	if (chosenCell || !group || (chosenLine !== null && !canChangeLines(view.page))) return null;
 	const next = remove(view, { group, line: chosenLine });
 	view.focus.choose(null);
 	return next && view.choose(next);
