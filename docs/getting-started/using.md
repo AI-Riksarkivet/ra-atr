@@ -149,13 +149,14 @@ If the server stops answering, ra-atr waits and asks it again by itself: after f
 at least every five minutes. The pages keep their places, and the reading goes on without a press when the server is back.
 So you can restart it, or leave a long reading alone overnight. It is the same when the download of a model breaks off.
 
-![The gallery of a volume, of which some pages are read. A box over it says "The server has not answered since", and has the buttons "Try now" and "Read with something else"](../images/away.webp){ width="1080" height="450" loading=lazy }
+![The gallery of a volume, of which some pages are read. A notice in the corner says "The server has not answered since", and has the buttons "Try now" and "Read with something else"](../images/away.webp){ width="1080" height="484" loading=lazy }
 /// caption
 The server was switched off in the middle of a volume. The pages with a blue dot wait for it
 ///
 
 **Try now** asks at once. Meanwhile you can also connect another server under **Read with something else**, and it goes on
-with the pages that are left.
+with the pages that are left. If the notice is in your way, close it. The button with the model's name still says what
+ra-atr waits for, and a press on it shows the rest.
 
 The pages of a volume from Riksarkivet wait in the same way while the archive sends no pictures. Your own files are read
 meanwhile. If the archive has trouble with a single picture, that page is marked **Failed**, and the reading goes on.

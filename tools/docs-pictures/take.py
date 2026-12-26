@@ -668,7 +668,7 @@ def away(camera: Camera) -> None:
     camera.without_server()
     camera.page.locator("[data-away]").first.wait_for(timeout=120_000)
     camera.settle(1500)
-    camera.window(450)
+    camera.window(484)
 
 
 @shot(needs=("models", "card"))

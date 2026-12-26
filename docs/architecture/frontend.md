@@ -729,6 +729,11 @@ speaks of (`workspace/change-notice.svelte.ts`).
 **Reading goes on out of sight.** The header says how far a volume is on every page of the app, and a notice tells when a
 reading has ended while the person was elsewhere (`shell/ReadingEnds.svelte`).
 
+**What the app says by itself moves nothing.** A start, a question, a lost server or a failure can last for hours. The
+notice about it lies over the pages, in the corner where the passing ones come (`shell/EngineNotice.svelte`), and those
+stack above it. A person can close it: the header's button still says it in short, and the dialog behind that in full.
+Only a page without a text says it itself, in the place where the text will be (`workspace/NoText.svelte`).
+
 **The three panes** (`ui/panes/`) keep the sizes that a person gives them, in pixels, and can be shut. Until then the text
 gets what an upright page at full height leaves free, up to 800 pixels. In a window that is narrower than 768 pixels, and
 not much wider than high, the text stands below the page instead of beside it, with sizes of its own.
