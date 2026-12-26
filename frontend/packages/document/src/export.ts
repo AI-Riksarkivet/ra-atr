@@ -83,11 +83,10 @@ export interface ExportedFile {
 
 /** A name that every file system takes, without the image's own extension. */
 export function fileName(name: string): string {
-	const plain = plainName(name)
-		// oxlint-disable-next-line no-control-regex -- these are the characters a file name cannot hold
-		.replace(/[\u0000-\u001f<>:"/\\|?*]+/g, '_')
-		.replace(/^[. ]+|[. ]+$/g, '');
-	return plain || 'page';
+	// oxlint-disable-next-line no-control-regex -- these are the characters a file name cannot hold
+	const plain = plainName(name).replace(/[\u0000-\u001f<>:"/\\|?*]+/g, '_');
+	// No dots and blanks around it.
+	return /[^. ](?:[^]*[^. ])?/.exec(plain)?.[0] ?? 'page';
 }
 
 const encoder = new TextEncoder();

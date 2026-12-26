@@ -489,6 +489,18 @@ describe('an answer that did not end by itself', () => {
 		expect(read('dito dito dito dito')[0]!.lines).toEqual(['dito dito dito dito']);
 	});
 
+	// All of it is read anew with every few letters that come.
+	it.each([' ', '\t', '\n', '0', '_', '. ', '& ', '\\\\ ', '| ', '<br>', '**'])(
+		'holds nothing up where it goes on with %j without end',
+		(again) => {
+			const written = `Kyrkans räkning ${again.repeat(6000 / again.length)}`;
+			const began = performance.now();
+			for (const answer of [written, `<x_0.1><y_0.1>${written}`]) splitBlocks(answer);
+			// It takes some thousandths of a second. With one careless expression it took six seconds.
+			expect(performance.now() - began).toBeLessThan(1000);
+		},
+	);
+
 	it('is open at its end', () => {
 		const answer =
 			'<div data-bbox="1 1 9 9" data-label="Text"><p>ett</p></div>\n<div data-bbox="1 1 9 9" data-label="Text"><p>två';

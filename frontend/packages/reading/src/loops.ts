@@ -27,11 +27,17 @@ function firstCopy(
 	copies: number,
 	least = LEAST,
 ): { from: number; to: number } | null {
+	/** The pieces that the text ends in several copies of, but too few, and how long these are together. */
+	const known: { size: number; length: number }[] = [];
 	for (let size = 1; size <= Math.min(LONGEST, text.length / copies); size++) {
+		// Two or three of such a piece begin again just where it does. A long run of blanks would be gone through anew for
+		// each number of them.
+		if (known.some((one) => size % one.size === 0 && size < one.length)) continue;
 		let from = text.length - size;
 		while (text[from - 1] === text[from - 1 + size]) from--;
 		const length = text.length - from;
 		if (length >= Math.max(least, size * copies)) return { from, to: from + size };
+		if (length >= 2 * size) known.push({ size, length });
 	}
 	return null;
 }

@@ -280,6 +280,13 @@ describe('several pages', () => {
 		expect((await one('hocr')).match(/class="ocr_page"/g)).toHaveLength(3);
 		expect((await exportPages(pages, { format: 'page', ...options })).name).toBe('Volym.zip');
 	});
+	it('have a name that every file system takes', async () => {
+		const named = async (name: string) =>
+			(await exportPages(pages, { format: 'txt', name, joined: true, now: NOW })).name;
+		expect(await named(' .Volym nr. 3: "brev". ')).toBe('Volym nr. 3_ _brev_.txt');
+		expect(await named('A')).toBe('A.txt');
+		expect(await named('. .')).toBe('page.txt');
+	});
 	it('one page is saved under its own name', async () => {
 		const file = await exportPages([linePage()], { format: 'txt', name: 'Volym', now: NOW });
 		expect(file).toMatchObject({ name: 'page.txt', type: 'text/plain' });

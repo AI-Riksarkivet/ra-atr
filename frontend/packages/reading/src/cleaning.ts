@@ -17,7 +17,7 @@ type Box = readonly [number, number, number, number];
 export const NUMBER = String.raw`\d+(?:\.\d+)?`;
 const START = `<x_${NUMBER}><y_${NUMBER}>`;
 /** A block's class, a corner of it, or only one side of a corner. */
-const MARK = new RegExp(`<class_[^>]+>|(${START})|<[xy]_${NUMBER}>`, 'g');
+const MARK = new RegExp(`<class_[^<>]+>|(${START})|<[xy]_${NUMBER}>`, 'g');
 /** What stands behind the corner that closes a block: its class, or nothing while that is still to come. */
 const CLOSES = /<class_|\s*$/y;
 /** text_cleanup.PREFIX. */

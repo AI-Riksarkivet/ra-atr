@@ -315,11 +315,18 @@ describe('a passage', () => {
 			[1, [0, 10]],
 			[2, [0, 6]],
 		]);
-		const asked = ['kvarnen efter', '"kvarnen efter"', '"qwarnen effter"'];
-		expect(asked.map((query) => text.has(query))).toEqual([true, false, true]);
+		// The last is copied with the end of its line.
+		const asked = [
+			'kvarnen efter',
+			'"kvarnen efter"',
+			'"qwarnen effter"',
+			'"qwarnen effter\nsolens"',
+		];
+		expect(asked.map((query) => text.has(query))).toEqual([true, false, true, true]);
 		expect(asked.map((query) => text.finds(query).map(({ how }) => how))).toEqual([
 			['respelled'],
 			[],
+			[undefined],
 			[undefined],
 		]);
 	});

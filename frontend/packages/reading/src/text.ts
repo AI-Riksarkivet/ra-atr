@@ -11,10 +11,11 @@ const CHART_MARKS =
 
 /** The beginning of a mark, at the end of a text that is still being written; `\\\\` is a whole one, a row's end. */
 const BEGUN =
-	/(?:(?<=(?<!\\)(?:\\\\)*)\\[a-z]*(?:\{[a-z]*)?|<\/?[a-z]*|~~?)$|\*\*?(?=_?\p{L}?$)|(?<![\p{L}\p{N}_])_(?=(?:\p{L}[^_\n]*)?$)/giu;
+	/(?:(?=\\[a-z{]*$)(?<=(?<!\\)(?:\\\\)*)\\[a-z]*(?:\{[a-z]*)?|<\/?[a-z]*|~~?)$|\*\*?(?=_?\p{L}?$)|(?<![\p{L}\p{N}_])_(?=(?:\p{L}[^_\n]*)?$)/giu;
 
 /** A row with cells, where nothing begins a table, nor a formula: some readers write only the rows. */
-const isRows = (text: string): boolean => /&.*\\\\/.test(text) && !text.includes('\\begin{');
+const isRows = (text: string): boolean =>
+	/^[^&\n]*&.*\\\\/m.test(text) && !text.includes('\\begin{');
 
 /**
  * A block's lines, a table's rows with a tab between their cells. `at` says where each character stands in `text`, -1

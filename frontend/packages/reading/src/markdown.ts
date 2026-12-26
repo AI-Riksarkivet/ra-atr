@@ -164,7 +164,7 @@ function withoutFormulas(text: string): string {
 /** A formula on lines of its own, and half the marks of one: while more may come, those at the end of a line. */
 const APART = /^([^\S\n]*)\$\$([\s\S]*?)\$\$(?=[^\S\n]*$)/gm;
 const HALF_APART = /\$\$/g;
-const HALF_SO_FAR = /(?<=\S[^\S\n]*)\$\$(?=[^\S\n]*\n)/g;
+const HALF_SO_FAR = /(?=\$)(?<=\S[^\S\n]*)\$\$(?=[^\S\n]*\n)/g;
 
 /** A table that is written as a formula. Both marks are as long as those of a `tabular`. */
 const ARRAY = /\$\$\\begin\{array\}([\s\S]*?)(?:\\end\{array\}\$\$|$(?![\s\S]))/g;
@@ -175,9 +175,9 @@ const TWICE = /&amp;(?=(?:lt|gt|amp|quot|apos|nbsp|#\d+);)/gi;
 
 /** Slanted and strong at once, and slanted, by asterisks; those of a figure or a note stand on the page. */
 const BOTH =
-	/(?<![\p{L}\p{N}*]\uFFFF*)\*{3}(?=[^\s*])([^*\n]*?[^\s*])\*{3}(?!\uFFFF*[\p{L}\p{N}*])/gu;
+	/(?=\*)(?<![\p{L}\p{N}*]\uFFFF*)\*{3}(?=[^\s*])([^*\n]*?[^\s*])\*{3}(?!\uFFFF*[\p{L}\p{N}*])/gu;
 const SLANTED =
-	/(?<![\p{L}\p{N}*]\uFFFF*)\*(?=[^\s*])((?:[^*\n]|\*\*(?=\S)[^*\n]*?\*\*)*?[^\s*])\*(?!\uFFFF*[\p{L}\p{N}*])/gu;
+	/(?=\*)(?<![\p{L}\p{N}*]\uFFFF*)\*(?=[^\s*])((?:[^*\n]|\*\*(?=\S)[^*\n]*?\*\*)*?[^\s*])\*(?!\uFFFF*[\p{L}\p{N}*])/gu;
 /** What Markdown writes behind a `\`, besides what `marks.ts` knows; and a line's end by one. */
 const ESCAPED = /\\([.!+`-])|(?<!\\)\\(?=\n)/g;
 
@@ -192,7 +192,7 @@ const BEGUN = [
 ];
 /** That of a formula, once those that are whole are gone: a sign of dollars that ends one begins none. */
 const FORMULA_BEGUN =
-	/[^\S\n]*(?:(?<!\$[^$\n]{1,200})\$\$?|\\\()[^\S\n]*(?:\{[^{}$\n]*\}?)?[^\S\n]*(?:[\^_][^$\n]{0,30})?$/;
+	/(?<![^\S\n])[^\S\n]*(?:(?=\$)(?<!\$[^$\n]{1,200})\$\$?|\\\()[^\S\n]*(?:\{[^{}$\n]*(?:\}[^\S\n]*)?)?(?:[\^_][^$\n]{0,30})?$/;
 
 /** The items of lists, each with its number or a dash. */
 function withItems(text: string): string {

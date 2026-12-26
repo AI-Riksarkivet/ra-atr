@@ -9,6 +9,10 @@
  *
  * Every step leaves the text as long as it was, with `GONE` where a mark stood. So a character stays where the model
  * wrote it, which tells the tokens it came from; `standing` gathers what is left, with those places.
+ *
+ * All of this is done anew with every few letters that a model writes, and some write a blank or a figure without end.
+ * So an expression that looks back over any number of characters asks first whether its mark is there at all, `(?=\*)`:
+ * otherwise it looks back from every one of them.
  */
 
 /** Stands where a mark stood. It is no character, so no text has it. */
@@ -65,6 +69,8 @@ const TAG = /<\/?(?:su[bp]|[usib]|em|strong|del|ins|strike|mark|small|span|tbc)\
 /** A command around some text, the innermost first; also one whose brace was not closed. */
 const STYLED =
 	/\\(?:multi(?:row|column)\{[^{}]*\}\{[^{}]*\}|thead|makecell|shortstack|mbox|text(?:bf|em|it|rm|sc|strong)|emph|underline|sout|hl)\{([^{}]*)(?:\}|$)/g;
+/** So many of them inside one another are taken off. */
+const DEEP = 8;
 
 /** Strong text, of one line or more. It does not begin behind a number: `0.04**(0.01)` has asterisks of its own. */
 const STRONG = /(?<![\d*])\*\*(?=[^\s*])((?:(?!\*\*)[^])*?[^\s*])\*\*(?!\*)/g;
@@ -73,7 +79,7 @@ const STRONG = /(?<![\d*])\*\*(?=[^\s*])((?:(?!\*\*)[^])*?[^\s*])\*\*(?!\*)/g;
  * nothing else. Asterisks that stand alone or behind a number are on the page: `** p < 0.05`, `0.039***`.
  */
 const HALF_STRONG =
-	/(?<![\d*])\*\*(?=[_\uFFFF]?(?:\p{L}{2}|\d|[(["'“”«»]\S))|(?<=\p{L}\p{N}*|[^\s\p{L}\p{N}*(["“«])\*\*(?=[\s),.;:\uFFFF]|$)|(?<!\*)\*{4}(?=[\p{L}\d])|^(?:[^\S\n]*(?<!\*)\*\*(?!\*))+[^\S\n]*$/gmu;
+	/(?<![\d*])\*\*(?=[_\uFFFF]?(?:\p{L}{2}|\d|[(["'“”«»]\S))|(?=\*)(?<=\p{L}\p{N}*|[^\s\p{L}\p{N}*(["“«])\*\*(?=[\s),.;:\uFFFF]|$)|(?<!\*)\*{4}(?=[\p{L}\d])|^(?:[^\S\n]*(?<!\*)\*\*(?!\*))+[^\S\n]*$/gmu;
 /** Slanted text; a `_` that stands alone is a line to write on, and one inside a word belongs to it. */
 const SLANTED = /(?<![\p{L}\p{N}_])_(?=[^\s_])([^\n]*?[^\s_])_(?![\p{L}\p{N}_])/gu;
 const STRUCK = /~~(?=\S)([^\n]*?\S)~~/g;
@@ -112,7 +118,7 @@ export function unmarked(text: string): string {
 			return gone(tag) + shifted(inside, kind.toLowerCase() === 'p');
 		})
 		.replace(TAG, gone);
-	for (let before = ''; before !== bare;) {
+	for (let [before, i] = ['', 0]; before !== bare && i < DEEP; i++) {
 		before = bare;
 		bare = bare.replace(STYLED, (all, inside: string) =>
 			only(all, inside, all.length - inside.length - (all.endsWith('}') ? 1 : 0)),

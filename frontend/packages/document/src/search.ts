@@ -20,9 +20,10 @@ interface Sought {
 /** Several things are asked for at once where this stands between them. */
 const OR = '|';
 /** Only in this spelling. */
-const QUOTED = /^["“”„«»]\s*(.+?)\s*["“”„«»]$/;
+const QUOTED = /^["“”„«»]([^]+)["“”„«»]$/;
 /** Similar words too: the archive's own search has the same sign for it, there with a number. */
-const LOOSE = /\s*~\d*$/;
+const LOOSE = /~\d*$/;
+const tightened = (part: string): string => part.replace(LOOSE, '').trimEnd();
 /** A "ch" comes down to a "k", which is nearly everywhere. */
 const LEAST = 2;
 
@@ -41,8 +42,8 @@ const partsOf = (query: string): string[] => query.split(OR).map((each) => each.
 const parsed = (query: string): Sought[] =>
 	partsOf(query.toLocaleLowerCase()).flatMap((part) => {
 		const isLoose = LOOSE.test(part);
-		const bare = part.replace(LOOSE, '');
-		const quoted = QUOTED.exec(bare)?.[1];
+		const bare = tightened(part);
+		const quoted = QUOTED.exec(bare)?.[1]?.trim();
 		return inARun(quoted ?? bare).map((text) => {
 			if (quoted !== undefined && !isLoose) return { text, plain: '', like: [] };
 			const plain = spelled(text);
@@ -70,7 +71,7 @@ export function similarIn(query: string): { isAsked: boolean; otherwise: string 
 	const parts = partsOf(query)
 		.filter(Boolean)
 		.map((part) => {
-			const bare = part.replace(LOOSE, '');
+			const bare = tightened(part);
 			return { bare, isLoose: bare !== part, canBe: !QUOTED.test(part) && canBeAlike(bare) };
 		});
 	const open = parts.filter(({ canBe }) => canBe);
