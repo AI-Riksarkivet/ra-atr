@@ -17,9 +17,9 @@
 """Make the browser pack that ra-atr's MiniCPM-OCR worker loads, from a MiniCPM-OCR fine-tune on the Hub.
 
     uv run tools/export-minicpm/export_minicpm.py out/ --check line1.jpg line2.jpg \
-        --fixtures frontend/src/lib
+        --fixtures frontend/app/src/lib
 
-Writes into the output folder (frontend/src/lib/minicpm/pack.ts describes it to the page):
+Writes into the output folder (frontend/app/src/lib/minicpm/pack.ts describes it to the page):
 
   vision_encoder.onnx (+ .onnx_data)        a line's patches -> the rows that stand for it in the prompt.
                                             Weights stored in float16 and widened to float32 when the session
@@ -43,7 +43,7 @@ How the two graphs are made:
 
   The vision half (the tower and the 2 x 2 merger, "4x" mode) is exported from PyTorch for one image a call.
   Two index vectors that depend only on the patch grid are inputs, computed by the page
-  (frontend/src/lib/minicpm/preprocess.ts), so the graph has one dynamic size and no shape arithmetic.
+  (frontend/app/src/lib/minicpm/preprocess.ts), so the graph has one dynamic size and no shape arithmetic.
 
 `--check` reads each line image with PyTorch (`generate`, greedy) and with the exported graphs on onnxruntime,
 in the worker's loop. It fails unless the full-precision graphs give PyTorch's token ids, and reports how the
@@ -670,7 +670,7 @@ def main() -> None:
     parser.add_argument(
         "--check", type=Path, nargs="*", default=[], help="line images to read with PyTorch and the graphs"
     )
-    parser.add_argument("--fixtures", type=Path, help="frontend/src/lib: write the page's test fixtures there")
+    parser.add_argument("--fixtures", type=Path, help="frontend/app/src/lib: write the page's test fixtures there")
     args = parser.parse_args()
     work = args.work or args.out.with_name(args.out.name + "-work")
     work.mkdir(parents=True, exist_ok=True)
