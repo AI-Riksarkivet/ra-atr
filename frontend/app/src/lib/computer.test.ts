@@ -18,8 +18,12 @@ const computer = vi.hoisted(() => ({
 	/** What the app has said of it. */
 	said: [] as unknown[],
 	tell: (_event: { payload: object }): void => {},
-	/** The window is asked to close: resolves with whether it does. */
-	close: async (): Promise<boolean> => true,
+	/** Whether the window waits for the page before it closes. */
+	waits: false,
+	/** The window tells the page that it is to close. */
+	closing: async (): Promise<void> => {},
+	/** What it was told since: that the page has heard, and that it may go. */
+	answers: [] as string[],
 	stopped: 0,
 }));
 const { disk } = computer;
@@ -27,7 +31,13 @@ const { disk } = computer;
 vi.mock('@ui-kit/core/toast', () => ({
 	toast: { success: (_: string, about: object) => void computer.said.push(about) },
 }));
-vi.mock('@tauri-apps/api/core', () => ({ isTauri: () => computer.isApp }));
+vi.mock('@tauri-apps/api/core', () => ({
+	isTauri: () => computer.isApp,
+	invoke: async (_: string, { on }: { on: boolean }) => {
+		computer.waits = on;
+		computer.answers.push(on ? 'waits' : 'goes');
+	},
+}));
 vi.mock('@tauri-apps/api/path', () => ({
 	basename: async (path: string) => path.split('/').at(-1),
 	join: async (...parts: string[]) => parts.join('/'),
@@ -87,25 +97,17 @@ vi.mock('@tauri-apps/api/webview', () => ({
 
 vi.mock('@tauri-apps/api/window', () => ({
 	getCurrentWindow: () => ({
-		onCloseRequested: async (listener: (e: Event) => Promise<void>) => {
-			computer.close = async () => {
-				const e = new Event('close', { cancelable: true });
-				await listener(e);
-				return !e.defaultPrevented;
-			};
-			return () => (computer.stopped += 1);
-		},
+		listen: async (_: string, listener: () => Promise<void>) => void (computer.closing = listener),
+		destroy: async () => void computer.answers.push('closed'),
 	}),
 }));
 
 const names = ({ files, folder }: Dropped) => [files.map(({ name }) => name), folder];
 
-const closesAtOnce = async (): Promise<boolean> => true;
-
 beforeEach(() => {
 	vi.resetModules();
 	Object.assign(computer, { isApp: true, read: [], written: [], stopped: 0, place: '/hem/ny.txt' });
-	Object.assign(computer, { said: [], asked: [], chosen: null, close: closesAtOnce });
+	Object.assign(computer, { said: [], asked: [], chosen: null, waits: false, answers: [] });
 	computer.large.clear();
 	disk.clear();
 	disk.set('/hem/Brev', ['sida 10.jpg', 'sida 2.jpg', 'anteckning.txt', '.thumbnails', 'mapp 2']);
@@ -136,14 +138,38 @@ describe('a window that is closed while there is something to lose', () => {
 	it('is the app to ask on the desktop', async () => {
 		const { askBeforeClosing } = await import('./computer.ts');
 		const stop = askBeforeClosing(mayClose);
-		await vi.waitFor(() => expect(computer.close).not.toBe(closesAtOnce));
+		await vi.waitFor(() => expect(computer.waits).toBe(true));
+		computer.answers = [];
 		mayClose.mockResolvedValueOnce(false);
-		expect(await computer.close()).toBe(false);
+		await computer.closing();
+		expect(computer.answers).toEqual(['waits']);
 		mayClose.mockResolvedValueOnce(true);
-		expect(await computer.close()).toBe(true);
-		expect(computer.stopped).toBe(0);
+		await computer.closing();
+		expect(computer.answers).toEqual(['waits', 'waits', 'closed']);
 		stop();
-		await vi.waitFor(() => expect(computer.stopped).toBe(1));
+		await vi.waitFor(() => expect(computer.waits).toBe(false));
+	});
+
+	it('says that it was heard before the person has answered', async () => {
+		const { askBeforeClosing } = await import('./computer.ts');
+		const { promise, resolve } = Promise.withResolvers<boolean>();
+		askBeforeClosing(() => promise);
+		await vi.waitFor(() => expect(computer.waits).toBe(true));
+		computer.answers = [];
+		const closed = computer.closing();
+		await vi.waitFor(() => expect(computer.answers).toEqual(['waits']));
+		resolve(true);
+		await closed;
+		expect(computer.answers).toEqual(['waits', 'closed']);
+	});
+
+	it('goes on asking when one reason follows another at once', async () => {
+		const { askBeforeClosing } = await import('./computer.ts');
+		const stop = askBeforeClosing(mayClose);
+		stop();
+		askBeforeClosing(mayClose);
+		await vi.waitFor(() => expect(computer.answers).toHaveLength(3));
+		expect(computer.waits).toBe(true);
 	});
 });
 

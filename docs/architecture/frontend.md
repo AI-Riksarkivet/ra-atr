@@ -535,7 +535,8 @@ soon as it is read, and whoever asks for the volume again has the missing ones r
   minutes. For the desktop window on a Mac `backgroundThrottling` in `tauri.conf.json` is to do the same; it has not been
   tried there.
 - **Closing the window asks first**, but only while something would be lost. `shell/at-work.svelte.ts` says what that is,
-  and `askBeforeClosing` in `computer.ts` asks: a browser in words of its own, the desktop window in the app's.
+  and `askBeforeClosing` in `computer.ts` asks: a browser in words of its own, the desktop window in the app's. That
+  window can be closed without an answer when the page has none to give (`src-tauri/src/closing.rs`).
 
 ## What the browser keeps
 

@@ -4,8 +4,10 @@
 // Without this a release build opens a console beside the window on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod closing;
 #[cfg(target_os = "linux")]
 mod models;
+mod window;
 
 fn main() {
     // WebKitGTK leaves out the memory that threads share, without which a model computes on one core. It is left out
@@ -16,9 +18,14 @@ fn main() {
         std::env::set_var("JSC_useSharedArrayBuffer", "1");
     }
     let app = tauri::Builder::default()
+        // First, so that a second copy ends before it has opened anything that is the first one's.
+        .plugin(window::only_one())
+        .plugin(window::remembered())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_opener::init());
+        .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![closing::ask_before_closing])
+        .setup(window::open);
     #[cfg(target_os = "linux")]
     let app = models::serve(app);
     app.run(tauri::generate_context!())

@@ -12,11 +12,14 @@
 	"app": {
 		"windows": [
 			{
-				"title": "ra-atr",
+				"create": false,
+				"visible": false,
+				"title": "RA-ATR",
 				"width": 1440,
 				"height": 900,
 				"minWidth": 380,
 				"minHeight": 520,
+				"preventOverflow": true,
 				"backgroundColor": "#0d0e11",
 				"backgroundThrottling": "disabled"
 			}

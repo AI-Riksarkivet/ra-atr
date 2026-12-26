@@ -3,7 +3,7 @@
  * a folder to open, and what is dropped on the window. The app reads and writes only what the person has named in the
  * computer's own dialog, or dropped.
  */
-import { isTauri } from '@tauri-apps/api/core';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import { toast } from '@ui-kit/core/toast';
 import type { ExportedFile } from '@ra-atr/document';
 import { t } from '#lib/i18n.svelte.ts';
@@ -129,13 +129,35 @@ function askInBrowser(): () => void {
 	return () => removeEventListener('beforeunload', ask);
 }
 
+/** Whoever wants a person asked just now. */
+const asking = new Set<() => Promise<boolean>>();
+let listening: Promise<unknown> | undefined;
+
 function askInWindow(mayClose: () => Promise<boolean>): () => void {
-	const asking = import('@tauri-apps/api/window').then(({ getCurrentWindow }) =>
-		getCurrentWindow().onCloseRequested(async (e) => {
-			if (!(await mayClose())) e.preventDefault();
-		}),
-	);
-	return () => void asking.then((stop) => stop());
+	asking.add(mayClose);
+	listening ??= listenToWindow();
+	void listening.then(tellWindow);
+	return () => {
+		asking.delete(mayClose);
+		void listening!.then(tellWindow);
+	};
+}
+
+/**
+ * The window waits for the page's question for as long as there is somebody who asks, and closes by itself when nobody
+ * does (src-tauri/src/closing.rs).
+ */
+const tellWindow = (): Promise<void> => invoke('ask_before_closing', { on: asking.size > 0 });
+
+async function listenToWindow(): Promise<void> {
+	const { getCurrentWindow } = await import('@tauri-apps/api/window');
+	const window = getCurrentWindow();
+	await window.listen('closing', async () => {
+		// First, that it was heard: the window closes over a page that does not answer.
+		await tellWindow();
+		for (const mayClose of asking) if (!(await mayClose())) return;
+		await window.destroy();
+	});
 }
 
 /**
