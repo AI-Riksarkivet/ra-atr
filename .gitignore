@@ -10,6 +10,9 @@ dist
 # Svelte
 .svelte-kit
 
+# What playwright-cli writes down where it is started
+.playwright-cli/
+
 # Editor
 .vscode/*
 !.vscode/extensions.json
@@ -20,22 +23,21 @@ dist
 # Models (loaded from HuggingFace)
 models/
 *.onnx
-# ...except the page reader's two tiny self-check graphs, which the site serves itself
-!frontend/static/selfcheck/*.onnx
+# ...except the graphs that go with the code: they are small, with no model's weights in them
+!frontend/app/static/**/*.onnx
+!frontend/packages/reading/graphs/*.onnx
 
-# ONNX Runtime's WebAssembly builds, copied from node_modules by frontend/scripts/copy-ort.mjs
-frontend/static/ort/
+# The desktop app's build, and what Tauri writes for itself (frontend/app/src-tauri)
+frontend/app/src-tauri/target/
+frontend/app/src-tauri/gen/
+
+# What the ONNX Runtime and pdf.js fetch while they run, copied from node_modules by frontend/app/scripts/copy-runtimes.mjs
+frontend/app/static/ort/
+frontend/app/static/pdf/
 
 # Build & deploy
 build/
-space/_app/
-space/viewer/
-space/ort/
-space/selfcheck/
-space/*.html
-space/*.jpg
-space/*.svg
-space/*.mp4
+space/*
 !space/README.md
 
 # Docs

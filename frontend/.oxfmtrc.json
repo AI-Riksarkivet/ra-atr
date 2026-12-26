@@ -1,0 +1,21 @@
+{
+	"$schema": "./node_modules/oxfmt/configuration_schema.json",
+	"printWidth": 100,
+	"useTabs": true,
+	"singleQuote": true,
+	"trailingComma": "all",
+	"ignorePatterns": [
+		"**/.svelte-kit/**",
+		"**/build/**",
+		"app/static/**",
+		"patches/**",
+		// Written by tools/export-minicpm, compared byte for byte by the tests.
+		"**/*.fixture.json",
+		// The workbench's, as it publishes it (THIRD_PARTY.md).
+		"packages/reading/src/model-protocol-openapi.json",
+		// The page reader's model code keeps its upstream's formatting, so that a later upstream change can be
+		// diffed in (app/src/lib/reader/PROVENANCE.md).
+		"app/src/lib/reader/**",
+		"packages/reading/src/preprocess.ts"
+	]
+}

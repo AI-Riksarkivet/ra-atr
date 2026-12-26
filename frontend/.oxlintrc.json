@@ -1,0 +1,76 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript"],
+	"jsPlugins": ["@rsvelte/oxlint-plugin"],
+	"extends": ["./node_modules/@rsvelte/oxlint-plugin/recommended.json"],
+	"categories": {
+		"correctness": "error"
+	},
+	"rules": {
+		"typescript/no-explicit-any": "warn",
+		"no-unused-vars": [
+			"error",
+			{
+				"argsIgnorePattern": "^_",
+				"varsIgnorePattern": "^_",
+				"caughtErrorsIgnorePattern": "^_"
+			}
+		],
+		"svelte/require-each-key": "error",
+		"svelte/no-reactive-reassign": "error",
+
+		// Reports every Tailwind utility: it looks for a matching selector in the component's own <style>.
+		"svelte/no-unused-class-name": "off",
+		// Advises "select by ID instead of class", the opposite of a utility-CSS convention.
+		"svelte/consistent-selector-style": "off",
+		// Every hit is a geometry value known only at runtime (a pane's width, a meter's fill).
+		"svelte/no-inline-styles": "off",
+		"svelte/require-optimized-style-attribute": "off",
+		// Prefers `{const …}`, newer than the `{@const …}` used here.
+		"svelte/no-at-const-tags": "off",
+		// Wants the <script> lang attribute omitted; every component here is lang="ts".
+		"svelte/block-lang": "off",
+		// A Map, Set or URL outside reactive code (workers, callbacks) is fine.
+		"svelte/prefer-svelte-reactivity": "off",
+		// In-app links and `goto` go through `resolve()` ($app/paths). The two older rules ask for the `base`
+		// string, which SvelteKit 3 no longer exports.
+		"svelte/no-navigation-without-base": "off",
+		"svelte/no-goto-without-base": "off",
+		"svelte/no-navigation-without-resolve": "error"
+	},
+	"overrides": [
+		{
+			"files": ["**/*.svelte", "**/*.svelte.ts"],
+			"rules": {
+				// oxlint reads a .svelte file's <script> and not its markup, so a variable assigned by
+				// `bind:this={el}` looks unassigned.
+				"no-unassigned-vars": "off",
+				// `$effect(() => …)` is an expression statement.
+				"no-unused-expressions": "off"
+			}
+		},
+		{
+			// Generic components render the address they are handed: the caller resolves it.
+			"files": ["app/src/lib/components/ui/**"],
+			"rules": {
+				"svelte/no-navigation-without-resolve": "off"
+			}
+		},
+		{
+			"files": ["**/*.test.ts"],
+			"rules": {
+				// A test of how a helper handles a constant has to write that constant.
+				"no-constant-binary-expression": "off"
+			}
+		},
+		{
+			// The page reader's model code is kept as its upstream wrote it (app/src/lib/reader/PROVENANCE.md). It sets
+			// a variable to undefined to let go of a model's bytes before the next await.
+			"files": ["app/src/lib/reader/**"],
+			"rules": {
+				"no-useless-assignment": "off"
+			}
+		}
+	],
+	"ignorePatterns": ["**/.svelte-kit/**", "**/build/**", "app/static/**"]
+}

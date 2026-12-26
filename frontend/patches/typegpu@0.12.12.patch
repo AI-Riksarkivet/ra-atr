@@ -1,0 +1,29 @@
+diff --git a/core/function/fnCore.js b/core/function/fnCore.js
+index 0ebf9405e62282f59f83d5f8f671fc77bf828d47..2b7fe4cd34e6bfc7e4fe3b2c0ddbd520b124bfe8 100644
+--- a/core/function/fnCore.js
++++ b/core/function/fnCore.js
+@@ -56,11 +56,20 @@ export function createFnCore(implementation, functionType, workgroupSize) {
+                             throw new Error(`Invalid argument name "${arg.schemaKey}", the identifier is a reserved keyword.`);
+                         }
+                     }
++                    // A fragment's varyings are not positional: `separateBuiltins` gathers them into the struct the
++                    // header names `in`, so the body reads them as `in.<field>`. Each is named here as itself, so the
++                    // externals pass keeps it as written instead of warning that `in.<field>` is an omitted external.
++                    const varyings = entryInput.dataSchema && isWgslStruct(entryInput.dataSchema)
++                        ? Object.keys(entryInput.dataSchema.propTypes).map((key) => [key, new ResolvableString(`in.${key}`)])
++                        : [];
+                     this.setExternals('args', {
+-                        in: Object.fromEntries(entryInput.positionalArgs.map((a) => [
+-                            a.schemaKey,
+-                            new ResolvableString(a.schemaKey),
+-                        ])),
++                        in: Object.fromEntries([
++                            ...varyings,
++                            ...entryInput.positionalArgs.map((a) => [
++                                a.schemaKey,
++                                new ResolvableString(a.schemaKey),
++                            ]),
++                        ]),
+                     });
+                 }
+                 const replacedImpl = replaceExternalsInWgsl(ctx, mergeFunctionExternals(externals), implementation);

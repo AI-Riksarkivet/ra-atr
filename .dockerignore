@@ -1,0 +1,13 @@
+# The image installs and builds for itself: nothing built or installed on the host goes into it.
+.git
+.worktrees
+.claude
+**/node_modules
+**/.svelte-kit
+frontend/app/build
+frontend/app/static/ort
+frontend/app/static/pdf
+frontend/app/src-tauri
+frontend/packages/*/dist
+**/.env
+**/.env.*
