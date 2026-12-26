@@ -2417,6 +2417,11 @@ repeats in its <code>configmap.yaml</code>):</p>
   ask for everything else at each visit. Compressed, the runtime with WebGPU is 9 MB instead of 29, and in Chrome and Edge
   5 instead of 18.</li>
 </ul>
+<p><strong>A private Space of Hugging Face</strong> opens the app in a frame, with a signature in the address (<code>?__sign=…</code>). It refuses
+every request that carries the signature neither in its own address nor in that of whoever asks. So the app's address
+keeps it (<code>lib/private-space.ts</code>), and workers and the stylesheet get it into theirs, because they ask for files by
+themselves. Each part of the app is asked for by the page before a script imports it (<code>modulePreload</code> in
+<code>vite.config.ts</code>).</p>
 <h2 id="the-interface">The interface<a class="headerlink" href="#the-interface" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

@@ -530,6 +530,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#in-a-space-of-your-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        In a Space of Your Own
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#make-targets" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1078,6 +1089,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#in-a-space-of-your-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        In a Space of Your Own
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#make-targets" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1208,6 +1230,15 @@ what to do when yours does not.</p>
 <h3 id="search-backend">Search Backend<a class="headerlink" href="#search-backend" title="Permanent link">&para;</a></h3>
 <p>Searching the archive's catalogue, and saving text to a server, need a search backend at <code>localhost:8000</code>. Without one
 the app leaves both out. See <a href="configuration/#search-backend">Configuration</a>.</p>
+<h2 id="in-a-space-of-your-own">In a Space of Your Own<a class="headerlink" href="#in-a-space-of-your-own" title="Permanent link">&para;</a></h2>
+<p>ra-atr is a static site, so a static <a href="https://huggingface.co/docs/hub/spaces-sdks-static">Space</a> on Hugging Face can hold
+it, free of charge. A private Space is open to you and those you share it with. Create it with the
+<a href="https://huggingface.co/docs/huggingface_hub/guides/cli"><code>hf</code> command</a>, and put the app there:</p>
+<div class="highlight"><pre><span></span><code>hf<span class="w"> </span>auth<span class="w"> </span>login
+hf<span class="w"> </span>repos<span class="w"> </span>create<span class="w"> </span>you/ra-atr<span class="w"> </span>--type<span class="w"> </span>space<span class="w"> </span>--space-sdk<span class="w"> </span>static<span class="w"> </span>--private
+make<span class="w"> </span>deploy<span class="w"> </span><span class="nv">SPACE</span><span class="o">=</span>you/ra-atr
+</code></pre></div>
+<p>The models and the pages stay in your browser there too.</p>
 <h2 id="make-targets">Make Targets<a class="headerlink" href="#make-targets" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1247,7 +1278,7 @@ the app leaves both out. See <a href="configuration/#search-backend">Configurati
 </tr>
 <tr>
 <td><code>make deploy</code></td>
-<td>Build and deploy to HF Space</td>
+<td>Build and deploy to Riksarkivet's public Space, or to <a href="#in-a-space-of-your-own">your own</a> with <code>SPACE=you/ra-atr</code></td>
 </tr>
 <tr>
 <td><code>make fmt</code></td>
