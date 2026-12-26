@@ -1,0 +1,216 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+	ArchiveError,
+	fetchPageImage,
+	findVolume,
+	pageImageUrl,
+	pageThumbUrl,
+	pictureIdIn,
+	volumeOf,
+} from './archive.ts';
+
+afterEach(() => {
+	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
+});
+
+describe('pictureIdIn', () => {
+	it('takes a volume id and a page id, in either case', () => {
+		expect(pictureIdIn(' R0001203 ')).toEqual({ id: 'R0001203' });
+		expect(pictureIdIn('c0102576_00014')).toEqual({ id: 'C0102576', page: 14 });
+	});
+
+	it('takes an id without a letter, as the church books have', () => {
+		expect(pictureIdIn('00113203')).toEqual({ id: '00113203' });
+		expect(pictureIdIn('40006558_00037')).toEqual({ id: '40006558', page: 37 });
+		expect(pictureIdIn('https://sok.riksarkivet.se/bildvisning/00113203_00045')).toEqual({
+			id: '00113203',
+			page: 45,
+		});
+	});
+
+	it('takes the addresses of the archive', () => {
+		for (const url of [
+			'https://sok.riksarkivet.se/bildvisning/R0001203_00003',
+			'https://sok.riksarkivet.se/bildvisning/R0001203_00003?partner=x#?c=0',
+			'https://lbiiif.riksarkivet.se/arkis!R0001203_00003/full/max/0/default.jpg',
+			'https://lbiiif.riksarkivet.se/arkis%21R0001203_00003/info.json',
+		])
+			expect(pictureIdIn(url)).toEqual({ id: 'R0001203', page: 3 });
+		expect(pictureIdIn('https://lbiiif.riksarkivet.se/arkis!R0001203/manifest')).toEqual({
+			id: 'R0001203',
+		});
+	});
+
+	it('leaves a reference code to the catalogue', () => {
+		expect(pictureIdIn('SE/RA/310187/1')).toBeNull();
+		expect(pictureIdIn('SE/KrA/0425:15/2')).toBeNull();
+		expect(pictureIdIn('SE/RA/12345678/2')).toBeNull();
+	});
+});
+
+describe('volumeOf', () => {
+	const both = (sv: string, en: string) => ({ sv: [sv], en: [en] });
+	const manifest = {
+		label: both('Kommissorialrätt, SE/RA/310187/1 (1676-1677)', 'Kommissorialrätt, …'),
+		metadata: [
+			{ label: both('Arkiv', 'Archive'), value: { none: ['Kommissorialrätt i Stockholm'] } },
+			{ label: both('Referenskod', 'Reference code'), value: { none: ['SE/RA/310187/1'] } },
+			{ label: both('Datering', 'Date'), value: { none: ['1676-1677'] } },
+		],
+		items: [
+			{ id: 'https://x/arkis!R0001203_00001/canvas', width: 4893, height: 3712 },
+			{ id: 'https://x/arkis!R0001203_00003/canvas' },
+		],
+	};
+
+	it('takes the archive, the reference code and the date', () => {
+		expect(volumeOf('R0001203', manifest)).toMatchObject({
+			title: 'Kommissorialrätt i Stockholm',
+			reference: 'SE/RA/310187/1',
+			date: '1676-1677',
+		});
+	});
+
+	it('numbers the pages as the pictures are numbered, not by their place', () => {
+		expect(volumeOf('R0001203', manifest).pages).toEqual([
+			{ number: 1, size: { width: 4893, height: 3712 } },
+			{ number: 3, size: undefined },
+		]);
+		expect(pageImageUrl('R0001203', 3)).toBe(
+			'https://lbiiif.riksarkivet.se/arkis!R0001203_00003/full/max/0/default.jpg',
+		);
+	});
+
+	it('falls back to the label, the reference code, then the id, for a manifest that says little', () => {
+		const [, reference] = manifest.metadata;
+		expect(volumeOf('R1', { label: { none: ['En volym'] } }).title).toBe('En volym');
+		expect(volumeOf('R1', { metadata: [reference!] }).title).toBe('SE/RA/310187/1');
+		expect(volumeOf('R1', {}).title).toBe('R1');
+	});
+
+	it('numbers pictures by their place where they have no number, and gives no half a size', () => {
+		const items = [
+			{ id: 'https://x/a', width: 10 },
+			{ id: 'https://x/b', height: 10 },
+		];
+		expect(volumeOf('R1', { items }).pages).toEqual([
+			{ number: 1, size: undefined },
+			{ number: 2, size: undefined },
+		]);
+	});
+});
+
+describe('a page’s picture', () => {
+	it('is asked for whole, small, or as a part of the scan that is turned upright', () => {
+		const picture = 'https://lbiiif.riksarkivet.se/arkis!R0001203_00007';
+		expect(pageImageUrl('R0001203', 7)).toBe(`${picture}/full/max/0/default.jpg`);
+		expect(pageThumbUrl('R0001203', 7, 440)).toBe(`${picture}/full/,440/0/default.jpg`);
+		const rect = { x: 10, y: 20, w: 300, h: 400 };
+		const part = { rect, turn: 90, scan: { width: 1000, height: 800 } } as const;
+		expect(pageImageUrl('R0001203', 7, part)).toBe(`${picture}/10,20,300,400/max/90/default.jpg`);
+	});
+
+	it('is none where the archive answers with something else', async () => {
+		const answer = (body: string, type: string, status = 200) =>
+			vi.stubGlobal(
+				'fetch',
+				async () => new Response(body, { status, headers: { 'content-type': type } }),
+			);
+		answer('a picture', 'image/jpeg');
+		expect(await (await fetchPageImage('R0001203', 7))?.text()).toBe('a picture');
+		answer('a picture', 'image/jpeg', 403);
+		expect(await fetchPageImage('R0001203', 7)).toBeNull();
+		answer('Not here', 'text/html');
+		expect(await fetchPageImage('R0001203', 7)).toBeNull();
+	});
+});
+
+describe('findVolume', () => {
+	const answers = (answer: (url: string) => Promise<Response>) =>
+		vi.stubGlobal(
+			'fetch',
+			vi.fn((url: string, init: RequestInit) =>
+				init.signal?.aborted ? Promise.reject(init.signal.reason) : answer(url),
+			),
+		);
+	const problem = (text: string) =>
+		findVolume(text).then(
+			() => 'found',
+			(error) => (error instanceof ArchiveError ? `${error.problem} ${error.asked}` : error),
+		);
+
+	it('opens a volume by its pictures’ id without asking the catalogue', async () => {
+		answers(async () =>
+			Response.json({ items: [{ id: 'https://x/arkis!R0001203_00003/canvas' }] }),
+		);
+		expect(await findVolume('R0001203_00003')).toMatchObject({
+			volume: { id: 'R0001203', pages: [{ number: 3 }] },
+			page: 3,
+		});
+		expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toEqual([
+			'https://lbiiif.riksarkivet.se/arkis!R0001203/manifest',
+		]);
+	});
+
+	/** The catalogue's record of a volume, with these links in it. */
+	const record = (links: string) =>
+		`<?xml version="1.0" encoding="utf-8"?>
+		<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><GetRecord><record><metadata>
+		<ead xmlns="urn:isbn:1-931666-22-9" xmlns:xlink="http://www.w3.org/1999/xlink"><archdesc><did>
+			<unitid type="call number">SE/RA/310187/1</unitid>${links}
+		</did></archdesc></ead></metadata></record></GetRecord></OAI-PMH>`;
+	const catalogue = (says: string, status = 200) =>
+		answers(async (url) =>
+			url.startsWith('https://oai-pmh.')
+				? new Response(says, { status })
+				: Response.json({ items: [{ id: 'https://x/arkis!R0001203_00001/canvas' }] }),
+		);
+
+	it('asks the catalogue for the pictures of a reference code', async () => {
+		catalogue(
+			record(`<dao xlink:role="SERVICE" xlink:href="https://lbiiif.riksarkivet.se" xlink:title="service"/>
+				<dao xlink:role="TEXT" xlink:href="https://sok.riksarkivet.se/bildvisning/R0001203?partner=ape"/>
+				<dao xlink:role="IMAGE" xlink:href="https://lbiiif.riksarkivet.se/arkis!R0009999_00319/full/max/0/default.jpg"/>`),
+		);
+		expect(await findVolume(' SE/RA/310187/1 ')).toMatchObject({ volume: { id: 'R0001203' } });
+		expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toEqual([
+			'https://oai-pmh.riksarkivet.se/OAI?verb=GetRecord&identifier=SE%2FRA%2F310187%2F1&metadataPrefix=oai_ape_ead',
+			'https://lbiiif.riksarkivet.se/arkis!R0001203/manifest',
+		]);
+	});
+
+	it('takes a link however the record writes it', async () => {
+		catalogue(
+			record(`<ead:dao\n\txlink:role='TEXT'\n\txlink:href = 'https://x/R0001203'></ead:dao>`),
+		);
+		expect(await findVolume('SE/RA/310187/1')).toMatchObject({ volume: { id: 'R0001203' } });
+	});
+
+	it('tells an unknown reference code from a volume without pictures', async () => {
+		catalogue(`<OAI-PMH><error code="idDoesNotExist">No such record</error></OAI-PMH>`);
+		expect(await problem('SE/RA/1/1')).toBe('unknown SE/RA/1/1');
+		catalogue('', 404);
+		expect(await problem('SE/RA/1/1')).toBe('unknown SE/RA/1/1');
+		catalogue(record(''));
+		expect(await problem('SE/RA/310187/1')).toBe('none SE/RA/310187/1');
+	});
+
+	it('tells a catalogue that never answers from pictures that do not', async () => {
+		answers(() => new Promise(() => {}));
+		vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort());
+		expect(await problem('SE/RA/310187/1')).toBe('catalogue SE/RA/310187/1');
+		expect(await problem('R0001203')).toBe('pictures R0001203');
+		vi.restoreAllMocks();
+
+		answers(async () => new Response('', { status: 500 }));
+		expect(await problem('R0001203')).toBe('pictures R0001203');
+	});
+
+	it('says that there are no pictures', async () => {
+		answers(async () => new Response('', { status: 404 }));
+		expect(await problem('R0001203')).toBe('none R0001203');
+		answers(async () => Response.json({ items: [] }));
+		expect(await problem('R0001203')).toBe('none R0001203');
+	});
+});

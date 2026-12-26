@@ -1,0 +1,152 @@
+/** Volumes and page pictures of Riksarkivet's: its catalogue record (OAI-PMH) and its pictures (IIIF). */
+import type { Part, Size } from '@ra-atr/document';
+
+const OAI_PMH_BASE = 'https://oai-pmh.riksarkivet.se/OAI';
+const IIIF_BASE = 'https://lbiiif.riksarkivet.se';
+
+export interface ArchiveVolume {
+	/** The pictures' id, `R0001203`. */
+	id: string;
+	/** What the archive calls it, `SE/RA/310187/1`. */
+	reference?: string;
+	title: string;
+	date?: string;
+	/** One a picture, in their order; the size is the archive's own word for it. */
+	pages: { number: number; size?: Size }[];
+}
+
+/** Why a volume cannot be opened. */
+export type ArchiveProblem =
+	/** The catalogue does not answer. Only it knows the reference codes; the pictures do without it. */
+	| 'catalogue'
+	/** The server with the pictures does not answer. */
+	| 'pictures'
+	/** The catalogue has no such reference code. */
+	| 'unknown'
+	/** There are no pictures of the volume. */
+	| 'none';
+
+export class ArchiveError extends Error {
+	readonly problem: ArchiveProblem;
+	/** What was asked for: a reference code, or the pictures' id. */
+	readonly asked: string;
+
+	constructor(problem: ArchiveProblem, asked: string) {
+		super(`Riksarkivet says ${problem}: "${asked}"`);
+		this.name = 'ArchiveError';
+		this.problem = problem;
+		this.asked = asked;
+	}
+}
+
+/** How long to wait for an answer that normally takes less than a second. */
+const PATIENCE = 12_000;
+
+/** Ask one of the archive's servers. Not getting an answer in time is a `problem` like any other failure to answer. */
+async function ask(url: string, problem: ArchiveProblem, asked: string): Promise<Response> {
+	const res = await fetch(url, { signal: AbortSignal.timeout(PATIENCE) }).catch(() => null);
+	if (!res || res.status >= 500) throw new ArchiveError(problem, asked);
+	return res;
+}
+
+/** What a person may have pasted: an id, `R0001203` or `00113203`, a page's id, or an address with one of them in it. */
+const PICTURE_ID = /(?:^|[/!]|%21)([A-Z]\d{5,}|\d{8})(?:_(\d{5}))?(?=$|[/?#_])/i;
+/** It begins with the country, `SE/`. The number of an archive in it is not a picture's. */
+const REFERENCE_CODE = /^[A-Z]{2}\//i;
+
+/** The pictures' id in `text`, and the page it points at; null when it holds none and must be a reference code. */
+export function pictureIdIn(text: string): { id: string; page?: number } | null {
+	const said = text.trim();
+	const [, id, page] = (!REFERENCE_CODE.test(said) && PICTURE_ID.exec(said)) || [];
+	return id ? { id: id.toUpperCase(), ...(page ? { page: Number(page) } : {}) } : null;
+}
+
+/** A link from a record to its pictures. The record is XML, which only a browser could take apart as such. */
+const LINK = /<(?:\w+:)?dao\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+/** What stands there instead of a record that the catalogue does not have. */
+const NO_RECORD = /<(?:\w+:)?error\b/;
+
+/** The pictures' id of a volume, from its reference code. */
+async function lookUp(reference: string): Promise<string> {
+	const res = await ask(
+		`${OAI_PMH_BASE}?verb=GetRecord&identifier=${encodeURIComponent(reference)}&metadataPrefix=oai_ape_ead`,
+		'catalogue',
+		reference,
+	);
+	const record = await res.text();
+	if (!res.ok || NO_RECORD.test(record)) throw new ArchiveError('unknown', reference);
+	for (const [, double, single] of record.matchAll(LINK)) {
+		const found = pictureIdIn(double ?? single ?? '');
+		if (found) return found.id;
+	}
+	throw new ArchiveError('none', reference);
+}
+
+type Words = Partial<Record<string, string[]>>;
+const first = (words: Words | undefined): string | undefined =>
+	words && Object.values(words).find((of) => of?.length)?.[0];
+
+interface Manifest {
+	label?: Words;
+	metadata?: { label: Words; value: Words }[];
+	items?: { id: string; width?: number; height?: number }[];
+}
+
+/** What a IIIF manifest says of a volume. */
+export function volumeOf(id: string, manifest: Manifest): ArchiveVolume {
+	const said = (name: string) =>
+		first(manifest.metadata?.find(({ label }) => label.en?.[0] === name)?.value);
+	const reference = said('Reference code');
+	return {
+		id,
+		reference,
+		title: said('Archive') ?? first(manifest.label) ?? reference ?? id,
+		date: said('Date'),
+		pages: (manifest.items ?? []).map(({ id: canvas, width, height }, i) => ({
+			// The picture's own number, which is not its place where a volume lacks one.
+			number: Number(/_(\d{5})\//.exec(canvas)?.[1] ?? i + 1),
+			size: width && height ? { width, height } : undefined,
+		})),
+	};
+}
+
+/**
+ * The volume that `text` names, by its pictures' id, an address with it, or its reference code; and the page. Rejects
+ * with an `ArchiveError` when there is none, or when the archive does not answer.
+ */
+export async function findVolume(text: string): Promise<{ volume: ArchiveVolume; page?: number }> {
+	const named = pictureIdIn(text);
+	const id = named?.id ?? (await lookUp(text.trim()));
+	const res = await ask(`${IIIF_BASE}/arkis!${id}/manifest`, 'pictures', id);
+	if (!res.ok) throw new ArchiveError('none', id);
+	const volume = volumeOf(id, (await res.json()) as Manifest);
+	if (volume.pages.length === 0) throw new ArchiveError('none', id);
+	return { volume, page: named?.page };
+}
+
+/** `size` as IIIF writes it; `part`: that part of the picture alone, upright. */
+function pictureUrl(volumeId: string, page: number, size: string, part?: Part): string {
+	const { rect, turn = 0 } = part ?? {};
+	const region = rect ? [rect.x, rect.y, rect.w, rect.h].join(',') : 'full';
+	const picture = `${volumeId}_${String(page).padStart(5, '0')}`;
+	return `${IIIF_BASE}/arkis!${picture}/${region}/${size}/${turn}/default.jpg`;
+}
+
+/** Where the archive publishes a page's picture. */
+export const pageImageUrl = (volumeId: string, page: number, part?: Part): string =>
+	pictureUrl(volumeId, page, 'max', part);
+
+/** Where it publishes a small copy, `height` pixels high. */
+export const pageThumbUrl = (volumeId: string, page: number, height: number): string =>
+	pictureUrl(volumeId, page, `,${height}`);
+
+/** A page's picture, or a part of it; null when the archive has none there. */
+export async function fetchPageImage(
+	volumeId: string,
+	page: number,
+	part?: Part,
+): Promise<Blob | null> {
+	const res = await fetch(pageImageUrl(volumeId, page, part));
+	if (!res.ok || !res.headers.get('content-type')?.startsWith('image/')) return null;
+	return res.blob();
+}
