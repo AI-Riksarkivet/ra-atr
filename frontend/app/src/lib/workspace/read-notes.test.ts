@@ -40,6 +40,15 @@ describe('what there is to say of a page', () => {
 		expect(kinds(page(), { ...away, status: 'read' })).toEqual([]);
 	});
 
+	it('is that the archive gives no pictures, where the page waits for its own', () => {
+		const picturesAway = true;
+		expect(kinds(page(), { status: 'waiting', picturesAway })).toEqual(['pictures']);
+		expect(kinds(page(), { status: 'read', picturesAway })).toEqual([]);
+		// What reads comes first: with that away the picture is of no use.
+		const both = { phase: 'away', picturesAway } as const;
+		expect(kinds(page(), { ...both, status: 'waiting' })).toEqual(['engine']);
+	});
+
 	it('is what the engine asks, and that it cannot be started, whatever page is open', () => {
 		expect(kinds(page(), { phase: 'asking' })).toEqual(['engine']);
 		expect(kinds(page(), { phase: 'failed' })).toEqual(['engine']);

@@ -31,8 +31,8 @@ export class ArchiveError extends Error {
 	/** What was asked for: a reference code, or the pictures' id. */
 	readonly asked: string;
 
-	constructor(problem: ArchiveProblem, asked: string) {
-		super(`Riksarkivet says ${problem}: "${asked}"`);
+	constructor(problem: ArchiveProblem, asked: string, options?: ErrorOptions) {
+		super(`Riksarkivet says ${problem}: "${asked}"`, options);
 		this.name = 'ArchiveError';
 		this.problem = problem;
 		this.asked = asked;
@@ -41,6 +41,8 @@ export class ArchiveError extends Error {
 
 /** How long to wait for an answer that normally takes less than a second. */
 const PATIENCE = 12_000;
+/** And for the beginning of a whole picture, which is made when it is asked for, or for more of it. */
+const PICTURE_PATIENCE = 60_000;
 
 /** Ask one of the archive's servers. Not getting an answer in time is a `problem` like any other failure to answer. */
 async function ask(url: string, problem: ArchiveProblem, asked: string): Promise<Response> {
@@ -140,13 +142,54 @@ export const pageImageUrl = (volumeId: string, page: number, part?: Part): strin
 export const pageThumbUrl = (volumeId: string, page: number, height: number): string =>
 	pictureUrl(volumeId, page, `,${height}`);
 
-/** A page's picture, or a part of it; null when the archive has none there. */
+const isPicture = ({ ok, headers }: Response): boolean =>
+	ok && !!headers.get('content-type')?.startsWith('image/');
+
+/**
+ * A page's picture, or a part of it; null when the archive has none there. Rejects with an `ArchiveError` when it does
+ * not answer, has too much to do, or breaks off.
+ */
 export async function fetchPageImage(
 	volumeId: string,
 	page: number,
 	part?: Part,
 ): Promise<Blob | null> {
-	const res = await fetch(pageImageUrl(volumeId, page, part));
-	if (!res.ok || !res.headers.get('content-type')?.startsWith('image/')) return null;
-	return res.blob();
+	const silent = new AbortController();
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const listen = (): void => {
+		clearTimeout(timer);
+		timer = setTimeout(() => silent.abort(), PICTURE_PATIENCE);
+	};
+	try {
+		listen();
+		const res = await fetch(pageImageUrl(volumeId, page, part), { signal: silent.signal });
+		if (res.status === 429 || res.status >= 500) throw new Error(`HTTP ${res.status}`);
+		if (!isPicture(res)) return null;
+		// Over a slow line it may take minutes, but not without a word.
+		const pieces: Uint8Array<ArrayBuffer>[] = [];
+		const body = res.body!.getReader();
+		for (let read = await body.read(); !read.done; read = await body.read()) {
+			listen();
+			pieces.push(read.value);
+		}
+		return new Blob(pieces, { type: res.headers.get('content-type')! });
+	} catch (cause) {
+		throw new ArchiveError('pictures', volumeId, { cause });
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+/** Whether the archive gives the picture of any of these pages now. No more than its beginning is fetched. */
+export async function givesPictures(volumeId: string, pages: readonly number[]): Promise<boolean> {
+	for (const page of pages) {
+		const res = await fetch(pageImageUrl(volumeId, page), {
+			// What the browser has kept says nothing of the archive.
+			cache: 'no-store',
+			signal: AbortSignal.timeout(PATIENCE),
+		}).catch(() => null);
+		void res?.body?.cancel().catch(() => {});
+		if (res && isPicture(res)) return true;
+	}
+	return false;
 }

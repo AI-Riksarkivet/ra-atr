@@ -3,6 +3,7 @@
 	import * as Alert from '@ui-kit/core/alert';
 	import { Button } from '@ui-kit/core/button';
 	import { amountOf } from '#lib/amounts.ts';
+	import AwayNote from '#lib/engine/AwayNote.svelte';
 	import EngineState from '#lib/engine/EngineState.svelte';
 	import FailureNote from '#lib/engine/FailureNote.svelte';
 	import { reading } from '#lib/engine/reading.svelte.ts';
@@ -28,6 +29,8 @@
 	{#if note.kind === 'engine'}
 		{const failed = $derived(notes.some(({ kind }) => kind === 'failed' || kind === 'setback'))}
 		<EngineState apart onretry={failed || page.failure ? () => tryAgain() : undefined} />
+	{:else if note.kind === 'pictures'}
+		<AwayNote apart pictures />
 	{:else if note.kind === 'waiting'}
 		<p class="text-muted-foreground text-xs" data-read-status="waiting">
 			{t('text.waiting')}. {ahead > 0 ? amountOf('read.before', ahead) : ''}

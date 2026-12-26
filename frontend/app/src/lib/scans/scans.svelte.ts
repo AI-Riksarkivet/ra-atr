@@ -29,8 +29,11 @@ interface Look {
 	/** The scan's first page. */
 	page: ImageDocument;
 	asked: Asked;
-	looked: Promise<void>;
-	done: () => void;
+	/** Its picture is here, and only what that shows is still to be found out. */
+	hasPicture: boolean;
+	/** Whether there was a picture to look at. */
+	looked: Promise<boolean>;
+	done: (hadPicture: boolean) => void;
 }
 
 class Scans {
@@ -81,10 +84,13 @@ class Scans {
 		if (!same) edits.arrange(first, parts, false);
 	}
 
-	/** Find out what the page's scan shows, once: it is kept with its first page (`finding`). */
-	look(page: ImageDocument, asked: Asked = 'awaited'): Promise<void> {
+	/**
+	 * Find out what the page's scan shows, once: it is kept with its first page (`finding`). Says whether there was a
+	 * picture to look at; without one it is looked at when it is asked for again.
+	 */
+	look(page: ImageDocument, asked: Asked = 'awaited'): Promise<boolean> {
 		const [first] = library.pagesBeside(page);
-		if (!first || first.finding) return Promise.resolve();
+		if (!first || first.finding) return Promise.resolve(true);
 		const known = this.#looks.get(first);
 		if (known) {
 			if (ASKS.indexOf(asked) > ASKS.indexOf(known.asked)) known.asked = asked;
@@ -92,8 +98,8 @@ class Scans {
 			if (this.#waiting.delete(known)) this.#waiting.add(known);
 			return known.looked;
 		}
-		const { promise: looked, resolve: done } = Promise.withResolvers<void>();
-		const look: Look = { page: first, asked, looked, done };
+		const { promise: looked, resolve: done } = Promise.withResolvers<boolean>();
+		const look: Look = { page: first, asked, hasPicture: false, looked, done };
 		this.#looks.set(first, look);
 		this.#waiting.add(look);
 		void this.#work();
@@ -115,13 +121,22 @@ class Scans {
 		}
 	}
 
-	/** The whole of the page is about to be read: its scan is made into its pages now, unless that takes too long. */
-	async settle(page: ImageDocument, tooLong: AbortSignal): Promise<void> {
-		if (!this.isOn || tooLong.aborted) return;
-		const { promise: over, resolve } = Promise.withResolvers<void>();
-		tooLong.addEventListener('abort', () => resolve(), { once: true });
-		const arranged = this.look(page).then(() => this.#arrange(page, () => !tooLong.aborted));
-		await Promise.race([arranged, over]);
+	/**
+	 * The whole of the page is about to be read: its scan is made into its pages now, unless that takes too long. False
+	 * where this is to be done once more: its picture did not come, or not in time, to be looked at or measured.
+	 */
+	settle(page: ImageDocument, tooLong: AbortSignal): Promise<boolean> {
+		if (!this.isOn || tooLong.aborted) return Promise.resolve(true);
+		const { promise: over, resolve } = Promise.withResolvers<boolean>();
+		const arranged = this.look(page).then(async (hadPicture) => {
+			await this.#arrange(page, () => !tooLong.aborted);
+			return hadPicture && !this.offered(page);
+		});
+		const [first = page] = library.pagesBeside(page);
+		const look = this.#looks.get(first);
+		const end = () => resolve(look?.hasPicture !== false && !this.offered(page));
+		tooLong.addEventListener('abort', end, { once: true });
+		return Promise.race([arranged, over]);
 	}
 
 	/**
@@ -159,13 +174,15 @@ class Scans {
 			const { page } = look;
 			// Its volume may have been closed.
 			const picture = library.page(page.id) === page && (await library.smallPicture(page));
+			look.hasPicture = !!picture;
 			const finding = picture && (await pageFinder.find(picture));
 			if (finding) {
 				page.finding = finding;
 				library.keepFound(page);
 			}
 			this.#waiting.delete(look);
-			look.done();
+			if (!picture) this.#looks.delete(page);
+			look.done(!!picture);
 		}
 		this.#working = false;
 	}

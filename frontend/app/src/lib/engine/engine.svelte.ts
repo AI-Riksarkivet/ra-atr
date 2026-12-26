@@ -30,6 +30,7 @@ import { PageReaderState } from '#lib/reader-state.svelte.ts';
 import { PAGE_MODELS, type PageModelId } from '#lib/reader-config.ts';
 import { hasRoomFor } from '#lib/webgpu.ts';
 import { HTRWorkerState } from '#lib/worker-state.svelte.ts';
+import { Absence } from './absence.svelte.ts';
 import {
 	BROWSER_ENGINES,
 	browserEngine,
@@ -42,7 +43,6 @@ import {
 } from './engines.ts';
 import { failureOf, type Failure, type Trouble } from './failure.ts';
 import { fitOf, thisComputer, type Computer, type Fit } from './fit.ts';
-import { pause, waitAfter } from './pause.ts';
 import { remembered, type Connection } from './remembered.ts';
 
 /**
@@ -122,10 +122,8 @@ class Engine {
 	phase = $state<EnginePhase>('off');
 	/** Why it cannot read, while `failed` or `away`. */
 	failure = $state.raw<Failure | null>(null);
-	/** Since when it is `away`, in milliseconds as `Date.now` tells them. */
-	awaySince = $state.raw<number | null>(null);
-	/** What ends the wait before it is tried again, while it is `away`; null while it is tried. */
-	#wait = $state.raw<AbortController | null>(null);
+	/** Since when it is `away`, and when it is tried again. */
+	absence = $state.raw<Absence | null>(null);
 	/** The connection over which the server has answered on this visit. */
 	#served: Connection | null = null;
 	/** What there is to read with on this computer; null until the browser has answered. */
@@ -258,7 +256,7 @@ class Engine {
 	/** Load it, and once more each time that it is only away, until it reads or is given up. Says whether it reads. */
 	async #load(): Promise<boolean> {
 		this.failure = null;
-		for (let tries = 1; ; tries++) {
+		while (true) {
 			const broken = await this.#tryToLoad();
 			// Another may have been chosen meanwhile, and may read already.
 			if (!broken) return this.#reads;
@@ -267,7 +265,7 @@ class Engine {
 				this.fail(failure, error);
 				return false;
 			}
-			if (!(await this.#stayAway(failure, error, waitAfter(tries)))) return this.#reads;
+			if (!(await this.#stayAway(failure, error))) return this.#reads;
 		}
 	}
 
@@ -298,7 +296,7 @@ class Engine {
 			else await this.lines.loadModels(MODEL_PROFILES[model.id as ModelProfileId]);
 			if (round !== this.round) return null;
 			this.phase = 'ready';
-			this.failure = this.awaySince = null;
+			this.failure = this.absence = null;
 			remembered.engine = model.id;
 			const took = performance.now() - began;
 			note('info', 'engine.start', 'A model was started', {
@@ -321,33 +319,20 @@ class Engine {
 		return PASSES.has(trouble) || (hasServed && STANDS_IN.has(trouble));
 	}
 
-	/** It is away, and is left alone for so long. False when it was given up meanwhile, or something else was chosen. */
-	async #stayAway(failure: Failure, error: unknown, ms: number): Promise<boolean> {
-		const { awaySince } = this;
+	/** It is away, and is left alone for a while. False when it was given up meanwhile, or something else was chosen. */
+	#stayAway(failure: Failure, error: unknown): Promise<boolean> {
+		if (!this.absence) this.#noteFailure(failure, error);
+		const absence = this.absence ?? new Absence();
 		const loading = this.#loading;
-		if (awaySince === null) this.#noteFailure(failure, error);
+		// This is still the same one, and does not end with what is let go of.
+		this.absence = null;
 		this.letGo();
 		// Whoever wants to read waits for this one still.
 		this.#loading = loading;
 		this.phase = 'away';
 		this.failure = failure;
-		this.awaySince = awaySince ?? Date.now();
-		this.#wait = new AbortController();
-		const { round } = this;
-		await pause(ms, this.#wait.signal);
-		if (round !== this.round) return false;
-		this.#wait = null;
-		return true;
-	}
-
-	/** It is `away`, and is being tried again. */
-	get isTried(): boolean {
-		return this.phase === 'away' && this.#wait === null;
-	}
-
-	/** Try it again at once, while it is `away`. */
-	tryNow(): void {
-		this.#wait?.abort();
+		this.absence = absence;
+		return absence.wait();
 	}
 
 	/** What a page reader has picked for this graphics card, and the seconds that a whole page's picture takes there. */
@@ -408,8 +393,8 @@ class Engine {
 	letGo(): void {
 		this.round++;
 		this.#loading = null;
-		this.#wait?.abort();
-		this.#wait = this.awaySince = null;
+		this.absence?.end();
+		this.absence = null;
 		this.answer(false);
 		this.lines.unload();
 		this.blocks.unload();

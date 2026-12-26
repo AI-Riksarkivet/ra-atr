@@ -34,6 +34,7 @@ import type {
 	Rect,
 	TextVersion,
 } from '#lib/types.ts';
+import { Absence } from './absence.svelte.ts';
 import { engine } from './engine.svelte.ts';
 import { failureOf, type Failure } from './failure.ts';
 import { isLeft, outcomeOf, type Outcome } from './outcome.svelte.ts';
@@ -142,6 +143,9 @@ class Reading {
 	#groups = new Map<string, LineGroup>();
 	#lines = new Map<number, Line>();
 
+	/** Since when the archive has given no pictures of what is to be read there; null while it does. */
+	picturesAway = $state.raw<Absence | null>(null);
+
 	#stopped = false;
 	/** By page, until it is read again. */
 	readonly #setbacks = new OfPages<Setback>();
@@ -183,9 +187,9 @@ class Reading {
 		};
 	}
 
-	/** Whether something is read, or waits for the engine to be loaded. */
+	/** Whether something is read, or waits for the engine to be loaded or for the archive's pictures. */
 	get busy(): boolean {
-		return this.#lanes > 0;
+		return this.#lanes > 0 || this.picturesAway !== null;
 	}
 
 	/** The pages that are read now. */
@@ -220,7 +224,7 @@ class Reading {
 
 	/** The same in words, with the time that is left where that can be told; empty when nothing is read. */
 	readonly howFar: string = $derived.by(() => {
-		if (this.#now.length === 0) return '';
+		if (this.#now.length === 0) return this.picturesAway ? t('read.waits') : '';
 		const { at, of } = this.progress;
 		if (of === 1) return t('page.status.reading');
 		const left = this.#timeLeft();
@@ -288,9 +292,9 @@ class Reading {
 		return this.#waitingPages.has(page) ? 'waiting' : outcomeOf(page);
 	}
 
-	/** Whether another engine may be chosen: not while this one reads, but while it is only waited for. */
+	/** Whether another engine may be chosen: not while this one reads, but while it or pictures are only waited for. */
 	get mayChange(): boolean {
-		return !this.busy || engine.phase === 'away';
+		return this.#lanes === 0 || engine.phase === 'away';
 	}
 
 	/** The page is read, or waits for its turn. */
@@ -390,6 +394,8 @@ class Reading {
 		this.#stopped = true;
 		if (engine.phase !== 'ready') engine.unload();
 		this.#end(all);
+		this.picturesAway?.end();
+		this.#endAbsence();
 	}
 
 	/** Drop what was asked for in a volume that is about to be closed, and go on with the others. */
@@ -399,6 +405,7 @@ class Reading {
 		if (all.every((wish) => wish.volume === volume)) return this.stop();
 		this.#waiting = this.#waiting.filter((wish) => wish.volume !== volume);
 		this.#end(all.filter((wish) => wish.volume === volume));
+		this.picturesAway?.tryNow();
 	}
 
 	#end(wishes: readonly Wish[]): void {
@@ -474,6 +481,7 @@ class Reading {
 	#next(last: Wish | null): Wish | null {
 		const others = this.#now.filter((each) => each !== last);
 		for (const next of this.#waiting) {
+			if (this.#isHeldUp(next)) continue;
 			const wish = dueNow(next);
 			// The one that reads the page goes on with this.
 			if (wish && others.some(({ page }) => page === wish.page)) continue;
@@ -491,10 +499,14 @@ class Reading {
 		course.began = performance.now();
 		this.#tick();
 		this.#stopped = false;
+		const { signal } = course.stop;
+		const isOver = () => signal.aborted || (!!wish.unlessCover && outcomeOf(page) === 'cover');
 		this.#settling.add(page);
 		await this.#settle(wish).finally(() => this.#settling.delete(page));
-		const { signal } = course.stop;
-		if (signal.aborted || (wish.unlessCover && outcomeOf(page) === 'cover')) return;
+		if (isOver() || !(await this.#hasPicture(wish))) return;
+		// Once more, where its scan had no picture to be looked at until now.
+		await this.#settle(wish);
+		if (isOver()) return;
 		// Meanwhile it may have failed over another page, or the person may have chosen another one.
 		const readsStill = await this.#readsStill();
 		if (signal.aborted) return;
@@ -514,6 +526,49 @@ class Reading {
 		if (engine.phase === 'failed') this.#giveUp();
 	}
 
+	/**
+	 * Whether it can be read as far as its picture goes: that is here, or will never be. While the archive gives none, it
+	 * goes back to where it was in the queue.
+	 */
+	async #hasPicture(wish: Wish): Promise<boolean> {
+		const { page, course } = wish;
+		const { signal } = course.stop;
+		// A server that is down may take minutes to say nothing.
+		const isStillToCome = await Promise.race([library.isStillToCome(page), whenAborted(signal)]);
+		if (signal.aborted) return false;
+		if (!isStillToCome) return true;
+		// Whatever has come of its scan came without the whole picture.
+		course.settled = undefined;
+		const before = ({ course: { began } }: Wish): boolean => began > 0 && began < course.began;
+		this.#waiting = this.#waiting.toSpliced(this.#waiting.findLastIndex(before) + 1, 0, wish);
+		if (!this.picturesAway) void this.#awaitPictures();
+		return false;
+	}
+
+	/** Ask the archive again, after longer and longer waits, until it gives pictures or nothing waits for them. */
+	async #awaitPictures(): Promise<void> {
+		const absence = new Absence();
+		this.picturesAway = absence;
+		while (await absence.wait()) {
+			const first = this.#waiting.find((wish) => this.#isHeldUp(wish))?.page;
+			if (!first || (await library.givesAgain(first))) break;
+		}
+		// Stopped meanwhile, it may be away anew for another run.
+		if (this.picturesAway === absence) this.#endAbsence();
+	}
+
+	/** The archive gives pictures again, or nothing waits for them any more. */
+	#endAbsence(): void {
+		this.picturesAway = null;
+		this.#work();
+		if (!this.busy) clearInterval(this.#clock);
+	}
+
+	/** It waits for the archive's pictures; the others are read meanwhile. */
+	#isHeldUp({ volume }: Wish): boolean {
+		return this.picturesAway !== null && volume?.kind === 'archive';
+	}
+
 	/** Whether the engine can read what it was to read next. One that has failed is started again by the person alone. */
 	async #readsStill(): Promise<boolean> {
 		return engine.phase !== 'failed' && (await engine.ready());
@@ -523,6 +578,7 @@ class Reading {
 	#giveUp(): void {
 		this.#dropped = [...this.#dropped, ...this.#waiting];
 		this.#waiting = [];
+		this.picturesAway?.tryNow();
 		const { phase, failure } = engine;
 		if (phase === 'failed') this.#left = { failure, wishes: [...this.#broken, ...this.#dropped] };
 	}
@@ -532,7 +588,7 @@ class Reading {
 		const next: Wish[] = [];
 		for (const wish of this.#waiting) {
 			if (next.length === engine.atOnce) break;
-			if (dueNow(wish)) next.push(wish);
+			if (!this.#isHeldUp(wish) && dueNow(wish)) next.push(wish);
 		}
 		// Of the scans that wait to be looked at the one that is asked for last goes first.
 		for (const wish of next.toReversed()) void this.#makeReady(wish);
@@ -568,7 +624,12 @@ class Reading {
 		if (!wish.scan) return;
 		const { length } = library.pagesBeside(page);
 		const { signal } = course.stop;
-		await scans.settle(page, AbortSignal.any([signal, AbortSignal.timeout(PATIENCE)]));
+		const tooLong = AbortSignal.any([signal, AbortSignal.timeout(PATIENCE)]);
+		if (!(await scans.settle(page, tooLong))) {
+			// There was no picture to look at: once more when its turn comes.
+			course.settled = undefined;
+			return;
+		}
 		if (signal.aborted) return;
 		// Where its turn has not come, it waits for the left page alone from now on.
 		this.#waiting = this.#waiting.map((each) =>
@@ -859,6 +920,9 @@ function wishFor(page: ImageDocument, what: Partial<Wish> = {}): Wish {
 	const wish = { page, volume, part, scan: isScan, corrected: 0, course, ...what };
 	return { ...wish, corrected: correctedOn(page, wish) };
 }
+
+const whenAborted = (signal: AbortSignal): Promise<void> =>
+	new Promise((resolve) => signal.addEventListener('abort', () => resolve(), { once: true }));
 
 /**
  * A wish as it is to be carried out now. Its scan may have been made into other pages since: a region is then on the one

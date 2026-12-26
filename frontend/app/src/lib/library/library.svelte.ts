@@ -14,7 +14,14 @@
  */
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { isSamePart, partSize, plainName, wholeOf, type Part, type Size } from '@ra-atr/document';
-import { fetchPageImage, pageImageUrl, pageThumbUrl, type ArchiveVolume } from '@ra-atr/reading';
+import {
+	ArchiveError,
+	fetchPageImage,
+	givesPictures,
+	pageImageUrl,
+	pageThumbUrl,
+	type ArchiveVolume,
+} from '@ra-atr/reading';
 import type { CatalogResult } from '#lib/api.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { keep, recall } from '#lib/kept.ts';
@@ -80,6 +87,10 @@ export type ScanState = readonly { page: ImageDocument; content: Content }[];
 
 /** The fetched pictures that are held at one time; an archive's page is some megabytes. */
 const HELD = 10;
+/** So many others tell whether an archive is away that has not answered about a page. */
+const OTHERS = 3;
+/** How long to wait for a small picture, in milliseconds: scans are looked at one after another. */
+const PATIENCE = 30_000;
 /** Changes are kept this often while a page is being written. */
 const KEEP_EVERY = 1000;
 /** So many scans at a time: the window stands still meanwhile, and a volume that was opened from a file has hundreds. */
@@ -152,6 +163,8 @@ class Library {
 	#enlarging: Promise<{ picture: Blob } | null> = Promise.resolve(null);
 	/** The last fetched pictures of pages. */
 	#fetched = new Map<string, Promise<Blob | null>>();
+	/** Those that the archive has not answered about, when it was asked for their pictures last. */
+	#unanswered = new WeakSet<ImageDocument>();
 	/** Pages with a picture address, the last shown at the end. */
 	#shown = new Set<string>();
 	/** What stood on the pages that are being read, before that; nothing where one is read for the first time. */
@@ -697,13 +710,42 @@ class Library {
 			// Its scan was made into other pages meanwhile.
 			if (page.part !== part) return await this.#fetch(page);
 			page.imageSize = size;
+			this.#unanswered.delete(page);
 			return picture;
 		} catch (error) {
-			noPicture(error);
-			page.imageError =
-				error instanceof TypeError ? t('page.unreachable') : (error as Error).message;
+			const isUnanswered = error instanceof ArchiveError;
+			// One that is away is asked again and again: once is enough to be told.
+			if (!isUnanswered || !this.#unanswered.has(page)) noPicture(error);
+			this.#unanswered[isUnanswered ? 'add' : 'delete'](page);
+			page.imageError = whyNotFetched(error);
 			return null;
 		}
+	}
+
+	/**
+	 * Fetch the page's picture, and say whether that is still to come: the archive gives none at all now. Where it gives
+	 * those of other pages it is asked once more for this one, which it may never be able to give.
+	 */
+	async isStillToCome(page: ImageDocument): Promise<boolean> {
+		if ((await this.picture(page)) || !this.#unanswered.has(page)) return false;
+		if (!(await givesPictures(page.volumeId, this.#someBeside(page)))) return true;
+		await this.picture(page);
+		return false;
+	}
+
+	/** Whether the archive gives pictures again: this page's, or that of another one. */
+	givesAgain(page: ImageDocument): Promise<boolean> {
+		return givesPictures(page.volumeId, [page.pageNumber, ...this.#someBeside(page)]);
+	}
+
+	/** The numbers of a few other scans of the page's volume. */
+	#someBeside(page: ImageDocument): number[] {
+		const numbers = this.volumeOf(page)?.pages.map(({ pageNumber }) => pageNumber) ?? [];
+		const others = numbers.filter((number) => number !== page.pageNumber);
+		return Array.from(
+			{ length: others.length && OTHERS },
+			() => others[Math.floor(Math.random() * others.length)],
+		);
 	}
 
 	/**
@@ -770,8 +812,15 @@ class Library {
 	/** The small picture of the scan that the page is on, or the whole one where there is none. */
 	async smallPicture(page: ImageDocument): Promise<Blob | null> {
 		if (!page.thumbUrl) return (await this.#whole(page).catch(() => null)) ?? null;
-		const answer = await fetch(page.thumbUrl).catch(() => null);
-		return answer?.ok ? answer.blob() : null;
+		try {
+			const answer = await fetch(page.thumbUrl, { signal: AbortSignal.timeout(PATIENCE) });
+			if (answer.ok) return await answer.blob();
+		} catch {
+			// It did not come, or not all of it.
+		}
+		// The whole one may be here meanwhile. It is not waited for.
+		const whole = page.part ? null : this.#fetched.get(page.id);
+		return (await Promise.race([whole, null])) ?? null;
 	}
 
 	/**
@@ -1095,6 +1144,16 @@ const examplePage = (volumeId: string, number: number, size?: Size): ImageDocume
 
 const noPicture = (error: unknown): void =>
 	note('warning', 'page.picture', 'The picture of a page could not be had', { error });
+
+/** Why a page has no picture, as the person is told it. */
+function whyNotFetched(error: unknown): string {
+	const isUnanswered = error instanceof ArchiveError;
+	// The browser knows it when the person's own network is gone.
+	if (isUnanswered && navigator.onLine !== false) return t('page.unsent');
+	return isUnanswered || error instanceof TypeError
+		? t('page.unreachable')
+		: (error as Error).message;
+}
 
 /** Why the page of a file is not shown, as the person is told it. */
 function whyNotDrawn(cause: unknown): Error {

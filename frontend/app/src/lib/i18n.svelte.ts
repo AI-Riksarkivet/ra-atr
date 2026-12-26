@@ -423,6 +423,10 @@ const translations = {
 		en: 'The picture could not be fetched. Check the network and try again.',
 		sv: 'Bilden kunde inte hämtas. Kontrollera nätverket och försök igen.',
 	},
+	'page.unsent': {
+		en: 'Riksarkivet did not send the picture. Try again in a while.',
+		sv: 'Riksarkivet skickade inte bilden. Försök igen om en stund.',
+	},
 	'page.status.unread': { en: 'Not read', sv: 'Inte läst' },
 	'page.status.cover': { en: 'Cover or card', sv: 'Omslag eller kort' },
 	'page.status.waiting': { en: 'Waiting', sv: 'Väntar' },
@@ -681,6 +685,10 @@ const translations = {
 		en: 'No server that can read pages has been there since {time}',
 		sv: 'Där har inte funnits någon server som kan läsa sidor sedan {time}',
 	},
+	'away.pictures.reading': {
+		en: 'The app tries again by itself, and goes on reading as soon as they come.',
+		sv: 'Appen försöker igen av sig själv, och läser vidare så fort de kommer.',
+	},
 	'away.reading': {
 		en: 'The app tries again by itself, and goes on reading as soon as the server is back.',
 		sv: 'Appen försöker igen av sig själv, och läser vidare så fort servern är tillbaka.',
@@ -688,6 +696,10 @@ const translations = {
 	'away.idle': {
 		en: 'The app tries again by itself until the server is back.',
 		sv: 'Appen försöker igen av sig själv tills servern är tillbaka.',
+	},
+	'away.pictures': {
+		en: 'Riksarkivet has sent no pictures since {time}',
+		sv: 'Riksarkivet har inte skickat några bilder sedan {time}',
 	},
 	'away.network': { en: 'The download was cut off at {time}', sv: 'Nedladdningen bröts {time}' },
 	'away.network.do': {
@@ -895,6 +907,7 @@ const translations = {
 		sv: 'Laddar ner modellen först: {size}',
 	},
 	'read.at': { en: 'Reading {n} of {total}', sv: 'Läser {n} av {total}' },
+	'read.waits': { en: 'Waits for pictures', sv: 'Väntar på bilder' },
 	'time.left': { en: 'about {time} left', sv: 'cirka {time} kvar' },
 	'time.moment': { en: 'less than a minute left', sv: 'mindre än en minut kvar' },
 	'read.before.one': { en: '{n} page is read before it.', sv: '{n} sida läses före den.' },

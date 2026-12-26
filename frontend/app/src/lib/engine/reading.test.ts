@@ -10,6 +10,7 @@ import {
 	type PlannedRead,
 } from '#lib/reader-document.ts';
 import { t } from '#lib/i18n.svelte.ts';
+import type { Volume } from '#lib/library/library.svelte.ts';
 import { hearNotes } from '#lib/log/note.fixtures.ts';
 import { MEMORY_FULL, named } from '#lib/trouble.ts';
 import type { ImageDocument, PageRead, Rect } from '#lib/types.ts';
@@ -19,7 +20,7 @@ const size = { width: 1000, height: 1000 };
 const full = failureOf(named(MEMORY_FULL, 'WebGPU device error(3)'));
 
 /** A page reader that writes what `answers` says of the page, one after another, or fails with it. */
-const { engine, answers, scans, notePace } = vi.hoisted(() => {
+const { engine, answers, scans, notePace, waits } = vi.hoisted(() => {
 	const answers = new Map<string, unknown[]>();
 	const engine = {
 		phase: 'off',
@@ -107,14 +108,32 @@ const { engine, answers, scans, notePace } = vi.hoisted(() => {
 		},
 	};
 	const scans = {
-		settle: vi.fn(async (_page: unknown, _tooLong: AbortSignal) => {}),
+		/** False: there was no picture to look at. */
+		settle: vi.fn(async (_page: unknown, _tooLong: AbortSignal): Promise<void | false> => {}),
 		leavesOut: ({ finding }: { finding?: { kind: string } }) => finding?.kind === 'card',
 	};
-	return { engine, answers, scans, notePace: vi.fn() };
+	/** Before the archive is asked again: after how many tries each wait was, and what ends the last one. */
+	const waits = { after: [] as number[], end: () => {} };
+	return { engine, answers, scans, notePace: vi.fn(), waits };
 });
 vi.mock('./engine.svelte.ts', () => ({ engine }));
 vi.mock('./pace.ts', () => ({ notePace }));
-vi.mock('#lib/scans/scans.svelte.ts', () => ({ scans }));
+vi.mock('./pause.ts', () => ({
+	waitAfter: (tries: number) => tries,
+	pause: (tries: number, signal: AbortSignal) =>
+		new Promise<void>((resolve) => {
+			waits.after.push(tries);
+			waits.end = resolve;
+			signal.addEventListener('abort', () => resolve());
+		}),
+}));
+vi.mock('#lib/scans/scans.svelte.ts', () => ({
+	scans: {
+		leavesOut: scans.leavesOut,
+		settle: async (page: unknown, tooLong: AbortSignal) =>
+			(await scans.settle(page, tooLong)) !== false,
+	},
+}));
 
 const { edits } = await import('#lib/library/edits.svelte.ts');
 const { library } = await import('#lib/library/library.svelte.ts');
@@ -877,8 +896,9 @@ describe('a page that comes next', () => {
 		reading.readPages(pages.slice(0, 2));
 		await vi.waitUntil(() => !reading.busy);
 		engine.gives = 'blocks';
-		// For the first one, and before its turn and at it for the second.
-		expect(fetched.toSorted()).toEqual(['R1/1', 'R1/2', 'R1/2']);
+		// The second one's also before its turn.
+		const [first, second] = pages.map(({ id }) => fetched.filter((each) => each === id).length);
+		expect(second).toBe(first + 1);
 	});
 
 	it('is not made ready as a whole for a region of it, or for the size that fits', async () => {
@@ -1265,6 +1285,253 @@ describe('an engine that reads several pages at once', () => {
 		});
 	});
 
+	describe('while the archive gives no pictures', () => {
+		let isAway: boolean;
+		/** A volume of the person's own files. */
+		let own: Volume;
+		const statuses = () => pages.map((page) => reading.statusOf(page));
+		/** The archive is asked again. What is read then. */
+		const askAgain = () => {
+			waits.end();
+			return end();
+		};
+
+		beforeEach(() => {
+			isAway = true;
+			waits.after = [];
+			own = library.addArchive({ id: 'R2', title: 'Own', pages: [{ number: 1, size }] });
+			Object.assign(own, { kind: 'files' });
+			answers.set('R2/1', ['from a file']);
+			const isIts = ({ volumeId }: ImageDocument) => library.volume(volumeId)?.kind === 'archive';
+			vi.spyOn(library, 'isStillToCome').mockImplementation(async (page) => isAway && isIts(page));
+			vi.spyOn(library, 'givesAgain').mockImplementation(async () => !isAway);
+			return () => library.remove('R2');
+		});
+
+		it('waits for them, longer each time, and reads all in their order then', async () => {
+			expect(await begin(pages)).toEqual([]);
+			expect(statuses()).toEqual(Array(4).fill('waiting'));
+			expect([reading.busy, reading.howFar]).toEqual([true, t('read.waits')]);
+			const { since } = reading.picturesAway!;
+			expect(await askAgain()).toEqual([]);
+			expect([waits.after, reading.picturesAway!.since]).toEqual([[1, 2], since]);
+			isAway = false;
+			expect(await askAgain()).toEqual(['R1/1', 'R1/2']);
+			expect(reading.picturesAway).toBeNull();
+			expect(await end('R1/1', 'R1/2')).toEqual(['R1/3', 'R1/4']);
+			await end('R1/3', 'R1/4');
+			expect([reading.busy, reading.howFar]).toEqual([false, '']);
+			expect(pages.map(textOf)).toEqual(['R1/1', 'R1/2', 'R1/3', 'R1/4']);
+		});
+
+		it('ends what is in hand, whose pictures are here', async () => {
+			isAway = false;
+			await begin(pages);
+			isAway = true;
+			expect(await end('R1/1')).toEqual(['R1/2']);
+			expect(statuses()).toEqual(['read', 'reading', 'waiting', 'waiting']);
+			expect(reading.progress).toEqual({ at: 2, of: 4 });
+			expect(reading.howFar).not.toBe(t('read.waits'));
+			expect(await end('R1/2')).toEqual([]);
+			isAway = false;
+			expect(await askAgain()).toEqual(['R1/3', 'R1/4']);
+			await end('R1/3', 'R1/4');
+			await idle();
+		});
+
+		it('has each page wait in its old place, before what was asked for after it', async () => {
+			/** What is told of the first two, one after the other, while the last page is asked for before all others. */
+			const orderAfter = async (...told: number[]) => {
+				const answer = pages.map(() => Promise.withResolvers<boolean>());
+				vi.mocked(library.isStillToCome).mockImplementation(
+					({ pageNumber }) => answer[pageNumber - 1].promise,
+				);
+				engine.atOnce = 2;
+				reading.readPages(pages.slice(0, 3));
+				for (const number of told) {
+					await end();
+					answer[number - 1].resolve(true);
+					await end();
+					reading.readPage(pages[3], true);
+				}
+				vi.mocked(library.isStillToCome).mockResolvedValue(false);
+				vi.mocked(library.givesAgain).mockResolvedValue(true);
+				engine.atOnce = 1;
+				const order = await askAgain();
+				while (reading.busy) order.push(...(await end(order.at(-1)!)));
+				return order;
+			};
+			expect(await orderAfter(1, 2)).toEqual(['R1/4', 'R1/1', 'R1/2', 'R1/3']);
+			expect(await orderAfter(2, 1)).toEqual(['R1/4', 'R1/1', 'R1/2', 'R1/3']);
+		});
+
+		it('reads others meanwhile', async () => {
+			expect(await begin([...pages, ...own.pages])).toEqual(['R2/1']);
+			expect(reading.mayChange).toBe(false);
+			expect(await end('R2/1')).toEqual([]);
+			expect(textOf(own.pages[0])).toBe('from a file');
+			expect(reading.mayChange).toBe(true);
+			expect(statuses()).toEqual(Array(4).fill('waiting'));
+			reading.readPage(own.pages[0], true);
+			expect(await end()).toEqual(['R2/1']);
+			reading.stop();
+			await idle();
+		});
+
+		it('is over when it is stopped, and waits anew for what is asked for then', async () => {
+			await begin(pages);
+			const endFirst = waits.end;
+			reading.stop();
+			expect([reading.busy, reading.picturesAway]).toEqual([false, null]);
+			expect(statuses()).toEqual(Array(4).fill('unread'));
+			expect(await begin(pages)).toEqual([]);
+			endFirst();
+			await end();
+			expect(library.givesAgain).not.toHaveBeenCalled();
+			expect(waits.after).toEqual([1, 1]);
+			expect(reading.picturesAway).not.toBeNull();
+			// What it is told of the one before is not about this one.
+			const told = Promise.withResolvers<boolean>();
+			vi.mocked(library.givesAgain).mockReturnValueOnce(told.promise);
+			await askAgain();
+			reading.stop();
+			await begin(pages);
+			told.resolve(true);
+			await end();
+			expect(reading.picturesAway).not.toBeNull();
+			reading.stop();
+			await end();
+			expect(waits.after).toEqual([1, 1, 1]);
+		});
+
+		it('has its clock go on meanwhile, and stop with it', async () => {
+			vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+			await begin(pages);
+			expect(vi.getTimerCount()).toBe(1);
+			reading.stop();
+			expect(vi.getTimerCount()).toBe(0);
+			// Nothing waits any more when they come, but others are read still.
+			await begin([...pages.slice(0, 1), ...own.pages]);
+			library.remove('R1');
+			isAway = false;
+			await askAgain();
+			expect([reading.picturesAway, vi.getTimerCount()]).toEqual([null, 1]);
+			await end('R2/1');
+			await idle();
+			expect(vi.getTimerCount()).toBe(0);
+		});
+
+		it('makes none of the archive’s pages ready meanwhile', async () => {
+			await begin([...pages, ...own.pages]);
+			vi.mocked(engine.blocks.prepare).mockClear();
+			reading.readPage(own.pages[0], true);
+			await end('R2/1');
+			expect(engine.blocks.prepare).not.toHaveBeenCalled();
+			reading.stop();
+			await idle();
+		});
+
+		it('is not waited for when it is stopped while the archive is asked', async () => {
+			vi.mocked(library.isStillToCome).mockImplementation(async () => {
+				reading.stop();
+				return true;
+			});
+			await begin(pages.slice(0, 1));
+			expect([reading.busy, reading.picturesAway]).toEqual([false, null]);
+			expect(statuses()[0]).toBe('unread');
+			// Nor asked at all when that was before.
+			vi.mocked(library.isStillToCome).mockClear();
+			scans.settle.mockImplementation(async () => reading.stop());
+			await begin(pages.slice(0, 1));
+			expect(library.isStillToCome).not.toHaveBeenCalled();
+		});
+
+		it('is over when the volume is closed that waits for them, and not when another does', async () => {
+			const other = library.addArchive({ id: 'R3', title: '', pages: [{ number: 1, size }] });
+			await begin([...pages, ...other.pages, ...own.pages]);
+			reading.leave(library.volume('R1')!);
+			expect(await end()).toEqual(['R2/1']);
+			expect(waits.after).toEqual([1, 2]);
+			reading.leave(other);
+			expect(await end()).toEqual(['R2/1']);
+			expect(reading.picturesAway).toBeNull();
+			expect(await end('R2/1')).toEqual([]);
+			expect(reading.busy).toBe(false);
+			library.remove('R3');
+		});
+
+		it('is over when what reads has failed, and goes on with all of them after that', async () => {
+			answers.set('R2/1', [full, full]);
+			engine.can = 1;
+			await begin([...pages, ...own.pages]);
+			await end('R2/1');
+			expect(engine.phase).toBe('failed');
+			expect([reading.busy, reading.picturesAway]).toEqual([false, null]);
+			engine.can = Infinity;
+			isAway = false;
+			expect(reading.goOn()).toBe(true);
+			expect(await end()).toEqual(['R2/1', 'R1/1']);
+			reading.stop();
+			await idle();
+		});
+
+		it('looks at a scan again once its picture has come', async () => {
+			scans.settle.mockImplementation(async () => {
+				if (isAway) return false;
+				edits.arrange(pages[0], halves, false);
+			});
+			expect(await begin(pages.slice(0, 1))).toEqual([]);
+			isAway = false;
+			expect(await askAgain()).toEqual(['R1/1', 'R1/1-right']);
+			await end('R1/1', 'R1/1-right');
+			await idle();
+		});
+
+		it('looks at it again also where only its small picture had come', async () => {
+			scans.settle.mockImplementation(async () => {
+				if (!isAway) edits.arrange(pages[0], halves, false);
+			});
+			await begin(pages.slice(0, 1));
+			isAway = false;
+			expect(await askAgain()).toEqual(['R1/1', 'R1/1-right']);
+			await end('R1/1', 'R1/1-right');
+			await idle();
+		});
+
+		it('looks at one again whose picture has come after all, but too late for that', async () => {
+			isAway = false;
+			const came = Promise.withResolvers<boolean>();
+			vi.mocked(library.isStillToCome).mockReturnValueOnce(came.promise);
+			scans.settle.mockResolvedValueOnce(false).mockImplementationOnce(async (page) => {
+				(page as ImageDocument).finding = card;
+			});
+			expect(await begin(pages.slice(0, 1))).toEqual([]);
+			expect(scans.settle).toHaveBeenCalledOnce();
+			came.resolve(false);
+			expect(await end()).toEqual([]);
+			expect(scans.settle).toHaveBeenCalledTimes(2);
+			expect([reading.busy, reading.statusOf(pages[0])]).toEqual([false, 'cover']);
+		});
+
+		it('looks at one again that was looked at before its turn', async () => {
+			engine.atOnce = 1;
+			isAway = false;
+			const found = [false, undefined] as const;
+			let looks = 0;
+			scans.settle.mockImplementation(async (page) => {
+				if (page !== pages[1]) return;
+				if (looks === 1) edits.arrange(pages[1], halves, false);
+				return found[looks++];
+			});
+			expect(await begin(pages.slice(0, 2))).toEqual(['R1/1']);
+			expect(looks).toBe(1);
+			expect(await end('R1/1')).toEqual(['R1/2']);
+			expect(await end('R1/2')).toEqual(['R1/2-right']);
+			await end('R1/2-right');
+			await idle();
+		});
+	});
+
 	it('ends with all of them when it is stopped', async () => {
 		await begin(pages);
 		reading.stop();
@@ -1296,6 +1563,7 @@ describe('a cover or a card', () => {
 		await read(reading.unread(pages));
 		expect(readOnes()).toEqual([3]);
 		expect(reading.done.map(({ pageNumber }) => pageNumber)).toEqual([3]);
+		expect(library.picture).not.toHaveBeenCalledWith(pages[1]);
 	});
 
 	it('is read when it is picked, and says then that it is read', async () => {

@@ -8,6 +8,7 @@
 	import { cn } from '@ui-kit/core/utils';
 	import type { FoundLine } from '@ra-atr/document';
 	import { pagePath } from '#lib/addresses.ts';
+	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import SideMark from '#lib/scans/SideMark.svelte';
@@ -115,7 +116,8 @@
 				found={marked}
 				class={[isLeft && 'mr-0', isRight && 'ml-0']}
 			/>
-			{#if page.imageError}
+			<!-- What came in the way of one that is still to be read, or need not be, is nothing to act on. -->
+			{#if page.imageError && (!page.thumbUrl || reading.statusOf(page) === 'failed')}
 				<span
 					class="text-destructive-ink absolute inset-x-3 top-1/2 mt-5 line-clamp-3 text-center text-xs leading-4 text-pretty @max-[10rem]/scan:hidden"
 					>{page.imageError}</span

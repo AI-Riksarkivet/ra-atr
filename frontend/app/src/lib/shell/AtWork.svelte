@@ -22,7 +22,11 @@
 	/** A model on this computer that is being started or reads: it may be more than the computer has room for. */
 	const model = $derived(engine.model?.name.en);
 	const doing = $derived(
-		engine.phase === 'loading' ? 'load' : engine.phase === 'ready' && reading.busy ? 'read' : null,
+		engine.phase === 'loading'
+			? 'load'
+			: engine.phase === 'ready' && reading.pages.length > 0
+				? 'read'
+				: null,
 	);
 	$effect(() => {
 		if (model && doing) return untrack(() => log.busyWith({ what: doing, engine: model }));

@@ -119,6 +119,14 @@
 		});
 	});
 
+	// Its picture may not have come while the archive was away.
+	let wasAway = false;
+	$effect(() => {
+		const isAway = reading.picturesAway !== null;
+		if (wasAway && !isAway) untrack(() => void show(page));
+		wasAway = isAway;
+	});
+
 	// The text that it is compared with is fetched when it is asked for, and again where the page is another part of its
 	// scan.
 	$effect(() => {
@@ -321,7 +329,10 @@
 				adjust={look.adjust}
 				{status}
 				onregion={read}
-				onretry={() => library.show(page)}
+				onretry={() => {
+					reading.picturesAway?.tryNow();
+					return library.show(page);
+				}}
 				onshown={() => follow(view.chosen)}
 			>
 				{#if upright.current && volume.pages.length > 1}<Pager {volume} {page} floating />{/if}

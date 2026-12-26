@@ -7,6 +7,8 @@ import type { ImageDocument, PageRead } from '#lib/types.ts';
 export type Note =
 	/** What reads is being loaded for this page or is away, asks something, or cannot be started: see `EngineState`. */
 	| { kind: 'engine' }
+	/** The archive is away with its pictures, and the page waits for that. */
+	| { kind: 'pictures' }
 	/** Other pages are read before it. */
 	| { kind: 'waiting' }
 	/** `read`: which region of the page, or the page, could not be read; `kept`: its former text is there still. */
@@ -22,7 +24,18 @@ export type Note =
 
 export function notesOn(
 	page: ImageDocument,
-	{ status, setback, phase }: { status: PageStatus; setback?: Setback; phase: EnginePhase },
+	{
+		status,
+		setback,
+		phase,
+		picturesAway = false,
+	}: {
+		status: PageStatus;
+		setback?: Setback;
+		phase: EnginePhase;
+		/** The archive that the page is from gives none now. */
+		picturesAway?: boolean;
+	},
 ): Note[] {
 	const isWaiting = status === 'waiting';
 	const engineHasSome =
@@ -30,7 +43,7 @@ export function notesOn(
 		phase === 'failed' ||
 		((phase === 'loading' || phase === 'away') && isWaiting);
 	const notes: Note[] = engineHasSome ? [{ kind: 'engine' }] : [];
-	if (isWaiting && phase === 'ready') notes.push({ kind: 'waiting' });
+	if (isWaiting && !engineHasSome) notes.push({ kind: picturesAway ? 'pictures' : 'waiting' });
 	if (isWaiting || status === 'reading') return notes;
 
 	const { groups, reads = [], failure } = page;

@@ -108,7 +108,12 @@
 			: ({ name: 'text.places.missing', about: 'text.places.about' } as const);
 	});
 	const notes = $derived(
-		notesOn(page, { status, setback: reading.setbackOf(page), phase: engine.told }),
+		notesOn(page, {
+			status,
+			setback: reading.setbackOf(page),
+			phase: engine.told,
+			picturesAway: reading.picturesAway !== null && volume.kind === 'archive',
+		}),
 	);
 
 	const { isFull } = $derived(comparing);

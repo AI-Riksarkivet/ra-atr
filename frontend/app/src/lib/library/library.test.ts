@@ -1,6 +1,7 @@
 /** What the browser keeps, and the app in more than one window, which share that. The shelf is a stand-in. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { partsOf } from '@ra-atr/document';
+import { t } from '#lib/i18n.svelte.ts';
 import type { ImageDocument, Line } from '#lib/types.ts';
 import { contentOf, type Content } from './content.ts';
 import { scanName } from './library.svelte.ts';
@@ -693,6 +694,172 @@ it('the volumes stand in the order in which they were opened, at every visit', a
 		db.volumes.set(id, { id, title: id, kind: 'archive', addedAt, pages: [] });
 	const { library } = await open();
 	expect(library.volumes.map(({ id }) => id)).toEqual(['c', 'a', 'b']);
+});
+
+describe('a picture that the archive does not give', () => {
+	/** With what the archive answers when it is asked for a scan's picture, by the scan's number. */
+	const answers = new Map<number, number>();
+
+	/** The app with a volume of so many scans, and the first of its pages. */
+	async function volumeOf(length: number) {
+		const window = await open();
+		const pages = Array.from({ length }, (_, i) => ({ number: i + 1, size }));
+		const [page] = window.library.addArchive({ id: 'R1', title: 'Volume', pages }).pages;
+		return { ...window, page };
+	}
+
+	/** The scans whose pictures it was asked for, by their numbers. */
+	const asked = () =>
+		vi.mocked(fetch).mock.calls.map(([url]) => Number(/_(\d+)\/full/.exec(String(url))![1]));
+
+	beforeEach(() => {
+		answers.clear();
+		vi.stubGlobal('createImageBitmap', async () => ({ ...size, close: () => {} }));
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async (url: string) => {
+				const status = answers.get(Number(/_(\d+)\/full/.exec(url)![1])) ?? 200;
+				return new Response('picture', { status, headers: { 'content-type': 'image/jpeg' } });
+			}),
+		);
+	});
+
+	it('is still to come where it gives none at all now', async () => {
+		const { library, page } = await volumeOf(3);
+		for (const number of [1, 2, 3]) answers.set(number, 503);
+		expect(await library.isStillToCome(page)).toBe(true);
+		expect(page.imageError).toBe(t('page.unsent'));
+		vi.stubGlobal('navigator', { onLine: false });
+		expect(await library.isStillToCome(page)).toBe(true);
+		expect(page.imageError).toBe(t('page.unreachable'));
+		answers.clear();
+		expect(await library.isStillToCome(page)).toBe(false);
+		expect(page.imageError).toBeUndefined();
+		expect(await library.picture(page)).not.toBeNull();
+	});
+
+	it('is not told by more than a few others of a long volume, wherever they are in it', async () => {
+		const { library, page } = await volumeOf(10);
+		for (const { pageNumber } of library.volumes[0].pages) answers.set(pageNumber, 503);
+		const random = vi.spyOn(Math, 'random');
+		for (const at of [0, 0.5, 0.99]) random.mockReturnValueOnce(at);
+		expect(await library.isStillToCome(page)).toBe(true);
+		expect(asked()).toEqual([1, 2, 6, 10]);
+		random.mockRestore();
+	});
+
+	it('is still to come where the volume is closed while the archive is asked', async () => {
+		const { library, page } = await volumeOf(2);
+		vi.mocked(fetch).mockImplementationOnce(async () => {
+			library.remove('R1');
+			return new Response('', { status: 503 });
+		});
+		expect(await library.isStillToCome(page)).toBe(true);
+	});
+
+	it('is asked for once more where it gives that of another scan, and never again', async () => {
+		const { library, page } = await volumeOf(2);
+		answers.set(1, 500);
+		expect(await library.isStillToCome(page)).toBe(false);
+		expect(asked()).toEqual([1, 2, 1]);
+		expect(page.imageError).toBe(t('page.unsent'));
+	});
+
+	it('is there the second time where only it was held up', async () => {
+		const { library, page } = await volumeOf(2);
+		vi.mocked(fetch).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+		expect(await library.isStillToCome(page)).toBe(false);
+		expect(page.imageError).toBeUndefined();
+		expect(asked()).toEqual([1, 2, 1]);
+	});
+
+	it('will never come where it says that it has none', async () => {
+		const { library, page } = await volumeOf(3);
+		for (const number of [1, 2, 3]) answers.set(number, 503);
+		await library.isStillToCome(page);
+		answers.set(1, 404);
+		vi.mocked(fetch).mockClear();
+		expect(await library.isStillToCome(page)).toBe(false);
+		expect(asked()).toEqual([1]);
+		expect(page.imageError).toBe(t('page.missing'));
+	});
+
+	it('is still to come where the volume has no other scan to ask for', async () => {
+		const { library, page } = await volumeOf(1);
+		answers.set(1, 503);
+		expect(await library.isStillToCome(page)).toBe(true);
+		expect(await library.givesAgain(page)).toBe(false);
+		expect(asked()).toEqual([1, 1]);
+		answers.clear();
+		expect(await library.givesAgain(page)).toBe(true);
+	});
+
+	it('is not the only one that tells whether the archive gives pictures again', async () => {
+		const { library, page } = await volumeOf(2);
+		answers.set(1, 500);
+		expect(await library.givesAgain(page)).toBe(true);
+		expect(asked()).toEqual([1, 2]);
+		answers.set(2, 503);
+		expect(await library.givesAgain(page)).toBe(false);
+	});
+
+	it('is had from the whole one where that is here and the small one does not come', async () => {
+		const { library, page } = await volumeOf(1);
+		const came = Promise.withResolvers<Response>();
+		vi.mocked(fetch).mockReturnValueOnce(came.promise).mockRejectedValue(new TypeError('gone'));
+		const whole = library.picture(page);
+		expect(await library.smallPicture(page)).toBeNull();
+		came.resolve(new Response('whole', { headers: { 'content-type': 'image/jpeg' } }));
+		await whole;
+		expect(await (await library.smallPicture(page))!.text()).toBe('whole');
+		page.part = { rect: { x: 0, y: 0, w: 5, h: 10 }, turn: 0, scan: { width: 10, height: 10 } };
+		expect(await library.smallPicture(page)).toBeNull();
+	});
+
+	it('is none where a small one is refused, breaks off, or takes too long', async () => {
+		const { library, page } = await volumeOf(1);
+		answers.set(1, 503);
+		expect(await library.smallPicture(page)).toBeNull();
+		const body = new ReadableStream({ start: (to) => to.error(new TypeError('network error')) });
+		vi.mocked(fetch).mockResolvedValueOnce(new Response(body));
+		expect(await library.smallPicture(page)).toBeNull();
+		answers.clear();
+		const over = AbortSignal.abort();
+		vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(over);
+		expect(await (await library.smallPicture(page))!.text()).toBe('picture');
+		expect(vi.mocked(fetch).mock.lastCall![1]).toEqual({ signal: over });
+		vi.mocked(AbortSignal.timeout).mockRestore();
+	});
+
+	it('is noted once until it has come', async () => {
+		const { library, page } = await volumeOf(11);
+		const { hearNotes } = await import('#lib/log/note.fixtures.ts');
+		const notes = hearNotes();
+		answers.set(1, 503);
+		await library.picture(page);
+		await library.picture(page);
+		expect(notes.map(({ name }) => name)).toEqual(['page.picture']);
+		answers.clear();
+		// After so many others it is not held any longer.
+		for (const each of library.volumes[0].pages) await library.picture(each);
+		answers.set(1, 503);
+		await library.picture(page);
+		expect(notes).toHaveLength(2);
+		// That there is none is something else.
+		answers.set(1, 404);
+		await library.picture(page);
+		expect(notes).toHaveLength(3);
+	});
+});
+
+it('the picture of an example that is not to be had points to the network', async () => {
+	const { library } = await open();
+	vi.stubGlobal('fetch', async () => {
+		throw new TypeError('Failed to fetch');
+	});
+	const [page] = (await library.addExamples()).pages;
+	expect(await library.picture(page)).toBeNull();
+	expect(page.imageError).toBe(t('page.unreachable'));
 });
 
 it('a larger copy of an archive’s scan is asked of the archive, no larger than what it has', async () => {

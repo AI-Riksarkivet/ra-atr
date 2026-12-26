@@ -27,6 +27,7 @@
 	};
 
 	const isReading = $derived(reading.pages.length > 0 && engine.phase !== 'away');
+	const tone = $derived(reading.picturesAway ? 'warning' : TONES[engine.phase]);
 	const percent = $derived(engine.phase === 'loading' ? engine.progress.percent : null);
 	const phase = $derived(phaseInWords());
 	/** What it does now, where that is to be seen: how far a start or a reading is, or what it waits for. */
@@ -62,7 +63,7 @@
 			{:else}
 				<Where />
 				<StatusMark
-					tone={TONES[engine.phase]}
+					{tone}
 					class="ring-sidebar bg-sidebar absolute -right-1 -bottom-0.5 rounded-full ring-2"
 				/>
 			{/if}

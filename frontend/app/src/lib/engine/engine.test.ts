@@ -808,18 +808,18 @@ describe('a server that goes away', () => {
 		await isGone('busy');
 		await tryAgain();
 		expect(waits.after).toEqual([1, 2, 3]);
-		expect([engine.failure?.trouble, engine.awaySince]).toEqual(['busy', 1000]);
+		expect([engine.failure?.trouble, engine.absence?.since]).toEqual(['busy', 1000]);
 		isBack();
 		waits.end();
 		expect(await ready).toBe(true);
-		expect([engine.phase, engine.failure, engine.awaySince]).toEqual(['ready', null, null]);
+		expect([engine.phase, engine.failure, engine.absence]).toEqual(['ready', null, null]);
 		expect(servedAt).toHaveBeenCalledTimes(4);
 		// The next time it begins anew.
 		engine.letGo();
 		await isGone();
 		void engine.ready();
 		await vi.waitUntil(() => engine.phase === 'away');
-		expect([waits.after.at(-1), engine.awaySince]).toEqual([1, 9000]);
+		expect([waits.after.at(-1), engine.absence?.since]).toEqual([1, 9000]);
 	});
 
 	it('is one for all that wait for it, and asked at once when the person says so', async () => {
@@ -827,10 +827,11 @@ describe('a server that goes away', () => {
 		const others = [engine.ready(), engine.ready()];
 		const answer = Promise.withResolvers<object>();
 		servedAt.mockReturnValue(answer.promise);
-		expect(engine.isTried).toBe(false);
-		engine.tryNow();
+		const absence = engine.absence!;
+		expect(absence.isTried).toBe(false);
+		absence.tryNow();
 		await vi.waitUntil(() => servedAt.mock.calls.length > 1);
-		expect([engine.phase, engine.isTried]).toEqual(['away', true]);
+		expect([engine.phase, absence.isTried]).toEqual(['away', true]);
 		answer.resolve({ kind: 'openai', models: [{ name: 'reader', title: 'Reader' }] });
 		expect(await Promise.all([ready, ...others])).toEqual([true, true, true]);
 		expect(servedAt).toHaveBeenCalledTimes(2);
@@ -840,7 +841,7 @@ describe('a server that goes away', () => {
 		const { engine, ready } = await app();
 		engine.unload();
 		expect(await ready).toBe(false);
-		expect([engine.phase, engine.failure, engine.awaySince]).toEqual(['off', null, null]);
+		expect([engine.phase, engine.failure, engine.absence]).toEqual(['off', null, null]);
 		expect(servedAt).toHaveBeenCalledOnce();
 		isBack();
 		expect(await engine.ready()).toBe(true);
@@ -866,7 +867,7 @@ describe('a server that goes away', () => {
 		await isGone('key');
 		waits.end();
 		expect(await ready).toBe(false);
-		expect([engine.phase, engine.failure?.trouble, engine.awaySince]).toEqual([
+		expect([engine.phase, engine.failure?.trouble, engine.absence]).toEqual([
 			'failed',
 			'key',
 			null,
@@ -910,7 +911,6 @@ it('a model whose download breaks off goes on with it by itself', async () => {
 	const engine = await started();
 	blocks.load.mockRejectedValueOnce(named(CUT_OFF, new TypeError('Failed to fetch')));
 	blocks.unload.mockClear();
-	expect(engine.isTried).toBe(false);
 	const ready = engine.ready();
 	await vi.waitUntil(() => engine.phase === 'away');
 	expect(engine.failure?.trouble).toBe('network');
@@ -922,7 +922,7 @@ it('a model whose download breaks off goes on with it by itself', async () => {
 	await vi.waitUntil(() => engine.phase === 'loading');
 	loading.resolve();
 	expect(await ready).toBe(true);
-	expect([engine.phase, engine.failure, engine.awaySince]).toEqual(['ready', null, null]);
+	expect([engine.phase, engine.failure, engine.absence]).toEqual(['ready', null, null]);
 });
 
 describe('the GPU server on this computer', () => {

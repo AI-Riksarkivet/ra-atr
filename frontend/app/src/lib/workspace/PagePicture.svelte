@@ -6,6 +6,7 @@
 	import { BlockSketch } from '@ra-atr/page-viewer';
 	import { cn } from '@ui-kit/core/utils';
 	import { partSize, wholeOf, type Part } from '@ra-atr/document';
+	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { library } from '#lib/library/library.svelte.ts';
 	import { copyFor } from '#lib/library/pictures.ts';
 	import { shapeOf } from '#lib/scans/pages.ts';
@@ -98,6 +99,7 @@
 		<PartPicture
 			src={sharper ?? page.thumbUrl}
 			part={page.part ?? WHOLE}
+			again={reading.picturesAway}
 			onload={({ width, height }) => (measured = width / height)}
 		/>
 	{:else if page.imageError}

@@ -2,6 +2,7 @@ export { boxToPixels, splitBlocks, type About, type Block, type Finish } from '.
 export {
 	ArchiveError,
 	fetchPageImage,
+	givesPictures,
 	findVolume,
 	pageImageUrl,
 	pageThumbUrl,

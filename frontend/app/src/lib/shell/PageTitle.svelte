@@ -15,7 +15,7 @@
 			return percent === null ? phaseInWords() : `${Math.floor(percent)} %`;
 		}
 		if (engine.phase === 'away') return phaseInWords();
-		if (reading.pages.length === 0) return '';
+		if (reading.pages.length === 0) return reading.howFar;
 		const { at, of } = reading.progress;
 		return of > 1 ? `${at}/${of}` : t('page.status.reading');
 	});

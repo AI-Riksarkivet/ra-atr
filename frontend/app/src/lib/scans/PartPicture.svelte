@@ -6,10 +6,13 @@
 	let {
 		src,
 		part,
+		again,
 		onload,
 	}: {
 		src: string;
 		part: Part;
+		/** Where this changes, a picture that did not come may come now. */
+		again?: unknown;
 		/** The scan's picture is here, which has this size. */
 		onload?: (size: Size) => void;
 	} = $props();
@@ -18,7 +21,10 @@
 	const lies = $derived(turn % 180 !== 0);
 
 	/** The address that no picture came from. */
-	let failed = $state<string | null>(null);
+	let failed = $derived.by<string | null>(() => {
+		void again;
+		return null;
+	});
 </script>
 
 {#if failed === src}

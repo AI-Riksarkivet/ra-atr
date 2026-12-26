@@ -4,6 +4,7 @@ import type { Finding } from '@ra-atr/reading';
 import { edits } from '#lib/library/edits.svelte.ts';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
 import type { ImageDocument, Size } from '#lib/types.ts';
+import { pageFinder } from './page-finder.ts';
 import { scans } from './scans.svelte.ts';
 import { tallyOf } from './tally.ts';
 
@@ -348,9 +349,72 @@ it('a scan whose size the archive has wrong is measured before it is cut', async
 	expect(page(2).part).toMatchObject({ rect: { w: 500, h: 2000 }, scan: { width: 1000 } });
 });
 
-it('a scan whose picture cannot be had stays as it is', async () => {
-	vi.spyOn(library, 'smallPicture').mockResolvedValue(null);
-	await scans.settle(page(2), inTime);
+it('a scan whose picture cannot be had stays as it is, and is looked at once that comes', async () => {
+	vi.spyOn(library, 'smallPicture').mockResolvedValueOnce(null);
+	expect(await scans.settle(page(2), inTime)).toBe(false);
 	expect(ids()).toEqual(['1', '2', '3', '4']);
 	expect(page(2).finding).toBeUndefined();
+	expect(await scans.settle(page(2), inTime)).toBe(true);
+	expect(ids()).toEqual(['1', '2', '2-right', '3', '4']);
+});
+
+it('a scan is done with where nothing is found out about it, or that takes too long', async () => {
+	found.delete('R1/2');
+	expect(await scans.settle(page(2), inTime)).toBe(true);
+	expect(await scans.settle(page(2), inTime)).toBe(true);
+	expect(asked).toEqual(['R1/2']);
+	const late = new AbortController();
+	const { promise, resolve } = Promise.withResolvers<null>();
+	vi.spyOn(pageFinder, 'find').mockReturnValueOnce(promise);
+	const settled = scans.settle(page(3), late.signal);
+	await vi.waitUntil(() => vi.mocked(pageFinder.find).mock.calls.length > 0);
+	late.abort();
+	expect(await settled).toBe(true);
+	resolve(null);
+});
+
+it('a scan that was looked at in another visit is cut without being looked at again', async () => {
+	page(2).finding = opening;
+	expect(await scans.settle(page(2), inTime)).toBe(true);
+	expect(ids()).toEqual(['1', '2', '2-right', '3', '4']);
+	expect(asked).toEqual([]);
+	// And one whose volume was closed meanwhile is done with.
+	const gone = page(3);
+	library.remove('R1');
+	expect(await scans.settle(gone, inTime)).toBe(true);
+	expect(asked).toEqual([]);
+});
+
+it('a scan that cannot be measured is cut once it can', async () => {
+	const { promise, resolve } = Promise.withResolvers<null>();
+	const missing = vi.spyOn(library, 'picture').mockResolvedValueOnce(null);
+	small.size = { width: 200, height: 200 };
+	expect(await scans.settle(page(2), inTime)).toBe(false);
+	expect([missing.mock.calls.length, page(2).finding]).toEqual([1, opening]);
+	// The same where it takes too long.
+	missing.mockReturnValueOnce(promise);
+	const late = new AbortController();
+	const settled = scans.settle(page(2), late.signal);
+	await vi.waitUntil(() => missing.mock.calls.length === 2);
+	late.abort();
+	expect(await settled).toBe(false);
+	resolve(null);
+	expect(ids()).toEqual(['1', '2', '3', '4']);
+	small.size = { width: 400, height: 200 };
+	expect(await scans.settle(page(2), inTime)).toBe(true);
+	expect(ids()).toEqual(['1', '2', '2-right', '3', '4']);
+	expect(asked).toEqual(['R1/2']);
+});
+
+it('a scan is to be looked at once more where its picture has not come in time', async () => {
+	const { promise, resolve } = Promise.withResolvers<Blob>();
+	vi.spyOn(library, 'smallPicture').mockReturnValueOnce(promise);
+	const late = new AbortController();
+	const settled = [page(2), page(3)].map((each) => scans.settle(each, late.signal));
+	late.abort();
+	expect(await Promise.all(settled)).toEqual([false, false]);
+	expect(ids()).toEqual(['1', '2', '3', '4']);
+	resolve(new Blob(['R1/2']));
+	expect(await scans.settle(page(2), inTime)).toBe(true);
+	expect(ids()).toEqual(['1', '2', '2-right', '3', '4']);
 });

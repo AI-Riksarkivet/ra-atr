@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	ArchiveError,
 	fetchPageImage,
 	findVolume,
+	givesPictures,
 	pageImageUrl,
 	pageThumbUrl,
 	pictureIdIn,
@@ -111,18 +112,140 @@ describe('a page’s picture', () => {
 		expect(pageImageUrl('R0001203', 7, part)).toBe(`${picture}/10,20,300,400/max/90/default.jpg`);
 	});
 
+	const answer = (body: BodyInit, type: string, status = 200) =>
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response(body, { status, headers: { 'content-type': type } })),
+		);
+	/** What the archive is said to do instead of giving one. */
+	const problem = () =>
+		fetchPageImage('R0001203', 7).then(
+			() => 'none',
+			(error) => (error instanceof ArchiveError ? `${error.problem}: ${error.cause}` : error),
+		);
+
 	it('is none where the archive answers with something else', async () => {
-		const answer = (body: string, type: string, status = 200) =>
-			vi.stubGlobal(
-				'fetch',
-				async () => new Response(body, { status, headers: { 'content-type': type } }),
-			);
 		answer('a picture', 'image/jpeg');
 		expect(await (await fetchPageImage('R0001203', 7))?.text()).toBe('a picture');
 		answer('a picture', 'image/jpeg', 403);
 		expect(await fetchPageImage('R0001203', 7)).toBeNull();
 		answer('Not here', 'text/html');
 		expect(await fetchPageImage('R0001203', 7)).toBeNull();
+	});
+
+	it('is still to come where the archive cannot give any now', async () => {
+		for (const status of [429, 500, 503]) {
+			answer('Not now', 'text/html', status);
+			expect(await problem()).toBe(`pictures: Error: HTTP ${status}`);
+		}
+		vi.stubGlobal('fetch', async () => {
+			throw new TypeError('Failed to fetch');
+		});
+		expect(await problem()).toBe('pictures: TypeError: Failed to fetch');
+		const brokenOff = new ReadableStream({
+			start: (body) => body.error(new TypeError('network error')),
+		});
+		answer(brokenOff, 'image/jpeg');
+		expect(await problem()).toBe('pictures: TypeError: network error');
+	});
+
+	describe('over a line that falls silent', () => {
+		const image = { headers: { 'content-type': 'image/jpeg' } };
+		/** What comes in the end: the picture's text, or the problem. */
+		let came: string | undefined;
+		const fetchIt = () =>
+			void fetchPageImage('R0001203', 7).then(
+				async (picture) => (came = `${picture!.type} ${await picture!.text()}`),
+				(error: ArchiveError) => (came = `${error.problem}: ${error.cause}`),
+			);
+		const seconds = (n: number) => vi.advanceTimersByTimeAsync(1000 * n);
+
+		beforeEach(() => {
+			vi.useFakeTimers();
+			came = undefined;
+		});
+		afterEach(() => {
+			expect(vi.getTimerCount()).toBe(0);
+			vi.useRealTimers();
+		});
+
+		it('is not waited for longer than a minute before it begins', async () => {
+			vi.stubGlobal('fetch', (_: string, { signal }: { signal: AbortSignal }) => {
+				const { promise, reject } = Promise.withResolvers<Response>();
+				signal.addEventListener('abort', () => reject(signal.reason));
+				return promise;
+			});
+			fetchIt();
+			await seconds(59);
+			expect(came).toBeUndefined();
+			await seconds(1);
+			expect(came).toMatch(/^pictures: AbortError/);
+		});
+
+		it('may take longer than that as long as more of it comes', async () => {
+			let body: ReadableStreamDefaultController<Uint8Array>;
+			vi.stubGlobal('fetch', async (_: string, { signal }: { signal: AbortSignal }) => {
+				const stream = new ReadableStream<Uint8Array>({ start: (its) => void (body = its) });
+				signal.addEventListener('abort', () => body.error(signal.reason));
+				return new Response(stream, image);
+			});
+			const send = (text: string) => body.enqueue(new TextEncoder().encode(text));
+			fetchIt();
+			for (const piece of ['a ', 'whole ', 'picture']) {
+				await seconds(50);
+				send(piece);
+			}
+			await seconds(50);
+			body!.close();
+			await seconds(0);
+			expect(came).toBe('image/jpeg a whole picture');
+
+			fetchIt();
+			await seconds(50);
+			send('half a ');
+			await seconds(60);
+			expect(came).toMatch(/^pictures: AbortError/);
+		});
+	});
+});
+
+describe('whether the archive gives pictures now', () => {
+	/** It gives those of these pages alone. */
+	const gives = (...pages: number[]) =>
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async (url: string) => {
+				const page = Number(/_(\d+)\/full\/max/.exec(url)![1]);
+				if (page === 9) throw new TypeError('Failed to fetch');
+				const status = pages.includes(page) ? 200 : 503;
+				return new Response('picture', { status, headers: { 'content-type': 'image/jpeg' } });
+			}),
+		);
+
+	it('is told by the first of them that comes', async () => {
+		gives(2, 3);
+		expect(await givesPictures('R0001203', [9, 1, 2, 3])).toBe(true);
+		expect(fetch).toHaveBeenCalledTimes(3);
+	});
+
+	it('is told by the beginning of one, and the rest of it is not fetched', async () => {
+		const cancel = vi.fn();
+		const headers = { 'content-type': 'image/jpeg' };
+		vi.stubGlobal('fetch', async () => new Response(new ReadableStream({ cancel }), { headers }));
+		expect(await givesPictures('R0001203', [1])).toBe(true);
+		expect(cancel).toHaveBeenCalledOnce();
+	});
+
+	it('is told by the archive, not by what the browser has kept', async () => {
+		gives(1);
+		await givesPictures('R0001203', [1]);
+		expect(vi.mocked(fetch).mock.calls[0]![1]).toMatchObject({ cache: 'no-store' });
+	});
+
+	it('is not so where none of them comes', async () => {
+		gives();
+		expect(await givesPictures('R0001203', [1, 9])).toBe(false);
+		expect(await givesPictures('R0001203', [])).toBe(false);
 	});
 });
 

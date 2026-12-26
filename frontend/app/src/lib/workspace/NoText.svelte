@@ -31,7 +31,9 @@
 
 	const status = $derived(reading.statusOf(page));
 	/** They stand in the way of a text, or on the way to it. */
-	const inTheWay = $derived(notes.filter(({ kind }) => kind === 'engine' || kind === 'failed'));
+	const inTheWay = $derived(
+		notes.filter(({ kind }) => ['engine', 'pictures', 'failed'].includes(kind)),
+	);
 	const ahead = $derived(reading.ahead(page));
 	const unread = $derived(reading.unread(volume.pages).length);
 	const size = $derived(downloadFirst());
