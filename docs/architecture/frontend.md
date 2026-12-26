@@ -706,6 +706,12 @@ its own sign for that.
 On the full screen (`FullComparison.svelte`) the page becomes a small map (`CompareMap.svelte`), and every line that
 differs has its piece of the page above it, all of them in one scale.
 
+**The readings of a volume are measured** in a window of its own (`accuracy/Accuracy.svelte`). `accuracy/texts.ts` says
+which texts each page has and which of them can serve as the ground truth, `accuracy/measure.ts` compares them with
+`measureText` of `@ra-atr/document`, page by page, so that the window can be closed at any time. A text that a person has
+corrected still holds what the model had read (`asRead`), and that is what is measured. The figures are not kept: they
+are worked out anew each time. It takes about four seconds for a thousand scans with two readings each.
+
 **A box can be changed on the page.** The chosen region has a frame whose edges and corners are pulled with the pointer
 or the arrow keys (`Frame.svelte` in the viewer's package), and a bar that moves it, has it read again or removes it. The
 page itself does not move meanwhile. After such a change a notice offers to take it back; it goes away with the change it

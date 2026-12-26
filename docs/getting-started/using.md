@@ -241,7 +241,9 @@ right as it is.
 *zing* was double-clicked. It is selected in the field, and marked in the strip above it and on the page
 ///
 
-++k++ goes from one unsure line to the next, and marks the one that you leave as right.
+++k++ goes from one unsure line to the next, and marks the one that you leave as right. When the rest of the page is right
+as well, choose **Mark the page as checked** below the text, or press ++shift+k++. The page then has a green check mark
+beside its number, and the gallery says **Checked** there.
 
 A table is shown as a table, and corrected cell by cell: ++tab++ takes the next cell. If the model wrote a table as plain
 lines, choose **Read it as a table** in the region's menu or on its frame. It then gives rows and columns, and Undo
@@ -348,9 +350,9 @@ The dialog for a whole volume
 A page that has a text already keeps it, and the imported one becomes another [version](#compare-two-texts-of-a-page) of the
 page. For the page that you see, the comparison opens at once:
 
-![A letter and its text in two columns, under "Swemotron-HTR" and "letter-1882.txt". Four of the lines differ. A notice says that letter-1882.txt is imported, with a button "Undo"](../images/transcription.webp){ width="1080" height="680" loading=lazy }
+![A letter and its text in two columns, under "Swemotron-HTR" and "letter-1882.txt". Five of the lines differ. A notice says that letter-1882.txt is imported, with a button "Undo"](../images/transcription.webp){ width="1080" height="680" loading=lazy }
 /// caption
-What Swemotron-HTR read, beside a transcription that was typed by hand. Four of the letter's 17 lines differ
+What Swemotron-HTR read, beside a transcription that was typed from the scan. Five of the letter's 17 lines differ
 ///
 
 What comes along depends on the kind of file:
@@ -365,10 +367,42 @@ What comes along depends on the kind of file:
 - If the file was made from a picture of another shape, such as a cropped one, the text comes without its places.
 - If there are several files for a page, PAGE XML is taken before ALTO, and ALTO before plain text.
 
+## Compare the readings of a volume
+
+**Compare readings**, in the menu beside a volume's name, shows how much each model got wrong: on all pages together, and
+on each of them. For that there has to be a text that is right, the *ground truth*. In the field of that name you choose
+it:
+
+- **Imported transcriptions** are taken as right. ra-atr cannot tell whether they are. If another program made them and
+  nobody has checked them, the figures say how far the two readings differ, not how much is wrong.
+- **Pages you have checked.** The model is measured by what it had read there, before your corrections.
+- **None, compare with** one of the models. This shows how far the other readings differ from that one. It does not say
+  which of them is wrong.
+
+![The window "Compare readings". On two pages Swedish Lion 2024 has 9.5 % wrong characters, Swemotron-HTR 5.9 %. Below, each page has a bar for each of the two](../images/readings.webp){ width="936" height="528" loading=lazy }
+/// caption
+Two letters that two models have read, measured against transcriptions typed from the scans. Two pages are too few to
+choose a model by
+///
+
+**Wrong characters** says how many characters are different, missing or extra, for every 100 characters of the ground
+truth. This is the character error rate, CER. **Wrong words** is the same for words, the WER. One wrong character makes
+the whole word wrong.
+
+- Press a page to see its two texts side by side. The page with the most wrong characters stands first, and the head of
+  each column sorts the pages by that column.
+- If the models have read different pages, a second block shows the pages that all of them have read. Compare the models
+  there.
+- If a model has read a page twice, each reading has a column of its own.
+- Lines that stand in another order than in the ground truth are not counted as wrong. If there are any, a switch below
+  the table counts them, as the CER usually does.
+- Pages of which only a part was read are left out.
+- **Save as CSV** writes the figures of every page to a file for a spreadsheet, counted both ways.
+
 ## Work on a whole volume
 
 The **gallery** (++g++) shows every scan with the regions that were found on it. Beneath each stand its number, a mark for
-each of its pages (read, not read, failed and so on), and how sure the model was of what it read.
+each of its pages (read, checked, not read, failed and so on), and how sure the model was of what it read.
 
 ![Six scans with green frames round their text, each with its number and how sure the model was](../images/gallery.webp){ width="1080" height="680" loading=lazy }
 /// caption
@@ -396,7 +430,7 @@ text, your corrections, the [other texts](#all-texts-of-a-page) of each page, ho
 pictures that you opened. Pictures from Riksarkivet are not in the file; they are fetched from there again. Open it in
 ra-atr on any computer, in a browser or in the desktop app, and go on where you were.
 
-![The menu beside the name of a volume: Rename, Import transcriptions, Export, Save the whole volume, Remove from this computer](../images/volume-menu.webp){ width="560" height="340" loading=lazy }
+![The menu beside the name of a volume: Rename, Import transcriptions, Compare readings, Export, Save the whole volume, Remove from this computer](../images/volume-menu.webp){ width="560" height="340" loading=lazy }
 /// caption
 The menu beside the volume's name
 ///
@@ -483,6 +517,7 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++arrow-up++ ++arrow-down++ | The line before, the next one |
 | ++e++ | Correct the chosen line |
 | ++k++ | On to the next unsure line; the one you leave is right |
+| ++shift+k++ | The whole page is right |
 | ++delete++ | Remove the chosen region or line, or empty the cell |
 | ++ctrl+z++ ++ctrl+shift+z++ | Undo, redo |
 | ++slash++ | Search the page; ++enter++ goes to the next find, ++shift+enter++ to the one before |

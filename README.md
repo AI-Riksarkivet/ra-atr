@@ -49,6 +49,7 @@ make dev     # Start frontend dev server at http://localhost:5173
 - **Two texts side by side** — a page that is read again keeps its former text; the two stand beside each other, on the full screen too, with every difference marked and the handwriting above it, and each line can be taken from either
 - **Regions that can be changed** — draw one, move it, resize it, read it again or remove it, on the page itself
 - **Import** — transcriptions in PAGE XML, ALTO or plain text open with their pictures, a whole folder from Transkribus too, or beside what a model has read, to compare
+- **How much a model gets wrong** — measured on your own pages, against transcriptions that you import or pages that you have checked: wrong characters (CER) and words (WER), for the volume and for each page
 - **Export** — plain text, Markdown, PDF, ALTO, PAGE, hOCR, TEI, CSV and JSON
 - **For everyone** — Swedish and English, light, dark and high contrast, everything by keyboard
 - **As a desktop app** — with Tauri; so far tried on Linux only

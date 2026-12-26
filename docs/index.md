@@ -39,9 +39,14 @@ A police report from 1874, read by Swemotron-HTR. The line under the pointer is 
 [Openings become pages](getting-started/using.md#openings-covers-and-pages-on-their-side)
 ///
 
-![A letter and its text in two columns, one under the name of a model and one under the name of a file. Four of the lines differ](images/transcription.webp){ width="1080" height="680" loading=lazy }
+![A letter and its text in two columns, one under the name of a model and one under the name of a file. Five of the lines differ](images/transcription.webp){ width="1080" height="680" loading=lazy }
 /// caption
 [Transcriptions that exist already](getting-started/using.md#import-a-transcription)
+///
+
+![The window "Compare readings": how many characters and words two models got wrong, on two pages together and on each](images/readings.webp){ width="936" height="528" loading=lazy }
+/// caption
+[How much a model gets wrong](getting-started/using.md#compare-the-readings-of-a-volume)
 ///
 
 ![The export window: a list of nine formats, and what the file will hold](images/export.webp){ width="936" height="666" loading=lazy }

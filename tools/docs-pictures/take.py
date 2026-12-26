@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import argparse
 import io
-import json
 import math
 import tempfile
 from collections.abc import Callable
@@ -43,6 +42,8 @@ from playwright.sync_api import (
 
 ROOT = Path(__file__).parents[2]
 EXAMPLES = ROOT / "frontend/app/static/examples"
+TYPED = Path(__file__).parent / "typed"
+"""Example pages as they were typed from the scans, line by line: the right text beside what a model has read."""
 
 WINDOW = {"width": 1080, "height": 680}
 """Small, so that the text can be read where the docs show it, in a column of some 700 pixels."""
@@ -135,6 +136,11 @@ class Camera:
 
     def click(self, thing: str) -> None:
         self.page.locator(thing).first.click()
+
+    def menu(self, entry: str) -> None:
+        """Choose something in the menu of the volume that is open."""
+        self.click("[data-trail] button")
+        self.page.get_by_role("menuitem", name=entry).click()
 
     def line(self, text: str) -> Locator:
         return self.page.locator("[data-line]", has_text=text).first
@@ -434,40 +440,40 @@ def compare(camera: Camera) -> None:
     camera.over("[data-action=versions]", "[data-versions]", part="texts", margin=12)
 
 
-LETTER = {
-    1: "Monmouth den 29/1 1882.",
-    2: "Älskade Syster samt Svåger",
-    3: "Må godt är min önskan",
-    6: "förut skrifvitt men ej erhollitt",
-}
-"""The lines of the first example that the model has not read right, as a person types them."""
-
-
-def typed() -> dict[str, object]:
-    """The letter as a file of plain text."""
-    read = json.loads((EXAMPLES / "letter-1882.json").read_text())["lines"]
-    text = "\n".join(LETTER.get(n, line["text"]) for n, line in enumerate(read, start=1))
-    return {"name": "letter-1882.txt", "mimeType": "text/plain", "buffer": text.encode()}
-
-
 @shot()
 def transcription(camera: Camera) -> None:
-    """One that was typed by hand beside what the model has read, and the dialog for those of a whole volume."""
+    """One that was typed beside what the model has read, and the dialog for those of a whole volume."""
     camera.example("1")
     camera.click("[data-action=versions]")
     with camera.page.expect_file_chooser() as asked:
         camera.click("[data-versions] [data-action=import]")
-    asked.value.set_files([typed()])
+    asked.value.set_files([TYPED / "letter-1882.txt"])
     camera.page.locator("[data-divider=after]").press("End")
     # The keyboard is on the edge between the panes since then, with a ring round it.
     camera.page.evaluate("document.activeElement.blur()")
     camera.settle()
     camera.window()
     camera.gallery()
-    camera.click("[data-trail] button")
-    camera.page.get_by_role("menuitem", name="Import transcriptions").click()
+    camera.menu("Import transcriptions")
     camera.settle()
     camera.dialog(part="volume")
+
+
+@shot(needs=("models",))
+def readings(camera: Camera) -> None:
+    """How much two models got wrong on the pages of which there is a transcription."""
+    camera.choose("swedish-lion")
+    for page in ("1", "6"):
+        camera.example(page)
+        camera.click("[role=toolbar] [data-action=transcribe]")
+        camera.page.locator("[data-sonner-toast]", has_text="The former text is kept").wait_for(timeout=600_000)
+    camera.gallery()
+    camera.menu("Import transcriptions")
+    camera.page.locator("[data-import] input[type=file]").first.set_input_files(sorted(TYPED.glob("*.txt")))
+    camera.page.get_by_role("button", name="Compare readings").click()
+    camera.page.locator("[data-accuracy] [data-scan]").first.wait_for()
+    camera.settle()
+    camera.dialog()
 
 
 @shot()

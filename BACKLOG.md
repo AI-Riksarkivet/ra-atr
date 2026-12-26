@@ -6,7 +6,7 @@ done, and how one sees that it is.
 - **Take a row** by writing your branch into its last column. **Finish it** by removing the row in the pull request that
   closes it: what was done is in the git history.
 - **Add a row** when something is left out or found on the way. The numbers of removed rows are not used again: the next
-  ones are RA-158, RA-234, RA-312 and RA-415.
+  ones are RA-160, RA-234, RA-312 and RA-415.
 - A row that waits for a decision names it (`D-…`). The decisions are the owner's.
 
 ## Decisions
@@ -35,7 +35,6 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 
 | | A person can | Closes when | Waits for | Taken by |
 |---|---|---|---|---|
-| RA-147 | know how well a model reads one's own documents | where one version is the right text, brought along or checked by hand, the comparison says how many characters and words the other one got wrong, for the page and for the volume | | |
 | RA-127 | see what ra-atr keeps on the computer, and remove it all | the settings name every volume and model with the space it takes, and one button leaves nothing behind, for a computer that others use too | — | |
 | RA-128 | correct the same word in a whole volume | what is found in the volume is replaced in all places or in those one picks, and one Undo takes it back | — | |
 | RA-103 | go from one unsure line to the next, on whichever page it is, and correct each beside its place in the picture | in a volume that is read, one key goes to the next unsure line, that line of the picture is shown above its text, and a corrected line does not come back. Within a page the filter "Unsure" lists them already | — | |
@@ -64,6 +63,8 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 | RA-155 | open a volume from Transkribus without unpacking it | a ZIP file opens as the folder that it holds would, pictures with their transcriptions | — | |
 | RA-156 | see on the page where a line of an imported text stands | a plain text that is imported for a page a model has read gets the places of the lines that it is like | — | |
 | RA-157 | take a transcription from Transkribus along and back again | the baselines in a PAGE XML file are there in the file that is exported, for the lines whose places are still the same. Today they are dropped | — | |
+| RA-158 | see what one has changed on a page | the text as the model had read it is one of the texts that a corrected page can be compared with | — | |
+| RA-159 | see any reading of a page beside the ground truth | in **Compare readings**, the figure of each reading opens that reading beside the ground truth. Today the page opens with the text that it has now, and another reading can only be compared with that one | — | |
 | RA-134 | use ra-atr where huggingface.co cannot be reached | the models are taken from an address that the site's operator names, or from files that a person chooses | — | |
 | RA-135 | have the newest desktop app | the app says that there is a newer version, and where it is | RA-111 | |
 | RA-141 | hear that the app breaks for many people at once | whoever runs it with telemetry gets alert rules beside the dashboard: models that do not start, servers that do not answer, pages that fail more often than usual | — | |
