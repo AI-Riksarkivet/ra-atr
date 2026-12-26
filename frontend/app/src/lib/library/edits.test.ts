@@ -71,6 +71,20 @@ describe('a correction', () => {
 		expect(page.lines[1].stale).toBeUndefined();
 	});
 
+	it('of a line that says where the model looked is made like any other', () => {
+		const words = ['Kära', 'Svster'].map((text, i) => ({
+			text,
+			bbox: { x: 100 * i, y: 100, w: 90, h: 40 },
+			looked: { spot: [64, 16] as [number, number], at: Float32Array.of(100 * i, 120, 1) },
+		}));
+		Object.assign(page.lines[1], { text: 'Kära Svster', words, placed: true });
+		edits.write(page, page.lines[1], 'Kära Syster');
+		expect(page.lines[1].text).toBe('Kära Syster');
+		expect(page.lines[1].words?.map(({ looked }) => looked)).toEqual([words[0].looked, undefined]);
+		edits.undo(page);
+		expect(page.lines[1]).toMatchObject({ text: 'Kära Svster', words });
+	});
+
 	it('back to what the model read is no correction any more', () => {
 		edits.write(page, page.lines[0], 'other');
 		edits.write(page, page.lines[0], 'line 0');

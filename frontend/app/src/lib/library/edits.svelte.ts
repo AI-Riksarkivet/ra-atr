@@ -16,6 +16,7 @@ import type { BBox, ImageDocument, Line, LineGroup, TextVersion } from '#lib/typ
 import { contentOf, putBack, type Content } from './content.ts';
 import { library } from './library.svelte.ts';
 import { OfPages } from './of-pages.svelte.ts';
+import { plain } from './plain.ts';
 import { isSameAgain, textOn } from './versions.ts';
 
 /** Where a change was made. */
@@ -207,12 +208,10 @@ class Edits {
 	/** Take what a person wrote for a line. The same text again says that the line is right as it was read. */
 	write(page: ImageDocument, { id, text: was }: Line, text: string): void {
 		const isKept = this.#make(page, (on) => {
-			const line = lineOn(on, id);
+			const line = plain(lineOn(on, id));
 			const written = line && writtenFor(line, text);
 			if (!written) return null;
-			const before = $state.snapshot(
-				Object.fromEntries(FIELDS.map((field) => [field, line[field]])),
-			);
+			const before = Object.fromEntries(FIELDS.map((field) => [field, line[field]]));
 			const put =
 				(state: Partial<Line>) =>
 				(on: Content): Changed | null => {
