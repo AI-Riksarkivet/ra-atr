@@ -1422,10 +1422,9 @@ describe('an engine that reads several pages at once', () => {
 		});
 
 		it('makes none of the archive’s pages ready meanwhile', async () => {
-			await begin([...pages, ...own.pages]);
+			await begin(pages);
 			vi.mocked(engine.blocks.prepare).mockClear();
-			reading.readPage(own.pages[0], true);
-			await end('R2/1');
+			expect(await begin(own.pages)).toEqual(['R2/1']);
 			expect(engine.blocks.prepare).not.toHaveBeenCalled();
 			reading.stop();
 			await idle();
