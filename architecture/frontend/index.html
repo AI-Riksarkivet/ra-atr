@@ -2217,8 +2217,9 @@ the app; the <a href="../mcp/#the-app">reader in a chat</a> has none, and does i
 </table>
 <p>It does worst where text does not run in rows, as the numbers and names strewn over a chart, and in headings that stand over
 several columns of a table.</p>
-<p>These places are <strong>estimates, not measurements</strong>. No export (ALTO, PAGE, JSON, text) and no saved transcription carries
-them, nor the attention; <code>frontend/packages/document/src/export.test.ts</code> checks that.</p>
+<p>These places are <strong>estimates, not measurements</strong>. A PDF has its unseen text there, for a search to mark the word. No other
+export (ALTO, PAGE, JSON, text) and no saved transcription carries them, and none has the attention;
+<code>frontend/packages/document/src/export.test.ts</code> checks that.</p>
 <h2 id="how-sure-a-reading-is">How sure a reading is<a class="headerlink" href="#how-sure-a-reading-is" title="Permanent link">&para;</a></h2>
 <p><code>confidence.ts</code> in <code>@ra-atr/reading</code> has the one definition, for every engine: a word's certainty is the probability of
 all its tokens together, and a line's the mean of its words'. A word below 70 % and a line below 80 % are shown as
@@ -2561,11 +2562,16 @@ run without a graphics card and their pages must be seen.</p>
 file a page or one for the volume. Its tests check ALTO and PAGE against the formats' own schemas. A region's lines are
 written in the order that the region has them (<code>lineIds</code>), as they are shown beside the page, and a line that a person
 has corrected or found right has no confidence.</p>
-<p><strong>A block without a line's places</strong> still has to be found in the PDF. <code>hidden-text.ts</code> lays its text over the block's box, a
-paragraph in as many rows as its letters fill and a table in its columns. On 142 printed pages a search in the PDF found
-99 % of the words that way, against 65 % when each line was stretched over the box. Those places are for the search in that
-file and are not written anywhere else. A block that has no box either is put on the page's whole area. PAGE XML, which
-wants an outline for every region, gets the page's own with <code>conf="0"</code> and a comment that says so.</p>
+<p><strong>The unseen text of a PDF</strong> is what a search in it finds and marks. <code>hidden-text.ts</code> puts each word where it stands. If
+that is not known, the line has its own place, or its share of the block's box: a paragraph is laid out in as many rows as
+its letters fill, a table in its columns. A block that has no box either is put on the page's whole area. The app works out
+the places of a page's words when the page is opened; for a PDF it does so for each page in turn
+(<code>workspace/pdf-pages.ts</code>).</p>
+<p>On 142 printed pages, the engines of Chrome, Firefox and Evince find 99.5 % of the words, and their mark touches the right
+word for 97 %. With the boxes of the blocks alone it is 62 %. How close together words and letters may stand before one of
+the three runs them together is in <code>hidden-text.ts</code>.</p>
+<p>PAGE XML wants an outline for every region. One without a box gets the page's own, with <code>conf="0"</code> and a comment that says
+so.</p>
 <p>A format is a file in <code>packages/document/src/formats/</code> and a row in the table in <code>export.ts</code>; the dialog and its preview
 take it from there.</p>
 
