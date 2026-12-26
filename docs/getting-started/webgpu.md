@@ -1,0 +1,113 @@
+# On Your Graphics Card (WebGPU)
+
+ra-atr can read pages in the browser, on the graphics card of your own computer. There is nothing to install, and no page
+leaves the computer. Browsers call what makes it possible *WebGPU*.
+
+## See whether you have it
+
+Open ra-atr and press the button at the top right. Each model there says how it will do on this computer, before you
+download it. "Runs here, on the graphics card" is what you want to read. If it says something else, look it up
+[below](#when-it-says-something-else).
+
+A model is a download of 1.4 to 2.6 GB, once. It takes this much of the graphics card's memory:
+
+| Model | While it is loaded | While it reads, at most |
+|---|---|---|
+| Swemotron-HTR | 2.9 GB | 5.7 GB |
+| Nemotron | 3.0 GB | 5.9 GB |
+| MiniCPM-OCR | 3.6 GB | 3.9 GB |
+
+The Swedish Lions and Tridis run on the processor and use no graphics card.
+
+## Which browser
+
+Take Chrome or Edge if you can choose: both page readers are made to run fastest there. These versions and later have
+WebGPU:
+
+| | Chrome, Edge | Firefox | Safari |
+|---|---|---|---|
+| Windows | 113 | 141 | |
+| macOS | 113 | 145 on macOS 26, 147 on older ones; Apple silicon only | 26 |
+| Linux | 144 with Intel graphics from the 12th generation on, 147 with NVIDIA under Wayland, else [with options](#linux) | Not yet, only in Nightly | |
+| Android | 121 on most devices with Android 12 | Not yet | |
+| iPhone, iPad | | | 26 |
+
+This is from the [overview of the group that defines WebGPU](https://github.com/gpuweb/gpuweb/wiki/Implementation-Status),
+as of October 2026, which has the exceptions too.
+
+!!! note "Tried in one browser so far"
+
+    We have read with a graphics card in Chromium 151, on Linux with an NVIDIA card. If it does not work with yours, please
+    [tell us](https://github.com/AI-Riksarkivet/ra-atr/issues).
+
+## When it says something else
+
+| It says | What to do |
+|---|---|
+| "this browser cannot use the graphics card" | Update the browser, or take one from the table above. The [desktop app on Linux](desktop.md#on-linux) has no WebGPU |
+| "the browser has found no graphics card that it can use" | Turn on graphics acceleration and start the browser again. In Chrome it is under *Settings › System*, "Use graphics acceleration when available". On Linux, see [below](#linux) |
+| "the app was not opened over https" | Browsers allow this only over `https://`, or from `localhost`. Whoever runs the site has to [set it up](#if-you-run-the-site) |
+| "Runs slowly here, on the graphics built into the processor" | It works, but takes a minute or more a page. If the computer has a second, larger card, see [below](#a-laptop-with-two-graphics-cards) |
+| "Runs slowly here, on the processor" | This model does without a graphics card. A page takes minutes |
+| "The graphics card has too little free memory" | Close other tabs and programs that use the card |
+| "This graphics card does not compute the model correctly" | Update the card's driver. If that does not help, take another model |
+| "The model stopped working" | **Try again** starts it anew. If it happens again, update the card's driver |
+
+A [server that reads](server.md) works from any computer, whatever graphics it has.
+
+### Linux
+
+Chrome uses WebGPU by itself only with the cards and versions in the table. For any other, close all of its windows and
+start it with these options:
+
+``` bash
+google-chrome --enable-unsafe-webgpu --ozone-platform=x11 \
+  --use-angle=vulkan --enable-features=Vulkan,VulkanFromANGLE
+```
+
+They come from the same [overview](https://github.com/gpuweb/gpuweb/wiki/Implementation-Status), which asks for an
+up-to-date driver as well. "Unsafe" means that Chrome's makers have not released WebGPU for this hardware yet. So use a
+browser that is started this way for ra-atr, and not for everything else.
+
+`chrome://gpu` says whether it worked. Under *Graphics Feature Status* it should read "WebGPU: Hardware accelerated", and
+not "Software only, hardware acceleration unavailable".
+
+### A laptop with two graphics cards
+
+Many laptops have a small graphics unit in the processor and a larger card beside it, and Windows gives the browser the
+small one. Open *Settings › System › Display › Graphics* in Windows, set the browser to "High performance", and start it
+again.
+
+## How fast it is
+
+| Computer | Page | Time |
+|---|---|---|
+| NVIDIA RTX PRO 6000 | Handwritten, 32 lines, with Swemotron-HTR | 3 s |
+| The same | Printed journal page, 107 lines, with Nemotron | 19 s |
+| Laptop with Intel Iris Xe | Handwritten, with Swemotron-HTR. Measured by the model's author, with an earlier version | 76 to 101 s |
+| No graphics card, four processor cores | Handwritten, 32 lines, with Swemotron-HTR | 2 min 15 s |
+
+On a slow card most of the time goes into looking at the picture, before the first word is written. ra-atr measures this
+when the model starts. If it would take more than 20 seconds for a full page, the page is made smaller first, to 1,536
+pixels on its longer side, and says so afterwards. On 174 test pages the smaller size raised the share of wrong characters
+from 5.4 to 6.2 %.
+
+## Whether the card computes right
+
+Some graphics drivers compute parts of these models wrongly, and the text would only look a little odd. So ra-atr first has
+the card compute small samples with known results. Swemotron-HTR is published in several variants, and ra-atr takes the
+fastest one that comes out right. A model that has none does not read with that card, and ra-atr says so. How this works is
+in [Packs and the self-check](../architecture/frontend.md#packs-and-the-self-check).
+
+## If you run the site
+
+- **Serve it over HTTPS.** Without it browsers offer no WebGPU, except on `localhost`.
+- **Send these two headers with every file**, as the container and the Helm chart do. The models that run on the processor
+  need them to use more than one of its cores.
+
+``` http
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: credentialless
+```
+
+- **Let the browser reach** `huggingface.co`, where the models are, and `lbiiif.riksarkivet.se` for the archive's scans.

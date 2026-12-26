@@ -20,12 +20,32 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: oven-sh/setup-bun@4bc047ad259df6fc24a6c9b0f9a0cb08cf17fbe5 # v2
         with:
-          node-version: "22"
-      - name: Install deps
-        run: npm ci
-      - name: Svelte check
-        run: npx svelte-kit sync && npx svelte-check --threshold error
+          # The version package.json pins, so that --frozen-lockfile meets the bun that wrote the lock file.
+          bun-version-file: frontend/package.json
+      - name: Install (frozen lock file)
+        id: install
+        run: bun install --frozen-lockfile
+      # Every check runs, also after one has failed: a run reports all that is wrong, not the first thing.
+      - name: Types
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun run check
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun run lint
+      - name: Format
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun run fmt:check
+      - name: Unit tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun run test
+      - name: Unused code and packages
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun run knip
       - name: Build
-        run: npm run build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun run build
+      - name: Build the MCP server
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun --cwd=packages/mcp run compile

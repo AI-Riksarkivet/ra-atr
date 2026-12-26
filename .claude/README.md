@@ -5,18 +5,37 @@
 ```bash
 make setup    # Install dependencies
 make dev      # Start dev server at http://localhost:5173
-make quality  # Format + typecheck
+make fmt      # Format the frontend in place
+make quality  # Types, lint, format, unused code
+make test     # Unit tests
+make mcp      # Build the MCP server as one file
 make deploy   # Build and deploy to HF Space
 ```
+
+The toolchain is bun (the version in `frontend/package.json`), oxlint, rsvelte-fmt (oxfmt for everything that is
+not `.svelte`), svelte-check, vitest and knip. `frontend/bun.lock` is the only lock file.
+
+What is planned, in progress and undecided is in [`BACKLOG.md`](../BACKLOG.md).
+
+## Skills
+
+`.claude/settings.json` declares the plugins this project uses and the marketplaces they come from;
+`make claude-bootstrap` installs them. The Bun skills in `.claude/skills/` are copies, listed with their source commit
+in `skills-lock.json`. For browser tests use the `playwright-cli` skill.
 
 ## Architecture
 
 ```
 ra-atr/
-├── frontend/             # Svelte 5 frontend (WASM HTR inference)
-│   ├── src/
-│   ├── static/
-│   └── public/
+├── frontend/             # bun workspace
+│   ├── app/              # the SvelteKit 3 app
+│   ├── packages/
+│   │   ├── document/     # @ra-atr/document: a page with what was read on it, and the export formats
+│   │   ├── mcp/          # @ra-atr/mcp: the MCP server that reads scans for an assistant, and its app for the chat
+│   │   ├── reading/      # @ra-atr/reading: asking a server, understanding its answer, finding a scan's pages
+│   │   └── page-viewer/  # @ra-atr/page-viewer: the WebGPU page viewer, from Riksarkivet's workbench
+│   └── patches/          # patched dependencies
+├── tools/                # scripts that make what the app ships: model exports, word positions, the sample page
 ├── space/                # HF Space deployment config
 ├── docs/                 # Documentation (zensical)
 ├── .dagger/              # CI/CD pipeline (Go)
@@ -31,21 +50,25 @@ ra-atr/
 | [lejonet-inference](https://github.com/carpelan/lejonet-inference) | GPU inference server (Ray Serve + ONNX Runtime) |
 | [lejonet-search](https://github.com/carpelan/lejonet-search) | Search backend (FastAPI + LanceDB) |
 
-### HTR Pipeline
+### How a page is read
 
-```
-Layout Detection (RTMDet) → Line Detection (YOLO) → Transcription (TrOCR)
-```
-
-Runs either in-browser (WASM) or on GPU server. User chooses inference mode on the start screen.
+`library` holds the volumes and pages, `reading` is the queue, and `engine` is what reads: a model in the browser, or a
+server that the person connected. An engine gives lines (regions, then lines, then their text) or blocks (the page
+reader: the whole page at once). [Frontend Architecture](../docs/architecture/frontend.md) explains all of it.
 
 ## Coding Guidelines
 
-### Frontend (Svelte 5)
-- **Framework**: Svelte 5 with runes ($state, $derived, $effect)
-- **Styling**: Tailwind CSS with shadcn-svelte components
-- **State**: app-state.svelte.ts (centralized)
-- **Workers**: Web Workers for ONNX inference (detect, transcribe, layout)
+### Frontend (SvelteKit 3, Svelte 5)
+- **Framework**: Svelte 5 with runes ($state, $derived, $effect); SvelteKit's options are in `vite.config.ts`
+- **Imports**: `#lib/…` with the file's extension, for example `#lib/types.ts`
+- **Components**: Riksarkivet's design system, `@ui-kit/core` (https://github.com/AI-Riksarkivet/ui). A component that
+  knows nothing of this app goes to `lib/ui/`, and from there to the design system
+- **Styling**: Tailwind CSS on the design system's tokens; no colour of our own, square corners
+- **Look and behaviour**: as Riksarkivet's workbench, whose viewer this is. No text is written over a page's picture
+- **State**: one class instance a module (`library`, `reading`, `engine`), in `*.svelte.ts`
+- **Texts**: in `lib/i18n.svelte.ts`, English and Swedish; a text that lacks one of them does not compile
+- **Copied code** (`lib/reader/`, parts of `packages/reading/`, `packages/page-viewer/`): read `PROVENANCE.md` in the
+  first and the last before changing a line
 
 ### Git Conventions
 - **Commits**: Conventional Commits (feat, fix, docs, refactor, test, chore)
@@ -53,37 +76,46 @@ Runs either in-browser (WASM) or on GPU server. User chooses inference mode on t
 
 ## Key Files
 
-- `frontend/src/lib/stores/app-state.svelte.ts` — Core state management, auto-save, LRU cache
-- `frontend/src/lib/worker-state.svelte.ts` — HTR worker orchestration, GPU routing
-- `frontend/src/lib/gpu-client.ts` — GPU server client with auto-detection
-- `frontend/src/lib/model-config.ts` — Model URL configuration
-- `frontend/src/worker-detect.ts` — YOLO line detection worker
-- `frontend/src/worker-transcribe.ts` — TrOCR transcription worker
-- `frontend/src/worker-transcribe-minicpm.ts` — MiniCPM-OCR transcription worker (WebGPU), with `frontend/src/lib/minicpm/`
-- `frontend/src/worker-layout.ts` — RTMDet layout detection worker
-- `frontend/src/lib/components/TranscriptionPanel.svelte` — Right panel (workspace tree)
-- `frontend/src/lib/components/CatalogPanel.svelte` — Left panel (archive search)
-- `frontend/src/routes/viewer/+page.svelte` — Main workspace page
+In `frontend/app/src/`:
+
+- `lib/library/library.svelte.ts`: volumes and pages, and keeping them in the browser (`shelf.ts`)
+- `lib/engine/engine.svelte.ts`: what reads, and how far its loading is; `engines.ts` has the list of models
+- `lib/engine/reading.svelte.ts`: the queue of pages and regions to read
+- `lib/worker-state.svelte.ts`: the line pipeline, in `worker-layout.ts`, `worker-detect.ts` and `worker-transcribe*.ts`, or
+  on the GPU server (`lib/gpu-client.ts`)
+- `lib/reader-state.svelte.ts`: the page reader; its model code is `lib/reader/`
+- `lib/model-config.ts`: the line models, their files and sizes
+- `lib/workspace/PageView.svelte`, `lib/workspace/Gallery.svelte`: the open page, and the volume's pages side by side
+- `lib/start/`: the start page and the library
+- `lib/shell/AppShell.svelte`: the frame round every page
+
+In `frontend/packages/reading/src/`, which knows nothing of a browser window:
+
+- `endpoint.ts`: a server with OpenAI's API as the page reader; `model-protocol.ts`: one with the workbench's protocol
+- `finder.ts`: which pages a scan shows
+- `archive.ts`: volumes and pictures of Riksarkivet's
+
+The MCP server's modules are in [MCP Server](../docs/architecture/mcp.md).
 
 ## Common Tasks
 
 ### Add a new ONNX model
 1. Upload `.onnx` file to `carpelan/htr-onnx-models` on HuggingFace
-2. Add worker in `frontend/src/worker-*.ts`
-3. Update `frontend/src/lib/worker-state.svelte.ts` with loading logic
-4. Update `frontend/src/lib/model-config.ts` with URL
+2. Add worker in `frontend/app/src/worker-*.ts`
+3. Update `frontend/app/src/lib/worker-state.svelte.ts` with loading logic
+4. Update `frontend/app/src/lib/model-config.ts` with URL
 
 ### Add a TrOCR text model
 A new TrOCR model needs no worker: export it with `tools/export-trocr/export_trocr.py` and add a profile
-in `frontend/src/lib/model-config.ts` (see `docs/getting-started/configuration.md`).
+in `frontend/app/src/lib/model-config.ts` (see `docs/development/adding-a-model.md`).
 
 ### Rebuild the MiniCPM-OCR pack
-`tools/export-minicpm/export_minicpm.py` makes the browser pack and, with `--fixtures frontend/src/lib`, the
-fixtures of `lib/minicpm/preprocess.test.ts` and `lib/tokenizer.test.ts` (see `docs/getting-started/configuration.md`).
+`tools/export-minicpm/export_minicpm.py` makes the browser pack and, with `--fixtures frontend/app/src/lib`, the
+fixtures of `lib/minicpm/preprocess.test.ts` and `lib/tokenizer.test.ts` (see `docs/development/adding-a-model.md`).
 
 ### Deploy to HuggingFace Space
 ```bash
 make deploy
 ```
 
-This builds with `VITE_MODEL_BASE` pointing to the HF model repo and uploads to the static Space.
+This builds with the search backend switched off and uploads the static site to the Space.

@@ -1,0 +1,24 @@
+{
+	"name": "@ra-atr/document",
+	"version": "0.0.0",
+	"private": true,
+	"description": "A page with what was read on it, and the files it can be written to.",
+	"license": "Apache-2.0",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"fflate": "^0.8.2"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.4.4",
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2",
+		"xmllint-wasm": "^5.3.0"
+	}
+}

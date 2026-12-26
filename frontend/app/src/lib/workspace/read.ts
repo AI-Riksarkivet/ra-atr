@@ -1,0 +1,122 @@
+/**
+ * Every way for the person to have something read, with what is asked before it: where more of the text would give way
+ * than they expect, and where a model has to be downloaded first.
+ */
+import { isSeen, isTable } from '@ra-atr/document';
+import { amountOf, megabytes } from '#lib/amounts.ts';
+import { engine } from '#lib/engine/engine.svelte.ts';
+import { keptOf } from '#lib/engine/engines.ts';
+import { paceInWords, verdictInWords } from '#lib/engine/fit-in-words.ts';
+import { reading } from '#lib/engine/reading.svelte.ts';
+import { frameOf, givingWay } from '#lib/engine/regions.ts';
+import { getLocale, t } from '#lib/i18n.svelte.ts';
+import { ask } from '#lib/shell/question.svelte.ts';
+import type { ImageDocument, Line, LineGroup, PageRead, Rect } from '#lib/types.ts';
+
+/** The size of the download that reading would begin with, for what a button says; null where it needs none. */
+export function downloadFirst(): string | null {
+	const { model, fit, phase, kept, begun } = engine;
+	const isHere = !model || fit?.on === null || kept.has(model.id) || begun.has(model.id);
+	return phase !== 'off' || isHere ? null : megabytes(model.megabytes, getLocale());
+}
+
+/**
+ * A download is begun when the person has said so, and knows by then how the model will do here. One that broke off goes
+ * on: they have said it.
+ */
+async function mayDownload(): Promise<boolean> {
+	const { model, phase } = engine;
+	if (phase !== 'off' || !model || (await keptOf(model.id)) !== 'none') return true;
+	const { fit, computer } = engine;
+	// That it does not run at all is told in place of the text.
+	if (fit?.on === null) return true;
+	const verdict = fit?.why ?? fit?.on;
+	const warning =
+		computer && verdict && verdict !== 'card'
+			? `${verdictInWords(verdict, computer)}. ${paceInWords(model, computer) ?? ''}`.trim()
+			: '';
+	const yes = await ask({
+		title: t('download.title', { name: model.name[getLocale()] }),
+		body: [t('download.body', { size: megabytes(model.megabytes, getLocale()) }), warning]
+			.filter(Boolean)
+			.join('\n\n'),
+		yes: t('download.yes'),
+	});
+	if (yes && warning) engine.answer(true);
+	return yes;
+}
+
+/** `lines`: those that a new reading takes away. */
+async function mayReplace(lines: readonly Line[]): Promise<boolean> {
+	const { length: n } = lines.filter(isSeen);
+	return (
+		n === 0 ||
+		(await ask({
+			title: t('again.title'),
+			body: amountOf('again.body', n),
+			yes: t('read.again'),
+		}))
+	);
+}
+
+/** Read a page, or read it again; `whole`: also what of it was not read before. */
+export async function readPage(page: ImageDocument, whole = false): Promise<void> {
+	if ((await mayReplace(page.lines)) && (await mayDownload())) reading.readPage(page, whole);
+}
+
+/** Read a page, or the region of it, that was too large for the graphics card, at the size that fits. */
+export async function readSmaller(page: ImageDocument, read: PageRead): Promise<void> {
+	const { lines } = givingWay(page, read.rect);
+	if ((await mayReplace(lines)) && (await mayDownload())) reading.readSmaller(page, read);
+}
+
+/** Read pages after what waits, of a volume or `picked` in it; false: the person thought better of it. */
+export async function readPages(pages: readonly ImageDocument[], picked = false): Promise<boolean> {
+	const may = (await mayReplace(pages.flatMap(({ lines }) => lines))) && (await mayDownload());
+	if (may) reading.readPages(pages, picked);
+	return may;
+}
+
+/** What a button says that has the volume read, or the rest of it. */
+export function volumeLabel(pages: readonly ImageDocument[]): string {
+	const { length: n } = reading.unread(pages);
+	if (n === pages.length) return t('read.volume', { n });
+	return amountOf(reading.readIn(pages) > 0 ? 'read.rest' : 'read.some', n);
+}
+
+/** Read a line again in its box as that is now. */
+export async function readLine(page: ImageDocument, line: Line): Promise<void> {
+	if ((await mayReplace([line])) && (await mayDownload())) reading.readLine(page, line);
+}
+
+/** Whether a region can be read as the table that it is not yet: a page reader can be told that it is one. */
+export const canBeTable = (group: LineGroup): boolean =>
+	engine.gives === 'blocks' && !!group.rect && !isTable(group);
+
+/** Read a region of a page, in place of the lines that are in it. `asTable`: the person says that it is a table. */
+export async function readRegion(
+	page: ImageDocument,
+	rect: Rect,
+	asTable?: boolean,
+): Promise<void> {
+	const { lines, whole } = givingWay(page, rect);
+	const n = whole?.lineIds.length;
+	const may = n
+		? ask({
+				title: t('again.whole.title', { lines: amountOf('lines', n) }),
+				body: t('again.whole.body', { lines: amountOf('lines', n) }),
+				yes: t('again.whole.yes'),
+			})
+		: mayReplace(lines);
+	if ((await may) && (await mayDownload())) reading.readRegion(page, rect, asTable);
+}
+
+/** Read a region again that is on the page. */
+export async function readBlock(
+	page: ImageDocument,
+	group: LineGroup,
+	asTable?: boolean,
+): Promise<void> {
+	const frame = frameOf(page, group);
+	if (frame) await readRegion(page, { ...frame }, asTable);
+}

@@ -5,10 +5,18 @@ See [CONTRIBUTING.md](https://github.com/AI-Riksarkivet/ra-atr/blob/main/.github
 ## Development Workflow
 
 ```bash
-make check   # Format + lint + typecheck
-make test    # Run all tests
-make serve   # Start dev servers
+make setup            # Install packages and git hooks
+make dev              # Start the dev server
+make fmt              # Format in place
+make quality          # Types, lint, format, unused code
+make test             # Run the unit tests
+make telemetry-check  # Send a visit through collector and dashboard (needs Docker)
 ```
+
+The same checks run in a container with `dagger call checks --source=.`, and in CI on every pull request.
+
+The app's tests run with Svelte as the browser has it, so that effects run, but without a DOM: see
+`frontend/app/src/test-environment.ts`. What needs a browser is looked at in one.
 
 ## Commit Messages
 
@@ -22,16 +30,19 @@ We use [Conventional Commits](https://www.conventionalcommits.org/):
 - `chore:` — Maintenance
 - `perf:` — Performance
 - `ci:` — CI/CD
+- `build:` — Build system and dependencies
+- `revert:` — Revert of an earlier commit
 
-## Pre-commit Hooks
+## Git Hooks
 
-Install hooks:
+The hooks are in `prek.toml` and run with [prek](https://prek.j178.dev/). `make setup` installs them, or:
+
 ```bash
-pre-commit install
-pre-commit install --hook-type commit-msg
+prek install --hook-type pre-commit --hook-type commit-msg
 ```
 
-Hooks run automatically on commit:
-- Ruff format + lint
-- Trailing whitespace cleanup
-- Conventional commit message validation
+On commit they check:
+
+- Trailing whitespace, final newlines, YAML and TOML syntax, large files, merge markers
+- The frontend's format, lint and types, when a file under `frontend/` changed
+- The commit message: a Conventional Commit without a co-author line for Claude

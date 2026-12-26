@@ -1,0 +1,110 @@
+/** The text of a line in the list beside the page: the field that it is corrected in, and the cells of a table's row. */
+import {
+	cellOfWords,
+	tableRows,
+	wordRanges,
+	wordsAt,
+	type Piece,
+	type Range,
+} from '@ra-atr/document';
+import type { Line } from '#lib/types.ts';
+
+/** Which of a text's words a person is at who has this much of it selected; null for none, and for more than one. */
+function wordAt(text: string, [from, to]: Range): number | null {
+	const words = wordsAt(text);
+	if (words.length === 0) return null;
+	// Behind a word one is at it still: that is where it is being written.
+	if (from === to)
+		return Math.max(
+			0,
+			words.findLastIndex(([start]) => start <= from),
+		);
+	const first = words.findIndex(([, end]) => end > from);
+	return first === words.findLastIndex(([start]) => start < to) ? first : null;
+}
+
+/**
+ * Which of the words that were read in a line a person is at, who has this much selected in its field, or in the field of
+ * its `cell`. Null where the field has more words than were read there, or fewer: nobody knows then which is which.
+ */
+export function wordReadAt(
+	line: Pick<Line, 'text' | 'words'>,
+	cell: number | null,
+	value: string,
+	selected: Range,
+): number | null {
+	const cells = cellOfWords(line.text);
+	const read = wordRanges(line).flatMap((_, i) => (cell === null || cells[i] === cell ? i : []));
+	const at = wordsAt(value).length === read.length ? wordAt(value, selected) : null;
+	return at === null ? null : read[at]!;
+}
+
+/** A table, as its rows are drawn. */
+export interface Table {
+	/** How wide its columns are, for `grid-template-columns`. */
+	columns: string;
+	/** How many cells each row has. */
+	cells: number;
+}
+
+/** The table that these lines are the rows of; null where they are none. */
+export function tableOf(texts: readonly string[]): Table | null {
+	const rows = tableRows(texts);
+	return rows && { columns: columnsOf(rows), cells: rows[0].length };
+}
+
+/** The text of each of a row's `count` cells, to be corrected. */
+export const cellTexts = (text: string, count: number): string[] => {
+	const cells = text.split('\t');
+	return [...cells, ...Array<string>(Math.max(0, count - cells.length)).fill('')];
+};
+
+/**
+ * The text of the row that these are the cells of. A cell is one stretch of text, whatever was pasted into it; and empty
+ * cells are not written behind a row that had only `had` of them.
+ */
+export function rowText(cells: readonly string[], had: number): string {
+	const texts = cells.map((cell) => cell.trim().replace(/\s+/g, ' '));
+	const last = texts.findLastIndex((text) => text !== '');
+	return texts.slice(0, Math.max(had, last + 1)).join('\t');
+}
+
+/** What was written for a line that is no table's row: a tab in it would make a table of its block, and a line is one. */
+export const lineText = (written: string): string => written.replace(/\r\n|[\t\r\n]/g, ' ');
+
+/** The longest word that a cell makes room for, in characters: a longer one is broken. */
+const WHOLE_WORD = 16;
+/** A cell makes room for its text to be written in so many lines, up to a width in characters. */
+const FEW_LINES = 2;
+const WIDE = 20;
+/** The most that a column asks for of the room that is left: one long remark among short figures does not get it all. */
+const SHARE = 40;
+
+/** The characters that a cell has to be wide, at least. */
+function leastOf(text: string): number {
+	const word = Math.max(...text.split(/\s/).map(({ length }) => length));
+	const fewLines = Math.ceil(text.length / FEW_LINES);
+	return Math.max(3, Math.min(word, WHOLE_WORD), Math.min(fewLines, WIDE));
+}
+
+/** The width of so many characters, with what a cell has round them (`px-2` and its line). */
+const widthOf = (characters: number): string => `calc(${characters}ch + 1rem + 1px)`;
+
+/** The least width of a cell that stands by itself. */
+export const leastWidth = (cell: readonly Piece[]): string =>
+	widthOf(leastOf(cell.map(({ text }) => text).join('')));
+
+/**
+ * Columns for a table's rows: each as wide as what stands in it asks for, and wide enough for each of its cells. A table
+ * for which there is not enough room is wider than its list, which moves it sideways.
+ */
+function columnsOf(rows: readonly (readonly string[])[]): string {
+	return rows[0]
+		.map((_, column) => {
+			const cells = rows.map((row) => row[column]);
+			const longest = Math.max(3, ...cells.map(({ length }) => length));
+			const least = Math.max(...cells.map(leastOf));
+			return `minmax(${widthOf(least)}, ${Math.min(longest, SHARE)}fr)`;
+		})
+		.join(' ');
+}

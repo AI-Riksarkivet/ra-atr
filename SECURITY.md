@@ -11,9 +11,9 @@ not required. We aim to acknowledge within a week.
 
 ## Scope
 
-In scope: the browser application in `frontend/`, the static container image
-(`.docker/frontend.dockerfile`), the Hugging Face Space build in `space/`, the Helm chart in
-`charts/` and the CI workflows.
+In scope: the app and its packages in `frontend/` (in the browser and on the desktop, and the
+MCP server), the container images in `.docker/`, the Hugging Face Space build in `space/`, the
+Helm chart in `charts/` and the CI workflows.
 
 Not in scope here: the models themselves and the Hugging Face repositories they are
 downloaded from.
@@ -24,10 +24,10 @@ downloaded from.
   (`.github/workflows/codeql.yml`).
 - **TruffleHog** scans for leaked credentials on every push (`.github/workflows/trufflehog.yml`),
   alongside GitHub's own secret scanning.
-- **Dependabot** raises weekly version updates for the frontend lockfile, the actions and the
-  base images (`.github/dependabot.yml`), and security updates as advisories are published.
+- **Dependabot** raises weekly version updates for the lockfiles of the frontend and the desktop
+  app, the actions and the images (`.github/dependabot.yml`), and security updates as advisories
+  are published.
 - **OpenSSF Scorecard** grades the repository's supply-chain posture weekly
   (`.github/workflows/scorecard.yml`).
 
-Actions are pinned by commit SHA, base images by digest, and frontend dependencies by
-lockfile.
+Actions are pinned by commit SHA, base images by digest, and dependencies by lockfile.

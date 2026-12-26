@@ -1,0 +1,102 @@
+<script lang="ts">
+	// The text of a line: its words, each lit with its place on the page, those that the model doubted underlined, and
+	// what was searched for marked. A table's row is cut into its cells, which are lit as a whole: a cell's word lights up
+	// in it where it is one of several.
+	import { untrack } from 'svelte';
+	import { cellOfWords, cellsOf, piecesOf, type Piece } from '@ra-atr/document';
+	import { t } from '#lib/i18n.svelte.ts';
+	import type { Line } from '#lib/types.ts';
+	import { bringIntoView } from '#lib/ui/into-view.ts';
+	import { tip } from '#lib/ui/tips/index.ts';
+	import { leastWidth } from './pieces.ts';
+	import type { TextView } from './text-view.svelte.ts';
+
+	let {
+		line,
+		view,
+		cells,
+		columns,
+	}: {
+		line: Line;
+		view: TextView;
+		/** Of a table's row: how many cells it has. */
+		cells?: number;
+		/** The columns that they lie in, under those of the other rows; without them they are the cells of an HTML table. */
+		columns?: string;
+	} = $props();
+
+	const found = $derived(view.foundIn(line.id));
+	const pieces = $derived(piecesOf(line, found.ranges));
+	/** By word: the cell it stands in. */
+	const cellOf = $derived(cells === undefined ? [] : cellOfWords(line.text));
+
+	const focus = $derived(view.focus);
+	// Told line by line, so that of a long table only the rows are drawn anew that something changes in.
+	const own = <Ref extends { line: number }>(ref: Ref | null): Ref | null =>
+		ref?.line === line.id ? ref : null;
+	const pointedWord = $derived(own(focus.hoveredWord)?.word);
+	const chosenWord = $derived(own(focus.chosenWord)?.word);
+	const pointedCell = $derived(own(focus.hoveredCell)?.cell);
+	const chosenCell = $derived(own(focus.chosenCell)?.cell);
+
+	/** Not where it has just taken its editor's place under a press: nothing may move until that is over. */
+	const comeIntoView = (element: Element): void => {
+		if (untrack(() => view.held)?.line !== line.id) bringIntoView(element);
+	};
+
+	const lookOf = (cell: number) => [
+		'border-border cursor-pointer scroll-mr-24 scroll-ml-12 px-2 py-1 outline-primary -outline-offset-2 transition-colors duration-(--duration-fast)',
+		cell === chosenCell ? 'bg-secondary outline-2' : cell === pointedCell && 'bg-highlight/25',
+	];
+</script>
+
+{#snippet written(all: readonly Piece[], isAlone = false)}
+	{#each all as { text, word, placed, unsure, found: find }, i (i)}
+		{const isCurrent = $derived(find !== undefined && find === found.current)}
+		{const isLit = $derived(placed && !isAlone)}
+		{#if word === undefined && find === undefined}{text}{:else}<svelte:element
+				this={find === undefined ? 'span' : 'mark'}
+				data-word={placed ? word : undefined}
+				{...tip(unsure === undefined ? undefined : t('word.sure', { n: Math.round(unsure * 100) }))}
+				class={[
+					'transition-colors duration-(--duration-fast)',
+					unsure !== undefined &&
+						'decoration-warning underline decoration-dotted decoration-2 underline-offset-4',
+					placed && 'cursor-pointer',
+					cells !== undefined && 'scroll-mr-24 scroll-ml-12',
+					isLit && word === chosenWord
+						? 'bg-primary/25'
+						: isLit && word === pointedWord && 'bg-highlight/40',
+					isCurrent && 'outline-primary outline-2',
+				]}
+				{@attach (isCurrent || (placed && word === chosenWord)) && comeIntoView}>{text}</svelte:element
+			>{/if}
+	{/each}
+{/snippet}
+
+{#if cells === undefined}{@render written(pieces)}{:else}
+	{#snippet cell(i: number, its: readonly Piece[])}
+		{@render written(its, cellOf.filter((other) => other === i).length === 1)}
+	{/snippet}
+	{#if columns === undefined}
+		{#each cellsOf(pieces, cells) as its, i (i)}
+			<td
+				class={['border align-top', lookOf(i)]}
+				style:min-width={leastWidth(its)}
+				data-cell={i}
+				{@attach i === chosenCell && comeIntoView}>{@render cell(i, its)}</td
+			>
+		{/each}
+	{:else}
+		<span class="grid h-full" style:grid-template-columns={columns}>
+			{#each cellsOf(pieces, cells) as its, i (i)}
+				<!-- The space is not seen: it keeps the words of two cells apart where the text is taken without its columns. -->
+				{i > 0 ? ' ' : ''}<span
+					class={['min-w-0 border-r wrap-anywhere last:border-r-0', lookOf(i)]}
+					data-cell={i}
+					{@attach i === chosenCell && comeIntoView}>{@render cell(i, its)}</span
+				>
+			{/each}
+		</span>
+	{/if}
+{/if}

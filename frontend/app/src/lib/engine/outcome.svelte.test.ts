@@ -1,0 +1,75 @@
+import { flushSync } from 'svelte';
+import { beforeEach, expect, it, vi } from 'vitest';
+import type { ImageDocument } from '#lib/types.ts';
+
+vi.mock('#lib/scans/scans.svelte.ts', () => ({
+	scans: { leavesOut: ({ finding }: ImageDocument) => finding?.kind === 'card' },
+}));
+
+const lookedAt: object[] = [];
+vi.mock('./page-status.ts', async (original) => {
+	const real = await original<typeof import('./page-status.ts')>();
+	const resultOf: typeof real.resultOf = (page) => {
+		lookedAt.push(page);
+		return real.resultOf(page);
+	};
+	return { ...real, resultOf };
+});
+
+const { library } = await import('#lib/library/library.svelte.ts');
+const { isLeft, outcomeOf } = await import('./outcome.svelte.ts');
+
+const line = { id: 1, text: 'a', bbox: { x: 0, y: 0, w: 1, h: 1 }, confidence: 1, complete: true };
+const group = { id: 'group-1', name: '', lineIds: [1], collapsed: false };
+
+let pages: ImageDocument[];
+beforeEach(() => {
+	const numbers = [1, 2].map((number) => ({ number }));
+	library.remove('R1');
+	({ pages } = library.addArchive({ id: 'R1', title: '', pages: numbers }));
+});
+
+/** See what these say, each time that it changes, until the effect is stopped. */
+function watch(what: () => unknown): { said: unknown[]; stop: () => void } {
+	const said: unknown[] = [];
+	const stop = $effect.root(() => {
+		$effect(() => void said.push(what()));
+	});
+	flushSync();
+	return { said, stop };
+}
+
+it('a cover is left out, unless it is picked', () => {
+	const [page] = pages;
+	expect([outcomeOf(page), isLeft(page), isLeft(page, true)]).toEqual(['unread', true, true]);
+	page.finding = { kind: 'card', opening: 0, fold: 0.5, turns: [0] };
+	expect([outcomeOf(page), isLeft(page), isLeft(page, true)]).toEqual(['cover', false, true]);
+	Object.assign(page, { groups: [group], lines: [line] });
+	expect([outcomeOf(page), isLeft(page), isLeft(page, true)]).toEqual(['read', false, false]);
+});
+
+it('is worked out anew when the page changes, and for no other page', () => {
+	const [first, second] = pages;
+	const { said, stop } = watch(() => pages.map(outcomeOf).join(' '));
+	lookedAt.length = 0;
+	Object.assign(first, { groups: [group], lines: [line] });
+	flushSync();
+	first.lines[0].complete = false;
+	flushSync();
+	expect(said).toEqual(['unread unread', 'read unread', 'partly unread']);
+	expect(lookedAt).toContain(first);
+	expect(lookedAt).not.toContain(second);
+	stop();
+});
+
+it('goes on when the one that was the first to ask is gone', () => {
+	const [page] = pages;
+	const first = watch(() => outcomeOf(page));
+	first.stop();
+	const second = watch(() => outcomeOf(page));
+	Object.assign(page, { groups: [group], lines: [line] });
+	flushSync();
+	expect(second.said).toEqual(['unread', 'read']);
+	expect(outcomeOf(page)).toBe('read');
+	second.stop();
+});

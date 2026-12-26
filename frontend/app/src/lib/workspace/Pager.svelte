@@ -1,0 +1,132 @@
+<script lang="ts">
+	// To the page before, to the one after, and to any other by its number: among the tools, or floating over the open
+	// page.
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { Button } from '@ui-kit/core/button';
+	import { cn } from '@ui-kit/core/utils';
+	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
+	import { pagePath } from '#lib/addresses.ts';
+	import { t } from '#lib/i18n.svelte.ts';
+	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
+	import type { Volume } from '#lib/library/library.svelte.ts';
+	import { byScan, numberOf } from '#lib/scans/pages.ts';
+	import { PATIENCE, scans } from '#lib/scans/scans.svelte.ts';
+	import SideMark from '#lib/scans/SideMark.svelte';
+	import type { ImageDocument } from '#lib/types.ts';
+	import { JOINED } from '#lib/ui/joined.ts';
+	import { showTip, tip } from '#lib/ui/tips/index.ts';
+
+	let {
+		volume,
+		page,
+		floating = false,
+	}: { volume: Volume; page: ImageDocument; floating?: boolean } = $props();
+
+	const at = $derived(volume.pages.findIndex(({ id }) => id === page.id));
+	const count = $derived(byScan(volume.pages).length);
+	const before = $derived(volume.pages[at - 1]);
+	const after = $derived(volume.pages[at + 1]);
+	const isCut = $derived(volume.pages.some(({ part }) => part?.side));
+	/** The field is as wide for every page, in characters: the buttons beside it stay where they are. */
+	const width = $derived(
+		Math.max(...volume.pages.map(({ pageNumber }) => `${pageNumber} / ${count}`.length)),
+	);
+
+	/** What was typed in place of the open page's number. */
+	let typed = $state<string | null>(null);
+	const shown = $derived(typed ?? String(page.pageNumber));
+	/** There is no page of that number: what there is to say of it. */
+	let refused = $state<string | null>(null);
+
+	const forget = (): void => {
+		typed = refused = null;
+	};
+
+	async function go(field: HTMLInputElement): Promise<void> {
+		const name = typed ?? '';
+		const to = name ? await scans.pageCalled(name, volume, AbortSignal.timeout(PATIENCE)) : page;
+		// Something else is typed there by now.
+		if (typed !== null && typed !== name) return;
+		if (to) {
+			// The arrows turn the pages again.
+			field.blur();
+			if (to !== page) void goto(resolve(pagePath(to)), { replace: true, reset: false });
+			return;
+		}
+		// The field was left meanwhile.
+		if (typed === null) return;
+		refused = t('pager.none', { typed: name.trim(), n: count });
+		field.select();
+		if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+			field.animate({ translate: ['0', '-4px', '4px', '-3px', '3px', '0'] }, 240);
+		showTip(field);
+	}
+</script>
+
+<nav
+	class={cn('shrink-0', floating && 'pointer-events-auto absolute bottom-2 left-2 z-10')}
+	aria-label={t('pager.label')}
+	data-sveltekit-replacestate
+	data-sveltekit-reset="false"
+>
+	<div class={cn(JOINED, 'bg-card h-8 rounded-md', floating && 'shadow-sm')}>
+		<Button
+			variant="secondary"
+			size="icon"
+			class="border-field-line"
+			href={before ? resolve(pagePath(before)) : '#'}
+			disabled={!before}
+			aria-label={t('pager.before')}
+			aria-keyshortcuts={keyOf(PAGE_KEYS.before)}><ChevronLeft /></Button
+		>
+		<label
+			class="border-field-line has-focus-visible:ring-primary has-aria-invalid:ring-destructive relative flex cursor-text items-center justify-center gap-1 border text-base tabular-nums has-focus-visible:z-10 has-focus-visible:ring-2 md:text-sm"
+			style:width="calc({width}ch + {isCut ? 3 : 1.5}rem)"
+		>
+			<input
+				class="field-sizing-content min-w-0 text-right font-medium outline-none"
+				size={shown.length || 1}
+				inputmode="numeric"
+				enterkeyhint="go"
+				autocomplete="off"
+				aria-label={t('pager.go')}
+				aria-invalid={refused !== null}
+				aria-keyshortcuts={refused === null ? keyOf(PAGE_KEYS.go) : undefined}
+				{...tip(refused)}
+				data-page-field
+				bind:value={
+					() => shown,
+					(to) => {
+						typed = to;
+						refused = null;
+					}
+				}
+				onfocus={(e) => e.currentTarget.select()}
+				onclick={(e) => e.currentTarget.select()}
+				onblur={forget}
+				onkeydown={(e) => {
+					if (e.key === 'Enter') void go(e.currentTarget);
+					if (e.key === 'Escape') e.currentTarget.blur();
+				}}
+			/>
+			<span class="text-muted-foreground shrink-0 text-sm">/ {count}</span>
+			{#if page.part?.side && typed === null}
+				<!-- Which of the opening's two pages it is. -->
+				<span class="text-primary ml-1 shrink-0" {...tip(t('page.number', { n: numberOf(page) }))}>
+					<SideMark side={page.part.side} />
+				</span>
+			{/if}
+		</label>
+		<Button
+			variant="secondary"
+			size="icon"
+			class="border-field-line"
+			href={after ? resolve(pagePath(after)) : '#'}
+			disabled={!after}
+			aria-label={t('pager.after')}
+			aria-keyshortcuts={keyOf(PAGE_KEYS.after)}><ChevronRight /></Button
+		>
+	</div>
+	<span class="sr-only" role="alert">{refused}</span>
+</nav>

@@ -36,6 +36,26 @@ spec:
             - name: http
               containerPort: 80
               protocol: TCP
+          {{- with .Values.opentelemetry }}
+          {{- if .enabled }}
+          env:
+            - name: RA_ATR_OTEL_ENABLED
+              value: "true"
+            - name: RA_ATR_OTEL_ASK_FIRST
+              value: {{ .askFirst | quote }}
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: {{ .endpoint | quote }}
+            {{- with .resourceAttributes }}
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: {{ . | quote }}
+            {{- end }}
+          {{- with .headersSecret }}
+          envFrom:
+            - secretRef:
+                name: {{ . }}
+          {{- end }}
+          {{- end }}
+          {{- end }}
           livenessProbe:
             httpGet:
               path: /

@@ -1,0 +1,60 @@
+export { boxToPixels, splitBlocks, type About, type Block, type Finish } from './answer.ts';
+export {
+	ArchiveError,
+	fetchPageImage,
+	findVolume,
+	pageImageUrl,
+	pageThumbUrl,
+	pictureIdIn,
+	type ArchiveProblem,
+	type ArchiveVolume,
+} from './archive.ts';
+export { apiRoot, EndpointError, reach, type EndpointProblem } from './asking.ts';
+export { carry, NO_PLACE, readWords, wordsIn } from './carry.ts';
+export { Certainty, logSumExp, sureOfLine } from './confidence.ts';
+export { answerOf, PROMPT } from './dialect.ts';
+export {
+	endpointReader,
+	servedAt,
+	type BlockAnswer,
+	type BlockReader,
+	type Endpoint,
+	type EndpointReader,
+	type Served,
+} from './endpoint.ts';
+export {
+	FINDER_NETWORKS,
+	finderWeights,
+	pagesOn,
+	type FinderNetwork,
+	type RunFinder,
+} from './finder.ts';
+export { arrangementFor, isOpening, type Automatic, type Finding } from './finding.ts';
+export {
+	protocolReader,
+	type FoundBlock,
+	type FoundLine,
+	type ProtocolReader,
+	type ServedModel,
+} from './model-protocol.ts';
+export { hasRunAway, keptOf } from './loops.ts';
+export { readerAmong, wordsFor, type Named, type Words } from './manners.ts';
+export { isUpright } from './orientation.ts';
+export { askLeave, asksFirst, barTo, besides } from './own-network.ts';
+export { PAGE_READERS, titleOf } from './page-readers.ts';
+export type { Pictures } from './pictures.ts';
+export { classOfOpen, textLines } from './text.ts';
+export type { Pixels } from './thumbnail.ts';
+export {
+	lookedAt,
+	readerWords,
+	tokenSpans,
+	type Geometry,
+	type Look,
+	type Pieces,
+	type ReaderWord,
+} from './words.ts';
+export { grayOf } from './word-places/gray.ts';
+export type { Gray } from './word-places/ink.ts';
+export { boxed, placeable } from './word-places/known.ts';
+export { placeInTurn, placeOnPage, type LineToPlace } from './word-places/page.ts';

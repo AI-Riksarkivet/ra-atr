@@ -20,4 +20,5 @@ jobs:
       with:
         # The action runs the scanner image at this tag (default: latest), so pin it too.
         version: 3.99.2
-        extra_args: --results=verified,unknown
+        # The skill is a copy of Bun's documentation, with an example address that has a made-up password in it.
+        extra_args: --results=verified,unknown --exclude-globs=.claude/skills/bun-bunfig.toml/SKILL.md

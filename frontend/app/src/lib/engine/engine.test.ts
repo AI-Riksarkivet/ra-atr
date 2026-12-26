@@ -1,0 +1,795 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Note } from '#lib/log/note.ts';
+import { CUT_OFF, named } from '#lib/trouble.ts';
+
+const {
+	servedAt,
+	endpointReader,
+	isOurs,
+	protocolReader,
+	asksFirst,
+	askLeave,
+	findGpuServer,
+	LOCAL_GPU_SERVERS,
+	useGpuServer,
+	remembered,
+	words,
+	keepWords,
+	blocks,
+	lines,
+	graphics,
+	hasRoomFor,
+	keptOf,
+} = vi.hoisted(() => {
+	const words = new Map<string, string | null>();
+	const keepWords = vi.fn((name: string, own: string | null | undefined) => {
+		if (own === undefined) words.delete(name);
+		else words.set(name, own);
+	});
+	const isOurs = vi.fn(async (_: AbortSignal) => false);
+	return {
+		endpointReader: vi.fn((_: { onbusy?: () => void; words?: string }) => ({
+			model: 'reader',
+			isOurs,
+		})),
+		isOurs,
+		protocolReader: vi.fn((): object => ({})),
+		servedAt: vi.fn(async (_: string): Promise<object> => ({
+			kind: 'openai',
+			models: [{ name: 'reader' }],
+		})),
+		asksFirst: vi.fn(async (_: string) => false),
+		askLeave: vi.fn(async (_: string): Promise<string | null> => null),
+		findGpuServer: vi.fn(async (_: string): Promise<string | null> => null),
+		LOCAL_GPU_SERVERS: [] as string[],
+		useGpuServer: vi.fn((_: string) => {}),
+		remembered: {
+			engine: null as string | null,
+			connection: null as object | null,
+			wordsFor: (name: string) => words.get(name),
+			keepWords,
+		},
+		/** What the person has the models asked in. */
+		words,
+		keepWords,
+		/** The models on this computer: those that read whole pages, and those that read lines. */
+		blocks: {
+			load: vi.fn(async (_: object) => {}),
+			unload: vi.fn(),
+			state: { step: '' },
+			loaded: undefined as object | undefined,
+		},
+		lines: { loadModels: vi.fn(async (_: object) => {}), unload: vi.fn() },
+		/** What the browser says of the graphics card, and what is in it of the models. */
+		graphics: vi.fn(async (): Promise<unknown> => ({ maker: 'NVIDIA', isBuiltIn: false })),
+		hasRoomFor: vi.fn(async (_: number) => true),
+		keptOf: vi.fn(async (_: string) => 'none'),
+	};
+});
+vi.mock('@ra-atr/reading', async (original) => ({
+	...(await original<typeof import('@ra-atr/reading')>()),
+	servedAt,
+	endpointReader,
+	protocolReader,
+	asksFirst,
+	askLeave,
+}));
+vi.mock('./engines.ts', async (original) => ({
+	...(await original<typeof import('./engines.ts')>()),
+	keptOf,
+	forgetFiles: async () => {},
+}));
+vi.mock('./remembered.ts', () => ({ remembered }));
+vi.mock('#lib/webgpu.ts', () => ({ graphics, hasRoomFor }));
+vi.mock('#lib/gpu-client.ts', () => ({
+	findGpuServer,
+	LOCAL_GPU_SERVERS,
+	useGpuServer,
+}));
+vi.mock('#lib/library/library.svelte.ts', () => ({ library: {} }));
+vi.mock('#lib/reader-state.svelte.ts', () => ({
+	PageReaderState: class {
+		load = blocks.load;
+		unload = blocks.unload;
+		client = blocks;
+	},
+}));
+vi.mock('#lib/worker-state.svelte.ts', () => ({
+	HTRWorkerState: class {
+		loadModels = lines.loadModels;
+		unload = lines.unload;
+		modelProgress = {};
+	},
+}));
+
+const away = () => servedAt.mockRejectedValue(new Error('nobody there'));
+/** The app as it is after a visit that ended with this server. */
+async function started() {
+	vi.resetModules();
+	const { engine } = await import('./engine.svelte.ts');
+	await engine.start();
+	return engine;
+}
+
+/** What the app has noted since it was started, and what it notes from now on. */
+async function notesOf(): Promise<Note[]> {
+	const { onNote } = await import('#lib/log/note.ts');
+	const notes: Note[] = [];
+	onNote((noted) => void notes.push(noted));
+	return notes;
+}
+
+beforeEach(() => {
+	for (const level of ['warn', 'error'] as const)
+		vi.spyOn(console, level).mockImplementation(() => {});
+	blocks.state.step = '';
+	blocks.loaded = undefined;
+	servedAt.mockReset();
+	servedAt.mockResolvedValue({ kind: 'openai', models: [{ name: 'reader', title: 'Reader' }] });
+	asksFirst.mockResolvedValue(false);
+	findGpuServer.mockReset();
+	findGpuServer.mockResolvedValue(null);
+	LOCAL_GPU_SERVERS.length = 0;
+	for (const mock of [useGpuServer, blocks.load, blocks.unload, lines.loadModels, lines.unload])
+		mock.mockReset();
+	for (const mock of [graphics, hasRoomFor, keptOf]) mock.mockReset();
+	const connection = { address: 'http://gpu.example', name: 'reader' };
+	Object.assign(remembered, { engine: 'endpoint', connection });
+	words.clear();
+	for (const mock of [endpointReader, keepWords]) mock.mockClear();
+	isOurs.mockReset();
+	isOurs.mockResolvedValue(false);
+	return () => vi.unstubAllGlobals();
+});
+
+it('the server of the last visit is taken up when the app starts', async () => {
+	const engine = await started();
+	expect(engine.phase).toBe('ready');
+	expect(engine.name).toBe('Reader');
+});
+
+it('a model on a server is recorded by the name that the server has for it', async () => {
+	const engine = await started();
+	const name = 'Gabriel/diffu-nemotron-parse-htr';
+	servedAt.mockResolvedValue({ kind: 'openai', models: [{ name, title: 'Swemotron-HTR' }] });
+	await engine.connect('http://gpu.example');
+	expect([engine.name, engine.recordName]).toEqual(['Swemotron-HTR', name]);
+	engine.select('page-reader');
+	expect([engine.name, engine.recordName]).toEqual(['Swemotron-HTR', name]);
+	// One with the model protocol has a name of its own for it, and says which version it is.
+	const models = [{ name: 'htr', title: 'Handskrift' }];
+	servedAt.mockResolvedValue({ kind: 'protocol', models });
+	protocolReader.mockReturnValue({ version: '2.1' });
+	await engine.connect('http://models.example');
+	expect([engine.name, engine.recordName]).toEqual(['Handskrift', 'Handskrift 2.1']);
+});
+
+describe('what a model on a server is asked', () => {
+	const GENERAL = expect.stringMatching(/^Read the text on this page/);
+	/** The app connected by hand to a server with these models. */
+	async function connected(models: string[], wanted?: string) {
+		const engine = await started();
+		servedAt.mockResolvedValue({
+			kind: 'openai',
+			models: models.map((name) => ({ name, title: name, root: `/models/${name}` })),
+		});
+		endpointReader.mockClear();
+		expect(await engine.connect('http://gpu.example', 'key', wanted)).toBeNull();
+		return engine;
+	}
+	const last = () => endpointReader.mock.lastCall![0];
+
+	it('is nothing that a person can say to one of this project', async () => {
+		const engine = await connected(['llama', 'swemotron-htr']);
+		expect(engine.connection!.model).toBe('swemotron-htr');
+		expect(engine.asked).toBeNull();
+		expect(last()).toMatchObject({ url: 'http://gpu.example', key: 'key', name: 'swemotron-htr' });
+		expect(isOurs).not.toHaveBeenCalled();
+		engine.askIn('Läs sidan.');
+		expect(keepWords).not.toHaveBeenCalled();
+	});
+
+	it('is what its authors say, where it is known, and nobody has to find out what it is', async () => {
+		const engine = await connected(['swemotron-htr', 'LightOnOCR-3-1B'], 'LightOnOCR-3-1B');
+		const usual = { words: 'grounding', isKnown: true };
+		expect(engine.asked).toEqual({ words: 'grounding', usual });
+		expect(engine.blocks.remote).toBe(endpointReader.mock.results.at(-1)!.value);
+		expect(last()).toMatchObject({ name: 'LightOnOCR-3-1B', root: '/models/LightOnOCR-3-1B' });
+		expect(last().words).toBeUndefined();
+		expect(isOurs).not.toHaveBeenCalled();
+		// It goes with the server.
+		engine.select('page-reader');
+		expect([engine.asked, engine.blocks.remote]).toEqual([null, null]);
+	});
+
+	it('is what the person says instead, from then on and on later visits', async () => {
+		const engine = await connected(['qwen']);
+		expect(engine.asked).toEqual({ words: GENERAL, usual: { words: GENERAL, isKnown: false } });
+		engine.askIn('Läs sidan.');
+		expect(engine.asked!.words).toBe('Läs sidan.');
+		expect(last()).toMatchObject({ name: 'qwen', key: 'key', words: 'Läs sidan.' });
+		const next = await connected(['qwen']);
+		expect(next.asked!.words).toBe('Läs sidan.');
+		expect(last().words).toBe('Läs sidan.');
+		next.askIn('');
+		expect([next.asked!.words, last().words]).toEqual(['', '']);
+		next.askIn(next.asked!.usual.words);
+		expect(words.size).toBe(0);
+		expect(last().words).toBeUndefined();
+	});
+
+	it('is nothing after all where one with a name that tells nothing is of this project', async () => {
+		isOurs.mockResolvedValue(true);
+		const engine = await connected(['reader']);
+		await vi.waitUntil(() => engine.asked === null);
+		expect([...words]).toEqual([['reader', null]]);
+		// It is known on the next visit, when nobody asks a server anything before there is something to read.
+		isOurs.mockClear();
+		const next = await started();
+		expect(next.asked).toBeNull();
+		expect(isOurs).not.toHaveBeenCalled();
+		// A server that does not say so once more takes nothing back.
+		isOurs.mockRejectedValueOnce(new Error('gone'));
+		await next.connect('http://gpu.example');
+		await vi.waitUntil(() => isOurs.mock.settledResults.length > 0);
+		expect([...words]).toEqual([['reader', null]]);
+		// Another one may have come under that name.
+		isOurs.mockResolvedValue(false);
+		await next.connect('http://gpu.example');
+		await vi.waitUntil(() => next.asked !== null);
+		expect(words.size).toBe(0);
+	});
+
+	it.each([
+		['does not say', () => Promise.reject(new Error('gone')), 'reader'],
+		[
+			'says it when another reads',
+			() => new Promise<boolean>((yes) => setTimeout(yes, 5, true)),
+			'',
+		],
+	])('stays as it is where the server %s', async (_, answer, wanted) => {
+		words.set('reader', 'Läs sidan.');
+		isOurs.mockImplementation(answer);
+		const engine = await connected(['reader', 'glm-ocr'], 'reader');
+		if (!wanted) await engine.connect('http://gpu.example', 'key', 'glm-ocr');
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect([...words]).toEqual([['reader', 'Läs sidan.']]);
+		expect(engine.asked!.words).toBe(wanted ? 'Läs sidan.' : engine.asked!.usual.words);
+	});
+});
+
+it('a server with a page reader is given several pages at once, and fewer when that is too much', async () => {
+	const engine = await started();
+	expect(engine.atOnce).toBe(4);
+	const { onbusy } = endpointReader.mock.lastCall![0];
+	onbusy!();
+	expect(engine.atOnce).toBe(3);
+	for (let i = 0; i < 5; i++) onbusy!();
+	expect(engine.atOnce).toBe(1);
+	// Another one, or the same one asked anew, may have more room.
+	await engine.connect('http://gpu.example');
+	expect(engine.atOnce).toBe(4);
+	engine.select('page-reader');
+	expect(engine.atOnce).toBe(1);
+});
+
+it('a server is noted when it is connected and when it fails, and not where it is or what it is called', async () => {
+	const engine = await started();
+	const notes = await notesOf();
+	const { length } = notes;
+	const { EndpointError } = await import('@ra-atr/reading');
+	servedAt.mockRejectedValue(new EndpointError('unreachable', 'http://gpu.example/v1/models'));
+	engine.letGo();
+	await engine.ready();
+	expect(length).toBe(1);
+	expect(notes).toMatchObject([
+		{
+			level: 'info',
+			name: 'engine.start',
+			what: 'A server was connected',
+			facts: { engine: 'endpoint', on: 'server' },
+		},
+		{
+			level: 'warning',
+			name: 'engine.fail',
+			facts: { engine: 'endpoint', on: 'server', trouble: 'unreachable' },
+		},
+	]);
+	expect(JSON.stringify(notes)).not.toMatch(/gpu\.example|[rR]eader/);
+	// One of the project's own, too.
+	findGpuServer.mockResolvedValue('A card');
+	await engine.connect('http://gpu.example');
+	expect(notes[2]).toMatchObject({ facts: { engine: 'server', on: 'server' } });
+});
+
+it('that it does not answer is told beside the pages once somebody wants to read', async () => {
+	away();
+	const engine = await started();
+	expect([engine.phase, engine.told]).toEqual(['failed', 'off']);
+	expect(engine.failure).toEqual({ trouble: 'answer', detail: 'http://gpu.example' });
+	expect(await engine.ready()).toBe(false);
+	expect([engine.phase, engine.told]).toEqual(['failed', 'failed']);
+});
+
+it('and so where that was while it was being asked', async () => {
+	let answer = (_: Error) => {};
+	servedAt.mockImplementation(() => new Promise((_, no) => (answer = no)));
+	vi.resetModules();
+	const { engine } = await import('./engine.svelte.ts');
+	const start = engine.start();
+	await vi.waitUntil(() => engine.phase === 'loading');
+	expect(engine.told).toBe('off');
+	const ready = engine.ready();
+	expect(engine.told).toBe('loading');
+	await vi.waitUntil(() => servedAt.mock.calls.length > 0);
+	answer(new Error('nobody there'));
+	expect(await ready).toBe(false);
+	await start;
+	expect(engine.told).toBe('failed');
+});
+
+it('a server that the browser would ask about first is left until somebody wants to read', async () => {
+	asksFirst.mockResolvedValue(true);
+	const engine = await started();
+	expect(servedAt).not.toHaveBeenCalled();
+	expect([engine.phase, engine.told]).toEqual(['off', 'off']);
+});
+
+describe('a model on this computer', () => {
+	/** The app with this model chosen, that is loaded when the test says so. */
+	async function app(id: string) {
+		remembered.engine = id;
+		vi.resetModules();
+		const { engine } = await import('./engine.svelte.ts');
+		const loading = Promise.withResolvers<void>();
+		for (const load of [blocks.load, lines.loadModels]) load.mockReturnValue(loading.promise);
+		const ready = engine.ready();
+		await vi.waitUntil(() => engine.phase === 'loading');
+		return { engine, ready, loading };
+	}
+
+	it.each([
+		['page-reader', blocks.load, lines.loadModels],
+		['swedish-lion', lines.loadModels, blocks.load],
+	])('is loaded once for all that want to read: %s', async (id, load, other) => {
+		const { engine, ready, loading } = await app(id);
+		const also = engine.ready();
+		loading.resolve();
+		expect(await Promise.all([ready, also])).toEqual([true, true]);
+		expect(await engine.ready()).toBe(true);
+		expect([engine.phase, load.mock.calls.length, other.mock.calls.length]).toEqual([
+			'ready',
+			1,
+			0,
+		]);
+	});
+
+	it.each(['is there', 'fails'])('that is given up stays so when it %s', async (end) => {
+		const { engine, ready, loading } = await app('page-reader');
+		engine.unload();
+		if (end === 'fails') loading.reject(new Error('no memory'));
+		else loading.resolve();
+		expect(await ready).toBe(false);
+		expect([engine.phase, engine.failure]).toEqual(['off', null]);
+	});
+
+	it.each([
+		['is loaded', 'page-reader', { maker: 'NVIDIA', isBuiltIn: false }],
+		['is asked about', 'page-reader', 'noCard'],
+		['fails', 'print-reader', 'noCard'],
+	])(
+		'that is given up before it is known whether there is a graphics card neither %s nor comes back',
+		async (_, id, its) => {
+			graphics.mockResolvedValue(its);
+			remembered.engine = id;
+			vi.resetModules();
+			const { engine } = await import('./engine.svelte.ts');
+			const ready = engine.ready();
+			engine.unload();
+			expect(await Promise.race([ready, new Promise((stay) => setTimeout(stay, 20))])).toBe(false);
+			expect([engine.phase, engine.failure]).toEqual(['off', null]);
+			expect(blocks.load).not.toHaveBeenCalled();
+		},
+	);
+
+	it('that cannot be loaded says why, holds nothing, and can be tried again', async () => {
+		const { engine, ready, loading } = await app('page-reader');
+		loading.reject(new Error('no such file'));
+		expect(await ready).toBe(false);
+		expect(engine.phase).toBe('failed');
+		expect(engine.failure?.detail).toContain('no such file');
+		expect(blocks.unload).toHaveBeenCalledOnce();
+		blocks.load.mockResolvedValue();
+		expect(await engine.ready()).toBe(true);
+		expect([engine.phase, engine.failure]).toEqual(['ready', null]);
+	});
+
+	it('is noted when it is started, with how long that took and each step of it', async () => {
+		blocks.state.step = 'warmup';
+		const { engine, ready, loading } = await app('page-reader');
+		const notes = await notesOf();
+		blocks.loaded = { pack: 'fast32w16d', speed: { estimate: 1.34 } };
+		loading.resolve();
+		await ready;
+		// A model that reads lines has no such things to tell, and one on the processor has not measured the card.
+		engine.select('swedish-lion');
+		await engine.ready();
+		blocks.loaded = { pack: 'fast32w16d' };
+		engine.select('print-reader');
+		await engine.ready();
+		expect(notes).toMatchObject([
+			{
+				level: 'info',
+				name: 'engine.start',
+				what: 'A model was started',
+				facts: {
+					engine: 'Swemotron-HTR',
+					on: 'card',
+					pack: 'fast32w16d',
+					imageSeconds: 1.3,
+				},
+				took: expect.any(Number),
+				steps: { warmup: expect.any(Number) },
+			},
+			{ facts: { engine: 'Swedish Lion 2024', on: 'processor' } },
+			{ facts: { engine: 'Nemotron', on: 'card', pack: 'fast32w16d' } },
+		]);
+		expect(notes.slice(1).map(({ facts }) => Object.keys(facts!).length)).toEqual([2, 3]);
+	});
+
+	it('is noted when it cannot be loaded, as a fault of the app or of what is round it', async () => {
+		const { engine, ready, loading } = await app('page-reader');
+		const notes = await notesOf();
+		loading.reject(new Error('no such file'));
+		await ready;
+		blocks.load.mockRejectedValue(named(CUT_OFF, new TypeError('Failed to fetch')));
+		await engine.ready();
+		engine.fail({ detail: '' });
+		expect(notes).toMatchObject([
+			{
+				level: 'error',
+				name: 'engine.fail',
+				facts: { engine: 'Swemotron-HTR', on: 'card', trouble: 'unknown' },
+				fault: { message: 'no such file', stack: expect.any(String) },
+			},
+			{ level: 'warning', facts: { trouble: 'network' }, fault: { type: CUT_OFF } },
+			{ level: 'error', facts: { trouble: 'unknown' } },
+		]);
+		expect(notes[2]).not.toHaveProperty('fault');
+	});
+
+	it('is let go of when its files are removed, and when a server takes its place', async () => {
+		const { engine, ready, loading } = await app('page-reader');
+		loading.resolve();
+		await ready;
+		await engine.forget('print-reader');
+		expect(engine.phase).toBe('ready');
+		await engine.forget('page-reader');
+		expect([engine.phase, blocks.unload.mock.calls.length]).toEqual(['off', 1]);
+		await engine.ready();
+		await engine.connect('http://gpu.example');
+		expect([engine.id, blocks.unload.mock.calls.length]).toEqual(['endpoint', 2]);
+	});
+
+	it('gives way to a GPU server of the project’s own, too, which reads from then on', async () => {
+		const { engine, ready, loading } = await app('page-reader');
+		loading.resolve();
+		await ready;
+		findGpuServer.mockResolvedValue('A card');
+		expect(await engine.connect('gpu.example:8000')).toBeNull();
+		expect([engine.id, engine.phase, engine.recordName]).toEqual(['server', 'ready', 'A card']);
+		expect(blocks.unload).toHaveBeenCalledOnce();
+		expect(useGpuServer.mock.lastCall).toEqual(['http://gpu.example:8000']);
+	});
+});
+
+describe('a model is looked at against this computer before it is downloaded', () => {
+	/** The app as somebody finds it who has chosen this model, or none. */
+	async function app(id: string | null) {
+		remembered.engine = id;
+		if (!id) remembered.connection = null;
+		return started();
+	}
+
+	it('it is the one that reads whole pages, also without a graphics card', async () => {
+		vi.stubGlobal('location', { hostname: 'app.example' });
+		expect((await app(null)).id).toBe('page-reader');
+		graphics.mockResolvedValue('noWebGpu');
+		const engine = await app(null);
+		expect([engine.id, engine.fit]).toEqual(['page-reader', { on: 'processor' }]);
+	});
+
+	it('on the processor it is loaded when the person has said that slow is all right', async () => {
+		graphics.mockResolvedValue('noCard');
+		const engine = await app('page-reader');
+		const ready = engine.ready();
+		await vi.waitUntil(() => engine.phase === 'asking');
+		engine.answer(false);
+		expect(await ready).toBe(false);
+		expect([engine.phase, blocks.load.mock.calls.length]).toEqual(['off', 0]);
+		const again = engine.ready();
+		await vi.waitUntil(() => engine.phase === 'asking');
+		engine.answer(true);
+		expect(await again).toBe(true);
+		// Which holds from then on.
+		engine.unload();
+		expect(await engine.ready()).toBe(true);
+		expect(hasRoomFor).not.toHaveBeenCalled();
+	});
+
+	it('nor is that asked where it was told before', async () => {
+		graphics.mockResolvedValue('noCard');
+		const engine = await app('page-reader');
+		engine.answer(true);
+		expect(await engine.ready()).toBe(true);
+	});
+
+	it('one that was chosen for the processor is not asked about', async () => {
+		for (const its of ['noCard', { maker: 'NVIDIA', isBuiltIn: false }]) {
+			graphics.mockResolvedValue(its);
+			const engine = await app('swedish-lion');
+			expect(await engine.ready()).toBe(true);
+		}
+		expect(lines.loadModels).toHaveBeenCalledTimes(2);
+		expect(hasRoomFor).not.toHaveBeenCalled();
+	});
+
+	it('one that needs a graphics card says so where there is none', async () => {
+		graphics.mockResolvedValue('noWebGpu');
+		const engine = await app('print-reader');
+		expect(engine.fit).toEqual({ on: null, why: 'noWebGpu' });
+		expect(await engine.ready()).toBe(false);
+		expect([engine.phase, engine.failure?.trouble]).toEqual(['failed', 'graphics']);
+		expect(blocks.load).not.toHaveBeenCalled();
+	});
+
+	it('it is not downloaded where the graphics card has no room for it', async () => {
+		const engine = await app('page-reader');
+		hasRoomFor.mockResolvedValue(false);
+		expect(await engine.ready()).toBe(false);
+		expect([engine.phase, engine.failure?.trouble]).toEqual(['failed', 'memory']);
+		expect(hasRoomFor).toHaveBeenCalledExactlyOnceWith(3e9);
+		expect(blocks.load).not.toHaveBeenCalled();
+		// Other programs may have been closed since.
+		hasRoomFor.mockResolvedValue(true);
+		expect(await engine.ready()).toBe(true);
+		expect(blocks.load).toHaveBeenCalledOnce();
+	});
+
+	it('one that is here already finds out by itself whether there is room', async () => {
+		keptOf.mockResolvedValue('all');
+		hasRoomFor.mockResolvedValue(false);
+		const engine = await app('page-reader');
+		expect(await engine.ready()).toBe(true);
+		expect(hasRoomFor).not.toHaveBeenCalled();
+	});
+
+	it.each([true, false])(
+		'it can be given up meanwhile, whether there is room or not: %s',
+		async (is) => {
+			const looked = Promise.withResolvers<boolean>();
+			hasRoomFor.mockReturnValue(looked.promise);
+			const engine = await app('page-reader');
+			const ready = engine.ready();
+			await vi.waitUntil(() => hasRoomFor.mock.calls.length > 0);
+			expect(engine.phase).toBe('loading');
+			engine.unload();
+			looked.resolve(is);
+			expect(await ready).toBe(false);
+			expect([engine.phase, engine.failure]).toEqual(['off', null]);
+			expect(blocks.load).not.toHaveBeenCalled();
+		},
+	);
+});
+
+describe('while a server has not answered', () => {
+	const [LAST, A, B] = ['http://gpu.example', 'http://a.example', 'http://b.example'];
+	/** What the servers that were asked answer, by their address. */
+	let answers: Map<string, { yes: () => void; no: () => void }>;
+	const hasAsked = (address: string) => vi.waitUntil(() => answers.has(address));
+
+	/** The app with servers that answer when the test says so. */
+	async function app() {
+		vi.resetModules();
+		const { engine } = await import('./engine.svelte.ts');
+		const { EndpointError } = await import('@ra-atr/reading');
+		answers = new Map();
+		servedAt.mockImplementation(
+			(address) =>
+				new Promise((resolve, reject) => {
+					answers.set(address, {
+						yes: () => resolve({ kind: 'openai', models: [{ name: 'reader', title: 'Reader' }] }),
+						no: () => reject(new EndpointError('unreachable')),
+					});
+				}),
+		);
+		return { engine, state: () => [engine.phase, engine.connection?.address] };
+	}
+
+	it('the one that was chosen after it reads, though it answers later', async () => {
+		const { engine, state } = await app();
+		const first = engine.connect(A);
+		await hasAsked(A);
+		const second = engine.connect(B);
+		await hasAsked(B);
+		answers.get(A)!.yes();
+		expect(await first).toBeNull();
+		expect(state()).toEqual(['ready', A]);
+		answers.get(B)!.yes();
+		expect(await second).toBeNull();
+		expect(state()).toEqual(['ready', B]);
+		expect(remembered.connection).toMatchObject({ address: B });
+	});
+
+	it.each(['yes', 'no'] as const)(
+		'the one that was chosen after it goes on reading, when its answer comes late: %s',
+		async (answer) => {
+			const { engine, state } = await app();
+			const first = engine.ready();
+			await hasAsked(LAST);
+			const second = engine.connect(B);
+			await hasAsked(B);
+			answers.get(B)!.yes();
+			expect(await second).toBeNull();
+			answers.get(LAST)![answer]();
+			expect(await first).toBe(true);
+			expect(state()).toEqual(['ready', B]);
+			expect(engine.failure).toBeNull();
+			expect(remembered.connection).toMatchObject({ address: B });
+		},
+	);
+
+	it('it is waited for still when the one that was chosen after it fails', async () => {
+		const { engine, state } = await app();
+		const first = engine.connect(A);
+		await hasAsked(A);
+		const second = engine.connect(B);
+		await hasAsked(B);
+		answers.get(B)!.no();
+		expect(await second).toBe('unreachable');
+		answers.get(A)!.yes();
+		expect(await first).toBeNull();
+		expect(state()).toEqual(['ready', A]);
+	});
+
+	it('its failure leaves the one that was chosen after it on its way', async () => {
+		const { engine, state } = await app();
+		const first = engine.ready();
+		await hasAsked(LAST);
+		const second = engine.connect(B);
+		await hasAsked(B);
+		answers.get(LAST)!.no();
+		expect(await first).toBe(false);
+		expect(engine.phase).toBe('failed');
+		answers.get(B)!.yes();
+		await second;
+		expect(state()).toEqual(['ready', B]);
+	});
+
+	it.each(['yes', 'no'] as const)('it can be given up, whatever it answers: %s', async (answer) => {
+		const { engine } = await app();
+		const first = engine.ready();
+		const other = engine.connect(B);
+		await Promise.all([hasAsked(LAST), hasAsked(B)]);
+		const before = { ...remembered };
+		engine.unload();
+		answers.get(LAST)![answer]();
+		answers.get(B)![answer]();
+		expect(await first).toBe(false);
+		expect(await other).toBeNull();
+		expect([engine.phase, engine.failure]).toEqual(['off', null]);
+		expect(remembered).toEqual(before);
+	});
+
+	it('it can be given up while the browser asks the person about it', async () => {
+		const { engine } = await app();
+		asksFirst.mockResolvedValue(true);
+		let isAnswered = (_: string | null) => {};
+		askLeave.mockImplementationOnce(() => new Promise((resolve) => (isAnswered = resolve)));
+		const first = engine.ready();
+		await vi.waitUntil(() => engine.browserAsks);
+		engine.unload();
+		isAnswered('barred');
+		expect(await first).toBe(false);
+		expect([engine.phase, engine.failure]).toEqual(['off', null]);
+	});
+
+	it('a model that is chosen meanwhile stays', async () => {
+		const { engine } = await app();
+		const first = engine.ready();
+		await hasAsked(LAST);
+		engine.select('swedish-lion');
+		answers.get(LAST)!.yes();
+		expect(await first).toBe(false);
+		expect([engine.id, engine.phase]).toEqual(['swedish-lion', 'off']);
+		expect(remembered.engine).toBe('swedish-lion');
+	});
+
+	it('the model that was chosen before stays when it is chosen again', async () => {
+		remembered.engine = 'swedish-lion';
+		const { engine } = await app();
+		const first = engine.connect(A);
+		await hasAsked(A);
+		engine.select('swedish-lion');
+		answers.get(A)!.yes();
+		expect(await first).toBeNull();
+		expect([engine.id, engine.phase]).toEqual(['swedish-lion', 'off']);
+	});
+
+	it('it is waited for still when the files of a model are removed', async () => {
+		remembered.engine = 'swedish-lion';
+		const { engine, state } = await app();
+		const first = engine.connect(A);
+		await hasAsked(A);
+		await engine.forget('swedish-lion');
+		answers.get(A)!.yes();
+		await first;
+		expect(state()).toEqual(['ready', A]);
+	});
+});
+
+describe('the GPU server on this computer', () => {
+	/** It is looked for, and answers when the test says so. */
+	async function app() {
+		vi.stubGlobal('location', new URL('http://localhost:5173/'));
+		Object.assign(remembered, { engine: null, connection: null });
+		LOCAL_GPU_SERVERS.push('/gpu');
+		let isFound = (_: string | null) => {};
+		findGpuServer.mockImplementationOnce(() => new Promise((resolve) => (isFound = resolve)));
+		vi.resetModules();
+		const { engine } = await import('./engine.svelte.ts');
+		const start = engine.start();
+		await vi.waitUntil(() => findGpuServer.mock.calls.length > 0);
+		const answer = (name: string | null = 'A card') => {
+			isFound(name);
+			return start;
+		};
+		return { engine, answer };
+	}
+
+	it('is taken when nothing was chosen, and not remembered', async () => {
+		const { engine, answer } = await app();
+		await answer();
+		expect([engine.id, engine.phase, engine.name]).toEqual(['server', 'ready', 'A card']);
+		expect(remembered.engine).toBeNull();
+	});
+
+	it('is looked for at each of the addresses that it may have', async () => {
+		const { engine, answer } = await app();
+		LOCAL_GPU_SERVERS.push('http://localhost:8000');
+		findGpuServer.mockResolvedValueOnce('Another card');
+		await answer(null);
+		expect([engine.id, engine.name]).toEqual(['server', 'Another card']);
+	});
+
+	it('gives way to a server that was asked for meanwhile and has not answered', async () => {
+		const { engine, answer } = await app();
+		let isServed = (_: object) => {};
+		servedAt.mockImplementation(() => new Promise((resolve) => (isServed = resolve)));
+		const other = engine.connect('http://b.example');
+		await vi.waitUntil(() => servedAt.mock.calls.length > 0);
+		await answer();
+		expect(engine.phase).toBe('off');
+		isServed({ kind: 'openai', models: [{ name: 'reader', title: 'Reader' }] });
+		await other;
+		expect([engine.id, engine.phase]).toEqual(['endpoint', 'ready']);
+	});
+
+	it('gives way to a model that was chosen meanwhile, also where nothing can be remembered', async () => {
+		const { engine, answer } = await app();
+		engine.select('tridis');
+		remembered.engine = null;
+		await answer();
+		expect([engine.id, engine.phase]).toEqual(['tridis', 'off']);
+	});
+
+	it('gives way to a model that is being loaded', async () => {
+		const { engine, answer } = await app();
+		blocks.load.mockReturnValue(new Promise(() => {}));
+		void engine.ready();
+		await vi.waitUntil(() => engine.phase === 'loading');
+		await answer();
+		expect([engine.id, engine.phase]).toEqual(['page-reader', 'loading']);
+	});
+});

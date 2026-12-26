@@ -1,0 +1,7 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"types": ["@webgpu/types", "vite/client", "svelte"]
+	},
+	"include": ["src"]
+}

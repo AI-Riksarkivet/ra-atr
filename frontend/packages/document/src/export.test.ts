@@ -1,0 +1,363 @@
+import { unzipSync, unzlibSync } from 'fflate';
+import { describe, expect, it } from 'vitest';
+import { EXPORT_FORMATS, exportPages, previewPage, type FormatId } from './export.ts';
+import { linePage, partPages, readerPage } from './fixtures.ts';
+import type { Page } from './page.ts';
+
+const NOW = new Date('2026-12-22T10:00:00Z');
+const written = (page: Page, format: FormatId) => previewPage(page, format, NOW) ?? '';
+const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
+/** A line-pipeline page with a page-reader block after its own. */
+function mixedPage(): Page {
+	const [lines, reader] = [linePage(), readerPage()];
+	const [, block] = reader.groups;
+	if (!block) throw new Error('no block');
+	const own = reader.lines.filter(({ id }) => block.lineIds.includes(id));
+	return {
+		...lines,
+		lines: [...lines.lines, ...own.map((line) => ({ ...line, id: line.id + 10 }))],
+		groups: [...lines.groups, { ...block, lineIds: block.lineIds.map((id) => id + 10) }],
+	};
+}
+
+/** One region whose lines stand in two columns, and the order in which they are read. */
+function twoColumns(): { page: Page; order: string[] } {
+	const order = ['left 1', 'left 2', 'right 1', 'right 2'];
+	const lines = order.map((text, id) => ({
+		id,
+		text,
+		bbox: {
+			x: id < 2 ? 0 : 500,
+			y: 100 * (id % 2) + (id < 2 ? 0 : 5),
+			w: 400,
+			h: 40,
+			confidence: 1,
+		},
+		confidence: 0.9,
+		complete: true,
+	}));
+	const group = { id: 'group-1', name: 'Text', lineIds: [0, 1, 2, 3], collapsed: false };
+	return { page: { ...linePage(), lines, groups: [group] }, order };
+}
+
+describe('what every format keeps to', () => {
+	const formats = EXPORT_FORMATS.map(({ id }) => id).filter((id) => id !== 'pdf');
+
+	it.each(formats)('%s: never a position for a single line of a reader block', (format) => {
+		const page = readerPage();
+		// The block's own rectangle may stand in the file; the place where the model looked for a word may not.
+		expect(written(page, format)).not.toMatch(/\b(123|456)\b/);
+	});
+	it.each(formats)('%s: nothing that is only for the screen', (format) => {
+		const page = readerPage();
+		const [, line] = page.lines;
+		const [word] = line?.words ?? [];
+		if (!line || !word) throw new Error('no word');
+		word.certainty = 0.4321;
+		word.looked = { spot: [64, 16], at: new Float32Array([777, 888, 0.4321]) };
+		line.placed = true;
+		for (const group of page.groups) group.drawn = true;
+		// What the app knows of its page besides.
+		Object.assign(page, { finding: { kind: 'two' }, arrangedByHand: true, imageUrl: 'blob:1' });
+		expect(written(page, format)).not.toMatch(
+			/certainty|looked|placed|drawn|words|finding|arranged|blob:|\b(4321|777|888)\b/,
+		);
+	});
+	it.each(formats)('%s: a line that was not read to its end is left out', (format) => {
+		expect(written(linePage(), format)).not.toContain('halv');
+	});
+	it.each(formats)('%s: the reading’s confidence, never the line detector’s', (format) => {
+		expect(written(linePage(), format)).not.toMatch(/613|\b61\b/);
+	});
+	it.each(formats)(
+		'%s: no confidence of the model’s in what a person wrote or found right',
+		(format) => {
+			const page = linePage();
+			Object.assign(page.lines[0]!, { confidence: 0.77, edited: true });
+			Object.assign(page.lines[1]!, { confidence: 0.77, checked: true });
+			expect(written(page, format)).not.toMatch(/77|conf(idence)?["=]|WC=|x_wconf/);
+		},
+	);
+	it('a block of the page reader has no confidence: the model gives none', () => {
+		for (const format of ['alto', 'page', 'json'] as const)
+			expect(written(readerPage(), format)).not.toMatch(/WC=|TextEquiv conf=|confidence/);
+	});
+});
+
+describe('a page that is a part of its scan', () => {
+	const { right, turned } = partPages();
+
+	it('stands in the files where it is on the scan, which is the picture they name', () => {
+		const alto = written(right, 'alto');
+		expect(alto).toContain('<fileName>page.jpg</fileName>');
+		expect(alto).toContain('WIDTH="2000" HEIGHT="1600" POSITION="Right"');
+		expect(alto).toContain('<PrintSpace HPOS="1000" VPOS="100" WIDTH="1000" HEIGHT="1500">');
+		// The first line is at 0, 5 of the page.
+		expect(alto).toContain('HPOS="1000" VPOS="105" WIDTH="400" HEIGHT="40"');
+		expect(written(right, 'page')).toContain(
+			'imageWidth="2000" imageHeight="1600">\n    <Border><Coords points="1000,100 2000,100 2000,1600 1000,1600"/></Border>',
+		);
+		expect(written(right, 'hocr')).toContain('bbox 1000 100 2000 1600; ppageno 0');
+		expect(written(right, 'tei')).toContain('n="7 right"');
+		expect(JSON.parse(written(right, 'json'))).toMatchObject({
+			page: 7,
+			side: 'right',
+			image: { width: 2000, height: 1600 },
+			part: { x: 1000, y: 100, w: 1000, h: 1500, turn: 0 },
+			groups: [{ lines: [{ bbox: { x: 1000, y: 105, w: 400, h: 40 } }, {}] }],
+		});
+		expect(written(right, 'csv').split('\r\n')[1]).toMatch(
+			/^7,right,page\.jpg,1,.*,1000,105,400,40$/,
+		);
+	});
+	it('keeps the order of its lines when it was turned, and says how far', () => {
+		expect(written(turned, 'txt')).toBe('första raden\nandra raden');
+		const [first] = JSON.parse(written(turned, 'json')).groups[0].lines;
+		// Upright it is at 0, 5 and 400 wide: on the scan it runs from the bottom to the top.
+		expect(first).toMatchObject({ text: 'första raden', bbox: { x: 5, y: 600, w: 40, h: 400 } });
+		expect(written(turned, 'alto')).toContain('WIDTH="1500" HEIGHT="1000" ROTATION="90"');
+		expect(written(turned, 'page')).toContain('orientation="90"');
+		expect(written(turned, 'hocr')).toContain('textangle 90');
+		expect(written(turned, 'tei')).toContain('rotate="270"');
+	});
+	it('has a file of its own beside the other page of the opening', async () => {
+		const left = { ...right, part: { ...right.part!, side: 'left' as const } };
+		const { bytes } = await exportPages([left, right], { format: 'alto', name: 'volym', now: NOW });
+		expect(Object.keys(unzipSync(bytes))).toEqual(['page_left.alto.xml', 'page_right.alto.xml']);
+		expect((await exportPages([left], { format: 'txt', name: 'volym', now: NOW })).name).toBe(
+			'page_left.txt',
+		);
+	});
+});
+
+describe('text', () => {
+	it('gives the blocks in the order they were read, a blank line between two', () => {
+		expect(written(readerPage(), 'txt')).toBe('Bref <1882>\n\nKära Syster\noch Svåger\n\nafbrutet');
+	});
+	it('gives the lines of a region in the order that it has them, wherever they stand', () => {
+		expect(written(linePage(), 'txt')).toBe('första raden\nandra raden');
+		const { page, order } = twoColumns();
+		expect(written(page, 'txt').split('\n')).toEqual(order);
+		const { groups } = JSON.parse(written(page, 'json'));
+		expect(groups[0].lines.map((line: { text: string }) => line.text)).toEqual(order);
+	});
+	it('gives lines of no region from the top', () => {
+		const { page } = twoColumns();
+		const loose = { ...page, groups: [] };
+		expect(written(loose, 'txt')).toBe('left 1\nright 1\nleft 2\nright 2');
+	});
+	it('makes a title a heading in Markdown', () => {
+		expect(written(readerPage(), 'md')).toMatch(/^# Bref <1882>\n\nKära Syster\noch Svåger/);
+	});
+});
+
+describe('data', () => {
+	it('JSON gives a block its class and rectangle, and a reader line its text only', () => {
+		const out = JSON.parse(written(readerPage(), 'json'));
+		expect(out.image).toEqual({ width: 1000, height: 2000 });
+		expect(out.groups[1]).toEqual({
+			name: 'Text 2',
+			class: 'Text',
+			model: 'Page reader',
+			rect: { x: 100, y: 400, w: 800, h: 400 },
+			lines: [{ text: 'Kära Syster' }, { text: 'och Svåger' }],
+		});
+		expect(out.groups[3]).toMatchObject({ class: null, rect: null, lines: [{ text: 'afbrutet' }] });
+	});
+	it('JSON gives a measured line its box and outline', () => {
+		const [group] = JSON.parse(written(linePage(), 'json')).groups;
+		expect(group.lines[0]).toMatchObject({ text: 'första raden', confidence: 0.9 });
+		expect(group.lines[0].polygon).toHaveLength(4);
+		// The detector's box began four pixels outside the image.
+		expect(group.lines[1].bbox).toEqual({ x: 0, y: 50, w: 400, h: 40 });
+	});
+	it('CSV has a row for every line, and no value a spreadsheet would run', () => {
+		const page = linePage();
+		const [first] = page.lines;
+		if (first) first.text = '=1+1, "x"';
+		const rows = written(page, 'csv').split('\r\n');
+		expect(rows[0]).toBe('\ufeffpage,side,name,block,class,line,text,confidence,x,y,width,height');
+		expect(rows[2]).toBe(`,,page.jpg,1,Brev,2,"'=1+1, ""x""",0.8,0,50,400,40`);
+		expect(rows).toHaveLength(4);
+	});
+});
+
+describe('ALTO', () => {
+	const xml = written(readerPage(), 'alto');
+
+	it('takes the page size from the image', () => {
+		expect(xml).toContain('<Page ID="page_0" PHYSICAL_IMG_NR="3" WIDTH="1000" HEIGHT="2000">');
+	});
+	it('writes a block with its rectangle and its class as a tag', () => {
+		expect(xml).toContain('<OtherTag ID="class_Title" LABEL="Title" TYPE="block class"/>');
+		expect(xml).toContain(
+			'<TextBlock ID="block_1" TAGREFS="class_Text" HPOS="100" VPOS="400" WIDTH="800" HEIGHT="400">',
+		);
+		expect(xml).toContain('<Illustration ID="block_2" TAGREFS="class_Picture" HPOS="100"');
+	});
+	it('writes the lines of a reader block as words without positions', () => {
+		expect(xml).toContain(
+			'<TextLine ID="block_1_line_0"><String CONTENT="Kära"/><SP/><String CONTENT="Syster"/></TextLine>',
+		);
+		for (const line of xml.split('\n').filter((l) => l.includes('<TextLine')))
+			expect(line).not.toMatch(/HPOS|VPOS|WIDTH|HEIGHT|WC=/);
+	});
+	it('writes a measured line as one string in the line’s own box: no word gets a box that nobody measured', () => {
+		expect(written(linePage(), 'alto')).toContain(
+			'<TextLine ID="block_0_line_0" HPOS="0" VPOS="5" WIDTH="400" HEIGHT="40"><Shape><Polygon POINTS="0,6 400,5 400,45 0,44"/></Shape><String CONTENT="första raden" HPOS="0" VPOS="5" WIDTH="400" HEIGHT="40" WC="0.900"/></TextLine>',
+		);
+	});
+	it('names the model that read the page', () => {
+		expect(xml).toContain('<processingStepSettings>Page reader</processingStepSettings>');
+	});
+	it('escapes the text and the file name', () => {
+		expect(xml).toContain('CONTENT="&lt;1882&gt;"');
+		expect(xml).toContain('<fileName>A&amp;B.jpg</fileName>');
+	});
+});
+
+describe('PAGE', () => {
+	const xml = written(readerPage(), 'page');
+
+	it('writes a reader block as a region with its text, a newline between two lines, and no TextLine', () => {
+		expect(xml).toContain(
+			'<TextRegion id="region_1" type="paragraph" custom="readingOrder {index:1;} structure {type:Text;}">',
+		);
+		expect(xml).toContain('<Coords points="100,400 900,400 900,800 100,800"/>');
+		expect(xml).toContain('<Unicode>Kära Syster\noch Svåger</Unicode>');
+		expect(xml).not.toContain('<TextLine');
+	});
+	it('gives a block the outline of the page where nobody knows its place, and says so', () => {
+		expect(xml).toContain(
+			`<TextRegion id="region_3" custom="readingOrder {index:3;}">
+      <Coords points="0,0 1000,0 1000,2000 0,2000" conf="0"/>
+      <TextEquiv>
+        <Unicode>afbrutet</Unicode>`,
+		);
+		expect(xml).toContain('<!-- Where the text of 1 region stands is not known');
+		expect(xml.match(/<RegionRefIndexed/g)).toHaveLength(4);
+		expect(xml.match(/conf="0"\/>/g)).toHaveLength(1);
+		expect(written(linePage(), 'page')).not.toContain('is not known');
+	});
+	it('gives it the outline of its side of the scan, for one page of an opening', () => {
+		const side = { rect: { x: 1000, y: 0, w: 1000, h: 2000 }, turn: 0, side: 'right' } as const;
+		const part = { ...side, scan: { width: 2000, height: 2000 } };
+		expect(written({ ...readerPage(), part }, 'page')).toContain(
+			'<Coords points="1000,0 2000,0 2000,2000 1000,2000" conf="0"/>',
+		);
+	});
+	it('always gives the image size, which the format requires', () => {
+		expect(xml).toContain('imageWidth="1000" imageHeight="2000"');
+		const { imageSize: _, ...unknown } = linePage();
+		expect(written(unknown, 'page')).toContain('imageWidth="400" imageHeight="90"');
+	});
+	it('keeps the line boxes of a line-pipeline region beside a reader block', () => {
+		const mixed = written(mixedPage(), 'page');
+		expect(mixed.match(/<TextLine /g)).toHaveLength(2);
+		expect(mixed).toContain('<Coords points="0,6 400,5 400,45 0,44"/>');
+	});
+});
+
+describe('several pages', () => {
+	const pages = [readerPage(), linePage(), { ...linePage(), name: 'page.png' }];
+
+	it('are a ZIP with a file for each, two pages of one name kept apart', async () => {
+		const file = await exportPages(pages, { format: 'alto', name: 'Volym 1/2', now: NOW });
+		expect(file).toMatchObject({ name: 'Volym 1_2.zip', type: 'application/zip' });
+		const files = unzipSync(file.bytes);
+		expect(Object.keys(files)).toEqual(['A&B.alto.xml', 'page.alto.xml', 'page-2.alto.xml']);
+		expect(text(files['A&B.alto.xml'] ?? new Uint8Array())).toBe(written(readerPage(), 'alto'));
+	});
+	it('are one file when they are joined and the format can hold them', async () => {
+		const options = { name: 'Volym', joined: true, now: NOW };
+		const one = async (format: FormatId) =>
+			text((await exportPages(pages, { format, ...options })).bytes);
+		expect(await one('txt')).toMatch(
+			/^\[A&B\.jpg\]\n\nBref[^]*\n\n\n\[page\.jpg\]\n\nförsta raden/,
+		);
+		expect(await one('md')).toMatch(/^# A&B\.jpg\n\n## Bref/);
+		expect(JSON.parse(await one('json')).pages).toHaveLength(3);
+		expect((await one('hocr')).match(/class="ocr_page"/g)).toHaveLength(3);
+		expect((await exportPages(pages, { format: 'page', ...options })).name).toBe('Volym.zip');
+	});
+	it('one page is saved under its own name', async () => {
+		const file = await exportPages([linePage()], { format: 'txt', name: 'Volym', now: NOW });
+		expect(file).toMatchObject({ name: 'page.txt', type: 'text/plain' });
+	});
+});
+
+describe('PDF', () => {
+	it('is asked for the pages’ images one at a time and says how far it is', async () => {
+		const asked: string[] = [];
+		const done: number[] = [];
+		const file = await exportPages([readerPage(), linePage()], {
+			format: 'pdf',
+			name: 'Volym',
+			now: NOW,
+			image: (page) => {
+				asked.push(page.name);
+				return Promise.resolve(null);
+			},
+			onPage: (n) => done.push(n),
+		});
+		expect(file.name).toBe('Volym.pdf');
+		expect(text(file.bytes.subarray(0, 8))).toBe('%PDF-1.7');
+		expect(asked).toEqual(['A&B.jpg', 'page.jpg']);
+		expect(done).toEqual([1, 2]);
+	});
+	it('keeps the text of a page whose picture is not there', async () => {
+		const { bytes } = await exportPages([linePage()], {
+			format: 'pdf',
+			name: 'x',
+			now: NOW,
+			image: async () => null,
+		});
+		const raw = new TextDecoder('latin1').decode(bytes);
+		expect(raw).not.toContain('/Subtype /Image');
+		// Its first stream is what stands on the page: a run of text for each line.
+		const start = raw.indexOf('stream\n') + 'stream\n'.length;
+		const content = text(unzlibSync(bytes.subarray(start, raw.indexOf('\nendstream'))));
+		expect(content.match(/ Tj/g)).toHaveLength(2);
+	});
+	it('has a table of contents that points at every object', async () => {
+		const { bytes } = await exportPages([linePage()], { format: 'pdf', name: 'x', now: NOW });
+		const raw = new TextDecoder('latin1').decode(bytes);
+		const table = Number(/startxref\n(\d+)/.exec(raw)?.[1]);
+		const rows = raw.slice(table).split('\n').slice(3);
+		const offsets = rows
+			.filter((row) => row.endsWith(' n '))
+			.map((row) => Number(row.slice(0, 10)));
+		expect(offsets.length).toBeGreaterThan(6);
+		offsets.forEach((offset, i) =>
+			expect(raw.slice(offset)).toMatch(new RegExp(`^${i + 1} 0 obj\n`)),
+		);
+	});
+});
+
+describe('a table', () => {
+	/** Two rows; the second lacks its last cell, and holds what every format has to escape. */
+	const table: Page = {
+		...linePage(),
+		groups: [{ id: 'group-1', name: 'Table', lineIds: [0, 1], collapsed: false, reader: true }],
+		lines: linePage()
+			.lines.slice(0, 2)
+			.map((line, i) => ({ ...line, text: ['Namn\tÅr\tNot', 'Olof | "Olle"\t<1882>'][i] ?? '' })),
+	};
+
+	it('has its cells a tab apart as text', () => {
+		expect(written(table, 'txt')).toBe('Namn\tÅr\tNot\nOlof | "Olle"\t<1882>');
+	});
+	it('is a table in Markdown and TEI, every row as long as the longest', () => {
+		expect(written(table, 'md')).toBe(
+			'| Namn | År | Not |\n| --- | --- | --- |\n| Olof \\| "Olle" | <1882> |  |',
+		);
+		expect(written(table, 'tei')).toContain(
+			'<row><cell>Olof | &quot;Olle&quot;</cell><cell>&lt;1882&gt;</cell><cell></cell></row>',
+		);
+	});
+	it('gives its cells one by one in JSON, and a line to a row in CSV', () => {
+		const [group] = JSON.parse(written(table, 'json')).groups;
+		expect(group.lines[1].cells).toEqual(['Olof | "Olle"', '<1882>']);
+		expect(written(table, 'csv').split('\r\n')[2]).toContain('"Olof | ""Olle""\t<1882>"');
+	});
+});

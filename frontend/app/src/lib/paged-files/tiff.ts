@@ -1,0 +1,54 @@
+/** The pages of a TIFF. A worker draws them. */
+import { overhear } from '#lib/log/note.ts';
+import type { TiffAnswer, TiffAsk } from '../../worker-tiff.ts';
+import { PagesError } from './error.ts';
+import type { Drawn, Pages, Wanted } from './index.ts';
+import { pagesOf } from './tiff/directory.ts';
+
+class Drawer {
+	#worker: Worker | null = null;
+	#asks = new Map<number, PromiseWithResolvers<Drawn>>();
+	#count = 0;
+
+	/** The page that is described there in the file. */
+	draw(file: Blob, at: number, wanted: Wanted): Promise<Drawn> {
+		const id = this.#count++;
+		const answer = Promise.withResolvers<Drawn>();
+		this.#asks.set(id, answer);
+		(this.#worker ??= this.#start()).postMessage({ id, file, at, wanted } satisfies TiffAsk);
+		return answer.promise;
+	}
+
+	#start(): Worker {
+		const worker = overhear(
+			new Worker(new URL('../../worker-tiff.ts', import.meta.url), { type: 'module' }),
+			'TIFF',
+		);
+		worker.onmessage = ({ data }: MessageEvent<TiffAnswer>) => {
+			const ask = this.#asks.get(data.id);
+			this.#asks.delete(data.id);
+			if ('drawn' in data) ask?.resolve(data.drawn);
+			else ask?.reject(new Error(data.error));
+		};
+		// It could not start, or broke down: the next page gets another one.
+		worker.onerror = ({ message }) => {
+			worker.terminate();
+			this.#worker = null;
+			for (const { reject } of this.#asks.values()) reject(new Error(message));
+			this.#asks.clear();
+		};
+		return worker;
+	}
+}
+
+const drawer = new Drawer();
+
+export async function open(file: Blob): Promise<Pages> {
+	const places = await pagesOf(file).catch((cause: unknown) => {
+		throw new PagesError('broken', file, { cause });
+	});
+	return {
+		count: places.length,
+		draw: (page, wanted) => drawer.draw(file, places[page - 1], wanted),
+	};
+}

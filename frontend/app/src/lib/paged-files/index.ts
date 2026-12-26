@@ -1,0 +1,131 @@
+/**
+ * Files that hold pages, a PDF or a TIFF. No browser shows them as it shows a picture: a page of one is drawn when it is
+ * asked for, and what draws it is fetched with the first of its kind.
+ */
+import type { Size } from '@ra-atr/document';
+import { smaller } from '#lib/library/pictures.ts';
+import { PagesError } from './error.ts';
+
+export { PagesError };
+
+/** How a page is to be drawn: at most so high, and as a JPEG of that quality. */
+export interface Wanted {
+	height: number;
+	quality: number;
+}
+
+export interface Drawn {
+	picture: Blob;
+	/** The size of the whole page, which a small picture of it does not say. */
+	full: Size;
+}
+
+/** A file whose pages can be drawn. */
+export interface Pages {
+	count: number;
+	/** The page with that number, from 1. */
+	draw: (page: number, wanted: Wanted) => Promise<Drawn>;
+	close?: () => void;
+}
+
+type Kind = 'pdf' | 'tiff';
+
+const OPENERS: Readonly<Record<Kind, () => Promise<{ open: (file: Blob) => Promise<Pages> }>>> = {
+	pdf: () => import('./pdf.ts'),
+	tiff: () => import('./tiff.ts'),
+};
+
+/** What it is, null for a picture. Its first bytes say so: its type goes by its name, which may be wrong. */
+async function kindOf(file: Blob): Promise<Kind | null> {
+	const start = await file.slice(0, 5).text();
+	if (/^(II[*+]\0|MM\0[*+])/.test(start)) return 'tiff';
+	// Some PDFs have something else before these.
+	return start === '%PDF-' || file.type === 'application/pdf' ? 'pdf' : null;
+}
+
+/** To be read from: what a JPEG leaves out of it, nobody misses. */
+const WHOLE: Wanted = { height: Infinity, quality: 0.95 };
+
+/** So many are held open, the last ones asked for: a volume may be made of hundreds. */
+const HELD = 3;
+
+interface Opened {
+	pages: Promise<Pages>;
+	/** How many are at work with it. */
+	users: number;
+	/** The page that was drawn last. A scan that is cut is asked for once for each half of it. */
+	last?: { page: number; drawn: Promise<Drawn> };
+}
+
+const held = new Map<Blob, Opened>();
+
+/** Do something with the pages of the file, which stays open for whoever asks next. */
+async function using<T>(
+	file: Blob,
+	kind: Kind,
+	work: (pages: Pages, opened: Opened) => T,
+): Promise<Awaited<T>> {
+	const opened: Opened = held.get(file) ?? { pages: open(file, kind), users: 0 };
+	// The last to go.
+	held.delete(file);
+	held.set(file, opened);
+	opened.users++;
+	try {
+		return await work(await opened.pages, opened);
+	} catch (error) {
+		// Whoever asks next has it opened anew: what draws it may have broken down.
+		if (held.get(file) === opened) held.delete(file);
+		throw error;
+	} finally {
+		opened.users--;
+		closeSome();
+		if (opened.users === 0 && held.get(file) !== opened) close(opened);
+	}
+}
+
+async function open(file: Blob, kind: Kind): Promise<Pages> {
+	const opener = await OPENERS[kind]().catch((cause: unknown) => {
+		throw new PagesError('unreachable', file, { cause });
+	});
+	return opener.open(file);
+}
+
+function closeSome(): void {
+	for (const [file, opened] of held) {
+		if (held.size <= HELD) return;
+		if (opened.users > 0) continue;
+		held.delete(file);
+		close(opened);
+	}
+}
+
+const close = ({ pages }: Opened): void =>
+	void pages.then(
+		(its) => its.close?.(),
+		() => {},
+	);
+
+/** How many pages the file has; one for a picture. Rejects with a `PagesError` where they cannot be had. */
+export async function pagesIn(file: File): Promise<number> {
+	const kind = await kindOf(file);
+	return kind ? using(file, kind, ({ count }) => count) : 1;
+}
+
+/** A page of the file as a picture that a browser shows; the file itself where it is one. */
+export async function pictureOf(file: Blob, page: number): Promise<Blob> {
+	const kind = await kindOf(file);
+	if (!kind) return file;
+	const { picture } = await using(file, kind, ({ draw }, opened) => {
+		if (opened.last?.page !== page) opened.last = { page, drawn: draw(page, WHOLE) };
+		return opened.last.drawn;
+	});
+	return picture;
+}
+
+/** A small copy of the page, at most so high. It is there much sooner than the whole one. */
+export async function smallOf(file: Blob, page: number, height: number): Promise<Drawn> {
+	const kind = await kindOf(file);
+	return kind
+		? using(file, kind, ({ draw }) => draw(page, { height, quality: 0.8 }))
+		: smaller(file, height, { by: 'height' });
+}

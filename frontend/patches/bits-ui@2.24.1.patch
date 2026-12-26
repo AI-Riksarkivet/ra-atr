@@ -1,0 +1,145 @@
+diff --git a/dist/bits/date-range-field/date-range-field.svelte.js b/dist/bits/date-range-field/date-range-field.svelte.js
+index defdf959f6b74c00851d42f35cdab65cb7832bca..e976e78b2e5330b58b36ddb03ce627726619e9bd 100644
+--- a/dist/bits/date-range-field/date-range-field.svelte.js
++++ b/dist/bits/date-range-field/date-range-field.svelte.js
+@@ -67,6 +67,13 @@ export class DateRangeFieldRootState {
+                 this.startFieldState?.resetSegmentValues();
+                 this.endFieldState?.resetSegmentValues();
+             }
++            else {
++                // patch: an end without a start is a range too (a range "until"). Without this branch a `value`
++                // written from outside with no start never reaches the inputs, so the field keeps showing ends the
++                // value no longer holds.
++                this.opts.startValue.current = value.start;
++                this.opts.endValue.current = value.end;
++            }
+         });
+         /**
+          * Synchronize the placeholder value with the current start value
+diff --git a/dist/bits/utilities/dismissible-layer/use-dismissable-layer.svelte.js b/dist/bits/utilities/dismissible-layer/use-dismissable-layer.svelte.js
+index dec5bdbf3d9c51c6879657dce9bd0d5ace300f36..03f335e9f8e03f56a9c3d99ca96d86a48ca77b83 100644
+--- a/dist/bits/utilities/dismissible-layer/use-dismissable-layer.svelte.js
++++ b/dist/bits/utilities/dismissible-layer/use-dismissable-layer.svelte.js
+@@ -2,7 +2,7 @@ import { afterTick, executeCallbacks, onDestroyEffect, simpleBox, } from "svelte
+ import { watch } from "runed";
+ import { untrack } from "svelte";
+ import { on } from "svelte/events";
+-import { captureEventPath, copyEventPath, getEventTargetClosest, isEventTargetWithin, } from "../../../internal/events.js";
++import { captureEventPath, copyEventPath, getEventTargetClosest, isEventTargetWithin, wasTargetInDocument, } from "../../../internal/events.js";
+ import { debounce } from "../../../internal/debounce.js";
+ import { noop } from "../../../internal/noop.js";
+ import { getOwnerDocument, isOrContainsTarget } from "../../../internal/elements.js";
+@@ -268,7 +268,10 @@ function isValidEvent(e, node) {
+     if (targetIsContextMenuTrigger && nodeIsContextMenu)
+         return false;
+     const ownerDocument = getOwnerDocument(target);
+-    const isValid = ownerDocument.documentElement.contains(target) &&
++    // workbench patch: read from the path captured at the press, not the document now. The outside check runs 10 ms
++    // after the pointerdown (debounced), and a press whose own click replaces its target (a treemap's tile that
++    // drills, re-rendered under a new key) has by then left the document: read now, it would never dismiss.
++    const isValid = wasTargetInDocument(e, ownerDocument) &&
+         !isEventTargetWithin(e, node) &&
+         isClickTrulyOutside(e, node);
+     return isValid;
+diff --git a/dist/bits/utilities/escape-layer/use-escape-layer.svelte.js b/dist/bits/utilities/escape-layer/use-escape-layer.svelte.js
+index bb814cedbc7b8bf349d8666e1558daea077c6c53..8086b974bb163351a8314de17d49bf6277a12ef1 100644
+--- a/dist/bits/utilities/escape-layer/use-escape-layer.svelte.js
++++ b/dist/bits/utilities/escape-layer/use-escape-layer.svelte.js
+@@ -14,9 +14,20 @@ export class EscapeLayerState {
+         this.opts = opts;
+         this.domContext = new DOMContext(this.opts.ref);
+         let unsubEvents = noop;
++        // workbench patch: the global layer map must hold a PLAIN VALUE, never a $derived.
++        // `isResponsibleEscapeLayer` iterates every registered layer and reads `.current`. A layer whose
++        // subtree is mid-close is already INERT while still registered (its cleanup has not run yet), so
++        // that read hits `execute_derived` on an inert owner -> Svelte's `derived_inert` warning, once per
++        // registered layer per Escape. Snapshotting through this holder keeps the value live for as long
++        // as the layer's own effects are alive and reads nothing reactive from the map afterwards, which
++        // is exactly the value Svelte would have returned anyway (`derived.v`) minus the warning.
++        const behaviorHolder = { current: opts.escapeKeydownBehavior.current };
++        watch(() => opts.escapeKeydownBehavior.current, (behavior) => {
++            behaviorHolder.current = behavior;
++        });
+         watch(() => opts.enabled.current, (enabled) => {
+             if (enabled) {
+-                globalThis.bitsEscapeLayers.set(this, opts.escapeKeydownBehavior);
++                globalThis.bitsEscapeLayers.set(this, behaviorHolder);
+                 unsubEvents = this.#addEventListener();
+             }
+             return () => {
+diff --git a/dist/bits/utilities/text-selection-layer/use-text-selection-layer.svelte.js b/dist/bits/utilities/text-selection-layer/use-text-selection-layer.svelte.js
+index f4ceb9f0dbafca1ecd980258f68bf434c67385b8..0eedd945ec98b882e949b4976ca4400c553a3943 100644
+--- a/dist/bits/utilities/text-selection-layer/use-text-selection-layer.svelte.js
++++ b/dist/bits/utilities/text-selection-layer/use-text-selection-layer.svelte.js
+@@ -15,6 +15,13 @@ export class TextSelectionLayerState {
+     #enabledSnapshot = false;
+     #onPointerDownSnapshot = noopPointer;
+     #onPointerUpSnapshot = noopPointer;
++    // workbench patch: the layer's node, a PLAIN VALUE the document's pointerdown listener reads. `opts.ref` is a
++    // $derived box: a pointerdown that closes the layer's subtree (a click outside, a dialog's own button) reaches
++    // this listener after the subtree went INERT and before the watch's cleanup removed the listener (so the
++    // enabled snapshot is still true), and reading `ref.current` there, or the document through `domContext`, hits
++    // `execute_derived` on an inert owner -> Svelte's `derived_inert` warning. Snapshotted by the same watch as the
++    // other props and dropped with them, it is the node Svelte would have returned, unwarned.
++    #nodeSnapshot = null;
+     constructor(opts) {
+         this.opts = opts;
+         this.domContext = new DOMContext(opts.ref);
+@@ -23,8 +30,10 @@ export class TextSelectionLayerState {
+             this.opts.enabled.current,
+             this.opts.onPointerDown.current,
+             this.opts.onPointerUp.current,
+-        ], ([enabled, onPointerDown, onPointerUp]) => {
++            this.opts.ref.current,
++        ], ([enabled, onPointerDown, onPointerUp, node]) => {
+             this.#enabledSnapshot = enabled;
++            this.#nodeSnapshot = node;
+             this.#onPointerDownSnapshot = onPointerDown;
+             this.#onPointerUpSnapshot = onPointerUp;
+             if (enabled) {
+@@ -34,6 +43,7 @@ export class TextSelectionLayerState {
+             }
+             return () => {
+                 this.#enabledSnapshot = false;
++                this.#nodeSnapshot = null;
+                 unsubEvents();
+                 this.#resetSelectionLock();
+                 globalThis.bitsTextSelectionLayers.delete(this);
+@@ -65,7 +75,7 @@ export class TextSelectionLayerState {
+         // snapshots the current `user-select` to restore later. Resetting the lock
+         // prevents the second arm from re-snapshotting the `none` written the first time.
+         this.#resetSelectionLock();
+-        const node = this.opts.ref.current;
++        const node = this.#nodeSnapshot;
+         const target = e.target;
+         if (!isHTMLElement(node) || !isHTMLElement(target))
+             return;
+@@ -79,7 +89,7 @@ export class TextSelectionLayerState {
+         this.#onPointerDownSnapshot(e);
+         if (e.defaultPrevented)
+             return;
+-        this.#unsubSelectionLock = preventTextSelectionOverflow(node, this.domContext.getDocument().body);
++        this.#unsubSelectionLock = preventTextSelectionOverflow(node, node.ownerDocument.body);
+     };
+     #resetSelectionLock = () => {
+         this.#unsubSelectionLock();
+diff --git a/dist/internal/events.js b/dist/internal/events.js
+index b5003ed265ed71f1c4a7dd34770d52afeca8ee3c..0f884e7249d373e398a7f87fbd393b4d7a945a4f 100644
+--- a/dist/internal/events.js
++++ b/dist/internal/events.js
+@@ -38,6 +38,15 @@ export function captureEventPath(event, path = event.composedPath()) {
+ function getEventPath(event) {
+     return capturedEventPaths.get(event) ?? event.composedPath();
+ }
++/**
++ * workbench patch: whether the event's target was in `doc` when the event was dispatched. The path captured
++ * then says so even after the target has left the document, as one its own click replaces does by the time a
++ * debounced outside check reads it.
++ */
++export function wasTargetInDocument(event, doc) {
++    return getEventPath(event).includes(doc) ||
++        (isElementOrSVGElement(event.target) && doc.documentElement.contains(event.target));
++}
+ export function isEventTargetWithin(event, node) {
+     if (!node)
+         return false;

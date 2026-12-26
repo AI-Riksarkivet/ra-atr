@@ -10,7 +10,7 @@
 ## Development Workflow
 
 ```bash
-make quality   # Format + typecheck
+make quality   # Types, lint, format, unused code
 make test      # Run tests
 make dev       # Start dev server
 ```
@@ -37,4 +37,6 @@ chore: maintenance
 
 ## Code Style
 
-- **TypeScript/Svelte**: prettier, Svelte 5 runes
+- **TypeScript/Svelte**: Svelte 5 runes, linted by oxlint (`frontend/.oxlintrc.json`) and formatted by rsvelte-fmt
+  (`frontend/.oxfmtrc.json`); `make fmt` formats in place
+- **Copied source**: name where it is from in `THIRD_PARTY.md` or in a `PROVENANCE.md` beside it, with its licence

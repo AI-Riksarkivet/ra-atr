@@ -1,0 +1,189 @@
+/** Pictures and saved volumes from wherever a person takes them, and what is said of what cannot be opened. */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { OpenedFile } from '#lib/library/library.svelte.ts';
+import { hearNotes } from '#lib/log/note.fixtures.ts';
+import type { SortedOut } from '#lib/ui/drop-zone/index.ts';
+
+const { goto, library, openVolume, pagesIn, warned, whileOpening } = vi.hoisted(() => ({
+	goto: vi.fn(async (_: string) => {}),
+	library: {
+		addFiles: vi.fn((files: readonly OpenedFile[], title?: string) => ({
+			id: 'files-new',
+			title,
+			pages: files
+				.flatMap(({ pages }) => Array.from({ length: pages }))
+				.map((_, i) => ({
+					id: `files-new/${i + 1}`,
+					volumeId: 'files-new',
+					pageNumber: i + 1,
+				})),
+		})),
+		page: vi.fn((_: string) => undefined),
+	},
+	openVolume: vi.fn(),
+	/** As many as the number in its name, else one. */
+	pagesIn: vi.fn(async ({ name }: File) => Number(/(\d+)\.pdf$/.exec(name)?.[1] ?? 1)),
+	warned: [] as string[],
+	whileOpening: vi.fn(
+		(_: string, work: (say: (how: string) => void) => Promise<unknown>): Promise<unknown> =>
+			work(() => {}),
+	),
+}));
+vi.mock('$app/navigation', () => ({ goto }));
+vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
+vi.mock('@ui-kit/core/toast', () => ({ toast: { warning: (text: string) => warned.push(text) } }));
+vi.mock('#lib/library/library.svelte.ts', () => ({ library }));
+vi.mock('#lib/paged-files/index.ts', async () => ({
+	...(await vi.importActual('#lib/paged-files/index.ts')),
+	pagesIn,
+}));
+vi.mock('#lib/shell/volume-files.svelte.ts', () => ({ openVolume }));
+vi.mock('#lib/shell/while-opening.ts', () => ({ whileOpening }));
+vi.mock('#lib/ui/drop-zone/index.ts', () => ({ WithheldError: class extends Error {} }));
+
+const { openFiles, whyFailed } = await import('./open.ts');
+const { VolumeFileError } = await import('#lib/library/volume-file.ts');
+const { PagesError } = await import('#lib/paged-files/index.ts');
+
+const given = (...names: string[]): SortedOut => ({
+	files: names.map((name) => new File([], name)),
+	refused: [],
+});
+const saved = (id: string) => ({ id, pages: [{ id: `${id}/1` }, { id: `${id}/2` }] });
+const went = () => goto.mock.calls.map(([path]) => path);
+/** What each new volume is made of, and what it is called. */
+const made = () =>
+	library.addFiles.mock.calls.map(([files, title]) => [files.map(({ file }) => file.name), title]);
+
+beforeEach(() => {
+	vi.clearAllMocks();
+	warned.length = 0;
+	openVolume.mockImplementation(async ({ name }: File) => saved(name.split('.')[0]));
+});
+
+describe('opening', () => {
+	it('makes one volume of the pictures, and leads to the only one of them', async () => {
+		await openFiles({ ...given('1.jpg', '2.jpg'), folder: 'Brev' });
+		await openFiles(given('1.jpg'));
+		expect(made()).toEqual([
+			[['1.jpg', '2.jpg'], 'Brev'],
+			[['1.jpg'], undefined],
+		]);
+		expect(went()).toEqual([
+			'/viewer?volume=files-new',
+			expect.stringMatching(/^\/viewer\?volume=files-new&page=1$/),
+		]);
+	});
+
+	it('leads to a volume that was saved, and makes no pictures of it', async () => {
+		await openFiles(given('Brev.RA-ATR'));
+		expect(library.addFiles).not.toHaveBeenCalled();
+		expect(went()).toEqual(['/viewer?volume=Brev']);
+	});
+
+	it('makes a volume of each file that has several pages', async () => {
+		await openFiles(given('brev 3.pdf'));
+		expect(library.addFiles.mock.calls[0][0]).toMatchObject([{ pages: 3 }]);
+		expect(went()).toEqual(['/viewer?volume=files-new']);
+		library.addFiles.mockClear();
+		await openFiles(given('1.jpg', 'brev 3.pdf', 'dom 1.pdf', 'bok 40.pdf'));
+		expect(made()).toEqual([
+			[['1.jpg', 'dom 1.pdf'], undefined],
+			[['brev 3.pdf'], undefined],
+			[['bok 40.pdf'], undefined],
+		]);
+	});
+
+	it('makes one volume of a folder, whatever is in it', async () => {
+		await openFiles({ ...given('1.jpg', 'brev 3.pdf', 'bok 40.pdf'), folder: 'Arkiv' });
+		expect(made()).toEqual([[['1.jpg', 'brev 3.pdf', 'bok 40.pdf'], 'Arkiv']]);
+	});
+
+	it('leads to where all volumes are when there are several', async () => {
+		await openFiles(given('1.jpg', 'a.ra-atr', '2.jpg'));
+		expect(made()).toEqual([[['1.jpg', '2.jpg'], undefined]]);
+		expect(openVolume).toHaveBeenCalledTimes(1);
+		await openFiles(given('brev 3.pdf', 'bok 40.pdf'));
+		expect(went()).toEqual(['/', '/']);
+	});
+
+	it('goes nowhere when the person has kept the one that is here', async () => {
+		openVolume.mockResolvedValue(null);
+		await openFiles(given('a.ra-atr'));
+		expect(goto).not.toHaveBeenCalled();
+		// But to the pictures that were opened with it.
+		await openFiles(given('a.ra-atr', '1.jpg', '2.jpg'));
+		expect(went()).toEqual(['/viewer?volume=files-new']);
+	});
+
+	it('fails where nothing could be opened, and else only says what could not be', async () => {
+		const error = new VolumeFileError('newer', 'a.ra-atr');
+		openVolume.mockRejectedValueOnce(error);
+		await expect(openFiles(given('a.ra-atr'))).rejects.toBe(error);
+		expect(warned).toEqual([]);
+		openVolume.mockRejectedValueOnce(error);
+		await openFiles(given('a.ra-atr', 'b.ra-atr'));
+		expect(warned).toEqual([expect.stringMatching(/^a\.ra-atr was saved in a newer version/)]);
+		expect(went()).toEqual(['/viewer?volume=b']);
+	});
+
+	it('says which files it is at, and of several, how many it has looked at', async () => {
+		const said: string[] = [];
+		whileOpening.mockImplementation((name, work) => {
+			said.push(name);
+			return work((how) => said.push(how));
+		});
+		await openFiles(given('brev 3.pdf'));
+		await openFiles(given('1.jpg', '2.jpg', 'a.ra-atr'));
+		expect(said).toEqual(['brev 3.pdf', '2 files', '1 of 2', '2 of 2']);
+	});
+
+	it('leaves out a file whose pages cannot be had, and says why', async () => {
+		const locked = new PagesError('locked', new File([], 'hemligt.pdf'));
+		pagesIn.mockRejectedValueOnce(locked);
+		await expect(openFiles(given('hemligt.pdf'))).rejects.toBe(locked);
+		pagesIn.mockRejectedValueOnce(locked);
+		await openFiles({ ...given('hemligt.pdf', '1.jpg'), folder: 'Arkiv' });
+		expect(warned).toEqual([expect.stringMatching(/^hemligt\.pdf is locked with a password/)]);
+		expect(made()).toEqual([[['1.jpg'], 'Arkiv']]);
+	});
+});
+
+describe('what is noted of it', () => {
+	it('is how many files and pages there were, and not what they are called', async () => {
+		const notes = hearNotes();
+		openVolume.mockResolvedValue(saved('Brev'));
+		await openFiles(given('Kalle.jpg', 'dom 3.pdf', 'Brev.ra-atr'));
+		expect(notes).toMatchObject([
+			{
+				level: 'info',
+				name: 'files.open',
+				facts: { outcome: 'opened', files: 3, pages: 6 },
+				took: expect.any(Number),
+			},
+		]);
+		expect(JSON.stringify(notes)).not.toMatch(/Kalle|dom|Brev/);
+	});
+
+	it('is why one could not be opened', async () => {
+		const notes = hearNotes();
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		pagesIn.mockRejectedValueOnce(new PagesError('locked', new File([], 'Kalle.pdf')));
+		openVolume.mockRejectedValueOnce(new VolumeFileError('newer', 'Kalle.ra-atr'));
+		pagesIn.mockRejectedValueOnce(new Error('no room'));
+		await expect(openFiles(given('Kalle.pdf', 'Kalle.ra-atr', 'Kalle.tif'))).rejects.toThrow();
+		expect(notes).toMatchObject([
+			{ level: 'warning', facts: { outcome: 'newer' }, fault: { message: 'newer' } },
+			{ level: 'warning', facts: { outcome: 'locked' }, fault: { message: 'locked' } },
+			{ level: 'warning', facts: { outcome: 'failed' }, fault: { message: 'no room' } },
+		]);
+		expect(JSON.stringify(notes)).not.toContain('Kalle');
+	});
+});
+
+it('says what is wrong with a file, by its name', () => {
+	expect(whyFailed(new VolumeFileError('other', 'a.ra-atr'))).toMatch(/^a\.ra-atr is not a volume/);
+	const broken = new PagesError('broken', new File([], 'a.pdf'));
+	expect(whyFailed(broken)).toMatch(/^a\.pdf could not be opened: it is damaged/);
+	expect(whyFailed(new Error('odd'))).toContain('odd');
+});

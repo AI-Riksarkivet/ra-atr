@@ -1,0 +1,543 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { PageFocus } from '@ra-atr/page-viewer';
+import { library } from '#lib/library/library.svelte.ts';
+import type { ImageDocument, Line, LineGroup } from '#lib/types.ts';
+import { look } from './look.svelte.ts';
+import { ALL_TEXT, type TextFilter } from './text-filter.ts';
+import { TextView } from './text-view.svelte.ts';
+
+const { state } = vi.hoisted(() => ({ state: { result: 'read' as string | null } }));
+vi.mock('#lib/engine/reading.svelte.ts', () => ({ reading: { resultOf: () => state.result } }));
+
+/** A line whose words stand side by side. The place of a word with a `?` before it is not known. */
+function line(id: number, text: string, certainty = 0.95): Line {
+	const y = 100 * id;
+	const words = text.split(' ').map((word, i) => ({
+		text: word.replace('?', ''),
+		bbox: { x: 100 * i, y, w: word.startsWith('?') ? 0 : 90, h: 40 },
+		certainty,
+	}));
+	return {
+		id,
+		text: text.replaceAll('?', ''),
+		bbox: { x: 0, y, w: 1000, h: 40, confidence: 1 },
+		confidence: certainty,
+		complete: true,
+		words,
+		placed: true,
+	};
+}
+const block = (id: string, blockClass: string, lineIds: number[]): LineGroup => ({
+	id,
+	name: id,
+	blockClass,
+	lineIds,
+	collapsed: false,
+	reader: true,
+});
+
+let page: ImageDocument;
+let focus: PageFocus;
+let view: TextView;
+
+const asked = (only: Partial<TextFilter>) => (look.only = { ...ALL_TEXT, ...only });
+/** What is shown: each block by its number, with its lines. */
+const shown = () => view.blocks.map(({ number, lines }) => [number, lines.map(({ id }) => id)]);
+
+beforeEach(() => {
+	library.remove('R1');
+	const size = { width: 1000, height: 1000 };
+	[page] = library.addArchive({ id: 'R1', title: 'Volume', pages: [{ number: 1, size }] }).pages;
+	page.lines = [
+		line(1, 'Protokoll'),
+		line(2, 'Anno 1750 den ?14 Januarii'),
+		line(3, 'den hustru som den', 0.5),
+		line(4, 'sid 14'),
+	];
+	page.groups = [
+		block('title', 'Title', [1]),
+		block('text', 'Text', [2, 3]),
+		block('foot', 'Page-footer', [4]),
+	];
+	state.result = 'read';
+	look.only = ALL_TEXT;
+	focus = new PageFocus();
+	view = new TextView(page, focus);
+});
+
+it('counts the lines over the whole page, whatever is shown of them', () => {
+	page.groups = [page.groups[1], page.groups[0], page.groups[2]];
+	view.query = 'Protokoll';
+	expect(shown()).toEqual([[2, [1]]]);
+	expect([...view.places]).toEqual([
+		[2, 1],
+		[3, 2],
+		[1, 3],
+		[4, 4],
+	]);
+});
+
+describe('how sure the model was of a block', () => {
+	const sure = () => view.blocks.map(({ certainty }) => certainty && Math.round(certainty));
+
+	it('goes by the words in all its lines, whichever are shown', () => {
+		// Five words at 95 % and four at 50 %.
+		expect(sure()).toEqual([95, 75, 95]);
+		asked({ certainty: { from: null, to: 80 } });
+		expect(shown()).toEqual([[2, [3]]]);
+		expect(sure()).toEqual([75]);
+	});
+
+	it('is not said while the page is read, nor where the model does not say', () => {
+		page.lines[0].confidence = 0;
+		expect(sure()[0]).toBeNull();
+		state.result = null;
+		view = new TextView(page, focus);
+		expect(sure()[1]).toBeNull();
+	});
+});
+
+it('knows why no line says how sure the model was', () => {
+	expect(view.missing).toBeNull();
+	for (const line of page.lines) line.confidence = 0;
+	expect(view.missing).toBe('notSent');
+	for (const line of page.lines) line.complete = false;
+	expect(view.missing).toBe('unread');
+	// One that says so is enough for there to be something to see.
+	page.lines[3].confidence = 0.4;
+	expect(view.missing).toBeNull();
+});
+
+describe('a part of the text', () => {
+	it('is the lines that hold what is searched for, in blocks numbered as on the whole page', () => {
+		expect(shown()).toEqual([
+			[1, [1]],
+			[2, [2, 3]],
+			[3, [4]],
+		]);
+		view.query = '14 ';
+		expect(shown()).toEqual([
+			[2, [2]],
+			[3, [4]],
+		]);
+	});
+
+	it('leaves what the person has before them where it is', () => {
+		focus.choose({ group: 'title', line: 1 });
+		view.query = 'hustru';
+		expect(shown()).toEqual([
+			[1, [1]],
+			[2, [3]],
+		]);
+		focus.clear();
+		expect(shown()).toEqual([[2, [3]]]);
+	});
+
+	it('keeps the line that was just corrected, though it is in no doubt any more', () => {
+		asked({ states: ['unsure'] });
+		expect(shown()).toEqual([[2, [3]]]);
+		view.edit(3);
+		view.save(3, 'den hustrun som den', 0);
+		expect(page.lines[2]).toMatchObject({ text: 'den hustrun som den', edited: true });
+		expect(shown()).toEqual([[2, [3]]]);
+	});
+
+	it('is all of it while the page is read', () => {
+		asked({ kinds: ['title'] });
+		expect(shown()).toEqual([[1, [1]]]);
+		state.result = null;
+		view = new TextView(page, focus);
+		expect(shown()).toHaveLength(3);
+		expect(view.only).toBeNull();
+	});
+
+	it('is folded apart from the whole', () => {
+		view.query = 'den';
+		view.fold('text', true);
+		expect(view.isFolded(page.groups[1])).toBe(true);
+		expect(page.groups[1].collapsed).toBe(false);
+		view.query = '';
+		expect(view.isFolded(page.groups[1])).toBe(false);
+	});
+});
+
+it('a kind that is pointed at in the filter is shown on the page, whatever is asked for', () => {
+	asked({ kinds: ['text'] });
+	expect(view.only?.groups).toEqual(new Set(['text']));
+	view.pointedKind = 'title';
+	expect(view.only).toMatchObject({ groups: new Set(['title']), lines: new Set([1]) });
+	expect(shown()).toEqual([[2, [2, 3]]]);
+	view.pointedKind = null;
+	expect(view.only?.groups).toEqual(new Set(['text']));
+});
+
+describe('the finds', () => {
+	const places = () => focus.chosenWord && [focus.chosenWord.line, focus.chosenWord.word];
+
+	it('are gone through in order and round, from the chosen line on', () => {
+		view.query = 'den';
+		focus.choose({ group: 'text', line: 3 });
+		view.step(1);
+		expect(places()).toEqual([3, 0]);
+		view.step(1);
+		expect(places()).toEqual([3, 3]);
+		view.step(1);
+		expect(places()).toEqual([2, 2]);
+		view.step(-1);
+		expect(places()).toEqual([3, 3]);
+	});
+
+	it('are marked on the page by their words, but for the one that is stepped to', () => {
+		view.query = 'den';
+		expect(view.found.map(({ word }) => word)).toEqual([
+			{ line: 2, word: 2 },
+			{ line: 3, word: 0 },
+			{ line: 3, word: 3 },
+		]);
+		view.step(1);
+		expect(view.found).toHaveLength(2);
+	});
+
+	it('without a place are marked by their line, where that has one', () => {
+		view.query = '14 Jan';
+		page.lines[1].words = undefined;
+		expect(view.found).toEqual([]);
+		page.groups[1].reader = undefined;
+		expect(view.found).toEqual([{ rect: page.lines[1].bbox, word: null }]);
+	});
+
+	it('go over the end of a line, and are marked in both', () => {
+		page.lines[1] = line(2, 'Anno 1750 den hus¬');
+		page.lines[2] = line(3, 'tru som den', 0.5);
+		view.query = 'hustru';
+		expect(shown()).toEqual([[2, [2, 3]]]);
+		expect(view.finds).toHaveLength(1);
+		expect(view.spread.length).toEqual([18, 11]);
+		view.query = '';
+		expect(view.spread.length).toEqual([9, 18, 11, 6]);
+		view.query = 'hustru';
+		expect([view.foundIn(2), view.foundIn(3)]).toEqual([
+			{ ranges: [[14, 17]], current: -1 },
+			{ ranges: [[0, 3]], current: -1 },
+		]);
+		expect(view.found.map(({ word }) => word)).toEqual([
+			{ line: 2, word: 3 },
+			{ line: 3, word: 0 },
+		]);
+		view.step(1);
+		expect(places()).toEqual([2, 3]);
+		expect([view.foundIn(2).current, view.foundIn(3).current]).toEqual([0, 0]);
+		// The word that is stepped to is chosen, and the rest of it marked beside that.
+		expect(view.found.map(({ word }) => word)).toEqual([{ line: 3, word: 0 }]);
+	});
+
+	it('are of the lines that the filter lets through', () => {
+		page.lines[1] = line(2, 'Anno 1750 den hus¬');
+		page.lines[2] = line(3, 'tru som den', 0.5);
+		asked({ states: ['unsure'] });
+		view.query = 'hustru | anno';
+		expect(shown()).toEqual([[2, [3]]]);
+		expect(view.finds.map(({ line, range }) => [line, range])).toEqual([[3, [0, 3]]]);
+		expect(view.foundIn(2).ranges).toEqual([]);
+	});
+
+	it('go on over the lines that are shown, where they begin in one that is not', () => {
+		page.lines[1] = line(2, 'Anno 1750 swa¬');
+		page.lines[2] = line(3, 'rade han', 0.5);
+		page.lines[3] = line(4, 'ney och', 0.5);
+		page.groups[1].lineIds = [2, 3, 4];
+		page.groups[2].lineIds = [];
+		asked({ states: ['unsure'] });
+		view.query = 'swarade han ney';
+		expect(view.finds).toHaveLength(1);
+		expect([2, 3, 4].map((id) => view.foundIn(id).ranges)).toEqual([[], [[0, 8]], [[0, 3]]]);
+	});
+
+	it('are in old spellings too', () => {
+		page.lines[1] = line(2, 'then wackre hustruen');
+		view.query = 'den vackra | hustrun | vackre';
+		expect(view.finds.map(({ line, range }) => [line, range])).toEqual([[2, [5, 11]]]);
+	});
+
+	it('are the doubts, while only those are asked for', () => {
+		expect(view.finds).toEqual([]);
+		asked({ states: ['unsure'] });
+		// They are underlined as doubts already.
+		expect(view.foundIn(3).ranges).toEqual([]);
+		expect(view.finds.map(({ line, words }) => [line, words])).toEqual([
+			[3, [0]],
+			[3, [1]],
+			[3, [2]],
+			[3, [3]],
+		]);
+	});
+});
+
+it('the words of a line are gone along, past one whose place is not known', () => {
+	focus.choose({ group: 'text', line: 2, word: { line: 2, word: 2 } });
+	view.stepWord(1);
+	expect(focus.chosenWord).toEqual({ line: 2, word: 4 });
+	expect(view.stepWord(1)).toBeNull();
+	view.stepWord(-1);
+	expect(focus.chosenWord).toEqual({ line: 2, word: 2 });
+	focus.choose({ group: 'text', line: 2, word: { line: 2, word: 0 } });
+	view.stepWord(-1);
+	expect([focus.chosenLine, focus.chosenWord]).toEqual([2, null]);
+});
+
+describe('the step from a block', () => {
+	const from = (group: string, by: 1 | -1) => {
+		focus.choose({ group, line: null });
+		return view.stepLine(by)?.line;
+	};
+
+	it('down goes to its first line, and up to the line before that', () => {
+		expect([from('text', 1), from('text', -1)]).toEqual([2, 1]);
+		expect([from('title', 1), from('title', -1)]).toEqual([1, undefined]);
+	});
+
+	it('goes from the page’s first line or last where nothing is chosen', () => {
+		focus.choose(null);
+		expect(view.stepLine(1)?.line).toBe(1);
+		focus.choose(null);
+		expect(view.stepLine(-1)?.line).toBe(4);
+	});
+});
+
+describe('a table', () => {
+	const at = (line: number, cell: number) => ({ line, cell });
+	/** What is chosen: the line, its cell, its word. */
+	const chosen = () => [focus.chosenLine, focus.chosenCell?.cell, focus.chosenWord?.word];
+
+	/** A row of a table, whose words stand side by side: between the cells is a `|`. */
+	const row = (id: number, text: string): Line => ({
+		...line(id, text.replaceAll('|', ' ').replace(/ +/g, ' ').trim()),
+		text: text.replaceAll('|', '\t'),
+	});
+
+	beforeEach(() => {
+		page.lines = [
+			line(1, 'Protokoll'),
+			row(2, 'Anders Persson|12|daler'),
+			row(3, 'Lars||'),
+			line(4, 'sid 14'),
+		];
+		page.groups[1] = block('text', 'Table', [2, 3]);
+	});
+
+	it('is gone along from cell to cell, also over empty ones, and back to the row itself', () => {
+		focus.choose({ group: 'text', line: 3 });
+		view.stepAlong(1);
+		view.stepAlong(1);
+		expect(chosen()).toEqual([3, 1, undefined]);
+		view.stepAlong(1);
+		expect(view.stepAlong(1)).toBeNull();
+		expect(chosen()).toEqual([3, 2, undefined]);
+		for (const cell of [1, 0, undefined]) {
+			view.stepAlong(-1);
+			expect(chosen()).toEqual([3, cell, undefined]);
+		}
+	});
+
+	it('is gone along by its words too, from the cell that is chosen, which goes with them', () => {
+		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
+		view.stepWord(-1);
+		expect(chosen()).toEqual([2, 0, 1]);
+		view.stepWord(1);
+		expect(chosen()).toEqual([2, 1, 2]);
+		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
+		view.stepWord(1);
+		expect(chosen()).toEqual([2, 1, 2]);
+	});
+
+	it('has a cell pointed at until the pointer is elsewhere', () => {
+		const target = { group: 'text', line: 2, cell: at(2, 1) };
+		focus.point(target);
+		expect([focus.hoveredLine, focus.hoveredCell]).toEqual([2, at(2, 1)]);
+		focus.point({ ...target, cell: at(2, 0), word: { line: 2, word: 1 } });
+		expect([focus.hoveredCell, focus.hoveredWord]).toEqual([at(2, 0), { line: 2, word: 1 }]);
+		focus.point({ group: 'text', line: 3 });
+		expect([focus.hoveredCell, focus.hoveredWord]).toEqual([null, null]);
+	});
+
+	it('keeps its column from row to row, and leaves it with the table', () => {
+		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
+		view.stepLine(1);
+		expect(chosen()).toEqual([3, 1, undefined]);
+		view.stepLine(1);
+		expect(chosen()).toEqual([4, undefined, undefined]);
+		view.stepLine(-1);
+		expect(chosen()).toEqual([3, undefined, undefined]);
+	});
+
+	it('shows the cell of what is found', () => {
+		view.query = 'Persson';
+		view.step(1);
+		expect(chosen()).toEqual([2, 0, 1]);
+	});
+
+	it('is corrected from the first cell of the next row on, or from the last of the one before', () => {
+		view.edit(2);
+		expect(view.save(2, 'Anders Persson\t13\tdaler', 1)).toMatchObject({ line: 3, cell: at(3, 0) });
+		expect(view.save(3, 'Lars\t\t', -1)).toMatchObject({ line: 2, cell: at(2, 2) });
+		expect(view.save(3, 'Lars\t\t', 1)).toMatchObject({ line: 4, cell: null });
+	});
+
+	it('has the text taken out of the cell that is chosen, which stays chosen', () => {
+		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
+		view.emptyCell();
+		expect(page.lines[1]).toMatchObject({ text: 'Anders Persson\t\tdaler', edited: true });
+		view.choose({ group: 'text', line: 2, cell: at(2, 2) });
+		view.emptyCell();
+		// As many cells as the row had before.
+		expect(page.lines[1].text).toBe('Anders Persson\t\t');
+		expect(chosen()).toEqual([2, 2, undefined]);
+		view.emptyCell();
+		view.goBack('undo');
+		view.goBack('undo');
+		expect(page.lines[1].text).toBe('Anders Persson\t12\tdaler');
+	});
+
+	it('makes room for what is being written in it', () => {
+		const before = view.columnsOf('text');
+		view.makeRoom(3, 'Lars Gustafsson\t\t');
+		const wider = view.columnsOf('text');
+		expect(wider).not.toBe(before);
+		view.makeRoom(3, null);
+		expect(view.columnsOf('text')).toBe(before);
+		// Once it is taken it is the table's own.
+		view.save(3, 'Lars Gustafsson\t\t', 0);
+		expect(view.columnsOf('text')).toBe(wider);
+		expect(view.columnsOf('title')).toBeUndefined();
+	});
+
+	it('says which column a cell is, what is in it, and how sure the model was of that', () => {
+		page.lines[1].words![1].certainty = 0.55;
+		view.choose({ group: 'text', line: 2, cell: at(2, 0) });
+		expect(view.said).toBe('Column 1 of 3. Anders Persson. The model was 75 % sure');
+		view.stepWord(1);
+		expect(view.said).toBe('Column 1 of 3. Anders. The model was 95 % sure');
+		view.choose({ group: 'text', line: 3, cell: at(3, 2) });
+		expect(view.said).toBe('Column 3 of 3. empty');
+		view.choose({ group: 'title', line: 1, word: { line: 1, word: 0 } });
+		expect(view.said).toBe('Protokoll. The model was 95 % sure');
+		view.choose({ group: 'title', line: 1 });
+		expect(view.said).toBe('');
+		view.edit(2);
+		view.choose({ group: 'text', line: 2, cell: at(2, 0) });
+		expect(view.said).toBe('');
+	});
+});
+
+it('a word is not pointed at any more once a field has taken its place', () => {
+	const word = { group: 'text', line: 2, word: { line: 2, word: 0 } };
+	focus.point(word);
+	view.edit(2);
+	expect([focus.hoveredWord, focus.hoveredLine]).toEqual([null, null]);
+	focus.point({ ...word, line: 3, word: { line: 3, word: 1 } });
+	view.save(2, 'Anno 1751', 1);
+	expect([view.editing, focus.hoveredWord]).toEqual([3, null]);
+	focus.point(word);
+	view.goBack('undo');
+	expect([view.editing, focus.hoveredWord]).toEqual([null, null]);
+});
+
+it('a line that is saved leads on to the next of those that are shown', () => {
+	view.query = 'den';
+	view.edit(2);
+	view.save(2, 'Anno 1751 den 14 Januarii', 1);
+	expect([view.editing, focus.chosenLine]).toEqual([3, 3]);
+	view.save(3, 'den hustru som den', 1);
+	expect(view.editing).toBeNull();
+	// Written as it was: the person says that it is right.
+	expect(page.lines[2]).toMatchObject({ checked: true });
+});
+
+it('the doubts are gone through one by one, round to the first, and each that is gone on from is right', () => {
+	page.lines[0] = line(1, 'Protokoll', 0.5);
+	page.lines[3] = line(4, 'sid 14', 0.5);
+	focus.choose({ group: 'text', line: 2 });
+	const states = () => page.lines.map(({ checked }) => checked ?? false);
+	// The model was sure of the second line: it is only left.
+	expect(view.checkOn()?.line).toBe(3);
+	expect(states()).toEqual([false, false, false, false]);
+	expect(view.checkOn()?.line).toBe(4);
+	expect(view.checkOn()?.line).toBe(1);
+	expect(states()).toEqual([false, false, true, true]);
+	expect(view.isInDoubt).toBe(true);
+	// The last one stays chosen, and there is nowhere to go from it.
+	expect(view.checkOn()?.line).toBe(1);
+	expect(states()).toEqual([true, false, true, true]);
+	expect(view.isInDoubt).toBe(false);
+	expect(view.checkOn()).toBeNull();
+});
+
+it('the first doubt is gone to from nowhere', () => {
+	focus.clear();
+	expect(view.checkOn()?.line).toBe(3);
+	expect(page.lines[2].checked).toBeUndefined();
+});
+
+it('a tab that is pasted into a line makes no table of its block, and in a row it parts the cells', () => {
+	view.save(2, 'Anno\t1750', 0);
+	expect(page.lines[1].text).toBe('Anno 1750');
+	expect(view.tables.size).toBe(0);
+	page.lines[1].text = 'Anno\t1750';
+	view.save(2, 'Anno\t1751', 0);
+	expect(page.lines[1].text).toBe('Anno\t1751');
+});
+
+it('a line is corrected in the list of lines, in a block that is open', () => {
+	look.textAs = 'text';
+	page.groups[1].collapsed = true;
+	// None is chosen: the text stays as the person reads it.
+	view.edit(null);
+	expect(look.textAs).toBe('text');
+	view.edit(2);
+	expect([look.textAs, view.editing, page.groups[1].collapsed]).toEqual(['lines', 2, false]);
+});
+
+describe('the row whose editor is left by a press on another line', () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+		return () => vi.useRealTimers();
+	});
+	/** Pressed on another line, which closes the editor. */
+	const press = () => {
+		view.edit(2);
+		view.press(130);
+		view.edit(null);
+	};
+
+	it('keeps its height until the click is over, and a double click may still follow', () => {
+		press();
+		vi.advanceTimersByTime(5000);
+		expect(view.held).toEqual({ line: 2, height: 130 });
+		view.lift();
+		vi.advanceTimersByTime(400);
+		view.press();
+		vi.advanceTimersByTime(5000);
+		expect(view.held).toEqual({ line: 2, height: 130 });
+		view.lift();
+		vi.advanceTimersByTime(1000);
+		expect(view.held).toBeNull();
+	});
+
+	it('is as high as its text once the click has opened another line', () => {
+		press();
+		view.lift();
+		view.edit(3);
+		expect(view.held).toBeNull();
+	});
+
+	it('is held for no press while nothing is corrected', () => {
+		view.press();
+		expect(view.held).toBeNull();
+	});
+});
+
+it('a line that is left as it was says nothing', () => {
+	view.keep(3, 'den hustru som den', true);
+	expect(page.lines[2].checked).toBeUndefined();
+});

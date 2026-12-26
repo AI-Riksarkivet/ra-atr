@@ -1,0 +1,298 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Dropped } from '#lib/ui/drop-zone/files.ts';
+
+const computer = vi.hoisted(() => ({
+	isApp: true,
+	/** What the computer has: the names in a folder, or null for a file. */
+	disk: new Map<string, string[] | null>(),
+	read: [] as string[],
+	/** What is in a file, where that is more than its name. */
+	large: new Map<string, Uint8Array>(),
+	/** What was written, in its pieces. */
+	written: [] as { path: string; size: number; append?: boolean }[],
+	place: '/hem/ny.txt' as string | null,
+	/** What it was asked to let the person choose from, and what they chose. */
+	asked: [] as object[],
+	chosen: null as string | string[] | null,
+	/** What the app has said of it. */
+	said: [] as unknown[],
+	tell: (_event: { payload: object }): void => {},
+	/** The window is asked to close: resolves with whether it does. */
+	close: async (): Promise<boolean> => true,
+	stopped: 0,
+}));
+const { disk } = computer;
+
+vi.mock('@ui-kit/core/toast', () => ({
+	toast: { success: (_: string, about: object) => void computer.said.push(about) },
+}));
+vi.mock('@tauri-apps/api/core', () => ({ isTauri: () => computer.isApp }));
+vi.mock('@tauri-apps/api/path', () => ({
+	basename: async (path: string) => path.split('/').at(-1),
+	join: async (...parts: string[]) => parts.join('/'),
+}));
+vi.mock('@tauri-apps/plugin-fs', () => {
+	const at = (path: string): string[] | null => {
+		if (/\/\./.test(path)) throw `forbidden path: ${path}`;
+		return disk.get(path)!;
+	};
+	return {
+		stat: async (path: string) => ({
+			isDirectory: at(path) !== null,
+			size: computer.large.get(path)?.length ?? path.length,
+		}),
+		readDir: async (path: string) =>
+			at(path)!.map((name) => {
+				const isDirectory = !!disk.get(`${path}/${name}`);
+				return { name, isDirectory, isFile: !isDirectory };
+			}),
+		readFile: async (path: string) => {
+			at(path);
+			computer.read.push(path);
+			return new TextEncoder().encode(path);
+		},
+		open: async (path: string) => {
+			let rest = computer.large.get(path)!;
+			return {
+				read: async (into: Uint8Array) => {
+					// It may give less than was asked for.
+					const part = rest.subarray(0, Math.min(into.length, 10_000_000));
+					into.set(part);
+					rest = rest.subarray(part.length);
+					return part.length === 0 ? null : part.length;
+				},
+				close: async () => void computer.read.push(path),
+			};
+		},
+		writeFile: async (path: string, bytes: Uint8Array, options?: { append?: boolean }) =>
+			void computer.written.push({ path, size: bytes.length, ...options }),
+	};
+});
+vi.mock('@tauri-apps/plugin-dialog', () => ({
+	open: async (options: object) => {
+		computer.asked.push(options);
+		return computer.chosen;
+	},
+	save: async () => computer.place,
+}));
+vi.mock('@tauri-apps/api/webview', () => ({
+	getCurrentWebview: () => ({
+		onDragDropEvent: async (listener: typeof computer.tell) => {
+			computer.tell = listener;
+			return () => (computer.stopped += 1);
+		},
+	}),
+}));
+
+vi.mock('@tauri-apps/api/window', () => ({
+	getCurrentWindow: () => ({
+		onCloseRequested: async (listener: (e: Event) => Promise<void>) => {
+			computer.close = async () => {
+				const e = new Event('close', { cancelable: true });
+				await listener(e);
+				return !e.defaultPrevented;
+			};
+			return () => (computer.stopped += 1);
+		},
+	}),
+}));
+
+const names = ({ files, folder }: Dropped) => [files.map(({ name }) => name), folder];
+
+const closesAtOnce = async (): Promise<boolean> => true;
+
+beforeEach(() => {
+	vi.resetModules();
+	Object.assign(computer, { isApp: true, read: [], written: [], stopped: 0, place: '/hem/ny.txt' });
+	Object.assign(computer, { said: [], asked: [], chosen: null, close: closesAtOnce });
+	computer.large.clear();
+	disk.clear();
+	disk.set('/hem/Brev', ['sida 10.jpg', 'sida 2.jpg', 'anteckning.txt', '.thumbnails', 'mapp 2']);
+	disk.set('/hem/Brev/mapp 2', ['sida 1.jpg']);
+	for (const file of ['Brev/anteckning.txt', 'Brev/mapp 2/sida 1.jpg', 'a.jpg', 'b.jpg'])
+		disk.set(`/hem/${file}`, null);
+});
+
+describe('a window that is closed while there is something to lose', () => {
+	const mayClose = vi.fn<() => Promise<boolean>>();
+
+	it('has the browser ask in its own words, until there is nothing left', async () => {
+		computer.isApp = false;
+		const page = new EventTarget();
+		vi.stubGlobal('addEventListener', page.addEventListener.bind(page));
+		vi.stubGlobal('removeEventListener', page.removeEventListener.bind(page));
+		const closes = () => page.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+		const { askBeforeClosing } = await import('./computer.ts');
+		expect(closes()).toBe(true);
+		const stop = askBeforeClosing(mayClose);
+		expect(closes()).toBe(false);
+		stop();
+		expect(closes()).toBe(true);
+		expect(mayClose).not.toHaveBeenCalled();
+		vi.unstubAllGlobals();
+	});
+
+	it('is the app to ask on the desktop', async () => {
+		const { askBeforeClosing } = await import('./computer.ts');
+		const stop = askBeforeClosing(mayClose);
+		await vi.waitFor(() => expect(computer.close).not.toBe(closesAtOnce));
+		mayClose.mockResolvedValueOnce(false);
+		expect(await computer.close()).toBe(false);
+		mayClose.mockResolvedValueOnce(true);
+		expect(await computer.close()).toBe(true);
+		expect(computer.stopped).toBe(0);
+		stop();
+		await vi.waitFor(() => expect(computer.stopped).toBe(1));
+	});
+});
+
+describe('in a browser', () => {
+	it('leaves files, drops and copied pictures to the page', async () => {
+		computer.isApp = false;
+		const { copiedPicture, pick, watchDrops } = await import('./computer.ts');
+		expect([copiedPicture, pick, watchDrops]).toEqual([undefined, undefined, undefined]);
+	});
+});
+
+describe('in the desktop app', () => {
+	const watch = async () => {
+		const { watchDrops } = await import('./computer.ts');
+		const held: boolean[] = [];
+		const dropped: Promise<Dropped>[] = [];
+		const stop = watchDrops!('.jpg', {
+			onheld: (isHeld) => held.push(isHeld),
+			ondropped: (files) => dropped.push(files),
+		});
+		await vi.waitFor(() => expect(computer.tell).not.toBe(before));
+		const tell = (type: string, ...paths: string[]) => computer.tell({ payload: { type, paths } });
+		return { held, dropped, stop, tell };
+	};
+	const before = computer.tell;
+	beforeEach(() => (computer.tell = before));
+
+	it('gives a chosen folder in order, and does not look into a hidden one', async () => {
+		const { pick } = await import('./computer.ts');
+		computer.chosen = '/hem/Brev';
+		const chosen = (await pick!('.jpg', true))!;
+		expect(computer.asked).toEqual([{ directory: true, recursive: true }]);
+		expect(names(chosen)).toEqual([
+			['anteckning.txt', 'sida 1.jpg', 'sida 2.jpg', 'sida 10.jpg'],
+			'Brev',
+		]);
+		// Of what is no picture nothing is read but the name.
+		expect(computer.read.filter((path) => !path.endsWith('.jpg'))).toEqual([]);
+	});
+
+	it('lets a person choose files of the kinds that can be opened, whatever case their names have', async () => {
+		const { pick } = await import('./computer.ts');
+		computer.chosen = ['/hem/b.jpg', '/hem/a.jpg'];
+		expect(names((await pick!('.jpg,.ra-atr,image/jpeg', false))!)).toEqual([
+			['a.jpg', 'b.jpg'],
+			undefined,
+		]);
+		const filters = [{ name: expect.any(String), extensions: ['jpg', 'JPG', 'ra-atr', 'RA-ATR'] }];
+		expect(computer.asked).toEqual([{ multiple: true, filters }]);
+		computer.chosen = null;
+		expect(await pick!('.jpg', false)).toBeNull();
+	});
+
+	it('gives the picture that was copied, and nothing for a text', async () => {
+		const item = (...types: string[]) => ({
+			types,
+			getType: async (type: string) => new Blob([type], { type }),
+		});
+		const read = vi.fn(async () => [item('text/html', 'image/png')]);
+		vi.stubGlobal('navigator', { clipboard: { read } });
+		const { copiedPicture } = await import('./computer.ts');
+		const [picture] = await copiedPicture!();
+		expect([picture.name, picture.type, await picture.text()]).toEqual([
+			'image.png',
+			'image/png',
+			'image/png',
+		]);
+		read.mockResolvedValue([item('text/plain')]);
+		expect(await copiedPicture!()).toEqual([]);
+		vi.unstubAllGlobals();
+	});
+
+	it('tells what is held over the window, and gives what is dropped', async () => {
+		const { held, dropped, tell } = await watch();
+		tell('enter', '/hem/b.jpg', '/hem/a.jpg');
+		tell('over');
+		expect(held).toEqual([true]);
+		tell('drop', '/hem/b.jpg', '/hem/a.jpg');
+		expect(held).toEqual([true, false]);
+		expect(names(await dropped[0])).toEqual([['a.jpg', 'b.jpg'], undefined]);
+		tell('enter', '/hem/Brev');
+		tell('leave');
+		tell('drop', '/hem/Brev');
+		expect(held).toEqual([true, false, true, false, false]);
+		expect((await dropped[1]).folder).toBe('Brev');
+	});
+
+	it('does not take a link of the page for a file', async () => {
+		const { held, dropped, tell } = await watch();
+		tell('enter', 'tauri://localhost/viewer?volume=a');
+		tell('drop', 'tauri://localhost/viewer?volume=a');
+		expect(held).toEqual([false, false]);
+		expect(dropped).toEqual([]);
+	});
+
+	it('gives a large file whole, which comes from the computer in pieces', async () => {
+		const bytes = Uint8Array.from({ length: 2 ** 24 + 5 }, (_, i) => i % 251);
+		computer.large.set('/hem/a.jpg', bytes);
+		const { dropped, tell } = await watch();
+		tell('drop', '/hem/a.jpg');
+		const [file] = (await dropped[0]).files;
+		expect([file.name, file.type, file.size]).toEqual(['a.jpg', 'image/jpeg', bytes.length]);
+		const given = new Uint8Array(await file.arrayBuffer());
+		expect([9_999_999, 10_000_000, 2 ** 24 + 4].map((at) => given[at] - (at % 251))).toEqual([
+			0, 0, 0,
+		]);
+		// It was closed.
+		expect(computer.read).toEqual(['/hem/a.jpg']);
+	});
+
+	it('writes a large file in pieces, one after the other', async () => {
+		const { saveFile } = await import('./computer.ts');
+		const bytes = async () => new Blob([new Uint8Array(2 ** 24 + 5)]);
+		expect(await saveFile({ name: 'ny.txt', type: 'text/plain', bytes })).toBe(true);
+		expect(computer.written).toEqual([
+			{ path: '/hem/ny.txt', size: 2 ** 24, append: false },
+			{ path: '/hem/ny.txt', size: 5, append: true },
+		]);
+	});
+
+	it('writes a file with nothing in it too', async () => {
+		const { saveFile } = await import('./computer.ts');
+		await saveFile({ name: 'ny.txt', type: 'text/plain', bytes: new Uint8Array() });
+		expect(computer.written).toEqual([{ path: '/hem/ny.txt', size: 0, append: false }]);
+	});
+
+	it('says where the file is, unless somebody else does', async () => {
+		const { saveFile } = await import('./computer.ts');
+		const file = { name: 'ny.txt', type: 'text/plain', bytes: new Uint8Array(1) };
+		await saveFile(file, { quietly: true });
+		expect(computer.said).toEqual([]);
+		await saveFile(file);
+		expect(computer.said).toEqual([{ description: '/hem/ny.txt' }]);
+	});
+
+	it('makes nothing for a person who gives up naming a place', async () => {
+		computer.place = null;
+		const { saveFile } = await import('./computer.ts');
+		const bytes = vi.fn(async () => new Blob([]));
+		expect(await saveFile({ name: 'ny.txt', type: 'text/plain', bytes })).toBe(false);
+		expect(bytes).not.toHaveBeenCalled();
+		expect(computer.written).toEqual([]);
+	});
+
+	it('says why something could not be read, and stops when it is no longer asked', async () => {
+		const { dropped, stop, tell } = await watch();
+		tell('drop', '/hem/.hemlig/a.jpg');
+		await expect(dropped[0]).rejects.toBe('forbidden path: /hem/.hemlig/a.jpg');
+		stop();
+		await vi.waitFor(() => expect(computer.stopped).toBe(1));
+	});
+});

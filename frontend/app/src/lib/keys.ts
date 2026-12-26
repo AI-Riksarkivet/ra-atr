@@ -1,0 +1,121 @@
+/**
+ * The app's keys, in one table: the handlers ask it what a key does, the buttons that do the same name the key in their
+ * tips, and the list of all keys shows it (`shell/KeySheet.svelte`).
+ */
+import { ariaKeys, pressed, STAGE_KEYS, type Shortcut } from '@ra-atr/page-viewer';
+import type { TranslationKey } from '#lib/i18n.svelte.ts';
+
+/** A press is written `Mod+Shift+Z`; `Mod` is Ctrl, and Cmd on a Mac. */
+export interface Key extends Shortcut {
+	readonly does: TranslationKey;
+}
+
+const PAGES = {
+	before: { press: ['ArrowLeft', 'PageUp'], does: 'pager.before' },
+	after: { press: ['ArrowRight', 'PageDown'], does: 'pager.after' },
+	go: { press: ['P'], does: 'pager.go' },
+	gallery: { press: ['G'], does: 'keys.gallery' },
+} as const satisfies Record<string, Key>;
+
+const TOOLS = {
+	read: { press: ['Mod+Enter'], does: 'keys.read' },
+	region: { press: ['R'], does: 'tools.region' },
+	hand: { press: ['H'], does: 'tools.hand' },
+	arrange: { press: ['C'], does: 'tools.arrange' },
+	fullscreen: { press: ['F'], does: 'tools.fullscreen' },
+	leave: { press: ['Escape'], does: 'keys.leave' },
+} as const satisfies Record<string, Key>;
+
+const MARKS = {
+	regions: { press: ['B'], does: 'tools.regions' },
+	lines: { press: ['L'], does: 'tools.lines' },
+	words: { press: ['W'], does: 'tools.words' },
+	attention: { press: ['A'], does: 'tools.attention' },
+	bare: { press: ['M'], does: 'keys.bare' },
+} as const satisfies Record<string, Key>;
+
+const TEXT = {
+	lineBefore: { press: ['ArrowUp'], does: 'keys.line.before' },
+	lineAfter: { press: ['ArrowDown'], does: 'keys.line.after' },
+	edit: { press: ['E'], does: 'line.edit' },
+	check: { press: ['K'], does: 'keys.check' },
+	remove: { press: ['Delete', 'Backspace'], does: 'keys.remove' },
+	undo: { press: ['Mod+Z'], does: 'undo' },
+	redo: { press: ['Mod+Shift+Z', 'Mod+Y'], does: 'redo' },
+	search: { press: ['/'], does: 'text.search' },
+} as const satisfies Record<string, Key>;
+
+/** On the open page, wherever the keyboard is but in a field, a menu or a dialog. */
+export const PAGE_KEYS = { ...PAGES, ...TOOLS, ...MARKS, ...TEXT };
+
+/** In the gallery, wherever the keyboard is but in a field, a menu or a dialog. */
+export const GALLERY_KEYS = {
+	larger: { press: STAGE_KEYS.zoomIn.press, does: 'keys.larger' },
+	smaller: { press: STAGE_KEYS.zoomOut.press, does: 'keys.smaller' },
+	fit: { press: STAGE_KEYS.fit.press, does: 'keys.fit' },
+} as const satisfies Record<string, Key>;
+
+/** On a chosen line in the list, where these do not turn the page. */
+const ALONG_KEYS = {
+	along: { press: ['ArrowRight'], does: 'keys.along' },
+	words: { press: ['Shift+ArrowRight'], does: 'keys.along.words' },
+} as const satisfies Record<string, Key>;
+
+/** In the field that searches the page. */
+export const SEARCH_KEYS = {
+	next: { press: ['Enter'], does: 'keys.find.next' },
+	before: { press: ['Shift+Enter'], does: 'keys.find.before' },
+} as const satisfies Record<string, Key>;
+
+/** In a line that is being corrected. */
+export const EDIT_KEYS = {
+	save: { press: ['Enter'], does: 'save' },
+	next: { press: ['Tab'], does: 'keys.save.next' },
+	before: { press: ['Shift+Tab'], does: 'keys.save.before' },
+	leave: { press: ['Escape'], does: 'keys.save.not' },
+} as const satisfies Record<string, Key>;
+
+export const EVERYWHERE = {
+	sheet: { press: ['?'], does: 'keys.title' },
+} as const satisfies Record<string, Key>;
+
+/** All of them, as they are listed. The picture's own are the viewer's. */
+export const KEY_GROUPS: readonly {
+	heading: TranslationKey;
+	keys: Readonly<Record<string, Key>>;
+}[] = [
+	{ heading: 'pager.label', keys: PAGES },
+	{ heading: 'tools.label', keys: TOOLS },
+	{ heading: 'tools.marks', keys: MARKS },
+	{ heading: 'text.title', keys: { ...TEXT, ...ALONG_KEYS, ...SEARCH_KEYS } },
+	{ heading: 'keys.editing', keys: EDIT_KEYS },
+	{
+		heading: 'keys.picture',
+		keys: {
+			in: { ...STAGE_KEYS.zoomIn, does: 'zoom.in' },
+			out: { ...STAGE_KEYS.zoomOut, does: 'zoom.out' },
+			fit: { ...STAGE_KEYS.fit, does: 'zoom.fit' },
+			actual: { ...STAGE_KEYS.actual, does: 'zoom.actual' },
+			pan: { ...STAGE_KEYS.pan, does: 'keys.pan' },
+		},
+	},
+	{ heading: 'keys.pages', keys: GALLERY_KEYS },
+	{ heading: 'keys.everywhere', keys: EVERYWHERE },
+];
+
+/** Which of the table's keys was pressed. Where two fit, the later one is meant: Ctrl+Shift+Z is Ctrl+Z with Shift. */
+export const keyIn = <Name extends string>(
+	table: Readonly<Record<Name, Key>>,
+	event: KeyboardEvent,
+): Name | undefined =>
+	(Object.keys(table) as Name[]).findLast((name) => pressed(event, table[name]));
+
+/** The first way to press it, as `aria-keyshortcuts` has it, for the control that does the same. */
+export const keyOf = ({ press: [first], does }: Key): string => ariaKeys({ press: [first], does });
+
+const FIELD = 'input, textarea, select, [contenteditable]';
+
+/** Whether every key belongs to what has the keyboard: a field, a dialog or a menu. */
+export const takesKeys = (target: EventTarget | null): boolean =>
+	target instanceof Element &&
+	target.closest(`${FIELD}, [role=dialog], [role=alertdialog], [role=menu]`) !== null;

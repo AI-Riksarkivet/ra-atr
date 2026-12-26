@@ -1,0 +1,27 @@
+{
+	"name": "@ra-atr/reading",
+	"version": "0.0.0",
+	"private": true,
+	"description": "What a page is read with: asking a server, understanding its answer, and which pages a scan shows.",
+	"license": "Apache-2.0",
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": "./src/index.ts",
+		"./preprocess": "./src/preprocess.ts",
+		"./graphs/*": "./graphs/*"
+	},
+	"scripts": {
+		"check": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@ra-atr/document": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.4.4",
+		"ajv": "^8.20.0",
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2"
+	}
+}

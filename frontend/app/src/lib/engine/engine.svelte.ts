@@ -1,0 +1,563 @@
+/**
+ * What reads the pages: one of the models that run in this browser, or a server with a graphics card that the person
+ * has connected. One is chosen at a time. It is loaded when it is first needed (`ready`), and choosing another frees
+ * what the one before held.
+ */
+import { isTauri } from '@tauri-apps/api/core';
+import {
+	askLeave,
+	asksFirst,
+	EndpointError,
+	endpointReader,
+	protocolReader,
+	readerAmong,
+	servedAt,
+	wordsFor,
+	type EndpointProblem,
+	type EndpointReader,
+	type ProtocolReader,
+	type ServedModel,
+	type Words,
+} from '@ra-atr/reading';
+import { getLocale, t } from '#lib/i18n.svelte.ts';
+import { findGpuServer, LOCAL_GPU_SERVERS, useGpuServer } from '#lib/gpu-client.ts';
+import { library } from '#lib/library/library.svelte.ts';
+import * as pictures from '#lib/library/pictures.ts';
+import { note, type Facts } from '#lib/log/note.ts';
+import { timeSteps } from '#lib/log/steps.svelte.ts';
+import { MODEL_PROFILES, type ModelProfileId } from '#lib/model-config.ts';
+import { PageReaderState } from '#lib/reader-state.svelte.ts';
+import { PAGE_MODELS, type PageModelId } from '#lib/reader-config.ts';
+import { hasRoomFor } from '#lib/webgpu.ts';
+import { HTRWorkerState } from '#lib/worker-state.svelte.ts';
+import {
+	BROWSER_ENGINES,
+	browserEngine,
+	forgetFiles,
+	keptOf,
+	type BrowserEngine,
+	type BrowserEngineId,
+	type EngineId,
+} from './engines.ts';
+import { failureOf, type Failure, type Trouble } from './failure.ts';
+import { fitOf, thisComputer, type Computer, type Fit } from './fit.ts';
+import { remembered, type Connection } from './remembered.ts';
+
+/**
+ * `asking`: without a graphics card this engine is slow and takes gigabytes of memory, and it loads when the person
+ * has said that this is all right (`answer`).
+ */
+export type EnginePhase = 'off' | 'asking' | 'loading' | 'ready' | 'failed';
+
+export interface LoadProgress {
+	/** What is happening, in words. */
+	step: string;
+	/** 0 to 100; null for a step that cannot be measured. */
+	percent: number | null;
+	/** Megabytes that are here, and all of them. */
+	done?: number;
+	total?: number;
+	/** The steps of the load in their order, and the one it is at. */
+	steps: readonly { id: LoadStepId; label: string }[];
+	at: LoadStepId | null;
+}
+
+type LoadStepId = 'selfcheck' | 'download' | 'session' | 'warmup';
+
+/** What a model on a server is asked now, and what it is asked unless a person writes something else. */
+export interface Asked {
+	words: string;
+	usual: Words;
+}
+
+function askedOf(model: ServedModel): Asked | null {
+	const usual = wordsFor(model);
+	const own = remembered.wordsFor(model.name);
+	return usual && own !== null ? { words: own ?? usual.words, usual } : null;
+}
+
+/** Pages that a server with a page reader is given at once, until it says that this is too much. */
+const AT_ONCE = 4;
+
+/** What is wrong with the computer, the network or a server, and not with the app or a model. */
+const OUTSIDE: ReadonlySet<string> = new Set<EndpointProblem | Trouble>([
+	'address',
+	'insecure',
+	'framed',
+	'barred',
+	'unreachable',
+	'closed',
+	'key',
+	'busy',
+	'answer',
+	'graphics',
+	'network',
+]);
+
+class Engine {
+	/** The line pipeline: regions, lines, then the text of each line. */
+	readonly lines = new HTRWorkerState();
+	/** The page reader: a whole page at once, as blocks. */
+	readonly blocks = new PageReaderState({
+		document: (id) => library.page(id),
+		image: async (id) => {
+			const page = library.page(id);
+			return page ? library.picture(page) : null;
+		},
+		changed: (id) => {
+			const page = library.page(id);
+			if (page) library.changed(page);
+		},
+	});
+
+	id = $state<EngineId>(remembered.engine ?? 'page-reader');
+	phase = $state<EnginePhase>('off');
+	/** Why it cannot read, while `failed`. */
+	failure = $state.raw<Failure | null>(null);
+	/** What there is to read with on this computer; null until the browser has answered. */
+	computer = $state.raw<Computer | null>(null);
+	/** The models whose files are all in this browser. */
+	kept = $state.raw<ReadonlySet<BrowserEngineId>>(new Set());
+	/** Those that some of is here, left from a download that broke off. */
+	begun = $state.raw<ReadonlySet<BrowserEngineId>>(new Set());
+	/** The server that reads, or the one that read last. */
+	connection = $state.raw<Connection | null>(remembered.connection);
+	/** The browser may be asking the person whether the app may reach the server that is being connected. */
+	browserAsks = $state(false);
+	/** The models that the connected server offers, of which one reads. */
+	offered = $state.raw<readonly ServedModel[]>([]);
+	/** The model that reads on a server with the model protocol; null for every other engine. */
+	served = $state.raw<ProtocolReader | null>(null);
+	/**
+	 * What the model on a server is asked, where a person can say it. Null for the page readers of this project, which
+	 * know no words but their own, and for every other engine.
+	 */
+	asked = $state.raw<Asked | null>(null);
+
+	/** What reads on a server that has OpenAI's API. */
+	#endpoint: EndpointReader | null = null;
+
+	/** Counts up with every `letGo`: what was begun under another number has lost its engine. */
+	round = 0;
+	/** What `atOnce` is for a server with a page reader: less, once it has said that this is too much. */
+	#atOnce = $state(AT_ONCE);
+
+	/**
+	 * Every choice of what reads has a number. A server takes its time to answer, and what was chosen after it and
+	 * carried out since then holds against its answer.
+	 */
+	#choices = 0;
+	/** The number of the choice that was carried out last. */
+	#holds = 0;
+
+	#loading: Promise<boolean> | null = null;
+	#asked: ((yes: boolean) => void) | null = null;
+	#slowIsFine = false;
+	/** It was started for the server of the last visit, and nobody has wanted to read yet. */
+	#unasked = $state(false);
+
+	/**
+	 * How it does, as far as the pages tell of it. That the server of the last visit does not answer is said there once
+	 * somebody wants to read: a person who came to look and to search has no use for it.
+	 */
+	readonly told: EnginePhase = $derived(this.#unasked ? 'off' : this.phase);
+
+	/** Null for a server. */
+	readonly model: BrowserEngine | null = $derived(browserEngine(this.id) ?? null);
+	/** How well the model goes with this computer; null for a server, and until the browser has answered. */
+	readonly fit: Fit | null = $derived(
+		this.model && this.computer && fitOf(this.model, this.computer),
+	);
+	/** Blocks in reading order, or lines with their places. */
+	readonly gives: 'blocks' | 'lines' = $derived(
+		this.model?.gives ?? (this.id === 'endpoint' ? 'blocks' : 'lines'),
+	);
+	readonly name: string = $derived(
+		this.model?.name[getLocale()] ?? (this.connection?.name || t('engine.server')),
+	);
+	/**
+	 * The name for the record of what it reads, in exports: one by which others find the model, or the one that the server
+	 * has for it.
+	 */
+	readonly recordName: string = $derived(
+		PAGE_MODELS[this.id as PageModelId]?.repo ??
+			this.model?.name.en ??
+			[(this.id === 'endpoint' && this.connection?.model) || this.name, this.served?.version]
+				.filter(Boolean)
+				.join(' '),
+	);
+	/** What it is and what it runs on, for a note: nothing of where a person's server is, or of what they call it. */
+	readonly facts: Facts = $derived({
+		engine: this.model?.name.en ?? this.id,
+		on: this.fit?.on ?? 'server',
+	});
+	/**
+	 * So many pages it reads at once. A model on this computer has its hands full with one, and so has a server that finds
+	 * the lines of a page before it reads them; one with a page reader does more the more it is given.
+	 */
+	readonly atOnce: number = $derived(this.id === 'endpoint' ? this.#atOnce : 1);
+
+	/** Once, when the app starts: see what this browser can do, and take up the connection of the last visit. */
+	async start(): Promise<void> {
+		void this.#lookForKept();
+		this.computer = await thisComputer();
+		if (!this.model) {
+			// A question from the browser is for when the person has asked for something.
+			if (await asksFirst(this.connection?.address ?? '')) return;
+			this.#unasked = true;
+			await this.#begin();
+		} else if (!remembered.engine) await this.#findLocalServer();
+	}
+
+	/** Choose a model to read with; it is loaded when it is needed. */
+	select(id: BrowserEngineId): void {
+		// The one that is chosen already is chosen again over a server that has not answered yet.
+		this.#holds = ++this.#choices;
+		if (id === this.id) return;
+		this.unload();
+		this.id = id;
+		remembered.engine = id;
+	}
+
+	get #reads(): boolean {
+		return this.phase === 'ready';
+	}
+
+	/** Load the engine unless it is loaded, and say whether it can read. */
+	ready(): Promise<boolean> {
+		this.#unasked = false;
+		return this.#begin();
+	}
+
+	#begin(): Promise<boolean> {
+		if (this.#reads) return Promise.resolve(true);
+		if (this.#loading) return this.#loading;
+		const loading = this.#load().finally(() => {
+			if (this.#loading === loading) this.#loading = null;
+			void this.#lookForKept();
+		});
+		this.#loading = loading;
+		return loading;
+	}
+
+	async #load(): Promise<boolean> {
+		const { model } = this;
+		this.failure = null;
+		if (!model) {
+			const { address = '', key, model: name } = this.connection ?? {};
+			this.phase = 'loading';
+			const problem = await this.#connectAndKeep(address, key, name);
+			if (problem) this.fail({ trouble: problem, detail: address });
+			// Another may have been chosen meanwhile, and may read already.
+			return this.#reads;
+		}
+		const round = this.round;
+		this.computer ??= await thisComputer();
+		if (round !== this.round) return false;
+		const { on } = fitOf(model, this.computer);
+		if (!on) {
+			this.fail({ trouble: 'graphics', detail: '' });
+			return false;
+		}
+		// A no is also the answer when the model is given up.
+		if (on === 'processor' && model.card && !(await this.#ask())) return false;
+		this.phase = 'loading';
+		if (on !== 'processor' && !(await this.#hasRoomFor(model))) {
+			if (round === this.round) this.fail({ trouble: 'memory', detail: '' });
+			return false;
+		}
+		if (round !== this.round) return false;
+		const began = performance.now();
+		const steps = timeSteps(() => this.progress.at);
+		try {
+			if (model.gives === 'blocks') await this.blocks.load(PAGE_MODELS[model.id as PageModelId]);
+			else await this.lines.loadModels(MODEL_PROFILES[model.id as ModelProfileId]);
+			if (round !== this.round) return false;
+			this.phase = 'ready';
+			remembered.engine = model.id;
+			const took = performance.now() - began;
+			note('info', 'engine.start', 'A model was started', {
+				facts: { ...this.facts, ...(model.gives === 'blocks' && this.#pickedFor()) },
+				took,
+				steps: steps(),
+			});
+			return true;
+		} catch (error) {
+			if (round === this.round) this.fail(failureOf(error as Error), error);
+			return false;
+		} finally {
+			steps();
+		}
+	}
+
+	/** What a page reader has picked for this graphics card, and the seconds that a whole page's picture takes there. */
+	#pickedFor(): Facts {
+		const { pack, speed } = this.blocks.client.loaded ?? {};
+		return {
+			...(pack && { pack }),
+			...(speed && { imageSeconds: Math.round(speed.estimate * 10) / 10 }),
+		};
+	}
+
+	/** Whether the graphics card has room for the model: looked at before that is downloaded for nothing. */
+	async #hasRoomFor({ id, card }: BrowserEngine): Promise<boolean> {
+		return !card || (await keptOf(id)) === 'all' || (await hasRoomFor(card.loaded * 1e9));
+	}
+
+	/** It cannot read, for this reason. What it holds is let go of, and it can be started again (`ready`). */
+	fail(failure: Failure, error: unknown = failure.detail || undefined): void {
+		const { trouble = 'unknown' } = failure;
+		note(OUTSIDE.has(trouble) ? 'warning' : 'error', 'engine.fail', 'What reads has failed', {
+			facts: { ...this.facts, trouble },
+			// Of a server that is its address.
+			...(this.model && { error }),
+		});
+		// A server that is still being connected was chosen after this one, and may answer.
+		this.letGo();
+		this.phase = 'failed';
+		this.failure = failure;
+	}
+
+	#ask(): Promise<boolean> {
+		if (this.#slowIsFine) return Promise.resolve(true);
+		this.phase = 'asking';
+		return new Promise((resolve) => {
+			this.#asked = resolve;
+		});
+	}
+
+	/** The person's word on a slow engine, while `asking` or before it is asked for; a yes holds for the visit. */
+	answer(yes: boolean): void {
+		this.#slowIsFine ||= yes;
+		this.phase = 'off';
+		this.#asked?.(yes);
+		this.#asked = null;
+	}
+
+	/** The person wants none now: what reads is let go of, and a load or a connection under way is given up. */
+	unload(): void {
+		this.letGo();
+		this.#holds = ++this.#choices;
+	}
+
+	/** Let go of the models' memory, or of the server. A server that is being connected comes in its place still. */
+	letGo(): void {
+		this.round++;
+		this.#loading = null;
+		this.answer(false);
+		this.lines.unload();
+		this.blocks.unload();
+		this.blocks.remote = this.#endpoint = null;
+		this.served = null;
+		this.offered = [];
+		this.asked = null;
+		useGpuServer('');
+		this.failure = null;
+	}
+
+	/**
+	 * Read on the server at `address` from now on, whichever kind of server answers there: with `model` where it is
+	 * offered, else with the one that seems meant for pages. Null when it reads, or when something else was chosen before
+	 * it answered; else what is in the way, and the engine that was chosen stays.
+	 */
+	async connect(address: string, key?: string, model?: string): Promise<EndpointProblem | null> {
+		const problem = await this.#connectAndKeep(address, key, model);
+		if (!problem) void this.#lookIfOurs();
+		return problem;
+	}
+
+	async #connectAndKeep(
+		address: string,
+		key?: string,
+		model?: string,
+	): Promise<EndpointProblem | null> {
+		const problem = await this.#connect(address, key, model);
+		if (problem === 'overtaken') return null;
+		if (problem) return problem;
+		remembered.engine = this.id;
+		remembered.connection = this.connection;
+		return null;
+	}
+
+	async #connect(
+		address: string,
+		key?: string,
+		wanted?: string,
+	): Promise<EndpointProblem | 'overtaken' | null> {
+		const choice = ++this.#choices;
+		// A path is behind this app's own address.
+		const typed = address.trim();
+		const at = typed && !/^(\/|https?:\/\/)/i.test(typed) ? `http://${typed}` : typed;
+		this.browserAsks = await asksFirst(at);
+		const problem = this.browserAsks ? await askLeave(at) : null;
+		this.browserAsks = false;
+		if (choice < this.#holds) return 'overtaken';
+		if (problem) return problem;
+		const [own, api] = await Promise.all([
+			findGpuServer(at),
+			servedAt(at, key).catch((error: unknown) => ({
+				problem: error instanceof EndpointError ? error.problem : ('answer' as const),
+			})),
+		]);
+		if (choice < this.#holds) return 'overtaken';
+		if (own === null && 'problem' in api) return api.problem;
+		this.#holds = choice;
+		if (own !== null) {
+			this.#readOnGpuServer(at, own);
+		} else if ('models' in api) {
+			this.letGo();
+			const { kind, models } = api;
+			const model = readerAmong(models, wanted)!;
+			this.id = kind === 'protocol' ? 'model-server' : 'endpoint';
+			this.offered = models;
+			this.connection = { address: at, name: model.title, model: model.name, key };
+			if (kind === 'protocol') this.served = protocolReader({ url: at, key, model }, pictures);
+			else {
+				this.#atOnce = AT_ONCE;
+				this.#readWith(model);
+			}
+			this.#serves();
+		}
+		return null;
+	}
+
+	/** Have a model on the connected server read, asked in the words that the person has for it. */
+	#readWith({ name, root, ...model }: ServedModel): void {
+		const { address: url = '', key } = this.connection ?? {};
+		const words = remembered.wordsFor(name) ?? undefined;
+		const onbusy = () => (this.#atOnce = Math.max(1, this.#atOnce - 1));
+		this.#endpoint = endpointReader({ url, key, name, root, words, onbusy }, pictures);
+		this.blocks.remote = this.#endpoint;
+		this.asked = askedOf({ name, root, ...model });
+	}
+
+	/** Have the model on the server asked in these words, on this visit and later ones. */
+	askIn(words: string): void {
+		const model = this.offered.find(({ name }) => name === this.connection?.model);
+		if (!model || !this.asked) return;
+		const isUsual = words === this.asked.usual.words;
+		remembered.keepWords(model.name, isUsual ? undefined : words);
+		this.#readWith(model);
+	}
+
+	/**
+	 * See whether a model under a name that tells nothing is a page reader of this project. Only when a person has just
+	 * connected its server: some load a model into the graphics card as soon as they are asked anything.
+	 */
+	async #lookIfOurs(): Promise<void> {
+		const reader = this.#endpoint;
+		const model = this.offered.find(({ name }) => name === this.connection?.model);
+		if (!reader || !model || (wordsFor(model)?.isKnown ?? true)) return;
+		const isOurs = await reader.isOurs(AbortSignal.timeout(60_000)).catch(() => null);
+		// It does not say, or something else reads since.
+		if (isOurs === null || this.#endpoint !== reader) return;
+		const own = remembered.wordsFor(model.name);
+		remembered.keepWords(model.name, isOurs ? null : (own ?? undefined));
+		this.asked = askedOf(model);
+	}
+
+	#readOnGpuServer(address: string, name: string): void {
+		this.letGo();
+		useGpuServer(address);
+		this.id = 'server';
+		this.connection = { address, name };
+		this.#serves();
+	}
+
+	#serves(): void {
+		this.phase = 'ready';
+		note('info', 'engine.start', 'A server was connected', { facts: this.facts });
+	}
+
+	/**
+	 * On the computer that runs this app its GPU server may be up, and is taken when nothing was ever chosen. It is
+	 * looked for at every start and not remembered: found once, it may be off the next time.
+	 */
+	async #findLocalServer(): Promise<void> {
+		if (!['localhost', '127.0.0.1'].includes(location.hostname) && !isTauri()) return;
+		for (const address of LOCAL_GPU_SERVERS) {
+			const name = await findGpuServer(address);
+			if (name === null) continue;
+			// It gives way to whatever was chosen or begun meanwhile, also to a server that has not answered yet.
+			if (this.#choices === 0 && this.phase === 'off') this.#readOnGpuServer(address, name);
+			return;
+		}
+	}
+
+	async #lookForKept(): Promise<void> {
+		const found = await Promise.all(
+			BROWSER_ENGINES.map(async ({ id }) => ({ id, much: await keptOf(id) })),
+		);
+		const those = (much: string) =>
+			new Set(found.filter((one) => one.much === much).map(({ id }) => id));
+		this.kept = those('all');
+		this.begun = those('some');
+	}
+
+	/** Remove a model's files from this browser. */
+	async forget(id: BrowserEngineId): Promise<void> {
+		if (id === this.id) this.letGo();
+		await forgetFiles(id);
+		await this.#lookForKept();
+	}
+
+	/** How far the load is, while `loading`. */
+	readonly progress: LoadProgress = $derived.by(() => {
+		if (!this.model) return { step: t('engine.connecting'), percent: null, steps: [], at: null };
+		return this.gives === 'blocks' ? this.#blocksProgress() : this.#linesProgress(this.model);
+	});
+
+	#blocksProgress(): LoadProgress {
+		const { step, bytes } = this.blocks.client.state;
+		const at = READER_STEPS.find((id) => id === step) ?? null;
+		const steps = READER_STEPS.map((id) => ({ id, label: t(`engine.step.${id}`) }));
+		if (at === 'download' && bytes) {
+			const { done, total, fromDisk } = bytes;
+			// Before the first bytes have come: from where they will.
+			const isHere = fromDisk || (done === 0 && this.kept.has(this.model!.id));
+			return {
+				step: t(isHere ? 'engine.opening' : 'reader.step.download'),
+				percent: total > 0 ? Math.min(100, (100 * done) / total) : 0,
+				done: done / 1e6,
+				total: total / 1e6,
+				steps,
+				at,
+			};
+		}
+		return {
+			step: t(at ? `reader.step.${at}` : 'reader.starting'),
+			percent: null,
+			steps,
+			at,
+		};
+	}
+
+	#linesProgress({ id, megabytes }: BrowserEngine): LoadProgress {
+		const { modelSizes: sizes } = MODEL_PROFILES[id as keyof typeof MODEL_PROFILES];
+		const { modelProgress: percent } = this.lines;
+		const done =
+			((percent.layout ?? 0) * sizes.layout +
+				(percent.yolo ?? 0) * sizes.yolo +
+				(percent['trocr-encoder'] ?? 0) * sizes.encoder +
+				(percent['trocr-decoder'] ?? 0) * sizes.decoder +
+				(percent.tokenizer ?? 0) * sizes.tokenizer) /
+			100;
+		const all = (100 * done) / megabytes;
+		const steps = PIPELINE_STEPS.map((id) => ({ id, label: t(`engine.step.${id}`) }));
+		// Everything is here, and the models are being made ready.
+		if (all > 99.9) return { step: t('reader.step.session'), percent: null, steps, at: 'session' };
+		return {
+			step: t(this.kept.has(id) ? 'engine.opening' : 'reader.step.download'),
+			percent: all,
+			done,
+			total: megabytes,
+			steps,
+			at: 'download',
+		};
+	}
+}
+
+const READER_STEPS = ['selfcheck', 'download', 'session', 'warmup'] as const;
+const PIPELINE_STEPS = ['download', 'session'] as const;
+
+export const engine = new Engine();

@@ -1,0 +1,182 @@
+/** A page as the formats write it: blocks in reading order, with only what was read and what was measured. */
+import {
+	boundsOf,
+	isSeen,
+	type Line,
+	type LineGroup,
+	type Page,
+	type Point,
+	type Rect,
+	type Size,
+} from './page.ts';
+import { scanPoint, scanRect, type Turn } from './part.ts';
+
+export interface WrittenLine {
+	/** A row of a table has a tab between its cells. */
+	text: string;
+	/** Null for a page-reader line: the model gives no position for a single line. */
+	place: { rect: Rect; polygon: Point[] | null } | null;
+	/** 0 to 1; null where the engine does not say, and where a person has seen to the text. */
+	confidence: number | null;
+}
+
+export interface WrittenBlock {
+	name: string;
+	/** The class the page reader named; null for a region of the line pipeline. */
+	cls: string | null;
+	/** Null where the model does not say where it reads, and for a block that the read was cut off in. */
+	rect: Rect | null;
+	/** The model that read it. */
+	model: string | null;
+	/** None in a picture. */
+	lines: WrittenLine[];
+}
+
+/** A block's class in one spelling: `section-header` for `Section_header`; '' for none. */
+export const classKey = (cls: string | null | undefined): string =>
+	cls?.toLowerCase().replaceAll('_', '-') ?? '';
+
+export const isTable = ({ blockClass }: Pick<LineGroup, 'blockClass'>): boolean =>
+	classKey(blockClass) === 'table';
+
+/** A title or a heading: written larger, as it stands on the page. */
+export const isHeading = ({ blockClass }: Pick<LineGroup, 'blockClass'>): boolean =>
+	['title', 'section-header'].includes(classKey(blockClass));
+
+export const isPicture = (block: WrittenBlock): boolean => classKey(block.cls) === 'picture';
+
+const isRead = (line: Line | undefined): line is Line =>
+	line !== undefined && line.complete && line.text.trim() !== '';
+
+/** `rect` in whole pixels and inside the image: a detector's box may reach over the edge. */
+function within(rect: Rect, size: Size | undefined): Rect {
+	const clamp = (value: number, max: number | undefined) =>
+		Math.round(Math.min(Math.max(value, 0), max ?? Number.POSITIVE_INFINITY));
+	const x = clamp(rect.x, size?.width);
+	const y = clamp(rect.y, size?.height);
+	return {
+		x,
+		y,
+		w: clamp(rect.x + rect.w, size?.width) - x,
+		h: clamp(rect.y + rect.h, size?.height) - y,
+	};
+}
+
+function writtenLine(line: Line, size: Size | undefined): WrittenLine {
+	const polygon = line.bbox.polygon?.map(({ x, y }) => {
+		const point = within({ x, y, w: 0, h: 0 }, size);
+		return { x: point.x, y: point.y };
+	});
+	return {
+		text: line.text,
+		place: {
+			rect: within(line.bbox, size),
+			polygon: polygon && polygon.length > 2 ? polygon : null,
+		},
+		confidence: line.confidence > 0 && !isSeen(line) ? line.confidence : null,
+	};
+}
+
+const byPosition = (a: Line, b: Line) => a.bbox.y - b.bbox.y || a.bbox.x - b.bbox.x;
+
+/** The page's blocks, in the page's own pixels. */
+export function writtenBlocks(page: Page): WrittenBlock[] {
+	const size = page.imageSize;
+	const byId = new Map(page.lines.map((line) => [line.id, line]));
+	const blockOf = (group: Omit<LineGroup, 'id' | 'collapsed'>): WrittenBlock => {
+		const lines = group.lineIds.map((id) => byId.get(id)).filter(isRead);
+		for (const id of group.lineIds) byId.delete(id);
+		return {
+			name: group.name,
+			cls: group.blockClass ?? null,
+			rect: group.rect ? within(group.rect, size) : null,
+			model: group.model ?? null,
+			lines: group.reader
+				? lines.map(({ text }) => ({ text, place: null, confidence: null }))
+				: lines.map((line) => writtenLine(line, size)),
+		};
+	};
+	const blocks = page.groups.map(blockOf);
+	// Lines of no block, as an older saved page can hold them: only these have no order of their own.
+	const loose = [...byId.values()].sort(byPosition).map(({ id }) => id);
+	if (loose.length > 0) blocks.push(blockOf({ name: page.name, lineIds: loose }));
+	return blocks.filter((block) => block.lines.length > 0 || (isPicture(block) && block.rect));
+}
+
+/** Where a block is: its own rectangle, or the one around its lines; null when neither is known. */
+export function blockRect(block: WrittenBlock): Rect | null {
+	return block.rect ?? boundsOf(block.lines.flatMap(({ place }) => (place ? [place.rect] : [])));
+}
+
+/** A scan with the page on it, for the formats that say where on the picture the text stands. */
+export interface OnScan {
+	/** The scan's size. */
+	size: Size;
+	/** Where the page lies on it. */
+	area: Rect;
+	/** How far the page has to be turned clockwise to stand upright. */
+	turn: Turn;
+	blocks: WrittenBlock[];
+}
+
+export function onScan(page: Page): OnScan {
+	const blocks = writtenBlocks(page);
+	const { part } = page;
+	if (!part) {
+		const size = pageSize(page, blocks);
+		return { size, area: { x: 0, y: 0, w: size.width, h: size.height }, turn: 0, blocks };
+	}
+	const rounded = (rect: Rect): Rect => within(scanRect(part, rect), part.scan);
+	return {
+		size: part.scan,
+		area: within(part.rect, part.scan),
+		turn: part.turn,
+		blocks: blocks.map((block) => ({
+			...block,
+			rect: block.rect && rounded(block.rect),
+			lines: block.lines.map((line) => ({
+				...line,
+				place: line.place && {
+					rect: rounded(line.place.rect),
+					polygon: line.place.polygon?.map((at) => scanPoint(part, at)) ?? null,
+				},
+			})),
+		})),
+	};
+}
+
+/** The page's size, or where it is not known the smallest one that holds everything on it. */
+export function pageSize(page: Page, blocks: readonly WrittenBlock[]): Size {
+	if (page.imageSize) return page.imageSize;
+	const all = boundsOf(
+		blocks.flatMap((block) => [
+			...(block.rect ? [block.rect] : []),
+			...block.lines.flatMap(({ place }) => (place ? [place.rect] : [])),
+		]),
+	);
+	return all ? { width: all.x + all.w, height: all.y + all.h } : { width: 0, height: 0 };
+}
+
+/** The models that read the blocks, each once. */
+export const modelsOf = (blocks: readonly WrittenBlock[]): string[] => [
+	...new Set(blocks.flatMap(({ model }) => (model ? [model] : []))),
+];
+
+export const blockText = (block: WrittenBlock): string =>
+	block.lines.map(({ text }) => text).join('\n');
+
+/** A table's rows with their cells, every row as long as the longest; null for a block that is none. */
+export function tableRows(texts: readonly string[]): string[][] | null {
+	const rows = texts.map((text) => text.split('\t'));
+	const columns = Math.max(0, ...rows.map((row) => row.length));
+	if (columns < 2) return null;
+	return rows.map((row) => [...row, ...Array<string>(columns - row.length).fill('')]);
+}
+
+/** Which cell of its row each word stands in, for a line that is a row of a table; words are what white space divides. */
+export const cellOfWords = (text: string): number[] =>
+	text.split('\t').flatMap((cell, i) => (cell.match(/\S+/g) ?? []).map(() => i));
+
+/** The table a block is, or null. */
+export const blockRows = (block: WrittenBlock): string[][] | null =>
+	tableRows(block.lines.map(({ text }) => text));

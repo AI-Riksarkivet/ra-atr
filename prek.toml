@@ -1,0 +1,59 @@
+[[repos]]
+repo = "https://github.com/pre-commit/pre-commit-hooks"
+rev = "v5.0.0"
+hooks = [
+  # Copied files stay as they were published; static/selfcheck and the test fixtures are compared byte for byte.
+  { id = "trailing-whitespace", exclude = "^(\\.claude/skills/|frontend/app/static/|frontend/patches/|frontend/packages/document/schemas/|frontend/packages/reading/src/model-protocol-openapi\\.json)|\\.fixture\\.json$" },
+  { id = "end-of-file-fixer", exclude = "^(\\.claude/skills/|frontend/app/static/|frontend/patches/|frontend/packages/document/schemas/|frontend/packages/reading/src/model-protocol-openapi\\.json)|\\.fixture\\.json$" },
+  # Helm templates ({{ … }}) are not plain YAML.
+  { id = "check-yaml", exclude = "^charts/[^/]+/templates/" },
+  { id = "check-toml" },
+  { id = "check-added-large-files", exclude = "(^|/)bun\\.lock$" },
+  { id = "check-merge-conflict" },
+]
+
+[[repos]]
+repo = "https://github.com/compilerla/conventional-pre-commit"
+rev = "v4.3.0"
+
+[[repos.hooks]]
+id = "conventional-pre-commit"
+stages = ["commit-msg"]
+args = ["feat", "fix", "docs", "refactor", "test", "chore", "perf", "ci", "build", "revert"]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "frontend-fmt"
+name = "frontend format (rsvelte-fmt)"
+entry = "bun --cwd=frontend run fmt:check"
+language = "system"
+pass_filenames = false
+files = "^frontend/"
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "frontend-lint"
+name = "frontend lint (oxlint)"
+entry = "bun --cwd=frontend run lint"
+language = "system"
+pass_filenames = false
+files = "^frontend/"
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "frontend-check"
+name = "frontend types (svelte-check)"
+entry = "bun --cwd=frontend run check"
+language = "system"
+pass_filenames = false
+files = "^frontend/"
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "no-co-authored-by-claude"
+name = "reject Co-Authored-By Claude"
+entry = "sh -c '! grep -qi \"co-authored-by.*claude\" \"$1\"' --"
+language = "system"
+stages = ["commit-msg"]

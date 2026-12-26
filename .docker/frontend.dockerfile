@@ -1,22 +1,34 @@
-# Static build for HF Space or any static hosting
-FROM node:22-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS build
+# syntax=docker/dockerfile:1.11
+# The site as static files behind nginx. The build context is the repository root.
 
+# ── build: the locked packages, then the site ─────────────────────────────────
+# The bun that frontend/package.json names (`packageManager`), as in .dagger/main.go: a bump moves all three.
+FROM oven/bun:1.4.4-debian@sha256:93d5032fe06d163427822dc1598f420363759bb18155c9cc90eb1be05a64a19e AS build
 WORKDIR /app
 
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
+# The manifests, the lock file and the patches first: a change to the sources alone keeps the installed packages.
+COPY frontend/package.json frontend/bun.lock ./
+COPY frontend/patches/ patches/
+COPY frontend/app/package.json app/
+COPY frontend/packages/document/package.json packages/document/
+COPY frontend/packages/mcp/package.json packages/mcp/
+COPY frontend/packages/page-viewer/package.json packages/page-viewer/
+COPY frontend/packages/reading/package.json packages/reading/
+# --ignore-scripts: `prepare` runs `svelte-kit sync`, which needs the sources; the build does that itself.
+RUN --mount=type=cache,target=/root/.bun/install/cache \
+    bun install --frozen-lockfile --ignore-scripts
 
 COPY frontend/ ./
-ARG VITE_MODEL_BASE=https://huggingface.co/carpelan/htr-onnx-models/resolve/main
 ARG VITE_DISABLE_BACKEND=true
-RUN npm run build
+# The commit that is built, which the app says beside its version: the build context has no repository to ask.
+# docker build --build-arg VCS_REF=$(git describe --always --dirty=+) …
+ARG VCS_REF=
+RUN bun run build
 
-FROM nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
-COPY --from=build /app/build /usr/share/nginx/html
-
-# SPA fallback. nginx's own type table has no .mjs: the ONNX Runtime's loader (ort/<version>/*.mjs) is
-# imported as a module, which a browser refuses unless it is served as JavaScript.
-RUN echo 'server { listen 80; root /usr/share/nginx/html; include /etc/nginx/mime.types; types { application/javascript mjs; } location / { try_files $uri $uri/ /index.html; } }' \
-    > /etc/nginx/conf.d/default.conf
+# ── final: nginx with the built site ──────────────────────────────────────────
+FROM nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 AS final
+COPY .docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chmod=755 .docker/telemetry.sh /docker-entrypoint.d/50-telemetry.sh
+COPY --link --from=build /app/app/build /usr/share/nginx/html
 
 EXPOSE 80

@@ -1,0 +1,46 @@
+# Tries telemetry on one computer: the app, the collector, and a Grafana that shows what comes in.
+#
+#   docker compose -f telemetry/compose.yaml up --build
+#
+# The app is at http://localhost:8080 and Grafana at http://localhost:3000. Nothing is kept once they are stopped.
+# `make telemetry-check` sends a visit through it and asks every panel of the dashboard for that.
+
+name: ra-atr-telemetry
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: .docker/frontend.dockerfile
+    environment:
+      RA_ATR_OTEL_ENABLED: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=trial
+    ports: ["127.0.0.1:${APP_PORT:-8080}:80"]
+
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0
+    environment:
+      OTLP_BACKEND: http://grafana:4318
+    volumes: ["./collector.yaml:/etc/otelcol-contrib/config.yaml:ro"]
+
+  # Grafana with the stores for metrics, logs and traces in one, for trying things out and for nothing else.
+  grafana:
+    image: grafana/otel-lgtm:0.44.0@sha256:9fe7517699e00adb1573b52f5c6217813b1360090629e1f115e2d9f5721a53a2
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /ra-atr/dashboard.json
+    volumes: ["./dashboard.json:/ra-atr/dashboard.json:ro"]
+    configs:
+      - source: dashboards
+        target: /otel-lgtm/grafana/conf/provisioning/dashboards/ra-atr.yaml
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3000}:3000"]
+
+configs:
+  dashboards:
+    content: |
+      apiVersion: 1
+      providers:
+        - name: ra-atr
+          type: file
+          options:
+            path: /ra-atr

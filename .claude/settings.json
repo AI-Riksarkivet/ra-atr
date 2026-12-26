@@ -1,0 +1,32 @@
+{
+	"extraKnownMarketplaces": {
+		"ra-skills": {
+			"source": { "source": "github", "repo": "AI-Riksarkivet/ra-skills" },
+			"autoUpdate": true
+		},
+		"svelte": {
+			"source": { "source": "github", "repo": "sveltejs/ai-tools" }
+		},
+		"svelte-skills-kit": {
+			"source": { "source": "github", "repo": "spences10/svelte-skills-kit" }
+		},
+		"huggingface-skills": {
+			"source": { "source": "github", "repo": "huggingface/skills" }
+		}
+	},
+	"enabledPlugins": {
+		"writing-typescript@ra-skills": true,
+		"writing-prose@ra-skills": true,
+		"writing-python@ra-skills": true,
+		"shadcn-svelte@ra-skills": true,
+		"playwright-cli@ra-skills": true,
+		"gsap@ra-skills": true,
+		"dagger@ra-skills": true,
+		"dockerfile@ra-skills": true,
+		"zensical-setup@ra-skills": true,
+		"zensical-authoring@ra-skills": true,
+		"svelte@svelte": true,
+		"svelte-skills@svelte-skills-kit": true,
+		"hf-cli@huggingface-skills": true
+	}
+}
