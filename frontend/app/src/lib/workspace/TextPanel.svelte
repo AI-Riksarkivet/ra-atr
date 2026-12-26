@@ -470,7 +470,7 @@
 				)}
 			{/if}
 			<FilterButton
-				bind:open={look.filterOpen}
+				bind:open={() => look.filterOpen && !view.isWritten, (isOpen) => (look.filterOpen = isOpen)}
 				disabled={view.isWritten}
 				controls={filterId}
 				asked={view.isWritten ? 0 : askedFor(look.only)}
