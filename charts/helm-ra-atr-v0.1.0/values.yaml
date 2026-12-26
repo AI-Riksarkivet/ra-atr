@@ -19,6 +19,19 @@ ingress:
   hosts: []
   tls: []
 
+# The browsers of those who use the app say how it does, and the container passes it on to an OpenTelemetry collector.
+# docs/getting-started/telemetry.md: what is sent, and what people are told of it.
+opentelemetry:
+  enabled: false
+  # Over HTTP. The browsers never see it.
+  endpoint: "http://otel-collector:4318"
+  # What to say with all of it, such as "deployment.environment.name=production".
+  resourceAttributes: ""
+  # Nothing is sent before a person has said yes.
+  askFirst: false
+  # Where the collector asks for a key: the name of a secret with OTEL_EXPORTER_OTLP_HEADERS ("name=value,name=value").
+  headersSecret: ""
+
 resources: {}
   # limits:
   #   cpu: 200m

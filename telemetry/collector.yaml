@@ -1,0 +1,100 @@
+# An OpenTelemetry Collector for ra-atr. It takes what the app sends, measures it, and hands traces, logs and metrics on.
+#
+# The app sends traces and logs but no metrics: each visit is short and a sender of its own, so that numbers it kept for
+# itself would never add up. Here they are made out of the traces of all visits. For that ONE collector has to get them
+# all; two with this file would each count a part. The MCP server runs for long and sends metrics of its own as well.
+#
+#   docker run --rm -p 4318:4318 -e OTLP_BACKEND=http://backend:4318 \
+#     -v ./telemetry/collector.yaml:/etc/otelcol-contrib/config.yaml:ro otel/opentelemetry-collector-contrib:0.167.0
+#
+# docs/getting-started/telemetry.md says what comes in and what goes out, telemetry/compose.yaml tries all of it.
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+        # Only for a site that browsers send from straight to here, as one on a static host. The app's container passes on
+        # by itself what they send, and needs none of this.
+        cors:
+          allowed_origins: ["${env:RA_ATR_ORIGIN:-http://localhost:5173}"]
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 20
+
+  # Not every store keeps the name of an event where OpenTelemetry has it. Loki does not.
+  transform/event_name:
+    error_mode: ignore
+    log_statements:
+      - set(log.attributes["event.name"], log.event_name)
+
+  # A metric is kept for each version and place, and not for each kind of browser that there is. What is worth comparing
+  # goes from the browser to the work that was done in it.
+  transform/comparable:
+    error_mode: ignore
+    trace_statements:
+      - set(span.attributes["ra_atr.runs_in"], resource.attributes["ra_atr.runs_in"])
+      - set(span.attributes["ra_atr.gpu.vendor"], resource.attributes["ra_atr.gpu.vendor"])
+      - keep_keys(resource.attributes, ["service.name", "service.version", "deployment.environment.name"])
+
+connectors:
+  # How often each kind of work is done, how long it takes and how much of it fails: ra_atr.calls and ra_atr.duration.
+  span_metrics:
+    namespace: ra_atr
+    histogram:
+      unit: s
+      explicit:
+        # From a click to a page that a processor takes twenty minutes for.
+        buckets:
+          [100ms, 250ms, 500ms, 750ms, 1s, 1500ms, 2s, 2500ms, 3s, 4s, 5s, 6s, 8s, 10s, 15s, 20s, 30s, 45s, 60s, 90s, 120s, 180s, 300s, 600s, 1200s]
+    exclude_dimensions: [span.kind]
+    dimensions:
+      - name: ra_atr.engine
+      - name: ra_atr.device
+      - name: ra_atr.outcome
+      - name: ra_atr.runs_in
+      - name: ra_atr.gpu.vendor
+      - name: error.type
+    aggregation_cardinality_limit: 2000
+    metrics_flush_interval: 15s
+    metrics_expiration: 24h
+
+exporters:
+  otlp_http:
+    endpoint: ${env:OTLP_BACKEND}
+    # Many visitors send little each: it is put together here, and waits while what is behind does not answer.
+    sending_queue:
+      sizer: items
+      queue_size: 100_000
+      batch:
+        enabled: true
+        sizer: items
+        min_size: 8192
+        flush_timeout: 1s
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [otlp_http]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/event_name]
+      exporters: [otlp_http]
+    traces/measured:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/comparable]
+      exporters: [span_metrics]
+    metrics:
+      receivers: [otlp, span_metrics]
+      processors: [memory_limiter]
+      exporters: [otlp_http]

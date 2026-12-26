@@ -1,0 +1,1062 @@
+{
+	"uid": "ra-atr",
+	"title": "ra-atr",
+	"schemaVersion": 42,
+	"version": 1,
+	"editable": true,
+	"graphTooltip": 1,
+	"description": "How the app does with those who use it. The metrics come from telemetry/collector.yaml, the counts of visits and problems from the logs.",
+	"tags": [
+		"ra-atr",
+		"riksarkivet",
+		"opentelemetry"
+	],
+	"time": {
+		"from": "now-24h",
+		"to": "now"
+	},
+	"refresh": "1m",
+	"timezone": "browser",
+	"templating": {
+		"list": [
+			{
+				"name": "metrics",
+				"label": "Metrics",
+				"type": "datasource",
+				"query": "prometheus",
+				"refresh": 1,
+				"current": {},
+				"options": []
+			},
+			{
+				"name": "logs",
+				"label": "Logs",
+				"type": "datasource",
+				"query": "loki",
+				"refresh": 1,
+				"current": {},
+				"options": []
+			},
+			{
+				"name": "environment",
+				"label": "Environment",
+				"type": "query",
+				"datasource": {
+					"type": "prometheus",
+					"uid": "${metrics}"
+				},
+				"refresh": 2,
+				"sort": 1,
+				"query": {
+					"qryType": 1,
+					"query": "label_values(ra_atr_calls_total, deployment_environment_name)",
+					"refId": "A"
+				},
+				"definition": "label_values(ra_atr_calls_total, deployment_environment_name)",
+				"includeAll": true,
+				"allValue": ".*",
+				"multi": true,
+				"current": {
+					"text": [
+						"All"
+					],
+					"value": [
+						"$__all"
+					]
+				},
+				"options": []
+			}
+		]
+	},
+	"annotations": {
+		"list": []
+	},
+	"links": [],
+	"panels": [
+		{
+			"id": 1,
+			"type": "stat",
+			"title": "Visits",
+			"description": "How often the app was opened.",
+			"gridPos": {
+				"x": 0,
+				"y": 0,
+				"w": 4,
+				"h": 4
+			},
+			"datasource": {
+				"type": "loki",
+				"uid": "${logs}"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "loki",
+						"uid": "${logs}"
+					},
+					"expr": "sum(count_over_time({service_name=\"ra-atr\", deployment_environment_name=~\"$environment\"} | event_name=\"ra_atr.app.open\" [$__range]))",
+					"legendFormat": "",
+					"queryType": "instant"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"noValue": "0"
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "none",
+				"graphMode": "none",
+				"textMode": "value",
+				"reduceOptions": {
+					"calcs": [
+						"lastNotNull"
+					],
+					"fields": "",
+					"values": false
+				}
+			}
+		},
+		{
+			"id": 2,
+			"type": "stat",
+			"title": "Pages read",
+			"description": "Pages that a model has found text on.",
+			"gridPos": {
+				"x": 4,
+				"y": 0,
+				"w": 5,
+				"h": 4
+			},
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${metrics}"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${metrics}"
+					},
+					"expr": "sum(increase(ra_atr_calls_total{service_name=\"ra-atr\", deployment_environment_name=~\"$environment\", span_name=\"read page\", ra_atr_outcome=~\"read|incomplete\"}[$__range]))",
+					"legendFormat": "",
+					"instant": true,
+					"range": false
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"noValue": "0",
+					"decimals": 0
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "none",
+				"graphMode": "none",
+				"textMode": "value",
+				"reduceOptions": {
+					"calcs": [
+						"lastNotNull"
+					],
+					"fields": "",
+					"values": false
+				}
+			}
+		},
+		{
+			"id": 3,
+			"type": "stat",
+			"title": "Typical time a page",
+			"description": "Half of the pages were read in less.",
+			"gridPos": {
+				"x": 9,
+				"y": 0,
+				"w": 5,
+				"h": 4
+			},
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${metrics}"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${metrics}"
+					},
+					"expr": "histogram_quantile(0.5, sum by (le) (increase(ra_atr_duration_seconds_bucket{service_name=\"ra-atr\", deployment_environment_name=~\"$environment\", span_name=\"read page\", ra_atr_outcome=\"read\"}[$__range])))",
+					"legendFormat": "",
+					"instant": true,
+					"range": false
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "s",
+					"noValue": "–",
+					"decimals": 1
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "none",
+				"graphMode": "none",
+				"textMode": "value",
+				"reduceOptions": {
+					"calcs": [
+						"lastNotNull"
+					],
+					"fields": "",
+					"values": false
+				}
+			}
+		},
+		{
+			"id": 4,
+			"type": "stat",
+			"title": "Pages that failed",
+			"description": "Of all that were to be read.",
+			"gridPos": {
+				"x": 14,
+				"y": 0,
+				"w": 5,
+				"h": 4
+			},
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${metrics}"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${metrics}"
+					},
+					"expr": "sum(increase(ra_atr_calls_total{service_name=\"ra-atr\", deployment_environment_name=~\"$environment\", span_name=\"read page\", status_code=\"STATUS_CODE_ERROR\"}[$__range])) / sum(increase(ra_atr_calls_total{service_name=\"ra-atr\", deployment_environment_name=~\"$environment\", span_name=\"read page\"}[$__range]))",
+					"legendFormat": "",
+					"instant": true,
+					"range": false
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "percentunit",
+					"noValue": "0",
+					"decimals": 1
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "none",
+				"graphMode": "none",
+				"textMode": "value",
+				"reduceOptions": {
+					"calcs": [
+						"lastNotNull"
+					],
+					"fields": "",
+					"values": false
+				}
+			}
+		},
+		{
+			"id": 5,
+			"type": "stat",
+			"title": "Errors",
+			"description": "What the app did not expect, and models that broke down.",
+			"gridPos": {
+				"x": 19,
+				"y": 0,
+				"w": 5,
+				"h": 4
+			},
+			"datasource": {
+				"type": "loki",
+				"uid": "${logs}"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "loki",
+						"uid": "${logs}"
+					},
+					"expr": "sum(count_over_time({service_name=\"ra-atr\", deployment_environment_name=~\"$environment\"} | severity_number >= 17 [$__range]))",
+					"legendFormat": "",
+					"queryType": "instant"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"noValue": "0"
+				},
+				"overrides": []
+			},
+			"options": {
+				"colorMode": "none",
+				"graphMode": "none",
+				"textMode": "value",
+				"reduceOptions": {
+					"calcs": [
+						"lastNotNull"
+					],
+					"fields": "",
+					"values": false
+				}
+			}
+		},
+		{
+			"id": 6,
+			"type": "timeseries",
+			"title": "Pages, by how their reading ended",
+			"description": "\"incomplete\": the model broke off; \"nothing\": it found no text; \"stopped\": by the person.",
+			"gridPos": {
+				"x": 0,
+				"y": 4,
+				"w": 12,
+				"h": 8
+			},
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${metrics}"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${metrics}"
+					},
+					"expr": "# What was counted at the end of a bar, less what was at its beginning.\n# increase() compares only what lies within the bar, and leaves out what comes in between two bars.\nsum by (ra_atr_outcome) (\n  ra_atr_calls_total{service_name=\"ra-atr\", deployment_environment_name=~\"$environment\", span_name=\"read page\"}\n  - (ra_atr_calls_total{service_name=\"ra-atr\", deployment_environment_name=~\"$environment\", span_name=\"read page\"} offset $__interval <= ra_atr_calls_total{service_name=\"ra-atr\", deployment_environment_name=~\"$environment\", span_name=\"read page\"} or 0 * ra_atr_calls_total{service_name=\"ra-atr\", deployment_environment_name=~\"$environment\", span_name=\"read page\"})\n)",
+					"legendFormat": "{{ra_atr_outcome}}"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"custom": {
+						"drawStyle": "bars",
+						"fillOpacity": 90,
+						"lineWidth": 0,
+						"barWidthFactor": 0.8,
+						"showPoints": "never",
+						"stacking": {
+							"mode": "normal",
+							"group": "A"
+						}
+					},
+					"decimals": 0,
+					"min": 0
+				},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "read"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#0aac23"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "incomplete"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#fbb315"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "failed"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#dc3c3d"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "nothing"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#8e8e8e"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "stopped"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#c4c4c4"
+								}
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"legend": {
+					"displayMode": "list",
+					"placement": "bottom",
+					"showLegend": true
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"interval": "5m"
+		},
+		{
+			"id": 7,
+			"type": "timeseries",
+			"title": "Time a page",
+			"description": "Half of the pages were read in less, by model and by what it runs on.",
+			"gridPos": {
+				"x": 12,
+				"y": 4,
+				"w": 12,
+				"h": 8
+			},
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${metrics}"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${metrics}"
+					},
+					"expr": "histogram_quantile(0.5, sum by (le, ra_atr_engine, ra_atr_device) (increase(ra_atr_duration_seconds_bucket{service_name=\"ra-atr\", deployment_environment_name=~\"$environment\", span_name=\"read page\", ra_atr_outcome=\"read\"}[$__rate_interval]))) > 0",
+					"legendFormat": "{{ra_atr_engine}} on {{ra_atr_device}}"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "s",
+					"custom": {
+						"drawStyle": "line",
+						"lineWidth": 2,
+						"fillOpacity": 0,
+						"showPoints": "auto",
+						"pointSize": 8,
+						"spanNulls": true
+					},
+					"min": 0
+				},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byRegexp",
+							"options": "/^Swemotron-HTR/"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#257de0"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byRegexp",
+							"options": "/^Nemotron/"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#f47230"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byRegexp",
+							"options": "/^Swedish Lion 2024/"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#00b894"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byRegexp",
+							"options": "/^Swedish Lion 2026/"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#f2a600"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byRegexp",
+							"options": "/^MiniCPM/"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#ee7fac"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byRegexp",
+							"options": "/^Tridis/"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#008a17"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byRegexp",
+							"options": "/^(endpoint|server|model-server)/"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#6a4ce2"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byRegexp",
+							"options": "/ on processor$/"
+						},
+						"properties": [
+							{
+								"id": "custom.lineStyle",
+								"value": {
+									"fill": "dash",
+									"dash": [
+										8,
+										6
+									]
+								}
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"legend": {
+					"displayMode": "list",
+					"placement": "bottom",
+					"showLegend": true
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"interval": "5m"
+		},
+		{
+			"id": 8,
+			"type": "table",
+			"title": "Models",
+			"description": "How often each was started, and how long it took until it could read, with its download.",
+			"gridPos": {
+				"x": 0,
+				"y": 12,
+				"w": 12,
+				"h": 6
+			},
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${metrics}"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${metrics}"
+					},
+					"expr": "sum by (ra_atr_engine, ra_atr_device) (increase(ra_atr_calls_total{service_name=\"ra-atr\", deployment_environment_name=~\"$environment\", span_name=\"start model\"}[$__range])) > 0",
+					"legendFormat": "",
+					"format": "table",
+					"instant": true,
+					"range": false
+				},
+				{
+					"refId": "B",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${metrics}"
+					},
+					"expr": "histogram_quantile(0.5, sum by (le, ra_atr_engine, ra_atr_device) (increase(ra_atr_duration_seconds_bucket{service_name=\"ra-atr\", deployment_environment_name=~\"$environment\", span_name=\"start model\", status_code!=\"STATUS_CODE_ERROR\"}[$__range])))",
+					"legendFormat": "",
+					"format": "table",
+					"instant": true,
+					"range": false
+				},
+				{
+					"refId": "C",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${metrics}"
+					},
+					"expr": "histogram_quantile(0.9, sum by (le, ra_atr_engine, ra_atr_device) (increase(ra_atr_duration_seconds_bucket{service_name=\"ra-atr\", deployment_environment_name=~\"$environment\", span_name=\"start model\", status_code!=\"STATUS_CODE_ERROR\"}[$__range])))",
+					"legendFormat": "",
+					"format": "table",
+					"instant": true,
+					"range": false
+				}
+			],
+			"fieldConfig": {
+				"defaults": {},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byRegexp",
+							"options": "/%/"
+						},
+						"properties": [
+							{
+								"id": "unit",
+								"value": "s"
+							},
+							{
+								"id": "decimals",
+								"value": 1
+							},
+							{
+								"id": "custom.width",
+								"value": 130
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Starts"
+						},
+						"properties": [
+							{
+								"id": "decimals",
+								"value": 0
+							},
+							{
+								"id": "custom.width",
+								"value": 80
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"showHeader": true,
+				"cellHeight": "sm"
+			},
+			"transformations": [
+				{
+					"id": "merge",
+					"options": {}
+				},
+				{
+					"id": "organize",
+					"options": {
+						"excludeByName": {
+							"Time": true
+						},
+						"renameByName": {
+							"ra_atr_engine": "Model",
+							"ra_atr_device": "Runs on",
+							"Value #A": "Starts",
+							"Value #B": "50 % ready in",
+							"Value #C": "90 % ready in"
+						},
+						"indexByName": {
+							"ra_atr_engine": 0,
+							"ra_atr_device": 1,
+							"Value #A": 2,
+							"Value #B": 3,
+							"Value #C": 4
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": 9,
+			"type": "table",
+			"title": "What failed, and why",
+			"description": "Work that came to nothing, by the reason.",
+			"gridPos": {
+				"x": 12,
+				"y": 12,
+				"w": 12,
+				"h": 6
+			},
+			"datasource": {
+				"type": "prometheus",
+				"uid": "${metrics}"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "prometheus",
+						"uid": "${metrics}"
+					},
+					"expr": "sort_desc(sum by (span_name, error_type, ra_atr_engine) (increase(ra_atr_calls_total{service_name=\"ra-atr\", deployment_environment_name=~\"$environment\", status_code=\"STATUS_CODE_ERROR\"}[$__range])) > 0)",
+					"legendFormat": "",
+					"format": "table",
+					"instant": true,
+					"range": false
+				}
+			],
+			"fieldConfig": {
+				"defaults": {},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Times"
+						},
+						"properties": [
+							{
+								"id": "decimals",
+								"value": 0
+							},
+							{
+								"id": "custom.width",
+								"value": 80
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"showHeader": true,
+				"cellHeight": "sm"
+			},
+			"transformations": [
+				{
+					"id": "organize",
+					"options": {
+						"excludeByName": {
+							"Time": true
+						},
+						"renameByName": {
+							"span_name": "Work",
+							"error_type": "Reason",
+							"ra_atr_engine": "Model",
+							"Value": "Times"
+						},
+						"indexByName": {
+							"span_name": 0,
+							"error_type": 1,
+							"ra_atr_engine": 2,
+							"Value": 3
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": 10,
+			"type": "timeseries",
+			"title": "Problems",
+			"description": "An error is what the app did not expect, or a model that broke down. A warning is one page or one file.",
+			"gridPos": {
+				"x": 0,
+				"y": 18,
+				"w": 12,
+				"h": 8
+			},
+			"datasource": {
+				"type": "loki",
+				"uid": "${logs}"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "loki",
+						"uid": "${logs}"
+					},
+					"expr": "sum by (severity_text) (count_over_time({service_name=\"ra-atr\", deployment_environment_name=~\"$environment\"} | severity_number >= 13 [$__auto]))",
+					"legendFormat": "{{severity_text}}",
+					"queryType": "range"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {
+					"unit": "short",
+					"custom": {
+						"drawStyle": "bars",
+						"fillOpacity": 90,
+						"lineWidth": 0,
+						"barWidthFactor": 0.8,
+						"showPoints": "never",
+						"stacking": {
+							"mode": "normal",
+							"group": "A"
+						}
+					},
+					"decimals": 0,
+					"min": 0
+				},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "ERROR"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#dc3c3d"
+								}
+							}
+						]
+					},
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "WARN"
+						},
+						"properties": [
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#fbb315"
+								}
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"legend": {
+					"displayMode": "list",
+					"placement": "bottom",
+					"showLegend": true
+				},
+				"tooltip": {
+					"mode": "multi",
+					"sort": "desc"
+				}
+			},
+			"interval": "5m"
+		},
+		{
+			"id": 11,
+			"type": "table",
+			"title": "Problems, by kind",
+			"description": "The names are those of the events, which the document on telemetry explains.",
+			"gridPos": {
+				"x": 12,
+				"y": 18,
+				"w": 12,
+				"h": 8
+			},
+			"datasource": {
+				"type": "loki",
+				"uid": "${logs}"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "loki",
+						"uid": "${logs}"
+					},
+					"expr": "sum by (event_name) (count_over_time({service_name=\"ra-atr\", deployment_environment_name=~\"$environment\"} | severity_number >= 13 [$__range]))",
+					"legendFormat": "",
+					"queryType": "instant"
+				}
+			],
+			"fieldConfig": {
+				"defaults": {},
+				"overrides": [
+					{
+						"matcher": {
+							"id": "byName",
+							"options": "Times"
+						},
+						"properties": [
+							{
+								"id": "custom.cellOptions",
+								"value": {
+									"type": "gauge",
+									"mode": "basic",
+									"valueDisplayMode": "text"
+								}
+							},
+							{
+								"id": "color",
+								"value": {
+									"mode": "fixed",
+									"fixedColor": "#257de0"
+								}
+							},
+							{
+								"id": "min",
+								"value": 0
+							},
+							{
+								"id": "decimals",
+								"value": 0
+							}
+						]
+					}
+				]
+			},
+			"options": {
+				"showHeader": true,
+				"cellHeight": "sm",
+				"sortBy": [
+					{
+						"displayName": "Times",
+						"desc": true
+					}
+				]
+			},
+			"transformations": [
+				{
+					"id": "organize",
+					"options": {
+						"excludeByName": {
+							"Time": true
+						},
+						"includeByName": {},
+						"renameByName": {
+							"event_name": "Event",
+							"Value #A": "Times",
+							"Value": "Times"
+						},
+						"indexByName": {
+							"event_name": 0,
+							"Value #A": 1,
+							"Value": 1
+						}
+					}
+				}
+			]
+		},
+		{
+			"id": 12,
+			"type": "logs",
+			"title": "The latest problems",
+			"description": "Open one to see the browser, the version and where in the program it was.",
+			"gridPos": {
+				"x": 0,
+				"y": 26,
+				"w": 24,
+				"h": 9
+			},
+			"datasource": {
+				"type": "loki",
+				"uid": "${logs}"
+			},
+			"targets": [
+				{
+					"refId": "A",
+					"datasource": {
+						"type": "loki",
+						"uid": "${logs}"
+					},
+					"expr": "{service_name=\"ra-atr\", deployment_environment_name=~\"$environment\"} | severity_number >= 13 | line_format \"{{ __line__ }}{{ if .ra_atr_engine }} · {{ .ra_atr_engine }}{{ end }}{{ if .exception_message }} · {{ .exception_type }}: {{ .exception_message }}{{ end }}\"",
+					"legendFormat": "",
+					"queryType": "range",
+					"maxLines": 200
+				}
+			],
+			"fieldConfig": {
+				"defaults": {},
+				"overrides": []
+			},
+			"options": {
+				"showTime": true,
+				"wrapLogMessage": true,
+				"enableLogDetails": true,
+				"sortOrder": "Descending",
+				"dedupStrategy": "none",
+				"displayedFields": [
+					"___LOG_LINE_BODY___"
+				]
+			}
+		}
+	]
+}
