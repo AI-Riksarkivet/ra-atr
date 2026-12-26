@@ -1,4 +1,5 @@
 /** What the reading of a page has come to, from what is on the page. */
+import { isSeen } from '@ra-atr/document';
 import type { ImageDocument } from '#lib/types.ts';
 
 /** `partly`: a part of it was not read: the reading was stopped or cut off, or a line failed. */
@@ -14,6 +15,21 @@ export function resultOf(page: Read): PageResult {
 	const cut = reads.some(({ status }) => status === 'incomplete' || status === 'stopped');
 	return failed || cut || lines.some(({ complete }) => !complete) ? 'partly' : 'read';
 }
+
+/**
+ * Whether a person stopped its reading, or the server was gone before its end. A model that has not come to the end is
+ * another matter: what it left out a person can write.
+ */
+export const brokeOff = ({ reads }: Pick<ImageDocument, 'reads'>): boolean =>
+	!!reads?.some(({ status }) => status === 'stopped' || status === 'error');
+
+/** Whether a person can say that the page is right as it stands: there is nothing on it that is still to be read. */
+export const canBeChecked = (page: Pick<Read, 'lines' | 'reads'>): boolean =>
+	page.lines.length > 0 && page.lines.every(({ complete }) => complete) && !brokeOff(page);
+
+/** Whether they have: each of its lines was corrected, or found right. */
+export const isChecked = (page: Pick<Read, 'lines' | 'reads'>): boolean =>
+	canBeChecked(page) && page.lines.every(isSeen);
 
 /** The page was read, and there is no text on it. */
 export const foundNothing = ({ groups, nothingFound, reads = [] }: Read): boolean =>

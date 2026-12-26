@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ImageDocument, PageRead } from '#lib/types.ts';
-import { foundNothing, resultOf, wantsReading } from './page-status.ts';
+import { canBeChecked, foundNothing, isChecked, resultOf, wantsReading } from './page-status.ts';
 
 const line = (complete: boolean, edited = false) => ({ text: 'a', complete, edited });
 const read = (status: PageRead['status']) => ({ status });
@@ -40,6 +40,18 @@ describe('the result of a page', () => {
 		const cut = page([line(true)], { reads: [read('incomplete')] });
 		expect(resultOf(cut)).toBe('partly');
 		expect(wantsReading(cut)).toBe(false);
+	});
+
+	it('can be checked where nothing is left to be read, also what a model has not come to the end of', () => {
+		const seen = line(true, true);
+		const said = (one: ImageDocument) => [canBeChecked(one), isChecked(one)];
+		expect(said(page([seen, line(true)]))).toEqual([true, false]);
+		expect(said(page([seen, seen]))).toEqual([true, true]);
+		expect(said(page([seen], { reads: [read('incomplete')] }))).toEqual([true, true]);
+		expect(said(page([seen, line(false)]))).toEqual([false, false]);
+		expect(said(page([seen], { reads: [read('stopped')] }))).toEqual([false, false]);
+		expect(said(page([seen], { reads: [read('done'), read('error')] }))).toEqual([false, false]);
+		expect(said(page([], { reads: [read('done')] }))).toEqual([false, false]);
 	});
 
 	it('says that there is no text only of a page that was read', () => {

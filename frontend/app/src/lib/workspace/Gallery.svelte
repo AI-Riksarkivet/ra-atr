@@ -42,7 +42,7 @@
 
 	let { volume }: { volume: Volume } = $props();
 
-	const RESULTS: readonly Outcome[] = ['unread', 'cover', 'read', 'partly', 'failed'];
+	const RESULTS: readonly Outcome[] = ['unread', 'cover', 'read', 'checked', 'partly', 'failed'];
 
 	const filterId = $props.id();
 	const gallery = $derived(galleryOf(volume));

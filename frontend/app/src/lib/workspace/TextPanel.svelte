@@ -38,6 +38,7 @@
 	import { showTip, tip } from '#lib/ui/tips/index.ts';
 	import { firstRows, Tree } from '#lib/ui/tree/index.ts';
 	import BlockRow, { nameOfBlock } from './BlockRow.svelte';
+	import CheckPage from './CheckPage.svelte';
 	import CompareTools from './CompareTools.svelte';
 	import CompareView from './CompareView.svelte';
 	import { comparing } from './comparing.svelte.ts';
@@ -589,6 +590,7 @@
 				{/snippet}
 			</Tree>
 		{/if}
+		{#if page.groups.length > 0 && !view.narrowed}<CheckPage {page} />{/if}
 		{#if sought && page.groups.length > 0}
 			<SimilarWords bind:query={view.query} finds={view.finds.length > 0} />
 		{/if}

@@ -44,6 +44,7 @@ const TEXT = {
 	lineAfter: { press: ['ArrowDown'], does: 'keys.line.after' },
 	edit: { press: ['E'], does: 'line.edit' },
 	check: { press: ['K'], does: 'keys.check' },
+	checkPage: { press: ['Shift+K'], does: 'page.check' },
 	remove: { press: ['Delete', 'Backspace'], does: 'keys.remove' },
 	undo: { press: ['Mod+Z'], does: 'undo' },
 	redo: { press: ['Mod+Shift+Z', 'Mod+Y'], does: 'redo' },

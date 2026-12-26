@@ -13,7 +13,7 @@ export class PageFacts {
 	readonly certainty = $derived.by(() => certaintyOver(this.page.lines));
 	/** The length of its text in characters; null for a page that is not read. */
 	readonly length = $derived.by(() =>
-		this.result === 'read' || this.result === 'partly'
+		this.result === 'read' || this.result === 'checked' || this.result === 'partly'
 			? this.page.lines.reduce((sum, line) => sum + (lengthOf(line) ?? 0), 0)
 			: null,
 	);

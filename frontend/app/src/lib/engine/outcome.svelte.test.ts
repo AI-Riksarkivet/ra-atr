@@ -48,6 +48,14 @@ it('a cover is left out, unless it is picked', () => {
 	expect([outcomeOf(page), isLeft(page), isLeft(page, true)]).toEqual(['read', false, false]);
 });
 
+it('a page is checked once a person has seen to each of its lines, and is not read again', () => {
+	const [page] = pages;
+	Object.assign(page, { groups: [group], lines: [line, { ...line, id: 2, edited: true }] });
+	expect(outcomeOf(page)).toBe('read');
+	page.lines[0].checked = true;
+	expect([outcomeOf(page), isLeft(page)]).toEqual(['checked', false]);
+});
+
 it('is worked out anew when the page changes, and for no other page', () => {
 	const [first, second] = pages;
 	const { said, stop } = watch(() => pages.map(outcomeOf).join(' '));

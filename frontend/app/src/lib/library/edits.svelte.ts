@@ -248,6 +248,23 @@ class Edits {
 		void isKept.then((isThere) => isThere && recall(NOTE) === noted && keep(NOTE, undefined));
 	}
 
+	/** Take every line as right that nobody has seen to: a person has gone through the page. */
+	check(page: ImageDocument): void {
+		void this.#make(page, (on) => {
+			const unseen = new Set(
+				on.lines.filter((line) => line.complete && !isSeen(line)).map(({ id }) => id),
+			);
+			if (unseen.size === 0) return null;
+			const put =
+				(checked: true | undefined) =>
+				(on: Content): null => {
+					for (const line of on.lines) if (unseen.has(line.id)) line.checked = checked;
+					return null;
+				};
+			return { undo: put(undefined), redo: put(true) };
+		});
+	}
+
 	/** Take up what the last visit ended in the middle of. Once, when what it kept is there. */
 	takeUp(): void {
 		const note = recallJson(NOTE) as Note | null;

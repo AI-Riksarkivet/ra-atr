@@ -303,9 +303,9 @@ class Reading {
 		const count = (...wanted: Outcome[]) =>
 			results.filter((result) => result && wanted.includes(result)).length;
 		return {
-			read: count('read', 'partly'),
+			read: count('read', 'checked', 'partly'),
 			partly: count('partly'),
-			isAll: count('read', 'partly', 'cover') === pages.length,
+			isAll: count('read', 'checked', 'partly', 'cover') === pages.length,
 		};
 	}
 

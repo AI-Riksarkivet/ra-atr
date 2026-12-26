@@ -54,6 +54,25 @@ describe('a correction', () => {
 		expect(page.lines[0].edited).toBeUndefined();
 	});
 
+	it('of a page that is right as it stands is one step, and leaves what was corrected', () => {
+		edits.write(page, page.lines[0], 'corrected');
+		page.lines[2].complete = false;
+		const before = contentOf(page);
+		edits.check(page);
+		expect(page.lines.map(({ checked, edited }) => [checked, edited])).toEqual([
+			[undefined, true],
+			[true, undefined],
+			[undefined, undefined],
+		]);
+		edits.undo(page);
+		expect(contentOf(page)).toEqual(before);
+		edits.redo(page);
+		// There is nothing left to say, and nothing to take back.
+		const last = edits.last(page);
+		edits.check(page);
+		expect(edits.last(page)).toBe(last);
+	});
+
 	it('leaves the words where they are shown, until they are laid on the ink again', () => {
 		const words = ['Kära', 'Svster'].map((text, i) => ({
 			text,

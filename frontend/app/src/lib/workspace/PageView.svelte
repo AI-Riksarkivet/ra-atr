@@ -34,6 +34,7 @@
 	import { isArrangeable } from './arrangeable.ts';
 	import BoxActions from './BoxActions.svelte';
 	import { checkOn } from './check-on.ts';
+	import { checkPage } from './check-page.ts';
 	import { comparing } from './comparing.svelte.ts';
 	import ExportDialog from './ExportDialog.svelte';
 	import FullComparison from './FullComparison.svelte';
@@ -233,6 +234,7 @@
 		lineAfter: () => follow(view.stepLine(1)),
 		edit: () => view.edit(focus.chosenLine),
 		check: () => follow(checkOn(view)),
+		checkPage: () => checkPage(page),
 		remove: () => follow(removeChosen(view)),
 		undo: () => follow(view.goBack('undo')),
 		redo: () => follow(view.goBack('redo')),

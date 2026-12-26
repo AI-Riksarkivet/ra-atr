@@ -7,15 +7,17 @@
 		cover: 'neutral',
 		waiting: 'accent',
 		read: 'success',
+		checked: 'success',
 		partly: 'warning',
 		failed: 'destructive',
 	};
 </script>
 
 <script lang="ts">
-	// Where a page stands: not read, left out, waiting, being read, read, read in part, or failed.
+	// Where a page stands: not read, left out, waiting, being read, read, checked by a person, read in part, or failed.
 	import { Spinner } from '@ui-kit/core/spinner';
 	import { StatusMark } from '@ui-kit/core/status-mark';
+	import { Check } from '@lucide/svelte';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
@@ -26,15 +28,15 @@
 		named = false,
 	}: {
 		page: ImageDocument;
-		/** With the word beside it where that is one of a few among many: a cover, or a page that did not come out whole. */
+		/** With the word beside it, but where that says nothing new: of a page that was read, or waits for it. */
 		named?: boolean;
 	} = $props();
 
-	const RARE: readonly PageStatus[] = ['cover', 'partly', 'failed'];
+	const SAID: readonly PageStatus[] = ['cover', 'checked', 'partly', 'failed'];
 
 	const status = $derived(reading.statusOf(page));
 	const word = $derived(t(`page.status.${status}`));
-	const isSaid = $derived(named && RARE.includes(status));
+	const isSaid = $derived(named && SAID.includes(status));
 </script>
 
 <span class="inline-flex min-w-0 items-center gap-1.5" data-page-status={status}>
@@ -42,6 +44,10 @@
 	<span class="-m-1.5 inline-flex p-1.5" {...tip(word)}>
 		{#if status === 'reading'}
 			<Spinner size="sm" label={word} />
+		{:else if status === 'checked'}
+			<!-- As large as the others' room is, with their margin. -->
+			<Check class="text-success -m-0.75 size-3" strokeWidth={3} aria-hidden="true" />
+			<span class="sr-only">{word}</span>
 		{:else}
 			<StatusMark tone={TONES[status]} size="sm" label={word} />
 		{/if}

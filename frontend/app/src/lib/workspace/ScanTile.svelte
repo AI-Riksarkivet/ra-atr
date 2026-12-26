@@ -58,7 +58,7 @@
 		joined={facts.length > 1}
 		share={shares[i]}
 		{high}
-		certainty={each.certainty}
+		certainty={each.result === 'checked' ? null : each.certainty}
 		{finds}
 		found={query ? foundLines(page, each.text.finds(query)) : []}
 		{query}

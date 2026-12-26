@@ -428,6 +428,7 @@ const translations = {
 	'page.status.waiting': { en: 'Waiting', sv: 'Väntar' },
 	'page.status.reading': { en: 'Reading', sv: 'Läser' },
 	'page.status.read': { en: 'Read', sv: 'Läst' },
+	'page.status.checked': { en: 'Checked', sv: 'Granskad' },
 	'page.status.partly': { en: 'Read in part', sv: 'Delvis läst' },
 	'page.status.failed': { en: 'Failed', sv: 'Misslyckades' },
 	'details.title': { en: 'About the volume', sv: 'Om volymen' },
@@ -1336,6 +1337,13 @@ const translations = {
 	'line.remove': { en: 'Remove this line', sv: 'Ta bort den här raden' },
 	'line.removed': { en: 'Line {n} is removed', sv: 'Rad {n} är borttagen' },
 	'line.check': { en: 'Right as it is', sv: 'Stämmer som den är' },
+	'page.check': { en: 'Mark the page as checked', sv: 'Markera sidan som granskad' },
+	'page.check.about': {
+		en: 'You have gone through the page, and every line is right as it stands now. It can then be ground truth when you compare readings.',
+		sv: 'Du har gått igenom sidan, och varje rad stämmer som den står nu. Den kan då vara ground truth när du jämför läsningar.',
+	},
+	'page.checked': { en: 'Page {n} is marked as checked', sv: 'Sida {n} är markerad som granskad' },
+	'page.isChecked': { en: 'You have checked this page', sv: 'Du har granskat sidan' },
 	'unsure.none': {
 		en: 'No unsure line is left on this page',
 		sv: 'Ingen osäker rad är kvar på sidan',
