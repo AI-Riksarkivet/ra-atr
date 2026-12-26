@@ -117,8 +117,8 @@ Swemotron-HTR writes the text of a letter. The light lies on what it is reading
 
 You can go on working while a volume is read. A server reads up to four of its pages at the same time, this computer one
 after another. The top of the window says how far it is, with a **Stop** of its own. A notice tells you when it is done, and
-how many pages did not come out whole. If a server or a model fails on the way, **Try again** goes on with all pages that
-were left.
+how many pages did not come out whole. If the model fails on the way, **Try again** goes on with all pages that were left.
+A server that stops answering is [waited for](#long-readings).
 
 ![The gallery of a volume. Some of its pages show their regions and how sure the model was, others a small turning wheel](../images/reading-volume.webp){ width="1080" height="680" loading=lazy }
 /// caption
@@ -144,6 +144,18 @@ If it has to lock where you work, switch this off: press the button with the mod
 does not let the app do it. Open the app in a window of its own there, with the button in the same place.
 
 Behind other windows ra-atr reads on, but the computer may then go to sleep as it usually does.
+
+If the server stops answering, ra-atr waits and asks it again by itself: after five seconds, then less and less often, but
+at least every five minutes. The pages keep their places, and the reading goes on without a press when the server is back.
+So you can restart it, or leave a long reading alone overnight. It is the same when the download of a model breaks off.
+
+![The gallery of a volume, of which some pages are read. A box over it says "The server has not answered since", and has the buttons "Try now" and "Read with something else"](../images/away.webp){ width="1080" height="450" loading=lazy }
+/// caption
+The server was switched off in the middle of a volume. The pages with a blue dot wait for it
+///
+
+**Try now** asks at once. Meanwhile you can also connect another server under **Read with something else**, and it goes on
+with the pages that are left.
 
 Every page is kept as soon as it is read. If you close the window before all are done, ra-atr asks first, and the next
 time **Read 312 pages** goes on with the rest. It also asks while it copies pictures that you have opened, or writes a file.
@@ -461,9 +473,9 @@ mark lies beside its word. No other format holds the places of single words, bec
 Where something goes wrong, ra-atr says there what it was and what you can do about it. For what nobody had foreseen, a
 notice comes up, and **Show details** in it opens the log.
 
-![A page beside a red box that says "The server does not answer", what to check, and has two buttons: "Try again" and "Read with something else"](../images/trouble.webp){ width="1080" height="680" loading=lazy }
+![A page beside a red box that says "A server is there, but it does not let this app in", what to do, and has two buttons: "Try again" and "Read with something else"](../images/trouble.webp){ width="1080" height="680" loading=lazy }
 /// caption
-The server was switched off. What to do about it stands where the text would be
+The key was wrong. What to do about it stands where the text would be
 ///
 
 A browser that runs out of memory closes the app without a word. When you open ra-atr the next time, it says what it was

@@ -113,7 +113,10 @@ Connected
 </div>
 
 ra-atr remembers the address and connects by itself the next time. It keeps the key only until you close the window. If the
-server is off by then, ra-atr says so when you want to read.
+server is off by then, ra-atr says so when you want to read, and waits for it.
+
+You can restart the server while a volume is read. ra-atr asks it again by itself, and
+[goes on](using.md#long-readings) when it is back.
 
 ## When it does not connect
 

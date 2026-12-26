@@ -468,8 +468,13 @@ and Helvetica: they are under the GNU General Public License. The computer's own
   graphics card at any time, when the computer wakes up or another program takes its memory. After two pages in a row it
   stops, says why, and offers to try again.
 - A busy server (429 or 503) is asked again for a while, after the time it names. If it stays busy, or a proxy says that
-  nobody is behind it (502 or 504), the fault is the server's and not the page's: the reading stops as above, and "Try
-  again" goes on with what is left. A 500 is about the one page.
+  nobody is behind it (502 or 504), the fault is the server's and not the page's. A 500 is about the one page.
+- **What is only away is waited for**: a server that does not answer or stays busy, and a model whose download was cut
+  off. The engine's phase is `away` then. It is tried again after five seconds, then after twice as long each time, up to
+  five minutes, and at once when the network is there again or the person comes back to the window (`engine/pause.ts`).
+  Whoever asked for the engine (`ready`) simply waits longer, so the pages keep their places in the queue. Those that were
+  in hand are read once more from their beginning. What a person has to put right, such as a wrong key, stops the reading
+  as above, and "Try again" goes on with what is left.
 - A streamed answer that ends without saying why (`finish_reason`) is marked incomplete.
 - The runtime reports a lost card and full memory only on the console, so the workers listen there (`watchGpu`).
 - **What nobody caught** comes in at `log/faults.ts`: errors and failed promises, of the page and of every worker. What

@@ -88,6 +88,13 @@ FORGET = """() => new Promise((done, refused) => {
 })"""
 
 
+WRONG_KEY = """() => {
+	const name = 'ra-atr-endpoint-key';
+	const kept = JSON.parse(sessionStorage.getItem(name));
+	sessionStorage.setItem(name, JSON.stringify({ ...kept, key: 'another' }));
+}"""
+
+
 # A model may be done with a short page before a picture of it is taken. The app is given no more than its first lines.
 HALF_AN_ANSWER = """globalThis.Worker = class extends Worker {
 	constructor(...given) {
@@ -150,6 +157,12 @@ class Camera:
         self.page.keyboard.press("Enter")
         self.settle()
 
+    def columns(self, number: int) -> None:
+        """Show so many scans beside each other in the gallery."""
+        self.click("[data-action=columns]")
+        self.page.locator("[data-gallery-look]").get_by_text(str(number), exact=True).click()
+        self.page.keyboard.press("Escape")
+
     def zoom_in(self, steps: int, x: float, y: float) -> None:
         """Zoom in where this point of the page is, told in shares of the frame that the page is in."""
         box = self._box("[data-testid=page-stage]")
@@ -210,6 +223,11 @@ class Camera:
     def without_server(self) -> None:
         """From now on the server does not answer."""
         self._devtools().send("Network.setBlockedURLs", {"urls": [f"{self.options.server}/*"]})
+
+    def with_wrong_key(self) -> None:
+        """Open the page anew with a key that the server does not take."""
+        self.page.evaluate(WRONG_KEY)
+        self.page.reload()
 
     def _devtools(self) -> CDPSession:
         devtools = self.page.context.new_cdp_session(self.page)
@@ -546,16 +564,16 @@ def log(camera: Camera) -> None:
 
 @shot(needs=("server",))
 def trouble(camera: Camera) -> None:
-    """The server is gone when it is to read."""
+    """The server was given another key since the app was connected to it."""
     camera.volumes()
     camera.connect()
     camera.done()
     camera.page.locator("[data-start] input[type=file]").first.set_input_files(EXAMPLES / "letter-1882.jpg")
     camera.page.locator("[role=toolbar] [data-action=transcribe]").wait_for()
     camera.settle(1500)
-    camera.without_server()
+    camera.with_wrong_key()
     camera.click("[role=toolbar] [data-action=transcribe]")
-    camera.page.get_by_text("The server does not answer").first.wait_for()
+    camera.page.get_by_text("does not let this app in").first.wait_for()
     camera.settle()
     camera.window()
 
@@ -615,8 +633,8 @@ def prompt(camera: Camera) -> None:
     camera.dialog()
 
 
-@shot(needs=("server",))
-def reading_volume(camera: Camera) -> None:
+def open_volume(camera: Camera) -> None:
+    """Six scans that nobody has read, with eight pages, and a server that can."""
     camera.volumes()
     camera.connect()
     camera.done()
@@ -625,11 +643,32 @@ def reading_volume(camera: Camera) -> None:
     camera.page.locator("[data-start] input[type=file]").first.set_input_files(files)
     camera.page.locator("[data-action=read-volume]").first.wait_for()
     camera.settle(4000)
+
+
+@shot(needs=("server",))
+def reading_volume(camera: Camera) -> None:
+    open_volume(camera)
     camera.slowly(30_000)
     camera.click("[data-action=read-volume]")
     camera.page.get_by_text("Reading 4 of 8").first.wait_for(timeout=60_000)
     camera.settle(400)
     camera.window()
+
+
+@shot(needs=("server",))
+def away(camera: Camera) -> None:
+    """The server is gone in the middle of a volume."""
+    open_volume(camera)
+    camera.columns(6)
+    camera.slowly(20_000)
+    camera.click("[data-action=read-volume]")
+    camera.page.get_by_text("Reading 1 of 8").first.wait_for(timeout=60_000)
+    # What it has begun to answer still comes.
+    camera.settle(1500)
+    camera.without_server()
+    camera.page.locator("[data-away]").first.wait_for(timeout=120_000)
+    camera.settle(1500)
+    camera.window(450)
 
 
 @shot(needs=("models", "card"))
