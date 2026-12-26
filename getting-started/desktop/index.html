@@ -618,6 +618,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#install-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Install it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-works-where" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -640,8 +651,30 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#on-a-mac" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        On a Mac
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The window
+      </span>
+    </span>
+  </a>
   
 </li>
       
@@ -971,6 +1004,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#install-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Install it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-works-where" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -993,8 +1037,30 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#on-a-mac" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        On a Mac
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The window
+      </span>
+    </span>
+  </a>
   
 </li>
       
@@ -1126,6 +1192,48 @@ backend is left out of it.</p>
 (<a href="../using/#take-a-volume-along">Take a volume along</a>).</p>
 <p>It sends no usage data to anybody, unless whoever built it for you has <a href="../telemetry/">switched that on</a>. Then it says so.
 What went wrong is in <a href="../using/#the-log">its own log</a>.</p>
+<h2 id="install-it">Install it<a class="headerlink" href="#install-it" title="Permanent link">&para;</a></h2>
+<p>There is no download yet. <a href="#build-it">Build it</a>, or take an installer from a run of
+<a href="https://github.com/AI-Riksarkivet/ra-atr/actions/workflows/desktop.yml">the desktop workflow</a>, for which one has to be
+signed in to GitHub:</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ubuntu 22.04, Debian 12 and newer</td>
+<td><code>.deb</code></td>
+</tr>
+<tr>
+<td>Fedora</td>
+<td><code>.rpm</code></td>
+</tr>
+<tr>
+<td>Other Linux</td>
+<td><code>.AppImage</code></td>
+</tr>
+<tr>
+<td>macOS 15.4 and newer</td>
+<td><code>.dmg</code>, one for all Macs</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>.exe</code>, or <code>.msi</code> to install it for everybody on the computer</td>
+</tr>
+</tbody>
+</table>
+<p>No certificate is on them, so macOS and Windows warn the first time:</p>
+<ul>
+<li><strong>macOS</strong> does not open the app until it is allowed under <em>System Settings → Privacy &amp; Security</em>
+  (<a href="https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac">Apple's guide</a>).</li>
+<li><strong>Windows</strong> says that it does not know the app; <em>More info</em> has the button that starts it all the same. Windows 11 with
+  <a href="https://learn.microsoft.com/windows/apps/develop/smart-app-control/overview">Smart App Control</a> switched on does not
+  let it start at all.</li>
+</ul>
 <h2 id="what-works-where">What works where<a class="headerlink" href="#what-works-where" title="Permanent link">&para;</a></h2>
 <p>The app computes in the web view that the system brings, and so do its models. What that can do differs:</p>
 <table>
@@ -1133,24 +1241,24 @@ What went wrong is in <a href="../using/#the-log">its own log</a>.</p>
 <tr>
 <th>System</th>
 <th>Web view</th>
-<th>State on 25 December 2026</th>
+<th>State on 26 December 2026</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Linux</td>
 <td>WebKitGTK</td>
-<td>Built and tried in a container (Debian 12, WebKitGTK 2.50). It has no WebGPU, so Nemotron and MiniCPM-OCR need a server; the other models run on the processor. On 16 cores a page of 32 lines took 100 seconds with Swemotron-HTR and five and a half minutes with Swedish Lion 2024</td>
+<td>Tried in containers (Debian 12 with WebKitGTK 2.50, Ubuntu 24.04 with 2.52). It has no WebGPU, so Nemotron and MiniCPM-OCR need a server; the other models run on the processor. On 16 cores a page of 32 lines took 100 seconds with Swemotron-HTR and five and a half minutes with Swedish Lion 2024</td>
 </tr>
 <tr>
 <td>macOS</td>
 <td>WebKit</td>
-<td>Not tried. WebKit has WebGPU from macOS 26</td>
+<td>The installer is built, but the app has not been opened there yet. WebKit has WebGPU from macOS 26</td>
 </tr>
 <tr>
 <td>Windows</td>
-<td>WebView2</td>
-<td>Not tried. WebView2 is Edge's engine</td>
+<td>WebView2, which is Edge's engine</td>
+<td>The installer is built, but the app has not been opened there yet</td>
 </tr>
 </tbody>
 </table>
@@ -1159,29 +1267,87 @@ What went wrong is in <a href="../using/#the-log">its own log</a>.</p>
 <p>WebKitGTK leaves out the memory that threads share, for the sake of pages that lie beside strangers' pages. Models would
 compute on one core, and the page above took Swemotron-HTR 351 seconds. In this window there are only the app's own pages,
 so it turns that memory on (<code>JSC_useSharedArrayBuffer</code>, in <code>frontend/app/src-tauri/src/main.rs</code>).</p>
-<p>The web view keeps 1 GB at most, which is for the volumes. The models are files in
-<code>~/.local/share/se.riksarkivet.ra-atr/models</code>. Copied to the same place on another computer, they are read there without a
-download, also where there is no internet.</p>
+<p>A volume may be large. A folder of 3,000 scans (2.1 GB) was open after 9 seconds and copied after 30, and whole when the
+app was killed then and started again. Until it is copied it takes as much of the computer's memory as it is large.</p>
+<p>The models are files in <code>~/.local/share/se.riksarkivet.ra-atr/models</code>. Copied to the same place on another computer, they
+are read there without a download, also where there is no internet.</p>
 <p>A copied picture can be pasted, but not a file that was copied in the file manager. Drop that one on the window.</p>
+<p>A press on <a href="../using/#long-readings">the notification of a reading that is done</a> brings the window to the front with X11.
+With Wayland, which Ubuntu and Fedora use, the window stays where it is, and the desktop only says that it is ready.</p>
+<details class="note">
+<summary>The window stays white or flickers</summary>
+<p>This happens with some graphics drivers, most often NVIDIA's. Start the app with one of these, the first that helps:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">__NV_DISABLE_EXPLICIT_SYNC</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>ra-atr
+<span class="nv">WEBKIT_DISABLE_DMABUF_RENDERER</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>ra-atr
+<span class="nv">WEBKIT_DISABLE_COMPOSITING_MODE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>ra-atr
+</code></pre></div>
+<p>The first costs no speed, and the last does without the graphics card. Tauri's page
+<a href="https://v2.tauri.app/develop/debug/linux-graphics/">Linux Graphics Issues</a> has more on them.</p>
+</details>
+<h3 id="on-a-mac">On a Mac<a class="headerlink" href="#on-a-mac" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The app may ask a server that has no certificate, as <code>http://192.168.1.20:8000</code>. macOS asks you first whether the app
+  may reach other computers in your network.</li>
+<li><strong>Quit</strong> in the menu bar and <span class="keys"><kbd class="key-command">Cmd</kbd><span>+</span><kbd class="key-q">Q</kbd></span> ask before something is lost. <strong>Quit</strong> in the Dock and logging out do not
+  (<a href="https://github.com/tauri-apps/tauri/issues/9198">Tauri's issue</a>).</li>
+</ul>
+<h2 id="the-window">The window<a class="headerlink" href="#the-window" title="Permanent link">&para;</a></h2>
+<p>There is one window: if you start the app a second time, the open one comes to the front.</p>
+<p>It opens where you left it and as large. On Linux it only remembers whether it filled the screen, because of
+<a href="https://github.com/tauri-apps/plugins-workspace/issues/3553">a fault in Tauri</a>.</p>
+<p>All <a href="../using/#keys">keys</a> work in it, and these besides. On a Mac, <span class="keys"><kbd class="key-command">Cmd</kbd></span> takes the place of <span class="keys"><kbd class="key-control">Ctrl</kbd></span>:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-plus">+</kbd></span> <span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-minus">-</kbd></span> <span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-0">0</kbd></span></td>
+<td>Everything larger, smaller, as usual</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-f">F</kbd></span></td>
+<td>Search, as <span class="keys"><kbd class="key-slash">/</kbd></span> does</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-p">P</kbd></span></td>
+<td>Print the page</td>
+</tr>
+</tbody>
+</table>
+<p>Closing the window asks first if something would be lost. If the app has stopped answering, close it again after two
+seconds, and it goes.</p>
+<p>The app's icon shows how far a long reading is, in the taskbar on Windows and in the Dock on a Mac. On Linux it depends
+on the desktop.</p>
 <h2 id="build-it">Build it<a class="headerlink" href="#build-it" title="Permanent link">&para;</a></h2>
-<p>Needs <a href="https://rustup.rs/">Rust</a> and <a href="https://v2.tauri.app/start/prerequisites/">Tauri's system packages</a>, besides Bun.</p>
-<div class="highlight"><pre><span></span><code>make<span class="w"> </span>desktop<span class="w">       </span><span class="c1"># The app and its installer for this computer</span>
-make<span class="w"> </span>desktop-dev<span class="w">   </span><span class="c1"># The app on the development server</span>
+<p>Needs <a href="https://rustup.rs/">Rust</a> 1.94 or newer and
+<a href="https://v2.tauri.app/start/prerequisites/">Tauri's system packages</a>, besides Bun.</p>
+<div class="highlight"><pre><span></span><code>make<span class="w"> </span>desktop<span class="w">         </span><span class="c1"># The app and its installer for this computer</span>
+make<span class="w"> </span>desktop-dev<span class="w">     </span><span class="c1"># The app on the development server</span>
+make<span class="w"> </span>desktop-check<span class="w">   </span><span class="c1"># Format, lint and tests of its Rust code</span>
 </code></pre></div>
 <p><code>make desktop</code> writes both to <code>frontend/app/src-tauri/target/release/</code>.</p>
 <p><code>.github/workflows/desktop.yml</code> builds installers for the three systems, by hand, for a tag, or when
-<code>frontend/app/src-tauri</code> changes. They are not signed with a certificate: macOS and Windows warn the person who opens one.</p>
+<code>frontend/app/src-tauri</code> changes.</p>
 <h2 id="how-it-differs">How it differs<a class="headerlink" href="#how-it-differs" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>frontend/app/src-tauri/</code> holds the window's settings (<code>tauri.conf.json</code>), the Rust that starts it and keeps the models'
-  files on Linux (<code>src/</code>), and what the window may do (<code>capabilities/</code>): open and save where the person says in the
-  computer's own dialogs, read what is dropped on it, print, and open a link in the browser.</li>
+<li><code>frontend/app/src-tauri/</code> holds the window's settings (<code>tauri.conf.json</code>), what macOS is told besides (<code>Info.plist</code>), the
+  Rust that opens and closes the window and keeps the models' files on Linux (<code>src/</code>), and what the page may ask of the
+  computer (<code>capabilities/</code>): open and save where the person says in the computer's own dialogs, read what is dropped on
+  the window, print, show everything larger, show a notification, show on the app's icon how far it is, close, and open a
+  link in the browser.</li>
 <li>Files that are dropped are taken by the window, not by the page: WebKitGTK gives a page none since 2.50.3
   (<a href="https://nvd.nist.gov/vuln/detail/CVE-2025-13947">CVE-2025-13947</a>).</li>
 <li>Files are chosen in the computer's own dialog, not in the web view's: WebKitGTK's hides files of a kind that the computer
   does not know, such as saved volumes.</li>
 <li>Closing the window while it reads or writes a file is asked about in the app's own words. A browser uses its own.</li>
-<li><code>frontend/app/src/lib/computer.ts</code> holds what the window has to ask the computer for. Everything else is the site's.</li>
+<li>If the page's process ends, as when a model needs more memory than the computer has, the page is loaded again on Linux
+  and macOS, with everything that was kept.</li>
+<li><code>frontend/app/src/lib/computer.ts</code> holds what the window has to ask the computer for, <code>notify.ts</code> its notifications, and
+  <code>desktop-window.ts</code> what a person knows from the browser and a web view does not have. Everything else is the site's.</li>
 <li>The window sends the headers for cross-origin isolation and a content security policy itself.</li>
 </ul>
 

@@ -1495,20 +1495,22 @@ vLLM keeps what it has worked out for your card (with Docker in the volume for <
 works.</p>
 <div class="grid">
 <figure>
-<p><a class="glightbox" data-type="image" href="../../images/server-key.webp"><img alt="The window Read with, On a server: the address, a message that the server does not let the app in, and a field for its key" height="642" loading="lazy" src="../../images/server-key.webp" width="616" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../images/server-key.webp"><img alt="The window Read with, On a server: the address, a message that the server does not let the app in, and a field for its key" height="652" loading="lazy" src="../../images/server-key.webp" width="616" /></a></p>
 <figcaption>
 <p>The server wants its key</p>
 </figcaption>
 </figure>
 <figure>
-<p><a class="glightbox" data-type="image" href="../../images/server.webp"><img alt="The same window with the name of the model, the address of the server and a green dot" height="506" loading="lazy" src="../../images/server.webp" width="616" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../images/server.webp"><img alt="The same window with the name of the model, the address of the server and a green dot" height="582" loading="lazy" src="../../images/server.webp" width="616" /></a></p>
 <figcaption>
 <p>Connected</p>
 </figcaption>
 </figure>
 </div>
 <p>ra-atr remembers the address and connects by itself the next time. It keeps the key only until you close the window. If the
-server is off by then, ra-atr says so when you want to read.</p>
+server is off by then, ra-atr says so when you want to read, and waits for it.</p>
+<p>You can restart the server while a volume is read. ra-atr asks it again by itself, and
+<a href="../using/#long-readings">goes on</a> when it is back.</p>
 <h2 id="when-it-does-not-connect">When it does not connect<a class="headerlink" href="#when-it-does-not-connect" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1622,6 +1624,10 @@ sends bit by bit. According to the plug-in's authors the text stays the same, an
 <td>A page of a whole volume, four being read at once</td>
 <td>0.3 to 0.4 s</td>
 </tr>
+<tr>
+<td>A volume of 1,000 scans, which are 1,329 pages</td>
+<td>6 and a half minutes</td>
+</tr>
 </tbody>
 </table>
 <p>With the drafter the text is not always letter for letter the same. On 35 pages it was no worse.</p>
@@ -1728,6 +1734,8 @@ beside it.</p>
 workbench can use the server too.</p>
 <ul>
 <li>The protocol does not say that a browser has to be let in, so add the headers for that (CORS).</li>
+<li>Answer <code>/v1/models</code> while a page is read, too. ra-atr asks for it after a minute of silence, to learn whether the
+  server is still there. If a server says nothing at all for a quarter of an hour, ra-atr takes it for gone.</li>
 <li>What works together behind one of its models is up to the server, such as a line detector with a line reader after it.</li>
 </ul>
 <h3 id="this-projects-gpu-server">This project's GPU server<a class="headerlink" href="#this-projects-gpu-server" title="Permanent link">&para;</a></h3>

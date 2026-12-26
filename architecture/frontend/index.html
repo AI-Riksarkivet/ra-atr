@@ -1126,6 +1126,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#imports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Imports
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1613,6 +1624,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#imports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Imports
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1721,7 +1743,7 @@ to build between a change in one and the app.</p>
 <div class="highlight"><pre><span></span><code>frontend/
 ├── app/                     # ra-atr, the app
 └── packages/
-    ├── document/            # @ra-atr/document: a page with what was read on it, and the files it can be written to
+    ├── document/            # @ra-atr/document: a page with what was read on it, and the files it is written to and read from
     ├── mcp/                 # @ra-atr/mcp: reads scans for an assistant, and shows them in its chat (see MCP Server)
     ├── reading/             # @ra-atr/reading: asking a server, understanding its answer, which pages a scan shows
     └── page-viewer/         # @ra-atr/page-viewer: a page and what was read on it, drawn with WebGPU
@@ -1788,6 +1810,10 @@ to build between a change in one and the app.</p>
   next visit takes up a note that is still there. While a page is read again, its former text is held beside the new one
   (<code>library.formerOf</code>): a correction stays with the text that it was made in, and if the reading comes to nothing, the
   former text stands there again with what was corrected meanwhile.</li>
+<li><strong><code>library/versions.ts</code></strong> knows the other texts of a page. The page's record lists them, with the model, the date and
+  the number of lines of each (<code>TextVersion</code>). The texts themselves have a store of their own and are fetched when one is
+  compared or used. A version belongs to the part of the scan that it was read on. If the scan is cut or turned
+  afterwards, <code>textOn</code> puts its lines where they stand on the page as it is now.</li>
 <li><strong><code>engine/reading.svelte.ts</code></strong> takes what the person asks for (a page, a volume, a drawn region) and gives it to the
   engine, as many at once as that reads at once. A wish follows its page when the scan is cut meanwhile, and falls when the
   volume is closed. A page on which more lines were corrected since it was asked for keeps its text and says so
@@ -1856,8 +1882,11 @@ one after another, and no less with six or eight at once (one RTX PRO 6000 that 
 an opening go at the same time as well when only that scan is read. Each time that a server answers that it is busy it gets
 one page fewer at a time, down to one.</p>
 <p><strong>Text is not lost to a reading.</strong> What stands on a page stays until the new reading of it is there, and a reading that
-fails leaves it as it was. Reading a page again asks first where a person has corrected lines (<code>workspace/read.ts</code>, which
-every button that reads goes through), and is one step of the page's undo, as every correction, removed block and cut is.</p>
+fails leaves it as it was. When a whole page has been read again, its former text is kept as a version, unless the same
+model has said the same again. A region or a line that is read again leaves no version, so the app asks first if a
+person has corrected lines there (<code>workspace/read.ts</code>, which every button that reads goes through). It also asks before
+several such pages are read again. Every reading is one step of the page's undo, as every correction, removed block and
+cut is.</p>
 <h2 id="the-line-pipeline">The line pipeline<a class="headerlink" href="#the-line-pipeline" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>Page → regions (RTMDet) → lines (YOLO) → text of each line (TrOCR or MiniCPM-OCR)
 </code></pre></div>
@@ -1872,9 +1901,10 @@ whole file, it holds it up to three times while it starts, and WebAssembly has 4
 2.3 GB, failed at every second start. The app therefore writes the graph anew, with the place in the file for each
 weight. The text is the same, and the browser's tab takes 4.5 GB instead of 8.1 while Tridis reads.</p>
 <p>The models are the profiles in <code>model-config.ts</code>. Their files are kept in parts of 32 MB, so that a download that breaks
-off goes on where it stopped (<code>model-cache.ts</code>). <code>model-store.ts</code> is the seam for where: the browser's Cache Storage, or a
-folder of the desktop app's on Linux, where the web view keeps 1 GB at most and one file can have 1.3. A store is asked by
-name only. To list one, WebKit reads every byte in it: that kept the window waiting for half a minute at each start.</p>
+off goes on where it stopped (<code>model-cache.ts</code>), and a part that was damaged on the disk is fetched again.
+<code>model-store.ts</code> is the seam for where: the browser's Cache Storage, or a folder of the desktop app's on Linux, where the
+web view keeps 1 GB at most and one file can have 1.3 (<code>src-tauri/src/models.rs</code>). A store is asked by name only. To list
+one, WebKit reads every byte in it: that kept the window waiting for half a minute at each start.</p>
 <p>Two things here look as if they could be simpler, and were measured:</p>
 <ul>
 <li><strong>Pictures are scaled as Pillow does it</strong> (<code>preprocessing.ts</code>), because the models were trained on pictures scaled so. A
@@ -2249,9 +2279,25 @@ and Helvetica: they are under the GNU General Public License. The computer's own
   graphics card at any time, when the computer wakes up or another program takes its memory. After two pages in a row it
   stops, says why, and offers to try again.</li>
 <li>A busy server (429 or 503) is asked again for a while, after the time it names. If it stays busy, or a proxy says that
-  nobody is behind it (502 or 504), the fault is the server's and not the page's: the reading stops as above, and "Try
-  again" goes on with what is left. A 500 is about the one page.</li>
-<li>A streamed answer that ends without saying why (<code>finish_reason</code>) is marked incomplete.</li>
+  nobody is behind it (502 or 504), the fault is the server's and not the page's. A 500 is about the one page.</li>
+<li><strong>What is only away is waited for</strong>: a server that does not answer or stays busy, and a model whose download was cut
+  off. The engine's phase is <code>away</code> then. It is tried again after five seconds, then after twice as long each time, up to
+  five minutes, and at once when the network is there again or the person comes back to the window
+  (<code>engine/absence.svelte.ts</code>). Whoever asked for the engine (<code>ready</code>) simply waits longer, so the pages keep their places
+  in the queue. Those that were in hand are read once more from their beginning. What a person has to put right, such as a
+  wrong key, stops the reading as above, and "Try again" goes on with what is left.</li>
+<li><strong>A server that only says nothing may be well or gone.</strong> A page can take minutes, and those of others may come first.
+  But a tunnel holds the connection to a server that is no longer there. So after a minute without a sign it is asked for
+  its models, and any answer will do. If it gives none for 14 minutes, it counts as away (<code>silence.ts</code> in
+  <code>@ra-atr/reading</code>). That is so long because a simple server answers nothing else while it works on a page.</li>
+<li><strong>The archive's pictures are waited for in the same way</strong> (<code>reading.picturesAway</code>). A page whose picture does not come
+  goes back to its place in the queue, and pages from a person's own files are read meanwhile. One picture alone says
+  little: the archive is away only when it gives none of three others from the volume either (<code>library.isStillToCome</code>).
+  If it gives them, it is asked once more for this one, and then the page has failed.</li>
+<li><strong>A streamed answer that ends without saying why</strong> (<code>finish_reason</code>) comes from a server that never says it, or from
+  one that is gone. WebKitGTK does not tell the two apart: when a server is killed between two pieces of its answer, the
+  body counts as whole there. So the app asks the server for its models. If it answers, the page is marked incomplete;
+  if not, the app waits for it and reads the page again.</li>
 <li>The runtime reports a lost card and full memory only on the console, so the workers listen there (<code>watchGpu</code>).</li>
 <li><strong>What nobody caught</strong> comes in at <code>log/faults.ts</code>: errors and failed promises, of the page and of every worker. What
   was given up on purpose and errors of browser extensions do not count. One notice tells of it, however often it happens
@@ -2308,12 +2354,19 @@ soon as it is read, and whoever asks for the volume again has the missing ones r
   can be seen and takes it back when that is hidden. WebKit refuses it until the person has pressed something, and within
   another page it needs that page's leave, which huggingface.co does not give. So it is asked for when the work starts,
   and again when the window comes back or something is pressed; where it cannot be had, the switch says why.</li>
+<li><strong>Whoever is in another window is told</strong> (<code>shell/bell.svelte.ts</code>), if they have asked for it: that a run is over, that
+  the engine has given up, and that a run has waited for five minutes. <code>notify.ts</code> shows it, as a page's
+  <a href="https://developer.mozilla.org/docs/Web/API/Notification">notification</a> or as the desktop app's. What is no longer so,
+  or has been seen because the person came back, is taken away again; the desktop app can do that only on Linux. A
+  browser asks for leave only when something was just pressed, and gives none to a page inside another site's. The
+  desktop app also shows on its icon, in the taskbar or the Dock, how much is done (<code>atWork.share</code>).</li>
 <li><strong>A tab behind others is not put to sleep</strong> while it holds a Web Lock. To save energy, Chrome
   <a href="https://developer.chrome.com/blog/freezing-on-energy-saver">freezes tabs</a> that have been hidden and silent for five
   minutes. For the desktop window on a Mac <code>backgroundThrottling</code> in <code>tauri.conf.json</code> is to do the same; it has not been
   tried there.</li>
 <li><strong>Closing the window asks first</strong>, but only while something would be lost. <code>shell/at-work.svelte.ts</code> says what that is,
-  and <code>askBeforeClosing</code> in <code>computer.ts</code> asks: a browser in words of its own, the desktop window in the app's.</li>
+  and <code>askBeforeClosing</code> in <code>computer.ts</code> asks: a browser in words of its own, the desktop window in the app's. That
+  window can be closed without an answer when the page has none to give (<code>src-tauri/src/closing.rs</code>).</li>
 </ul>
 <h2 id="what-the-browser-keeps">What the browser keeps<a class="headerlink" href="#what-the-browser-keeps" title="Permanent link">&para;</a></h2>
 <p>Nothing of it leaves the browser.</p>
@@ -2327,7 +2380,7 @@ soon as it is read, and whoever asks for the volume again has the missing ones r
 <tbody>
 <tr>
 <td>IndexedDB <code>ra-atr</code></td>
-<td>The open volumes, what was read on their pages, the pictures from the computer and all small pictures, each kind in a store of its own (<code>library/shelf.ts</code>). Pictures are written once: Safari drops the file behind a picture whose record is written over</td>
+<td>The open volumes, what was read on their pages, the pages' other texts, the pictures from the computer and all small pictures, each kind in a store of its own (<code>library/shelf.ts</code>). Pictures are written once: Safari drops the file behind a picture whose record is written over</td>
 </tr>
 <tr>
 <td>Cache Storage</td>
@@ -2354,11 +2407,16 @@ several.</p>
 <p>A browser may clear all of it when the disk is full, and Safari does so after seven days of use without a visit. The app
 asks it to keep the data (<code>navigator.storage.persist()</code>), and where it has not promised to, the tooltip of "Kept on this
 computer" says so.</p>
+<p>A new version of the app may need another store in the database. The browser adds it only when no window with an older
+version has the database open. The new window then says that it waits for the other one to be closed, and goes on by
+itself once it is. An older window that has lost the database to a newer version says that it keeps nothing any more, and
+offers to load that version (<code>shell/OtherWindows.svelte</code>).</p>
 <h3 id="a-volume-as-a-file">A volume as a file<a class="headerlink" href="#a-volume-as-a-file" title="Permanent link">&para;</a></h3>
 <p>With no server, a file is how a volume gets to another computer. <code>library/volume-file.ts</code> describes the format: a ZIP with
-the opened pictures as they were, and one JSON file per scan with the same record that IndexedDB has. <code>library/zip.ts</code>
-writes and reads it without holding it in memory: the pictures go in as the browser's own references to files, and are
-read when each is asked for. It writes 64-bit sizes where they are needed; a file of 4.5 GB was written and read.</p>
+the opened pictures as they were, one JSON file per scan with the same record that IndexedDB has, and one for each other
+text of its pages. <code>library/zip.ts</code> writes and reads it without holding it in memory: the pictures go in as the browser's
+own references to files, and are read when each is asked for. It writes 64-bit sizes where they are needed; a file of
+4.5 GB was written and read.</p>
 <ul>
 <li><strong>What a file says is not trusted.</strong> It may be damaged, or changed by somebody. <code>library/saved-shape.ts</code> has a rule for
   every field and makes a new record of those that pass. A page that lacks something is left out and named, and a field
@@ -2504,15 +2562,33 @@ so it is lit there and on the page. That holds for as long as the field has as m
 <code>cellOfWords</code> in <code>@ra-atr/document</code> says for all of the app which cell a word stands in. A cell that is pointed at in one
 place lights up in the other: on the page it is the box round its words, as no model gives the places of cells. A row is
 corrected cell by cell.</p>
+<p><strong>Two texts of a page stand beside each other</strong> in a view of their own (<code>workspace/CompareView.svelte</code>): a row for each
+line of the page, with what the other text has for it. One colour stands for what differs, in both texts and on the page.
+How sure the model was, the search and the filters are left out there, because they would point at other things.</p>
+<p><code>compareTexts</code> in <code>@ra-atr/document</code> goes through the words of both in reading order, whatever line they stand in: two
+models rarely break a page into the same lines. It looks for the fewest letters to change, and finds a line that the
+other text has in another place. How a word is divided at the end of a line does not count, as every transcription has
+its own sign for that.</p>
+<p>On the full screen (<code>FullComparison.svelte</code>) the page becomes a small map (<code>CompareMap.svelte</code>), and every line that
+differs has its piece of the page above it, all of them in one scale.</p>
+<p><strong>The readings of a volume are measured</strong> in a window of its own (<code>accuracy/Accuracy.svelte</code>). <code>accuracy/texts.ts</code> says
+which texts each page has and which of them can serve as the ground truth, <code>accuracy/measure.ts</code> compares them with
+<code>measureText</code> of <code>@ra-atr/document</code>, page by page, so that the window can be closed at any time. A text that a person has
+corrected still holds what the model had read (<code>asRead</code>), and that is what is measured. The figures are not kept: they
+are worked out anew each time. It takes about four seconds for a thousand scans with two readings each.</p>
 <p><strong>A box can be changed on the page.</strong> The chosen region has a frame whose edges and corners are pulled with the pointer
 or the arrow keys (<code>Frame.svelte</code> in the viewer's package), and a bar that moves it, has it read again or removes it. The
 page itself does not move meanwhile. After such a change a notice offers to take it back; it goes away with the change it
 speaks of (<code>workspace/change-notice.svelte.ts</code>).</p>
 <p><strong>Reading goes on out of sight.</strong> The header says how far a volume is on every page of the app, and a notice tells when a
 reading has ended while the person was elsewhere (<code>shell/ReadingEnds.svelte</code>).</p>
+<p><strong>What the app says by itself moves nothing.</strong> A start, a question, a lost server or a failure can last for hours. The
+notice about it lies over the pages, in the corner where the passing ones come (<code>shell/EngineNotice.svelte</code>), and those
+stack above it. A person can close it: the header's button still says it in short, and the dialog behind that in full.
+Only a page without a text says it itself, in the place where the text will be (<code>workspace/NoText.svelte</code>).</p>
 <p><strong>The three panes</strong> (<code>ui/panes/</code>) keep the sizes that a person gives them, in pixels, and can be shut. Until then the text
-gets what an upright page at full height leaves free, up to 800 pixels. On a phone held upright the text stands below the
-page instead of beside it, with sizes of its own.</p>
+gets what an upright page at full height leaves free, up to 800 pixels. In a window that is narrower than 768 pixels, and
+not much wider than high, the text stands below the page instead of beside it, with sizes of its own.</p>
 <p>How it is used, with all keys, is in <a href="../../getting-started/using/">Using ra-atr</a>.</p>
 <h3 id="for-everyone-to-use">For everyone to use<a class="headerlink" href="#for-everyone-to-use" title="Permanent link">&para;</a></h3>
 <ul>
@@ -2534,7 +2610,9 @@ the cut and the frame that a person pulls.</p>
 <p>It draws when something changes and otherwise rests. The settings menu can show how many frames a second it draws, and
 how long each takes on the processor and on the graphics card.</p>
 <p>Without WebGPU the same component draws the same page on a 2D canvas (<code>viewer/flat-picture.ts</code>), because the line models
-run without a graphics card and their pages must be seen.</p>
+run without a graphics card and their pages must be seen. It goes over to that canvas, too, when the browser loses the
+card and gets no other. WebKit on Linux skips pixels where a canvas draws a picture much smaller than it is, and pen
+strokes come out in pieces. <code>media/image/halves.ts</code> notices that and halves the picture first.</p>
 <h3 id="exports">Exports<a class="headerlink" href="#exports" title="Permanent link">&para;</a></h3>
 <p><code>@ra-atr/document</code> writes a page as plain text, Markdown, PDF, ALTO, PAGE, hOCR, TEI, CSV and JSON (<code>exportPages</code>), one
 file a page or one for the volume. Its tests check ALTO and PAGE against the formats' own schemas. A region's lines are
@@ -2552,6 +2630,18 @@ the three runs them together is in <code>hidden-text.ts</code>.</p>
 so.</p>
 <p>A format is a file in <code>packages/document/src/formats/</code> and a row in the table in <code>export.ts</code>; the dialog and its preview
 take it from there.</p>
+<h3 id="imports">Imports<a class="headerlink" href="#imports" title="Permanent link">&para;</a></h3>
+<p><code>readTranscription</code> in <code>@ra-atr/document</code> makes regions and lines of a file's bytes: PAGE XML of every version, ALTO from
+version 2 on, and plain text. A format is a file in <code>packages/document/src/import/</code> there. What is XML and no page, as the
+<code>mets.xml</code> that Transkribus puts beside its pages, gives nothing and is passed over.</p>
+<p><code>app/src/lib/transcriptions/</code> finds the scan for each file (<code>match.ts</code>) and puts the text on it (<code>take.ts</code>). A file goes by
+its own name first, then by the picture that it names, and among scans of one name to the one in the nearest folder. Its
+places are brought to the size of the scan here (<code>content.ts</code>). The text of an opening that is cut already is shared out
+between the two pages.</p>
+<p>An imported text is a text of the page like one that was read, with the file's name where the model's would stand
+(<code>made.file</code>). So it is compared, corrected, undone and saved like the others. Pictures that are opened together with their
+transcriptions get the texts before anything looks at the scans: one that has text is not cut by itself, and the page
+offers it instead.</p>
 
 
 
