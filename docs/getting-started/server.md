@@ -289,6 +289,8 @@ A new server is best written for this one. ra-atr asks `/v1/models` and `/v1/pro
 workbench can use the server too.
 
 - The protocol does not say that a browser has to be let in, so add the headers for that (CORS).
+- Answer `/v1/models` while a page is read, too. ra-atr asks for it after a minute of silence, to learn whether the
+  server is still there. If a server says nothing at all for a quarter of an hour, ra-atr takes it for gone.
 - What works together behind one of its models is up to the server, such as a line detector with a line reader after it.
 
 ### This project's GPU server

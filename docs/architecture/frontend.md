@@ -475,6 +475,10 @@ and Helvetica: they are under the GNU General Public License. The computer's own
   (`engine/absence.svelte.ts`). Whoever asked for the engine (`ready`) simply waits longer, so the pages keep their places
   in the queue. Those that were in hand are read once more from their beginning. What a person has to put right, such as a
   wrong key, stops the reading as above, and "Try again" goes on with what is left.
+- **A server that only says nothing may be well or gone.** A page can take minutes, and those of others may come first.
+  But a tunnel holds the connection to a server that is no longer there. So after a minute without a sign it is asked for
+  its models, and any answer will do. If it gives none for 14 minutes, it counts as away (`silence.ts` in
+  `@ra-atr/reading`). That is so long because a simple server answers nothing else while it works on a page.
 - **The archive's pictures are waited for in the same way** (`reading.picturesAway`). A page whose picture does not come
   goes back to its place in the queue, and pages from a person's own files are read meanwhile. One picture alone says
   little: the archive is away only when it gives none of three others from the volume either (`library.isStillToCome`).

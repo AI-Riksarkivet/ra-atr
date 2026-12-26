@@ -6,7 +6,7 @@ done, and how one sees that it is.
 - **Take a row** by writing your branch into its last column. **Finish it** by removing the row in the pull request that
   closes it: what was done is in the git history.
 - **Add a row** when something is left out or found on the way. The numbers of removed rows are not used again: the next
-  ones are RA-160, RA-234, RA-312 and RA-415.
+  ones are RA-161, RA-234, RA-312 and RA-415.
 - A row that waits for a decision names it (`D-…`). The decisions are the owner's.
 
 ## Decisions
@@ -64,6 +64,7 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 | RA-157 | take a transcription from Transkribus along and back again | the baselines in a PAGE XML file are there in the file that is exported, for the lines whose places are still the same. Today they are dropped | — | |
 | RA-158 | see what one has changed on a page | the text as the model had read it is one of the texts that a corrected page can be compared with | — | |
 | RA-159 | see any reading of a page beside the ground truth | in **Compare readings**, the figure of each reading opens that reading beside the ground truth. Today the page opens with the text that it has now, and another reading can only be compared with that one | — | |
+| RA-160 | read on a Mac with a server that takes its time | in Safari and in the desktop app, a page is read whose server says nothing for two minutes first. WebKit leaves the limit for that to macOS ([its source](https://github.com/WebKit/WebKit/blob/webkitgtk-2.50.6/Source/WebCore/platform/network/ResourceRequestBase.cpp#L45)), where it is 60 seconds. `fetch` cannot ask for more, `XMLHttpRequest` can. This is known from the source only: nobody has tried it on a Mac | — | |
 | RA-134 | use ra-atr where huggingface.co cannot be reached | the models are taken from an address that the site's operator names, or from files that a person chooses | — | |
 | RA-135 | have the newest desktop app | the app says that there is a newer version, and where it is | RA-111 | |
 | RA-141 | hear that the app breaks for many people at once | whoever runs it with telemetry gets alert rules beside the dashboard: models that do not start, servers that do not answer, pages that fail more often than usual | — | |

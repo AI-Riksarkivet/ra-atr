@@ -148,6 +148,7 @@ Behind other windows ra-atr reads on, but the computer may then go to sleep as i
 If the server stops answering, ra-atr waits and asks it again by itself: after five seconds, then less and less often, but
 at least every five minutes. The pages keep their places, and the reading goes on without a press when the server is back.
 So you can restart it, or leave a long reading alone overnight. It is the same when the download of a model breaks off.
+If a server hangs without a word, ra-atr takes it for gone after a quarter of an hour.
 
 ![The gallery of a volume, of which some pages are read. A notice in the corner says "The server has not answered since", and has the buttons "Try now" and "Read with something else"](../images/away.webp){ width="1080" height="484" loading=lazy }
 /// caption
