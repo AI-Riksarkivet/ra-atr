@@ -159,6 +159,7 @@ describe.each([
 		const start = async () => {
 			vi.resetModules();
 			made.sessions = 0;
+			vi.stubGlobal('addEventListener', () => {});
 			let onmessage = (_: { data: object }) => {};
 			const loaded = new Promise<void>((resolve, reject) => {
 				vi.stubGlobal('self', {

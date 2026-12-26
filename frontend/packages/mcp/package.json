@@ -12,7 +12,7 @@
 		"build": "vite build",
 		"compile": "bun run build && bun build --compile --minify --sourcemap src/main.ts --outfile dist/ra-atr-mcp",
 		"check": "tsc --noEmit && svelte-check --tsconfig ./view/tsconfig.json",
-		"test": "vitest run"
+		"test": "bun --bun vitest run"
 	},
 	"dependencies": {
 		"@modelcontextprotocol/ext-apps": "^2.2.0",

@@ -52,6 +52,7 @@ beforeEach(() => {
 		location: { origin: 'http://app.example' },
 		postMessage: (message: Message) => told.push(message),
 	});
+	vi.stubGlobal('addEventListener', () => {});
 	vi.stubGlobal('navigator', { gpu: {}, hardwareConcurrency: 4 });
 	return () => {
 		vi.unstubAllGlobals();
