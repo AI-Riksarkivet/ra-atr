@@ -9,7 +9,8 @@
 		"#lib/*": "./src/*"
 	},
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./halves": "./src/media/image/halves.ts"
 	},
 	"scripts": {
 		"check": "svelte-check --tsconfig ./tsconfig.json",

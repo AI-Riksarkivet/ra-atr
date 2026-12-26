@@ -1,5 +1,6 @@
 /** Pictures as the browser takes them in: their size, small copies, and parts of them. */
 import { partSize, type Part, type Size } from '@ra-atr/document';
+import { Halves } from '@ra-atr/page-viewer/halves';
 import { isUpright } from '@ra-atr/reading';
 import { jpegSize } from './jpeg-size.ts';
 
@@ -93,7 +94,7 @@ export async function smaller(
 		// Transparent parts of a PNG are paper, not black.
 		context.fillStyle = '#fff';
 		context.fillRect(0, 0, size.width, size.height);
-		context.drawImage(full, 0, 0, size.width, size.height);
+		context.drawImage(new Halves(full, full).at(scale), 0, 0, size.width, size.height);
 		return {
 			picture: await canvas.convertToBlob({ type: 'image/jpeg', quality }),
 			size,

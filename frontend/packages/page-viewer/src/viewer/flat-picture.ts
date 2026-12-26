@@ -6,6 +6,7 @@
  * Two canvases: the picture's, which the sliders filter as a whole, and one over it for what is drawn over the picture,
  * which keeps its colours.
  */
+import { Halves } from '#lib/media/image/halves.ts';
 import type { PictureSize } from '#lib/media/image/picture.ts';
 import { stillSize, type Still } from '#lib/media/image/still.ts';
 import type { View } from './view.ts';
@@ -17,6 +18,9 @@ const STILLS_ONLY = 'only still pictures are drawn without WebGPU';
 
 /** As the GPU's stage (`surface.ts` `MAX_CANVAS_RATIO`): past it a page costs more to draw and looks the same. */
 const MAX_RATIO = 1.5;
+
+/** How many pixels a canvas has for one of the page's, each way. */
+const pixelRatio = (): number => Math.min(MAX_RATIO, window.devicePixelRatio || 1);
 
 /** How a picture is shown. */
 export interface Adjust {
@@ -38,7 +42,7 @@ export class FlatPicture {
 	readonly #canvas: HTMLCanvasElement;
 	readonly #over: HTMLCanvasElement;
 	readonly #painters: Painter[] = [];
-	#image: Still | null = null;
+	#image: { size: { width: number; height: number }; halves: Halves } | null = null;
 	#size = { width: 1, height: 1 };
 	#view: View = { zoom: 1, panX: 0, panY: 0 };
 	#frame = 0;
@@ -61,8 +65,9 @@ export class FlatPicture {
 	async showStill(img: Still, _bytes: Blob, current: () => boolean): Promise<void> {
 		if ('decode' in img) await img.decode();
 		if (!current()) return;
-		this.#image = img;
-		const { width, height } = stillSize(img);
+		const size = stillSize(img);
+		this.#image = { size, halves: new Halves(img, size) };
+		const { width, height } = size;
 		this.onSized?.({ width, height, drawnWidth: width, drawnHeight: height });
 	}
 
@@ -102,8 +107,10 @@ export class FlatPicture {
 		const { zoom, panX, panY } = this.#view;
 		if (picture && this.#image) {
 			picture.imageSmoothingQuality = 'high';
-			const { width, height } = stillSize(this.#image);
-			picture.drawImage(this.#image, panX, panY, width * zoom, height * zoom);
+			const { size, halves } = this.#image;
+			const { width, height } = size;
+			const from = halves.at(zoom * pixelRatio());
+			picture.drawImage(from, panX, panY, width * zoom, height * zoom);
 		}
 		const over = this.#begin(this.#over);
 		if (over) for (const painter of this.#painters) painter(over, this.#view);
@@ -111,7 +118,7 @@ export class FlatPicture {
 
 	/** `canvas` emptied, at the stage's size, drawn on in CSS pixels. */
 	#begin(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
-		const ratio = Math.min(MAX_RATIO, window.devicePixelRatio || 1);
+		const ratio = pixelRatio();
 		const width = Math.round(this.#size.width * ratio);
 		const height = Math.round(this.#size.height * ratio);
 		if (canvas.width !== width) canvas.width = width;

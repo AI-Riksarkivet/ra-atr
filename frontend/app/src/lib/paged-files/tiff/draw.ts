@@ -1,4 +1,5 @@
 /** Draws a page of a TIFF. In a worker: it takes a tenth of a second and more. */
+import { Halves } from '@ra-atr/page-viewer/halves';
 import type { Drawn, Wanted } from '../index.ts';
 import { uprightFrom, uprightSize } from './orientation.ts';
 import { pageAt } from './pieces.ts';
@@ -29,7 +30,7 @@ export async function drawPage(
 		shown.imageSmoothingQuality = 'high';
 		shown.scale(across / full.width, down / full.height);
 		shown.transform(...uprightFrom(orientation, { width, height }));
-		shown.drawImage(stored.canvas, 0, 0);
+		shown.drawImage(new Halves(stored.canvas, page).at(scale), 0, 0, width, height);
 	}
 	return { picture: await shown.canvas.convertToBlob({ type: 'image/jpeg', quality }), full };
 }

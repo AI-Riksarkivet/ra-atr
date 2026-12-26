@@ -743,7 +743,8 @@ It draws when something changes and otherwise rests. The settings menu can show 
 how long each takes on the processor and on the graphics card.
 
 Without WebGPU the same component draws the same page on a 2D canvas (`viewer/flat-picture.ts`), because the line models
-run without a graphics card and their pages must be seen.
+run without a graphics card and their pages must be seen. WebKit on Linux skips pixels where a canvas draws a picture much
+smaller than it is, and pen strokes come out in pieces. `media/image/halves.ts` notices that and halves the picture first.
 
 ### Exports
 
