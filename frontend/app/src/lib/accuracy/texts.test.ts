@@ -1,0 +1,174 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { setLocale } from '#lib/i18n.svelte.ts';
+import { library, type Volume } from '#lib/library/library.svelte.ts';
+import { FROM_FILES } from '#lib/library/versions.ts';
+import { add, say } from './fixtures.ts';
+import {
+	besideOwn,
+	CHECKED,
+	isTruth,
+	nameOf,
+	countOf,
+	readingsOn,
+	textsIn,
+	yardsticksIn,
+	type Source,
+} from './texts.ts';
+
+const [LION, HTR] = ['Swedish Lion 2024', 'Swemotron-HTR'];
+
+let volume: Volume;
+beforeEach(() => {
+	setLocale('en');
+	library.remove('R1');
+	const size = { width: 1000, height: 1000 };
+	const pages = [1, 2, 3, 4].map((number) => ({ number, size }));
+	volume = library.addArchive({ id: 'R1', title: 'Volume', pages });
+	// Two texts of one page need two moments: their names are made of them.
+	let now = 1;
+	vi.spyOn(Date, 'now').mockImplementation(() => now++);
+});
+
+const yardsticks = () => yardsticksIn(textsIn(volume)).map(({ source, pages }) => [source, pages]);
+/** What is measured against it, and on how many pages. */
+const readings = (against: Source) =>
+	countOf(textsIn(volume).map((page) => readingsOn(page, against))).map(({ source, pages }) => [
+		source,
+		pages,
+	]);
+
+describe('ground truth', () => {
+	it('is what was brought along or checked; else two models only show how far they are apart', () => {
+		for (const page of volume.pages) say(page, { model: HTR, lines: ['a'] });
+		expect(yardsticks()).toEqual([]);
+		add(volume.pages[0], { model: LION, lines: ['b'] });
+		expect(yardsticks()).toEqual([
+			[LION, 1],
+			[HTR, 1],
+		]);
+		volume.pages[1].lines[0].checked = true;
+		volume.pages[2].lines[0].edited = true;
+		add(volume.pages[3], { file: '4.xml', lines: ['c'] });
+		expect(yardsticks()).toEqual([
+			[FROM_FILES, 1],
+			[CHECKED, 2],
+			[LION, 1],
+			[HTR, 1],
+		]);
+		expect(yardsticks().map(([source]) => isTruth(source as Source))).toEqual([
+			true,
+			true,
+			false,
+			false,
+		]);
+	});
+
+	it('is a page of which a person has seen every line, and not some of them', () => {
+		const [page] = volume.pages;
+		say(page, { model: HTR, lines: [{ text: 'a', checked: true }, 'b'] });
+		expect(yardsticks()).toEqual([]);
+		page.lines[1].edited = true;
+		expect(yardsticks()).toEqual([[CHECKED, 1]]);
+		// The model is measured against what they made of its own text.
+		expect(readings(CHECKED)).toEqual([[HTR, 1]]);
+	});
+
+	it('is not what a person has gone through in a text from a file: that is one already', () => {
+		const [page] = volume.pages;
+		say(page, { file: '1.xml', lines: [{ text: 'a', checked: true }] });
+		add(page, { model: HTR, lines: ['b'] });
+		expect(yardsticks()).toEqual([[FROM_FILES, 1]]);
+		expect(readings(FROM_FILES)).toEqual([[HTR, 1]]);
+	});
+
+	it('is the text that the person has put on the page, or else the last one', () => {
+		const [first, second] = volume.pages;
+		add(first, { file: 'old.xml', lines: ['b'] });
+		say(first, { model: HTR, lines: ['a'] });
+		const last = add(first, { file: 'new.xml', lines: ['c'] });
+		say(second, { file: 'old.xml', lines: ['b'] });
+		add(second, { file: 'new.xml', lines: ['c'] });
+		const [one, two] = textsIn(volume);
+		expect(one.texts.get(FROM_FILES)?.id).toBe(last.id);
+		expect(two.texts.get(FROM_FILES)).toBeNull();
+	});
+});
+
+describe('the readings', () => {
+	it('are those of other models, first the one that has read the most', () => {
+		for (const page of volume.pages) say(page, { model: HTR, lines: ['a'] });
+		add(volume.pages[0], { model: 'Tridis', lines: ['b'] });
+		for (const page of volume.pages.slice(0, 3)) add(page, { model: LION, lines: ['c'] });
+		expect(readings(HTR)).toEqual([
+			[LION, 3],
+			['Tridis', 1],
+		]);
+		expect(readings(LION)).toEqual([
+			[HTR, 3],
+			['Tridis', 1],
+		]);
+	});
+
+	it('are of one model where a server has it by another name', () => {
+		const [first, second] = volume.pages;
+		say(first, { model: HTR, lines: ['a'] });
+		say(second, { model: 'swemotron-htr', lines: ['a'] });
+		for (const page of [first, second]) add(page, { file: 'a.xml', lines: ['b'] });
+		expect(readings(FROM_FILES)).toEqual([[HTR, 2]]);
+	});
+
+	it('are each of the times that a model has read a page, the last of them first', () => {
+		const [first, second] = volume.pages;
+		for (const page of [first, second]) {
+			add(page, { file: 'a.xml', lines: ['right'] });
+			add(page, { model: HTR, lines: ['old'] });
+			say(page, { model: HTR, lines: ['new'] });
+		}
+		// Of this page the person has put the former text in its place again.
+		const later = add(first, { model: HTR, lines: ['newest'] });
+		const [[, two], [before, one], [twice]] = readings(FROM_FILES) as [Source, number][];
+		expect([two, one, readings(FROM_FILES).length]).toEqual([2, 2, 3]);
+		expect([HTR, before, twice].map(nameOf)).toEqual([
+			HTR,
+			`${HTR} (earlier reading)`,
+			`${HTR} (2 readings earlier)`,
+		]);
+		const [here, there] = textsIn(volume);
+		expect([here.texts.get(HTR)?.id, here.texts.get(before)]).toEqual([later.id, null]);
+		expect([there.texts.get(HTR), there.texts.has(twice)]).toEqual([null, false]);
+	});
+
+	it('are none of a page that is being read: its text is not all there', () => {
+		const [page] = volume.pages;
+		say(page, { model: HTR, lines: ['a'] });
+		add(page, { file: '1.xml', lines: ['b'] });
+		library.hold(page);
+		expect(yardsticks()).toEqual([]);
+		library.release(page);
+		expect(yardsticks()).toEqual([[FROM_FILES, 1]]);
+	});
+});
+
+it('each source has a name that says what it is', () => {
+	expect([FROM_FILES, CHECKED].map(nameOf)).toEqual([
+		'Imported transcriptions',
+		'Pages you have checked',
+	]);
+	expect(nameOf('Nemotron\nTridis')).toBe('Nemotron, Tridis');
+	expect(nameOf('')).toBe('Model not known');
+});
+
+it('beside the page’s text stands the right one, or where the page has that, what was read', () => {
+	const [first, second, third] = volume.pages;
+	say(first, { model: HTR, lines: ['a'] });
+	const right = add(first, { file: '1.xml', lines: ['b'] });
+	say(second, { file: '2.xml', lines: ['b'] });
+	const read = add(second, { model: HTR, lines: ['a'] });
+	say(third, { model: HTR, lines: [{ text: 'a', checked: true }] });
+	const [one, two, three] = textsIn(volume);
+	expect(besideOwn(one, FROM_FILES, HTR)?.id).toBe(right.id);
+	expect(besideOwn(two, FROM_FILES, HTR)?.id).toBe(read.id);
+	// What was read is in the lines of the same text.
+	expect(besideOwn(three, CHECKED, HTR)).toBeNull();
+});

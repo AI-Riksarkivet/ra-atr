@@ -299,6 +299,13 @@ describe('a line that only the other text has', () => {
 	});
 });
 
+it('how much of the other text the page has otherwise', () => {
+	compare(content(['Kära Svster', 'jag mår']), content(['Kära Syster', 'jag mår']));
+	expect(compared.share).toEqual({ letters: 1 / 'Kära Syster jag mår'.length, words: 1 / 4 });
+	compare(content(['Kära']), { groups: [], lines: [] });
+	expect(compared.share).toEqual({ letters: 4, words: 1 });
+});
+
 describe('the cut that is pointed at', () => {
 	const cut = (y: number, isSame: boolean) =>
 		({ place: { x: 100, y, w: 500, h: 40 }, pair: { isSame }, words: [] }) as unknown as Cut;

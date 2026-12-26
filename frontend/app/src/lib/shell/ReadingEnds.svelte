@@ -12,12 +12,14 @@
 	import { foundNothing, resultOf } from '#lib/engine/page-status.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
+	import { library } from '#lib/library/library.svelte.ts';
 	import { opened } from '#lib/opened.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { comparing } from '#lib/workspace/comparing.svelte.ts';
 	import { endingOf } from './ending.ts';
 	import { engineDialog } from './engine-dialog.svelte.ts';
+	import { volumeActions } from './volume-actions.svelte.ts';
 
 	/**
 	 * Each takes the place of the one before, of which nothing is left in it. It stays this long, in milliseconds, and waits
@@ -28,6 +30,7 @@
 		duration: 10_000,
 		description: undefined,
 		action: undefined,
+		cancel: undefined,
 	};
 
 	let said = $state('');
@@ -56,6 +59,15 @@
 		const isOne = pages.every(({ volumeId }) => volumeId === first.volumeId);
 		const isThere = opened.volumeId === first.volumeId && !opened.page;
 		return isOne && !isThere ? () => void goto(resolve(volumePath(first.volumeId))) : undefined;
+	}
+
+	/** To how the readings compare, where several pages of a volume have had a text before. */
+	function comparisonOf(pages: readonly ImageDocument[]) {
+		const volume = library.volumeOf(pages[0]);
+		const isOne = pages.every(({ volumeId }) => volumeId === volume?.id);
+		const isAny = pages.length > 1 && pages.some((page) => library.versionsOf(page).length > 0);
+		if (!volume || !isOne || !isAny) return;
+		return { label: t('accuracy'), onClick: () => volumeActions.ask('accuracy', volume) };
 	}
 
 	function tell(): void {
@@ -94,10 +106,13 @@
 			})),
 		);
 		const go = wayTo(done);
+		const show = go && { label: t('show'), onClick: go };
+		const compare = comparisonOf(done);
 		toast[kind](title, {
 			...notice,
 			description,
-			action: go && { label: t('show'), onClick: go },
+			action: show ?? compare,
+			cancel: show && compare,
 		});
 	}
 

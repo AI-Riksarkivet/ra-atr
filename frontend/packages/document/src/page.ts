@@ -67,6 +67,10 @@ export interface Line {
 export const isSeen = ({ edited, checked }: Pick<Line, 'edited' | 'checked'>): boolean =>
 	!!edited || !!checked;
 
+/** What the model read there, before a person changed it: '' for a line that only a person has seen. */
+export const asRead = ({ text, read, edited }: Pick<Line, 'text' | 'read' | 'edited'>): string =>
+	edited ? (read ?? '') : text;
+
 export interface LineWord {
 	text: string;
 	bbox: Rect;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareTexts, type Comparison } from './compare.ts';
+import { compareTexts, inAll, measureText, type Comparison } from './compare.ts';
 
 /** Each line with what differs in [brackets], and the other text's below it where it is not the same. */
 function shown(comparison: Comparison, text: readonly string[]): string[] {
@@ -242,4 +242,50 @@ it('counts as the plain way does, however the two are cut into lines', () => {
 		const kept = compared.flatMap((line) => line.other.text.split(' ')).filter(Boolean);
 		expect(kept.sort()).toEqual(other.toSorted());
 	}
+});
+
+describe('how much of a text is wrong', () => {
+	it('is counted in characters and in words of the right one', () => {
+		const right = ['Stockholm den 5 maj', 'Kära Syster'];
+		// Two letters are changed, one is missing, and one word is too many.
+		const { wrong, of } = measureText(['Stockhulm den 5 mal', 'Kra Syster jag'], right);
+		expect(wrong).toEqual({ letters: 3 + ' jag'.length, words: 4 });
+		expect(of).toEqual({ letters: 'Stockholm den 5 maj Kära Syster'.length, words: 6 });
+		expect(measureText(right, right).wrong).toEqual({ letters: 0, words: 0 });
+	});
+
+	it('is all of it where nothing was read, and as much as was read where there is nothing', () => {
+		const right = ['Kära Syster'];
+		expect(measureText([], right)).toMatchObject({ wrong: { letters: 11, words: 2 } });
+		const blank = measureText(right, []);
+		expect([blank.wrong, blank.of]).toEqual([
+			{ letters: 11, words: 2 },
+			{ letters: 0, words: 0 },
+		]);
+	});
+
+	it('is counted with the order of the lines and without', () => {
+		const right = ['Protokoll hållet vid tinget', 'den femte maj i Upsala', 'Närvarande nämndemän'];
+		const [first, second, third] = right;
+		const { wrong, inOrder } = measureText([third!, first!, second!], right);
+		expect(wrong).toEqual({ letters: 0, words: 0 });
+		expect(inOrder.words).toBe(4);
+		expect(inOrder.letters).toBeGreaterThan(0);
+		// Nothing stands in another place: both are the same.
+		const other = measureText([first!, 'den sjette maj i Upsala', third!], right);
+		expect(other.inOrder).toBe(other.wrong);
+	});
+
+	it('is counted over several pages by their length', () => {
+		const [short, long] = [
+			measureText(['ab'], ['ax']),
+			measureText(['Kära Syster och Broder'], ['Kära Syster och Broder']),
+		];
+		expect(inAll([short, long])).toEqual({
+			wrong: { letters: 1, words: 1 },
+			inOrder: { letters: 1, words: 1 },
+			of: { letters: 24, words: 5 },
+		});
+		expect(inAll([])).toMatchObject({ of: { letters: 0, words: 0 } });
+	});
 });

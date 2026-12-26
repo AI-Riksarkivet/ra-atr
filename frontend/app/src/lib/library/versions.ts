@@ -3,6 +3,7 @@
  * stands on it, since the scan may have been made into other pages after it was read.
  */
 import { isSamePart, isSeen, partSize, wholeOf, type Part } from '@ra-atr/document';
+import { titleOf } from '@ra-atr/reading';
 import { moveText } from '#lib/scans/move-text.ts';
 import type { ImageDocument, TextVersion } from '#lib/types.ts';
 import { linesInOrder, type Content } from './content.ts';
@@ -21,6 +22,16 @@ export const aboutText = (text: Content): Omit<TextVersion, 'id'> => ({
 	seen: text.lines.filter(isSeen).length,
 });
 export const versionOf = (text: Content, id: string): TextVersion => ({ id, ...aboutText(text) });
+
+/**
+ * Where the text of a page is from: the models that have read it, each in a line, or this. A model is told by what it is
+ * called: it is the same one in the browser and on a server.
+ */
+export type Origin = string;
+export const FROM_FILES: Origin = '\n';
+/** What texts of several pages have in common: that the same models have read them, or that they were loaded. */
+export const originOf = ({ made, models }: Pick<TextVersion, 'made' | 'models'>): Origin =>
+	made?.file === undefined ? models.map(titleOf).join('\n') : FROM_FILES;
 
 /** So much of a page a text is of that is one of the page's. That of one half of an opening is none of the whole. */
 const COVERS = 2 / 3;

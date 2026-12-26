@@ -1,12 +1,13 @@
 <script lang="ts">
-	// What a volume's menu opens: its new name, the transcriptions to import, its export, and whether to remove it with
-	// what was read.
+	// What a volume's menu opens: its new name, the transcriptions to import, how much of what was read is wrong, its
+	// export, and whether to remove it with what was read.
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { AlertDialog } from '@ui-kit/core/alert-dialog';
 	import { Button, buttonVariants } from '@ui-kit/core/button';
 	import { Dialog } from '@ui-kit/core/dialog';
 	import { Input } from '@ui-kit/core/input';
+	import AccuracyDialog from '#lib/accuracy/AccuracyDialog.svelte';
 	import { amountOf } from '#lib/amounts.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -54,6 +55,7 @@
 <ImportDialog bind:open={() => actions.asking === 'import', () => actions.done()} />
 
 {#if volume}
+	<AccuracyDialog bind:open={() => actions.asking === 'accuracy', () => actions.done()} {volume} />
 	<ExportDialog bind:open={() => actions.asking === 'export', () => actions.done()} {volume} />
 {/if}
 

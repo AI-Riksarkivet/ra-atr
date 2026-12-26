@@ -55,6 +55,14 @@ const { db, shelf } = vi.hoisted(() => {
 		},
 		text: async (id: string, number: number, version: string) =>
 			structuredClone(db.texts.get(`${keyOf(id, number)}/${version}`)),
+		texts: async (volumeId: string, from: number, to: number) =>
+			structuredClone(
+				[...db.texts].flatMap(([key, text]) => {
+					const [volume, number, id] = key.split('/');
+					const isAsked = volume === volumeId && Number(number) >= from && Number(number) <= to;
+					return isAsked ? { volumeId, pageNumber: Number(number), id, text } : [];
+				}),
+			),
 		close: () => void (db.isClosed = true),
 		keepPicture: async (id: string, number: number, picture: Blob) => {
 			await Promise.resolve();
@@ -388,6 +396,28 @@ describe('the versions of a page', () => {
 		db.takes = () => true;
 		await vi.advanceTimersByTimeAsync(10_000);
 		expect([window.library.keeps, [...db.texts.keys()]]).toEqual([true, [`R1/1/${id}`]]);
+	});
+
+	it('are given for several pages at once, those that are kept and those that are not yet', async () => {
+		const { library, page } = await first();
+		const { pages } = library.volume('R1')!;
+		const put = (on: number, at: number) =>
+			library.putVersion(pages[on], { ...contentOf(page()), made: { at } })!;
+		const keep = () => {
+			for (const page of pages) library.changed(page);
+			return library.keepNow();
+		};
+		const [one, gone] = [put(0, 1), put(1, 2)];
+		await keep();
+		library.putVersion(pages[1], null, gone);
+		const [two, three] = [put(0, 3), put(1, 4)];
+		const asked = library.versionTexts(pages);
+		// They come to the others while those are being fetched.
+		await keep();
+		const textOf = await asked;
+		const at = (on: number, version: { id: string }) => textOf(pages[on], version)?.made?.at;
+		expect([at(0, one), at(0, two), at(1, three), at(1, gone)]).toEqual([1, 3, 4, undefined]);
+		expect((await library.versionTexts([]))(page(), one)).toBeNull();
 	});
 
 	it('go with their volume', async () => {

@@ -48,12 +48,18 @@ const COLUMNS = [
 	'height',
 ];
 
+type Value = string | number | null | undefined;
+
 /** A value in a row. One that a spreadsheet would run as a formula is kept as text by the apostrophe before it. */
-function cell(value: string | number | null | undefined): string {
+function cell(value: Value): string {
 	if (typeof value !== 'string') return value === null || value === undefined ? '' : String(value);
 	const text = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
 	return /[",\n\r\t]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
+
+/** Rows for a spreadsheet, the names of the columns first. The mark at the start tells it that the file is UTF-8. */
+export const csvOf = (rows: readonly (readonly Value[])[]): string =>
+	`\ufeff${rows.map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
 
 export function joinCsv(pages: readonly Page[]): string {
 	const rows = pages.flatMap((page) =>
@@ -74,8 +80,7 @@ export function joinCsv(pages: readonly Page[]): string {
 			]),
 		),
 	);
-	// The mark at the start tells a spreadsheet that the file is UTF-8.
-	return `\ufeff${[COLUMNS, ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
+	return csvOf([COLUMNS, ...rows]);
 }
 
 export const writeCsv = (page: Page): string => joinCsv([page]);

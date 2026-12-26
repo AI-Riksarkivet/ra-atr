@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setLocale } from '#lib/i18n.svelte.ts';
-import { amountOf, listOf, megabytes, partOf } from './amounts.ts';
+import { amountOf, listOf, megabytes, partOf, percentOf } from './amounts.ts';
 
 afterEach(() => setLocale('en'));
 
@@ -42,6 +42,16 @@ describe('partOf', () => {
 		setLocale('en');
 		expect(partOf('lines', 3, 5)).toBe('3 of 5 lines');
 		expect(partOf('lines', 5, 5)).toBe('5 lines');
+	});
+});
+
+describe('percentOf', () => {
+	it('has one decimal, and says of very little that there is some', () => {
+		setLocale('en');
+		expect([0.0544, 1, 1.25, 0].map(percentOf)).toEqual(['5.4 %', '100.0 %', '125.0 %', '0 %']);
+		expect([0.0004, 0.0005].map(percentOf)).toEqual(['< 0.1 %', '0.1 %']);
+		setLocale('sv');
+		expect([0.0544, 0.0004].map(percentOf)).toEqual(['5,4 %', '< 0,1 %']);
 	});
 });
 

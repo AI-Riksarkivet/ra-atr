@@ -1228,6 +1228,11 @@ const translations = {
 		en: 'Read the page again, with another model for example, or import a transcription. Then you can compare the two texts.',
 		sv: 'Läs sidan igen, till exempel med en annan modell, eller importera en transkription. Sedan kan du jämföra de två texterna.',
 	},
+	'compare.share': { en: '{share} of the characters', sv: '{share} av tecknen' },
+	'compare.share.about': {
+		en: '{letters} of the characters and {words} of the words are not the same in the two texts',
+		sv: '{letters} av tecknen och {words} av orden är inte desamma i de två texterna',
+	},
 	'compare.lines.one': {
 		en: '{n} of {total} lines differs',
 		sv: '{n} av {total} rader olik',
@@ -1256,6 +1261,83 @@ const translations = {
 	'compare.map.width': { en: 'Width of the map', sv: 'Kartans bredd' },
 	'compare.map.height': { en: 'Height of the map', sv: 'Kartans höjd' },
 	'compare.map.show': { en: 'Show the map', sv: 'Visa kartan' },
+
+	// How much of what was read of a volume is wrong
+	accuracy: { en: 'Compare readings', sv: 'Jämför läsningar' },
+	'accuracy.truth': { en: 'Ground truth', sv: 'Ground truth' },
+	'accuracy.what.files': {
+		en: 'How much each model got wrong. The transcriptions that you imported are taken as right.',
+		sv: 'Hur mycket varje modell läste fel. Transkriptionerna som du har importerat räknas som rätt.',
+	},
+	'accuracy.what.checked': {
+		en: 'How much each model got wrong. The pages that you have checked are taken as right.',
+		sv: 'Hur mycket varje modell läste fel. Sidorna som du har granskat räknas som rätt.',
+	},
+	'accuracy.what.apart': {
+		en: 'Without ground truth this shows how far the readings differ, not which of them is wrong.',
+		sv: 'Utan ground truth visar det här hur mycket läsningarna skiljer sig åt, inte vilken av dem som är fel.',
+	},
+	'accuracy.what.how': {
+		en: 'To find that out, import transcriptions or check pages yourself.',
+		sv: 'För att ta reda på det kan du importera transkriptioner eller granska sidor själv.',
+	},
+	'accuracy.without': { en: 'None, compare with {name}', sv: 'Ingen, jämför med {name}' },
+	'accuracy.files': { en: 'Imported transcriptions', sv: 'Importerade transkriptioner' },
+	'accuracy.checked': { en: 'Pages you have checked', sv: 'Sidor som du har granskat' },
+	'accuracy.before.one': { en: '{name} (earlier reading)', sv: '{name} (tidigare läsning)' },
+	'accuracy.before.many': {
+		en: '{name} ({n} readings earlier)',
+		sv: '{name} ({n} läsningar tidigare)',
+	},
+	'accuracy.page': { en: 'Page', sv: 'Sida' },
+	'accuracy.letters': { en: 'Wrong characters', sv: 'Fel tecken' },
+	'accuracy.letters.apart': { en: 'Characters that differ', sv: 'Tecken som skiljer sig' },
+	'accuracy.letters.about': {
+		en: 'How many characters are different, missing or extra, for every 100 characters of {text}. Capitals, accents and punctuation count. Also called CER.',
+		sv: 'Hur många tecken som är annorlunda, saknas eller är för många, för varje 100 tecken i {text}. Versaler, accenter och skiljetecken räknas. Kallas också CER.',
+	},
+	'accuracy.words': { en: 'Wrong words', sv: 'Fel ord' },
+	'accuracy.words.apart': { en: 'Words that differ', sv: 'Ord som skiljer sig' },
+	'accuracy.words.about': {
+		en: 'The same for every 100 words. One wrong character makes the whole word wrong. Also called WER.',
+		sv: 'Detsamma för varje 100 ord. Ett enda fel tecken gör hela ordet fel. Kallas också WER.',
+	},
+	'accuracy.of.truth': { en: 'the ground truth', sv: 'ground truth' },
+	'accuracy.of.other': { en: 'the other text', sv: 'den andra texten' },
+	'accuracy.each': { en: 'All pages that each has read', sv: 'Alla sidor som var och en har läst' },
+	'accuracy.pages': { en: 'Wrong characters on each page', sv: 'Fel tecken på varje sida' },
+	'accuracy.pages.apart': {
+		en: 'Characters that differ on each page',
+		sv: 'Tecken som skiljer sig på varje sida',
+	},
+	'accuracy.left.one': {
+		en: '{n} page is left out: only a part of it was read.',
+		sv: '{n} sida är inte med: bara en del av den lästes.',
+	},
+	'accuracy.left.many': {
+		en: '{n} pages are left out: only a part of them was read.',
+		sv: '{n} sidor är inte med: bara en del av dem lästes.',
+	},
+	'accuracy.common.one': {
+		en: 'The page that {who} have read',
+		sv: 'Den sida som {who} har läst',
+	},
+	'accuracy.common.many': {
+		en: 'The {n} pages that {who} have read',
+		sv: 'De {n} sidor som {who} har läst',
+	},
+	'accuracy.common.all': { en: 'all', sv: 'alla' },
+	'accuracy.order': {
+		en: 'Count lines in another order as wrong',
+		sv: 'Räkna rader i annan ordning som fel',
+	},
+	'accuracy.none': { en: 'Nothing to compare yet', sv: 'Inget att jämföra än' },
+	'accuracy.none.how': {
+		en: 'To see how much a model got wrong, import transcriptions of these pages, or check some of them yourself. To see how far two models differ, read the volume again with another one.',
+		sv: 'För att se hur mycket en modell läste fel, importera transkriptioner av sidorna eller granska några av dem själv. För att se hur mycket två modeller skiljer sig åt, läs volymen igen med en annan.',
+	},
+	'accuracy.working': { en: 'Comparing the pages', sv: 'Jämför sidorna' },
+	'accuracy.save': { en: 'Save as CSV', sv: 'Spara som CSV' },
 	filter: { en: 'Filter', sv: 'Filter' },
 	'filter.clear': { en: 'Show all', sv: 'Visa allt' },
 	'filter.any': { en: 'all', sv: 'alla' },

@@ -299,11 +299,13 @@ export interface PlannedRead {
 	asTable?: boolean;
 }
 
-const readOf = ({ reads }: ImageDocument, { readId }: LineGroup): PageRead | undefined =>
+type Read = Pick<ImageDocument, 'groups' | 'reads'>;
+
+const readOf = ({ reads }: Read, { readId }: LineGroup): PageRead | undefined =>
 	reads?.find(({ id }) => id === readId);
 
 /** Whether all that is on the page are regions that a person drew or gave another box: they are what is read again. */
-export const isOfRegions = (doc: ImageDocument): boolean =>
+export const isOfRegions = (doc: Read): boolean =>
 	doc.groups.length > 0 &&
 	doc.groups.every((group) => {
 		const read = readOf(doc, group);

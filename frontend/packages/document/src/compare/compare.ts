@@ -130,11 +130,17 @@ function stepsIn({ a: some, b: others }: Part, a: readonly Word[], b: readonly W
 
 const total = (steps: readonly Step[]): number => steps.reduce((sum, { cost }) => sum + cost, 0);
 
+/** Both texts whole, in their own order. */
+const allOf = (a: readonly Word[], b: readonly Word[]): Part => ({
+	a: [...a.keys()],
+	b: [...b.keys()],
+});
+
 /** The steps between two texts, the parts that they are compared in, and the lines that the other one has elsewhere. */
 function between(a: readonly Word[], b: readonly Word[]) {
 	const places = (words: readonly Word[], isWanted: (line: number) => boolean): number[] =>
 		words.flatMap(({ line }, at) => (isWanted(line) ? [at] : []));
-	const whole: Part = { a: places(a, () => true), b: places(b, () => true) };
+	const whole = allOf(a, b);
 	const inOrder = stepsIn(whole, a, b);
 	const pairs = linesMoved(inOrder, a, b);
 	const [ofA, ofB] = [new Set(pairs.map(([one]) => one)), new Set(pairs.map(([, one]) => one))];
@@ -249,6 +255,37 @@ const amountOf = (words: readonly Word[]): Amount => ({
 	letters: joined(words).length,
 	words: words.length,
 });
+
+/** How much of a text is wrong. */
+export interface Measured {
+	/** As much as `compareTexts` finds to be apart: that a line stands in another place does not count. */
+	wrong: Amount;
+	/** The same where that counts, as in the usual error rates of a whole page (CER, WER). */
+	inOrder: Amount;
+	/** How long the right text is. */
+	of: Amount;
+}
+
+/** Measure a text against the right one of the same page, both given by their lines in reading order. */
+export function measureText(text: readonly string[], right: readonly string[]): Measured {
+	const [a, b] = [wordsOf(text), wordsOf(right)];
+	const { parts, moved } = between(a, b);
+	const wrong = amountApart(parts, a, b);
+	const inOrder = moved.size > 0 ? amountApart([allOf(a, b)], a, b) : wrong;
+	return { wrong, inOrder, of: amountOf(b) };
+}
+
+/** Several pages as one text: a long page counts for more than a short one. */
+export function inAll(pages: Iterable<Measured>): Measured {
+	const none = (): Amount => ({ letters: 0, words: 0 });
+	const all: Measured = { wrong: none(), inOrder: none(), of: none() };
+	for (const page of pages)
+		for (const what of ['wrong', 'inOrder', 'of'] as const) {
+			all[what].letters += page[what].letters;
+			all[what].words += page[what].words;
+		}
+	return all;
+}
 
 /** Compare a text with another one of the same page, both given by their lines in reading order. */
 export function compareTexts(text: readonly string[], other: readonly string[]): Comparison {

@@ -526,6 +526,28 @@ class Library {
 		return (await this.#shelf?.text(volumeId, pageNumber, id).catch(() => null)) ?? null;
 	}
 
+	/** The same for all versions of several pages of a volume, given in their order: asked for one by one they take long. */
+	async versionTexts(
+		pages: readonly ImageDocument[],
+	): Promise<(page: ImageDocument, version: Pick<TextVersion, 'id'>) => Content | null> {
+		const [first, last] = [pages[0], pages.at(-1)];
+		if (!first || !last) return () => null;
+		// Those that are not kept yet may be by the time that the others are here.
+		const texts = new Map(
+			pages.map((page) => {
+				const scan = scanId(page.volumeId, page.pageNumber);
+				return [scan, new Map(this.#texts.get(scan))];
+			}),
+		);
+		const kept = this.#shelf?.texts(first.volumeId, first.pageNumber, last.pageNumber);
+		for (const { volumeId, pageNumber, id, text } of (await kept?.catch(() => null)) ?? []) {
+			const its = texts.get(scanId(volumeId, pageNumber));
+			if (its && !its.has(id)) its.set(id, text);
+		}
+		return ({ volumeId, pageNumber }, { id }) =>
+			texts.get(scanId(volumeId, pageNumber))?.get(id) ?? null;
+	}
+
 	/**
 	 * Keep the text as one of the page's other texts, in place of `old` where that is given; with no text, that is gone.
 	 * Whoever calls this says that the page has changed: it is kept with it.

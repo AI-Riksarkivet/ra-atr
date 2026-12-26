@@ -36,6 +36,18 @@ export function listOf(names: readonly string[]): string {
 	return new Intl.ListFormat(getLocale()).format(named);
 }
 
+/** `5.4 %`, of a share from 0 to 1. What is too little to be written so is not nothing: `< 0.1 %`. */
+export function percentOf(share: number): string {
+	const isLess = share > 0 && share < 0.0005;
+	const amount = isLess ? 0.1 : 100 * share;
+	const digits = share === 0 ? 0 : 1;
+	const said = amount.toLocaleString(getLocale(), {
+		minimumFractionDigits: digits,
+		maximumFractionDigits: digits,
+	});
+	return `${isLess ? '< ' : ''}${said} %`;
+}
+
 /** `3 of 5 lines`; all of them: `5 lines`. */
 export const partOf = (what: 'lines' | 'pages', n: number, total: number): string =>
 	n < total ? t(`${what}.some`, { n, total }) : amountOf(what, total);

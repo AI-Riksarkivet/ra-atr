@@ -21,19 +21,24 @@ export {
 export { fromBase64, toBase64 } from './base64.ts';
 export {
 	compareTexts,
+	inAll,
+	measureText,
 	type Amount,
 	type Apart,
 	type ComparedLine,
 	type Comparison,
+	type Measured,
 } from './compare/compare.ts';
 export type { Transcription } from './import/blocks.ts';
 export { readTranscription, TRANSCRIPTIONS } from './import/import.ts';
 export { cellOfWords, classKey, isHeading, isTable, tableRows } from './blocks.ts';
 export { certaintyOf, certaintyOver, UNSURE_LINE, UNSURE_WORD } from './certainty.ts';
+export { csvOf } from './formats/data.ts';
 export type { PageImage } from './formats/pdf.ts';
 export { byKind, kindName, kindsOn, type Locale } from './kinds.ts';
 export { writeMarkdown as pageMarkdown, writeText as pageText } from './formats/text.ts';
 export {
+	asRead,
 	boundsOf,
 	centredIn,
 	isSeen,

@@ -4,10 +4,11 @@
 	import { Button } from '@ui-kit/core/button';
 	import { ChevronDown, ChevronUp, FoldVertical, UnfoldVertical } from '@lucide/svelte';
 	import type { PageTarget } from '@ra-atr/page-viewer';
-	import { amountOf } from '#lib/amounts.ts';
+	import { amountOf, percentOf } from '#lib/amounts.ts';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
 	import type { Rect } from '#lib/types.ts';
+	import { tip } from '#lib/ui/tips/index.ts';
 	import { comparing } from './comparing.svelte.ts';
 	import type { TextView } from './text-view.svelte.ts';
 
@@ -31,14 +32,27 @@
 </script>
 
 {#if compared}
-	{const { count, total } = $derived(compared)}
-	<span class="truncate text-sm font-medium tabular-nums" data-compare-amount>
+	{const { count, total, share } = $derived(compared)}
+	<span
+		class="truncate text-sm font-medium tabular-nums"
+		{...count > 0 &&
+			tip(
+				t('compare.share.about', {
+					letters: percentOf(share.letters),
+					words: percentOf(share.words),
+				}),
+			)}
+		data-compare-amount
+	>
 		{#if count === 0}
 			{t(compared.isMoved ? 'compare.moved' : 'compare.same')}
 		{:else}
 			<span class="@max-[46rem]/text:hidden"
 				>{amountOf('compare.lines', count, { total: total.toLocaleString(getLocale()) })}</span
-			><span class="@min-[46rem]/text:hidden">{amountOf('compare.few', count)}</span>
+			><span class="@min-[46rem]/text:hidden">{amountOf('compare.few', count)}</span><span
+				class="text-muted-foreground font-normal @max-[60rem]/text:hidden"
+				>{` · ${t('compare.share', { share: percentOf(share.letters) })}`}</span
+			>
 		{/if}
 	</span>
 	{#if count > 0}

@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { partsOf, wholeOf } from '@ra-atr/document';
 import type { Line } from '#lib/types.ts';
 import { linesInOrder, type Content } from './content.ts';
-import { aboutText, isOn, isSameAgain, textOn, versionOf } from './versions.ts';
+import {
+	aboutText,
+	FROM_FILES,
+	isOn,
+	isSameAgain,
+	originOf,
+	textOn,
+	versionOf,
+} from './versions.ts';
 
 const size = { width: 2000, height: 1000 };
 const [left, right] = partsOf({ as: 'pages', turn: 0, at: 0.5 }, size);
@@ -50,6 +58,15 @@ it('what is known of a text is what has read it, how long it is, and what a pers
 		made,
 		...known,
 	});
+});
+
+it('texts of several pages are of one origin where the same model has read them, wherever it ran', () => {
+	const read = (...models: string[]) => originOf({ models });
+	expect(read('swemotron-htr')).toBe(read('Swemotron-HTR'));
+	expect(read('Swemotron-HTR')).not.toBe(read('Swemotron-HTR', 'Tridis'));
+	expect(originOf({ models: ['Tridis'], made: { at: 5 } })).toBe(read('Tridis'));
+	// What is in a file may be by the same model: that is not known.
+	expect(originOf({ models: ['Tridis'], made: { at: 5, file: '0001.xml' } })).toBe(FROM_FILES);
 });
 
 describe('a text is one of a page’s', () => {

@@ -1,7 +1,7 @@
 /** What a menu asks to do with a volume. The dialogs that ask back stand once, in the app's frame. */
 import type { Volume } from '#lib/library/library.svelte.ts';
 
-export type VolumeAction = 'rename' | 'import' | 'export' | 'remove';
+export type VolumeAction = 'rename' | 'import' | 'accuracy' | 'export' | 'remove';
 
 class VolumeActions {
 	/** Kept when its dialog closes, which still shows it on the way out. */

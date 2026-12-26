@@ -6,6 +6,7 @@ import {
 	compareTexts,
 	placeOfLine,
 	wordsWithin,
+	type Amount,
 	type ComparedLine,
 	type Comparison,
 	type Find,
@@ -135,6 +136,14 @@ export class ComparedPage {
 	readonly total: number = $derived(this.#pairs.length);
 	/** How many of them the two do not have alike. */
 	readonly count: number = $derived(this.#pairs.filter(({ isSame }) => !isSame).length);
+	/** Which part of the other text the page has otherwise, as `accuracy` counts it for a volume. */
+	readonly share: Amount = $derived.by(() => {
+		const { apart, other } = this.#comparison;
+		return {
+			letters: apart.letters / Math.max(1, other.letters),
+			words: apart.words / Math.max(1, other.words),
+		};
+	});
 	/** The two have some of the lines in different places. */
 	readonly isMoved: boolean = $derived(this.#pairs.some(({ isMoved }) => isMoved));
 

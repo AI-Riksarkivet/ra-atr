@@ -10,6 +10,7 @@ import { fileOf, METS, pageXml } from './fixtures.ts';
 interface Notice {
 	description?: string;
 	action?: { label: string; onClick: () => void };
+	cancel?: { label: string; onClick: () => void };
 }
 const { opened, said } = vi.hoisted(() => ({
 	opened: { volume: undefined as unknown, page: undefined as unknown },
@@ -127,7 +128,11 @@ describe('several transcriptions', () => {
 				'1 page had a text already. The imported one is beside it, to compare or to use. 1 other page has the text of its file already.',
 			],
 		]);
-		(said[0][1] as Notice).action?.onClick();
+		const { action, cancel } = said[0][1] as Notice;
+		// Beside what stood there, they can tell how much of that is wrong.
+		action?.onClick();
+		expect([volumeActions.asking, volumeActions.volume]).toEqual(['accuracy', volume]);
+		cancel?.onClick();
 		expect(written()).toEqual(['R1/1: text R1_00001.txt', 'R1/2: my own']);
 		expect(library.versionsOf(volume.pages[1])).toEqual([]);
 	});

@@ -50,3 +50,15 @@ test('a row is near once the browser has seen it, and stays so until it goes', (
 	expect([near.has('V/1'), near.isHere('V/1')]).toEqual([false, false]);
 	expect(watcher.watched).toEqual(new Set([b.row]));
 });
+
+test('a list that takes the place of another one is watched in what scrolls it', () => {
+	Watcher.made = [];
+	vi.stubGlobal('IntersectionObserver', Watcher);
+	const near = new Near();
+	const [a, b] = [rowOf('V/1'), rowOf('V/1')];
+	near.row(a.row)?.();
+	near.row(b.row);
+	expect(Watcher.made.map(({ options }) => options.root)).toEqual([a.around, b.around]);
+	Watcher.made[1].tell([{ target: b.row, isIntersecting: true }]);
+	expect(near.has('V/1')).toBe(true);
+});

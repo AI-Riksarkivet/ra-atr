@@ -4,19 +4,15 @@
  * file as well.
  */
 import { library } from '#lib/library/library.svelte.ts';
-import { aboutText } from '#lib/library/versions.ts';
+import { aboutText, originOf, type Origin } from '#lib/library/versions.ts';
 import type { ImageDocument, TextVersion } from '#lib/types.ts';
-
-/** What the texts have in common that are compared from page to page. */
-const originOf = ({ made, models }: Pick<TextVersion, 'made' | 'models'>): string =>
-	made?.file === undefined ? models.join('\n') : '\n';
 
 /** What was asked for: that text of that scan, and the origins of the two that were compared then. */
 interface Asked {
 	/** The scan's place in its volume. Two scans may each have a text of the same id. */
 	of: string;
 	id: string;
-	origins: readonly string[];
+	origins: readonly Origin[];
 }
 const scanOf = ({ volumeId, pageNumber }: ImageDocument): string => `${volumeId}/${pageNumber}`;
 
@@ -58,7 +54,7 @@ class Comparing {
 		const versions = library.versionsOf(page);
 		const { of, id, origins = [] } = this.#asked ?? {};
 		const own = originOf(aboutText(page));
-		const alike = (origin: string): TextVersion | undefined =>
+		const alike = (origin: Origin): TextVersion | undefined =>
 			versions.find((version) => originOf(version) === origin);
 		return (
 			(of === scanOf(page) ? versions.find((version) => version.id === id) : undefined) ??

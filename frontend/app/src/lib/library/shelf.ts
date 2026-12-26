@@ -146,6 +146,13 @@ export class Shelf {
 		return kept?.text;
 	}
 
+	/** All versions of the scans with these numbers and those between them: many come as fast as one. */
+	texts(volumeId: string, from: number, to: number): Promise<KeptText[]> {
+		// A list is behind every id.
+		const range = IDBKeyRange.bound([volumeId, from], [volumeId, to, []]);
+		return answer(this.#store('versions').getAll(range));
+	}
+
 	picture(volumeId: string, number: number): Promise<Blob | undefined> {
 		return answer(this.#store('pictures').get([volumeId, number]));
 	}

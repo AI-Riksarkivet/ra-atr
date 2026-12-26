@@ -162,9 +162,17 @@ function tellTaken({ texts, versions, same, undo }: Taken, [{ file }]: readonly 
 		beside > 0 && (isOne ? t('imported.beside.it') : amountOf('imported.beside', beside)),
 		same.length > 0 && amountOf('imported.also', same.length),
 	];
+	const back = { label: t('undo'), onClick: undo };
+	const volume = library.volumeOf(page);
 	toast.success(title, {
 		description: how.filter(Boolean).join(' ') || undefined,
-		action: { label: t('undo'), onClick: undo },
+		// Beside what a model has read, they can tell how much of that is wrong.
+		...(beside > 0 && volume
+			? {
+					action: { label: t('accuracy'), onClick: () => volumeActions.ask('accuracy', volume) },
+					cancel: back,
+				}
+			: { action: back }),
 	});
 }
 
