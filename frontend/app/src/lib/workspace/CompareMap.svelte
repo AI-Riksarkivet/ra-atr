@@ -88,8 +88,10 @@
 			{#if inView.length > 0}<path d={rest} fill-rule="evenodd" class="fill-card/60" />{/if}
 			{#each cuts as { pair, place, words } (pair.id)}
 				{#if !pair.isSame}
-					{@render box(place, 'fill-highlight/30')}
-					{#each words as word, i (i)}{@render box(word, 'fill-highlight/70')}{/each}
+					{@render box(place, 'fill-highlight/25')}
+					{#each words as word, i (i)}
+						{@render box(word, 'fill-highlight/35 stroke-highlight stroke-[1.5]')}
+					{/each}
 				{/if}
 			{/each}
 			{#if pointed}{@render box(frameRound(pointed), 'fill-none stroke-primary/70 stroke-1')}{/if}
