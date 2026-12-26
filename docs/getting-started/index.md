@@ -2,7 +2,8 @@
 
 ## Prerequisites
 
-- Node.js 22+
+- [Bun](https://bun.sh/) 1.4 or later
+- [prek](https://prek.j178.dev/) (optional): runs the git hooks in `prek.toml`
 
 ## Setup
 
@@ -17,33 +18,43 @@ make setup
 make dev
 ```
 
-Open http://localhost:5173
+Open http://localhost:5173. What the app does, and its keys, are in [Using ra-atr](using.md).
+
+Models run in the browser, best on a graphics card. [On Your Graphics Card](webgpu.md) says which browsers can use one, and
+what to do when yours does not.
 
 ## Optional Services
 
-### GPU Inference Server
+### A Server That Reads
 
-For faster inference using a GPU, see [lejonet-inference](https://github.com/carpelan/lejonet-inference).
+A server with a graphics card can read instead of the browser. [A Server That Reads](server.md) sets one up with vLLM.
+[Other Reading Models](other-models.md) tells what llama.cpp, Ollama and models of other makers can do.
 
-The frontend auto-detects the GPU server at `localhost:8080`.
+### In a Chat
+
+An assistant such as Claude can have scans read, and show them in the chat. See [In a Chat](mcp.md).
 
 ### Search Backend
 
-For archive catalog search and transcription storage, see [lejonet-search](https://github.com/carpelan/lejonet-search).
-
-```bash
-# Run frontend without backend
-VITE_DISABLE_BACKEND=true make dev
-```
+Searching the archive's catalogue, and saving text to a server, need a search backend at `localhost:8000`. Without one
+the app leaves both out. See [Configuration](configuration.md#search-backend).
 
 ## Make Targets
 
 | Target | Description |
 |--------|-------------|
-| `make setup` | Install all dependencies |
+| `make setup` | Install the frontend's packages and, with prek, the git hooks |
 | `make dev` | Start frontend dev server |
 | `make build` | Production build |
+| `make mcp` | Build the [MCP server](mcp.md) as one file |
+| `make desktop` | Build the [desktop app](desktop.md) and its installer for this computer (needs Rust) |
+| `make desktop-dev` | Start the desktop app on the dev server (needs Rust) |
+| `make desktop-icons` | Make the desktop app's icons from its drawing |
 | `make deploy` | Build and deploy to HF Space |
-| `make quality` | Run prettier + svelte-check |
+| `make fmt` | Format the frontend in place |
+| `make quality` | Check types, lint, format and unused code |
 | `make test` | Run tests |
+| `make telemetry` | Start the app with a collector and Grafana ([Telemetry](telemetry.md#try-it), needs Docker) |
+| `make telemetry-check` | The same, and check that what a visit sends arrives |
 | `make docs-dev` | Serve documentation locally |
+| `make claude-bootstrap` | Install the Claude Code plugins that `.claude/settings.json` declares |

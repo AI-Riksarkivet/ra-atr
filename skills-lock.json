@@ -1,0 +1,125 @@
+{
+  "skills": {
+    "Bun Build an app with SvelteKit and Bun": {
+      "commit": "f3601051c277d3d08be8619b2a80529e29ea1789",
+      "computedHash": "54bde7740fb39e4aaf79a4c488a305b2319c26e3505fbe4d44179efda3565f4b",
+      "installMode": "copy",
+      "skillPath": "skills/bun-guides-ecosystem-sveltekit/SKILL.md",
+      "source": "jarle/bun-skills",
+      "sourceType": "github"
+    },
+    "Bun Containerize a Bun application with Docker": {
+      "commit": "f3601051c277d3d08be8619b2a80529e29ea1789",
+      "computedHash": "83d9cd34505bbee8a716dc5311d34a3051feb053c24943667b1bbeaf0873015a",
+      "installMode": "copy",
+      "skillPath": "skills/bun-guides-ecosystem-docker/SKILL.md",
+      "source": "jarle/bun-skills",
+      "sourceType": "github"
+    },
+    "Bun Install dependencies with Bun in GitHub Actions": {
+      "commit": "f3601051c277d3d08be8619b2a80529e29ea1789",
+      "computedHash": "e681303fb393fcfb37edab5d420e3dfe2844763a05fb73aca58b74e9083ccaa5",
+      "installMode": "copy",
+      "skillPath": "skills/bun-guides-install-cicd/SKILL.md",
+      "source": "jarle/bun-skills",
+      "sourceType": "github"
+    },
+    "Bun Lifecycle scripts": {
+      "commit": "f3601051c277d3d08be8619b2a80529e29ea1789",
+      "computedHash": "ff93d50cbefdd0bfd8fd549ec7f49c65306a53a9699fbef9f7843fab2c5be842",
+      "installMode": "copy",
+      "skillPath": "skills/bun-pm-lifecycle/SKILL.md",
+      "source": "jarle/bun-skills",
+      "sourceType": "github"
+    },
+    "Bun Lockfile": {
+      "commit": "f3601051c277d3d08be8619b2a80529e29ea1789",
+      "computedHash": "a5a9c95eb0cbfe366488f82afe6df6a1034a348f2bf3c6a350d4a1bb31bf82f8",
+      "installMode": "copy",
+      "skillPath": "skills/bun-pm-lockfile/SKILL.md",
+      "source": "jarle/bun-skills",
+      "sourceType": "github"
+    },
+    "Bun Migrate from npm install to bun install": {
+      "commit": "f3601051c277d3d08be8619b2a80529e29ea1789",
+      "computedHash": "18ed85c3467559a17c62335d3427495292dba99a9c9d9070d9a23b7d54c0fa10",
+      "installMode": "copy",
+      "skillPath": "skills/bun-guides-install-from-npm-install-to-bun-install/SKILL.md",
+      "source": "jarle/bun-skills",
+      "sourceType": "github"
+    },
+    "Bun Overrides and resolutions": {
+      "commit": "f3601051c277d3d08be8619b2a80529e29ea1789",
+      "computedHash": "a93b99bc0c7b3bcd1a3c8597278b2a6a6f9819fbf7242fd20adbe43511763219",
+      "installMode": "copy",
+      "skillPath": "skills/bun-pm-overrides/SKILL.md",
+      "source": "jarle/bun-skills",
+      "sourceType": "github"
+    },
+    "Bun SQLite": {
+      "commit": "f3601051c277d3d08be8619b2a80529e29ea1789",
+      "computedHash": "68a57306483bcddf42130f9f8c7bd82085321a90f1e209092a021637d2c7ad95",
+      "installMode": "copy",
+      "skillPath": "skills/bun-runtime-sqlite/SKILL.md",
+      "source": "jarle/bun-skills",
+      "sourceType": "github"
+    },
+    "Bun Server": {
+      "commit": "f3601051c277d3d08be8619b2a80529e29ea1789",
+      "computedHash": "9e4e867cf406eb782b8ea9cb6d574b529062972de8073538ad4154d4f2345be8",
+      "installMode": "copy",
+      "skillPath": "skills/bun-runtime-http-server/SKILL.md",
+      "source": "jarle/bun-skills",
+      "sourceType": "github"
+    },
+    "Bun Single-file executable": {
+      "commit": "f3601051c277d3d08be8619b2a80529e29ea1789",
+      "computedHash": "19e2d24cc0cc643065b7474bacf01950b71f0b14f6ae42bdcb2986573b5a2615",
+      "installMode": "copy",
+      "skillPath": "skills/bun-bundler-executables/SKILL.md",
+      "source": "jarle/bun-skills",
+      "sourceType": "github"
+    },
+    "Bun Streams": {
+      "commit": "f3601051c277d3d08be8619b2a80529e29ea1789",
+      "computedHash": "97eaa00fb339ccafa9c6d2979e05991c71676cd228529a81fc78e26f59e0012c",
+      "installMode": "copy",
+      "skillPath": "skills/bun-runtime-streams/SKILL.md",
+      "source": "jarle/bun-skills",
+      "sourceType": "github"
+    },
+    "Bun TypeScript": {
+      "commit": "f3601051c277d3d08be8619b2a80529e29ea1789",
+      "computedHash": "a3b584c5c15fc848e1dd321d91bee30c4fd3c89c5e1424dd46057f3db0b39ae2",
+      "installMode": "copy",
+      "skillPath": "skills/bun-typescript/SKILL.md",
+      "source": "jarle/bun-skills",
+      "sourceType": "github"
+    },
+    "Bun Workspaces": {
+      "commit": "f3601051c277d3d08be8619b2a80529e29ea1789",
+      "computedHash": "02f9a0e2638a9a4884bc41a62ace464a6d299504220a7857af38b2d2806149a8",
+      "installMode": "copy",
+      "skillPath": "skills/bun-pm-workspaces/SKILL.md",
+      "source": "jarle/bun-skills",
+      "sourceType": "github"
+    },
+    "Bun bun patch": {
+      "commit": "f3601051c277d3d08be8619b2a80529e29ea1789",
+      "computedHash": "b27847be7a79495150d47072f020061f1c6780df39a69a97de14713312263e9c",
+      "installMode": "copy",
+      "skillPath": "skills/bun-pm-cli-patch/SKILL.md",
+      "source": "jarle/bun-skills",
+      "sourceType": "github"
+    },
+    "Bun bunfig.toml": {
+      "commit": "f3601051c277d3d08be8619b2a80529e29ea1789",
+      "computedHash": "e83f017630fcc1244475edb7ad9b546c8eb57a00d575678c22ca46899d54a6e8",
+      "installMode": "copy",
+      "skillPath": "skills/bun-runtime-bunfig/SKILL.md",
+      "source": "jarle/bun-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

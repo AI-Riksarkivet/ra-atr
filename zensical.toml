@@ -6,22 +6,34 @@ site_author = "carpelan"
 copyright = "Copyright &copy; 2026 carpelan"
 repo_url = "https://github.com/AI-Riksarkivet/ra-atr"
 repo_name = "AI-Riksarkivet/ra-atr"
+edit_uri = "edit/main/docs/"
 
 nav = [
-  { "ra-atr" = [
-    "index.md",
-  ]},
+  { "Home" = "index.md" },
   { "Getting Started" = [
     { "Quick Start" = "getting-started/index.md" },
+    { "Using ra-atr" = "getting-started/using.md" },
+    { "On Your Graphics Card (WebGPU)" = "getting-started/webgpu.md" },
+    { "A Server That Reads (vLLM)" = "getting-started/server.md" },
+    { "Other Reading Models" = "getting-started/other-models.md" },
+    { "In a Chat (MCP)" = "getting-started/mcp.md" },
+    { "Desktop App" = "getting-started/desktop.md" },
     { "Configuration" = "getting-started/configuration.md" },
+    { "Telemetry" = "getting-started/telemetry.md" },
   ]},
-  { "Architecture" = [
-    { "Overview" = "architecture/index.md" },
+  { "Development" = [
+    { "Architecture" = "architecture/index.md" },
     { "Frontend" = "architecture/frontend.md" },
-    { "Inference Server" = "architecture/inference.md" },
-    { "Search Backend" = "architecture/search.md" },
+    { "MCP Server" = "architecture/mcp.md" },
+    { "Adding a Model" = "development/adding-a-model.md" },
+    { "Contributing" = "development/contributing.md" },
   ]},
 ]
+
+# Working papers: they are read in the repository, and say what was thought at the time.
+exclude_docs = """
+/plans/
+"""
 
 extra_css = ["stylesheets/extra.css"]
 
@@ -54,6 +66,12 @@ features = [
 
 [project.theme.icon]
 repo = "fontawesome/brands/github"
+
+# Fonts and the script for diagrams are copied into the site when it is built, so that a reader's browser asks neither
+# Google nor unpkg.com for them. Not copied: the README's badges, which say how things stand now, and a player for videos,
+# since no page has one.
+[project.plugins.privacy]
+assets_exclude = ["cdn.plyr.io/*", "github.com/*"]
 
 # ----------------------------------------------------------------------------
 # Color palette (light/dark toggle)
@@ -99,6 +117,7 @@ emoji_index = "zensical.extensions.emoji.twemoji"
 [project.markdown_extensions.pymdownx.smartsymbols]
 [project.markdown_extensions.pymdownx.snippets]
 base_path = ["."]
+check_paths = true
 [project.markdown_extensions.pymdownx.superfences]
 custom_fences = [
   { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
