@@ -26,6 +26,8 @@ A page that has been read. This is page 2 of the examples that come with the app
   choose them, or paste a copied picture. JPEG, PNG, WebP, TIFF and PDF can be opened.
 - **From Riksarkivet.** Type a reference code, an image ID such as `R0001203`, or the address of a page in the archive's
   image viewer.
+- **With their transcriptions.** If the folder also holds the text of its pages, they open with it
+  ([Import a transcription](#import-a-transcription)).
 - **A saved volume.** A file that ends with `.ra-atr` opens as the volume that it was
   ([Take a volume along](#take-a-volume-along)).
 - **Examples.** Eight pages that are read already, to look round in. If you have removed them, a button brings them back.
@@ -269,7 +271,8 @@ A line that a line model has found has a frame of its own, and can be changed in
 
 When a page is read again, its former text is kept as a *version* of the page. So you can let another model try a page,
 and see which of the two did better. A notice says when the page is done, and **Compare** in it shows both texts. Later you
-find **Compare** (:lucide-columns-2:) above the text, beside **Lines** and **Running text**.
+find **Compare** (:lucide-columns-2:) above the text, beside **Lines** and **Running text**. A text that you
+[import](#import-a-transcription) can be compared in the same way.
 
 ![A letter with some of its words marked. Beside it stand its lines in two columns, under "Swedish Lion 2024" and "Swemotron-HTR", with the letters that differ marked in both](../images/compare.webp){ width="1080" height="680" loading=lazy }
 /// caption
@@ -321,6 +324,47 @@ The letter has two texts. The first is the one on the page
 The versions stay on your computer with the volume, and go along when you [save it as a file](#take-a-volume-along). An
 export has the text that is on the page. If a model gives the same text again, no version is added.
 
+## Import a transcription
+
+The text of a page may exist already: made in another program such as Transkribus, or typed by hand. ra-atr takes it as
+PAGE XML, ALTO or plain text. You can search, correct and export it like any other text, and compare it with what a model
+reads.
+
+- **Together with the pictures.** Open the folder that holds both. The pages open with their text, and nothing has to be
+  read. A folder that Transkribus has exported can be opened as it is, once it is unpacked.
+- **For a volume that is open.** Drop the files or their folder on the window, or choose **Import transcriptions** in the
+  menu beside the volume's name.
+- **For one page.** Choose **Import a transcription** beside a page that is not read, or below the
+  [list of its texts](#all-texts-of-a-page). The file may have any name then.
+
+Several files find their pages by their names: `0012.xml` goes to the page whose picture is `0012.jpg`. PAGE XML and ALTO
+also say in the file which picture they belong to. A notice tells which files fit no page.
+
+![The dialog "Import transcriptions": a field to drop the files or their folder on, and the buttons "Choose a folder" and "Cancel"](../images/transcription-volume.webp){ width="552" height="496" loading=lazy }
+/// caption
+The dialog for a whole volume
+///
+
+A page that has a text already keeps it, and the imported one becomes another [version](#compare-two-texts-of-a-page) of the
+page. For the page that you see, the comparison opens at once:
+
+![A letter and its text in two columns, under "Swemotron-HTR" and "letter-1882.txt". Four of the lines differ. A notice says that letter-1882.txt is imported, with a button "Undo"](../images/transcription.webp){ width="1080" height="680" loading=lazy }
+/// caption
+What Swemotron-HTR read, beside a transcription that was typed by hand. Four of the letter's 17 lines differ
+///
+
+What comes along depends on the kind of file:
+
+| | PAGE XML | ALTO | Plain text |
+| --- | --- | --- | --- |
+| Where the lines stand on the page | Yes | Yes | No, and "Place not known" stands above the text |
+| Regions | Yes | Yes | An empty line begins a new one |
+| Tables | Yes | From ra-atr's own files | Lines with a tab between their cells |
+
+- Places of single words are not taken over.
+- If the file was made from a picture of another shape, such as a cropped one, the text comes without its places.
+- If there are several files for a page, PAGE XML is taken before ALTO, and ALTO before plain text.
+
 ## Work on a whole volume
 
 The **gallery** (++g++) shows every scan with the regions that were found on it. Beneath each stand its number, a mark for
@@ -348,11 +392,11 @@ for the right half of an opening. An opening that is still one page is cut when 
 ### Take a volume along
 
 **Save the whole volume**, in the menu beside a volume's name, writes everything to one file that ends with `.ra-atr`: the
-text, your corrections, the [former texts](#compare-two-texts-of-a-page) of each page, how the scans are cut, and the
+text, your corrections, the [other texts](#all-texts-of-a-page) of each page, how the scans are cut, and the
 pictures that you opened. Pictures from Riksarkivet are not in the file; they are fetched from there again. Open it in
 ra-atr on any computer, in a browser or in the desktop app, and go on where you were.
 
-![The menu beside the name of a volume: Rename, Export, Save the whole volume, Remove from this computer](../images/volume-menu.webp){ width="560" height="340" loading=lazy }
+![The menu beside the name of a volume: Rename, Import transcriptions, Export, Save the whole volume, Remove from this computer](../images/volume-menu.webp){ width="560" height="340" loading=lazy }
 /// caption
 The menu beside the volume's name
 ///

@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
 import math
 import tempfile
 from collections.abc import Callable
@@ -431,6 +432,42 @@ def compare(camera: Camera) -> None:
     camera.click("[data-action=versions]")
     camera.settle()
     camera.over("[data-action=versions]", "[data-versions]", part="texts", margin=12)
+
+
+LETTER = {
+    1: "Monmouth den 29/1 1882.",
+    2: "Älskade Syster samt Svåger",
+    3: "Må godt är min önskan",
+    6: "förut skrifvitt men ej erhollitt",
+}
+"""The lines of the first example that the model has not read right, as a person types them."""
+
+
+def typed() -> dict[str, object]:
+    """The letter as a file of plain text."""
+    read = json.loads((EXAMPLES / "letter-1882.json").read_text())["lines"]
+    text = "\n".join(LETTER.get(n, line["text"]) for n, line in enumerate(read, start=1))
+    return {"name": "letter-1882.txt", "mimeType": "text/plain", "buffer": text.encode()}
+
+
+@shot()
+def transcription(camera: Camera) -> None:
+    """One that was typed by hand beside what the model has read, and the dialog for those of a whole volume."""
+    camera.example("1")
+    camera.click("[data-action=versions]")
+    with camera.page.expect_file_chooser() as asked:
+        camera.click("[data-versions] [data-action=import]")
+    asked.value.set_files([typed()])
+    camera.page.locator("[data-divider=after]").press("End")
+    # The keyboard is on the edge between the panes since then, with a ring round it.
+    camera.page.evaluate("document.activeElement.blur()")
+    camera.settle()
+    camera.window()
+    camera.gallery()
+    camera.click("[data-trail] button")
+    camera.page.get_by_role("menuitem", name="Import transcriptions").click()
+    camera.settle()
+    camera.dialog(part="volume")
 
 
 @shot()

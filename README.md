@@ -48,6 +48,7 @@ make dev     # Start frontend dev server at http://localhost:5173
 - **The text beside the page** — point at a line, a word or a table's cell, and see where it stands in the picture, or where the model looked; search, also for old spellings, filter by how sure the model was, correct, undo
 - **Two texts side by side** — a page that is read again keeps its former text; the two stand beside each other, on the full screen too, with every difference marked and the handwriting above it, and each line can be taken from either
 - **Regions that can be changed** — draw one, move it, resize it, read it again or remove it, on the page itself
+- **Import** — transcriptions in PAGE XML, ALTO or plain text open with their pictures, a whole folder from Transkribus too, or beside what a model has read, to compare
 - **Export** — plain text, Markdown, PDF, ALTO, PAGE, hOCR, TEI, CSV and JSON
 - **For everyone** — Swedish and English, light, dark and high contrast, everything by keyboard
 - **As a desktop app** — with Tauri; so far tried on Linux only

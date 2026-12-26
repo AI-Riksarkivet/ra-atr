@@ -14,7 +14,7 @@ to build between a change in one and the app.
 frontend/
 ├── app/                     # ra-atr, the app
 └── packages/
-    ├── document/            # @ra-atr/document: a page with what was read on it, and the files it can be written to
+    ├── document/            # @ra-atr/document: a page with what was read on it, and the files it is written to and read from
     ├── mcp/                 # @ra-atr/mcp: reads scans for an assistant, and shows them in its chat (see MCP Server)
     ├── reading/             # @ra-atr/reading: asking a server, understanding its answer, which pages a scan shows
     └── page-viewer/         # @ra-atr/page-viewer: a page and what was read on it, drawn with WebGPU
@@ -768,3 +768,19 @@ so.
 
 A format is a file in `packages/document/src/formats/` and a row in the table in `export.ts`; the dialog and its preview
 take it from there.
+
+### Imports
+
+`readTranscription` in `@ra-atr/document` makes regions and lines of a file's bytes: PAGE XML of every version, ALTO from
+version 2 on, and plain text. A format is a file in `packages/document/src/import/` there. What is XML and no page, as the
+`mets.xml` that Transkribus puts beside its pages, gives nothing and is passed over.
+
+`app/src/lib/transcriptions/` finds the scan for each file (`match.ts`) and puts the text on it (`take.ts`). A file goes by
+its own name first, then by the picture that it names, and among scans of one name to the one in the nearest folder. Its
+places are brought to the size of the scan here (`content.ts`). The text of an opening that is cut already is shared out
+between the two pages.
+
+An imported text is a text of the page like one that was read, with the file's name where the model's would stand
+(`made.file`). So it is compared, corrected, undone and saved like the others. Pictures that are opened together with their
+transcriptions get the texts before anything looks at the scans: one that has text is not cut by itself, and the page
+offers it instead.

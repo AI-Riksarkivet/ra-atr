@@ -39,6 +39,11 @@ A police report from 1874, read by Swemotron-HTR. The line under the pointer is 
 [Openings become pages](getting-started/using.md#openings-covers-and-pages-on-their-side)
 ///
 
+![A letter and its text in two columns, one under the name of a model and one under the name of a file. Four of the lines differ](images/transcription.webp){ width="1080" height="680" loading=lazy }
+/// caption
+[Transcriptions that exist already](getting-started/using.md#import-a-transcription)
+///
+
 ![The export window: a list of nine formats, and what the file will hold](images/export.webp){ width="936" height="666" loading=lazy }
 /// caption
 [Nine formats to take it along](getting-started/using.md#export)

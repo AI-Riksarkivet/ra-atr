@@ -113,7 +113,7 @@ Work that failed has the status `ERROR` and says why in `error.type`, in the app
 | `ra_atr.engine.fail` | error or warning | What reads broke down. A warning if the cause was a server or the network |
 | `ra_atr.page.read` | warning | A page was not read, or only in part |
 | `ra_atr.page.picture`, `ra_atr.page.words`, `ra_atr.scan.look` | warning | A page had no picture, the places of its words were not found, or a scan was not searched for pages |
-| `ra_atr.archive.open`, `ra_atr.files.open` | info or warning | A volume or a file could not be opened. Info if there is no such volume |
+| `ra_atr.archive.open`, `ra_atr.files.open` | info or warning | A volume or a file could not be opened. Info if there is no such volume, or, with the outcome `imported`, that transcriptions were put on pages |
 | `ra_atr.volume.save`, `ra_atr.volume.export` | error | A volume could not be saved or exported |
 | `ra_atr.shelf.read`, `ra_atr.shelf.keep`, `ra_atr.model.keep` | error or warning | The browser could not read or keep something |
 | `ra_atr.copy.send` | warning | The search server did not take what was read |
