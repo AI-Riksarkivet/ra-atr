@@ -1,57 +1,112 @@
 # ──────────────────────────────────────────────────────────────────────
 #  ra-atr — Development commands
 # ──────────────────────────────────────────────────────────────────────
-.PHONY: setup dev build deploy lint quality test docs-dev docs-build clean help
+.PHONY: setup dev build mcp desktop desktop-dev desktop-icons deploy lint fmt quality test telemetry telemetry-check docs-dev docs-build claude-bootstrap clean help
 
-## setup: install all dependencies
+## setup: install the frontend's packages and the git hooks
 setup:
-	cd frontend && npm install
+	bun --cwd=frontend install
+	@# Both hook types: without --hook-type only pre-commit is written, and the commit-msg hooks never run.
+	@command -v prek >/dev/null 2>&1 && prek install --hook-type pre-commit --hook-type commit-msg || echo "  (prek not on PATH: git hooks not installed)"
 
 ## dev: start frontend dev server
 dev:
-	cd frontend && npm run dev -- --port 5173
+	bun --cwd=frontend run dev --port 5173
 
 ## build: production build
 build:
-	cd frontend && npm run build
+	bun --cwd=frontend run build
+
+## mcp: build the MCP server as one file: frontend/packages/mcp/dist/ra-atr-mcp
+mcp:
+	bun --cwd=frontend/packages/mcp run compile
+
+## desktop: build the desktop app and its installer for this computer (needs Rust)
+desktop:
+	bun --cwd=frontend/app run desktop
+
+## desktop-dev: start the desktop app on the dev server (needs Rust)
+desktop-dev:
+	bun --cwd=frontend/app run desktop:dev
+
+## desktop-icons: make the desktop app's icons from frontend/app/src-tauri/app-icon.svg
+desktop-icons:
+	rm -rf frontend/app/src-tauri/target/icons
+	cd frontend/app && bunx tauri icon src-tauri/app-icon.svg -o src-tauri/target/icons
+	cd frontend/app/src-tauri && cp target/icons/32x32.png target/icons/128x128.png target/icons/128x128@2x.png target/icons/icon.icns target/icons/icon.ico icons/
 
 ## deploy: build and deploy to HF Space
 deploy:
-	cd frontend && VITE_DISABLE_BACKEND=true npm run build
-	rm -rf space/_app space/viewer space/ort space/selfcheck space/*.html space/*.jpg space/*.svg space/*.mp4
+	VITE_DISABLE_BACKEND=true bun --cwd=frontend run build
+	@# Everything of the build before this one; the Space's own README stays.
+	find space -mindepth 1 -maxdepth 1 ! -name README.md -exec rm -rf {} +
 	mkdir -p space/viewer
-	rsync -a --exclude='models' frontend/build/ space/
-	cp space/viewer.html space/viewer/index.html
+	rsync -a --exclude='models' frontend/app/build/ space/
+	@# A static Space serves only files: /viewer is viewer.html there, and /viewer/ the index of the folder.
+	cp space/index.html space/viewer/index.html
+	cp space/index.html space/viewer.html
 	cp space/index.html space/200.html
 	cp space/index.html space/404.html
-	cd space && python3 -c "from huggingface_hub import HfApi; HfApi().upload_folder(folder_path='.', repo_id='Riksarkivet/ra-atr', repo_type='space')"
+	@# What versions before this one left on the Space is deleted: an old viewer.html would open the old app on a reload.
+	cd space && python3 -c "from huggingface_hub import HfApi; HfApi().upload_folder(folder_path='.', repo_id='Riksarkivet/ra-atr', repo_type='space', delete_patterns='*')"
 	@echo "Deployed to https://huggingface.co/spaces/Riksarkivet/ra-atr"
 
-## lint: run eslint
+## lint: run oxlint
 lint:
-	cd frontend && npx eslint src/
+	bun --cwd=frontend run lint
 
-## quality: run all quality checks
+## fmt: format the frontend in place
+fmt:
+	bun --cwd=frontend run fmt
+
+## quality: types, lint, format and unused code
 quality:
-	cd frontend && npx prettier --check "src/**/*.{svelte,ts,js,css}"
-	cd frontend && npx eslint src/
-	cd frontend && npx svelte-check --threshold error
+	bun --cwd=frontend run check
+	bun --cwd=frontend run lint
+	bun --cwd=frontend run fmt:check
+	bun --cwd=frontend run knip
 
 ## test: run tests
 test:
-	cd frontend && npx vitest run
+	bun --cwd=frontend run test
+
+## telemetry: try what the app says of itself: the app on 8080, a collector, and Grafana on 3000 (needs Docker)
+telemetry:
+	docker compose -f telemetry/compose.yaml up --build
+
+## telemetry-check: send a visit through all of that, and ask every panel of the dashboard for it
+telemetry-check:
+	docker compose -f telemetry/compose.yaml up --build --detach
+	bun --cwd=frontend/app run test:telemetry; failed=$$?; \
+		docker compose -f telemetry/compose.yaml down; exit $$failed
+
+# The docs site's generator, at the version that the site was last looked at with. CI builds it with `make docs-build`.
+ZENSICAL := uvx zensical@0.1.8
 
 ## docs-dev: serve documentation locally
 docs-dev:
-	uvx zensical serve
+	$(ZENSICAL) serve
 
 ## docs-build: build documentation site
 docs-build:
-	uvx zensical build
+	$(ZENSICAL) build --strict
+
+## claude-bootstrap: install the Claude Code plugins and skills this repository declares
+claude-bootstrap:
+	@command -v claude  >/dev/null 2>&1 || { echo "  !! claude CLI not found: install Claude Code first"; exit 1; }
+	@command -v bunx    >/dev/null 2>&1 || { echo "  !! bunx not found: install bun first (https://bun.sh)"; exit 1; }
+	@command -v python3 >/dev/null 2>&1 || { echo "  !! python3 not found"; exit 1; }
+	@echo "==> Adding the marketplaces in .claude/settings.json..."
+	@python3 -c 'import json; print("\n".join(v["source"]["repo"] for v in json.load(open(".claude/settings.json"))["extraKnownMarketplaces"].values()))' \
+		| while read -r repo; do echo "    + $$repo"; claude plugin marketplace add "$$repo" </dev/null >/dev/null 2>&1 || echo "      (already added, or it failed: claude plugin marketplace list)"; done
+	@echo "==> Installing the enabled plugins at project scope..."
+	@python3 -c 'import json; print("\n".join(k for k,v in json.load(open(".claude/settings.json"))["enabledPlugins"].items() if v))' \
+		| while read -r plugin; do echo "    + $$plugin"; claude plugin install "$$plugin" -s project </dev/null >/dev/null 2>&1 || echo "      (not installed: claude plugin install $$plugin -s project)"; done
+	@echo "==> Done. The Bun skills in .claude/skills are part of the repository (skills-lock.json)."
 
 ## clean: remove caches and builds
 clean:
-	rm -rf frontend/.svelte-kit frontend/build frontend/node_modules/.vite
+	rm -rf frontend/app/.svelte-kit frontend/app/build frontend/app/node_modules/.vite
 
 ## help: show this help
 help:
