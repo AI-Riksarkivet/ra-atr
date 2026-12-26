@@ -98,10 +98,9 @@
 			: t('text.notFound', { query: sought });
 	});
 	const asText = $derived(look.textAs === 'text');
-	/** What the figures at the end of the rows are, or why there are none. */
-	const ofFigures = $derived.by(() => {
-		if (underWay || view.missing !== 'notSent')
-			return { name: 'text.certainty', about: 'text.certainty.about' } as const;
+	/** What is not known of this text, which would leave one to wonder; null where all is. */
+	const unknown = $derived.by(() => {
+		if (underWay || view.missing !== 'notSent') return null;
 		// Of plain text even less is known, and that is why nothing is lit on the page.
 		return hasPlaces(page)
 			? ({ name: 'text.certainty.missing', about: 'filter.certainty.notSent' } as const)
@@ -345,7 +344,17 @@
 				{#if view.isCompared && comparing.otherOf(page)}
 					<CompareTools {view} {onfollow} />
 				{:else if page.groups.length > 0}
-					<Versions {page} />
+					<!-- How much there is gives way where it does not fit: it wraps, and only the first row is seen. What is left
+					     out, or not known, stays. The buttons' rings need the room around. -->
+					<div
+						class={[
+							'-m-1 flex h-9 min-w-0 flex-1 items-center gap-x-2 gap-y-2 overflow-hidden p-1',
+							!view.narrowed && !unknown && 'flex-wrap',
+						]}
+					>
+						<Versions {page} />
+						{@render amount()}
+					</div>
 				{/if}
 			</div>
 			<div class="ml-auto flex shrink-0 items-center">
@@ -427,6 +436,25 @@
 	{#if !isFull}<VolumeDetails {volume} />{/if}
 </aside>
 
+{#snippet amount()}
+	{#if !view.narrowed && unknown}
+		<button
+			type="button"
+			class="text-muted-foreground focus-visible:ring-ring hover:text-foreground flex h-7 shrink-0 cursor-help items-center gap-1 rounded-sm px-1 text-xs outline-none focus-visible:ring-2"
+			{...tip(t(unknown.about))}
+			data-text-unknown
+			onclick={({ currentTarget }) => showTip(currentTarget)}
+			>{t(unknown.name)}<CircleQuestionMark class="size-3" /></button
+		>
+	{:else}
+		<span class="text-muted-foreground shrink-0 px-1 text-xs tabular-nums" data-text-amount
+			>{view.narrowed
+				? t('lines.some', { n: view.order.length, total: lineCount })
+				: `${amountOf('regions', page.groups.length)} · ${amountOf('lines', lineCount)}`}</span
+		>
+	{/if}
+{/snippet}
+
 {#snippet readText()}
 	{#if page.groups.length > 0}
 		<div class="flex items-center gap-1 py-2 pr-2 pl-3">
@@ -482,26 +510,6 @@
 		{#if look.filterOpen && !view.isWritten}
 			<TextFilterPanel id={filterId} {view} {underWay} />
 		{/if}
-		<div
-			class="border-border text-muted-foreground flex h-7 shrink-0 items-center justify-between gap-2 border-t pr-1 pl-3 text-xs"
-		>
-			<span class="truncate tabular-nums" data-text-amount
-				>{view.narrowed
-					? t('lines.some', { n: view.order.length, total: lineCount })
-					: `${amountOf('regions', page.groups.length)} · ${amountOf('lines', lineCount)}`}</span
-			>
-			{#if !asText && view.blocks.length > 0}
-				<!-- Over the column at the end of the rows: what its figures are. -->
-				<button
-					type="button"
-					class="focus-visible:ring-ring hover:text-foreground flex h-5 cursor-help items-center gap-1 rounded-sm px-1 outline-none focus-visible:ring-2"
-					{...tip(t(ofFigures.about))}
-					data-certainty-about
-					onclick={({ currentTarget }) => showTip(currentTarget)}
-					>{t(ofFigures.name)}<CircleQuestionMark class="size-3" /></button
-				>
-			{/if}
-		</div>
 	{/if}
 
 	<!-- As a tree it is moved through row by row; running text has nothing for the keyboard to stand on but itself. -->

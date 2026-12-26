@@ -247,10 +247,10 @@ The page says *zink* in line 20 too, but the model read *zing*. Only `zink~` fin
 
 ## Check and correct
 
-The words that the model was unsure of are underlined, and a dot marks the lines with such words. The column
-**Confidence** says how sure it was: each line has the average of its words, and a region the average of all its words.
-That is the model's own opinion. It does not say how much is right, and a sure word can be wrong. Some servers do not
-send it, and then it is not known.
+The words that the model was unsure of are underlined, and a dot marks the lines with such words. The percentages on the
+right say how sure it was, its **confidence**: each line has the average of its words, and the region's row above them
+the average of all its words. That is the model's own opinion. It does not say how much is right, and a sure word can be
+wrong. Some servers do not send it, and then it is not known.
 
 **Filter** narrows the text down to unsure lines, corrected ones, or kinds of region. It can also go by the confidence
 and the length of each line.

@@ -1242,11 +1242,6 @@ const translations = {
 	},
 	'text.find.next': { en: 'The next one', sv: 'Nästa' },
 	'text.find.before': { en: 'The one before', sv: 'Föregående' },
-	'text.certainty': { en: 'Confidence', sv: 'Konfidens' },
-	'text.certainty.about': {
-		en: 'How sure the model was of what it read. A line has the average of its words, a region the average of all its words. That is the model’s own opinion, not a measured error rate.',
-		sv: 'Hur säker modellen var på det den läste. En rad har genomsnittet av sina ord, en region genomsnittet av alla sina ord. Det är modellens egen uppfattning, inte en uppmätt felfrekvens.',
-	},
 	'text.certainty.missing': { en: 'Confidence not known', sv: 'Konfidens inte känd' },
 	'text.places.missing': { en: 'Place not known', sv: 'Plats inte känd' },
 	'text.places.about': {
@@ -1536,10 +1531,10 @@ const translations = {
 	'block.collapse': { en: 'Fold {name}', sv: 'Fäll ihop {name}' },
 	'block.menu': { en: 'More for {name}', sv: 'Mer för {name}' },
 	'block.sure': { en: 'Found with {n} % confidence', sv: 'Hittad med {n} % konfidens' },
-	'block.average': { en: 'average', sv: 'snitt' },
+	'block.confidence': { en: 'confidence {n} %', sv: 'konfidens {n} %' },
 	'block.certainty': {
-		en: 'How sure the model was of the words in this region, on average',
-		sv: 'Hur säker modellen var på orden i den här regionen, i genomsnitt',
+		en: 'How sure the model was of the words in this region, on average. That is the model’s own opinion, not a measured error rate.',
+		sv: 'Hur säker modellen var på orden i den här regionen, i genomsnitt. Det är modellens egen uppfattning, inte en uppmätt felfrekvens.',
 	},
 	'block.show': { en: 'Show on the page', sv: 'Visa på sidan' },
 	'block.copy': { en: 'Copy the text', sv: 'Kopiera texten' },

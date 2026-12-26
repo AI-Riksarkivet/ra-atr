@@ -2,7 +2,7 @@
 	/** What a screen reader says of the row: what is seen of it. */
 	export function nameOfBlock({ group, number, lines, all, certainty }: ShownBlock): string {
 		const said = [`${number} ${blockName(group)}`, partOf('lines', lines.length, all)];
-		if (certainty !== null) said.push(t('line.is.sure', { n: Math.round(certainty) }));
+		if (certainty !== null) said.push(t('block.confidence', { n: Math.round(certainty) }));
 		return said.join(', ');
 	}
 </script>
@@ -61,11 +61,7 @@
 	const hovered = $derived(view.focus.hoveredGroup === group.id);
 	const name = $derived(blockName(group));
 	const sure = $derived(foundWith(group));
-	const counted = $derived(
-		[partOf('lines', lines.length, all), certainty !== null && all > 1 && t('block.average')]
-			.filter(Boolean)
-			.join(' · '),
-	);
+	const counted = $derived(partOf('lines', lines.length, all));
 	const tabindex = $derived(active ? 0 : -1);
 
 	let renaming = $state(false);
@@ -132,19 +128,15 @@
 	{:else}
 		<ClassMark colour={look.colourOf(classKey(group.blockClass))} {number} />
 		<span class="min-w-0 truncate text-sm">{name}</span>
-		<!-- A new element for each count. WebKit goes on showing the former words of one that stays, when a search moves the
-		     row at the same time. -->
-		{#key counted}
-			<span class="text-muted-foreground ml-auto shrink-0 text-xs tabular-nums">{counted}</span>
-		{/key}
-		{#if certainty !== null}
-			<!-- It ends where those of the lines do. -->
-			<span
-				class="text-muted-foreground shrink-0 text-xs tabular-nums"
-				data-block-certainty
-				{...tip(t('block.certainty'))}>{Math.round(certainty)} %</span
-			>
-		{/if}
+		<!-- The last of it says what the figures of the lines below are, and ends where they do. The count is a new element
+		     each time: WebKit goes on showing the former words of one that stays, when a search moves the row at once. -->
+		<span class="text-muted-foreground ml-auto shrink-0 text-xs tabular-nums"
+			>{#key counted}<span>{counted}</span>{/key}{#if certainty !== null}<span
+					data-block-certainty
+					{...tip(t('block.certainty'))}
+					>{` · ${t('block.confidence', { n: Math.round(certainty) })}`}</span
+				>{/if}</span
+		>
 	{/if}
 	<DropdownMenu.Root>
 		<DropdownMenu.Trigger>
