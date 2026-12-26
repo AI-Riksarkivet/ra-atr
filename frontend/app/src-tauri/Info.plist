@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- What a Mac is told of the app, besides what is in tauri.conf.json. -->
+<plist version="1.0">
+<dict>
+	<!-- A server with a model seldom has a certificate, and without this the app may not ask one over plain HTTP. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+	</dict>
+	<!-- The Mac's own question, whether the app may reach other computers nearby, gives this as the reason. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>To read pages with a model on a server in your network.</string>
+</dict>
+</plist>
