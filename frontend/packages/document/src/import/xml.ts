@@ -9,10 +9,12 @@ export interface XmlNode {
 	text: string;
 }
 
-/** In its order: what is passed over, text as it is, the end of an element, the beginning of one, and text. */
-const TOKEN =
-	/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^[>]*(?:\[[\s\S]*?\]\s*)?>|<!\[CDATA\[([\s\S]*?)\]\]>|<\/([^\s>]+)\s*>|<([^\s/>!?]+)((?:[^>"'/]|"[^"]*"|'[^']*'|\/(?!>))*)(\/?)>|([^<]+)/gy;
-const ATTRIBUTE = /([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+/** The name of an element at the beginning of its tag. */
+const NAME = /^[^\s/!?]+/;
+/** After the name: each attribute has a blank before it. */
+const ATTRIBUTE = /\s([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+/** The end of a document type that has rules of its own, which stand in brackets. */
+const AFTER_RULES = /\]\s*>/g;
 const REFERENCE = /&(?:#x([\da-f]{1,6})|#(\d{1,7})|(amp|lt|gt|quot|apos));/gi;
 const NAMED: Readonly<Record<string, string>> = {
 	amp: '&',
@@ -40,31 +42,78 @@ function attributesIn(text: string): Record<string, string> {
 	return found;
 }
 
-/** The file's outermost element. Throws where the file is no whole XML. */
+/** Where the tag ends that begins there: with the first `>` that stands in no quotation marks; -1 where it does not. */
+function endOfTag(source: string, from: number): number {
+	for (let at = from; at < source.length; at++) {
+		const sign = source[at]!;
+		if (sign === '>') return at;
+		if (sign !== '"' && sign !== "'") continue;
+		at = source.indexOf(sign, at + 1);
+		if (at < 0) break;
+	}
+	return -1;
+}
+
+/** The same for a document type. */
+function endOfType(source: string, from: number): number {
+	const end = source.indexOf('>', from);
+	const rules = source.indexOf('[', from);
+	if (rules < 0 || end < rules) return end;
+	AFTER_RULES.lastIndex = rules;
+	return AFTER_RULES.test(source) ? AFTER_RULES.lastIndex - 1 : -1;
+}
+
+/**
+ * The file's outermost element. Throws where the file is no whole XML. It is read from its beginning to its end without
+ * going back, so that a damaged file takes no longer than a whole one.
+ */
 export function readXml(source: string): XmlNode {
 	const top: XmlNode = { name: '', attributes: {}, children: [], text: '' };
 	const open = [top];
-	let end = 0;
-	for (const [token, data, closed, name, attributes, isEmpty, text] of source.matchAll(TOKEN)) {
+	let at = 0;
+	const broken = (): Error =>
+		new Error(`This is no whole XML: it breaks off at character ${at + 1}.`);
+	/** Goes on behind the sign that is there, or has to be. */
+	const goPast = (sign: string, there: number): void => {
+		if (there < 0) throw broken();
+		at = there + sign.length;
+	};
+	while (at < source.length) {
 		const parent = open.at(-1)!;
-		if (name) {
-			const node = {
-				name: local(name),
-				attributes: attributesIn(attributes!),
-				children: [],
-				text: '',
-			};
-			parent.children.push(node);
-			if (!isEmpty) open.push(node);
-		} else if (closed) {
-			if (open.length === 1 || local(closed) !== parent.name) break;
+		const from = at;
+		const begins = (sign: string): boolean => source.startsWith(sign, from);
+		if (!begins('<')) {
+			const next = source.indexOf('<', from);
+			at = next < 0 ? source.length : next;
+			const text = source.slice(from, at);
+			if (text.trim()) parent.text += plain(text);
+		} else if (begins('<!--')) goPast('-->', source.indexOf('-->', from + 4));
+		else if (begins('<?')) goPast('?>', source.indexOf('?>', from + 2));
+		else if (begins('<!DOCTYPE')) goPast('>', endOfType(source, from));
+		else if (begins('<![CDATA[')) {
+			const end = source.indexOf(']]>', from + 9);
+			goPast(']]>', end);
+			parent.text += source.slice(from + 9, end);
+		} else if (begins('</')) {
+			const end = source.indexOf('>', from);
+			const name = local(source.slice(from + 2, end).trimEnd());
+			if (open.length === 1 || name !== parent.name) throw broken();
+			goPast('>', end);
 			open.pop();
-		} else if (data ?? text?.trim()) parent.text += data ?? plain(text!);
-		end += token.length;
+		} else {
+			const end = endOfTag(source, from);
+			const tag = source.slice(from + 1, end);
+			const name = NAME.exec(tag)?.[0];
+			if (!name) throw broken();
+			goPast('>', end);
+			const attributes = attributesIn(tag.slice(name.length));
+			const node: XmlNode = { name: local(name), attributes, children: [], text: '' };
+			parent.children.push(node);
+			if (!tag.endsWith('/')) open.push(node);
+		}
 	}
 	const [root] = top.children;
-	if (!root || open.length > 1 || end < source.length)
-		throw new Error(`This is no whole XML: it breaks off at character ${end + 1}.`);
+	if (!root || open.length > 1) throw broken();
 	return root;
 }
 
