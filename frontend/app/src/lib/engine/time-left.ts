@@ -6,6 +6,9 @@ const LAST = 20;
 /** So many scans tell it, or fewer that have taken this long, in milliseconds. */
 const ENOUGH = 3;
 const LONG = 30_000;
+/** One that has taken so many times as long as the others, and more than so many milliseconds, is not like them. */
+const ODD = 4;
+const TOO_LONG = 60_000;
 
 /**
  * In milliseconds; null as long as nobody can know. `took`: what each scan has taken, in the order in which they were
@@ -16,6 +19,7 @@ export function timeLeft(took: readonly number[], waiting: number, spent: number
 	// The start of the engine is in the first one.
 	const known = took.slice(1).slice(-LAST);
 	const each = known.length > 0 ? sumOf(known) / known.length : took[0];
+	if (spent > Math.max(TOO_LONG, ODD * each)) return null;
 	return each * waiting + Math.max(0, each - spent);
 }
 

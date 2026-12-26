@@ -37,6 +37,13 @@ describe('the time that is left', () => {
 		expect(timeLeft([4000, 4000, 4000], 10, MINUTE)).toBe(40_000);
 		expect(timeLeft([4000, 4000, 4000], 0, MINUTE)).toBe(0);
 	});
+
+	it('is not told while a scan takes far longer than the others: something may be wrong', () => {
+		expect(timeLeft([4000, 4000, 4000], 10, MINUTE + 1)).toBeNull();
+		// Where each takes minutes it is no wonder.
+		expect(timeLeft([MINUTE, MINUTE, MINUTE], 10, 4 * MINUTE)).toBe(10 * MINUTE);
+		expect(timeLeft([MINUTE, MINUTE, MINUTE], 10, 4 * MINUTE + 1)).toBeNull();
+	});
 });
 
 describe('that time in words', () => {
