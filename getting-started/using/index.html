@@ -1,0 +1,1948 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Collaborative handwritten text recognition app for historical documents from Sweden&#x27;s National Archives.">
+      
+      
+        <meta name="author" content="carpelan">
+      
+      
+        <link rel="canonical" href="https://AI-Riksarkivet.github.io/ra-atr/getting-started/using/">
+      
+      
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../webgpu/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>Using ra-atr - ra-atr</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        
+        <link href="../../assets/external/fonts.googleapis.com/css.c788a136.css" rel="stylesheet">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="ra-atr" class="md-header__button md-logo" aria-label="ra-atr" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ra-atr
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Using ra-atr
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/AI-Riksarkivet/ra-atr" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    AI-Riksarkivet/ra-atr
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../architecture/" class="md-tabs__link">
+          
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ra-atr" class="md-nav__button md-logo" aria-label="ra-atr" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    ra-atr
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/AI-Riksarkivet/ra-atr" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    AI-Riksarkivet/ra-atr
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting Started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting Started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick Start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Using ra-atr
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Using ra-atr
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#open-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Open pages
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Open pages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pdf-and-tiff" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PDF and TIFF
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#openings-covers-and-pages-on-their-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Openings, covers and pages on their side
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choose-what-reads" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Choose what reads
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#read" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Read
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Read">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#long-readings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Long readings
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-where-it-stands" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        See where it stands
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="See where it stands">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#search-the-text" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Search the text
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-and-correct" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check and correct
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Check and correct">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#regions-that-are-not-right" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Regions that are not right
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#work-on-a-whole-volume" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Work on a whole volume
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Work on a whole volume">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#take-a-volume-along" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Take a volume along
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#export" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Export
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When something goes wrong
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Keys
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../webgpu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  On Your Graphics Card (WebGPU)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A Server That Reads (vLLM)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../other-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Other Reading Models
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  In a Chat (MCP)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Desktop App
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../telemetry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Telemetry
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Development
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/frontend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Frontend
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MCP Server
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/adding-a-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adding a Model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#open-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Open pages
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Open pages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pdf-and-tiff" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        PDF and TIFF
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#openings-covers-and-pages-on-their-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Openings, covers and pages on their side
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choose-what-reads" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Choose what reads
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#read" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Read
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Read">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#long-readings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Long readings
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-where-it-stands" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        See where it stands
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="See where it stands">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#search-the-text" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Search the text
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-and-correct" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check and correct
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Check and correct">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#regions-that-are-not-right" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Regions that are not right
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#work-on-a-whole-volume" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Work on a whole volume
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Work on a whole volume">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#take-a-volume-along" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Take a volume along
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#export" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Export
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When something goes wrong
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#keys" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Keys
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Getting Started
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/AI-Riksarkivet/ra-atr/edit/main/docs/getting-started/using.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/AI-Riksarkivet/ra-atr/raw/main/docs/getting-started/using.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
+    </a>
+  
+
+
+<h1 id="using-ra-atr">Using ra-atr<a class="headerlink" href="#using-ra-atr" title="Permanent link">&para;</a></h1>
+<p>Open a picture of a page, let a model read it, and check the text beside it. The pages stay on your computer unless you
+connect a server.</p>
+<h2 id="open-pages">Open pages<a class="headerlink" href="#open-pages" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>From your computer.</strong> Drop pictures, a PDF or a folder anywhere in the app. On the start page you can also click to
+  choose them, or paste a copied picture. JPEG, PNG, WebP, TIFF and PDF can be opened.</li>
+<li><strong>From Riksarkivet.</strong> Type a reference code, an image ID such as <code>R0001203</code>, or the address of a page in the archive's
+  image viewer.</li>
+<li><strong>A saved volume.</strong> A file that ends with <code>.ra-atr</code> opens as the volume that it was
+  (<a href="#take-a-volume-along">Take a volume along</a>).</li>
+<li><strong>Examples.</strong> Eight pages that are read already, to look round in. If you have removed them, a button brings them back.</li>
+</ul>
+<p>What you open together is a <em>volume</em>, and a PDF or TIFF of several pages is one by itself. The start page shows all
+volumes, and the path at the top leads back there from any page. A volume stays in this browser with its text and your corrections until you remove it, and is the same in every
+window that you have ra-atr open in. A browser can also clear it by itself: when the disk is full, and Safari after a week
+without a visit. <a href="#take-a-volume-along">Save a volume as a file</a> if it has to last.</p>
+<h3 id="pdf-and-tiff">PDF and TIFF<a class="headerlink" href="#pdf-and-tiff" title="Permanent link">&para;</a></h3>
+<p>A PDF or TIFF stays one file, however many pages it has, and each page is drawn when it is needed. A folder of them is one
+volume, with all their pages one after the other.</p>
+<ul>
+<li>The pages are read as pictures. Text that a PDF holds already is not taken over.</li>
+<li>A PDF that asks for a password has to be saved without one first.</li>
+<li>A damaged PDF is searched for its pages, which can take a while for a large one. A notice says that it is still being
+  opened.</li>
+<li>Some rare kinds of TIFF cannot be shown, such as those with colours in Lab or with JPEGs of the oldest kind. Their page
+  says so. Save them as JPEG or PNG.</li>
+</ul>
+<h3 id="openings-covers-and-pages-on-their-side">Openings, covers and pages on their side<a class="headerlink" href="#openings-covers-and-pages-on-their-side" title="Permanent link">&para;</a></h3>
+<p>Every scan is looked at first. An opening is cut into its two pages, a page that lies on its side is turned, and a cover
+or a film card is marked as one and left out when the volume is read. The gallery says how many scans were cut and turned.
+Click there to switch any of this off.</p>
+<p>To do it by hand, press <span class="keys"><kbd class="key-c">C</kbd></span> on a page, or the button on a scan in the gallery: move the cut, turn the scan, or keep only
+a part of it. Your files stay as they are.</p>
+<h2 id="choose-what-reads">Choose what reads<a class="headerlink" href="#choose-what-reads" title="Permanent link">&para;</a></h2>
+<p>The button at the top right names the model that reads, shows whether it runs on this computer or on a server, and opens
+the choice.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>For</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Swemotron-HTR</strong></td>
+<td>Swedish handwriting, 17<sup>th</sup>–19<sup>th</sup> century</td>
+<td>The whole page in reading order: text, headings, tables</td>
+</tr>
+<tr>
+<td><strong>Nemotron</strong></td>
+<td>Printed and typed pages in many languages, with tables and formulas</td>
+<td>The same</td>
+</tr>
+<tr>
+<td><strong>Swedish Lion</strong>, <strong>MiniCPM-OCR</strong></td>
+<td>Swedish handwriting, 17<sup>th</sup>–19<sup>th</sup> century</td>
+<td>The page line by line, with the exact place of each</td>
+</tr>
+<tr>
+<td><strong>Tridis</strong></td>
+<td>Medieval Latin and Scandinavian manuscripts</td>
+<td>The same</td>
+</tr>
+<tr>
+<td><strong>On a server</strong></td>
+<td>What the server offers, also <a href="../other-models/">models of other makers</a></td>
+<td>As above. Some models do not say where on the page their text stands</td>
+</tr>
+</tbody>
+</table>
+<p>Before you download a model, the choice tells you how it will do on your computer:</p>
+<table>
+<thead>
+<tr>
+<th>It says</th>
+<th>What to expect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Runs here, on the graphics card</strong></td>
+<td>A page takes seconds. Chrome and Edge are the fastest</td>
+</tr>
+<tr>
+<td><strong>Runs slowly here</strong></td>
+<td>A page takes minutes: about two with Swemotron-HTR, five or more with the others. Once you have read a few pages, it says how long they took here</td>
+</tr>
+<tr>
+<td><strong>May not run here</strong></td>
+<td>The computer has little memory, or it is a phone or a tablet. While it reads, a model takes 4 to 6 GB</td>
+</tr>
+<tr>
+<td><strong>Does not run here</strong></td>
+<td>The reason stands beside it. Nemotron and MiniCPM-OCR need a graphics card that the browser can use (WebGPU)</td>
+</tr>
+</tbody>
+</table>
+<p>Without a graphics card take Swemotron-HTR too: it is the fastest of those that run on the processor. If you have a card and
+the browser does not use it, see <a href="../webgpu/">On Your Graphics Card</a>. To let another computer read, see
+<a href="../server/">A Server That Reads</a>.</p>
+<p>A model is downloaded once, 1.4 to 2.6 GB. Use an ordinary window for that: a private one forgets the model when it is
+closed, and Chrome's already after some ten minutes without use.</p>
+<h2 id="read">Read<a class="headerlink" href="#read" title="Permanent link">&para;</a></h2>
+<p><strong>Read the page</strong> (<span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-enter">Enter</kbd></span>) reads the page you see. The arrow beside it has the rest: all pages of the volume, or
+another model. The page lights up where the model is looking, and the text appears while it is written. <strong>Stop</strong> keeps
+what is written so far.</p>
+<p>You can go on working while a volume is read. A server reads up to four of its pages at the same time, this computer one
+after another. The top of the window says how far it is, with a <strong>Stop</strong> of its own, and a
+notice tells you when it is done, and how many pages did not come out whole. If a server or a model fails on the way,
+<strong>Try again</strong> goes on with all pages that were left.</p>
+<p>To read only a part, press <span class="keys"><kbd class="key-r">R</kbd></span> and draw a frame round it. On a page that has text already, what is read in the frame
+takes the place of the lines in it, and the other lines stay. A server that reads whole pages may not say where each line
+stands: there the whole region that the frame lies in is replaced, and ra-atr asks first.</p>
+<p><strong>Read again</strong> replaces the text of the page. Lines that you have corrected or checked are not lost without a question,
+and Undo brings them back. If you correct a page while it waits to be read again, it keeps its text and says so, with a
+button that reads it anyway. Where you had only parts of a page read, it reads these again, and <strong>Read the whole page</strong>
+reads everything.</p>
+<h3 id="long-readings">Long readings<a class="headerlink" href="#long-readings" title="Permanent link">&para;</a></h3>
+<p>After the first scans the top of the window also says how long the rest will take. It reckons from the scans that it has
+read.</p>
+<p>ra-atr keeps the computer awake while it works, as long as its window can be seen. The screen stays on and does not lock.
+If it has to lock where you work, switch this off: press the button with the model's name. On huggingface.co the browser
+does not let the app do it. Open the app in a window of its own there, with the button in the same place.</p>
+<p>Behind other windows ra-atr reads on, but the computer may then go to sleep as it usually does.</p>
+<p>Every page is kept as soon as it is read. If you close the window before all are done, ra-atr asks first, and the next
+time <strong>Read 312 pages</strong> goes on with the rest. It also asks while it copies pictures that you have opened, or writes a file.</p>
+<h2 id="see-where-it-stands">See where it stands<a class="headerlink" href="#see-where-it-stands" title="Permanent link">&para;</a></h2>
+<p>Point at a line, a word or a cell of a table in the text, and it is shown in the picture. Point in the picture, and it is
+shown in the text. The buttons above the picture choose what is drawn all the time:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Regions</strong></td>
+<td><span class="keys"><kbd class="key-b">B</kbd></span></td>
+<td>The parts of the page</td>
+</tr>
+<tr>
+<td><strong>Lines</strong></td>
+<td><span class="keys"><kbd class="key-l">L</kbd></span></td>
+<td>Every line, where the model gives them</td>
+</tr>
+<tr>
+<td><strong>Words</strong></td>
+<td><span class="keys"><kbd class="key-w">W</kbd></span></td>
+<td>A box round every word</td>
+</tr>
+<tr>
+<td><strong>Attention</strong></td>
+<td><span class="keys"><kbd class="key-a">A</kbd></span></td>
+<td>Where the model looked while it read</td>
+</tr>
+<tr>
+<td>The eye</td>
+<td><span class="keys"><kbd class="key-m">M</kbd></span></td>
+<td>Hides all of it</td>
+</tr>
+</tbody>
+</table>
+<p>The palette beside them sets the colours, and how strong outlines and fills are. The icons under <strong>Filter</strong> beside the
+text show the kinds of region on the page, and hide or show each.</p>
+<p>The wheel zooms at the pointer, dragging moves the page, and two fingers on a trackpad do both. <strong>1:1</strong> shows the picture in
+its own size, and the button beside it the whole page.</p>
+<h3 id="search-the-text">Search the text<a class="headerlink" href="#search-the-text" title="Permanent link">&para;</a></h3>
+<p>Type into the field above the text, or press <span class="keys"><kbd class="key-slash">/</kbd></span>. <span class="keys"><kbd class="key-enter">Enter</kbd></span> goes from place to place, in the text and in the picture.
+A word that is broken at the end of a line is found as one word, and capitals make no difference.</p>
+<ul>
+<li><code>kvarn</code> finds <em>Kvarnen</em> too, and old spellings such as <em>qwarn</em>.</li>
+<li><code>"kvarn"</code>, in quotation marks, finds only that spelling.</li>
+<li><code>kvarn | bro</code> finds either of the two.</li>
+<li><code>kvarn~</code> finds similar words as well.</li>
+</ul>
+<p>Similar words are for a word that you miss: a letter that the model misread hides it from the search. <strong>Look for similar
+words too</strong>, below the last place that was found, is the same as typing <code>~</code>. It takes in words that differ in one letter,
+or in two if the word is long, where the model was not sure and you have not corrected or checked the line. Most of them
+are other words. Words of up to three letters have no similar ones.</p>
+<h2 id="check-and-correct">Check and correct<a class="headerlink" href="#check-and-correct" title="Permanent link">&para;</a></h2>
+<p>The words that the model was unsure of are underlined, and a dot marks the lines with such words. The column
+<strong>Confidence</strong> says how sure it was: each line has the average of its words, and a region the average of all its words.
+That is the model's own opinion. It does not say how much is right, and a sure word can be wrong. Some servers do not
+send it, and then it is not known.</p>
+<p><strong>Filter</strong> narrows the text down to unsure lines, corrected ones, or kinds of region. It can also go by the confidence
+and the length of each line.</p>
+<p>To correct a line, double-click it, or choose it and press <span class="keys"><kbd class="key-e">E</kbd></span>. What is written on the page stands right above the
+field, with the word that you are at lit in it. Double-click a word, and it is selected: type the right one.
+<span class="keys"><kbd class="key-enter">Enter</kbd></span> saves, <span class="keys"><kbd class="key-tab">Tab</kbd></span> saves and takes the next line, <span class="keys"><kbd class="key-escape">Esc</kbd></span> leaves it as it was. The check mark says that a line is
+right as it is.</p>
+<p><span class="keys"><kbd class="key-k">K</kbd></span> goes from one unsure line to the next, and marks the one that you leave as right.</p>
+<p>A table is shown as a table, and corrected cell by cell: <span class="keys"><kbd class="key-tab">Tab</kbd></span> takes the next cell. If the model wrote a table as plain
+lines, choose <strong>Read it as a table</strong> in the region's menu or on its frame. It then gives rows and columns, and Undo
+brings the lines back. A closely ruled ledger with many narrow columns is still too hard for it.</p>
+<h3 id="regions-that-are-not-right">Regions that are not right<a class="headerlink" href="#regions-that-are-not-right" title="Permanent link">&para;</a></h3>
+<p>Click on a region's name in the picture, and it gets a frame. Pull an edge or a corner to resize it. The small bar at the
+frame moves it, reads it again in its new place, or removes it. With the keyboard, choose <strong>Move or resize</strong> in the
+region's menu in the text.</p>
+<p><span class="keys"><kbd class="key-delete">Del</kbd></span> removes what is chosen: a region, a line, or what stands in a cell. Undo brings it back.</p>
+<p>A line that a line model has found has a frame of its own, and can be changed in the same way.</p>
+<h2 id="work-on-a-whole-volume">Work on a whole volume<a class="headerlink" href="#work-on-a-whole-volume" title="Permanent link">&para;</a></h2>
+<p>The <strong>gallery</strong> (<span class="keys"><kbd class="key-g">G</kbd></span>) shows every scan with the regions that were found on it. Beneath each stand its number, a mark for
+each of its pages (read, not read, failed and so on), and how sure the model was of what it read.</p>
+<ul>
+<li><strong>Columns.</strong> The button with the small squares holds the number of columns. <span class="keys"><kbd class="key-plus">+</kbd></span> and <span class="keys"><kbd class="key-minus">-</kbd></span> change it as well, and
+  <span class="keys"><kbd class="key-0">0</kbd></span> goes back to as many as fit. The regions can be switched off there.</li>
+<li><strong>Search.</strong> Type a page number, or a word <a href="#search-the-text">as on a page</a>. It is looked for in everything that is
+  read and marked on the pictures, and the lines that it stands in are shown beneath.</li>
+<li><strong>Pick.</strong> Tick pages, or click with <span class="keys"><kbd class="key-shift">Shift</kbd></span> for a range, to read or export only those.</li>
+</ul>
+<p>On an open page the other pages stand at the left. To jump to one, press <span class="keys"><kbd class="key-p">P</kbd></span> and type its number, as <code>212</code>, or <code>7 right</code>
+for the right half of an opening. An opening that is still one page is cut when you ask for one of its halves.</p>
+<h3 id="take-a-volume-along">Take a volume along<a class="headerlink" href="#take-a-volume-along" title="Permanent link">&para;</a></h3>
+<p><strong>Save the whole volume</strong>, in the menu beside a volume's name, writes everything to one file that ends with <code>.ra-atr</code>: the
+text, your corrections, how the scans are cut, and the pictures that you opened. Pictures from Riksarkivet are not in the
+file; they are fetched from there again. Open it in ra-atr on any computer, in a browser or in the desktop app, and go on
+where you were.</p>
+<p>If the volume is open there already, ra-atr says how much is read and corrected in each of the two, and asks before the
+one in the file takes the other's place. They are not merged.</p>
+<p>The file is an ordinary ZIP archive. The pictures in it can be taken out without ra-atr. If another program is to go on
+with the text, export it.</p>
+<h2 id="export">Export<a class="headerlink" href="#export" title="Permanent link">&para;</a></h2>
+<p><strong>Export</strong> writes the page, the picked pages or the whole volume, with your corrections, as plain text, Markdown,
+searchable PDF, ALTO, PAGE XML, hOCR, TEI, CSV or JSON. The beginning of the file is shown before you save it.
+If the picture of a page could not be fetched for a PDF, the page has its text only, and the dialog says which pages those
+are.</p>
+<p>The places of single words are not in any export: they are the app's estimates, good enough to point at a word, and
+those formats would state them as facts.</p>
+<h2 id="when-something-goes-wrong">When something goes wrong<a class="headerlink" href="#when-something-goes-wrong" title="Permanent link">&para;</a></h2>
+<p>Where something goes wrong, ra-atr says there what it was and what you can do about it. For what nobody had foreseen, a
+notice comes up, and <strong>Show details</strong> in it opens the log.</p>
+<p><strong>Help</strong>, the question mark at the top right, has both of these:</p>
+<ul>
+<li><strong>Log</strong> is what the app has done and what went wrong, in this visit and in the two before it. It also says how long a
+  model took to start, step by step, and how long each page took: that tells why reading is slow. It stays on your
+  computer, and <strong>Empty the log</strong> removes it.</li>
+<li><strong>Report a problem</strong> opens an issue on GitHub that is filled in with the version of the app, the browser, the graphics
+  card, what reads, and the log. You see all of it first, and can leave the log out. It never holds a picture, a text,
+  the name of a file or an address. Once you have sent it, everyone can read it.</li>
+</ul>
+<p>Whoever runs ra-atr for you may want to know how it does, and be sent usage data and errors. A notice tells you so at your
+first visit. You can say no there, and later in the settings or the log. <a href="../telemetry/">Telemetry</a> lists what is sent; it
+is never a page, a text or a name.</p>
+<p>A browser that runs out of memory closes the app without a word. When you open ra-atr the next time, it says what it was
+doing then, and offers another model. What was read is kept.</p>
+<h2 id="keys">Keys<a class="headerlink" href="#keys" title="Permanent link">&para;</a></h2>
+<p><span class="keys"><kbd class="key-question">?</kbd></span> shows all keys in the app. Every button also says its own when the pointer rests on it, when the keyboard
+reaches it, and when a finger is held on it. On a Mac, <span class="keys"><kbd class="key-command">Cmd</kbd></span> takes the place of <span class="keys"><kbd class="key-control">Ctrl</kbd></span>.</p>
+<table>
+<thead>
+<tr>
+<th>On a page</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="keys"><kbd class="key-arrow-left">Left</kbd></span> <span class="keys"><kbd class="key-arrow-right">Right</kbd></span> or <span class="keys"><kbd class="key-page-up">Page Up</kbd></span> <span class="keys"><kbd class="key-page-down">Page Down</kbd></span></td>
+<td>The page before, the next one</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-p">P</kbd></span></td>
+<td>Type the number of a page to go to</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-g">G</kbd></span></td>
+<td>The gallery</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-enter">Enter</kbd></span></td>
+<td>Read the page, or read it again</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-r">R</kbd></span></td>
+<td>Draw a frame round what is to be read</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-h">H</kbd></span></td>
+<td>The hand: drag moves the page</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-c">C</kbd></span></td>
+<td>Cut and crop</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-f">F</kbd></span></td>
+<td>Full screen</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-b">B</kbd></span> <span class="keys"><kbd class="key-l">L</kbd></span> <span class="keys"><kbd class="key-w">W</kbd></span> <span class="keys"><kbd class="key-a">A</kbd></span> <span class="keys"><kbd class="key-m">M</kbd></span></td>
+<td>Regions, lines, words, attention, none</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-arrow-up">Up</kbd></span> <span class="keys"><kbd class="key-arrow-down">Down</kbd></span></td>
+<td>The line before, the next one</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-e">E</kbd></span></td>
+<td>Correct the chosen line</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-k">K</kbd></span></td>
+<td>On to the next unsure line; the one you leave is right</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-delete">Del</kbd></span></td>
+<td>Remove the chosen region or line, or empty the cell</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-z">Z</kbd></span> <span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-shift">Shift</kbd><span>+</span><kbd class="key-z">Z</kbd></span></td>
+<td>Undo, redo</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-slash">/</kbd></span></td>
+<td>Search the page; <span class="keys"><kbd class="key-enter">Enter</kbd></span> goes to the next find, <span class="keys"><kbd class="key-shift">Shift</kbd><span>+</span><kbd class="key-enter">Enter</kbd></span> to the one before</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-escape">Esc</kbd></span></td>
+<td>Put the tool away, then let go of what is chosen</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>In the text</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="keys"><kbd class="key-arrow-up">Up</kbd></span> <span class="keys"><kbd class="key-arrow-down">Down</kbd></span> <span class="keys"><kbd class="key-home">Home</kbd></span> <span class="keys"><kbd class="key-end">End</kbd></span></td>
+<td>From line to line; in a table the column stays</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-arrow-right">Right</kbd></span> <span class="keys"><kbd class="key-arrow-left">Left</kbd></span></td>
+<td>On a region: open or fold it. On a line: from word to word, in a table from cell to cell</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-shift">Shift</kbd><span>+</span><kbd class="key-arrow-right">Right</kbd></span></td>
+<td>In a table: word by word</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-enter">Enter</kbd></span> or <span class="keys"><kbd class="key-f2">F2</kbd></span></td>
+<td>Correct the line</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>On the picture</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="keys"><kbd class="key-plus">+</kbd></span> <span class="keys"><kbd class="key-minus">-</kbd></span> <span class="keys"><kbd class="key-0">0</kbd></span> <span class="keys"><kbd class="key-1">1</kbd></span></td>
+<td>Zoom in, out, the whole page, the picture's own size</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-arrow-left">Left</kbd></span> <span class="keys"><kbd class="key-arrow-right">Right</kbd></span> <span class="keys"><kbd class="key-arrow-up">Up</kbd></span> <span class="keys"><kbd class="key-arrow-down">Down</kbd></span></td>
+<td>Move over a page that is larger than its frame, with <span class="keys"><kbd class="key-shift">Shift</kbd></span> faster</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>In the gallery</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="keys"><kbd class="key-plus">+</kbd></span> <span class="keys"><kbd class="key-minus">-</kbd></span></td>
+<td>Larger pictures in fewer columns, smaller ones in more</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-0">0</kbd></span></td>
+<td>As many columns as fit</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>On a region's frame</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="keys"><kbd class="key-tab">Tab</kbd></span></td>
+<td>From edge to edge, and to the bar</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-arrow-left">Left</kbd></span> <span class="keys"><kbd class="key-arrow-right">Right</kbd></span> <span class="keys"><kbd class="key-arrow-up">Up</kbd></span> <span class="keys"><kbd class="key-arrow-down">Down</kbd></span></td>
+<td>Move the frame, or the edge, with <span class="keys"><kbd class="key-shift">Shift</kbd></span> in larger steps</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>On the edge between two panes</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="keys"><kbd class="key-arrow-left">Left</kbd></span> <span class="keys"><kbd class="key-arrow-right">Right</kbd></span></td>
+<td>Move it, with <span class="keys"><kbd class="key-shift">Shift</kbd></span> in larger steps</td>
+</tr>
+<tr>
+<td><span class="keys"><kbd class="key-enter">Enter</kbd></span></td>
+<td>Shut the pane, or open it</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Quick Start">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Quick Start
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../webgpu/" class="md-footer__link md-footer__link--next" aria-label="Next: On Your Graphics Card (WebGPU)">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                On Your Graphics Card (WebGPU)
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 carpelan
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.tabs.link","content.tooltips","content.footnote.tooltips","navigation.footer","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+    
+  </body>
+</html>

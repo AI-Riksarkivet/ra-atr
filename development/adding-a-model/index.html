@@ -1,0 +1,1673 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Collaborative handwritten text recognition app for historical documents from Sweden&#x27;s National Archives.">
+      
+      
+        <meta name="author" content="carpelan">
+      
+      
+        <link rel="canonical" href="https://AI-Riksarkivet.github.io/ra-atr/development/adding-a-model/">
+      
+      
+      
+      
+        <link rel="prev" href="../../architecture/mcp/">
+      
+      
+        <link rel="next" href="../contributing/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>Adding a Model - ra-atr</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        
+        <link href="../../assets/external/fonts.googleapis.com/css.c788a136.css" rel="stylesheet">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="ra-atr" class="md-header__button md-logo" aria-label="ra-atr" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ra-atr
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Adding a Model
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/AI-Riksarkivet/ra-atr" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    AI-Riksarkivet/ra-atr
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/" class="md-tabs__link">
+          
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../architecture/" class="md-tabs__link">
+          
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ra-atr" class="md-nav__button md-logo" aria-label="ra-atr" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    ra-atr
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/AI-Riksarkivet/ra-atr" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    AI-Riksarkivet/ra-atr
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting Started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting Started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick Start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/using/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Using ra-atr
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/webgpu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  On Your Graphics Card (WebGPU)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A Server That Reads (vLLM)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/other-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Other Reading Models
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  In a Chat (MCP)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Desktop App
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/telemetry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Telemetry
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Development
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/frontend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Frontend
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MCP Server
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adding a Model
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adding a Model
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-model-has-to-bring" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What a model has to bring
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-page-reader-on-a-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A page reader on a server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-line-reader-in-the-browser" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A line reader in the browser
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A line reader in the browser">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-convert-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Convert it
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-enter-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Enter it
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-try-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Try it
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-measure-what-it-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Measure what it needs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-publish-the-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Publish the files
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-write-it-down" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. Write it down
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-the-files-are" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What the files are
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#minicpm-ocr" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MiniCPM-OCR
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-page-reader-in-the-browser" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A page reader in the browser
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-a-model-has-to-bring" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What a model has to bring
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-page-reader-on-a-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A page reader on a server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-line-reader-in-the-browser" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A line reader in the browser
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A line reader in the browser">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-convert-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Convert it
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-enter-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Enter it
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-try-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Try it
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-measure-what-it-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Measure what it needs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-publish-the-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Publish the files
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-write-it-down" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. Write it down
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-the-files-are" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What the files are
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#minicpm-ocr" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        MiniCPM-OCR
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-page-reader-in-the-browser" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A page reader in the browser
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../../architecture/" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Development
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/AI-Riksarkivet/ra-atr/edit/main/docs/development/adding-a-model.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/AI-Riksarkivet/ra-atr/raw/main/docs/development/adding-a-model.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
+    </a>
+  
+
+
+<h1 id="adding-a-model">Adding a Model<a class="headerlink" href="#adding-a-model" title="Permanent link">&para;</a></h1>
+<p>What it takes depends on what the model reads and where it is to run.</p>
+<table>
+<thead>
+<tr>
+<th>The model</th>
+<th>Runs</th>
+<th>What you do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A page reader trained from Swemotron-HTR or Nemotron</td>
+<td>Behind vLLM</td>
+<td><a href="../../getting-started/server/">Connect the server</a>. ra-atr needs no change</td>
+</tr>
+<tr>
+<td>Any other model that reads pictures</td>
+<td>Behind vLLM, llama.cpp or Ollama</td>
+<td><a href="../../getting-started/other-models/">Connect the server</a> and find the prompt that suits it. To make that prompt the usual one: <a href="#a-page-reader-on-a-server">below</a></td>
+</tr>
+<tr>
+<td>Several that work together, such as a line detector with a line reader</td>
+<td>On a server of yours</td>
+<td>Write a server that speaks the <a href="../../getting-started/server/#other-kinds-of-server">model protocol</a>. ra-atr needs no change</td>
+</tr>
+<tr>
+<td>A line reader of the TrOCR kind</td>
+<td>In the browser, on the processor</td>
+<td>Convert it and enter it in one file: <a href="#a-line-reader-in-the-browser">below</a></td>
+</tr>
+<tr>
+<td>A page reader</td>
+<td>In the browser, on the graphics card</td>
+<td>A larger piece of work: <a href="#a-page-reader-in-the-browser">below</a></td>
+</tr>
+</tbody>
+</table>
+<p>Begin on a server if you can. There you see how well the model reads in ra-atr before anything is converted.</p>
+<h2 id="what-a-model-has-to-bring">What a model has to bring<a class="headerlink" href="#what-a-model-has-to-bring" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>A job that it does better than those that are here</strong>, with numbers: the share of characters that it gets wrong, for it
+  and for one of ours, on the same pages. For Swedish handwriting there are 757 public lines from 1654 to 1899,
+  <a href="https://huggingface.co/datasets/Riksarkivet/eval_htr_out_of_domain_lines"><code>Riksarkivet/eval_htr_out_of_domain_lines</code></a>. On
+  these, Swedish Lion 2024 gets 11.4 % of the characters wrong, and Swedish Lion 2026 5.7 %. Say so if the model may have
+  been trained on them.</li>
+<li><strong>A licence</strong> under which others may use it, and we may pass on the converted files.</li>
+<li><strong>What it needs:</strong> the size of its download, how much memory it takes, and how long a page takes. A person sees this before
+  they download it.</li>
+</ul>
+<h2 id="a-page-reader-on-a-server">A page reader on a server<a class="headerlink" href="#a-page-reader-on-a-server" title="Permanent link">&para;</a></h2>
+<p>A model behind OpenAI's API can be used without any code: ra-atr asks it in general words, and a person can
+<a href="../../getting-started/other-models/#change-the-prompt">change them</a>. If a prompt has proven itself, make it the usual one, so
+that nobody else has to look for it.</p>
+<p><strong>The prompt</strong> is an entry in <code>KNOWN</code> in <code>frontend/packages/reading/src/manners.ts</code>, found by the model's name:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="sr">/glm-ocr/</span><span class="p">,</span><span class="w"> </span><span class="nx">words</span><span class="o">:</span><span class="w"> </span><span class="kt">WORDS</span><span class="p">,</span><span class="w"> </span><span class="nx">tableWords</span><span class="o">:</span><span class="w"> </span><span class="s1">'Table Recognition:'</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="c1">// (1)!</span>
+</code></pre></div>
+<ol>
+<li><code>words</code> is what it is asked for a page, and an empty text gives it the picture alone. <code>tableWords</code> is for a region that is
+    to be read as a table. <code>side</code> is the longest side of the picture, if 2,048 pixels are too many. <code>always</code> holds what every
+    request needs, such as <code>skip_special_tokens: false</code> for a model that marks its regions with special tokens.</li>
+</ol>
+<p><strong>The answer</strong> needs nothing if it is Markdown, HTML, DocTags or a form that ra-atr knows already. If text shows up with
+signs in it, or everything as one paragraph, it is a new one:</p>
+<ol>
+<li>Save a few whole answers as they come from the server, of a page with a table among them. Do not go by the model's page:
+   for one model it shows another form than the model writes.</li>
+<li>Teach <code>headed.ts</code> the header that its blocks begin with, or <code>classes.ts</code> its names for their kinds.</li>
+<li>Add an answer to <code>answer.test.ts</code>. The tests there also cut it short after every character, since a page is shown while it
+   is written: a block that has ended must not change any more.</li>
+</ol>
+<h2 id="a-line-reader-in-the-browser">A line reader in the browser<a class="headerlink" href="#a-line-reader-in-the-browser" title="Permanent link">&para;</a></h2>
+<p>The app finds the regions and lines of a page with two models that all line readers share. Yours gets the picture of one line
+at a time, stretched to the size that it was made for.</p>
+<h3 id="1-convert-it">1. Convert it<a class="headerlink" href="#1-convert-it" title="Permanent link">&para;</a></h3>
+<p><code>tools/export-trocr/export_trocr.py</code> takes a model of the kind <code>VisionEncoderDecoderModel</code> with a TrOCR decoder, from the
+Hugging Face Hub or a folder, and writes its files for the browser. Give it a few pictures of lines:</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>tools/export-trocr/export_trocr.py<span class="w"> </span>Kansallisarkisto/multicentury-htr-model<span class="w"> </span>out/<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--check<span class="w"> </span>line1.png<span class="w"> </span>line2.png
+</code></pre></div>
+<p>With <code>--check</code> it reads each line both with PyTorch and with the converted files, and fails unless they write the same. It
+also prints how large each file is, and the size of a line's picture. You need both in the next step. It needs no graphics
+card.</p>
+<p>A model that writes in pieces of words needs a tokenizer like RoBERTa's (byte-level BPE), and one that writes character by
+character needs ByT5's. The tool refuses others before it begins.</p>
+<h3 id="2-enter-it">2. Enter it<a class="headerlink" href="#2-enter-it" title="Permanent link">&para;</a></h3>
+<p>Put the three files into <code>frontend/app/static/models/&lt;name&gt;/</code>, which git ignores. Then add the model to
+<code>frontend/app/src/lib/model-config.ts</code>: its id to <code>ModelProfileId</code>, and an entry to <code>MODEL_PROFILES</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="nx">multicentury</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="s1">'multicentury'</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">en</span><span class="o">:</span><span class="w"> </span><span class="s1">'Multicentury'</span><span class="p">,</span><span class="w"> </span><span class="nx">sv</span><span class="o">:</span><span class="w"> </span><span class="s1">'Multicentury'</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nx">reads</span><span class="o">:</span><span class="w"> </span><span class="kt">FOR_HANDWRITING</span><span class="p">,</span><span class="w"> </span><span class="c1">// (1)!</span>
+<span class="w">    </span><span class="nx">description</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nx">en</span><span class="o">:</span><span class="w"> </span><span class="s1">'Swedish and Finnish, 16th–20th century.'</span><span class="p">,</span>
+<span class="w">        </span><span class="nx">sv</span><span class="o">:</span><span class="w"> </span><span class="s1">'Svenska och finska, 1500–1900-talet.'</span><span class="p">,</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nx">reader</span><span class="o">:</span><span class="w"> </span><span class="s1">'trocr'</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">baseUrl</span><span class="o">:</span><span class="w"> </span><span class="s1">'http://localhost:5173/models/multicentury'</span><span class="p">,</span><span class="w"> </span><span class="c1">// (2)!</span>
+<span class="w">    </span><span class="nx">detectionBaseUrl</span><span class="o">:</span><span class="w"> </span><span class="s1">'https://huggingface.co/carpelan/htr-onnx-models/resolve/main'</span><span class="p">,</span><span class="w"> </span><span class="c1">// (3)!</span>
+<span class="w">    </span><span class="nx">lineImage</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">width</span><span class="o">:</span><span class="w"> </span><span class="kt">1024</span><span class="p">,</span><span class="w"> </span><span class="nx">height</span><span class="o">:</span><span class="w"> </span><span class="kt">192</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="c1">// (4)!</span>
+<span class="w">    </span><span class="nx">processor</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">memory</span><span class="o">:</span><span class="w"> </span><span class="kt">4</span><span class="p">,</span><span class="w"> </span><span class="nx">minutes</span><span class="o">:</span><span class="w"> </span><span class="kt">5</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="c1">// (5)!</span>
+<span class="w">    </span><span class="nx">modelSizes</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">layout</span><span class="o">:</span><span class="w"> </span><span class="kt">97</span><span class="p">,</span><span class="w"> </span><span class="nx">yolo</span><span class="o">:</span><span class="w"> </span><span class="kt">229</span><span class="p">,</span><span class="w"> </span><span class="nx">encoder</span><span class="o">:</span><span class="w"> </span><span class="kt">1256</span><span class="p">,</span><span class="w"> </span><span class="nx">decoder</span><span class="o">:</span><span class="w"> </span><span class="kt">872</span><span class="p">,</span><span class="w"> </span><span class="nx">tokenizer</span><span class="o">:</span><span class="w"> </span><span class="kt">3</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="c1">// (6)!</span>
+<span class="p">},</span>
+</code></pre></div>
+<ol>
+<li>What it is for, in words that go on after its name: "for handwriting".</li>
+<li>The folder with its files. Until they are published, the development server has them.</li>
+<li>The folder with the two models that find regions and lines.</li>
+<li>The size that the tool printed.</li>
+<li>What it takes on the processor: gigabytes of memory, and minutes for a page of 32 lines on four cores. By this "Read
+    with" tells people whether their computer can run it, so <a href="#4-measure-what-it-needs">measure it</a>.</li>
+<li>What each file weighs, in megabytes as the tool prints them. The first two are the shared ones.</li>
+</ol>
+<p>Every text is needed in English and in Swedish. That is all the code it takes.</p>
+<h3 id="3-try-it">3. Try it<a class="headerlink" href="#3-try-it" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>frontend/app<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>bun<span class="w"> </span>run<span class="w"> </span>dev
+</code></pre></div>
+<p>Choose the model under "Read with" and read a page.</p>
+<p>If it says "The download was cut off", ra-atr was started with <code>vite dev</code>. <code>bun run dev</code> and <code>make dev</code> first copy the
+files of the ONNX Runtime to where the app looks for them.</p>
+<p>One test fails for now, on purpose: "has its files where every visitor can fetch them".</p>
+<h3 id="4-measure-what-it-needs">4. Measure what it needs<a class="headerlink" href="#4-measure-what-it-needs" title="Permanent link">&para;</a></h3>
+<p>Read a page of about 32 lines in a browser that is held to four cores, while nothing else runs. On Linux <code>lscpu -e</code> lists
+the threads of each core. Give <code>taskset</code> both threads of four of them, which on a processor with 32 cores can be:</p>
+<div class="highlight"><pre><span></span><code>taskset<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span>-3,32-35<span class="w"> </span>google-chrome<span class="w"> </span>--user-data-dir<span class="o">=</span>/tmp/measure<span class="w"> </span>http://localhost:5173
+</code></pre></div>
+<ul>
+<li><strong>Minutes:</strong> the log says how long the page took (the question mark at the top right, then <strong>Log</strong> and <strong>Everything</strong>).</li>
+<li><strong>Memory:</strong> Chrome's task manager (<span class="keys"><kbd class="key-shift">Shift</kbd><span>+</span><kbd class="key-escape">Esc</kbd></span>) shows what the tab takes while it reads.</li>
+</ul>
+<h3 id="5-publish-the-files">5. Publish the files<a class="headerlink" href="#5-publish-the-files" title="Permanent link">&para;</a></h3>
+<p>Upload them to a repository on Hugging Face, with a model card that names the original model, its licence and how the files
+were made:</p>
+<div class="highlight"><pre><span></span><code>hf<span class="w"> </span>upload<span class="w"> </span>&lt;you&gt;/&lt;name&gt;-onnx<span class="w"> </span>out/<span class="w"> </span>.
+</code></pre></div>
+<p>Enter that address as <code>baseUrl</code>, with the commit in it: <code>https://huggingface.co/&lt;you&gt;/&lt;name&gt;-onnx/resolve/&lt;commit&gt;</code>. A browser
+keeps the files under their address and never asks again. New files under an old address would not reach those who have the
+old ones.</p>
+<h3 id="6-write-it-down">6. Write it down<a class="headerlink" href="#6-write-it-down" title="Permanent link">&para;</a></h3>
+<p>Add the model to the tables in <a href="../../getting-started/configuration/#model-configuration">Configuration</a>, with its licence,
+and in <a href="../../getting-started/using/#choose-what-reads">Using ra-atr</a>. Then run <code>make quality test</code>.</p>
+<h3 id="what-the-files-are">What the files are<a class="headerlink" href="#what-the-files-are" title="Permanent link">&para;</a></h3>
+<p>If you convert a model with something else, these are what the app expects. All numbers are 32-bit floats, and token ids are
+64-bit integers.</p>
+<ul>
+<li><strong><code>encoder.onnx</code></strong> takes <code>pixel_values</code> <code>[1, 3, height, width]</code>, each colour from −1 to 1. For each layer <code>i</code> of the decoder
+  it gives <code>cross.&lt;i&gt;.key</code> and <code>cross.&lt;i&gt;.value</code> <code>[1, heads, patches + 1, head size]</code>: the line as that layer looks at it.</li>
+<li><strong><code>decoder.onnx</code></strong> takes <code>input_ids</code> <code>[1, n]</code>, <code>past.&lt;i&gt;.key</code> and <code>past.&lt;i&gt;.value</code>, and what the encoder gave. It gives
+  <code>logits</code> <code>[1, n, vocabulary]</code>, <code>present.&lt;i&gt;.key</code> and <code>present.&lt;i&gt;.value</code>.</li>
+<li><strong><code>tokenizer.json</code></strong> is the tokenizer's own file, or for a character model the small one that the tool writes
+  (<code>"type": "byt5"</code>).</li>
+</ul>
+<p>The app starts with an empty <code>past</code>, gives the decoder one token at a time, and hands <code>present</code> back as <code>past</code>. It always
+takes the likeliest token, at most 256 of them. For word pieces it never writes the same three in a row twice. How it does
+this is in <code>frontend/app/src/lib/trocr.ts</code>.</p>
+<p>A decoder that asks for <code>encoder_hidden_states</code> works too, and so does one without <code>past</code>. They work out the same things
+again for every token, which takes them several times as long.</p>
+<h2 id="minicpm-ocr">MiniCPM-OCR<a class="headerlink" href="#minicpm-ocr" title="Permanent link">&para;</a></h2>
+<p>MiniCPM-OCR also reads line by line, but is a small language model and runs on the graphics card, in a worker of its own
+(<code>frontend/app/src/worker-transcribe-minicpm.ts</code>). Each line is cut out along its outline, with white around it, as the
+model was trained.</p>
+<p>Its <code>baseUrl</code> holds a <em>pack</em> instead of the three files above:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>config.json</code></td>
+<td>The prompt around the picture, the tokens that end a reading, the names of the files, and which steps stay on the processor</td>
+</tr>
+<tr>
+<td><code>vision_encoder.onnx</code>, <code>.onnx_data</code></td>
+<td>From the picture of a line to the rows that stand for it in the prompt (848 MB)</td>
+</tr>
+<tr>
+<td><code>decoder_model_merged.onnx</code>, <code>.onnx_data</code></td>
+<td>The language model, with weights in 8 bits (811 MB)</td>
+</tr>
+<tr>
+<td><code>embed_tokens.bin</code></td>
+<td>The table of tokens in half precision, in which the worker looks up rows by itself (485 MB)</td>
+</tr>
+<tr>
+<td><code>tokenizer.json</code></td>
+<td>The model's own tokenizer (19 MB)</td>
+</tr>
+</tbody>
+</table>
+<p><code>tools/export-minicpm/export_minicpm.py</code> makes the pack:</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>tools/export-minicpm/export_minicpm.py<span class="w"> </span>out/<span class="w"> </span>--check<span class="w"> </span>line1.jpg<span class="w"> </span>line2.jpg
+</code></pre></div>
+<p>It takes the published browser graph of Qwen3.5-0.8B, which has the shape of MiniCPM-OCR's language model, checks how that
+graph stores each weight, and puts the fine-tuned weights in the same way. The half that sees is exported from PyTorch.
+<code>--check</code> fails unless the graphs in full precision write what PyTorch writes. The tool downloads about 10 GB and needs no
+graphics card. <code>--fixtures frontend/app/src/lib</code> makes the fixtures of the app's tests anew.</p>
+<p>On 64 lines of the public set above, in Chromium on WebGPU, the pack got as many characters wrong as the export in full
+precision (6.29 %), and wrote 54 lines the same token for token. Weights in 4 bits would save 360 MB and cost 0.4 points.</p>
+<p>Two things are there for speed, and <code>config.json</code> and the tool say why. The loops of the model's linear attention stay on the
+processor, since the prompt took 40 seconds on the graphics card. And the decoder scores only the last token.</p>
+<h2 id="a-page-reader-in-the-browser">A page reader in the browser<a class="headerlink" href="#a-page-reader-in-the-browser" title="Permanent link">&para;</a></h2>
+<p>A page reader runs on the graphics card of whoever visits. It has to be small and fast enough there, and some drivers
+compute it wrongly, which the app has to notice. These are the pieces that the two we have are made of:</p>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name and repository, also for servers</td>
+<td><code>PAGE_READERS</code> in <code>frontend/packages/reading/src/page-readers.ts</code></td>
+</tr>
+<tr>
+<td>Files at a pinned revision, and the rules it is decoded with</td>
+<td><code>PAGE_MODELS</code> in <code>frontend/app/src/lib/reader-config.ts</code></td>
+</tr>
+<tr>
+<td>Its variants (<em>packs</em>), with the size of every file</td>
+<td><code>PACKS</code> in <code>frontend/app/src/lib/reader/types.ts</code></td>
+</tr>
+<tr>
+<td>Small graphs without weights, which belong to that revision</td>
+<td><code>frontend/app/static/decoders</code>, <code>frontend/app/static/nemotron-parse</code></td>
+</tr>
+<tr>
+<td>Small graphs with known results, by which a graphics card is checked</td>
+<td><code>frontend/app/static/selfcheck</code></td>
+</tr>
+<tr>
+<td>What "Read with" says of it</td>
+<td><code>frontend/app/src/lib/engine/engines.ts</code></td>
+</tr>
+</tbody>
+</table>
+<p>How they work together is in <a href="../../architecture/frontend/#the-page-readers">The page readers</a>, and where the code comes from
+in <code>frontend/app/src/lib/reader/PROVENANCE.md</code>.</p>
+<p>All of this belongs to one revision of the model's repository. After a new one:</p>
+<table>
+<thead>
+<tr>
+<th>New revision of</th>
+<th>Run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Swemotron-HTR</td>
+<td><code>uv run tools/reader-decoder/add_outputs.py frontend/app/static/decoders --check</code>, then the next one</td>
+</tr>
+<tr>
+<td>Swemotron-HTR or Nemotron</td>
+<td><code>uv run tools/original-reader/graphs.py frontend/app/static/nemotron-parse --check</code></td>
+</tr>
+<tr>
+<td>The networks that cut openings and turn pages (<code>frontend/packages/reading/src/finder.ts</code>)</td>
+<td><code>uv run tools/page-prep/graphs.py</code> with a copy of their repository</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../architecture/mcp/" class="md-footer__link md-footer__link--prev" aria-label="Previous: MCP Server">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                MCP Server
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../contributing/" class="md-footer__link md-footer__link--next" aria-label="Next: Contributing">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Contributing
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 carpelan
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.tabs.link","content.tooltips","content.footnote.tooltips","navigation.footer","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+    
+  </body>
+</html>

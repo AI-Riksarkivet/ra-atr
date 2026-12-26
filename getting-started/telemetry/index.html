@@ -1,0 +1,1650 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Collaborative handwritten text recognition app for historical documents from Sweden&#x27;s National Archives.">
+      
+      
+        <meta name="author" content="carpelan">
+      
+      
+        <link rel="canonical" href="https://AI-Riksarkivet.github.io/ra-atr/getting-started/telemetry/">
+      
+      
+      
+      
+        <link rel="prev" href="../configuration/">
+      
+      
+        <link rel="next" href="../../architecture/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>Telemetry - ra-atr</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        
+        <link href="../../assets/external/fonts.googleapis.com/css.c788a136.css" rel="stylesheet">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="ra-atr" class="md-header__button md-logo" aria-label="ra-atr" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ra-atr
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Telemetry
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/AI-Riksarkivet/ra-atr" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    AI-Riksarkivet/ra-atr
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../architecture/" class="md-tabs__link">
+          
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ra-atr" class="md-nav__button md-logo" aria-label="ra-atr" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    ra-atr
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/AI-Riksarkivet/ra-atr" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    AI-Riksarkivet/ra-atr
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting Started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting Started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick Start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../using/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Using ra-atr
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../webgpu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  On Your Graphics Card (WebGPU)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A Server That Reads (vLLM)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../other-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Other Reading Models
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  In a Chat (MCP)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Desktop App
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Telemetry
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Telemetry
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#switch-it-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Switch it on
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-people-see" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What people see
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-sent" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What is sent
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What is sent">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#work-as-traces" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Work, as traces
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#events-as-logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Events, as logs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#with-everything" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        With everything
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-mcp-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The MCP server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#collect-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Collect it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#try-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Try it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Development
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/frontend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Frontend
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MCP Server
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/adding-a-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adding a Model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#switch-it-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Switch it on
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-people-see" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What people see
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-sent" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What is sent
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What is sent">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#work-as-traces" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Work, as traces
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#events-as-logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Events, as logs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#with-everything" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        With everything
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-mcp-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The MCP server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#collect-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Collect it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#try-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Try it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Getting Started
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/AI-Riksarkivet/ra-atr/edit/main/docs/getting-started/telemetry.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/AI-Riksarkivet/ra-atr/raw/main/docs/getting-started/telemetry.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
+    </a>
+  
+
+
+<h1 id="telemetry">Telemetry<a class="headerlink" href="#telemetry" title="Permanent link">&para;</a></h1>
+<p>As it is delivered, ra-atr tells nobody anything. Whoever runs it for others can ask to be told how it does: how many
+pages are read and how fast, which models start and which fail, and what errors come up. The app then sends this as
+<a href="https://opentelemetry.io">OpenTelemetry</a> to a collector of theirs. It tells each person so, and each can say no.</p>
+<p>It never sends pictures, text, names of files, titles or codes of volumes, or addresses.
+<a href="#what-is-sent">What is sent</a> lists everything it does send.</p>
+<h2 id="switch-it-on">Switch it on<a class="headerlink" href="#switch-it-on" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Container</label><label for="__tabbed_1_2">Kubernetes</label><label for="__tabbed_1_3">Static site or desktop app</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>-p<span class="w"> </span><span class="m">8080</span>:80<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">RA_ATR_OTEL_ENABLED</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">OTEL_EXPORTER_OTLP_ENDPOINT</span><span class="o">=</span>http://collector:4318<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">OTEL_RESOURCE_ATTRIBUTES</span><span class="o">=</span>deployment.environment.name<span class="o">=</span>production<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>ra-atr
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RA_ATR_OTEL_ENABLED</code></td>
+<td><code>true</code> switches it on. Nothing else does</td>
+</tr>
+<tr>
+<td><code>OTEL_EXPORTER_OTLP_ENDPOINT</code></td>
+<td>The collector, over HTTP (usually port 4318, not gRPC's 4317)</td>
+</tr>
+<tr>
+<td><code>OTEL_EXPORTER_OTLP_HEADERS</code></td>
+<td>What the collector asks for, such as a key: <code>name=value,name=value</code>. No browser ever sees it</td>
+</tr>
+<tr>
+<td><code>OTEL_RESOURCE_ATTRIBUTES</code></td>
+<td>What to say with everything that is sent, such as <code>deployment.environment.name=production</code></td>
+</tr>
+<tr>
+<td><code>OTEL_SERVICE_NAME</code></td>
+<td>The app's name there, <code>ra-atr</code> by default. The dashboard looks for that one</td>
+</tr>
+<tr>
+<td><code>RA_ATR_OTEL_ASK_FIRST</code></td>
+<td><code>true</code>: nothing is sent before a person has said yes</td>
+</tr>
+</tbody>
+</table>
+<p>The browsers send to the site that the app comes from, at <code>/otlp</code>, and its web server passes that on. So the
+collector can stay inside your network, and learns nothing about who sent it: cookies and addresses stay behind. The
+web server passes on 50 requests a second at most, of 1 MB at most.</p>
+<p>If a variable is wrong, the container's log says so in a line that begins with <code>telemetry:</code>, and the app runs without
+telemetry.</p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><span class="filename">values.yaml</span><pre><span></span><code><span class="nt">opentelemetry</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">endpoint</span><span class="p">:</span><span class="w"> </span><span class="s">"http://otel-collector:4318"</span>
+<span class="w">  </span><span class="nt">resourceAttributes</span><span class="p">:</span><span class="w"> </span><span class="s">"deployment.environment.name=production"</span>
+<span class="w">  </span><span class="nt">askFirst</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">  </span><span class="nt">headersSecret</span><span class="p">:</span><span class="w"> </span><span class="s">""</span>
+</code></pre></div>
+<p>These set the variables of the container. <code>headersSecret</code> names a secret with <code>OTEL_EXPORTER_OTLP_HEADERS</code> in it.</p>
+</div>
+<div class="tabbed-block">
+<p>Write to <code>telemetry.json</code>, which lies beside the site's <code>index.html</code>:</p>
+<div class="highlight"><span class="filename">telemetry.json</span><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"endpoint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://collector.example.org"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"resourceAttributes"</span><span class="p">:</span><span class="w"> </span><span class="s2">"deployment.environment.name=production"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"askFirst"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Here the browsers send straight to the collector. So it has to answer over HTTPS wherever the app is used, and has to
+allow the app's address as an origin (<code>RA_ATR_ORIGIN</code> for <a href="#collect-it">the collector below</a>). Anybody can read the
+file, so it is no place for a key.</p>
+<p>For a desktop app of your own, change <code>frontend/app/static/telemetry.json</code> before you
+<a href="../desktop/">build it</a>. Its origin is <code>tauri://localhost</code> on Linux and macOS, and <code>http://tauri.localhost</code> on Windows.</p>
+</div>
+</div>
+</div>
+<h2 id="what-people-see">What people see<a class="headerlink" href="#what-people-see" title="Permanent link">&para;</a></h2>
+<p>At the first visit a notice says with which site usage data and errors are shared, and has a button to say no. It stays
+until it is answered or closed. The same choice is in the settings and at the top of the log.</p>
+<p>A no holds at once, in every open window and at later visits. What was still waiting to be sent is dropped.</p>
+<p>With <code>RA_ATR_OTEL_ASK_FIRST</code>, the notice asks instead, and nothing is sent before a yes. Whether you need that depends on
+the rules you work under: ask whoever answers for data protection where you are.</p>
+<h2 id="what-is-sent">What is sent<a class="headerlink" href="#what-is-sent" title="Permanent link">&para;</a></h2>
+<h3 id="work-as-traces">Work, as traces<a class="headerlink" href="#work-as-traces" title="Permanent link">&para;</a></h3>
+<p>Each of these is a trace of one span, from when the work began until it was done or had failed.</p>
+<table>
+<thead>
+<tr>
+<th>Span</th>
+<th>Attributes of its own</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>read page</code>, <code>read region</code>, <code>read line</code></td>
+<td><code>ra_atr.outcome</code>: <code>read</code>, <code>incomplete</code> (the model broke off), <code>nothing</code> (no text found), <code>stopped</code> (by the person) or <code>failed</code>. <code>ra_atr.line_count</code></td>
+</tr>
+<tr>
+<td><code>start model</code></td>
+<td>The seconds of each step: <code>ra_atr.step.selfcheck</code>, <code>.download</code>, <code>.session</code>, <code>.warmup</code>. For a page reader also <code>ra_atr.model.pack</code>, and the seconds a page's picture takes: <code>ra_atr.model.image_time</code></td>
+</tr>
+<tr>
+<td><code>open archive volume</code></td>
+<td><code>ra_atr.outcome</code>: <code>opened</code>, <code>none</code> (there is no such volume), or why the archive gave none</td>
+</tr>
+<tr>
+<td><code>open files</code></td>
+<td><code>ra_atr.file_count</code>, <code>ra_atr.page_count</code></td>
+</tr>
+<tr>
+<td><code>save volume</code>, <code>export pages</code></td>
+<td><code>ra_atr.outcome</code>, <code>ra_atr.page_count</code>, <code>ra_atr.missing_page_count</code>. <code>ra_atr.export.format</code></td>
+</tr>
+</tbody>
+</table>
+<p>Reading and starting also say which model (<code>ra_atr.engine</code>) and on what it ran (<code>ra_atr.device</code>: <code>card</code>, <code>processor</code> or
+<code>server</code>). A server of the person's own is called <code>endpoint</code> or <code>server</code>, whatever its name.</p>
+<p>Work that failed has the status <code>ERROR</code> and says why in <code>error.type</code>, in the app's own words where it knows the reason:
+<code>memory</code>, <code>graphics</code>, <code>network</code>, <code>unreachable</code>, <code>busy</code>, <code>key</code> and so on. Otherwise that is the kind of the error.</p>
+<h3 id="events-as-logs">Events, as logs<a class="headerlink" href="#events-as-logs" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Severity</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ra_atr.app.open</code></td>
+<td>info</td>
+<td>The app was opened: one for each visit</td>
+</tr>
+<tr>
+<td><code>ra_atr.app.fault</code></td>
+<td>error</td>
+<td>Something went wrong that the app was not prepared for</td>
+</tr>
+<tr>
+<td><code>ra_atr.app.part</code>, <code>ra_atr.app.page</code></td>
+<td>error</td>
+<td>A part of the app could not be fetched, or a page of it not be shown</td>
+</tr>
+<tr>
+<td><code>ra_atr.app.break</code></td>
+<td>warning</td>
+<td>The visit before was cut off while a model started or read. Mostly the browser had run out of memory</td>
+</tr>
+<tr>
+<td><code>ra_atr.engine.fail</code></td>
+<td>error or warning</td>
+<td>What reads broke down. A warning if the cause was a server or the network</td>
+</tr>
+<tr>
+<td><code>ra_atr.page.read</code></td>
+<td>warning</td>
+<td>A page was not read, or only in part</td>
+</tr>
+<tr>
+<td><code>ra_atr.page.picture</code>, <code>ra_atr.page.words</code>, <code>ra_atr.scan.look</code></td>
+<td>warning</td>
+<td>A page had no picture, the places of its words were not found, or a scan was not searched for pages</td>
+</tr>
+<tr>
+<td><code>ra_atr.archive.open</code>, <code>ra_atr.files.open</code></td>
+<td>info or warning</td>
+<td>A volume or a file could not be opened. Info if there is no such volume</td>
+</tr>
+<tr>
+<td><code>ra_atr.volume.save</code>, <code>ra_atr.volume.export</code></td>
+<td>error</td>
+<td>A volume could not be saved or exported</td>
+</tr>
+<tr>
+<td><code>ra_atr.shelf.read</code>, <code>ra_atr.shelf.keep</code>, <code>ra_atr.model.keep</code></td>
+<td>error or warning</td>
+<td>The browser could not read or keep something</td>
+</tr>
+<tr>
+<td><code>ra_atr.copy.send</code></td>
+<td>warning</td>
+<td>The search server did not take what was read</td>
+</tr>
+<tr>
+<td><code>ra_atr.worker.fault</code></td>
+<td>error</td>
+<td>A part that works in the background ended</td>
+</tr>
+</tbody>
+</table>
+<p>An event that tells of an error has <code>exception.type</code>, <code>exception.message</code> and <code>exception.stacktrace</code>. Programs like to put
+names into their messages. So everything from the first double quote on is cut off, and addresses and paths are replaced
+by <code>&lt;address&gt;</code> and <code>&lt;file&gt;</code>.</p>
+<p>An error can come many times a second. After 20 warnings and errors in a minute the app leaves out the rest, and the next
+one says how many those were (<code>ra_atr.left_out</code>).</p>
+<h3 id="with-everything">With everything<a class="headerlink" href="#with-everything" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>service.name</code>, <code>service.version</code></td>
+<td><code>ra-atr</code> and its version</td>
+</tr>
+<tr>
+<td><code>vcs.ref.head.revision</code></td>
+<td>The commit it was built from</td>
+</tr>
+<tr>
+<td><code>ra_atr.runs_in</code></td>
+<td><code>browser</code> or <code>desktop app</code></td>
+</tr>
+<tr>
+<td><code>ra_atr.gpu.vendor</code>, <code>ra_atr.gpu.architecture</code></td>
+<td>The graphics card as the browser names it, such as <code>nvidia</code> and <code>blackwell</code>. <code>none</code> if the browser cannot compute on one</td>
+</tr>
+<tr>
+<td><code>user_agent.original</code></td>
+<td>The browser and the system, as it tells every site</td>
+</tr>
+<tr>
+<td><code>session.id</code></td>
+<td>Random, and new at each visit. It is not kept, so it says what belongs to one visit and not who came back</td>
+</tr>
+</tbody>
+</table>
+<p>A collector that browsers send to directly also sees their network addresses, as every web server does.</p>
+<h2 id="the-mcp-server">The MCP server<a class="headerlink" href="#the-mcp-server" title="Permanent link">&para;</a></h2>
+<p><a href="../mcp/">ra-atr's MCP server</a> takes the same variables, except <code>RA_ATR_OTEL_ASK_FIRST</code>: it has nobody to ask, since only
+whoever runs it can switch it on. It sends straight to the collector, as <code>ra-atr-mcp</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Span</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tools/call read_page</code> and so on</td>
+<td>One for each call. If the client sends a trace context, the call belongs to the client's trace</td>
+</tr>
+<tr>
+<td><code>find scan</code>, <code>connect model server</code>, <code>find pages</code>, <code>get picture</code>, <code>read page</code></td>
+<td>The parts of a call. <code>read page</code> has the attributes that the app's has, and the model's name in <code>gen_ai.request.model</code></td>
+</tr>
+</tbody>
+</table>
+<p>It also sends a metric of its own, <code>mcp.server.operation.duration</code>: how long calls take, by tool and by <code>error.type</code>. Leave
+the tool <code>what_to_show</code> out when you work with it. An open reader asks with it for up to 25 seconds, over and over, whether
+the assistant wants something shown, so a long call is no slow one.</p>
+<p>It sends no logs, and never which scan was asked for, what was read, or the text of an error. Errors that it cannot explain
+are in its own output. All others are told to the assistant.</p>
+<p>The collector below takes all of this. The dashboard shows the app only.</p>
+<h2 id="collect-it">Collect it<a class="headerlink" href="#collect-it" title="Permanent link">&para;</a></h2>
+<p><code>telemetry/</code> in the repository has what the other end needs:</p>
+<ul>
+<li><strong><code>collector.yaml</code></strong> for the <a href="https://opentelemetry.io/docs/collector/">OpenTelemetry Collector</a> (the <code>contrib</code>
+  distribution, tried with 0.167.0). It passes everything on to <code>OTLP_BACKEND</code> and makes the metrics.</li>
+<li><strong><code>dashboard.json</code></strong> for Grafana, with metrics from Prometheus and logs from Loki.</li>
+</ul>
+<p>The app sends no metrics itself. Every visit is short and a sender of its own, so numbers that it kept would never add up.
+The collector makes them from the traces of all visits:</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ra_atr.calls</code> (Prometheus: <code>ra_atr_calls_total</code>)</td>
+<td>How often each kind of work was done</td>
+</tr>
+<tr>
+<td><code>ra_atr.duration</code> (<code>ra_atr_duration_seconds</code>)</td>
+<td>How long it took, as a histogram</td>
+</tr>
+</tbody>
+</table>
+<p>Both are kept apart by span, status, <code>ra_atr.engine</code>, <code>ra_atr.device</code>, <code>ra_atr.outcome</code>, <code>ra_atr.runs_in</code>,
+<code>ra_atr.gpu.vendor</code> and <code>error.type</code>, and by version and environment.</p>
+<p>Two things to know when you change it:</p>
+<ul>
+<li><strong>Run one collector with this file.</strong> Two would each measure a part.</li>
+<li><strong>Count visits and problems in the logs</strong>, as the dashboard does. A counter that first appears with the value 1 has
+  not increased as Prometheus sees it, so an alert on it would miss the first error.</li>
+</ul>
+<h2 id="try-it">Try it<a class="headerlink" href="#try-it" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>make<span class="w"> </span>telemetry
+</code></pre></div>
+<p>This starts the app at <a href="http://localhost:8080">http://localhost:8080</a>, a collector, and Grafana with the dashboard at <a href="http://localhost:3000">http://localhost:3000</a>. It
+needs Docker, and downloads about 1 GB the first time. Read a page, and it shows up within half a minute; the charts take
+up to five.</p>
+<p><code>make telemetry-check</code> starts the same, sends a visit through it and asks every panel of the dashboard for it. Run it after
+changing a name anywhere.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../configuration/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Configuration">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Configuration
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../architecture/" class="md-footer__link md-footer__link--next" aria-label="Next: Architecture">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Architecture
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 carpelan
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.tabs.link","content.tooltips","content.footnote.tooltips","navigation.footer","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+    
+  </body>
+</html>

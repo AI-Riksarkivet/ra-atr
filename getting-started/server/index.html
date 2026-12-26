@@ -1,0 +1,1839 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Collaborative handwritten text recognition app for historical documents from Sweden&#x27;s National Archives.">
+      
+      
+        <meta name="author" content="carpelan">
+      
+      
+        <link rel="canonical" href="https://AI-Riksarkivet.github.io/ra-atr/getting-started/server/">
+      
+      
+      
+      
+        <link rel="prev" href="../webgpu/">
+      
+      
+        <link rel="next" href="../other-models/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.8">
+    
+    
+      
+        <title>A Server That Reads (vLLM) - ra-atr</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.537d608f.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        
+        <link href="../../assets/external/fonts.googleapis.com/css.c788a136.css" rel="stylesheet">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="ra-atr" class="md-header__button md-logo" aria-label="ra-atr" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ra-atr
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              A Server That Reads (vLLM)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/AI-Riksarkivet/ra-atr" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    AI-Riksarkivet/ra-atr
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../architecture/" class="md-tabs__link">
+          
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ra-atr" class="md-nav__button md-logo" aria-label="ra-atr" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    ra-atr
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/AI-Riksarkivet/ra-atr" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    AI-Riksarkivet/ra-atr
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting Started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting Started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick Start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../using/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Using ra-atr
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../webgpu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  On Your Graphics Card (WebGPU)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A Server That Reads (vLLM)
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A Server That Reads (vLLM)
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-you-need" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What you need
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#set-it-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Set it up
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Set it up">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-download-the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Download the model
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-start-vllm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Start vLLM
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-see-whether-it-answers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. See whether it answers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-connect-ra-atr" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Connect ra-atr
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-it-does-not-connect" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When it does not connect
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#show-where-each-word-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Show where each word is
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-fast-and-how-much-of-the-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How fast, and how much of the card
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#on-the-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        On the network
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nemotron-for-print" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Nemotron, for print
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-authors-own-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The authors' own server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-rented-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A rented server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other-kinds-of-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Other kinds of server
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Other kinds of server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#openais-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        OpenAI's API
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-model-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The model protocol
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#this-projects-gpu-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        This project's GPU server
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../other-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Other Reading Models
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  In a Chat (MCP)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Desktop App
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../telemetry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Telemetry
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Development
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/frontend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Frontend
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  MCP Server
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/adding-a-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adding a Model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-you-need" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What you need
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#set-it-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Set it up
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Set it up">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-download-the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Download the model
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-start-vllm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Start vLLM
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-see-whether-it-answers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. See whether it answers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-connect-ra-atr" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Connect ra-atr
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-it-does-not-connect" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When it does not connect
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#show-where-each-word-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Show where each word is
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-fast-and-how-much-of-the-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How fast, and how much of the card
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#on-the-network" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        On the network
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nemotron-for-print" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Nemotron, for print
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-authors-own-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The authors' own server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-rented-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A rented server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other-kinds-of-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Other kinds of server
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Other kinds of server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#openais-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        OpenAI's API
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-model-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The model protocol
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#this-projects-gpu-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        This project's GPU server
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Getting Started
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/AI-Riksarkivet/ra-atr/edit/main/docs/getting-started/server.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/AI-Riksarkivet/ra-atr/raw/main/docs/getting-started/server.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
+    </a>
+  
+
+
+<h1 id="a-server-that-reads-vllm">A Server That Reads (vLLM)<a class="headerlink" href="#a-server-that-reads-vllm" title="Permanent link">&para;</a></h1>
+<p>A server with a graphics card can read for ra-atr. Then the browser downloads no model, any laptop or tablet will do, and
+a page takes about a second. The pages are sent to that server, and one is enough for many people.</p>
+<p>This page sets up <a href="https://docs.vllm.ai">vLLM</a> with Swemotron-HTR, for handwriting. <a href="#nemotron-for-print">Nemotron</a>, for
+print, works the same way. So do <a href="../other-models/">models that others have made</a>, also with llama.cpp or Ollama. Line models
+such as the Swedish Lion need <a href="#other-kinds-of-server">another kind of server</a>.</p>
+<h2 id="what-you-need">What you need<a class="headerlink" href="#what-you-need" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Linux and an NVIDIA card</strong> with 6 GB of memory free. We have used an RTX PRO 6000, and no other.</li>
+<li><strong>Docker</strong> with the <a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html">NVIDIA Container Toolkit</a>,
+  or Python 3.12.</li>
+<li><strong>Room on the disk:</strong> 3 GB for the model, and for vLLM 36 GB with Docker or 19 GB with Python.</li>
+</ul>
+<h2 id="set-it-up">Set it up<a class="headerlink" href="#set-it-up" title="Permanent link">&para;</a></h2>
+<h3 id="1-download-the-model">1. Download the model<a class="headerlink" href="#1-download-the-model" title="Permanent link">&para;</a></h3>
+<p>The command <code>hf</code> comes with <code>pip install huggingface_hub</code>. You need no account.</p>
+<div class="highlight"><pre><span></span><code>hf<span class="w"> </span>download<span class="w"> </span>Gabriel/diffu-nemotron-parse-htr<span class="w"> </span>--local-dir<span class="w"> </span>reader<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--exclude<span class="w"> </span><span class="s2">"onnx/*"</span><span class="w"> </span>--exclude<span class="w"> </span><span class="s2">"runs/*"</span>
+</code></pre></div>
+<h3 id="2-start-vllm">2. Start vLLM<a class="headerlink" href="#2-start-vllm" title="Permanent link">&para;</a></h3>
+<p>Put in a key of your own, and the address that ra-atr has in your browser: <code>https://</code> and the port included, and no slash
+at the end.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Docker</label><label for="__tabbed_1_2">Python</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span>--shm-size<span class="w"> </span>4g<span class="w"> </span>-p<span class="w"> </span><span class="m">8000</span>:8000<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/reader:/reader:ro"</span><span class="w"> </span>-v<span class="w"> </span>ra-atr-vllm:/cache<span class="w"> </span>-e<span class="w"> </span><span class="nv">HOME</span><span class="o">=</span>/cache<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span>/reader/logitsprocs:/reader/serving<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">NO_REPEAT_NGRAM</span><span class="o">=</span><span class="m">10</span><span class="w"> </span>-e<span class="w"> </span><span class="nv">REPETITION_STOP</span><span class="o">=</span><span class="m">10</span><span class="w"> </span>-e<span class="w"> </span><span class="nv">DROP_REPEATED_BLOCKS</span><span class="o">=</span>near<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">VLLM_NO_USAGE_STATS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>vllm/vllm-openai:v0.34.0<span class="w"> </span>/reader<span class="w"> </span>--served-model-name<span class="w"> </span>swemotron-htr<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--api-key<span class="w"> </span>choose-a-key<span class="w"> </span>--allowed-origins<span class="w"> </span><span class="s1">'["https://ra-atr.example.com"]'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--trust-remote-code<span class="w"> </span>--max-model-len<span class="w"> </span><span class="m">16384</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--override-generation-config<span class="w"> </span><span class="s1">'{"repetition_penalty": 1.0, "temperature": 0, "skip_special_tokens": false}'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--logits-processors<span class="w"> </span>no_repeat_ngram:NoRepeatNGram<span class="w"> </span>repetition_stop:RepetitionStop<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--middleware<span class="w"> </span>drop_repeated_blocks.DropRepeatedBlocks<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--speculative-config<span class="w"> </span><span class="s1">'{"method": "dflash", "model": "/reader/dflash2", "num_speculative_tokens": 16}'</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>python3.12<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+pip<span class="w"> </span>install<span class="w"> </span><span class="nv">vllm</span><span class="o">==</span><span class="m">0</span>.34.0
+vllm<span class="w"> </span>download-kernels
+
+<span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span><span class="nv">$PWD</span>/reader/logitsprocs:<span class="nv">$PWD</span>/reader/serving
+<span class="nb">export</span><span class="w"> </span><span class="nv">NO_REPEAT_NGRAM</span><span class="o">=</span><span class="m">10</span><span class="w"> </span><span class="nv">REPETITION_STOP</span><span class="o">=</span><span class="m">10</span><span class="w"> </span><span class="nv">DROP_REPEATED_BLOCKS</span><span class="o">=</span>near
+<span class="nb">export</span><span class="w"> </span><span class="nv">VLLM_NO_USAGE_STATS</span><span class="o">=</span><span class="m">1</span>
+
+vllm<span class="w"> </span>serve<span class="w"> </span>reader<span class="w"> </span>--served-model-name<span class="w"> </span>swemotron-htr<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--api-key<span class="w"> </span>choose-a-key<span class="w"> </span>--allowed-origins<span class="w"> </span><span class="s1">'["https://ra-atr.example.com"]'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--trust-remote-code<span class="w"> </span>--max-model-len<span class="w"> </span><span class="m">16384</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--override-generation-config<span class="w"> </span><span class="s1">'{"repetition_penalty": 1.0, "temperature": 0, "skip_special_tokens": false}'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--logits-processors<span class="w"> </span>no_repeat_ngram:NoRepeatNGram<span class="w"> </span>repetition_stop:RepetitionStop<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--middleware<span class="w"> </span>drop_repeated_blocks.DropRepeatedBlocks<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--speculative-config<span class="w"> </span><span class="s1">'{"method": "dflash", "model": "reader/dflash2", "num_speculative_tokens": 16}'</span>
+</code></pre></div>
+<p>Do not leave out <code>vllm download-kernels</code>. It fetches code for the graphics card, which vLLM would otherwise compile by
+itself at the first start. Here it had not finished with that after nine minutes.</p>
+</div>
+</div>
+</div>
+<p>It is ready when it writes "Application startup complete". That took four minutes the first time, and one minute after that:
+vLLM keeps what it has worked out for your card (with Docker in the volume for <code>/cache</code>).</p>
+<ul>
+<li><strong><code>--allowed-origins</code></strong> lets ra-atr in. A browser does not let a page ask another server unless that server allows it, and
+  vLLM 0.34 allows none until it is told to.</li>
+<li><strong><code>VLLM_NO_USAGE_STATS</code></strong> keeps vLLM from <a href="https://docs.vllm.ai/en/stable/usage/usage_stats.html">reporting to its makers</a>
+  how it is used, which it does by default.</li>
+<li><strong>The last four options</strong> are the rules by which the model's authors decode it, and a small second model, the drafter, that
+  makes it faster.</li>
+</ul>
+<h3 id="3-see-whether-it-answers">3. See whether it answers<a class="headerlink" href="#3-see-whether-it-answers" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-i<span class="w"> </span>http://localhost:8000/v1/models<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer choose-a-key"</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">"Origin: https://ra-atr.example.com"</span>
+</code></pre></div>
+<p>The answer should begin with <code>200</code>, have a line <code>access-control-allow-origin</code> with ra-atr's address, and name
+<code>swemotron-htr</code>. If that line is missing, <code>--allowed-origins</code> does not hold the address as you gave it here.</p>
+<h3 id="4-connect-ra-atr">4. Connect ra-atr<a class="headerlink" href="#4-connect-ra-atr" title="Permanent link">&para;</a></h3>
+<p>Press the button at the top right, choose <strong>On a server</strong>, and type the server's address, such as
+<code>http://localhost:8000</code>. If it wants a key, a field for that comes up. "Connected" and the model's name tell you that it
+works.</p>
+<p>ra-atr remembers the address and connects by itself the next time. It keeps the key only until you close the window. If the
+server is off by then, ra-atr says so when you want to read.</p>
+<h2 id="when-it-does-not-connect">When it does not connect<a class="headerlink" href="#when-it-does-not-connect" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>It says</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"The server does not answer"</td>
+<td>Is it still starting? Does the <code>curl</code> above get an answer from the computer that your browser runs on?</td>
+</tr>
+<tr>
+<td>"A server is there, but it does not let this app in"</td>
+<td>Type the key. If that is not it, <code>--allowed-origins</code> has to hold ra-atr's address exactly as the browser shows it</td>
+</tr>
+<tr>
+<td>"The server wants a key, or another than it got"</td>
+<td>The key after <code>--api-key</code></td>
+</tr>
+<tr>
+<td>"The browser does not let this page ask that server"</td>
+<td>ra-atr came over HTTPS, and the server has only HTTP. See <a href="#on-the-network">below</a></td>
+</tr>
+<tr>
+<td>"The browser does not let the app reach your computer or network"</td>
+<td>You have said no when the browser asked. Allow it in the browser's settings for ra-atr's site</td>
+</tr>
+<tr>
+<td>"Inside another page, the app cannot reach your own servers"</td>
+<td>On <code>huggingface.co</code>, open ra-atr in a window of its own. What you have open does not come along, since the browser keeps the two apart</td>
+</tr>
+<tr>
+<td>"The server cannot read right now"</td>
+<td>It is starting, or has more to do than it can take</td>
+</tr>
+<tr>
+<td>"No server that can read pages is there"</td>
+<td>Something answers there that ra-atr does not know. Is it the right port?</td>
+</tr>
+</tbody>
+</table>
+<p>It connects, but something is missing:</p>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Confidence not known" beside the text</td>
+<td>The server gives no probabilities. vLLM does; something between it and ra-atr may leave them out (<code>logprobs</code>)</td>
+</tr>
+<tr>
+<td><strong>Words</strong> and <strong>Attention</strong> cannot be chosen</td>
+<td>The server does not say <a href="#show-where-each-word-is">where each word is</a></td>
+</tr>
+<tr>
+<td>"The model did not say where on the page its text stands"</td>
+<td>Some <a href="../other-models/#which-one">other models</a> write only the text</td>
+</tr>
+</tbody>
+</table>
+<h2 id="show-where-each-word-is">Show where each word is<a class="headerlink" href="#show-where-each-word-is" title="Permanent link">&para;</a></h2>
+<p>vLLM's answers do not say where on the page the model looked, so ra-atr can show regions but no words. A plug-in from the
+model's own repository adds that. ra-atr finds out by itself whether a server has it.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Docker</label><label for="__tabbed_2_2">Python</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>Change one line, and add another:</p>
+<div class="highlight"><pre><span></span><code><span class="w">  </span>-e<span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span>/reader/logitsprocs:/reader/serving:/reader/serving/plugins<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">VLLM_PLUGINS</span><span class="o">=</span>reader_word_positions<span class="w"> </span><span class="se">\</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<p>Before you start vLLM:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span><span class="nv">$PYTHONPATH</span>:<span class="nv">$PWD</span>/reader/serving/plugins
+<span class="nb">export</span><span class="w"> </span><span class="nv">VLLM_PLUGINS</span><span class="o">=</span>reader_word_positions
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>And add this at the end of the command, after a backslash, for either:</p>
+<div class="highlight"><pre><span></span><code><span class="w">  </span>--enable-return-routed-experts<span class="w"> </span>--enable-prefix-caching<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hf-overrides<span class="w"> </span><span class="s1">'{"architectures": ["RadioMBartPrefixWithPeaks"], "decoder": {"num_experts": 65536, "num_experts_per_tok": 1, "num_layer_visits": 1}}'</span>
+</code></pre></div>
+<p>A page then appears all at once when it is read, not while it is written: vLLM leaves the places out of an answer that it
+sends bit by bit. According to the plug-in's authors the text stays the same, and reading takes 1.4 % longer.</p>
+<h2 id="how-fast-and-how-much-of-the-card">How fast, and how much of the card<a class="headerlink" href="#how-fast-and-how-much-of-the-card" title="Permanent link">&para;</a></h2>
+<p>On one RTX PRO 6000 that other programs were using too:</p>
+<table>
+<thead>
+<tr>
+<th>What is read</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A handwritten page</td>
+<td>0.8 s, and its first words after half a second</td>
+</tr>
+<tr>
+<td>The same without the drafter (<code>--speculative-config</code>)</td>
+<td>2.1 s</td>
+</tr>
+<tr>
+<td>A page of a whole volume, four being read at once</td>
+<td>0.3 to 0.4 s</td>
+</tr>
+</tbody>
+</table>
+<p>With the drafter the text is not always letter for letter the same. On 35 pages it was no worse.</p>
+<p>ra-atr sends four pages at once when it reads a volume. If the server answers that it is busy (429 or 503), it sends fewer.</p>
+<p>vLLM takes nearly all of the card's memory for itself. If other programs use the card too, add these options, which hold it
+to about 5 GB:</p>
+<div class="highlight"><pre><span></span><code><span class="w">  </span>--gpu-memory-utilization<span class="w"> </span><span class="m">0</span>.08<span class="w"> </span>--kv-cache-memory-bytes<span class="w"> </span><span class="m">2147483648</span><span class="w"> </span>--max-num-seqs<span class="w"> </span><span class="m">4</span>
+</code></pre></div>
+<p><code>--gpu-memory-utilization</code> is a share of the card, here of 96 GB. Give a smaller card a larger one.</p>
+<h2 id="on-the-network">On the network<a class="headerlink" href="#on-the-network" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>HTTPS.</strong> If people open ra-atr over HTTPS, the server needs HTTPS too: browsers do not let a secure page ask an open
+  address. Put a web server with a certificate before it.</li>
+<li><strong>Your own computer or network</strong> is an exception in Chrome and Edge. They ask you whether the page may reach it
+  (<a href="https://developer.chrome.com/blog/local-network-access">Local Network Access</a>), and after a yes plain HTTP will do.
+  Other browsers allow at most a server on the same computer.</li>
+<li><strong>A key.</strong> Whoever reaches the server can use it, so give it one, as above. Everyone who connects it needs the key.</li>
+</ul>
+<h2 id="nemotron-for-print">Nemotron, for print<a class="headerlink" href="#nemotron-for-print" title="Permanent link">&para;</a></h2>
+<p>Its rules come with the model, so the command is shorter. With Docker:</p>
+<div class="highlight"><pre><span></span><code>hf<span class="w"> </span>download<span class="w"> </span>nvidia/Nemotron-3.5-Parse<span class="w"> </span>--local-dir<span class="w"> </span>parse
+
+docker<span class="w"> </span>run<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span>--shm-size<span class="w"> </span>4g<span class="w"> </span>-p<span class="w"> </span><span class="m">8000</span>:8000<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/parse:/parse:ro"</span><span class="w"> </span>-v<span class="w"> </span>ra-atr-vllm:/cache<span class="w"> </span>-e<span class="w"> </span><span class="nv">HOME</span><span class="o">=</span>/cache<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">VLLM_NO_USAGE_STATS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>vllm/vllm-openai:v0.34.0<span class="w"> </span>/parse<span class="w"> </span>--served-model-name<span class="w"> </span>nemotron<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--api-key<span class="w"> </span>choose-a-key<span class="w"> </span>--allowed-origins<span class="w"> </span><span class="s1">'["https://ra-atr.example.com"]'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--trust-remote-code<span class="w"> </span>--max-model-len<span class="w"> </span><span class="m">16384</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--speculative-config<span class="w"> </span><span class="s1">'{"method": "dflash", "model": "/parse/dflash2", "num_speculative_tokens": 16}'</span>
+</code></pre></div>
+<p>The plug-in for <a href="#show-where-each-word-is">the places of words</a> works with it as well. It is in the folder
+<code>serving/plugins</code> of the model for handwriting.</p>
+<h2 id="the-authors-own-server">The authors' own server<a class="headerlink" href="#the-authors-own-server" title="Permanent link">&para;</a></h2>
+<p>The authors of Swemotron-HTR have made it faster than plain vLLM is, on cards of NVIDIA's Blackwell generation. The folder
+<a href="https://huggingface.co/Gabriel/diffu-nemotron-parse-htr/tree/main/serving"><code>serving</code></a> in the model's repository has scripts
+that build and start it. An image has it ready:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span>--shm-size<span class="w"> </span>4g<span class="w"> </span>-p<span class="w"> </span><span class="m">8000</span>:8000<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/reader:/model:ro"</span><span class="w"> </span>-v<span class="w"> </span>reader-cache:/cache<span class="w"> </span>-e<span class="w"> </span><span class="nv">VLLM_NO_USAGE_STATS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">EXTRA</span><span class="o">=</span><span class="s1">'--api-key choose-a-key --allowed-origins ["https://ra-atr.example.com"] --served-model-name swemotron-htr'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>cr.hf.co/gabriel/diffu-nemotron-parse-htr-vllm:latest<span class="w"> </span>/model
+</code></pre></div>
+<ul>
+<li><code>EXTRA</code> takes more of vLLM's options, divided by spaces. So write a list in it without any.</li>
+<li>It takes 45 % of the card's memory. <code>-e FRACTION=0.2</code> makes that 20 %.</li>
+<li>The image of 15 December 2026, which we have tried, cannot show where each word is.</li>
+</ul>
+<h2 id="a-rented-server">A rented server<a class="headerlink" href="#a-rented-server" title="Permanent link">&para;</a></h2>
+<p>Hugging Face's <a href="https://huggingface.co/docs/inference-endpoints">Inference Endpoints</a> run vLLM on a card that you pay for
+by the minute, and can switch it off while nobody uses it. A card with 24 GB (NVIDIA L4)
+<a href="https://huggingface.co/docs/inference-endpoints/pricing">cost</a> 0.70 to 0.80 dollars an hour in December 2026.</p>
+<div class="admonition warning">
+<p class="admonition-title">Not tried</p>
+<p>We have not read with one. This is what their documentation says, put together with the image that we have tried here.</p>
+</div>
+<ol>
+<li>Create an endpoint for <code>Gabriel/diffu-nemotron-parse-htr</code> with the
+   <a href="https://huggingface.co/docs/inference-endpoints/engines/vllm">engine vLLM</a> and the image <code>vllm/vllm-openai:v0.34.0</code>.</li>
+<li>Give it the options above as <em>container arguments</em>, and <code>PYTHONPATH</code> and the rest as environment variables. The model lies
+   in <code>/repository</code> there, so write that in place of <code>/reader</code>.</li>
+<li>Set the access to <strong>Public</strong>, and protect it with vLLM's own <code>--api-key</code>. With the other settings Hugging Face asks for a
+   token before a request reaches vLLM, and its documentation does not say whether a browser gets past that.</li>
+</ol>
+<p>An endpoint that has switched itself off answers <code>502</code> until it runs again, which can take minutes. Until then ra-atr says
+that the server cannot read right now.</p>
+<p><a href="../mcp/">ra-atr's MCP server</a> is no browser. It could use an endpoint that asks for a Hugging Face token, with that token as
+<code>RA_ATR_MODEL_KEY</code>.</p>
+<h2 id="other-kinds-of-server">Other kinds of server<a class="headerlink" href="#other-kinds-of-server" title="Permanent link">&para;</a></h2>
+<p>ra-atr asks what answers at an address, and takes any of three kinds:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Models</th>
+<th>What it gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A server with OpenAI's API, such as vLLM, llama.cpp or Ollama</td>
+<td>Swemotron-HTR, Nemotron, and <a href="../other-models/">others that read pictures</a></td>
+<td>Text, headings and tables in reading order. With most models also where they stand, and with the plug-in the place of each word</td>
+</tr>
+<tr>
+<td>A server that speaks the <a href="https://github.com/AI-Riksarkivet/workbench/blob/main/docs/model-protocol.md">model protocol of Riksarkivet's workbench</a>, version 1</td>
+<td>Any. Line models such as YOLO with TrOCR cannot run in vLLM, and can behind <a href="https://docs.ray.io/en/latest/serve/index.html">Ray Serve</a></td>
+<td>Regions and lines with their places</td>
+</tr>
+<tr>
+<td>This project's own GPU server</td>
+<td>The Swedish Lion and its detection models</td>
+<td>Lines with their places</td>
+</tr>
+</tbody>
+</table>
+<h3 id="openais-api">OpenAI's API<a class="headerlink" href="#openais-api" title="Permanent link">&para;</a></h3>
+<p>ra-atr asks <code>/v1/models</code> and then <code>/v1/chat/completions</code>, with the picture and a prompt that suits the model. It asks for
+<code>logprobs</code>, from which it works out how sure the model was, and for Swemotron-HTR and Nemotron it uses <code>skip_special_tokens</code>
+and <code>continue_final_message</code> as well. If a server refuses one of the fields that a model can do without, ra-atr leaves it out
+from then on. The requests are in <code>frontend/packages/reading/src/endpoint.ts</code>, and what each model is asked in <code>manners.ts</code>
+beside it.</p>
+<h3 id="the-model-protocol">The model protocol<a class="headerlink" href="#the-model-protocol" title="Permanent link">&para;</a></h3>
+<p>A new server is best written for this one. ra-atr asks <code>/v1/models</code> and <code>/v1/proposals</code>. The schema is
+<a href="https://github.com/AI-Riksarkivet/workbench/blob/main/docs/model-protocol-openapi.json">published as OpenAPI</a>, and the
+workbench can use the server too.</p>
+<ul>
+<li>The protocol does not say that a browser has to be let in, so add the headers for that (CORS).</li>
+<li>What works together behind one of its models is up to the server, such as a line detector with a line reader after it.</li>
+</ul>
+<h3 id="this-projects-gpu-server">This project's GPU server<a class="headerlink" href="#this-projects-gpu-server" title="Permanent link">&para;</a></h3>
+<p>It is known by its <code>/health</code>, which names the graphics card: <code>{"gpu": {"name": …}}</code>. After that ra-atr asks <code>/upload-image</code>,
+<code>/detect-layout</code>, <code>/detect-lines</code> and <code>/transcribe</code>.</p>
+<p>ra-atr looks for one at <code>localhost:8080</code> when nothing was chosen before. <code>VITE_GPU_SERVER</code> gives every visitor one from the
+start (<a href="../configuration/#environment-variables">Configuration</a>).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../webgpu/" class="md-footer__link md-footer__link--prev" aria-label="Previous: On Your Graphics Card (WebGPU)">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                On Your Graphics Card (WebGPU)
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../other-models/" class="md-footer__link md-footer__link--next" aria-label="Next: Other Reading Models">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Other Reading Models
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 carpelan
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.tabs.link","content.tooltips","content.footnote.tooltips","navigation.footer","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
+      
+    
+  </body>
+</html>

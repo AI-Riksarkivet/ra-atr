@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -6,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Collaborative handwritten text recognition app for historical documents from Sweden's National Archives.">
+        <meta name="description" content="Collaborative handwritten text recognition app for historical documents from Sweden&#x27;s National Archives.">
       
       
         <meta name="author" content="carpelan">
@@ -16,17 +18,18 @@
       
       
       
+      
         <link rel="prev" href="../">
       
       
-        <link rel="next" href="../inference.md">
+        <link rel="next" href="../mcp/">
       
       
         
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="zensical-0.0.70">
+      <meta name="generator" content="zensical-0.1.8">
     
     
       
@@ -37,7 +40,7 @@
       
         
       
-      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.e442bf79.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.537d608f.min.css">
       
         
           
@@ -45,6 +48,7 @@
         <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
       
       
+      
 
 
     
@@ -55,15 +59,15 @@
       
         
         
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        
+        <link href="../../assets/external/fonts.googleapis.com/css.c788a136.css" rel="stylesheet">
         <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
       
     
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -107,9 +111,10 @@
   <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
 
     </a>
-    <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
+    <label class="md-header__button md-icon" for="__drawer">
       
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
     </label>
     <div class="md-header__title" data-md-component="header-title">
       <div class="md-header__ellipsis">
@@ -134,7 +139,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="none" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
     
       <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -144,7 +149,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="none" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="light-blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
     
       <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
@@ -161,9 +166,10 @@
     
       
       
-        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+        <label class="md-header__button md-icon" for="__search">
           
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
         </label>
         <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
   <button type="button" class="md-search__button">
@@ -198,20 +204,14 @@
   
   
   
-    
-      
-    
-    
-    
-      <li class="md-tabs__item">
-        <a href="../.." class="md-tabs__link">
-          
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
   
-  ra-atr
+  Home
 
-        </a>
-      </li>
-    
+      </a>
+    </li>
   
 
       
@@ -253,7 +253,7 @@
         <a href="../" class="md-tabs__link">
           
   
-  Architecture
+  Development
 
         </a>
       </li>
@@ -318,55 +318,6 @@
   
   
   
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
-        
-          
-          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  ra-atr
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        
-          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_1">
-              <span class="md-nav__icon md-icon"></span>
-              
-  
-  ra-atr
-
-            </label>
-            <ul class="md-nav__list" data-md-scrollfix>
-              
-                
-                  
-  
-  
-  
-  
     <li class="md-nav__item">
       <a href="../.." class="md-nav__link">
         
@@ -375,7 +326,7 @@
   <span class="md-ellipsis">
     
   
-  ra-atr
+  Home
 
     
   </span>
@@ -383,15 +334,6 @@
   
 
       </a>
-    </li>
-  
-
-                
-              
-            </ul>
-          </nav>
-        
-      
     </li>
   
 
@@ -479,6 +421,168 @@
   
   
     <li class="md-nav__item">
+      <a href="../../getting-started/using/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Using ra-atr
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/webgpu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  On Your Graphics Card (WebGPU)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A Server That Reads (vLLM)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/other-models/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Other Reading Models
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/mcp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  In a Chat (MCP)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/desktop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Desktop App
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../getting-started/configuration/" class="md-nav__link">
         
   
@@ -487,6 +591,33 @@
     
   
   Configuration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/telemetry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Telemetry
 
     
   </span>
@@ -540,7 +671,7 @@
   <span class="md-ellipsis">
     
   
-  Architecture
+  Development
 
     
   </span>
@@ -556,7 +687,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Architecture
+  Development
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -575,7 +706,7 @@
   <span class="md-ellipsis">
     
   
-  Overview
+  Architecture
 
     
   </span>
@@ -665,10 +796,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#technology-stack" class="md-nav__link">
+  <a href="#how-a-page-is-read" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Technology Stack
+        How a page is read
       </span>
     </span>
   </a>
@@ -676,22 +807,33 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-modules" class="md-nav__link">
+  <a href="#the-line-pipeline" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Key Modules
+        The line pipeline
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Key Modules">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-page-readers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The page readers
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The page readers">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#state-management" class="md-nav__link">
+  <a href="#models-and-licences" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        State Management
+        Models and licences
       </span>
     </span>
   </a>
@@ -699,60 +841,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#workers" class="md-nav__link">
+  <a href="#which-reads-what" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Workers
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#components" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Components
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#inference-pipeline" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Inference Pipeline
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#page-reader" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Page reader
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Page reader">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#model-and-licence" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Model and licence
+        Which reads what
       </span>
     </span>
   </a>
@@ -782,10 +874,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-onnx-runtimes-files" class="md-nav__link">
+  <a href="#decoding" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        The ONNX Runtime's files
+        Decoding
       </span>
     </span>
   </a>
@@ -793,10 +885,243 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#what-a-reader-page-is" class="md-nav__link">
+  <a href="#how-the-text-appears" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What a reader page is
+        How the text appears
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-region-read-as-a-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A region read as a table
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#other-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Other models
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#word-positions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Word positions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-page-of-blocks-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What a page of blocks is
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-a-word-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where a word is
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-sure-a-reading-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How sure a reading is
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-a-scan-to-its-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        From a scan to its pages
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="From a scan to its pages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#files-with-several-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Files with several pages
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-something-breaks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When something breaks
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="When something breaks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The log
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#telemetry" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Telemetry
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#long-readings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Long readings
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-browser-keeps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What the browser keeps
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What the browser keeps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-volume-as-a-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A volume as a file
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#files-that-libraries-fetch" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Files that libraries fetch
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The interface
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#for-everyone-to-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        For everyone to use
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-page-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The page viewer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Exports
       </span>
     </span>
   </a>
@@ -824,14 +1149,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../inference.md" class="md-nav__link">
+      <a href="../mcp/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Inference Server
+  MCP Server
 
     
   </span>
@@ -851,14 +1176,41 @@
   
   
     <li class="md-nav__item">
-      <a href="../search.md" class="md-nav__link">
+      <a href="../../development/adding-a-model/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  Search Backend
+  Adding a Model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributing
 
     
   </span>
@@ -931,10 +1283,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#technology-stack" class="md-nav__link">
+  <a href="#how-a-page-is-read" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Technology Stack
+        How a page is read
       </span>
     </span>
   </a>
@@ -942,22 +1294,33 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-modules" class="md-nav__link">
+  <a href="#the-line-pipeline" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Key Modules
+        The line pipeline
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Key Modules">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-page-readers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The page readers
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The page readers">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#state-management" class="md-nav__link">
+  <a href="#models-and-licences" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        State Management
+        Models and licences
       </span>
     </span>
   </a>
@@ -965,60 +1328,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#workers" class="md-nav__link">
+  <a href="#which-reads-what" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Workers
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#components" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Components
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#inference-pipeline" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Inference Pipeline
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#page-reader" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Page reader
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Page reader">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#model-and-licence" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Model and licence
+        Which reads what
       </span>
     </span>
   </a>
@@ -1048,10 +1361,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-onnx-runtimes-files" class="md-nav__link">
+  <a href="#decoding" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        The ONNX Runtime's files
+        Decoding
       </span>
     </span>
   </a>
@@ -1059,10 +1372,243 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#what-a-reader-page-is" class="md-nav__link">
+  <a href="#how-the-text-appears" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What a reader page is
+        How the text appears
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-region-read-as-a-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A region read as a table
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#other-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Other models
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#word-positions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Word positions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-page-of-blocks-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What a page of blocks is
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-a-word-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where a word is
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-sure-a-reading-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How sure a reading is
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-a-scan-to-its-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        From a scan to its pages
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="From a scan to its pages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#files-with-several-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Files with several pages
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-something-breaks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When something breaks
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="When something breaks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The log
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#telemetry" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Telemetry
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#long-readings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Long readings
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-browser-keeps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What the browser keeps
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What the browser keeps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-volume-as-a-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A volume as a file
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#files-that-libraries-fetch" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Files that libraries fetch
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The interface
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#for-everyone-to-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        For everyone to use
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-page-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The page viewer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Exports
       </span>
     </span>
   </a>
@@ -1089,6 +1635,53 @@
 
 
 
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Development
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
 
               
               <article class="md-content__inner md-typeset">
@@ -1097,26 +1690,44 @@
                   
 
   
-    <a href="https://github.com/AI-Riksarkivet/ra-atr/edit/master/docs/architecture/frontend.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+    <a href="https://github.com/AI-Riksarkivet/ra-atr/edit/main/docs/architecture/frontend.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
     </a>
   
   
     
       
     
-    <a href="https://github.com/AI-Riksarkivet/ra-atr/raw/master/docs/architecture/frontend.md" title="View source of this page" class="md-content__button md-icon">
+    <a href="https://github.com/AI-Riksarkivet/ra-atr/raw/main/docs/architecture/frontend.md" title="View source of this page" class="md-content__button md-icon">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M5 16l-3 3 3 3M9 22l3-3-3-3"/></svg>
+      </span>
+      <span class="md-visually-hidden">View source of this page</span>
     </a>
   
 
 
 <h1 id="frontend-architecture">Frontend Architecture<a class="headerlink" href="#frontend-architecture" title="Permanent link">&para;</a></h1>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>The frontend is a Svelte 5 SPA using ONNX Runtime Web for in-browser handwritten text recognition.</p>
-<h2 id="technology-stack">Technology Stack<a class="headerlink" href="#technology-stack" title="Permanent link">&para;</a></h2>
+<p>The frontend is a SvelteKit 3 single-page app (Svelte 5). It builds to static files with one <code>index.html</code>, which answers
+every address, so it runs from any web server and needs no backend. The same files are the inside of the
+<a href="../../getting-started/desktop/">desktop app</a>. Pages are read by a model in the browser, or by a server with a graphics
+card that the person connects.</p>
+<p><code>frontend/</code> is a bun workspace: the app, and the packages it is built on. A package is used as source; there is nothing
+to build between a change in one and the app.</p>
+<div class="highlight"><pre><span></span><code>frontend/
+├── app/                     # ra-atr, the app
+└── packages/
+    ├── document/            # @ra-atr/document: a page with what was read on it, and the files it can be written to
+    ├── mcp/                 # @ra-atr/mcp: reads scans for an assistant, and shows them in its chat (see MCP Server)
+    ├── reading/             # @ra-atr/reading: asking a server, understanding its answer, which pages a scan shows
+    └── page-viewer/         # @ra-atr/page-viewer: a page and what was read on it, drawn with WebGPU
+</code></pre></div>
 <table>
 <thead>
 <tr>
@@ -1126,125 +1737,837 @@
 </thead>
 <tbody>
 <tr>
-<td>Svelte 5</td>
-<td>UI framework (runes: <code>$state</code>, <code>$derived</code>, <code>$effect</code>)</td>
+<td>SvelteKit 3, Svelte 5</td>
+<td>App and UI framework; its options are in <code>app/vite.config.ts</code></td>
 </tr>
 <tr>
-<td>Tailwind CSS</td>
-<td>Styling</td>
+<td><a href="https://github.com/AI-Riksarkivet/ui"><code>@ui-kit/core</code></a></td>
+<td>Riksarkivet's design system: components, tokens, themes</td>
 </tr>
 <tr>
-<td>shadcn-svelte</td>
-<td>UI components</td>
+<td>Tailwind CSS 4</td>
+<td>Styling, on the design system's tokens</td>
+</tr>
+<tr>
+<td>TypeGPU</td>
+<td>The page viewer's WebGPU code</td>
 </tr>
 <tr>
 <td>ONNX Runtime Web</td>
-<td>In-browser ML inference (WASM backend)</td>
+<td>The models in the browser: WebAssembly for the line models, WebGPU for the page readers and MiniCPM-OCR</td>
 </tr>
 <tr>
-<td>Web Workers</td>
-<td>Background inference threads</td>
+<td>Tauri 2</td>
+<td>The desktop app's window</td>
+</tr>
+<tr>
+<td>Bun</td>
+<td>Package manager and script runner</td>
 </tr>
 </tbody>
 </table>
-<h2 id="key-modules">Key Modules<a class="headerlink" href="#key-modules" title="Permanent link">&para;</a></h2>
-<h3 id="state-management">State Management<a class="headerlink" href="#state-management" title="Permanent link">&para;</a></h3>
-<ul>
-<li><code>frontend/src/lib/stores/app-state.svelte.ts</code> — Centralized app state with auto-save and LRU cache</li>
-<li><code>frontend/src/lib/worker-state.svelte.ts</code> — HTR worker orchestration and GPU routing</li>
-</ul>
-<h3 id="workers">Workers<a class="headerlink" href="#workers" title="Permanent link">&para;</a></h3>
-<ul>
-<li><code>frontend/src/worker-layout.ts</code> — RTMDet layout detection</li>
-<li><code>frontend/src/worker-detect.ts</code> — YOLO line detection</li>
-<li><code>frontend/src/worker-transcribe.ts</code> — TrOCR transcription (pooled, 1-8 workers)</li>
-</ul>
-<h3 id="components">Components<a class="headerlink" href="#components" title="Permanent link">&para;</a></h3>
-<ul>
-<li><code>frontend/src/lib/components/TranscriptionPanel.svelte</code> — Right panel (workspace tree)</li>
-<li><code>frontend/src/lib/components/CatalogPanel.svelte</code> — Left panel (archive search)</li>
-<li><code>frontend/src/routes/viewer/+page.svelte</code> — Main workspace page</li>
-</ul>
-<h2 id="inference-pipeline">Inference Pipeline<a class="headerlink" href="#inference-pipeline" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>Image → Layout Detection (RTMDet) → Line Detection (YOLO) → Transcription (TrOCR) → Text
+<h2 id="how-a-page-is-read">How a page is read<a class="headerlink" href="#how-a-page-is-read" title="Permanent link">&para;</a></h2>
+<p>Everything the app does goes through three modules that hold its state, in <code>frontend/app/src/lib</code>:</p>
+<div class="highlight"><pre><span></span><code>library  ──  volumes and their pages, kept in the browser
+   ▲
+reading  ──  the queue: what is read now, each on its own page while it comes, and what is next
+   ▼
+engine   ──  what reads: a model in this browser, or a connected server
 </code></pre></div>
-<p>Runs either in-browser (WASM workers) or on a remote GPU server, auto-detected at <code>localhost:8080</code>.</p>
-<h2 id="page-reader">Page reader<a class="headerlink" href="#page-reader" title="Permanent link">&para;</a></h2>
-<p>The start screen's third choice is a second way to read a page. One model, <code>Gabriel/diffu-nemotron-parse-htr</code>,
-takes the whole image and writes the text in reading order as blocks: each block has a rectangle, a class
-(Text, Title, Table, ...) and its text. It runs in the browser only (no GPU-server mode), and a session loads
-either the line pipeline or the page reader.</p>
-<div class="highlight"><pre><span></span><code>Image → page reader (vision encoder → decoder with draft) → blocks (rectangle, class, text)
-</code></pre></div>
-<h3 id="model-and-licence">Model and licence<a class="headerlink" href="#model-and-licence" title="Permanent link">&para;</a></h3>
-<p>The reader's files are not copied anywhere: the page downloads them from the model's own repository at a
-pinned revision (<code>READER_REPO</code> and <code>READER_REVISION</code> in <code>lib/reader-config.ts</code>).</p>
+<ul>
+<li><strong><code>library/library.svelte.ts</code></strong> holds the open volumes. A page is one reactive object (<code>ImageDocument</code>) for as long as
+  its volume is open; whoever changes it says so with <code>library.changed(page)</code>, which keeps it in IndexedDB, at most once
+  a second, and at once when a page has been read. Pictures from the computer are kept too; an archive volume's pictures
+  are fetched again, and the last ten are held in memory. What is known of a page in this visit only, such as its undo
+  steps, hangs on that object (<code>library/of-pages.svelte.ts</code>): a volume that is opened again has new ones. All windows of
+  the app share what is kept (<code>library/other-windows.ts</code>): each tells the others what it has written or removed, and they
+  take it from there, so that none writes over another's corrections with its own older text. Only a page that a window
+  is just reading stays as it is there.</li>
+<li><strong><code>library/edits.svelte.ts</code></strong> makes a person's changes, and takes them back: a corrected line, a region that is moved or
+  removed, a scan that is cut. They are kept at once, not with the next second's writes. WebKit gives up a write to
+  IndexedDB when its window closes, so a corrected line is also noted in local storage until the database has it, and the
+  next visit takes up a note that is still there. While a page is read again, its former text is held beside the new one
+  (<code>library.formerOf</code>): a correction stays with the text that it was made in, and if the reading comes to nothing, the
+  former text stands there again with what was corrected meanwhile.</li>
+<li><strong><code>engine/reading.svelte.ts</code></strong> takes what the person asks for (a page, a volume, a drawn region) and gives it to the
+  engine, as many at once as that reads at once. A wish follows its page when the scan is cut meanwhile, and falls when the
+  volume is closed. A page on which more lines were corrected since it was asked for keeps its text and says so
+  (<code>correctedOn</code>). What was left when a server or a model failed is still known, and "Try again" goes on with it.
+  <code>engine/page-status.ts</code> says from the page alone whether it is unread, read, read in part or failed, so that the
+  gallery, the page strip and the library say the same. <code>engine/outcome.svelte.ts</code> keeps that answer until the page
+  changes, as a gallery asks it of all its pages after each one that was read.</li>
+<li><strong><code>engine/engine.svelte.ts</code></strong> is the one that reads. It is loaded when it is first needed (<code>ready</code>), and choosing
+  another frees what the one before held.</li>
+<li><strong><code>engine/fit.ts</code></strong> says before a download how well a model goes with this computer. A browser tells little: whether it
+  can use a graphics card, whose that is, and the computer's memory in coarse steps; nothing of the card's memory or its
+  speed. So every model says what it needs, as measured
+  (<a href="../../getting-started/configuration/#what-a-model-needs">the numbers</a>), and "Read with" sorts them by that. How long a
+  page takes is said from the pages that were read here (<code>engine/pace.ts</code>), and before there are any from the
+  measurement. Whether the card has room can only be tried: the app asks for as much memory as the model takes, and gives
+  it back (<code>hasRoomFor</code> in <code>webgpu.ts</code>).</li>
+</ul>
+<p>An engine gives one of two things, and the rest of the app is told which (<code>engine.gives</code>):</p>
 <table>
 <thead>
 <tr>
+<th></th>
+<th><code>lines</code></th>
+<th><code>blocks</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read by</td>
+<td>the line pipeline: regions, then lines, then the text of each line</td>
+<td>a page reader: the whole page at once</td>
+</tr>
+<tr>
+<td>In the browser</td>
+<td>Swedish Lion, Tridis, MiniCPM-OCR</td>
+<td>Swemotron-HTR and Nemotron</td>
+</tr>
+<tr>
+<td>On a server</td>
+<td>one that speaks the workbench's model protocol (<code>model-protocol.ts</code>), or this project's own GPU server (<code>gpu-client.ts</code>)</td>
+<td>one with OpenAI's API and a model that reads pictures, behind vLLM, llama.cpp or Ollama (<code>endpoint.ts</code>)</td>
+</tr>
+<tr>
+<td>Places</td>
+<td>a box for every line, and the ink under every word</td>
+<td>a box and a class for every block, and for every word where the model looked, drawn in to the ink there. From a server the same, if it has the plug-in for word positions; else blocks only, and from some <a href="#other-models">other models</a> not even a box</td>
+</tr>
+</tbody>
+</table>
+<p>A page reader in the browser and one on a server give the same: the blocks of a page, as far as the model has written them.
+For a server that is the interface <code>BlockReader</code>; what the model in the browser writes goes through the same <code>splitBlocks</code>.</p>
+<p>What asks a server is in the package <code>@ra-atr/reading</code>, which knows nothing of a window: a program without one can read
+pages with it too. What it needs of pictures, their size and smaller copies, is handed to it (<code>Pictures</code>). What the
+kinds of servers have in common (the address, the key, waiting for a busy one, what can go wrong) is in its <code>asking.ts</code>.</p>
+<p>A server says where its model looked for each word if it has the plug-in that the page reader's authors publish (<a href="../../getting-started/server/#show-where-each-word-is">how to
+start one</a>). vLLM passes this on with whole answers only, so
+there the text comes at once instead of piece by piece. The app finds out before the first page, with a question for one
+token on an empty picture (<code>endpoint.ts</code>), and reads the places in <code>served-looks.ts</code>.</p>
+<p><strong>The next page is ready when this one is done.</strong> While a page is read, the scan of the next one is looked at, its picture
+fetched, and cut up for the model in a worker of its own (<code>reader/ahead.ts</code>). Without that, the graphics card had nothing
+to do for 0.8 to 1.2 seconds between two pages of an archive volume; now it is 0.05. At most two pages are held ready, as
+each takes about 30 MB.</p>
+<p><strong>A server with a page reader gets four pages at once</strong> (<code>engine.atOnce</code>). Most of what a page takes there is waiting, for
+the picture from the archive and for the server. An archive volume took 0.31 to 0.42 seconds a page that way, against 0.83
+one after another, and no less with six or eight at once (one RTX PRO 6000 that other programs used too). The two pages of
+an opening go at the same time as well when only that scan is read. Each time that a server answers that it is busy it gets
+one page fewer at a time, down to one.</p>
+<p><strong>Text is not lost to a reading.</strong> What stands on a page stays until the new reading of it is there, and a reading that
+fails leaves it as it was. Reading a page again asks first where a person has corrected lines (<code>workspace/read.ts</code>, which
+every button that reads goes through), and is one step of the page's undo, as every correction, removed block and cut is.</p>
+<h2 id="the-line-pipeline">The line pipeline<a class="headerlink" href="#the-line-pipeline" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>Page → regions (RTMDet) → lines (YOLO) → text of each line (TrOCR or MiniCPM-OCR)
+</code></pre></div>
+<p><code>worker-state.svelte.ts</code> (<code>HTRWorkerState</code>) runs it, in workers or on the GPU server:</p>
+<ul>
+<li><code>worker-layout.ts</code> finds the regions, <code>worker-detect.ts</code> the lines in each.</li>
+<li><code>worker-transcribe.ts</code> reads a line with TrOCR on the processor, <code>worker-transcribe-minicpm.ts</code> with MiniCPM-OCR on the
+  graphics card. There is one such worker: each would hold a copy of the text model.</li>
+</ul>
+<p><strong>The runtime gets a model's graph, and takes the weights from the file one by one</strong> (<code>weights-apart.ts</code>). Handed the
+whole file, it holds it up to three times while it starts, and WebAssembly has 4 GB at most: Tridis, whose two files are
+2.3 GB, failed at every second start. The app therefore writes the graph anew, with the place in the file for each
+weight. The text is the same, and the browser's tab takes less memory while it reads:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>The whole file</th>
+<th>Weight by weight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Swedish Lion 2024</td>
+<td>6.2 GB</td>
+<td>4.0 GB</td>
+</tr>
+<tr>
+<td>Swedish Lion 2026 (large)</td>
+<td>7.6 GB</td>
+<td>4.2 GB</td>
+</tr>
+<tr>
+<td>Tridis</td>
+<td>8.1 GB</td>
+<td>4.5 GB</td>
+</tr>
+</tbody>
+</table>
+<p>The models are the profiles in <code>model-config.ts</code>. Their files are kept in parts of 32 MB, so that a download that breaks
+off goes on where it stopped (<code>model-cache.ts</code>). <code>model-store.ts</code> is the seam for where: the browser's Cache Storage, or a
+folder of the desktop app's on Linux, where the web view keeps 1 GB at most and one decoder has 1.2. A store is asked by
+name only. To list one, WebKit reads every byte in it: that kept the window waiting for half a minute at each start.</p>
+<p>Two things here look as if they could be simpler, and were measured:</p>
+<ul>
+<li><strong>Pictures are scaled as Pillow does it</strong> (<code>preprocessing.ts</code>), because the models were trained on pictures scaled so. A
+  canvas scales more coarsely: on 757 test lines 13.3 % of the characters were wrong with it, against 11.4 %.</li>
+<li><strong>A line that runs away is cut</strong> (<code>loops.ts</code> in <code>@ra-atr/reading</code>): a row of dots to a sum makes MiniCPM-OCR write the
+  same on and on, up to the most it may. Only a text that did not end by itself is cut, to one copy of what it repeats.</li>
+</ul>
+<h2 id="the-page-readers">The page readers<a class="headerlink" href="#the-page-readers" title="Permanent link">&para;</a></h2>
+<p>One model takes the whole picture and writes the text in reading order as blocks: each block has a rectangle, a class
+(Text, Title, Table, ...) and its text.</p>
+<div class="highlight"><pre><span></span><code>Page → page reader (vision encoder → decoder with drafter) → blocks (rectangle, class, text)
+</code></pre></div>
+<p>There are two: <strong>Swemotron-HTR</strong> for handwriting and <strong>Nemotron</strong> for print. They are the same network with other weights:
+the first was trained from the second.</p>
+<h3 id="models-and-licences">Models and licences<a class="headerlink" href="#models-and-licences" title="Permanent link">&para;</a></h3>
+<p>Their weights are not copied anywhere: the page downloads them from the models' own repositories at pinned revisions,
+which <code>lib/reader-config.ts</code> names (<code>PAGE_MODELS</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Reader</th>
 <th>Model</th>
-<th>What it is here</th>
 <th>Licence</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://huggingface.co/Gabriel/diffu-nemotron-parse-htr">Gabriel/diffu-nemotron-parse-htr</a>, revision <code>894043daec2b2d27270f0777138d9c083208149f</code></td>
-<td>The ONNX packs the page loads, made by the model's author</td>
+<td>Swemotron-HTR</td>
+<td><a href="https://huggingface.co/Gabriel/diffu-nemotron-parse-htr">Gabriel/diffu-nemotron-parse-htr</a>, revision <code>894043daec2b2d27270f0777138d9c083208149f</code>: the ONNX packs made by the model's author</td>
 <td><a href="https://huggingface.co/Gabriel/diffu-nemotron-parse-htr/blob/894043daec2b2d27270f0777138d9c083208149f/LICENSE">OpenMDW-1.1</a>; its tokenizer is under MIT, as that file says</td>
 </tr>
 <tr>
-<td><a href="https://huggingface.co/nvidia/Nemotron-3.5-Parse">nvidia/Nemotron-3.5-Parse</a></td>
-<td>The model it was fine-tuned from, by its model card</td>
-<td>OpenMDW-1.1</td>
+<td>Nemotron</td>
+<td><a href="https://huggingface.co/nvidia/Nemotron-3.5-Parse">nvidia/Nemotron-3.5-Parse</a>, revision <code>c06ae3d0360b0c7ad02dd2c8ca678eb8d379f423</code>, of which the page takes the drafter; the rest from its conversion <a href="https://huggingface.co/XDcobra/Nemotron-3.5-Parse-ONNX">XDcobra/Nemotron-3.5-Parse-ONNX</a>, revision <code>eea0b570d3536f8097c244fd25f7fadbd34ed0c5</code></td>
+<td>OpenMDW-1.1, both</td>
 </tr>
 </tbody>
 </table>
+<p>The conversion of Nemotron has no graphs that are fast in a browser and no drafter. <code>tools/original-reader/graphs.py</code>
+takes the graphs of Swemotron-HTR and points each weight in them at the original's; the results, without weights, are in
+<code>frontend/app/static/nemotron-parse/</code>.</p>
 <p>The licence of the reader's code, ported from the model author's demo, is a separate matter: see
 <code>lib/reader/PROVENANCE.md</code>.</p>
+<h3 id="which-reads-what">Which reads what<a class="headerlink" href="#which-reads-what" title="Permanent link">&para;</a></h3>
+<p>Measured on 22 December 2026, in the browser but for the two marked with a star, which were read on vLLM:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Swemotron-HTR</th>
+<th>Nemotron</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>48 printed pages of <a href="https://huggingface.co/datasets/allenai/olmOCR-bench">olmOCR-bench</a> (old scans, columns, small print, tables), 231 checks</td>
+<td>13 % right *</td>
+<td>78 % right</td>
+</tr>
+<tr>
+<td>31 pages of Swedish handwriting whose text is known</td>
+<td>12 % of the characters wrong</td>
+<td>67 % wrong *</td>
+</tr>
+</tbody>
+</table>
+<p>Swemotron-HTR may have seen some of those 31 pages while it was trained.</p>
 <h3 id="modules">Modules<a class="headerlink" href="#modules" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>frontend/src/lib/reader/</code> — the model-facing code, ported from the model's upstream demo: the worker,
-  preprocessing, decoding, downloads and the self-check. <code>PROVENANCE.md</code> there says what was taken and from
-  where. It is kept as upstream wrote it, so that a later upstream change can be diffed in.</li>
-<li><code>frontend/src/lib/reader-config.ts</code> — the model repository and the pinned revision.</li>
-<li><code>frontend/src/lib/reader-state.svelte.ts</code> — <code>PageReaderState</code>: load, read pages and regions one after
-  another, stop. It stands beside <code>HTRWorkerState</code>.</li>
-<li><code>frontend/src/lib/reader-document.ts</code> — blocks into a document: a block becomes a group, each line of its
-  text a line.</li>
-<li><code>frontend/src/lib/components/ReaderLoader.svelte</code> — the load screen.</li>
+<li><code>lib/reader/</code>: the model in the browser: the worker, decoding, downloads and the self-check. Much of it is ported from
+  the model's upstream demo; <code>PROVENANCE.md</code> there says what was taken, from where, and what is changed. What is
+  unchanged is kept as upstream wrote it, so that a later upstream change can be diffed in.</li>
+<li><code>lib/reader-config.ts</code>: the models, their pinned revisions, and what each is decoded with.</li>
+<li><code>lib/reader-state.svelte.ts</code>: <code>PageReaderState</code>: load, make a page ready, read pages and regions until the caller's
+  signal says stop. It stands beside <code>HTRWorkerState</code>.</li>
+<li><code>@ra-atr/reading</code>: what is the same for a model in the browser and one on a server. <code>answer.ts</code> takes an answer apart
+  into blocks. <code>text.ts</code> gives a block's text line by line, without what the model writes to mark it: tables in LaTeX,
+  HTML, OTSL or Markdown become rows and cells (<code>tables.ts</code>), and signs for bold, headings or raised digits are taken out
+  (<code>marks.ts</code>). In a wide ledger the model often ends a table after its headings and goes on with the rows. They are
+  read as rows of the same table, whether it has ended or not.</li>
+<li><code>lib/reader-document.ts</code>: blocks into a page: a block becomes a group, each line of its text a line. A block that has
+  ended is not written again, so what takes an answer apart must not change its mind about one.</li>
 </ul>
 <h3 id="packs-and-the-self-check">Packs and the self-check<a class="headerlink" href="#packs-and-the-self-check" title="Permanent link">&para;</a></h3>
-<p>The model is published as several <em>packs</em> (the same weights in different number formats and graph layouts).
-On load the worker runs a <strong>self-check</strong>: small probe graphs (<code>frontend/static/selfcheck/</code>) are computed on the
-visitor's GPU and compared with known answers, because some WebGPU drivers compute this model's attention
-wrongly. A ladder then takes the fastest pack whose probe passed; without a usable GPU it takes the CPU pack,
-which the start screen says before the download. A pack whose probe failed is never read with.</p>
+<p>Swemotron-HTR is published as several <em>packs</em> (the same weights in different number formats and graph
+layouts). On load the worker runs a <strong>self-check</strong>: small probe graphs (<code>frontend/app/static/selfcheck/</code>) are computed on
+the visitor's GPU and compared with known answers, because some WebGPU drivers compute this model's attention wrongly. A
+ladder then takes the fastest pack whose probe passed; without a usable GPU it takes the CPU pack, and the app asks before
+it does. A pack whose probe failed is never read with. Nemotron has one pack, and needs a graphics card that passes for it.</p>
 <p>On the CPU the reader runs in WebAssembly, whose memory ends at 4 GB, and a full-size page does not fit the
-vision encoder there. <code>frontend/src/lib/reader-size.ts</code> scales such a page down to a number of patches that
+vision encoder there. <code>frontend/app/src/lib/reader-size.ts</code> scales such a page down to a number of patches that
 was measured to fit (the page then says at which size it was read); small handwriting reads worse at that size.</p>
-<p>The pack's files (about 1.4 GB) are downloaded in parallel ranges and kept in the browser's origin private
-file system (folder <code>htr-packs</code>), not in Cache Storage. A download cut off by the network is tried again; the
-files that arrived whole are not fetched twice.</p>
-<h3 id="the-onnx-runtimes-files">The ONNX Runtime's files<a class="headerlink" href="#the-onnx-runtimes-files" title="Permanent link">&para;</a></h3>
-<p>Every worker loads the runtime's WebAssembly build from this site, <code>/ort/&lt;version&gt;/</code>, where
-<code>frontend/scripts/copy-ort.mjs</code> copies it from <code>node_modules</code> before <code>dev</code> and <code>build</code>. The version in the path
-keeps a cached <code>.wasm</code> from meeting a newer <code>.mjs</code>. A web server in front of the site must serve <code>.mjs</code> as
-JavaScript (nginx does not by default; the image and the chart add it).</p>
-<h3 id="what-a-reader-page-is">What a reader page is<a class="headerlink" href="#what-a-reader-page-is" title="Permanent link">&para;</a></h3>
+<p>The files (about 1.4 GB for each reader) are downloaded in parallel ranges and kept in the browser's origin private file
+system (folders <code>htr-packs</code> and <code>nemotron-parse</code>), not in Cache Storage. The desktop app on Linux keeps them where it keeps
+the line models' (<code>reader/pack-files.ts</code>). A download cut off by the network is tried again; the files that arrived whole
+are not fetched twice. A reader that is here in full, its tokenizer with it, also starts when
+Hugging Face does not answer: its addresses are pinned to a revision, so what is kept of them cannot be out of date.</p>
+<h3 id="decoding">Decoding<a class="headerlink" href="#decoding" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Always the likeliest token</strong>, under the rules that each model's authors publish with it: Swemotron-HTR may not write
+  ten tokens in the same order twice, Nemotron pays a penalty for repeating itself. Both have to close a block in which the
+  same few tokens come more than ten times in a row (<code>repetition-stop.ts</code>).</li>
+<li><strong>In the rows of a table the first rule holds for twenty tokens</strong>, for Swemotron-HTR. A column of numbers
+  repeats itself, and a model that may not write what stands there writes something else. That rule is ra-atr's own. On 233
+  handwritten pages with 244 tables it brought the score for cells beside their right neighbour (F1) from 57 to 60 %, and
+  left the words as they were. Where the model loses count of a table's columns it stays at ten, as such a table would
+  come out worse (<code>Chooser</code> in <code>draft.ts</code>).</li>
+<li><strong>A drafter</strong>, a small second model, proposes 16 tokens at a time, and the reader checks them in one step. The text is
+  the same as without it, and is written 1.4 to 4.3 times as fast (four pages with each reader; more than 16 were no
+  faster). Where a card computes the reader right but not the drafter, the page is read without.</li>
+<li><strong>The tokens are chosen on the graphics card.</strong> A step scores 72,512 tokens in each of 17 rows. Those are five megabytes,
+  which had to be fetched from the card to pick 17 tokens. The decoder's graphs in <code>frontend/app/static/decoders/</code> also
+  give the 16 highest scores of each row, and these settle nearly every choice (<code>highest.ts</code>). Where they do not, all
+  scores are fetched as before; so they are for the whole reading if a card gets the highest wrong, which is looked at
+  while the model warms up (<code>runner.ts</code>). <code>tools/reader-decoder/add_outputs.py</code> writes these graphs: after a new model
+  revision, run it again with <code>--check</code>.</li>
+<li><strong>Chrome and Edge wait for the graphics card without a detour</strong> (<code>lib/ort-build.ts</code>). ONNX Runtime has two builds for
+  WebGPU. One can stop and go on in any browser, for which its code carries a second way through every function. The other
+  leaves that to the browser (JavaScript Promise Integration), and is two thirds of the size.</li>
+<li><strong>What was written twice is left out</strong> (<code>cleaning.ts</code>): a block that repeats an earlier one, and lines copied from one
+  that it overlaps. These are the authors' filters as well. ra-atr also takes out the marks of a block that the model
+  begins once more within a block. A table that it begins again within the table is not recognised, and stands there twice.</li>
+</ul>
+<p>The choice on the card and the smaller build together halve the time that the writing takes, and leave the text as it was:</p>
+<table>
+<thead>
+<tr>
+<th>One page of 706 tokens, Swemotron-HTR on an RTX PRO 6000</th>
+<th>Before</th>
+<th>With both</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A step: 17 tokens proposed, checked and chosen</td>
+<td>46 to 50 ms</td>
+<td>24 to 25 ms</td>
+</tr>
+<tr>
+<td>Writing</td>
+<td>2.8 to 3.0 s</td>
+<td>1.5 to 1.6 s</td>
+</tr>
+<tr>
+<td>The whole page</td>
+<td>4.3 to 4.4 s</td>
+<td>2.9 to 3.0 s</td>
+</tr>
+</tbody>
+</table>
+<p>On 26 pages, 12 with Swemotron-HTR and 14 with Nemotron, up to 4,000 tokens long, every word was the same, and no
+certainty differed by more than 0.00003.</p>
+<h3 id="how-the-text-appears">How the text appears<a class="headerlink" href="#how-the-text-appears" title="Permanent link">&para;</a></h3>
+<p>A step brings up to 17 tokens, and a server sends what it has a few times a second. Shown as they come, the pieces make the
+text jump. So it flows, for the models here and on a server alike:</p>
+<ul>
+<li><strong>Letters come with every picture of the screen</strong> (<code>flow.ts</code>), as fast as the pieces come on the average and about two
+  pieces behind the last one, but never more than a second. When the page is done, all of it stands there.</li>
+<li><strong>The list glides along</strong> with the line that is written (<code>ui/along.ts</code>). It stays where the person moves it, and goes on
+  when they are back at that line.</li>
+<li><strong>The page is lit up where the model looks</strong>, from step to step, as a band that follows the lines (<code>TRAIL</code> in the
+  viewer's <code>page-marks.ts</code>).</li>
+<li>Whoever asked their computer for less motion gets the pieces as they come, and a list that does not glide.</li>
+</ul>
+<h3 id="a-region-read-as-a-table">A region read as a table<a class="headerlink" href="#a-region-read-as-a-table" title="Permanent link">&para;</a></h3>
+<p>Swemotron-HTR is trained on running text, and writes 4 of 10 handwritten tables as plain lines. Its authors
+read tables with a model of their own, which is not published. What the app has instead is a word from the person: a
+region can be <strong>read as a table</strong>. The model is then given the beginning of its answer, a corner and <code>\begin{tabular</code>, and
+writes the rest itself.</p>
+<p>The method is the authors' (<code>logitsprocs/table_insert.py</code> in the model's repository). In the browser <code>Chooser</code> puts in
+those tokens (<code>asTable</code>); a server gets them as the beginning of the answer (<code>endpoint.ts</code>), which plain vLLM goes on
+from without a plug-in.</p>
+<p>On the same 233 pages, for the tables that the page's reading had written as lines, the score for cells beside their right
+neighbour went from 0 to 60 %. Where that reading had found the table, reading it alone brought nothing. So it is offered
+for regions that are no table yet. It is not done for whole pages: the model would begin with a table there too, whatever
+is on them.</p>
+<p>Tables of eight and more columns stay poor in either way, at about 30 %.</p>
+<h3 id="other-models">Other models<a class="headerlink" href="#other-models" title="Permanent link">&para;</a></h3>
+<p>A server may have <a href="../../getting-started/other-models/">a model of other makers</a>. Two things differ from one to the next.</p>
+<p><strong>How it is asked</strong> goes by its name (<code>manners.ts</code>): its makers' own words where the app knows them, else a general prompt.
+Many of these models write nonsense if they are asked in words that they were not trained with. The person sees the prompt
+under "Read with" and can write another (<code>engine/Prompt.svelte</code>), which <code>engine/remembered.ts</code> keeps for that model.</p>
+<p><strong>How it answers</strong> is recognised from the answer itself, never from the name:</p>
+<table>
+<thead>
+<tr>
+<th>The answer</th>
+<th>Is taken apart by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blocks between two corners with a class, as Swemotron-HTR and Nemotron write them</td>
+<td><code>dialect.ts</code></td>
+</tr>
+<tr>
+<td>Blocks with a header that says what they are and where: special tokens, DocTags, HTML with <code>data-bbox</code>, a list in JSON</td>
+<td><code>headed.ts</code></td>
+</tr>
+<tr>
+<td>Text or Markdown, without places</td>
+<td><code>plain.ts</code></td>
+</tr>
+</tbody>
+</table>
+<p>All of them give the same blocks. <code>markdown.ts</code> brings what stands in them into the signs that <code>text.ts</code> reads, and
+<code>classes.ts</code> the names of their kinds to our 15 classes.</p>
+<ul>
+<li><strong>A model of ours under a name that says nothing</strong> is found out by asking: Swemotron-HTR and Nemotron answer an empty
+  picture with a corner. That is done once, after a person has connected the server, because a server like Ollama loads
+  the model for it.</li>
+<li><strong>An answer that repeats itself</strong> is ended by the app (<code>hasRunAwayOnPage</code> in <code>loops.ts</code>). Each server has
+  rules of its own against repeats, and vLLM's change from version to version.</li>
+<li><strong>Certainty</strong> comes with every token from vLLM, llama.cpp and Ollama alike, and so every word has its own.</li>
+</ul>
+<h3 id="word-positions">Word positions<a class="headerlink" href="#word-positions" title="Permanent link">&para;</a></h3>
+<p>For every word of a reading the reader also says where on the page the model looked while it wrote it, so that the
+interface can point at a word. No second model does this: the decoder's own attention is read out.</p>
+<ul>
+<li>The decoder graphs in <code>frontend/app/static/decoders/</code> have an output for it, <code>row_shares</code>: for every token, how its
+  attention was spread over the image's cells (64 x 16 pixels of the model's canvas). They have no weights: they use the
+  pack's own weight file. <code>graphs.json</code> ties each to the published graph that it was made from.</li>
+<li><code>lib/reader/runner.ts</code> gathers them, <code>words.ts</code> in <code>@ra-atr/reading</code> turns them into a box for every word and the
+  cells it was read from, and <code>reader-document.ts</code> (<code>applyWords</code>) puts both on the lines as <code>words</code>, in page pixels.
+  While a page is read they come after every step, and light it up.</li>
+<li>The packs <code>fast32w16d</code> (the default), <code>fast32w16</code> and <code>q8v</code> have such a graph, and with them the packs that share
+  their decoder. With <code>fp16</code> (the CPU pack) and <code>fast16</code>, or when the graph cannot be loaded, the published graph reads the
+  page: lines have no <code>words</code> then, and every score is fetched from the card.</li>
+</ul>
+<h3 id="what-a-page-of-blocks-is">What a page of blocks is<a class="headerlink" href="#what-a-page-of-blocks-is" title="Permanent link">&para;</a></h3>
 <ul>
 <li>A block is a <code>LineGroup</code> with <code>reader: true</code>, its class, and the block's rectangle. Each line of its text is
   a <code>Line</code> whose <code>bbox</code> is <strong>the block's rectangle</strong>: the model gives no line positions, and nothing may draw
-  or export one. The canvas draws the block and lays its text out inside it; the exports are at block level
-  (ALTO <code>TextLine</code> without coordinates, PAGE <code>TextRegion</code> with the text as its own <code>TextEquiv</code>).</li>
-<li>Every read is recorded on the document (<code>reads</code>): the whole page, or a region the user drew, which is cut
-  out and read as a page of its own (this is how one page of an opening is read). A region replaces the blocks
-  centred in it and the block it lies in. Reading a page again repeats its region reads, or the whole page when it has none.</li>
-<li>A read that hits the length limit is marked incomplete, one the user stopped is marked stopped, and a page
-  too large for the GPU's buffers offers "Read scaled down".</li>
-<li>Pages with reader blocks are <strong>not saved to the search backend</strong>: its format has a box for every line and no
+  or export one. The viewer draws the block, and the exports are at block level (ALTO <code>TextLine</code> without coordinates,
+  PAGE <code>TextRegion</code> with the text as its own <code>TextEquiv</code>).</li>
+<li>A table's row is one line whose cells are kept apart by tabs.</li>
+<li>Every read is recorded on the page (<code>reads</code>): the whole page, or a region the person drew, which is cut
+  out and read as a page of its own. Reading a page again repeats its region reads where nothing else is on it
+  (<code>rereadPlan</code> in <code>reader-document.ts</code>), and else reads the whole page.</li>
+<li><strong>A region that a person drew has two rectangles</strong>: the frame, which is kept with the read, and the box that the model
+  drew round the text it wrote, which is what the page shows. The words are laid on the ink in the box: in a frame with a
+  margin of 2 % of the page's width, 80 instead of 97 of 100 printed words would come into their place. Read again it is
+  in the frame (<code>frameOf</code> in <code>engine/regions.ts</code>), because a box can leave out what the model passed over, as the last
+  column of a table.</li>
+<li>A person can move, resize and remove a region (<code>edits.reshape</code>, <code>edits.remove</code>), and so a line that has a box of its
+  own. Its text stays until it is read again in the new place; a region then keeps its box, its name and its place in the
+  order.</li>
+<li>A block of a model that does not say where it reads has no rectangle. The page then says so (<code>placeless</code> in
+  <code>workspace/read-notes.ts</code>), and a region that is read later is added beside its text: nobody knows which lines it
+  replaces.</li>
+<li>A region replaces the lines that stand in it, whichever engine reads it (<code>engine/regions.ts</code>). Their block is divided
+  there before the reading begins (<code>makeRoom</code>), so that what the region brings is written in its place from the first
+  letter (<code>gap</code> of the page). Afterwards it becomes one block again when the same model wrote both. A reader block's
+  lines stand where their words do. Where no word of it has a place, as from a server that does not say where its model
+  looked, the block goes as a whole, and the person is asked first.</li>
+<li>A read that hits the length limit, or breaks off inside a block, is marked incomplete, one the person stopped is marked
+  stopped, and a page too large for the graphics card offers "Read it smaller".</li>
+<li>Pages with blocks are <strong>not saved to the search backend</strong>: its format has a box for every line and no
   field for a block's class.</li>
 </ul>
+<h2 id="where-a-word-is">Where a word is<a class="headerlink" href="#where-a-word-is" title="Permanent link">&para;</a></h2>
+<p>The interface can show any word on the page, whichever model read it. A model says at most about where it looked, and a
+line detector only where the line is, so the words are laid on the page's <strong>ink</strong>
+(<code>packages/reading/src/word-places/</code>): where the lines run, where the white between the words is, and then the cheapest way
+to cut a line's ink into the words that its text says there are. It is done when a page is read or opened, and again for a
+line that has been corrected. It takes 0.3 to 0.5 seconds for a page of text, and 2 for a dense ledger. A worker does it in
+the app; the <a href="../mcp/#the-app">reader in a chat</a> has none, and does it in steps with the page drawn in between.</p>
+<p>Print needs more than that, as Nemotron writes a paragraph as one line, however many rows it has:</p>
+<ul>
+<li><strong>Rows</strong> (<code>rows.ts</code>). A block that is higher than its text is wide is looked through for rows of ink, which repeat at an
+  even distance. Rows with white between them are taken as they stand. Those of a hand, whose long letters reach into the
+  next row, are found through where the model looked.</li>
+<li><strong>Which words stand on which row</strong> (<code>divide.ts</code>) is worked out from how wide the words are and where the model looked for
+  them. A word may go on in the next row; it is then shown where most of it stands.</li>
+<li><strong>Tables</strong> (<code>table.ts</code>) are laid out column by column. A row that the model wrote need not stand on one line, as a cell
+  can have several. Where there is white between the lines of a column, they are taken from the ink; where a hand has
+  left none, from where the model looked in each cell (<code>looks.ts</code>).</li>
+<li><strong>Sizes of writing</strong> (<code>page.ts</code>). A heading and the small print under it are laid out apart, each by the size of its own
+  letters.</li>
+<li><strong>Light writing on a dark ground</strong> counts as ink where the ground of a block is dark (<code>ink.ts</code>).</li>
+</ul>
+<p>How good it is was measured on four sets of pages:</p>
+<table>
+<thead>
+<tr>
+<th>Pages</th>
+<th>In the right line</th>
+<th>The middle in the right word</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Handwriting: 100 pages whose lines are known, four of them with their words</td>
+<td>99.5 % of 16,276 words</td>
+<td>94 % of 482 words</td>
+</tr>
+<tr>
+<td>Handwritten tables: 144 whose rows are known</td>
+<td>95 % of 13,165 words</td>
+<td>not known</td>
+</tr>
+<tr>
+<td>Print: 33 pages of <a href="https://huggingface.co/datasets/allenai/olmOCR-bench">olmOCR-bench</a>, whose PDFs say where each word is</td>
+<td>98 % of 22,650 words</td>
+<td>97 % of 22,650 words</td>
+</tr>
+<tr>
+<td>Print: 53 pages of the same, not looked at while this was made</td>
+<td>96 % of 17,102 words</td>
+<td>95 % of 17,102 words</td>
+</tr>
+</tbody>
+</table>
+<p>It does worst where text does not run in rows, as the numbers and names strewn over a chart, and in headings that stand over
+several columns of a table.</p>
+<p>These places are <strong>estimates, not measurements</strong>. No export (ALTO, PAGE, JSON, text) and no saved transcription carries
+them, nor the attention; <code>frontend/packages/document/src/export.test.ts</code> checks that.</p>
+<h2 id="how-sure-a-reading-is">How sure a reading is<a class="headerlink" href="#how-sure-a-reading-is" title="Permanent link">&para;</a></h2>
+<p><code>confidence.ts</code> in <code>@ra-atr/reading</code> has the one definition, for every engine: a word's certainty is the probability of
+all its tokens together, and a line's the mean of its words'. A word below 70 % and a line below 80 % are shown as
+unsure. How far to trust it was measured, and the numbers are in that file: Swemotron-HTR is right about as often as it
+says, Swedish Lion 2024 less often.</p>
+<h2 id="from-a-scan-to-its-pages">From a scan to its pages<a class="headerlink" href="#from-a-scan-to-its-pages" title="Permanent link">&para;</a></h2>
+<p>The page readers were trained on single upright pages, and an opening read whole comes out worse than its two pages read
+one after the other. So two small networks look at every scan before it is read (<code>pagesOn</code> in <code>@ra-atr/reading</code>, run by
+<code>worker-page-finder.ts</code>): which pages it shows and where the gutter is, and which way up they stand. The scan is then
+made into its pages without the file being changed: a page knows which part of which scan it is, and which way it is
+turned (<code>part.ts</code> in <code>@ra-atr/document</code>). In exports the halves are called <code>&lt;scan&gt;_left</code> and <code>&lt;scan&gt;_right</code>.</p>
+<p>The same network says of a scan that it is a cover, a spine or a film card. Such a page is marked, and left out when its
+volume is read; it is still read when somebody asks for that page. Of 16,799 scans from about 1,400 volumes it called 408
+so, and one of these had a text of its own.</p>
+<p>The scans of a folder are looked at in the background as soon as it is open (<code>scans/scans.svelte.ts</code>), those in view
+first. Of an archive volume, whose pictures have to be fetched, only those that come into view, or are about to be read.
+The gallery says how far this is, what came of it, and holds the switches. A scan is one tile there, however many pages
+it is made into, so that nothing moves when it is cut.</p>
+<p>A person can cut, crop and turn by hand as well (the key <span class="keys"><kbd class="key-c">C</kbd></span>), and what they arranged stays. A scan that has been read
+is not rearranged without being asked. Each automatic step can be switched off.</p>
+<p>The networks are <code>Gabriel/diffu-htr-page-prep</code> at the revision in the package's <code>finder.ts</code>; <code>tools/page-prep/graphs.py</code>
+writes their graphs. According to their author, the cut is right on 95.5 % of 9,084 hard scans of volumes it had not
+seen, and of 4,917 pages 7 were turned wrongly.</p>
+<h3 id="files-with-several-pages">Files with several pages<a class="headerlink" href="#files-with-several-pages" title="Permanent link">&para;</a></h3>
+<p>A PDF or a TIFF is one file with many scans in it. <code>lib/paged-files/</code> has three functions for the rest of the app: how
+many pages a file has, one of them as a picture, and a small copy of one. A file that is a picture already goes through
+the same three, so nothing else asks what kind it is.</p>
+<p><strong>The file stays as it is.</strong> The volume knows which of its scans are pages of which file (<code>documents</code> in
+<code>library/shelf.ts</code>), and a page is drawn when it is looked at or read. A PDF of 500 scans is open after 0.4 seconds
+that way, and takes no more room than the file. Making pictures of all its pages would take minutes, and several times
+the room.</p>
+<ul>
+<li><strong>PDF</strong> is read and drawn by <a href="https://github.com/mozilla/pdf.js">pdf.js</a>, in workers. All PDFs share the worker that
+  reads: to start one takes 80 ms, to open a small PDF 1 ms, and a folder may hold hundreds. A page is drawn as finely
+  as text is scanned, 300 dots an inch, with 16 million dots at most.</li>
+<li><strong>In WebKit the window draws the page itself</strong> (<code>WITHOUT_BITMAPS</code> in <code>pdf.ts</code>). There a picture that goes from the
+  worker that reads to the one that draws arrives empty, without an error, and a scan came out white. It takes about a
+  second a page, and holds the window for up to half of it.</li>
+<li><strong>TIFF</strong> is read by code of our own (<code>paged-files/tiff/</code>, worker <code>worker-tiff.ts</code>). The libraries that were tried lack
+  kinds that archives have, or show them wrongly: fax codes of all three sorts, JPEG with colours as they are, 16 bits,
+  tiles, colours apart from each other, all eight ways to turn a page. It reads these from the file as they are needed,
+  and was compared with the true picture for 47 kinds. What it cannot read, it refuses with the reason, and the page says
+  that it cannot be shown.</li>
+<li><strong>A file is known by its first bytes</strong>, not by its name.</li>
+</ul>
+<p>The fonts that pdf.js brings for PDFs without their own are copied into the site, but for the four that stand in for Arial
+and Helvetica: they are under the GNU General Public License. The computer's own sans serif is used instead.</p>
+<h2 id="when-something-breaks">When something breaks<a class="headerlink" href="#when-something-breaks" title="Permanent link">&para;</a></h2>
+<ul>
+<li>An error travels from a worker to the page with a name (<code>trouble.ts</code>): the card's memory is full, the card computes
+  wrongly, the model's computation failed, the download was cut off. <code>engine/failure.ts</code> puts servers' problems beside
+  them, and <code>engine/FailureNote.svelte</code> says each in plain words, with what the program said behind a fold.</li>
+<li><strong>An engine that breaks down is started again by itself</strong>, and the page is read once more: a browser can lose the
+  graphics card at any time, when the computer wakes up or another program takes its memory. After two pages in a row it
+  stops, says why, and offers to try again.</li>
+<li>A busy server (429 or 503) is asked again for a while, after the time it names. If it stays busy, or a proxy says that
+  nobody is behind it (502 or 504), the fault is the server's and not the page's: the reading stops as above, and "Try
+  again" goes on with what is left. A 500 is about the one page.</li>
+<li>A streamed answer that ends without saying why (<code>finish_reason</code>) is marked incomplete.</li>
+<li>The runtime reports a lost card and full memory only on the console, so the workers listen there (<code>watchGpu</code>).</li>
+<li><strong>What nobody caught</strong> comes in at <code>log/faults.ts</code>: errors and failed promises, of the page and of every worker. What
+  was given up on purpose and errors of browser extensions do not count. One notice tells of it, however often it happens
+  (<code>log/tell-fault.ts</code>). Where a part of the app could not be fetched because a newer version has been put up, it offers
+  to load that one.</li>
+<li><strong>A page that cannot be drawn</strong> has <code>routes/+error.svelte</code> in its place, by way of <code>handleError</code> in <code>hooks.client.ts</code>.</li>
+</ul>
+<h3 id="the-log">The log<a class="headerlink" href="#the-log" title="Permanent link">&para;</a></h3>
+<p>What somebody may want to know later goes through <code>note()</code> in <code>log/note.ts</code>: that something was done and how long it took,
+or that it went wrong. The workers note in the same way as the page, and whoever starts a worker listens to it with
+<code>overhear()</code>, which also takes up that it died.</p>
+<ul>
+<li><strong>A note holds nothing of the person's.</strong> It has a name out of a fixed list, a sentence that stands in the code, and
+  facts that are numbers or words out of short lists. Only the message of an error can hold more: a library may put the
+  name of a file or an address into it. So what goes out of the log, to the clipboard or into a report, passes
+  <code>leaving()</code> in <code>log/leaving.ts</code>, which takes out addresses, paths and all that stands in quotes. An error of the app's
+  own that names a file or a volume does so at its end and in double quotes.</li>
+<li><strong>It is kept for three visits</strong> in local storage (<code>log/visits.ts</code>), with 300 notes of each at most. When there are
+  more, those that tell of no trouble go first.</li>
+<li><strong>A visit that broke off is known by its lock.</strong> A browser that runs out of memory ends a tab without an event. So the
+  app writes down that a model in the browser is being started, or reads, and holds a Web Lock for as long
+  (<code>busyWith()</code> in <code>log/log.svelte.ts</code>). A former visit that is still busy, and whose lock nobody holds, was cut off:
+  <code>log/tell-broken-off.ts</code> says so once.</li>
+<li><strong>A report is the address of a new issue on GitHub</strong> with the text in it (<code>log/report.ts</code>), so nothing is sent before
+  the person sends it there. GitHub answers with an error when that is longer than some 6,000 letters (tried on
+  25 December 2026). Then only the last lines of the log go along; the dialog says so and can copy all of it.</li>
+</ul>
+<h3 id="telemetry">Telemetry<a class="headerlink" href="#telemetry" title="Permanent link">&para;</a></h3>
+<p><a href="../../getting-started/telemetry/">Telemetry</a> is the same notes, sent on to whoever runs the app, where they have asked for
+it.</p>
+<ul>
+<li><strong><code>telemetry.json</code> asks for it</strong>, a file beside the app that is <code>{}</code> in the repository. The container writes its own when
+  it starts (<code>.docker/telemetry.sh</code>). It is read at each start of the app (<code>telemetry/telemetry.svelte.ts</code>), so one build
+  serves everybody. What sends (<code>telemetry/exporting.ts</code>, with OpenTelemetry's packages) is loaded only if it is asked for
+  and the person has not said no.</li>
+<li><strong><code>telemetry/signals.ts</code> decides what goes out and under which name.</strong> Work that says how long it took becomes a span,
+  everything else and every error a log record. A fact that is new in <code>Facts</code> does not compile until it has a name there,
+  or <code>null</code> to stay behind.</li>
+<li><strong>Nothing is counted in the browser.</strong> A visit's own counters would be a metric series of their own, which ends with the
+  visit. The collector makes the metrics from the spans of all visits (<code>telemetry/collector.yaml</code>).</li>
+<li><strong>The names stand in four places</strong>: the app, the collector, the dashboard and the document. <code>make telemetry-check</code> sends
+  notes through the real ones and asks the dashboard's own queries for them (<code>frontend/app/tests/telemetry.test.ts</code>). It is
+  a workflow of its own on GitHub, for changes to any of these.</li>
+</ul>
+<h2 id="long-readings">Long readings<a class="headerlink" href="#long-readings" title="Permanent link">&para;</a></h2>
+<p>A volume can take hours on the graphics card of a laptop. Nothing about the run itself is stored: each page is kept as
+soon as it is read, and whoever asks for the volume again has the missing ones read.</p>
+<ul>
+<li><strong>The time that is left</strong> (<code>engine/time-left.ts</code>) is what the last 20 scans took on average, for each scan that waits.
+  It is told in scans, since one that waits may yet be cut into two pages, and leaves the first one out, which has the
+  start of the engine in it. It is said from three scans on, or as soon as they have taken half a minute.</li>
+<li><strong>The computer stays awake</strong> (<code>shell/awake.svelte.ts</code>) with the browser's
+  <a href="https://developer.mozilla.org/docs/Web/API/Screen_Wake_Lock_API">screen wake lock</a>. A browser gives it to a window that
+  can be seen and takes it back when that is hidden. WebKit refuses it until the person has pressed something, and within
+  another page it needs that page's leave, which huggingface.co does not give. So it is asked for when the work starts,
+  and again when the window comes back or something is pressed; where it cannot be had, the switch says why.</li>
+<li><strong>A tab behind others is not put to sleep</strong> while it holds a Web Lock. To save energy, Chrome
+  <a href="https://developer.chrome.com/blog/freezing-on-energy-saver">freezes tabs</a> that have been hidden and silent for five
+  minutes. For the desktop window on a Mac <code>backgroundThrottling</code> in <code>tauri.conf.json</code> is to do the same; it has not been
+  tried there.</li>
+<li><strong>Closing the window asks first</strong>, but only while something would be lost. <code>shell/at-work.svelte.ts</code> says what that is,
+  and <code>askBeforeClosing</code> in <code>computer.ts</code> asks: a browser in words of its own, the desktop window in the app's.</li>
+</ul>
+<h2 id="what-the-browser-keeps">What the browser keeps<a class="headerlink" href="#what-the-browser-keeps" title="Permanent link">&para;</a></h2>
+<p>Nothing of it leaves the browser.</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IndexedDB <code>ra-atr</code></td>
+<td>The open volumes, what was read on their pages, the pictures from the computer and all small pictures, each kind in a store of its own (<code>library/shelf.ts</code>). Pictures are written once: Safari drops the file behind a picture whose record is written over</td>
+</tr>
+<tr>
+<td>Cache Storage</td>
+<td>The line models, and the networks that look at scans. In the desktop app on Linux: the folder <code>models</code></td>
+</tr>
+<tr>
+<td>Origin private file system</td>
+<td>The page readers' weights</td>
+</tr>
+<tr>
+<td>Local storage</td>
+<td>Choices: language, theme, engine, widths, colours, the export format, whether telemetry may be sent (<code>kept.ts</code>). For a moment also the line that was just corrected, until IndexedDB has it. The log of the last three visits (<code>log/visits.ts</code>)</td>
+</tr>
+<tr>
+<td>Session storage</td>
+<td>The key of a connected server with its address, for the visit</td>
+</tr>
+</tbody>
+</table>
+<p>Where storage is turned off, the app works and forgets. What the browser does not take, because the disk is full, is
+tried again every ten seconds, and "Kept on this computer" says so until it is there. Pages that changed are written in
+one transaction: a window that is being closed gets a single one done, however many pages are in it, and not always
+several.</p>
+<p>A browser may clear all of it when the disk is full, and Safari does so after seven days of use without a visit. The app
+asks it to keep the data (<code>navigator.storage.persist()</code>), and where it has not promised to, the tooltip of "Kept on this
+computer" says so.</p>
+<h3 id="a-volume-as-a-file">A volume as a file<a class="headerlink" href="#a-volume-as-a-file" title="Permanent link">&para;</a></h3>
+<p>With no server, a file is how a volume gets to another computer. <code>library/volume-file.ts</code> describes the format: a ZIP with
+the opened pictures as they were, and one JSON file per scan with the same record that IndexedDB has. <code>library/zip.ts</code>
+writes and reads it without holding it in memory: the pictures go in as the browser's own references to files, and are
+read when each is asked for. It writes 64-bit sizes where they are needed; a file of 4.5 GB was written and read.</p>
+<ul>
+<li><strong>What a file says is not trusted.</strong> It may be damaged, or changed by somebody. <code>library/saved-shape.ts</code> has a rule for
+  every field and makes a new record of those that pass. A page that lacks something is left out and named, and a field
+  that is not known here does not get in, such as an address for the page's picture. A field that is added to the types
+  has to get its rule there, or the app does not compile.</li>
+<li><strong>A volume keeps its id</strong> on every computer, so that opening the file of one that is open is noticed. The person is
+  asked, and one takes the place of the other. Merging would have to know which of two texts of a line is the later one,
+  and the record does not say.</li>
+<li><code>version</code> in the file is raised when an older app could no longer read it. The older app then says that the file is of
+  a newer version.</li>
+</ul>
+<p>The records of 500 read scans are about 90 MB. They are kept eight scans at a time, so that the window does not stand
+still, and copied by <code>library/plain.ts</code>, which shares the lists of numbers that never change.</p>
+<h2 id="files-that-libraries-fetch">Files that libraries fetch<a class="headerlink" href="#files-that-libraries-fetch" title="Permanent link">&para;</a></h2>
+<p>ONNX Runtime and pdf.js fetch parts of themselves while they run. They get them from this site, <code>/ort/&lt;version&gt;/</code> and
+<code>/pdf/&lt;version&gt;/</code>, where <code>frontend/app/scripts/copy-runtimes.mjs</code> copies them from <code>node_modules</code> before <code>dev</code> and
+<code>build</code>. The version in the path keeps a cached <code>.wasm</code> from meeting a newer script. The condition
+<code>onnxruntime-web-use-extern-wasm</code> in <code>vite.config.ts</code> keeps Vite from putting the runtime's files (62 MB) into the build a
+second time.</p>
+<p>There are three builds of the runtime, and a visitor fetches one: the plain one for the line models, and for the models on
+the graphics card one of the two with WebGPU, the smaller one in Chrome and Edge (<code>lib/ort-build.ts</code>).</p>
+<p>A web server in front of the site has to do three things, as the image's does (<code>.docker/nginx.conf</code>, which the chart
+repeats in its <code>configmap.yaml</code>):</p>
+<ul>
+<li>serve <code>.mjs</code> as JavaScript, which nginx does not by default;</li>
+<li>send the two headers that let a page use several threads (<code>Cross-Origin-Opener-Policy: same-origin</code> and a
+  <code>Cross-Origin-Embedder-Policy</code>);</li>
+<li>let browsers keep <code>/_app/immutable/</code>, <code>/ort/</code> and <code>/pdf/</code> for good, whose names change with their content, and have them
+  ask for everything else at each visit. Compressed, the runtime with WebGPU is 9 MB instead of 29, and in Chrome and Edge
+  5 instead of 18.</li>
+</ul>
+<h2 id="the-interface">The interface<a class="headerlink" href="#the-interface" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/</code></td>
+<td>The volumes as cards, and the places to open pictures or an archive volume</td>
+</tr>
+<tr>
+<td><code>/viewer?volume=…</code></td>
+<td>A volume's pages side by side (<code>workspace/Gallery.svelte</code>): what is read, what is left, search through all of it, pages picked for reading or export</td>
+</tr>
+<tr>
+<td><code>/viewer?volume=…&amp;page=…</code></td>
+<td>One page (<code>workspace/PageView.svelte</code>): the picture with what was found marked on it, and the text beside it</td>
+</tr>
+<tr>
+<td><code>/catalogue</code></td>
+<td>The archive's catalogue, where the app runs with the search backend</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>lib/shell/</code> is the frame round every page: one row with the path to where one is (<code>Trail.svelte</code>), what reads and how
+  far it is, and settings.</li>
+<li><code>lib/start/</code>, <code>lib/workspace/</code> and <code>lib/catalogue/</code> hold the parts of the routes above.</li>
+<li><code>lib/keys.ts</code> is the one table of all keys. The handlers ask it what a key does, the buttons show their key from it, and
+  the list under <span class="keys"><kbd class="key-question">?</kbd></span> is made of it.</li>
+<li><code>lib/ui/</code> holds components that know nothing of this app and could move to the design system.</li>
+<li><code>lib/i18n.svelte.ts</code> holds every text in English and Swedish, in one typed table.</li>
+</ul>
+<p><strong>A first visit has something to look at.</strong> The examples (<code>library/examples.ts</code>) are a volume like any other, whose pictures
+and readings come with the app (<code>static/examples</code>). <code>tools/sample-reading/README.md</code> says how to read them anew when a
+model has changed.</p>
+<p><strong>No text is written over the page.</strong> The picture stays readable: blocks, lines and words are framed, the text stands
+beside it, and pointing at a line or a word in one lights it in the other. What is drawn is the person's choice: regions,
+lines, words or the attention, in their colours, or nothing. What a person points at or searches for is shown in any case.</p>
+<p><strong>The text is a tree</strong> (<code>ui/tree/</code>, <code>workspace/text-view.svelte.ts</code>): blocks with their lines, searched and filtered by
+class, certainty, length and what is left to check. The same search and filters go over a whole volume in the gallery.
+A printed page can have five hundred lines. The first sixty rows are drawn at once and the others in the frames after
+that (<code>firstRows</code>), and a row gets its tools when it is pointed at, chosen or has the keyboard: all at once would hold the
+window for the better part of a second each time such a page is turned to.</p>
+<p><strong>There is one search</strong> (<code>packages/document/src/search.ts</code>) for a page, the gallery, the catalogue, the reader in the chat
+and the assistant's tools. It goes through the text itself and needs no index. In a volume of 888 read pages each letter
+that is typed holds the window for 20 to 70 milliseconds, and the first one, before which every page's text is made ready,
+for a quarter of a second. A region is searched as running text, so that a word is found over the end of its line, and a
+table row by row.</p>
+<p>Old spellings are found by rules (<code>spelling.ts</code>). They bring a word down to what <em>kvarn</em>, <em>qwarn</em> and <em>quarn</em> have in
+common, and that is compared. Similar words (<code>alike.ts</code>) differ from it in one or two letters. Both were measured on 757
+lines from 1654 to 1899, as the Swedish Lion 2026 read them, with every word of four letters and more searched for:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Places of the word that are found</th>
+<th>Right, of what comes on top</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Letter for letter</td>
+<td>69 %</td>
+<td></td>
+</tr>
+<tr>
+<td>Old spellings too</td>
+<td>80 %</td>
+<td>94 %</td>
+</tr>
+<tr>
+<td>Similar words too</td>
+<td>92 %</td>
+<td>7 %</td>
+</tr>
+</tbody>
+</table>
+<p>So old spellings are found by themselves, and similar words when a person asks for them. Of these only the ones that the
+model was less than 95 % sure of are shown, where it says how sure it was.</p>
+<p><strong>A gallery of hundreds of scans</strong> has a place for each of them from the start, all of one size, and only those near the
+view have something in them (<code>ui/near.ts</code>, which the page strip uses too). So nothing jumps when one scrolls, and coming
+back to page 500 takes as long as to page 5. <code>workspace/gallery-layout.ts</code> works the size out from the view, the number of
+columns and the shape that most scans of the volume have. It is not left to the browser, which keeps the last height of a
+row whose contents it skips: after another number of columns was chosen, the list had rows of two heights.</p>
+<p><strong>A card in the gallery shows the page, not its text.</strong> Pages are recognised by how they look, and the regions on them
+show at a glance whether the model saw what there is. Text stands there only while something is searched for. Then the
+lines with it are shown, and <code>foundLines</code> in <code>@ra-atr/document</code> says where it is on the picture: at the word if the
+model gave its place, else in its line, else in its region. The small pictures are 440 pixels high. On a card that is
+larger than that, a sharper copy takes the place of the small one as soon as it is there (<code>library.largerPicture</code>).</p>
+<p><strong>The page goes along with the text</strong> (<code>viewer/view.ts</code> in the viewer's package). It moves only when what was chosen is
+not in view or too small to read, and only the way that it has to. It zooms to what suits all the lines of the page, so
+that it does not zoom at every step from line to line, and it leaves no part of the stage empty while a part of the page
+is cut off.</p>
+<p><strong>The page glides</strong> (<code>viewer/motion.ts</code>). A notch of the wheel, a key and a button are eased, and a page that is let go of
+while it moves rolls out. To a place that the app shows, it flies on the path of
+<a href="https://doi.org/10.1109/INFVIS.2003.1249004">van Wijk and Nuij</a>, which draws back a little on a long way, so that one sees
+where it goes. That takes 0.6 seconds at most. A trackpad is followed as it is. For who has asked their system for less
+motion, all of it happens at once.</p>
+<p><strong>A line is corrected under its own writing</strong> (<code>workspace/LinePicture.svelte</code>): the piece of the page's picture that it
+stands on, or in a table the piece with the cell. The word that the caret is at is chosen as if it had been pointed at,
+so it is lit there and on the page. That holds for as long as the field has as many words as were read.</p>
+<p><strong>A table is shown as one</strong>, in the list and in the running text. A row is a line, its cells are kept apart by tabs, and
+<code>cellOfWords</code> in <code>@ra-atr/document</code> says for all of the app which cell a word stands in. A cell that is pointed at in one
+place lights up in the other: on the page it is the box round its words, as no model gives the places of cells. A row is
+corrected cell by cell.</p>
+<p><strong>A box can be changed on the page.</strong> The chosen region has a frame whose edges and corners are pulled with the pointer
+or the arrow keys (<code>Frame.svelte</code> in the viewer's package), and a bar that moves it, has it read again or removes it. The
+page itself does not move meanwhile. After such a change a notice offers to take it back; it goes away with the change it
+speaks of (<code>workspace/change-notice.svelte.ts</code>).</p>
+<p><strong>Reading goes on out of sight.</strong> The header says how far a volume is on every page of the app, and a notice tells when a
+reading has ended while the person was elsewhere (<code>shell/ReadingEnds.svelte</code>).</p>
+<p><strong>The three panes</strong> (<code>ui/panes/</code>) keep the sizes that a person gives them, in pixels, and can be shut. Until then the text
+gets what an upright page at full height leaves free, up to 800 pixels. On a phone held upright the text stands below the
+page instead of beside it, with sizes of its own.</p>
+<p>How it is used, with all keys, is in <a href="../../getting-started/using/">Using ra-atr</a>.</p>
+<h3 id="for-everyone-to-use">For everyone to use<a class="headerlink" href="#for-everyone-to-use" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Whatever a pointer does, the keyboard does: the text is one stop of the Tab key, and moved through with the arrows.</li>
+<li><strong>One tooltip serves the whole app</strong> (<code>ui/tips/</code>). It says what a screen reader is told: a control's name, its
+  description and its key (<code>aria-label</code>, <code>aria-description</code>, <code>aria-keyshortcuts</code>). So a control is described once, and what
+  is missing from the tooltip is missing for a screen reader too. It comes up on hover, on keyboard focus, and under a
+  finger that is held down.</li>
+<li><code>bringIntoView</code> (<code>ui/into-view.ts</code>) scrolls to things. The browser's own <code>scrollIntoView</code> moves the place that the Tab
+  key goes on from.</li>
+<li><code>app.css</code> has rules for high contrast (<code>forced-colors</code>), where the browser paints over the marks for what is chosen and
+  what has the focus.</li>
+</ul>
+<h3 id="the-page-viewer">The page viewer<a class="headerlink" href="#the-page-viewer" title="Permanent link">&para;</a></h3>
+<p><code>@ra-atr/page-viewer</code> draws the page's picture and its marks on one WebGPU canvas. Its renderer is Riksarkivet's
+workbench's; <code>packages/page-viewer/PROVENANCE.md</code> says which files. The app mounts <code>PageStage</code>, gives it the page, and
+shares a <code>PageFocus</code> between it and the text: what is pointed at and what is chosen. <code>ScanStage</code> is the same picture with
+the cut and the frame that a person pulls.</p>
+<p>It draws when something changes and otherwise rests. The settings menu can show how many frames a second it draws, and
+how long each takes on the processor and on the graphics card.</p>
+<p>Without WebGPU the same component draws the same page on a 2D canvas (<code>viewer/flat-picture.ts</code>), because the line models
+run without a graphics card and their pages must be seen.</p>
+<h3 id="exports">Exports<a class="headerlink" href="#exports" title="Permanent link">&para;</a></h3>
+<p><code>@ra-atr/document</code> writes a page as plain text, Markdown, PDF, ALTO, PAGE, hOCR, TEI, CSV and JSON (<code>exportPages</code>), one
+file a page or one for the volume. Its tests check ALTO and PAGE against the formats' own schemas. A region's lines are
+written in the order that the region has them (<code>lineIds</code>), as they are shown beside the page, and a line that a person
+has corrected or found right has no confidence.</p>
+<p><strong>A block without a line's places</strong> still has to be found in the PDF. <code>hidden-text.ts</code> lays its text over the block's box, a
+paragraph in as many rows as its letters fill and a table in its columns. On 142 printed pages a search in the PDF found
+99 % of the words that way, against 65 % when each line was stretched over the box. Those places are for the search in that
+file and are not written anywhere else. A block that has no box either is put on the page's whole area. PAGE XML, which
+wants an outline for every region, gets the page's own with <code>conf="0"</code> and a comment that says so.</p>
+<p>A format is a file in <code>packages/document/src/formats/</code> and a row in the table in <code>export.ts</code>; the dialog and its preview
+take it from there.</p>
 
 
 
@@ -1284,7 +2607,7 @@ JavaScript (nginx does not by default; the image and the chart add it).</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Overview">
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Architecture">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -1294,20 +2617,20 @@ JavaScript (nginx does not by default; the image and the chart add it).</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                Overview
+                Architecture
               </div>
             </div>
           </a>
         
         
           
-          <a href="../inference.md" class="md-footer__link md-footer__link--next" aria-label="Next: Inference Server">
+          <a href="../mcp/" class="md-footer__link md-footer__link--next" aria-label="Next: MCP Server">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Inference Server
+                MCP Server
               </div>
             </div>
             <div class="md-footer__button md-icon">
@@ -1352,10 +2675,11 @@ JavaScript (nginx does not by default; the image and the chart add it).</p>
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.tabs.link","content.tooltips","content.footnote.tooltips","navigation.footer","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.c47bb847.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.action.edit","content.action.view","content.code.annotate","content.code.copy","content.code.select","content.tabs.link","content.tooltips","content.footnote.tooltips","navigation.footer","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.tabs.sticky","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
+      <script src="../../assets/javascripts/bundle.3509a7a6.min.js"></script>
+      
       
     
   </body>

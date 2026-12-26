@@ -10,6 +10,12 @@
         <loc>https://AI-Riksarkivet.github.io/ra-atr/architecture/frontend/</loc>
       </url>
       <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/architecture/mcp/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/development/adding-a-model/</loc>
+      </url>
+      <url>
         <loc>https://AI-Riksarkivet.github.io/ra-atr/development/contributing/</loc>
       </url>
       <url>
@@ -19,12 +25,24 @@
         <loc>https://AI-Riksarkivet.github.io/ra-atr/getting-started/configuration/</loc>
       </url>
       <url>
-        <loc>https://AI-Riksarkivet.github.io/ra-atr/plans/2026-03-31-dual-model-support-design/</loc>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/getting-started/desktop/</loc>
       </url>
       <url>
-        <loc>https://AI-Riksarkivet.github.io/ra-atr/plans/2026-03-31-dual-model-support-plan/</loc>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/getting-started/mcp/</loc>
       </url>
       <url>
-        <loc>https://AI-Riksarkivet.github.io/ra-atr/plans/2026-12-15-page-reader-design/</loc>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/getting-started/other-models/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/getting-started/server/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/getting-started/telemetry/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/getting-started/using/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/getting-started/webgpu/</loc>
       </url>
 </urlset>
