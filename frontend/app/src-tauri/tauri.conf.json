@@ -1,0 +1,58 @@
+{
+	"$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+	"productName": "ra-atr",
+	"version": "../package.json",
+	"identifier": "se.riksarkivet.ra-atr",
+	"build": {
+		"devUrl": "http://localhost:5173",
+		"beforeDevCommand": "bun run dev --port 5173",
+		"beforeBuildCommand": "bun run build:desktop",
+		"frontendDist": "../build"
+	},
+	"app": {
+		"windows": [
+			{
+				"title": "ra-atr",
+				"width": 1440,
+				"height": 900,
+				"minWidth": 380,
+				"minHeight": 520,
+				"backgroundColor": "#0d0e11",
+				"backgroundThrottling": "disabled"
+			}
+		],
+		"security": {
+			"headers": {
+				"Cross-Origin-Opener-Policy": "same-origin",
+				"Cross-Origin-Embedder-Policy": "require-corp",
+				"Cross-Origin-Resource-Policy": "same-origin"
+			},
+			"csp": {
+				"default-src": "'self'",
+				"script-src": "'self' 'wasm-unsafe-eval'",
+				"worker-src": "'self' blob:",
+				"style-src": "'self' 'unsafe-inline'",
+				"img-src": "'self' blob: data: https:",
+				"font-src": "'self' data:",
+				"connect-src": "'self' ipc: http://ipc.localhost models: blob: data: https: http:",
+				"object-src": "'none'",
+				"base-uri": "'self'"
+			},
+			"dangerousDisableAssetCspModification": ["style-src"]
+		}
+	},
+	"bundle": {
+		"active": true,
+		"targets": "all",
+		"category": "Productivity",
+		"license": "Apache-2.0",
+		"icon": [
+			"icons/32x32.png",
+			"icons/128x128.png",
+			"icons/128x128@2x.png",
+			"icons/icon.icns",
+			"icons/icon.ico"
+		],
+		"macOS": { "signingIdentity": "-" }
+	}
+}

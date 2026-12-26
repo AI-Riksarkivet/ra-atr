@@ -1,0 +1,20 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "main",
+	"description": "What the app may ask of the computer: where to save a file and which folder to open, to write that file and read that folder and what is dropped on the window, to print, to close its window once the person was asked, and to open a link in the person's browser.",
+	"windows": ["main"],
+	"permissions": [
+		"core:default",
+		"core:webview:allow-print",
+		"core:window:allow-destroy",
+		"dialog:allow-open",
+		"dialog:allow-save",
+		"fs:allow-open",
+		"fs:allow-read",
+		"fs:allow-read-dir",
+		"fs:allow-read-file",
+		"fs:allow-stat",
+		"fs:allow-write-file",
+		"opener:default"
+	]
+}

@@ -1,0 +1,23 @@
+[package]
+name = "ra-atr"
+version = "0.1.0"
+description = "Reads handwritten and printed documents on this computer or on a server"
+license = "Apache-2.0"
+repository = "https://github.com/AI-Riksarkivet/ra-atr"
+edition = "2021"
+publish = false
+
+[build-dependencies]
+tauri-build = "2.8.1"
+
+[dependencies]
+tauri = "2.13.1"
+# Where to save an export, and writing it there.
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-fs = "2.8.0"
+# Links to other sites open in the person's browser.
+tauri-plugin-opener = "2.7.3"
+
+[profile.release]
+strip = true
+lto = "thin"

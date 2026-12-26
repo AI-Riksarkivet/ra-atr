@@ -1,0 +1,23 @@
+//! ra-atr in a window of its own. The app is the static site that the web version serves; the reading, the pages and
+//! their text are all in the web view.
+
+// Without this a release build opens a console beside the window on Windows.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+#[cfg(target_os = "linux")]
+mod models;
+
+fn main() {
+    // WebKitGTK leaves out the memory that threads share, without which a model computes on one core. It is left out
+    // for the sake of pages that lie beside strangers' pages; in this window there are only the app's own.
+    #[cfg(target_os = "linux")]
+    std::env::set_var("JSC_useSharedArrayBuffer", "1");
+    let app = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_opener::init());
+    #[cfg(target_os = "linux")]
+    let app = models::serve(app);
+    app.run(tauri::generate_context!())
+        .expect("ra-atr could not open its window");
+}
