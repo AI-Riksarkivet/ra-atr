@@ -21,6 +21,7 @@ const {
 	graphics,
 	hasRoomFor,
 	keptOf,
+	forgetFormer,
 } = vi.hoisted(() => {
 	const words = new Map<string, string | null>();
 	const keepWords = vi.fn((name: string, own: string | null | undefined) => {
@@ -65,6 +66,7 @@ const {
 		graphics: vi.fn(async (): Promise<unknown> => ({ maker: 'NVIDIA', isBuiltIn: false })),
 		hasRoomFor: vi.fn(async (_: number) => true),
 		keptOf: vi.fn(async (_: string) => 'none'),
+		forgetFormer: vi.fn(async () => {}),
 	};
 });
 vi.mock('@ra-atr/reading', async (original) => ({
@@ -79,6 +81,7 @@ vi.mock('./engines.ts', async (original) => ({
 	...(await original<typeof import('./engines.ts')>()),
 	keptOf,
 	forgetFiles: async () => {},
+	forgetFormer,
 }));
 vi.mock('./remembered.ts', () => ({ remembered }));
 vi.mock('#lib/webgpu.ts', () => ({ graphics, hasRoomFor }));
@@ -147,6 +150,12 @@ it('the server of the last visit is taken up when the app starts', async () => {
 	const engine = await started();
 	expect(engine.phase).toBe('ready');
 	expect(engine.name).toBe('Reader');
+});
+
+it('what an earlier version of the app downloaded goes when this one starts', async () => {
+	forgetFormer.mockClear();
+	await started();
+	expect(forgetFormer).toHaveBeenCalledOnce();
 });
 
 it('a model on a server is recorded by the name that the server has for it', async () => {

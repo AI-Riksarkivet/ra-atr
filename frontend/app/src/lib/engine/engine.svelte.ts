@@ -34,6 +34,7 @@ import {
 	BROWSER_ENGINES,
 	browserEngine,
 	forgetFiles,
+	forgetFormer,
 	keptOf,
 	type BrowserEngine,
 	type BrowserEngineId,
@@ -200,6 +201,7 @@ class Engine {
 	/** Once, when the app starts: see what this browser can do, and take up the connection of the last visit. */
 	async start(): Promise<void> {
 		void this.#lookForKept();
+		void forgetFormer();
 		this.computer = await thisComputer();
 		if (!this.model) {
 			// A question from the browser is for when the person has asked for something.

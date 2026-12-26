@@ -88,7 +88,7 @@ describe('how long a page takes', () => {
 		expect(said('page-reader', { graphics: 'noCard' })).toBe(
 			'A page takes about 2 minutes on an ordinary laptop.',
 		);
-		expect(said('swedish-lion')).toContain('about 5 minutes');
+		expect(said('swedish-lion-large-char')).toContain('about 5 minutes');
 		expect(said('page-reader', { graphics: INTEL })).toBe('A page can take a minute.');
 		// Nobody has measured these.
 		expect(said('minicpm-ocr-htr', { graphics: INTEL })).toBeNull();

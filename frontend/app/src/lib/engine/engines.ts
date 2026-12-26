@@ -2,6 +2,7 @@
 import { PAGE_READERS } from '@ra-atr/reading';
 import {
 	FOR_HANDWRITING,
+	FORMER_FILES,
 	MODEL_PROFILES,
 	getModelUrls,
 	type ModelProfile,
@@ -126,6 +127,9 @@ export async function keptOf(id: BrowserEngineId): Promise<'all' | 'some' | 'non
 		return 'none';
 	}
 }
+
+/** Remove what an earlier version of the app has left in this browser, if it keeps anything at all. */
+export const forgetFormer = (): Promise<void> => forget(FORMER_FILES).catch(() => {});
 
 /** Remove the engine's files from this browser; the detection models stay while another profile needs them. */
 export async function forgetFiles(id: BrowserEngineId): Promise<void> {

@@ -57,13 +57,13 @@ Before you download a model, the choice tells you how it will do on your compute
 | It says | What to expect |
 |---|---|
 | **Runs here, on the graphics card** | A page takes seconds. Chrome and Edge are the fastest |
-| **Runs slowly here** | A page takes minutes: about two with Swemotron-HTR, five or more with the others. Once you have read a few pages, it says how long they took here |
+| **Runs slowly here** | A page takes minutes: about two with Swemotron-HTR, one to seven with the others. Once you have read a few pages, it says how long they took here |
 | **May not run here** | The computer has little memory, or it is a phone or a tablet. While it reads, a model takes 4 to 6 GB |
 | **Does not run here** | The reason stands beside it. Nemotron and MiniCPM-OCR need a graphics card that the browser can use (WebGPU) |
 
-Without a graphics card take Swemotron-HTR too: it is the fastest of those that run on the processor. If you have a card and
-the browser does not use it, see [On Your Graphics Card](webgpu.md). To let another computer read, see
-[A Server That Reads](server.md).
+Without a graphics card take Swemotron-HTR too. Swedish Lion 2024 needs less time for a page, but makes about three times as
+many mistakes. If you have a card and the browser does not use it, see [On Your Graphics Card](webgpu.md). To let another
+computer read, see [A Server That Reads](server.md).
 
 A model is downloaded once, 1.4 to 2.6 GB. Use an ordinary window for that: a private one forgets the model when it is
 closed, and Chrome's already after some ten minutes without use.

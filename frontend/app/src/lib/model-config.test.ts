@@ -1,10 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getModelFetchHeaders, getModelUrls, MODEL_PROFILES } from './model-config.ts';
+import {
+	FORMER_FILES,
+	getModelFetchHeaders,
+	getModelUrls,
+	MODEL_PROFILES,
+} from './model-config.ts';
 
 describe.each(Object.values(MODEL_PROFILES))('$name.en', (profile) => {
 	it('has its files where every visitor can fetch them', () => {
 		for (const url of Object.values(getModelUrls(profile)))
 			expect(new URL(url).origin).toBe('https://huggingface.co');
+	});
+
+	it('reads none of the files that go when the app starts', () => {
+		for (const url of Object.values(getModelUrls(profile))) expect(FORMER_FILES).not.toContain(url);
 	});
 });
 

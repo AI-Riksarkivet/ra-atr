@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getModelUrls, MODEL_PROFILES, type ModelProfileId } from '#lib/model-config.ts';
+import {
+	FORMER_FILES,
+	getModelUrls,
+	MODEL_PROFILES,
+	type ModelProfileId,
+} from '#lib/model-config.ts';
 import { PAGE_MODELS } from '#lib/reader-config.ts';
 import { browserCaches, desktopFolder, PrivateFiles, PrivateFolder } from '#lib/stores.fixtures.ts';
 import { BROWSER_ENGINES } from './engines.ts';
@@ -39,9 +44,9 @@ describe('what is kept of a model', () => {
 	/** As when the app has been started anew. */
 	async function visit() {
 		vi.resetModules();
-		const { keptOf, forgetFiles } = await import('./engines.ts');
+		const { keptOf, forgetFiles, forgetFormer } = await import('./engines.ts');
 		const { keepText } = await import('#lib/model-cache.ts');
-		return { keptOf, forgetFiles, keepText };
+		return { keptOf, forgetFiles, forgetFormer, keepText };
 	}
 
 	/** The files that only this model has, and those that find the lines, for all line models. */
@@ -77,6 +82,32 @@ describe('what is kept of a model', () => {
 		await forgetFiles('swedish-lion-large-char');
 		expect(await keptOf('tridis')).toBe('all');
 		expect(caches.names().some((name) => shared.some((url) => name.startsWith(url)))).toBe(false);
+	});
+
+	it('what an earlier version of the app left is removed, and nothing else', async () => {
+		const { keptOf, forgetFormer, keepText } = await visit();
+		const { own, finders } = filesOf('swedish-lion');
+		// The first versions kept a file whole, under its address alone.
+		const [whole, ...inParts] = FORMER_FILES;
+		for (const url of [...own, ...finders, ...inParts]) await keepText(url, 'x');
+		caches.stored.set('htr-models-old', new Map([[whole, new Uint8Array(3)]]));
+		const left = () =>
+			caches.names().filter((name) => FORMER_FILES.some((url) => name.startsWith(url)));
+		expect(left().length).toBeGreaterThan(FORMER_FILES.length);
+		await forgetFormer();
+		expect(left()).toEqual([]);
+		expect(await keptOf('swedish-lion')).toBe('all');
+	});
+
+	it('nothing goes wrong where a browser lets nothing be removed', async () => {
+		vi.stubGlobal('caches', {
+			match: async () => new Response('{"size":1,"parts":["a"]}'),
+			keys: async () => {
+				throw new DOMException('Not here', 'SecurityError');
+			},
+		});
+		const { forgetFormer } = await visit();
+		await expect(forgetFormer()).resolves.toBeUndefined();
 	});
 
 	it('a model that lists its files itself is asked for them', async () => {

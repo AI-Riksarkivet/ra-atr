@@ -86,7 +86,7 @@ multicentury: {
 	},
 	reader: 'trocr',
 	baseUrl: 'http://localhost:5173/models/multicentury', // (2)!
-	detectionBaseUrl: 'https://huggingface.co/carpelan/htr-onnx-models/resolve/main', // (3)!
+	detectionBaseUrl: FINDERS, // (3)!
 	lineImage: { width: 1024, height: 192 }, // (4)!
 	processor: { memory: 4, minutes: 5 }, // (5)!
 	modelSizes: { layout: 97, yolo: 229, encoder: 1256, decoder: 872, tokenizer: 3 }, // (6)!
@@ -139,7 +139,8 @@ hf upload <you>/<name>-onnx out/ .
 
 Enter that address as `baseUrl`, with the commit in it: `https://huggingface.co/<you>/<name>-onnx/resolve/<commit>`. A browser
 keeps the files under their address and never asks again. New files under an old address would not reach those who have the
-old ones.
+old ones. When a model gets new files, put the addresses of the old ones into `FORMER_FILES`: the app then removes them from
+the browsers that have them.
 
 ### 6. Write it down
 

@@ -124,17 +124,11 @@ Page → regions (RTMDet) → lines (YOLO) → text of each line (TrOCR or MiniC
 **The runtime gets a model's graph, and takes the weights from the file one by one** (`weights-apart.ts`). Handed the
 whole file, it holds it up to three times while it starts, and WebAssembly has 4 GB at most: Tridis, whose two files are
 2.3 GB, failed at every second start. The app therefore writes the graph anew, with the place in the file for each
-weight. The text is the same, and the browser's tab takes less memory while it reads:
-
-| | The whole file | Weight by weight |
-|---|---|---|
-| Swedish Lion 2024 | 6.2 GB | 4.0 GB |
-| Swedish Lion 2026 (large) | 7.6 GB | 4.2 GB |
-| Tridis | 8.1 GB | 4.5 GB |
+weight. The text is the same, and the browser's tab takes 4.5 GB instead of 8.1 while Tridis reads.
 
 The models are the profiles in `model-config.ts`. Their files are kept in parts of 32 MB, so that a download that breaks
 off goes on where it stopped (`model-cache.ts`). `model-store.ts` is the seam for where: the browser's Cache Storage, or a
-folder of the desktop app's on Linux, where the web view keeps 1 GB at most and one decoder has 1.2. A store is asked by
+folder of the desktop app's on Linux, where the web view keeps 1 GB at most and one file can have 1.3. A store is asked by
 name only. To list one, WebKit reads every byte in it: that kept the window waiting for half a minute at each start.
 
 Two things here look as if they could be simpler, and were measured:

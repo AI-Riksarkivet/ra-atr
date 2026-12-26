@@ -45,24 +45,33 @@ export interface MiniCpmProfile extends ProfileBase {
 
 export type ModelProfile = TrocrProfile | MiniCpmProfile;
 
+/** Where the two models are that find a page's regions and lines. */
+const FINDERS = 'https://huggingface.co/carpelan/htr-onnx-models/resolve/main';
+
+/**
+ * The files of a model are addressed by their revision: a browser keeps them under their address, so new ones must not
+ * appear under an old one. Where the files of a model move, their former addresses go into `FORMER_FILES`.
+ */
 export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 	'swedish-lion': {
 		id: 'swedish-lion',
-		// The 2024-08 release (v0.2.0), Riksarkivet/trocr-base-handwritten-hist-swe-2: its weights are these
-		// files' weights, byte for byte. The name carries the release year so that the releases can be told apart.
+		// The 2024-08 release (v0.2.0), exported from Riksarkivet/trocr-base-handwritten-hist-swe-2 by
+		// tools/export-trocr. The name carries the release year so that the releases can be told apart.
 		name: { en: 'Swedish Lion 2024', sv: 'Svenska Lejonet 2024' },
 		reads: FOR_HANDWRITING,
 		description: { en: 'Swedish, 17th–19th century.', sv: 'Svenska, 1600–1800-talet.' },
 		reader: 'trocr',
-		baseUrl: 'https://huggingface.co/carpelan/htr-onnx-models/resolve/main',
+		baseUrl:
+			'https://huggingface.co/Riksarkivet/trocr-base-handwritten-hist-swe-2-onnx/resolve/9b0d279b0595727ba7e437d6e7eff44d7e22fde7',
+		detectionBaseUrl: FINDERS,
 		lineImage: { width: 384, height: 384 },
-		processor: { memory: 4, minutes: 5 },
+		processor: { memory: 4, minutes: 1.5 },
 		modelSizes: {
-			layout: 97,
-			yolo: 229,
-			encoder: 329,
-			decoder: 1200,
-			tokenizer: 2,
+			layout: 102,
+			yolo: 239,
+			encoder: 421,
+			decoder: 1122,
+			tokenizer: 4,
 		},
 	},
 	'swedish-lion-large-char': {
@@ -75,16 +84,17 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 		},
 		// The 2026 release (v1.0.0), exported from Riksarkivet/swedish-lion-trocr-large-handwritten-char by
 		// tools/export-trocr.
-		baseUrl: 'https://huggingface.co/carpelan/swedish-lion-trocr-large-char-onnx/resolve/main',
+		baseUrl:
+			'https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char-onnx/resolve/cec2c40a3124cd05798ad3cb7eb35b4e0352942f',
 		reader: 'trocr',
-		detectionBaseUrl: 'https://huggingface.co/carpelan/htr-onnx-models/resolve/main',
+		detectionBaseUrl: FINDERS,
 		lineImage: { width: 1024, height: 192 },
-		processor: { memory: 4, minutes: 14 },
+		processor: { memory: 4, minutes: 5 },
 		modelSizes: {
-			layout: 97,
-			yolo: 229,
-			encoder: 1200,
-			decoder: 773,
+			layout: 102,
+			yolo: 239,
+			encoder: 1317,
+			decoder: 709,
 			tokenizer: 0.001,
 		},
 	},
@@ -98,15 +108,13 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 		},
 		reader: 'minicpm',
 		// The browser pack of Gabriel/diffu-minicpm-ocr-htr, made by tools/export-minicpm.
-		// A pack is addressed by its revision: a browser keeps the files under their address, so a new
-		// pack must not appear under an old one (docs/development/adding-a-model.md).
 		baseUrl:
 			'https://huggingface.co/carpelan/diffu-minicpm-ocr-htr-onnx/resolve/17d3b1425da6aabda67f80517cc13d63f8ed55d7',
-		detectionBaseUrl: 'https://huggingface.co/carpelan/htr-onnx-models/resolve/main',
+		detectionBaseUrl: FINDERS,
 		card: { loaded: 3.6, most: 4 },
 		modelSizes: {
-			layout: 97,
-			yolo: 229,
+			layout: 102,
+			yolo: 239,
 			encoder: 848,
 			decoder: 1300,
 			tokenizer: 19,
@@ -130,6 +138,19 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 		},
 	},
 };
+
+/**
+ * What an earlier version of the app downloaded, and none reads any more: the Swedish Lions' files until December 2026.
+ * They go when the app starts (`forgetFormer` in engine/engines.ts), and give back up to four gigabytes.
+ */
+export const FORMER_FILES: readonly string[] = [
+	'htr-onnx-models',
+	'swedish-lion-trocr-large-char-onnx',
+].flatMap((folder) =>
+	['encoder.onnx', 'decoder.onnx', 'tokenizer.json'].map(
+		(file) => `https://huggingface.co/carpelan/${folder}/resolve/main/${file}`,
+	),
+);
 
 export const DEFAULT_GPU_SERVER = import.meta.env.VITE_GPU_SERVER || '';
 

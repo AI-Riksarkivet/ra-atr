@@ -36,8 +36,8 @@ These are the models that run in the browser. A person chooses one under "Read w
 | Swemotron-HTR | Handwriting, a page at a time | The graphics card, and slowly on the processor | 1.4 GB |
 | Nemotron | Print, a page at a time | The graphics card | 1.4 GB |
 | MiniCPM-OCR 2026 (diffu) | Handwriting, line by line | The graphics card | 2.5 GB |
-| Swedish Lion 2024 | Handwriting, line by line | The processor | 1.8 GB |
-| Swedish Lion 2026 (large) | Handwriting, line by line and character by character | The processor | 2.2 GB |
+| Swedish Lion 2024 | Handwriting, line by line | The processor | 1.9 GB |
+| Swedish Lion 2026 (large) | Handwriting, line by line and character by character | The processor | 2.4 GB |
 | Tridis (Medieval) | Medieval manuscripts, line by line | The processor | 2.6 GB |
 
 A browser downloads a model from Hugging Face once and keeps it. The desktop app on Linux keeps models in
@@ -55,8 +55,8 @@ model changes:
 | Swemotron-HTR | 2.9 and 5.7 GB | 5.1 GB | 2 min 15 s |
 | Nemotron | 3.0 and 5.9 GB | does not run there | — |
 | MiniCPM-OCR | 3.6 and 3.9 GB | does not run there | — |
-| Swedish Lion 2024 | uses none | 4.0 GB | 5 min |
-| Swedish Lion 2026 (large) | uses none | 4.2 GB | 14 min |
+| Swedish Lion 2024 | uses none | 4.2 GB | 1 min 25 s |
+| Swedish Lion 2026 (large) | uses none | 4.3 GB | 4 min 45 s |
 | Tridis | uses none | 4.5 GB | 7 min |
 
 Measured in December 2026 in Chromium 151, on an RTX PRO 6000 and on four cores of a Xeon w7-3565X.
@@ -68,12 +68,13 @@ Measured in December 2026 in Chromium 151, on an RTX PRO 6000 and on four cores 
 | Swemotron-HTR | [Gabriel/diffu-nemotron-parse-htr](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr) | The same, trained from [nvidia/Nemotron-3.5-Parse](https://huggingface.co/nvidia/Nemotron-3.5-Parse) | [OpenMDW-1.1](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr/blob/main/LICENSE) |
 | Nemotron | [XDcobra/Nemotron-3.5-Parse-ONNX](https://huggingface.co/XDcobra/Nemotron-3.5-Parse-ONNX), and the drafter from the original | [nvidia/Nemotron-3.5-Parse](https://huggingface.co/nvidia/Nemotron-3.5-Parse) | [OpenMDW-1.1](https://huggingface.co/nvidia/Nemotron-3.5-Parse/blob/main/LICENSE) |
 | MiniCPM-OCR 2026 (diffu) | [carpelan/diffu-minicpm-ocr-htr-onnx](https://huggingface.co/carpelan/diffu-minicpm-ocr-htr-onnx) | [Gabriel/diffu-minicpm-ocr-htr](https://huggingface.co/Gabriel/diffu-minicpm-ocr-htr), a fine-tune of [openbmb/MiniCPM-OCR-1.0](https://huggingface.co/openbmb/MiniCPM-OCR-1.0); decoder graph from [onnx-community/Qwen3.5-0.8B-ONNX](https://huggingface.co/onnx-community/Qwen3.5-0.8B-ONNX) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0), all three |
-| Swedish Lion 2024 | [carpelan/htr-onnx-models](https://huggingface.co/carpelan/htr-onnx-models) | [Riksarkivet/trocr-base-handwritten-hist-swe-2](https://huggingface.co/Riksarkivet/trocr-base-handwritten-hist-swe-2) (v0.2.0) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) |
-| Swedish Lion 2026 (large) | [carpelan/swedish-lion-trocr-large-char-onnx](https://huggingface.co/carpelan/swedish-lion-trocr-large-char-onnx) | [Riksarkivet/swedish-lion-trocr-large-handwritten-char](https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char) (v1.0.0) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Swedish Lion 2024 | [Riksarkivet/trocr-base-handwritten-hist-swe-2-onnx](https://huggingface.co/Riksarkivet/trocr-base-handwritten-hist-swe-2-onnx) | [Riksarkivet/trocr-base-handwritten-hist-swe-2](https://huggingface.co/Riksarkivet/trocr-base-handwritten-hist-swe-2) (v0.2.0) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+| Swedish Lion 2026 (large) | [Riksarkivet/swedish-lion-trocr-large-handwritten-char-onnx](https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char-onnx) | [Riksarkivet/swedish-lion-trocr-large-handwritten-char](https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char) (v1.0.0) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Tridis (Medieval) | [carpelan/tridis](https://huggingface.co/carpelan/tridis) | Not recorded | Not recorded |
 
-The two models that find regions and lines for the line models lie beside Swedish Lion 2024, and their original models and
-licences are not recorded either.
+The two models that find regions and lines for the line models are in
+[carpelan/htr-onnx-models](https://huggingface.co/carpelan/htr-onnx-models). Their original models and licences are not
+recorded either.
 
 ## Cutting Openings
 
