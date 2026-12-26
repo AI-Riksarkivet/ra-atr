@@ -173,7 +173,7 @@
 					found !== undefined && 'bg-highlight/45 rounded-[2px] text-inherit',
 					unsure !== undefined &&
 						'decoration-warning underline decoration-dotted decoration-2 underline-offset-4',
-					isAt(focus.chosenWord) ? 'bg-primary/25' : isAt(focus.hoveredWord) && 'bg-highlight/40',
+					isAt(focus.chosenWord) ? 'bg-primary/25' : isAt(focus.hoveredWord) && 'bg-primary/15',
 					found !== undefined && found === current && 'outline-primary outline-2',
 				]}
 				title={unsure === undefined ? undefined : words.sure(Math.round(unsure * 100))}

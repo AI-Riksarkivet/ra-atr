@@ -17,7 +17,7 @@
 	}
 }
 
-/* As in the app: what is pointed at, with the mark of a highlighter. */
+/* As in the app: what was found or is pointed out, as with a highlighter. */
 :root {
 	--highlight: oklch(0.72 0.15 75);
 }

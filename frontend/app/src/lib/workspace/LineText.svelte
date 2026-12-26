@@ -46,7 +46,7 @@
 
 	const lookOf = (cell: number) => [
 		'border-border cursor-pointer scroll-mr-24 scroll-ml-12 px-2 py-1 outline-primary -outline-offset-2 transition-colors duration-(--duration-fast)',
-		cell === chosenCell ? 'bg-secondary outline-2' : cell === pointedCell && 'bg-highlight/25',
+		cell === chosenCell ? 'bg-secondary outline-2' : cell === pointedCell && 'bg-primary/15',
 	];
 </script>
 
@@ -66,7 +66,7 @@
 					cells !== undefined && 'scroll-mr-24 scroll-ml-12',
 					isLit && word === chosenWord
 						? 'bg-primary/25'
-						: isLit && word === pointedWord && 'bg-highlight/40',
+						: isLit && word === pointedWord && 'bg-primary/15',
 					isCurrent && 'outline-primary outline-2',
 				]}
 				{@attach (isCurrent || (placed && word === chosenWord)) && comeIntoView}>{text}</svelte:element
