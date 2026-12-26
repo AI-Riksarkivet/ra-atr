@@ -1,0 +1,108 @@
+<script lang="ts">
+	// A volume: its pages side by side, or one of them open. The address says which.
+	import { untrack } from 'svelte';
+	import { resolve } from '$app/paths';
+	import { Button } from '@ui-kit/core/button';
+	import * as Empty from '@ui-kit/core/empty';
+	import { Spinner } from '@ui-kit/core/spinner';
+	import { pictureIdIn } from '@ra-atr/reading';
+	import { volumePath } from '#lib/addresses.ts';
+	import { amountOf } from '#lib/amounts.ts';
+	import { t } from '#lib/i18n.svelte.ts';
+	import { EXAMPLES_ID } from '#lib/library/examples.ts';
+	import { library, titleOf } from '#lib/library/library.svelte.ts';
+	import { mayOpenLater, openArchive, whyNotOpened } from '#lib/library/open-archive.ts';
+	import { opened } from '#lib/opened.ts';
+	import { numberOf } from '#lib/scans/pages.ts';
+	import PageTitle from '#lib/shell/PageTitle.svelte';
+	import Gallery from '#lib/workspace/Gallery.svelte';
+	import PageView from '#lib/workspace/PageView.svelte';
+
+	const volume = $derived(opened.volume);
+	const page = $derived(opened.page ?? (volume?.pages.length === 1 ? volume.pages[0] : undefined));
+
+	/** The volume of the last address: it is here, or was; or why it could not be opened. */
+	let known = $state.raw<{ id: string; failed?: string; later?: boolean } | null>(null);
+	let trying = $state(false);
+
+	async function open(id: string): Promise<void> {
+		trying = true;
+		try {
+			await openArchive(id);
+			known = { id };
+		} catch (error) {
+			known = { id, failed: whyNotOpened(error), later: mayOpenLater(error) };
+		} finally {
+			trying = false;
+		}
+	}
+
+	// A link to a volume of the archive's opens it, in a browser that has never seen it. One that has been here and was
+	// removed, which can be done in another window, does not come back by itself.
+	$effect(() => {
+		const { volumeId: id } = opened;
+		if (!library.restored || !id) return;
+		untrack(() => {
+			if (known?.id === id) return;
+			if (volume || !pictureIdIn(id)) known = { id };
+			else void open(id);
+		});
+	});
+
+	const coming = $derived.by(() => {
+		const { volumeId: id } = opened;
+		if (!library.restored) return true;
+		if (id === EXAMPLES_ID) return library.examplesComing;
+		return !!id && !!pictureIdIn(id) && known?.id !== id;
+	});
+</script>
+
+<PageTitle
+	of={[opened.page && t('page.number', { n: numberOf(opened.page) }), volume && titleOf(volume)]}
+/>
+
+{#if volume && page}
+	<PageView {volume} {page} />
+{:else if volume && opened.pageName !== null}
+	<Empty.Root class="flex-1">
+		<Empty.Header>
+			<Empty.Title>{t('page.notHere', { n: opened.pageName })}</Empty.Title>
+			<Empty.Description
+				>{t('page.notHere.why', {
+					pages: amountOf('pages', volume.pages.length),
+				})}</Empty.Description
+			>
+		</Empty.Header>
+		<Empty.Content>
+			<Button href={resolve(volumePath(volume.id))}>{t('page.notHere.go')}</Button>
+		</Empty.Content>
+	</Empty.Root>
+{:else if volume}
+	{#key volume.id}<Gallery {volume} />{/key}
+{:else if coming}
+	<div class="flex flex-1 items-center justify-center">
+		<Spinner size="lg" label={t('volume.opening')} showLabel />
+	</div>
+{:else}
+	<Empty.Root class="flex-1">
+		<Empty.Header>
+			<Empty.Title>{t('volume.notHere')}</Empty.Title>
+			<Empty.Description>{known?.failed ?? t('volume.notHere.why')}</Empty.Description>
+		</Empty.Header>
+		<Empty.Content>
+			{#if known?.later}
+				<Button
+					onclick={() => known && !trying && open(known.id)}
+					aria-disabled={trying}
+					data-action="open-again"
+				>
+					{#if trying}<Spinner size="sm" label={t('volume.opening')} />{/if}
+					{t('tryAgain')}
+				</Button>
+			{/if}
+			<Button href={resolve('/')} variant={known?.later ? 'secondary' : 'default'}
+				>{t('volume.notHere.go')}</Button
+			>
+		</Empty.Content>
+	</Empty.Root>
+{/if}

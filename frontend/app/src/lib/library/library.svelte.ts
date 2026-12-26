@@ -1,0 +1,936 @@
+/**
+ * The volumes that are open and their pages: pictures from this computer, volumes of the archive's, or the app's own
+ * examples; the pictures of the last two are fetched page by page. What was read on them is kept in the browser
+ * (shelf.ts) and is there at the next visit.
+ *
+ * Every picture is a scan. It is one page, or two where it was cut at the fold of an opening; a page can also be a part
+ * of its scan that was cropped, or turned. The first page of a scan stands for it and has its id.
+ *
+ * A page is one object for as long as its volume is open, and it is reactive in every part: whoever reads or edits it
+ * changes it in place and says so with `changed`, which is what keeps it.
+ *
+ * The app may be open in more than one window. Each has the volumes in its own memory: what one has kept, the others take
+ * from the shelf at once.
+ */
+import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+import { isSamePart, partSize, plainName, wholeOf, type Part, type Size } from '@ra-atr/document';
+import { fetchPageImage, pageImageUrl, pageThumbUrl, type ArchiveVolume } from '@ra-atr/reading';
+import type { CatalogResult } from '#lib/api.ts';
+import { t } from '#lib/i18n.svelte.ts';
+import { keep, recall } from '#lib/kept.ts';
+import { note } from '#lib/log/note.ts';
+import { PagesError, pictureOf, smallOf } from '#lib/paged-files/index.ts';
+import { moveText, type Reading } from '#lib/scans/move-text.ts';
+import { byScan } from '#lib/scans/pages.ts';
+import type { ImageDocument } from '#lib/types.ts';
+import { contentOf, putBack, type Content } from './content.ts';
+import {
+	EXAMPLES,
+	EXAMPLES_ID,
+	exampleThumbUrl,
+	exampleTitle,
+	exampleUrl,
+	fetchExample,
+	fetchReading,
+} from './examples.ts';
+import { otherWindows, type News } from './other-windows.ts';
+import { partOf, sizeOf, THUMB_HEIGHT } from './pictures.ts';
+import { plain } from './plain.ts';
+import { Shelf, type KeptPage, type KeptScan, type KeptVolume } from './shelf.ts';
+import type { SavedScan, SavedVolume } from './volume-file.ts';
+
+export interface Volume extends Omit<KeptVolume, 'pages'> {
+	/** Those of an opening that was cut follow each other, the left one first. */
+	pages: ImageDocument[];
+}
+
+/** A file that a person opens, and how many pages it holds: one, but for some PDFs and TIFFs. */
+export interface OpenedFile {
+	file: File;
+	pages: number;
+}
+
+/** What a volume is called. */
+export const titleOf = ({ kind, title }: Volume): string =>
+	title || (kind === 'examples' ? t('examples.title') : '');
+
+/** What a file with something of the volume is called: many of an archive's volumes have the same title. */
+export const nameOfFile = (volume: Volume): string =>
+	[titleOf(volume), volume.reference].filter(Boolean).join(' ');
+
+/** Whether its scans are the pages of one file, as of a PDF. */
+export const isOneFile = ({ documents, pages }: Volume): boolean =>
+	documents?.length === 1 && documents[0].pages === pages.at(-1)?.pageNumber;
+
+/** What a scan is called besides its number. An archive's scans have nothing else, nor have the pages of a PDF. */
+export function scanName(
+	{ name, source, pageNumber }: ImageDocument,
+	volume: Volume,
+): string | undefined {
+	if (volume.kind === 'examples') {
+		const title = exampleTitle(pageNumber);
+		return title && t(title);
+	}
+	return source || isOneFile(volume) ? undefined : name;
+}
+
+/** The pages that a scan is made into, with what is on them. */
+export type ScanState = readonly { page: ImageDocument; content: Content }[];
+
+/** The fetched pictures that are held at one time; an archive's page is some megabytes. */
+const HELD = 10;
+/** Changes are kept this often while a page is being written. */
+const KEEP_EVERY = 1000;
+/** So many scans at a time: the window stands still meanwhile, and a volume that was opened from a file has hundreds. */
+const AT_A_TIME = 8;
+/** What the browser did not take is tried again after this long: somebody may have made room for it. */
+const AGAIN_AFTER = 10_000;
+/** Noted once the app's examples are there: whoever removes them is not given them again. */
+const EXAMPLES_GIVEN = 'ra-atr-examples';
+
+type Scan = Pick<ImageDocument, 'volumeId' | 'pageNumber'>;
+
+/** The file that a scan is in, and which of its pages it is. */
+interface InFile {
+	file?: Blob | undefined;
+	page: number;
+}
+
+const NONE: InFile = { page: 1 };
+
+const scanId = (volumeId: string, number: number): string => `${volumeId}/${number}`;
+/** Of the right page of an opening; the left one has the scan's own. */
+const rightId = (volumeId: string, number: number): string => `${scanId(volumeId, number)}-right`;
+
+const blankPage = (volumeId: string, pageNumber: number, name: string): ImageDocument => ({
+	id: scanId(volumeId, pageNumber),
+	volumeId,
+	pageNumber,
+	name,
+	imageUrl: '',
+	lines: [],
+	lineCounter: 0,
+	groups: [],
+	groupCounter: 0,
+});
+
+/** A copy of a scan's picture, for an `<img>`. */
+export interface LargerPicture {
+	src: string;
+	free: () => void;
+}
+
+class Library {
+	volumes = $state<Volume[]>([]);
+	/** False until what earlier visits left has been taken from the shelf. */
+	restored = $state(false);
+	/** False where this browser keeps nothing: closing the tab loses what was read. */
+	keeps = $state(true);
+	/** The browser has not promised to leave it when space runs out. Safari clears it after a week without a visit, too. */
+	mayBeCleared = $state(false);
+	/** The app's own examples are on their way. */
+	examplesComing = $state(false);
+
+	#pages = new SvelteMap<string, ImageDocument>();
+	#shelf: Shelf | null = null;
+	/** The volumes whose files are still being copied. */
+	#taking = new SvelteSet<Volume>();
+	/** The files of this visit, by their first scans, until they are on the shelf (the browser holds them on disk). */
+	#files = new SvelteMap<string, Blob>();
+	/** Those of several pages that were taken from the shelf: what is known of one goes by the object. */
+	#documents = new Map<string, Blob>();
+	/** Larger copies of these are made one after the other: each holds the window a little. */
+	#enlarging: Promise<{ picture: Blob } | null> = Promise.resolve(null);
+	/** The last fetched pictures of pages. */
+	#fetched = new Map<string, Promise<Blob | null>>();
+	/** Pages with a picture address, the last shown at the end. */
+	#shown = new Set<string>();
+	/** What stood on the pages that are being read, before that; nothing where one is read for the first time. */
+	#former = new Map<string, Content>();
+	#dirty = new Set<string>();
+	#timer: ReturnType<typeof setTimeout> | undefined;
+	/** What the browser did not take, by what it is of. */
+	#unkept = new Map<string, (shelf: Shelf) => Promise<void>>();
+	#again: ReturnType<typeof setTimeout> | undefined;
+	/** The scans that another window has kept last, by their ids. */
+	#theirs = new Set<string>();
+	/** Tells the other windows what this one has kept. */
+	#tell: (news: News) => void = () => {};
+
+	/** Called with a page after each change of what is on it (the server's copy of an archive volume). */
+	onchange: ((page: ImageDocument) => void) | null = null;
+	/** Called with a page that has the text of another window now, in place of its own. */
+	ontaken: ((page: ImageDocument) => void) | null = null;
+
+	page(id: string): ImageDocument | undefined {
+		return this.#pages.get(id);
+	}
+
+	volume(id: string): Volume | undefined {
+		return this.volumes.find((volume) => volume.id === id);
+	}
+
+	volumeOf(page: ImageDocument): Volume | undefined {
+		return this.volume(page.volumeId);
+	}
+
+	/** The volume's files are still being copied: some of its pages have no small picture yet. */
+	isTakingIn(volume: Volume): boolean {
+		return this.#taking.has(volume);
+	}
+
+	/** Files that were opened in this visit are still being copied: the next one finds only those that are. */
+	get isCopying(): boolean {
+		return this.keeps && this.#files.size > 0;
+	}
+
+	/** The pages of the scan that this one is a page of, the first of them first; none when its volume was closed. */
+	pagesBeside({ volumeId, pageNumber: n }: ImageDocument): ImageDocument[] {
+		return [scanId(volumeId, n), rightId(volumeId, n)].flatMap((id) => this.#pages.get(id) ?? []);
+	}
+
+	/** Take what earlier visits left from the shelf; the first visit finds the app's examples. Once, when it starts. */
+	async restore(): Promise<void> {
+		// What the others keep meanwhile is taken after that, one thing after the other.
+		const { promise: isBack, resolve } = Promise.withResolvers<void>();
+		let taken = isBack;
+		this.#tell = otherWindows((news) => (taken = taken.then(() => this.#hear(news))));
+		this.#shelf = await Shelf.open();
+		this.keeps = this.#shelf !== null;
+		this.#noteIfPromised(navigator.storage?.persisted?.());
+		try {
+			const kept = (await this.#shelf?.volumes()) ?? [];
+			// The last opened one comes last here, too.
+			for (const volume of kept.toSorted((a, b) => a.addedAt - b.addedAt)) await this.#open(volume);
+		} catch (error) {
+			note('error', 'shelf.read', 'What this browser kept could not be read', { error });
+		}
+		void this.#finishSmall();
+		const isFirstVisit = this.volumes.length === 0 && recall(EXAMPLES_GIVEN) === null;
+		const examples = isFirstVisit ? this.addExamples() : null;
+		this.restored = true;
+		resolve();
+		addEventListener('pagehide', () => void this.keepNow());
+		// On a phone, a window that was put away is ended without another word.
+		addEventListener('visibilitychange', () => void (document.hidden && this.keepNow()));
+		await examples;
+	}
+
+	/** Open a volume that is on the shelf. */
+	async #open(kept: KeptVolume): Promise<void> {
+		const [scans, thumbs] = await Promise.all([
+			this.#shelf!.scans(kept.id),
+			this.#shelf!.thumbs(kept.id),
+		]);
+		if (this.volume(kept.id)) return;
+		this.#add(kept, pagesOf(kept, scans, thumbs));
+	}
+
+	/** Another window has kept or removed something: have it here as it is there. */
+	async #hear(news: News): Promise<void> {
+		try {
+			if ('removed' in news) this.#close(news.removed);
+			else if ('scans' in news)
+				for (const { volumeId, number } of news.scans) await this.#take(volumeId, number);
+			else {
+				const kept = await this.#shelf?.volume(news.volume);
+				const open = this.volume(news.volume);
+				if (kept && open) open.title = kept.title;
+				else if (kept) await this.#open(kept);
+			}
+		} catch (error) {
+			note('error', 'shelf.read', 'What another window of the app kept could not be read', {
+				error,
+			});
+		}
+	}
+
+	/** Have a scan as another window has kept it. */
+	async #take(volumeId: string, number: number): Promise<void> {
+		const id = scanId(volumeId, number);
+		const first = this.#pages.get(id);
+		if (!first || !this.#shelf) return;
+		this.#theirs.add(id);
+		const [kept, thumb] = await Promise.all([
+			this.#shelf.scan(volumeId, number),
+			first.thumbUrl ? undefined : this.#shelf.thumb(volumeId, number),
+		]);
+		// Closed since, or changed here: that is kept after it, and is the newer one.
+		if (!kept || !this.#theirs.has(id)) return;
+		const { right, ...left } = kept;
+		const theirs: KeptPage[] = right ? [left, right] : [left];
+		const pages = this.pagesBeside(first);
+		const isSame =
+			theirs.length === pages.length &&
+			theirs.every(({ part }, i) => isSamePart(part, pages[i].part));
+		if (!isSame) {
+			// The reading under way is of the pages as they are here.
+			if (this.isRead(first)) return;
+			const page = [first, pages[1] ?? rightOf(first)];
+			this.#make(theirs.map((content, i) => ({ page: page[i], content: contentOf(content) })));
+		}
+		const thumbUrl = thumb ? URL.createObjectURL(thumb) : first.thumbUrl;
+		for (const [i, page] of this.pagesBeside(first).entries()) {
+			const content = contentOf(theirs[i]);
+			content.imageSize ??= $state.snapshot(page.imageSize);
+			// What is being read here comes after it, and has it as what was there before.
+			if (this.#former.has(page.id)) this.#former.set(page.id, content);
+			else Object.assign(page, theirs[i], content);
+			page.thumbUrl = thumbUrl;
+			if (thumb) page.imageError = undefined;
+			this.ontaken?.(page);
+		}
+	}
+
+	/** Open files from this computer as one volume. A picture that cannot be shown becomes a page that says so. */
+	addFiles(opened: readonly OpenedFile[], title = nameOf(opened)): Volume {
+		const id = this.#newId();
+		const files = new Map<number, File>();
+		const documents: NonNullable<Volume['documents']> = [];
+		const scans: ImageDocument[] = [];
+		for (const { file, pages } of opened) {
+			const first = scans.length + 1;
+			files.set(first, file);
+			if (pages > 1) documents.push({ first, pages });
+			for (let page = 1; page <= pages; page++)
+				scans.push(blankPage(id, scans.length + 1, nameIn(file, page, pages)));
+		}
+		const about = { id, title, kind: 'files', addedAt: Date.now() } as const;
+		const volume = this.#add({ ...about, ...(documents.length > 0 && { documents }) }, scans);
+		this.#askToLast();
+		void this.#takeIn(volume, files);
+		return volume;
+	}
+
+	/** Several volumes may be opened in the same moment. */
+	#newId(): string {
+		for (let at = Date.now(); ; at++) {
+			const id = `files-${at.toString(36)}`;
+			if (!this.volume(id)) return id;
+		}
+	}
+
+	/** Open a volume that was saved as a file. The one that it was saved from is closed for it, where that is open. */
+	addSaved({ volume: saved, scans, pictures }: SavedVolume): Volume {
+		this.remove(saved.id);
+		const about: KeptVolume = { ...saved, addedAt: Date.now() };
+		const volume = this.#add(about, pagesOf(about, scans, new Map()));
+		this.#askToLast();
+		void this.#takeIn(volume, pictures);
+		return volume;
+	}
+
+	/** The volume as it is kept. */
+	keptVolume({ pages, ...about }: Volume): KeptVolume {
+		return {
+			...$state.snapshot(about),
+			pages: byScan(pages).map(([{ pageNumber, part, imageSize }]) => ({
+				number: pageNumber,
+				size: $state.snapshot(part?.scan ?? imageSize),
+			})),
+		};
+	}
+
+	/** Its scans as they are kept, one by one, each with the file that was opened where that is the person's own. */
+	async *scansOf(volume: Volume): AsyncGenerator<SavedScan> {
+		for (const [first] of byScan(volume.pages)) {
+			const isOwn = volume.kind === 'files';
+			const { file = null, page } = isOwn ? await this.#fileOf(first).catch(() => NONE) : NONE;
+			if (this.#pages.get(first.id) !== first) throw new Error(t('volume.notHere'));
+			yield {
+				scan: this.#keptScan(first),
+				picture: page === 1 ? file : null,
+				isMissing: isOwn && !file,
+			};
+		}
+	}
+
+	/** Have the browser promise to clear nothing by itself. Once there is something to lose: Firefox asks the person. */
+	#askToLast(): void {
+		this.#noteIfPromised(navigator.storage?.persist?.());
+	}
+
+	/** A browser that refuses to answer has promised nothing. */
+	#noteIfPromised(answer: Promise<boolean> | undefined): void {
+		void answer?.catch(() => false).then((isPromised) => (this.mayBeCleared = !isPromised));
+	}
+
+	/** Open a volume of the archive, or give the one that is open. */
+	addArchive(found: ArchiveVolume, info?: CatalogResult): Volume {
+		const open = this.volume(found.id);
+		if (open) return open;
+		const { id, title, reference, date } = found;
+		const volume = this.#add(
+			{ id, title, reference, date, info, kind: 'archive', addedAt: Date.now() },
+			found.pages.map(({ number, size }) => archivePage(id, number, size)),
+		);
+		this.#askToLast();
+		void this.#keepVolume(volume);
+		return volume;
+	}
+
+	/** Open the app's examples, which have been read already, or give them as they are open. */
+	async addExamples(): Promise<Volume> {
+		const id = EXAMPLES_ID;
+		const open = this.volume(id);
+		if (open) return open;
+		this.examplesComing = true;
+		// Without its reading a page opens unread.
+		const readings = await Promise.all(EXAMPLES.map(fetchReading));
+		this.examplesComing = false;
+		const meanwhile = this.volume(id);
+		if (meanwhile) return meanwhile;
+		const about: KeptVolume = {
+			id,
+			title: '',
+			kind: 'examples',
+			addedAt: Date.now(),
+			pages: EXAMPLES.map(({ size }, i) => ({ number: i + 1, size })),
+		};
+		const scans = readings.flatMap((reading, i) =>
+			reading ? { ...examplePage(id, i + 1), ...reading } : [],
+		);
+		const volume = this.#add(about, pagesOf(about, scans, new Map()));
+		keep(EXAMPLES_GIVEN, 'given');
+		void this.#takeIn(volume);
+		return volume;
+	}
+
+	rename(volume: Volume, title: string): void {
+		volume.title = title;
+		void this.#keepVolume(volume);
+	}
+
+	/** Close a volume and forget all that was read on it. */
+	remove(volumeId: string): void {
+		if (!this.volume(volumeId)) return;
+		this.#close(volumeId);
+		this.#tell({ removed: volumeId });
+		void this.#put(volumeId, (shelf) => shelf.remove(volumeId));
+	}
+
+	#close(volumeId: string): void {
+		const volume = this.volume(volumeId);
+		if (!volume) return;
+		for (const page of volume.pages) {
+			if (page.imageUrl) URL.revokeObjectURL(page.imageUrl);
+			if (page.thumbUrl?.startsWith('blob:')) URL.revokeObjectURL(page.thumbUrl);
+			for (const at of [
+				this.#pages,
+				this.#files,
+				this.#documents,
+				this.#fetched,
+				this.#shown,
+				this.#dirty,
+				this.#former,
+				this.#theirs,
+			])
+				at.delete(page.id);
+		}
+		for (const what of this.#unkept.keys())
+			if (what === volumeId || what.startsWith(`${volumeId}/`)) this.#unkept.delete(what);
+		this.#noteIfKept();
+		this.volumes = this.volumes.filter(({ id }) => id !== volumeId);
+	}
+
+	/** What is read on the page changed. */
+	changed(page: ImageDocument): void {
+		this.keep(page);
+		this.onchange?.(page);
+	}
+
+	/** The page is about to be read: what stands on it is what is kept, until its new text is whole. */
+	hold(page: ImageDocument): void {
+		this.#former.set(page.id, contentOf(page));
+	}
+
+	/** What stood on the page before the reading that is under way; undefined where none is. */
+	formerOf(page: ImageDocument): Content | undefined {
+		return this.#former.get(page.id);
+	}
+
+	/** The reading has ended. */
+	release(page: ImageDocument): void {
+		this.#former.delete(page.id);
+	}
+
+	/** Whether a page of the scan that this one is on is being read. */
+	isRead(page: ImageDocument): boolean {
+		return this.pagesBeside(page).some(({ id }) => this.#former.has(id));
+	}
+
+	/** The page as it is kept: with its former text while it is read again. */
+	settled(page: ImageDocument): ImageDocument {
+		const former = this.#former.get(page.id);
+		return former && former.groups.length > 0 ? { ...page, ...former } : page;
+	}
+
+	/** What was read on the pages of the page's scan, whose size has to be known. */
+	readings(page: ImageDocument): (Reading & { part: Part })[] {
+		return this.pagesBeside(page).map((page) => {
+			const { part = wholeOf(page.imageSize!), ...reading } = $state.snapshot(
+				page,
+			) as ImageDocument;
+			return { ...reading, part };
+		});
+	}
+
+	/**
+	 * Make the scan that the page is on into the pages that these parts of it are, or with none into one page, the scan
+	 * as it is. What was read on it goes along, each line to the page that it stands on, if there is one.
+	 */
+	arrange(page: ImageDocument, parts: readonly Part[]): void {
+		const [first, right = rightOf(first)] = this.pagesBeside(page);
+		const before = this.readings(page);
+		const whole = wholeOf(before[0].part.scan);
+		this.putScan(
+			moveText(before, parts.length > 0 ? parts : [whole]).map((reading, i) => ({
+				page: [first, right][i],
+				content: {
+					...reading,
+					part: parts[i],
+					imageSize: partSize(parts[i] ?? whole),
+					nothingFound: undefined,
+					failure: undefined,
+				},
+			})),
+		);
+	}
+
+	/** The pages that the page's scan is made into now; for `putScan`. */
+	scanState(page: ImageDocument): ScanState {
+		return this.pagesBeside(page).map((page) => ({ page, content: contentOf(page) }));
+	}
+
+	/** Have a scan made into these pages, with this on them, in place of those that it is made into now. */
+	putScan(state: ScanState): void {
+		for (const page of this.#make(state)) this.changed(page);
+	}
+
+	#make(state: ScanState): ImageDocument[] {
+		const [{ page: first }] = state;
+		const volume = this.volumeOf(first);
+		if (!volume) return [];
+		const before = this.pagesBeside(first);
+		for (const { id, imageUrl } of before) {
+			if (imageUrl) URL.revokeObjectURL(imageUrl);
+			for (const at of [this.#pages, this.#fetched, this.#shown, this.#former]) at.delete(id);
+		}
+		const at = volume.pages.findIndex(({ id }) => id === first.id);
+		volume.pages.splice(at, before.length, ...state.map(({ page }) => page));
+		return state.map(({ content }, i) => {
+			// Through the state, whose objects are the reactive ones.
+			const page = volume.pages[at + i];
+			this.#pages.set(page.id, page);
+			page.imageUrl = '';
+			putBack(page, content);
+			return page;
+		});
+	}
+
+	/** Something about the page is new, and it is kept shortly. */
+	keep(page: ImageDocument): void {
+		this.#theirs.delete(scanId(page.volumeId, page.pageNumber));
+		this.#dirty.add(page.id);
+		this.#timer ??= setTimeout(() => void this.#keepInTurn(), KEEP_EVERY);
+	}
+
+	/**
+	 * The same for what was found out without a person, and can be found out again. Of a scan that another window has kept
+	 * last this is left to that one: what a person writes there could be gone with it.
+	 */
+	keepFound(page: ImageDocument): void {
+		if (!this.#theirs.has(scanId(page.volumeId, page.pageNumber))) this.keep(page);
+	}
+
+	/**
+	 * Keep what is new without waiting: the window may be gone in a moment. Resolves when that is done, with whether the
+	 * browser has it.
+	 */
+	keepNow(): Promise<boolean> {
+		return this.#keep();
+	}
+
+	/**
+	 * The page's picture as its file, with the page's `imageSize` set to its size; null, and the page's `imageError`
+	 * set, when it cannot be had or this browser cannot show it.
+	 */
+	async picture(page: ImageDocument): Promise<Blob | null> {
+		const fetching = this.#fetched.get(page.id) ?? this.#fetch(page);
+		// Asked for again: the last to go.
+		this.#fetched.delete(page.id);
+		this.#fetched.set(page.id, fetching);
+		for (const id of this.#fetched.keys()) {
+			if (this.#fetched.size <= HELD) break;
+			this.#fetched.delete(id);
+		}
+		const picture = await fetching;
+		// A failure is not held: the next ask tries again.
+		if (!picture) this.#fetched.delete(page.id);
+		return picture;
+	}
+
+	async #fetch(page: ImageDocument): Promise<Blob | null> {
+		page.imageError = undefined;
+		const { part } = page;
+		try {
+			const picture = await (part ? this.#part(page, part) : this.#whole(page));
+			if (!picture) throw new Error(t('page.missing'));
+			const size = part ? partSize(part) : await sizeOf(picture);
+			if (!size) throw new Error(t('page.unreadable'));
+			// Its scan was made into other pages meanwhile.
+			if (page.part !== part) return await this.#fetch(page);
+			page.imageSize = size;
+			return picture;
+		} catch (error) {
+			noPicture(error);
+			page.imageError =
+				error instanceof TypeError ? t('page.unreachable') : (error as Error).message;
+			return null;
+		}
+	}
+
+	/** The scan's picture as its owner has it. */
+	async #whole({ volumeId, pageNumber }: ImageDocument): Promise<Blob | null | undefined> {
+		switch (this.volume(volumeId)?.kind) {
+			case 'archive':
+				return fetchPageImage(volumeId, pageNumber);
+			case 'examples':
+				return fetchExample(pageNumber);
+			default: {
+				const { file, page } = await this.#fileOf({ volumeId, pageNumber });
+				return (
+					file &&
+					pictureOf(file, page).catch((cause: unknown) => {
+						throw whyNotDrawn(cause);
+					})
+				);
+			}
+		}
+	}
+
+	/** Where the scan is among the files that the person opened. */
+	async #fileOf({ volumeId, pageNumber: n }: Scan): Promise<InFile> {
+		const documents = this.volume(volumeId)?.documents;
+		const its = documents?.find(({ first, pages }) => n >= first && n < first + pages);
+		const first = its?.first ?? n;
+		const id = scanId(volumeId, first);
+		let file = this.#files.get(id) ?? this.#documents.get(id);
+		if (!file) {
+			file = await this.#shelf?.picture(volumeId, first);
+			if (its && file && this.#pages.has(id)) this.#documents.set(id, file);
+		}
+		return { file, page: n - first + 1 };
+	}
+
+	/** The part of the scan's picture that the page is, upright. */
+	async #part(page: ImageDocument, part: Part): Promise<Blob | null | undefined> {
+		if (this.volumeOf(page)?.kind === 'archive') {
+			// The archive cuts it out itself, which is half as much to fetch.
+			const cut = await fetchPageImage(page.volumeId, page.pageNumber, part).catch(() => null);
+			if (cut && isSize(await sizeOf(cut), partSize(part))) return cut;
+		}
+		const whole = await this.#whole(page);
+		return whole && partOf(whole, part);
+	}
+
+	/** The scan that the page is on, whole and turned; null when it cannot be had. */
+	async scanPicture(page: ImageDocument, turn: Part['turn']): Promise<Blob | null> {
+		const scan = page.part?.scan ?? page.imageSize;
+		const whole = await this.#whole(page).catch(() => null);
+		if (!whole || !scan || turn === 0) return whole ?? null;
+		return partOf(whole, wholeOf($state.snapshot(scan), turn));
+	}
+
+	/** The small picture of the scan that the page is on, or the whole one where there is none. */
+	async smallPicture(page: ImageDocument): Promise<Blob | null> {
+		if (!page.thumbUrl) return (await this.#whole(page).catch(() => null)) ?? null;
+		const answer = await fetch(page.thumbUrl).catch(() => null);
+		return answer?.ok ? answer.blob() : null;
+	}
+
+	/**
+	 * A copy of the scan that the page is on, about so many pixels high, for a place that its small picture is too coarse
+	 * for. `free` it once it is not shown any more. Null where there is none, or when it was given up (`signal`) meanwhile.
+	 */
+	async largerPicture(
+		{ volumeId, pageNumber, part, imageSize }: ImageDocument,
+		height: number,
+		signal: AbortSignal,
+	): Promise<LargerPicture | null> {
+		const full = (part?.scan ?? imageSize)?.height ?? height;
+		if (full <= THUMB_HEIGHT) return null;
+		switch (this.volume(volumeId)?.kind) {
+			case 'archive':
+				// It gives none that is larger than what it has.
+				return { src: pageThumbUrl(volumeId, pageNumber, Math.min(height, full)), free: () => {} };
+			case 'examples': {
+				const src = exampleUrl(pageNumber);
+				return src ? { src, free: () => {} } : null;
+			}
+			default: {
+				const making = this.#enlarging.then(async () => {
+					if (signal.aborted) return null;
+					const { file, page } = await this.#fileOf({ volumeId, pageNumber });
+					return file ? smallOf(file, page, height) : null;
+				});
+				const copy = await (this.#enlarging = making.catch(() => null));
+				if (!copy || signal.aborted) return null;
+				const src = URL.createObjectURL(copy.picture);
+				return { src, free: () => URL.revokeObjectURL(src) };
+			}
+		}
+	}
+
+	/** Give the page an address for its picture (`imageUrl`), and take the address of the page shown longest ago. */
+	async show(page: ImageDocument): Promise<void> {
+		if (!page.imageUrl) {
+			const picture = await this.picture(page);
+			if (!picture || page.imageUrl || !this.#pages.has(page.id)) return;
+			page.imageUrl = URL.createObjectURL(picture);
+		}
+		this.#shown.delete(page.id);
+		this.#shown.add(page.id);
+		for (const id of this.#shown) {
+			if (this.#shown.size <= HELD) break;
+			this.#shown.delete(id);
+			const old = this.#pages.get(id);
+			if (!old) continue;
+			URL.revokeObjectURL(old.imageUrl);
+			old.imageUrl = '';
+		}
+	}
+
+	#add(about: Omit<Volume, 'pages'>, pages: ImageDocument[]): Volume {
+		this.volumes.push({ ...about, pages });
+		// Through the state, whose objects are the reactive ones.
+		const volume = this.volumes.at(-1)!;
+		for (const page of volume.pages) this.#pages.set(page.id, page);
+		return volume;
+	}
+
+	/** Keep a volume that was opened just now with what is on its scans, and its files, by their first scans. */
+	async #takeIn(volume: Volume, files: ReadonlyMap<number, Blob> = new Map()): Promise<void> {
+		this.#taking.add(volume);
+		for (const [number, file] of files) this.#files.set(scanId(volume.id, number), file);
+		const isKept = this.#keepVolume(volume);
+		for (const [page] of byScan(volume.pages)) this.keep(page);
+		await isKept;
+		await this.#makeSmall(volume);
+	}
+
+	/** The last visit may have ended before all scans had their small pictures. */
+	async #finishSmall(): Promise<void> {
+		// Not of those that are opened meanwhile.
+		for (const volume of this.volumes.slice()) await this.#makeSmall(volume);
+	}
+
+	/** Make the small picture of each scan that has none, one after the other; its file is kept with it. */
+	async #makeSmall(volume: Volume): Promise<void> {
+		this.#taking.add(volume);
+		// Some are made into two pages while this goes on.
+		for (const [scan] of byScan(volume.pages)) {
+			if (scan.thumbUrl) continue;
+			const { file, page } = await this.#fileOf(scan).catch(() => NONE);
+			if (!file) continue;
+			const small = await smallOf(file, page, THUMB_HEIGHT).catch(whyNotDrawn);
+			// Closed meanwhile; there may be another one with its id by now.
+			if (this.#pages.get(scan.id) !== scan) break;
+			const picture = small instanceof Error ? undefined : small.picture;
+			if (small instanceof Error) {
+				noPicture(small);
+				scan.imageError = small.message;
+			} else {
+				scan.imageSize ??= small.full;
+				const thumbUrl = URL.createObjectURL(small.picture);
+				for (const each of this.pagesBeside(scan)) each.thumbUrl = thumbUrl;
+			}
+			const own = this.#files.get(scan.id);
+			await this.#put(`${scan.id} picture`, async (shelf) => {
+				await shelf.keepPicture(volume.id, scan.pageNumber, own, picture);
+				// It is had from the shelf from now on, so that a volume's pictures do not all stay in memory.
+				if (this.#files.get(scan.id) === own) this.#files.delete(scan.id);
+			});
+			this.keepFound(scan);
+		}
+		this.#taking.delete(volume);
+	}
+
+	async #keepVolume(volume: Volume): Promise<void> {
+		const kept = this.keptVolume(volume);
+		await this.#put(volume.id, async (shelf) => {
+			await shelf.keepVolume(kept);
+			this.#tell({ volume: kept.id });
+		});
+	}
+
+	async #keepInTurn(): Promise<void> {
+		while (this.#dirty.size > 0) await this.#keep(AT_A_TIME);
+	}
+
+	/** Keep what is new, or as many of its pages. */
+	async #keep(most = Infinity): Promise<boolean> {
+		clearTimeout(this.#timer);
+		this.#timer = undefined;
+		const ids = [...this.#dirty].slice(0, most);
+		for (const id of ids) this.#dirty.delete(id);
+		const scans = [...new Set(ids.flatMap((id) => this.#firstBeside(id) ?? []))];
+		// All at once is what a window that is being closed gets done still. Then each by itself: one that the browser
+		// cannot take keeps none of the others from it.
+		if (scans.length > 1 && this.#shelf) {
+			const together = this.#putScans(scans)(this.#shelf);
+			const isKept = await together.then(
+				() => true,
+				() => false,
+			);
+			if (isKept) {
+				for (const { id } of scans) this.#unkept.delete(id);
+				this.#noteIfKept();
+				return true;
+			}
+		}
+		const kept = await Promise.all(scans.map((page) => this.#put(page.id, this.#putScans([page]))));
+		return kept.every(Boolean);
+	}
+
+	/** Puts scans on the shelf as they are when it is called, by their first pages. */
+	#putScans(pages: readonly ImageDocument[]) {
+		return async (shelf: Shelf): Promise<void> => {
+			// But for those whose volume was closed meanwhile.
+			const here = pages.filter((page) => this.#pages.has(page.id));
+			// Half a page is nothing to the others; they hear of it when it is read.
+			const whole = here.filter((page) => !this.isRead(page));
+			if (here.length > 0) await shelf.keepScans(here.map((page) => this.#keptScan(page)));
+			if (whole.length === 0) return;
+			this.#tell({
+				scans: whole.map(({ volumeId, pageNumber }) => ({ volumeId, number: pageNumber })),
+			});
+		};
+	}
+
+	/** The page that stands for the scan which the one with that id is on. */
+	#firstBeside(id: string): ImageDocument | undefined {
+		const page = this.#pages.get(id);
+		return page && this.pagesBeside(page)[0];
+	}
+
+	#keptScan(first: ImageDocument): KeptScan {
+		const [scan, right] = this.pagesBeside(first).map((page) => this.#kept(page));
+		return { ...scan, ...(right && { right }) };
+	}
+
+	/** The page as the shelf takes it: plain data, without the addresses that hold in this window only. */
+	#kept(page: ImageDocument): KeptPage {
+		const kept: KeptPage & Partial<ImageDocument> = plain(this.settled(page));
+		for (const own of ['id', 'imageUrl', 'imageError', 'thumbUrl', 'gap'] as const)
+			delete kept[own];
+		return kept;
+	}
+
+	/**
+	 * Put something on the shelf, and say whether it is there. What the browser does not take, which may be full, is tried
+	 * again later, and the visit goes on.
+	 */
+	async #put(what: string, put: (shelf: Shelf) => Promise<void>): Promise<boolean> {
+		if (!this.#shelf) return false;
+		try {
+			await put(this.#shelf);
+			this.#unkept.delete(what);
+		} catch (error) {
+			if (this.keeps)
+				note('error', 'shelf.keep', 'Something could not be kept in this browser', { error });
+			this.#unkept.set(what, put);
+			if (!this.#again) this.#again = setTimeout(() => void this.#putAgain(), AGAIN_AFTER);
+		}
+		this.#noteIfKept();
+		return !this.#unkept.has(what);
+	}
+
+	async #putAgain(): Promise<void> {
+		this.#again = undefined;
+		for (const [what, put] of this.#unkept) await this.#put(what, put);
+	}
+
+	#noteIfKept(): void {
+		this.keeps = this.#shelf !== null && this.#unkept.size === 0;
+	}
+}
+
+/** `sida 1.jpg`, or `sida 1.jpg + 11`. */
+const nameOf = ([{ file }, ...others]: readonly OpenedFile[]): string =>
+	others.length === 0 ? file.name : `${file.name} + ${others.length}`;
+
+/** What a page of the file is called: `brev-07.jpg`, as programs name them that make pictures of a PDF. */
+const nameIn = ({ name }: File, page: number, pages: number): string =>
+	pages > 1 ? `${plainName(name)}-${String(page).padStart(String(pages).length, '0')}.jpg` : name;
+
+const isSize = (is: Size | null, wanted: Size): boolean =>
+	is?.width === wanted.width && is.height === wanted.height;
+
+/** The right page of an opening, with nothing on it, from the page that stands for the scan. */
+const rightOf = ({
+	volumeId,
+	pageNumber,
+	name,
+	source,
+	thumbUrl,
+}: ImageDocument): ImageDocument => ({
+	...blankPage(volumeId, pageNumber, name),
+	id: rightId(volumeId, pageNumber),
+	source,
+	thumbUrl,
+});
+
+function archivePage(volumeId: string, number: number, size?: Size): ImageDocument {
+	return {
+		...blankPage(volumeId, number, `${volumeId}_${String(number).padStart(5, '0')}.jpg`),
+		source: pageImageUrl(volumeId, number),
+		thumbUrl: pageThumbUrl(volumeId, number, THUMB_HEIGHT),
+		imageSize: size,
+	};
+}
+
+const examplePage = (volumeId: string, number: number, size?: Size): ImageDocument => ({
+	...blankPage(volumeId, number, `${EXAMPLES[number - 1]?.name ?? number}.jpg`),
+	thumbUrl: exampleThumbUrl(number),
+	imageSize: size,
+});
+
+const noPicture = (error: unknown): void =>
+	note('warning', 'page.picture', 'The picture of a page could not be had', { error });
+
+/** Why the page of a file is not shown, as the person is told it. */
+function whyNotDrawn(cause: unknown): Error {
+	const isAway = cause instanceof PagesError && cause.why === 'unreachable';
+	return new Error(t(isAway ? 'page.unreachable' : 'page.unreadable'), { cause });
+}
+
+/** A page with nothing on it, as the volume's kind has them. */
+const PAGE_OF = {
+	files: (volumeId: string, number: number) => blankPage(volumeId, number, `${number}`),
+	archive: archivePage,
+	examples: examplePage,
+};
+
+/** A volume's pages from what was kept: every scan of it, those with nothing on them blank. */
+function pagesOf(
+	volume: KeptVolume,
+	kept: readonly KeptScan[],
+	thumbs: ReadonlyMap<number, Blob>,
+): ImageDocument[] {
+	const byNumber = new Map(kept.map((scan) => [scan.pageNumber, scan]));
+	const pages = volume.pages.flatMap(({ number, size }) => {
+		const page = PAGE_OF[volume.kind](volume.id, number, size);
+		const { right, ...first }: Partial<KeptScan> = byNumber.get(number) ?? {};
+		Object.assign(page, first);
+		const thumb = thumbs.get(number);
+		if (thumb) page.thumbUrl = URL.createObjectURL(thumb);
+		return right ? [page, Object.assign(rightOf(page), right)] : [page];
+	});
+	// The visit ended while it was read.
+	for (const { reads } of pages)
+		for (const read of reads ?? []) if (read.status === 'reading') read.status = 'stopped';
+	return pages;
+}
+
+export const library = new Library();

@@ -1,0 +1,410 @@
+/**
+ * A person's changes to what was read on a page, and the way back from each: Undo takes the last one back, Redo makes it
+ * again. A reading that takes the place of text is one of them. The way back is there for as long as the app is open;
+ * what the changes made of the page is kept like everything on it.
+ *
+ * While a page is read again its former text is there still (`library.formerOf`), and is what stands on the page if the
+ * reading comes to nothing. A change of something that both have is made in both.
+ */
+import { isSeen, type Part, type Rect } from '@ra-atr/document';
+import { carry } from '@ra-atr/reading';
+import { resize } from '#lib/engine/regions.ts';
+import { keep, recall, recallJson } from '#lib/kept.ts';
+import { removeGroups } from '#lib/reader-document.ts';
+import type { BBox, ImageDocument, Line, LineGroup } from '#lib/types.ts';
+import { contentOf, putBack, type Content } from './content.ts';
+import { library } from './library.svelte.ts';
+import { OfPages } from './of-pages.svelte.ts';
+
+/** Where a change was made. */
+export interface Changed {
+	group: string;
+	line: number | null;
+}
+
+interface Step {
+	/** Take the change back; where it was made, or null where that cannot be shown. */
+	undo: (on: Content) => Changed | null;
+	redo: (on: Content) => Changed | null;
+	/** It made the scan into other pages, and goes back from each of them. */
+	ofScan?: true;
+	/** The same change of the text that the page had before the reading under way. */
+	former?: Step;
+}
+
+interface History {
+	done: readonly Step[];
+	undone: readonly Step[];
+	/** The page is being read: what was done before that, and is not taken back until it has ended. */
+	before?: readonly Step[];
+}
+
+/**
+ * What was written for a line, until the browser's database has it. WebKit gives up a write to it when the window closes
+ * or is loaded anew meanwhile, and only what localStorage was given is there then: the next visit takes it from there.
+ */
+interface Note {
+	page: string;
+	line: number;
+	/** The text that it takes the place of. */
+	was: string;
+	text: string;
+}
+const NOTE = 'ra-atr-correction';
+
+const NONE: History = { done: [], undone: [] };
+/** Of what was changed in the former text alone. */
+const NOTHING: Step = { undo: () => null, redo: () => null };
+/** Changes of a page that can be taken back. */
+const KEPT = 100;
+
+/** What a change of a line can change in it. */
+const FIELDS = [
+	'text',
+	'confidence',
+	'complete',
+	'failed',
+	'edited',
+	'read',
+	'checked',
+	'words',
+	'placed',
+	'stale',
+] as const satisfies (keyof Line)[];
+
+const groupOn = (on: Content, id: string): LineGroup | undefined =>
+	on.groups.find((group) => group.id === id);
+const lineOn = (on: Content, id: number | null): Line | undefined =>
+	on.lines.find((line) => line.id === id);
+
+const linesOf = ({ lines }: Content, { lineIds }: LineGroup): Line[] => {
+	const own = new Set(lineIds);
+	return lines.filter(({ id }) => own.has(id));
+};
+
+/** What changes in a line when a person has written this for it; null where that says nothing new. */
+function writtenFor(line: Line, text: string): Partial<Line> | null {
+	if (text === line.text) return isSeen(line) || !line.complete ? null : { checked: true };
+	const read = line.edited ? line.read : line.text || undefined;
+	const again = text === read;
+	return {
+		text,
+		read: again ? undefined : read,
+		edited: again ? undefined : true,
+		checked: again ? true : undefined,
+		// A line that could not be read is done when a person has written it.
+		complete: true,
+		failed: undefined,
+		stale: true,
+		...(line.words && { words: carry(text, line.words) }),
+	};
+}
+
+/** The changes since the scan was last made into other pages. */
+const sinceArranged = (steps: readonly Step[]): readonly Step[] =>
+	steps.slice(steps.findLastIndex(({ ofScan }) => ofScan) + 1);
+
+/** A line's box in another place or size; the outline in it goes along. */
+function movedTo({ polygon, ...from }: BBox, to: Rect): BBox {
+	const outline = polygon?.map(({ x, y }) => ({
+		x: Math.round(to.x + ((x - from.x) * to.w) / Math.max(1, from.w)),
+		y: Math.round(to.y + ((y - from.y) * to.h) / Math.max(1, from.h)),
+	}));
+	return { ...from, ...to, ...(outline && { polygon: outline }) };
+}
+
+class Edits {
+	#histories = new OfPages<History>();
+
+	constructor() {
+		// Its changes were of the text that was here.
+		library.ontaken = (page) => this.#histories.delete(page);
+	}
+
+	canUndo = (page: ImageDocument): boolean => this.#lastStep(page) !== null;
+	canRedo = (page: ImageDocument): boolean => this.#of(page).undone.length > 0;
+	/** Stands for the change that `undo` would take back now: another one once that has another before it. */
+	last = (page: ImageDocument): unknown => this.#lastStep(page)?.step;
+
+	/** Take the last change of the page back, and say where it was made. */
+	undo(page: ImageDocument): Changed | null {
+		const last = this.#lastStep(page);
+		if (!last) return null;
+		const { step, of } = last;
+		const { done, undone, ...rest } = this.#of(of);
+		this.#histories.set(of, { ...rest, done: done.slice(0, -1), undone: [...undone, step] });
+		const where = this.#go('undo', step, of);
+		void this.#keep(of);
+		return where;
+	}
+
+	redo(page: ImageDocument): Changed | null {
+		const { done, undone, ...rest } = this.#of(page);
+		const step = undone.at(-1);
+		if (!step) return null;
+		this.#histories.set(page, { ...rest, done: [...done, step], undone: undone.slice(0, -1) });
+		const where = this.#go('redo', step, page);
+		void this.#keep(page);
+		return where;
+	}
+
+	/** The last change that can be taken back from this page, and the page that it is kept with. */
+	#lastStep(page: ImageDocument): { step: Step; of: ImageDocument } | null {
+		const own = this.#of(page).done.at(-1);
+		if (own && !own.ofScan) return { step: own, of: page };
+		// What made the scan into its pages is the last one once nothing more is left to take back on any of them.
+		const [first, ...others] = library.pagesBeside(page);
+		const step = first && this.#of(first).done.at(-1);
+		const isLast =
+			step?.ofScan &&
+			!library.isRead(first) &&
+			others.every((other) => this.#of(other).done.length === 0);
+		return isLast ? { step, of: first } : null;
+	}
+
+	/** Take what a person wrote for a line. The same text again says that the line is right as it was read. */
+	write(page: ImageDocument, { id, text: was }: Line, text: string): void {
+		const isKept = this.#make(page, (on) => {
+			const line = lineOn(on, id);
+			const written = line && writtenFor(line, text);
+			if (!written) return null;
+			const before = $state.snapshot(
+				Object.fromEntries(FIELDS.map((field) => [field, line[field]])),
+			);
+			const put =
+				(state: Partial<Line>) =>
+				(on: Content): Changed | null => {
+					const line = lineOn(on, id);
+					const group = on.groups.find(({ lineIds }) => lineIds.includes(id));
+					if (line) Object.assign(line, structuredClone(state));
+					return line && group ? { group: group.id, line: id } : null;
+				};
+			return { undo: put(before), redo: put({ ...before, ...written }) };
+		});
+		if (!isKept) return;
+		const noted = JSON.stringify({ page: page.id, line: id, was, text } satisfies Note);
+		keep(NOTE, noted);
+		void isKept.then((isThere) => isThere && recall(NOTE) === noted && keep(NOTE, undefined));
+	}
+
+	/** Take up what the last visit ended in the middle of. Once, when what it kept is there. */
+	takeUp(): void {
+		const note = recallJson(NOTE) as Note | null;
+		keep(NOTE, undefined);
+		const page = note && library.page(note.page);
+		const line = page?.lines.find(({ id }) => id === note?.line);
+		if (note && page && line?.text === note.was) this.write(page, line, note.text);
+	}
+
+	rename(page: ImageDocument, { id }: LineGroup, name: string): void {
+		const after = name.trim();
+		void this.#make(page, (on) => {
+			const before = groupOn(on, id)?.name;
+			if (!after || before === undefined || after === before) return null;
+			const call =
+				(name: string) =>
+				(on: Content): Changed | null => {
+					const group = groupOn(on, id);
+					if (group) group.name = name;
+					return group ? { group: id, line: null } : null;
+				};
+			return { undo: call(before), redo: call(after) };
+		});
+	}
+
+	/** Take a block and its lines from the page. */
+	remove(page: ImageDocument, { id }: LineGroup): void {
+		void this.#make(page, (on) => {
+			const at = on.groups.findIndex((group) => group.id === id);
+			if (at < 0) return null;
+			const taken = $state.snapshot(on.groups[at]);
+			const lines = $state.snapshot(linesOf(on, taken));
+			// The record of its reading goes with the last block that it wrote.
+			const read = $state.snapshot(on.reads?.find(({ id }) => id === taken.readId));
+			return {
+				undo: (on) => {
+					on.groups.splice(at, 0, structuredClone(taken));
+					on.lines.push(...structuredClone(lines));
+					if (read && !on.reads?.some(({ id }) => id === read.id))
+						on.reads = [...(on.reads ?? []), structuredClone(read)];
+					return { group: id, line: null };
+				},
+				redo: (on) => {
+					removeGroups(on, [id]);
+					return null;
+				},
+			};
+		});
+	}
+
+	/** Take a line from the page. Its block stays, though it was the last one in it. */
+	removeLine(page: ImageDocument, { id }: Line): void {
+		void this.#make(page, (on) => {
+			const line = $state.snapshot(lineOn(on, id));
+			const inBlock = on.groups.find(({ lineIds }) => lineIds.includes(id));
+			if (!line || !inBlock) return null;
+			const [group, at] = [inBlock.id, inBlock.lineIds.indexOf(id)];
+			return {
+				undo: (on) => {
+					const block = groupOn(on, group);
+					if (!block) return null;
+					block.lineIds.splice(at, 0, id);
+					on.lines.push(structuredClone(line));
+					return { group, line: id };
+				},
+				redo: (on) => {
+					const block = groupOn(on, group);
+					if (block) block.lineIds = block.lineIds.filter((each) => each !== id);
+					on.lines = on.lines.filter((line) => line.id !== id);
+					return null;
+				},
+			};
+		});
+	}
+
+	/**
+	 * Give a block another box, or a line which has one of its own. The text stays that of the box before, until it is
+	 * read again.
+	 */
+	reshape(page: ImageDocument, where: Changed, to: Rect): void {
+		void this.#make(page, (on) => {
+			const [group, line] = [groupOn(on, where.group), lineOn(on, where.line)];
+			if (!group || (where.line !== null && !line)) return null;
+			const now = $state.snapshot(line ?? group) as Line & LineGroup;
+			const { reshaped, rect } = now;
+			const put =
+				(box: Rect | undefined, reshaped: boolean | undefined) =>
+				(on: Content): Changed | null => {
+					const [group, line] = [groupOn(on, where.group), lineOn(on, where.line)];
+					if (line) Object.assign(line, { bbox: structuredClone(box), reshaped });
+					else if (group) {
+						group.reshaped = reshaped;
+						if (box) resize(group, linesOf(on, group), box);
+						else group.rect = undefined;
+					}
+					return where;
+				};
+			return {
+				undo: put(line ? now.bbox : rect, reshaped),
+				redo: put(line ? movedTo(now.bbox, to) : to, true),
+			};
+		});
+	}
+
+	/**
+	 * Make the page's scan into the pages that these parts of it are, or with none into one page, the scan as it is. What
+	 * was read on it goes along, but for the lines that stand on none of them (`linesOutside`). Nothing is done while one
+	 * of its pages is read: that is written on the page as it is.
+	 */
+	arrange(page: ImageDocument, parts: readonly Part[], byHand = true): void {
+		if (library.isRead(page)) return;
+		let other = library.scanState(page);
+		const [{ page: first }, right] = other;
+		library.arrange(page, parts);
+		// The changes of a right page go with it: another one in its place knows nothing of them.
+		if (right) this.#histories.delete(right.page);
+		if (byHand) first.arrangedByHand = true;
+		const swap = (): null => {
+			const now = library.scanState(first);
+			library.putScan(other);
+			other = now;
+			return null;
+		};
+		// Nobody misses the way back to a scan with nothing on it, which is there with one press of a button.
+		const blank = other.every(({ content }) => content.groups.length === 0);
+		if (byHand || !blank || this.#of(first).done.length > 0)
+			void this.#did(first, { undo: swap, redo: swap, ofScan: true });
+		else library.changed(first);
+	}
+
+	/** The page is about to be read. Until `readAgain`, only what is changed meanwhile goes back. */
+	beforeReading(page: ImageDocument): void {
+		this.#histories.set(page, { done: [], undone: [], before: this.#of(page).done });
+		this.#leaveBehind(page, { undone: true });
+	}
+
+	/** Whether something was changed on the text that is being read, and not on the former text. */
+	changedWhileRead(page: ImageDocument): boolean {
+		return this.#of(page).done.some(({ former }) => !former);
+	}
+
+	/** The reading has ended; `former`: what stood on the page before it, `isBack`: and stands there again. */
+	readAgain(page: ImageDocument, former: Content, isBack: boolean): void {
+		const { done, undone, before = [] } = this.#of(page);
+		const ofFormer = done.flatMap(({ former }) => former ?? []);
+		const ofNew = done.filter(({ former }) => !former);
+		const set = (steps: readonly Step[], undone: readonly Step[] = []) =>
+			this.#histories.set(page, { done: steps.slice(-KEPT), undone });
+		if (isBack) return set([...before, ...ofFormer]);
+		// What was taken back of both is not made again on the one that is left.
+		const again = undone.some(({ former }) => former) ? [] : undone;
+		if (former.groups.length > 0) {
+			let other = former;
+			const swap = (on: Content): null => {
+				const now = contentOf(on);
+				putBack(on, other);
+				other = now;
+				return null;
+			};
+			// It comes under the changes that were made to its text.
+			return set([...before, ...ofFormer, { undo: swap, redo: swap }, ...ofNew], again);
+		}
+		if (page.groups.length === 0) return set([...before, ...done], again);
+		// Nobody means to lose the first text of a page by taking back what was done before it was there.
+		set(ofNew, again);
+		this.#leaveBehind(page, { done: true, undone: true });
+	}
+
+	/**
+	 * Something new is on the page. Where it is the right one of an opening, the changes that made the scan into its
+	 * pages are the left one's, and would take it away: they are let go of.
+	 */
+	#leaveBehind(page: ImageDocument, what: { done?: true; undone: true }): void {
+		const [first] = library.pagesBeside(page);
+		if (!first || first === page) return;
+		const { done, undone, ...rest } = this.#of(first);
+		this.#histories.set(first, {
+			...rest,
+			done: what.done ? sinceArranged(done) : done,
+			undone: sinceArranged(undone),
+		});
+	}
+
+	#of(page: ImageDocument): History {
+		return this.#histories.get(page) ?? NONE;
+	}
+
+	/** Make a change, or take it back: on the page, and on the former text where that has the same. */
+	#go(way: 'undo' | 'redo', step: Step, page: ImageDocument): Changed | null {
+		const former = library.formerOf(page);
+		if (former) step.former?.[way](former);
+		return step[way](page);
+	}
+
+	/** Make a change that is `changeOf` a page, where it is one. Resolves when it is kept, or cannot be. */
+	#make(page: ImageDocument, changeOf: (on: Content) => Step | null): Promise<boolean> | undefined {
+		const before = library.formerOf(page);
+		const [here, former] = [changeOf(page), before && changeOf(before)];
+		if (!here && !former) return;
+		const step = { ...(here ?? NOTHING), ...(former && { former }) };
+		this.#go('redo', step, page);
+		return this.#did(page, step);
+	}
+
+	#did(page: ImageDocument, step: Step): Promise<boolean> {
+		const { done, before } = this.#of(page);
+		// While it is read none is dropped: the first of them follows on what was done before.
+		const all = before ? [...done, step] : [...done, step].slice(-KEPT);
+		this.#histories.set(page, { done: all, undone: [], ...(before && { before }) });
+		this.#leaveBehind(page, { undone: true });
+		return this.#keep(page);
+	}
+
+	/** At once, and not with the next words that are read: it is a person's work. */
+	#keep(page: ImageDocument): Promise<boolean> {
+		library.changed(page);
+		return library.keepNow();
+	}
+}
+
+export const edits = new Edits();

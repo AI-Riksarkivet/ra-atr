@@ -1,0 +1,426 @@
+<script lang="ts">
+	// A volume's pages side by side: what was read on each, which are left, and where a word was found. Pages picked
+	// here are read or exported together.
+	import { tick, untrack } from 'svelte';
+	import { Button } from '@ui-kit/core/button';
+	import * as Empty from '@ui-kit/core/empty';
+	import { SearchInput } from '@ui-kit/core/search-input';
+	import { StateStrip } from '@ui-kit/core/state-strip';
+	import { Download, ScanText, Square } from '@lucide/svelte';
+	import EngineState from '#lib/engine/EngineState.svelte';
+	import { amountOf, partOf } from '#lib/amounts.ts';
+	import { engine } from '#lib/engine/engine.svelte.ts';
+	import type { Outcome } from '#lib/engine/outcome.svelte.ts';
+	import { reading } from '#lib/engine/reading.svelte.ts';
+	import { t } from '#lib/i18n.svelte.ts';
+	import { GALLERY_KEYS, keyIn, takesKeys } from '#lib/keys.ts';
+	import { scanName, titleOf, type Volume } from '#lib/library/library.svelte.ts';
+	import { opened } from '#lib/opened.ts';
+	import { byScan, usualShape } from '#lib/scans/pages.ts';
+	import { scans } from '#lib/scans/scans.svelte.ts';
+	import type { ImageDocument } from '#lib/types.ts';
+	import { bringIntoView } from '#lib/ui/into-view.ts';
+	import { Near } from '#lib/ui/near.ts';
+	import { holds, isOpen } from '#lib/ui/range-filter/index.ts';
+	import { tip } from '#lib/ui/tips/index.ts';
+	import ExportDialog from './ExportDialog.svelte';
+	import FilterButton from './FilterButton.svelte';
+	import GalleryLook from './GalleryLook.svelte';
+	import { choicesFor, layoutOf, nextTo } from './gallery-layout.ts';
+	import { galleryOf } from './gallery-state.svelte.ts';
+	import KindChips from './KindChips.svelte';
+	import { look } from './look.svelte.ts';
+	import { PageFacts } from './page-facts.svelte.ts';
+	import { TONES } from './PageMark.svelte';
+	import { downloadFirst, readPages, volumeLabel } from './read.ts';
+	import ScanArranger from './ScanArranger.svelte';
+	import ScansMenu from './ScansMenu.svelte';
+	import ScanTile from './ScanTile.svelte';
+	import SimilarWords from './SimilarWords.svelte';
+	import TextRanges from './TextRanges.svelte';
+	import VolumeDetails from './VolumeDetails.svelte';
+
+	let { volume }: { volume: Volume } = $props();
+
+	const RESULTS: readonly Outcome[] = ['unread', 'cover', 'read', 'partly', 'failed'];
+
+	const filterId = $props.id();
+	const gallery = $derived(galleryOf(volume));
+	let exporting = $state(false);
+	/** The page whose scan is being cut or cropped, over the gallery. */
+	let arranging = $state.raw<ImageDocument | null>(null);
+	let list = $state<HTMLElement>();
+
+	const wanted = $derived(gallery.query.trim());
+	/** They stay when other pages come and go: they come in their hundreds while a folder's scans are cut. */
+	const known = new WeakMap<ImageDocument, PageFacts>();
+	const facts = $derived(volume.pages.map(factsOf));
+	const states = $derived(
+		RESULTS.map((value) => ({
+			value,
+			label: t(`page.status.${value}`),
+			count: facts.filter(({ result }) => result === value).length,
+			tone: TONES[value],
+		})).filter(({ value, count }) => count > 0 || gallery.show.includes(value)),
+	);
+	/** On how many pages there is a block of each kind. */
+	const kinds = $derived.by(() => {
+		const on = new Map<string, number>();
+		for (const each of facts) for (const kind of each.kinds) on.set(kind, (on.get(kind) ?? 0) + 1);
+		return on;
+	});
+	/** The pages that are asked for by what their reading has come to, by what is on them, and by the search. */
+	const found = $derived(
+		facts.filter(
+			(each) =>
+				(gallery.show.length === 0 || gallery.show.some((result) => result === each.result)) &&
+				(gallery.kinds.length === 0 || gallery.kinds.some((kind) => each.kinds.has(kind))) &&
+				(!wanted || String(each.pageNumber) === wanted || each.text.has(wanted)),
+		),
+	);
+	const sure = $derived(within('certainty', found));
+	const long = $derived(within('length', found));
+	/** Of those that the other range lets through. */
+	const spread = $derived({
+		certainty: long.flatMap(({ certainty }) => certainty ?? []),
+		length: sure.flatMap(({ length }) => length ?? []),
+	});
+	/** Why no page says how sure the model was. */
+	const missing = $derived.by(() => {
+		if (facts.some(({ certainty }) => certainty !== null)) return null;
+		return facts.some(({ length }) => length !== null) ? 'notSent' : 'unread';
+	});
+	const shown = $derived(within('length', sure));
+	const pages = $derived(shown.map(({ page }) => page));
+	/** The tiles, one a scan. */
+	const cells = $derived(byScan(shown));
+	const chosen = $derived(volume.pages.filter((page) => gallery.picked.has(page.id)));
+	const unread = $derived(reading.unread(volume.pages).length);
+	/** Of the picked pages: those to read, and those that would be read again. */
+	const fresh = $derived(reading.unread(chosen, true));
+	const again = $derived(chosen.filter((page) => reading.readIn([page]) > 0));
+	const download = $derived.by(() => {
+		const size = downloadFirst();
+		return size ? tip(t('read.loads', { size })) : {};
+	});
+	/** The search has found something in a text, not only a page's number: then all the tiles have room for that. */
+	const finds = $derived(wanted !== '' && shown.some(({ text }) => text.has(wanted)));
+	/** All of the volume is asked for: the button that did it stops it. */
+	const stops = $derived(reading.busy && unread === 0);
+
+	/** Those that its range lets through. Unless it is set, what it is about is not worked out for the whole volume. */
+	function within(what: 'certainty' | 'length', facts: PageFacts[]): PageFacts[] {
+		const range = gallery.ranges[what];
+		return isOpen(range) ? facts : facts.filter((each) => holds(range, each[what]));
+	}
+
+	function factsOf(page: ImageDocument): PageFacts {
+		const facts = known.get(page) ?? new PageFacts(page);
+		known.set(page, facts);
+		return facts;
+	}
+
+	async function readPicked(pages: readonly ImageDocument[]): Promise<void> {
+		if (await readPages(pages, true)) gallery.picked.clear();
+	}
+
+	/** The page that a person comes back from. */
+	const last = $derived(opened.lastOf(volume));
+
+	// A folder's scans are made into their pages while the person looks round. An archive is asked only for what is seen.
+	const here = $derived(
+		volume.kind === 'files' ? byScan(volume.pages).filter(([{ thumbUrl }]) => thumbUrl).length : 0,
+	);
+	$effect(() => {
+		void scans.automatic;
+		if (here > 0) untrack(() => scans.seeAhead(volume));
+	});
+
+	// One that was picked before it was cut was picked with both of its pages.
+	$effect(() => {
+		for (const [first, right] of byScan(volume.pages)) if (right) gallery.wasCut(first, right);
+	});
+
+	async function arranged({ id }: ImageDocument): Promise<void> {
+		arranging = null;
+		await tick();
+		list?.querySelector<HTMLElement>(`[data-arrange="${CSS.escape(id)}"]`)?.focus();
+	}
+
+	/** The tiles that are made when they come near, but for as many around the first that a person sees. */
+	const near = new Near();
+	const AT_FIRST = 24;
+	const start = $derived(
+		Math.max(0, last ? cells.findIndex((cell) => cell.some((of) => of.page === last)) : 0),
+	);
+
+	/** The size of what scrolls. */
+	let [width, height] = $state([0, 0]);
+	const view = $derived({
+		width,
+		height,
+		rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+	});
+	const layout = $derived(
+		layoutOf(view, {
+			columns: look.columns,
+			shape: usualShape(byScan(volume.pages)),
+			named: scanName(volume.pages[0], volume) !== undefined,
+			finds,
+		}),
+	);
+
+	/** The scan that stays where it is while the number of columns is tried out, and how far down that left the list. */
+	let held: { row: HTMLElement; at: number } | null = null;
+
+	async function show(columns: number | null): Promise<void> {
+		const around = list?.parentElement;
+		if (!list || !around) return;
+		if (held?.at !== around.scrollTop || !held.row.isConnected) {
+			const { top } = around.getBoundingClientRect();
+			const row = [...list.children].find((row) => {
+				const box = row.getBoundingClientRect();
+				return (box.top + box.bottom) / 2 > top;
+			}) as HTMLElement | undefined;
+			held = row ? { row, at: 0 } : null;
+		}
+		look.columns = columns;
+		await tick();
+		if (!held) return;
+		bringIntoView(held.row, 'start');
+		held.at = around.scrollTop;
+	}
+
+	function onkeydown(e: KeyboardEvent): void {
+		if (e.defaultPrevented || arranging || takesKeys(e.target)) return;
+		const key = keyIn(GALLERY_KEYS, e);
+		if (!key) return;
+		e.preventDefault();
+		void show(key === 'fit' ? null : nextTo(layout.columns, key === 'larger', choicesFor(view)));
+	}
+
+	function pick(page: ImageDocument, row: boolean): void {
+		const { picked, from } = gallery;
+		const [a, b] = [from, page.id].map((id) => pages.findIndex((each) => each.id === id));
+		if (row && a >= 0) gallery.pick(pages.slice(Math.min(a, b), Math.max(a, b) + 1));
+		else if (!picked.delete(page.id)) gallery.pick([page]);
+		gallery.from = page.id;
+	}
+</script>
+
+<svelte:window {onkeydown} />
+
+<div class="relative flex min-h-0 flex-1 flex-col">
+	<div class="flex min-h-0 flex-1 flex-col" inert={arranging !== null} data-gallery>
+		<h1 class="sr-only">{titleOf(volume)}</h1>
+		<div
+			class="border-sidebar-border bg-sidebar flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b px-2 py-1"
+			role="toolbar"
+			aria-label={t('gallery.tools')}
+		>
+			<SearchInput
+				bind:value={gallery.query}
+				label={t('gallery.search')}
+				clearLabel={t('search.clear')}
+				{...tip(t('search.how'))}
+				class="max-sm:w-auto max-sm:min-w-40 max-sm:flex-1"
+			/>
+			<FilterButton
+				bind:open={gallery.filterOpen}
+				controls={filterId}
+				asked={Object.values(gallery.ranges).filter((range) => !isOpen(range)).length +
+					gallery.kinds.length}
+				onclear={() => gallery.clearFilter()}
+			/>
+			{#if states.length > 1}
+				<StateStrip
+					items={states}
+					bind:pressed={
+						() => [...gallery.show],
+						(show) => (gallery.show = RESULTS.filter((r) => show.includes(r)))
+					}
+					label={t('gallery.show')}
+					size="sm"
+					class="max-sm:[&_button]:gap-1.5 max-sm:[&_button]:px-1.5"
+				/>
+			{/if}
+			{#if pages.length < volume.pages.length}
+				<span class="text-muted-foreground text-xs tabular-nums" data-gallery-count
+					>{partOf('pages', pages.length, volume.pages.length)}</span
+				>
+			{/if}
+			<!-- On a phone a row of its own, in which the buttons come first and the scans have what is left. -->
+			<div class="flex items-center gap-2 max-sm:w-full sm:contents">
+				{#if reading.pages.length > 0 && chosen.length === 0}
+					<!-- The app's header says it where there is room. -->
+					<p class="text-muted-foreground min-w-0 pl-1.5 text-xs tabular-nums sm:hidden">
+						{reading.howFar}
+					</p>
+				{/if}
+				<div
+					class={[
+						'min-w-0 sm:contents',
+						(chosen.length > 0 || reading.pages.length > 0) && 'max-sm:hidden',
+					]}
+				>
+					<ScansMenu {volume} />
+				</div>
+				<div
+					class={[
+						'ml-auto flex flex-wrap items-center gap-2 max-sm:justify-end',
+						chosen.length === 0 && 'shrink-0',
+					]}
+				>
+					<GalleryLook now={layout.columns} choices={choicesFor(view)} onchoose={show} />
+					{#if chosen.length > 0}
+						<span class="text-sm tabular-nums">{amountOf('gallery.picked', chosen.length)}</span>
+						<Button variant="ghost" size="sm" onclick={() => gallery.picked.clear()}
+							>{t('gallery.unpick')}</Button
+						>
+						{#if again.length > 0}
+							<Button
+								variant="secondary"
+								size="sm"
+								{...download}
+								onclick={() => readPicked(again)}
+								data-action="read-picked-again"
+								>{t('gallery.readAgain', { n: again.length })}</Button
+							>
+						{/if}
+						{#if fresh.length > 0}
+							<Button
+								size="sm"
+								{...download}
+								onclick={() => readPicked(fresh)}
+								data-action="read-picked"
+							>
+								<ScanText data-icon="inline-start" />
+								{t('gallery.readPicked', { n: fresh.length })}
+							</Button>
+						{/if}
+					{:else if unread > 0 || stops}
+						<Button
+							variant={reading.busy ? 'secondary' : 'default'}
+							size="sm"
+							{...stops ? {} : download}
+							onclick={({ detail }: MouseEvent) => {
+								if (!stops) void readPages(reading.unread(volume.pages));
+								// The second click of two that were meant for the reading.
+								else if (detail < 2) reading.stop();
+							}}
+							data-action={stops ? 'stop' : 'read-volume'}
+						>
+							{#if stops}
+								<Square data-icon="inline-start" fill="currentColor" />{t('read.stop')}
+							{:else}
+								<ScanText data-icon="inline-start" />
+								{volumeLabel(volume.pages)}
+							{/if}
+						</Button>
+					{/if}
+					<Button
+						variant="secondary"
+						size="sm"
+						disabled={reading.readIn(volume.pages) === 0}
+						onclick={() => (exporting = true)}
+						data-action="export"
+						><Download data-icon="inline-start" /><span class="max-sm:sr-only">{t('export')}</span
+						></Button
+					>
+				</div>
+			</div>
+		</div>
+		{#if gallery.filterOpen}
+			<div
+				id={filterId}
+				class="border-sidebar-border bg-sidebar grid shrink-0 grid-cols-2 gap-x-6 gap-y-1 border-b px-3 pt-2 pb-1 lg:grid-cols-[repeat(2,minmax(0,18rem))_minmax(0,1fr)]"
+				data-gallery-filter
+			>
+				<TextRanges of="page" {missing} {spread} bind:ranges={gallery.ranges} />
+				{#if kinds.size > 1 || gallery.kinds.length > 0}
+					<div class="col-span-2 flex flex-col gap-1 text-xs lg:col-span-1">
+						<span>{t('kinds')}</span>
+						<div class="-mx-1.5">
+							<KindChips
+								found={kinds}
+								bind:asked={gallery.kinds}
+								label={t('gallery.kinds')}
+								count={(n) => amountOf('pages', n)}
+							/>
+						</div>
+					</div>
+				{/if}
+			</div>
+		{/if}
+		{#if ['loading', 'asking', 'failed'].includes(engine.told)}
+			<div class="border-border border-b px-4 py-3">
+				<div class="max-w-md"><EngineState apart stops={!stops} /></div>
+			</div>
+		{/if}
+
+		<!-- The room for a scroll bar is kept: the pictures would grow without one, and it would come and go. -->
+		<div
+			class="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]"
+			bind:clientWidth={width}
+			bind:clientHeight={height}
+		>
+			{#if pages.length === 0}
+				<Empty.Root class={wanted ? 'pt-16 pb-2' : 'h-full'}>
+					<Empty.Header>
+						<Empty.Title>{t('gallery.none')}</Empty.Title>
+					</Empty.Header>
+					<Button variant="secondary" size="sm" onclick={() => gallery.showAll()}
+						>{t('filter.clear')}</Button
+					>
+				</Empty.Root>
+			{:else}
+				<!-- All rows are equally high: one whose tiles are not made yet has the height that it will have. -->
+				<ul
+					class="mx-auto grid gap-3 p-3"
+					style:grid-template-columns="repeat({layout.columns}, minmax(0, 1fr))"
+					style:grid-auto-rows="{layout.height}px"
+					style:max-width="{layout.width}px"
+					style:--rows={layout.rows.map((high) => `${high}px`).join(' ')}
+					aria-label={t('strip.label')}
+					bind:this={list}
+				>
+					{#each cells as cell, i (cell[0].page.id)}
+						<li
+							class={[
+								'group/scan @container/scan relative isolate grid scroll-my-3 grid-rows-(--rows) [content-visibility:auto]',
+								cell.length > 1 && 'grid-cols-2',
+							]}
+							data-scan={cell[0].page.id}
+							{@attach near.row}
+						>
+							{#if near.has(cell[0].page.id) || Math.abs(i - start) < AT_FIRST}
+								<ScanTile
+									facts={cell}
+									name={scanName(cell[0].page, volume)}
+									high={near.isHere(cell[0].page.id) ? layout.picture.height : 0}
+									{finds}
+									query={wanted}
+									{last}
+									picked={gallery.picked}
+									picking={chosen.length > 0}
+									onpick={pick}
+									onarrange={() => (arranging = cell[0].page)}
+								/>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+			<SimilarWords bind:query={gallery.query} {finds} />
+		</div>
+		<VolumeDetails {volume} />
+	</div>
+	{#if arranging}
+		{const page = $derived(arranging)}
+		<div class="bg-background absolute inset-0 z-10 flex flex-col">
+			<ScanArranger {page} onclose={() => arranged(page)} />
+		</div>
+	{/if}
+</div>
+
+<ExportDialog bind:open={exporting} {volume} {chosen} />

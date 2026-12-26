@@ -1,0 +1,477 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { partsOf } from '@ra-atr/document';
+import type { ImageDocument, Line } from '#lib/types.ts';
+import { contentOf, putBack } from './content.ts';
+import { edits } from './edits.svelte.ts';
+import { library, type Volume } from './library.svelte.ts';
+
+const size = { width: 2000, height: 1000 };
+const halves = partsOf({ as: 'pages', turn: 0, at: 0.5 }, size);
+
+const line = (id: number, x: number): Line => ({
+	id,
+	bbox: { x, y: 100, w: 400, h: 40, confidence: 0.9 },
+	text: `line ${id}`,
+	confidence: 0.8,
+	complete: true,
+});
+
+let volume: Volume;
+let page: ImageDocument;
+
+beforeEach(() => {
+	library.remove('R1');
+	const pages = [1, 2, 3].map((number) => ({ number, size }));
+	volume = library.addArchive({ id: 'R1', title: 'Volume', pages });
+	page = volume.pages[1];
+	page.lines = [line(0, 100), line(1, 200), line(2, 1300)];
+	page.groups = [
+		{ id: 'group-1', name: 'left', lineIds: [0, 1], collapsed: false },
+		{ id: 'group-2', name: 'right', lineIds: [2], collapsed: false },
+	];
+	[page.lineCounter, page.groupCounter] = [3, 2];
+});
+
+const texts = ({ lines }: ImageDocument) => lines.map(({ text }) => text);
+const ids = () => volume.pages.map(({ id }) => id);
+
+describe('a correction', () => {
+	it('is taken back and made again', () => {
+		const before = contentOf(page);
+		edits.write(page, page.lines[1], 'corrected');
+		expect(page.lines[1]).toMatchObject({ text: 'corrected', edited: true, read: 'line 1' });
+		const after = contentOf(page);
+		expect(edits.undo(page)).toEqual({ group: 'group-1', line: 1 });
+		expect(contentOf(page)).toEqual(before);
+		edits.redo(page);
+		expect(contentOf(page)).toEqual(after);
+		expect(edits.canRedo(page)).toBe(false);
+	});
+
+	it('that writes what was there says that it is right', () => {
+		edits.write(page, page.lines[0], 'line 0');
+		expect(page.lines[0]).toMatchObject({ text: 'line 0', checked: true });
+		expect(page.lines[0].edited).toBeUndefined();
+	});
+
+	it('leaves the words where they are shown, until they are laid on the ink again', () => {
+		const words = ['Kära', 'Svster'].map((text, i) => ({
+			text,
+			bbox: { x: 100 * i, y: 100, w: 90, h: 40 },
+		}));
+		Object.assign(page.lines[1], { text: 'Kära Svster', words, placed: true });
+		edits.write(page, page.lines[1], 'Kära Syster');
+		expect(page.lines[1]).toMatchObject({ placed: true, stale: true });
+		expect(page.lines[1].words?.map(({ text, bbox }) => [text, bbox.x])).toEqual([
+			['Kära', 0],
+			['Syster', 100],
+		]);
+		edits.undo(page);
+		expect(page.lines[1]).toMatchObject({ placed: true, words });
+		expect(page.lines[1].stale).toBeUndefined();
+	});
+
+	it('back to what the model read is no correction any more', () => {
+		edits.write(page, page.lines[0], 'other');
+		edits.write(page, page.lines[0], 'line 0');
+		expect(page.lines[0]).toMatchObject({ text: 'line 0', checked: true });
+		expect([page.lines[0].edited, page.lines[0].read]).toEqual([undefined, undefined]);
+	});
+});
+
+it('a volume that is opened again has nothing to take back', () => {
+	edits.write(page, page.lines[0], 'corrected');
+	edits.arrange(volume.pages[0], halves);
+	edits.undo(page);
+	library.remove('R1');
+	const pages = [1, 2, 3].map((number) => ({ number, size }));
+	for (const page of library.addArchive({ id: 'R1', title: 'Volume', pages }).pages)
+		expect([edits.canUndo(page), edits.canRedo(page)]).toEqual([false, false]);
+});
+
+describe('a correction that the window closes on', () => {
+	let kept: Map<string, string>;
+	/** What the browser's database has of the page when the next visit starts. */
+	const nextVisit = (lines: Line[]) => {
+		page.lines = lines;
+		edits.takeUp();
+	};
+
+	beforeEach(() => {
+		kept = new Map();
+		vi.stubGlobal('localStorage', {
+			getItem: (name: string) => kept.get(name) ?? null,
+			setItem: (name: string, value: string) => kept.set(name, value),
+			removeItem: (name: string) => kept.delete(name),
+		});
+	});
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+	});
+
+	it('before it is kept is taken up by the next visit, and can be taken back there', () => {
+		vi.spyOn(library, 'keepNow').mockReturnValue(new Promise(() => {}));
+		edits.write(page, page.lines[1], 'corrected');
+		nextVisit([line(0, 100), line(1, 200), line(2, 1300)]);
+		expect(page.lines[1]).toMatchObject({ text: 'corrected', edited: true, read: 'line 1' });
+		edits.undo(page);
+		expect(texts(page)).toEqual(['line 0', 'line 1', 'line 2']);
+	});
+
+	it('leaves nothing to take up once it is kept', async () => {
+		const keepNow = vi.spyOn(library, 'keepNow');
+		keepNow.mockResolvedValueOnce(false);
+		edits.write(page, page.lines[1], 'not kept');
+		await keepNow.mock.results[0].value;
+		expect(kept.size).toBe(1);
+		keepNow.mockResolvedValueOnce(true);
+		edits.write(page, page.lines[1], 'corrected');
+		await vi.waitUntil(() => kept.size === 0);
+		nextVisit([line(0, 100), line(1, 200), line(2, 1300)]);
+		expect(texts(page)).toEqual(['line 0', 'line 1', 'line 2']);
+	});
+
+	it('before a later one is kept is not all that is taken up', async () => {
+		const first = Promise.withResolvers<boolean>();
+		vi.spyOn(library, 'keepNow').mockReturnValueOnce(first.promise);
+		edits.write(page, page.lines[1], 'corrected');
+		vi.spyOn(library, 'keepNow').mockReturnValue(new Promise(() => {}));
+		edits.write(page, page.lines[1], 'once more');
+		first.resolve(true);
+		await new Promise((resolve) => setTimeout(resolve));
+		nextVisit([line(0, 100), { ...line(1, 200), text: 'corrected' }]);
+		expect(texts(page)).toEqual(['line 0', 'once more']);
+	});
+
+	it('is let go of where another text stands there by then', () => {
+		vi.spyOn(library, 'keepNow').mockReturnValue(new Promise(() => {}));
+		edits.write(page, page.lines[1], 'corrected');
+		nextVisit([line(0, 100), { ...line(1, 200), text: 'read again' }]);
+		expect(texts(page)).toEqual(['line 0', 'read again']);
+		expect(kept.size).toBe(0);
+	});
+});
+
+describe('while the page is read', () => {
+	/** It is being read, line by line in the regions that it has, with this in their place so far. */
+	const begin = (of: ImageDocument, ...lines: Line[]) => {
+		library.hold(of);
+		edits.beforeReading(of);
+		of.lines = lines;
+		for (const group of of.groups) group.lineIds = [];
+		if (of.groups[0]) of.groups[0].lineIds = lines.map(({ id }) => id);
+	};
+	/** The reading is over; `isBack`: it has come to nothing, and the former text is there again. */
+	const end = (of: ImageDocument, isBack = false) => {
+		const former = library.formerOf(of)!;
+		if (isBack) putBack(of, former);
+		edits.readAgain(of, former, isBack);
+		library.release(of);
+	};
+	const read = [line(3, 100), line(4, 200)];
+
+	it('a correction of its former text is there again when nothing comes of the reading', () => {
+		// The line that they are at gives way before they are done with it.
+		const [, at] = page.lines;
+		begin(page);
+		edits.write(page, at, 'corrected');
+		expect(texts(page)).toEqual([]);
+		end(page, true);
+		expect(texts(page)).toEqual(['line 0', 'corrected', 'line 2']);
+		expect(edits.undo(page)).toEqual({ group: 'group-1', line: 1 });
+		expect(texts(page)).toEqual(['line 0', 'line 1', 'line 2']);
+		expect(edits.canUndo(page)).toBe(false);
+	});
+
+	it('the way back leads through the new text to the former one, and what was changed in each', () => {
+		edits.write(page, page.lines[0], 'before');
+		library.hold(page);
+		edits.beforeReading(page);
+		expect(edits.canUndo(page)).toBe(false);
+		edits.write(page, page.lines[1], 'corrected');
+		page.lines = structuredClone(read);
+		[page.groups[0].lineIds, page.groups[1].lineIds] = [[3], [4]];
+		edits.write(page, page.lines[0], 'new');
+		expect(edits.changedWhileRead(page)).toBe(true);
+		end(page);
+		const seen = [texts(page).join()];
+		while (edits.canUndo(page)) {
+			edits.undo(page);
+			seen.push(texts(page).join());
+		}
+		expect(seen).toEqual([
+			'new,line 4',
+			'line 3,line 4',
+			'before,corrected,line 2',
+			'before,line 1,line 2',
+			'line 0,line 1,line 2',
+		]);
+		while (edits.canRedo(page)) edits.redo(page);
+		expect(texts(page)).toEqual(['new', 'line 4']);
+	});
+
+	it.each([true, false])('what is taken back meanwhile is taken back in both: %s', (isBack) => {
+		library.hold(page);
+		edits.beforeReading(page);
+		edits.write(page, page.lines[1], 'corrected');
+		edits.undo(page);
+		expect(edits.canRedo(page)).toBe(true);
+		end(page, isBack);
+		expect(texts(page)).toEqual(['line 0', 'line 1', 'line 2']);
+		expect(edits.canRedo(page)).toBe(false);
+		// The reading itself is the only thing to take back, where it came to something.
+		expect(edits.canUndo(page)).toBe(!isBack);
+	});
+
+	it('a region that is removed from both comes back into each once', () => {
+		begin(page, ...structuredClone(read));
+		edits.remove(page, page.groups[1]);
+		edits.rename(page, page.groups[0], 'Named');
+		expect(library.formerOf(page)?.groups.map(({ name }) => name)).toEqual(['Named']);
+		for (const _ of [1, 2]) edits.undo(page);
+		expect(library.formerOf(page)?.groups.map(({ name }) => name)).toEqual(['left', 'right']);
+		expect(page.groups.map(({ name }) => name)).toEqual(['left', 'right']);
+		end(page, true);
+		expect(page.groups.map(({ lineIds }) => lineIds)).toEqual([[0, 1], [2]]);
+		expect(texts(page).toSorted()).toEqual(['line 0', 'line 1', 'line 2']);
+	});
+
+	it('its first text is not lost by taking back what was done before it was there', () => {
+		edits.remove(page, page.groups[0]);
+		edits.remove(page, page.groups[0]);
+		begin(page);
+		page.groups = [{ id: 'group-3', name: 'Text', lineIds: [3, 4], collapsed: false }];
+		page.lines = structuredClone(read);
+		end(page);
+		expect(edits.canUndo(page)).toBe(false);
+		edits.write(page, page.lines[0], 'corrected');
+		edits.undo(page);
+		expect(edits.canUndo(page)).toBe(false);
+	});
+
+	it('that finds nothing on it, all that was done before can be taken back still', () => {
+		for (const _ of [1, 2]) edits.remove(page, page.groups[0]);
+		begin(page);
+		end(page);
+		for (const _ of [1, 2]) edits.undo(page);
+		expect(texts(page).toSorted()).toEqual(['line 0', 'line 1', 'line 2']);
+	});
+
+	it('its scan is not made into other pages, nor is that taken back', () => {
+		const blank = volume.pages[0];
+		edits.arrange(blank, halves);
+		const [left, right] = library.pagesBeside(blank);
+		begin(right);
+		edits.arrange(left, []);
+		expect(library.pagesBeside(left)).toHaveLength(2);
+		expect([edits.canUndo(left), edits.canUndo(right)]).toEqual([false, false]);
+		end(right);
+		expect(edits.canUndo(left)).toBe(true);
+		edits.undo(left);
+		expect(library.pagesBeside(left)).toHaveLength(1);
+		// A new reading is a change like any other: what was taken back before it is not made again.
+		begin(left);
+		expect(edits.canRedo(left)).toBe(false);
+	});
+
+	it('the cut is not taken back from under what was read on the right page since', () => {
+		const blank = volume.pages[0];
+		edits.arrange(blank, halves);
+		const [left, right] = library.pagesBeside(blank);
+		begin(right);
+		right.groups = [{ id: 'group-1', name: 'Text', lineIds: [3, 4], collapsed: false }];
+		right.lines = structuredClone(read);
+		end(right);
+		expect([edits.canUndo(left), edits.canUndo(right)]).toEqual([false, false]);
+		expect(library.pagesBeside(left)).toHaveLength(2);
+	});
+});
+
+describe('a block that is removed', () => {
+	it('leaves the record of its reading to another one that this wrote', () => {
+		const rect = { x: 0, y: 0, w: 2000, h: 1000 };
+		const groupIds = ['group-1', 'group-2'];
+		page.reads = [{ id: 'read-1', rect, whole: true, status: 'done', groupIds }];
+		for (const group of page.groups) group.readId = 'read-1';
+		const records = () => page.reads?.map(({ id }) => id);
+		edits.remove(page, page.groups[0]);
+		expect(records()).toEqual(['read-1']);
+		edits.remove(page, page.groups[0]);
+		expect(records()).toEqual([]);
+		for (const _ of groupIds) {
+			edits.undo(page);
+			expect(records()).toEqual(['read-1']);
+		}
+	});
+
+	it('comes back in its place with its lines', () => {
+		const before = contentOf(page);
+		edits.remove(page, page.groups[0]);
+		expect(texts(page)).toEqual(['line 2']);
+		edits.undo(page);
+		expect(contentOf(page)).toMatchObject({ groups: before.groups });
+		expect(texts(page).toSorted()).toEqual(['line 0', 'line 1', 'line 2']);
+	});
+});
+
+describe('a line that is removed', () => {
+	it('comes back in its place in its block', () => {
+		const before = contentOf(page);
+		edits.removeLine(page, page.lines[0]);
+		expect(texts(page)).toEqual(['line 1', 'line 2']);
+		expect(page.groups[0].lineIds).toEqual([1]);
+		expect(edits.undo(page)).toEqual({ group: 'group-1', line: 0 });
+		expect(contentOf(page)).toMatchObject({ groups: before.groups });
+		expect(texts(page).toSorted()).toEqual(['line 0', 'line 1', 'line 2']);
+		edits.redo(page);
+		expect(page.groups[0].lineIds).toEqual([1]);
+	});
+
+	it('leaves its block, though it was the last one in it', () => {
+		edits.removeLine(page, page.lines[2]);
+		expect(page.groups.map(({ lineIds }) => lineIds)).toEqual([[0, 1], []]);
+	});
+});
+
+describe('a box that is changed', () => {
+	const box = { x: 90, y: 80, w: 500, h: 70 };
+
+	it('is the block’s, whose text stays that of the box before', () => {
+		const [group] = page.groups;
+		group.rect = { x: 100, y: 100, w: 500, h: 40 };
+		const before = contentOf(page);
+		edits.reshape(page, { group: 'group-1', line: null }, box);
+		expect(group).toMatchObject({ rect: box, reshaped: true, lineIds: [0, 1] });
+		// Lines with places of their own stay where they are.
+		expect(page.lines).toEqual(before.lines);
+		expect(edits.undo(page)).toEqual({ group: 'group-1', line: null });
+		expect(contentOf(page)).toEqual({
+			...before,
+			groups: [{ ...before.groups[0], reshaped: undefined }, before.groups[1]],
+		});
+		edits.redo(page);
+		expect(page.groups[0].rect).toEqual(box);
+	});
+
+	it('is none again after Undo where the block was kept without one', () => {
+		const [group] = page.groups;
+		group.rect = undefined;
+		edits.reshape(page, { group: 'group-1', line: null }, box);
+		expect(group.rect).toEqual(box);
+		edits.undo(page);
+		expect(group.rect).toBeUndefined();
+	});
+
+	it('is nobody’s where the line is gone by then', () => {
+		const before = contentOf(page);
+		edits.reshape(page, { group: 'group-1', line: 9 }, box);
+		expect(contentOf(page)).toEqual(before);
+		expect(edits.canUndo(page)).toBe(false);
+	});
+
+	it('is that of a page reader’s lines too, which have their block’s', () => {
+		Object.assign(page.groups[0], { rect: { x: 100, y: 100, w: 500, h: 40 }, reader: true });
+		edits.reshape(page, { group: 'group-1', line: null }, box);
+		expect(page.lines.map(({ bbox: { x, w } }) => [x, w])).toEqual([
+			[90, 500],
+			[90, 500],
+			[1300, 400],
+		]);
+	});
+
+	it('is a line’s, whose outline goes along', () => {
+		const [line] = page.lines;
+		line.bbox.polygon = [
+			{ x: 100, y: 100 },
+			{ x: 500, y: 110 },
+			{ x: 300, y: 140 },
+		];
+		const before = contentOf(page);
+		edits.reshape(page, { group: 'group-1', line: 0 }, { x: 0, y: 200, w: 800, h: 80 });
+		expect(page.lines[0]).toMatchObject({ text: 'line 0', reshaped: true });
+		expect(page.lines[0].bbox).toEqual({
+			x: 0,
+			y: 200,
+			w: 800,
+			h: 80,
+			confidence: 0.9,
+			polygon: [
+				{ x: 0, y: 200 },
+				{ x: 800, y: 220 },
+				{ x: 400, y: 280 },
+			],
+		});
+		edits.undo(page);
+		expect(page.lines[0].bbox).toEqual(before.lines[0].bbox);
+		expect(page.lines[0].reshaped).toBeUndefined();
+	});
+});
+
+describe('a scan that is made into other pages', () => {
+	it('has its text on the two, which stand where the one stood', () => {
+		edits.arrange(page, halves);
+		expect(ids()).toEqual(['R1/1', 'R1/2', 'R1/2-right', 'R1/3']);
+		const [, left, right] = volume.pages;
+		expect([texts(left), texts(right)]).toEqual([['line 0', 'line 1'], ['line 2']]);
+		expect(left.imageSize).toEqual({ width: 1000, height: 1000 });
+		expect(right.lines[0].bbox.x).toBe(300);
+		expect(library.page('R1/2-right')).toBe(right);
+		expect(library.pagesBeside(right)).toEqual([left, right]);
+	});
+
+	it('goes back from either of them, and is cut again', () => {
+		const before = contentOf(page);
+		edits.arrange(page, halves);
+		const cut = library.pagesBeside(page).map(contentOf);
+		for (const side of [0, 1]) {
+			edits.undo(library.pagesBeside(page)[side]);
+			expect(ids()).toEqual(['R1/1', 'R1/2', 'R1/3']);
+			expect(contentOf(library.page('R1/2')!)).toEqual(before);
+			edits.redo(library.page('R1/2')!);
+			expect(library.pagesBeside(page).map(contentOf)).toEqual(cut);
+		}
+	});
+
+	it('takes the changes of a page back before the cut', () => {
+		edits.arrange(page, halves);
+		const right = library.page('R1/2-right')!;
+		edits.write(right, right.lines[0], 'corrected');
+		edits.undo(right);
+		expect(texts(right)).toEqual(['line 2']);
+		expect(ids()).toHaveLength(4);
+		edits.undo(right);
+		expect(ids()).toHaveLength(3);
+	});
+
+	it('has nothing of a right page to take back but the cut, once it is cut elsewhere', () => {
+		edits.arrange(page, halves);
+		const right = library.page('R1/2-right')!;
+		edits.write(right, right.lines[0], 'corrected');
+		edits.arrange(page, partsOf({ as: 'pages', turn: 0, at: 0.4 }, size));
+		expect(right.part?.rect.x).toBe(800);
+		edits.undo(right);
+		expect(right.part?.rect.x).toBe(1000);
+		expect(texts(right)).toEqual(['corrected']);
+	});
+
+	it('gives back the lines that stood outside of a crop', () => {
+		const crop = partsOf({ as: 'crop', turn: 0, to: { x: 0, y: 0, w: 0.5, h: 1 } }, size);
+		edits.arrange(page, crop);
+		expect(texts(page)).toEqual(['line 0', 'line 1']);
+		expect(page.arrangedByHand).toBe(true);
+		edits.undo(page);
+		expect(texts(page)).toEqual(['line 0', 'line 1', 'line 2']);
+		expect(page.part).toBeUndefined();
+	});
+
+	it('leaves nothing to take back where nobody asked for it and nothing was read', () => {
+		const blank = volume.pages[2];
+		edits.arrange(blank, halves, false);
+		expect(edits.canUndo(library.page('R1/3')!)).toBe(false);
+		expect(edits.canUndo(library.page('R1/3-right')!)).toBe(false);
+		edits.arrange(page, halves, false);
+		expect(edits.canUndo(library.page('R1/2-right')!)).toBe(true);
+		expect(library.page('R1/2')?.arrangedByHand).toBeUndefined();
+	});
+});

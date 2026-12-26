@@ -1,0 +1,119 @@
+/** How pages are shown and what a drag does on them: the same from page to page. */
+import {
+	AS_IT_IS,
+	blockColour,
+	perfEnabled,
+	showPerf,
+	type Adjust,
+	type MarkLook,
+	type Marks,
+	type StageWording,
+	type Tool,
+} from '@ra-atr/page-viewer';
+import { t } from '#lib/i18n.svelte.ts';
+import { keptLook, type KeptLook } from './kept-look.ts';
+import { ALL_TEXT, type TextFilter } from './text-filter.ts';
+
+class Look {
+	tool = $state<Tool>('hand');
+	adjust = $state<Adjust>({ ...AS_IT_IS });
+	#kept = $state.raw<KeptLook>(keptLook.read());
+	#measured = $state(perfEnabled());
+	/** Nothing is drawn over the page but what is pointed at, chosen or searched for. */
+	bare = $state(false);
+	/** The text as blocks with their lines, or as running text. */
+	textAs = $state<'lines' | 'text'>('lines');
+	/** What of the text is shown. */
+	only = $state.raw<TextFilter>(ALL_TEXT);
+	/** What was searched for where a page was opened from: the page goes on with it. */
+	sought = $state.raw<{ page: string; words: string } | null>(null);
+
+	/** What is drawn over the page, where the page has it (`marks.ts` `shownOn`). */
+	get marks(): Marks {
+		return this.#kept.marks;
+	}
+	set marks(marks: Marks) {
+		this.#keep({ marks });
+	}
+
+	/** The colours of the marks, and how opaque they are. */
+	get markLook(): MarkLook {
+		return this.#kept.look;
+	}
+	set markLook(look: MarkLook) {
+		this.#keep({ look });
+	}
+
+	/** The colours that the person keeps among the swatches. */
+	get ownColours(): string[] {
+		return this.#kept.own;
+	}
+	set ownColours(own: string[]) {
+		this.#keep({ own });
+	}
+
+	/** The text's filter stands open. On a phone, or in a low window, there is little room beside it for the text. */
+	get filterOpen(): boolean {
+		const little = '(max-width: 767px), (max-height: 599px)';
+		return this.#kept.filter ?? !globalThis.matchMedia?.(little).matches;
+	}
+	set filterOpen(filter: boolean) {
+		this.#keep({ filter });
+	}
+
+	/** How many scans stand side by side in the gallery; null: as many as fit. */
+	get columns(): number | null {
+		return this.#kept.columns;
+	}
+	set columns(columns: number | null) {
+		this.#keep({ columns });
+	}
+
+	/** The gallery's pictures have the regions on them that were found. */
+	get sketch(): boolean {
+		return this.#kept.sketch;
+	}
+	set sketch(sketch: boolean) {
+		this.#keep({ sketch });
+	}
+
+	/** The page view says how fast it draws. */
+	get measured(): boolean {
+		return this.#measured;
+	}
+	set measured(on: boolean) {
+		showPerf(on);
+		this.#measured = on;
+	}
+
+	/** `#rrggbb` that a kind of block (`classKey`) is drawn in. */
+	colourOf(kind: string): string {
+		return blockColour(kind, this.markLook.areas);
+	}
+
+	#keep(changed: Partial<KeptLook>): void {
+		this.#kept = { ...this.#kept, ...changed };
+		keptLook.write(this.#kept);
+	}
+}
+
+export const look = new Look();
+
+/** What the page stage says, in the person's language. */
+export const stageWording = (): StageWording => ({
+	viewer: t('stage.viewer'),
+	failed: t('stage.failed'),
+	fetching: t('stage.fetching'),
+	opening: t('stage.opening'),
+	tryAgain: t('tryAgain'),
+	drawnWithGpu: t('stage.drawnWithGpu'),
+	shownSmaller: (drawn, full) => t('stage.shownSmaller', { drawn, full }),
+	zoom: {
+		controls: t('zoom.controls'),
+		level: t('zoom.level'),
+		out: t('zoom.out'),
+		in: t('zoom.in'),
+		fit: t('zoom.fit'),
+		actual: t('zoom.actual'),
+	},
+});

@@ -1,0 +1,109 @@
+/** Opening pages and going to them, from wherever a person does it. */
+import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
+import { toast } from '@ui-kit/core/toast';
+import { pagePath, volumePath } from '#lib/addresses.ts';
+import { amountOf } from '#lib/amounts.ts';
+import { t } from '#lib/i18n.svelte.ts';
+import { library, type OpenedFile, type Volume } from '#lib/library/library.svelte.ts';
+import { VolumeFileError, VOLUME_FILE } from '#lib/library/volume-file.ts';
+import { note } from '#lib/log/note.ts';
+import { PagesError, pagesIn } from '#lib/paged-files/index.ts';
+import { openVolume } from '#lib/shell/volume-files.svelte.ts';
+import { whileOpening } from '#lib/shell/while-opening.ts';
+import { WithheldError, type SortedOut } from '#lib/ui/drop-zone/index.ts';
+
+/** What can be opened: pictures that a browser can show, files that hold pages, and volumes that were saved as files. */
+export const OPENED =
+	'.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.tif,.tiff,.pdf,' +
+	`image/jpeg,image/png,image/webp,image/avif,image/tiff,application/pdf,${VOLUME_FILE}`;
+
+/** To the page with that number, or the only one there is; else to all of them. */
+export const goTo = (volume: Volume, page?: number): Promise<void> => {
+	const asked = library.page(`${volume.id}/${page}`);
+	const shown = asked ?? (volume.pages.length === 1 ? volume.pages[0] : undefined);
+	return goto(resolve(shown ? pagePath(shown) : volumePath(volume.id)));
+};
+
+/**
+ * Open the files, each volume that was saved as the one that it was. Leads to what was opened, and rejects where nothing
+ * could be.
+ */
+export async function openFiles({ files, folder, refused }: SortedOut): Promise<void> {
+	const [first] = refused;
+	if (first) toast.warning(amountOf('add.skipped', refused.length, { name: first.name }));
+	const isSaved = ({ name }: File) => name.toLowerCase().endsWith(VOLUME_FILE);
+	const began = performance.now();
+	const failures: unknown[] = [];
+	const fail = (error: unknown) => {
+		failures.push(error);
+		const { why = 'failed' } = error as Partial<PagesError | VolumeFileError>;
+		note('warning', 'files.open', 'A file could not be opened', { facts: { outcome: why }, error });
+	};
+	const volumes: Volume[] = [];
+	for (const file of files.filter(isSaved)) {
+		try {
+			const volume = await openVolume(file);
+			if (volume) volumes.push(volume);
+		} catch (why) {
+			fail(why);
+		}
+	}
+	const others = files.filter((file) => !isSaved(file));
+	const opened = await countPages(others, fail);
+	for (const its of folder ? [opened] : volumesOf(opened))
+		if (its.length > 0) volumes.push(library.addFiles(its, folder));
+	if (volumes.length > 0)
+		note('info', 'files.open', 'Files were opened', {
+			facts: {
+				outcome: 'opened',
+				files: files.length - failures.length,
+				pages: volumes.reduce((sum, { pages }) => sum + pages.length, 0),
+			},
+			took: performance.now() - began,
+		});
+	if (volumes.length === 0 && failures.length > 0) throw failures[0];
+	for (const why of failures) toast.warning(whyFailed(why));
+	if (volumes.length === 1) await goTo(volumes[0]);
+	else if (volumes.length > 1) await goto(resolve('/'));
+}
+
+/** The files with how many pages each has, but for those that `onfailed` is told of. */
+function countPages(files: File[], onfailed: (why: unknown) => void): Promise<OpenedFile[]> {
+	const [first] = files;
+	const total = files.length;
+	return whileOpening(total === 1 ? first.name : amountOf('add.files', total), async (say) => {
+		const opened: OpenedFile[] = [];
+		for (const [i, file] of files.entries()) {
+			if (total > 1) say(t('n.of', { n: i + 1, total }));
+			try {
+				opened.push({ file, pages: await pagesIn(file) });
+			} catch (why) {
+				onfailed(why);
+			}
+		}
+		return opened;
+	});
+}
+
+/** Files that were opened together: one of several pages is a volume of its own, the others are one. */
+const volumesOf = (opened: readonly OpenedFile[]): OpenedFile[][] => [
+	opened.filter(({ pages }) => pages === 1),
+	...opened.filter(({ pages }) => pages > 1).map((file) => [file]),
+];
+
+/** Why nothing was opened; null where there was nothing to open, as in a text that is dropped. */
+export function whyRefused({ refused: [first], folder }: SortedOut): string | null {
+	if (first) return t('add.refused', { name: first.name });
+	return folder ? t('add.empty', { folder }) : null;
+}
+
+export function whyFailed(why: unknown): string {
+	if (why instanceof WithheldError) return t('add.withheld');
+	if (why instanceof VolumeFileError || why instanceof PagesError)
+		return t(`add.${why.why}`, { name: why.file });
+	return t('add.failed', { why: String(why) });
+}
+
+/** To the app's own examples, which the person had removed. */
+export const goToExamples = async (): Promise<void> => goTo(await library.addExamples());

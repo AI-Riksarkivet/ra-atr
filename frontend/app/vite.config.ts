@@ -1,0 +1,108 @@
+/// <reference types="vitest/config" />
+import adapter from '@sveltejs/adapter-static';
+import { sveltekit } from '@sveltejs/kit/vite';
+import tailwindcss from '@tailwindcss/vite';
+import { uiKit } from '@ui-kit/core/vite';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { defaultClientConditions, defineConfig, type Connect, type Plugin } from 'vite';
+import { APPEARANCE } from './src/lib/appearance-options.ts';
+
+/** The workspace: the packages beside this app are part of its sources. */
+const WORKSPACE = fileURLToPath(new URL('..', import.meta.url));
+
+/** Where scripts/copy-runtimes.mjs puts what a package fetches while it runs: a folder named by the installed version. */
+const runtimeBase = (name: string, packageName: string): string => {
+	const about = new URL(`./node_modules/${packageName}/package.json`, import.meta.url);
+	return JSON.stringify(`/${name}/${JSON.parse(readFileSync(about, 'utf8')).version}/`);
+};
+
+const { version } = JSON.parse(
+	readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+) as { version: string };
+
+/**
+ * The commit that is built, with a `+` where something was changed since: from whoever builds the image, whose build has
+ * no repository, or from the repository. Empty where neither says.
+ */
+function commit(): string {
+	if (process.env.VCS_REF) return process.env.VCS_REF;
+	const asked = ['describe', '--always', '--dirty=+', '--exclude=*'];
+	const { stdout, status } = spawnSync('git', asked, { cwd: WORKSPACE, encoding: 'utf8' });
+	return status === 0 ? stdout.trim() : '';
+}
+
+/**
+ * Cross-origin isolation for every response of the dev and preview servers: WebAssembly threads need it.
+ * Vite's `server.headers` does not reach the files in static/, which SvelteKit sends itself, and the ONNX
+ * Runtime's thread script is one of those: without the headers an isolated page refuses it.
+ */
+function crossOriginIsolation(): Plugin {
+	const isolate: Connect.NextHandleFunction = (_req, res, next) => {
+		res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+		res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+		next();
+	};
+	return {
+		name: 'cross-origin-isolation',
+		configureServer: (server) => void server.middlewares.use(isolate),
+		configurePreviewServer: (server) => void server.middlewares.use(isolate),
+	};
+}
+
+export default defineConfig({
+	plugins: [
+		// First, so that its headers are set before SvelteKit answers.
+		crossOriginIsolation(),
+		// The design system: its components compiled by this build, and /appearance-boot.js, which app.html loads
+		// before the first paint.
+		uiKit(APPEARANCE),
+		tailwindcss(),
+		sveltekit({
+			compilerOptions: { experimental: { async: true } },
+			// One page answers every address, and the router in the browser takes it from there.
+			adapter: adapter({ fallback: 'index.html' }),
+		}),
+	],
+	define: {
+		__APP_VERSION__: JSON.stringify(version),
+		__APP_COMMIT__: JSON.stringify(commit()),
+		__ORT_BASE__: runtimeBase('ort', 'onnxruntime-web'),
+		__PDF_BASE__: runtimeBase('pdf', 'pdfjs-dist'),
+	},
+	resolve: {
+		// The ONNX Runtime without its WebAssembly files: with them, the build would hold those (44 MB) twice.
+		conditions: ['onnxruntime-web-use-extern-wasm', ...defaultClientConditions],
+	},
+	worker: {
+		format: 'es',
+	},
+	test: {
+		environment: './src/test-environment.ts',
+	},
+	optimizeDeps: {
+		exclude: ['onnxruntime-web'],
+		// Only workers import it, so Vite would find it late and reload the page in the middle of the first visit.
+		include: ['@huggingface/tokenizers'],
+	},
+	server: {
+		proxy: {
+			// With its slash: the app's own `/catalogue` is no part of it.
+			'/catalog/': 'http://localhost:8000',
+			'/transcriptions': 'http://localhost:8000',
+			'/health': 'http://localhost:8000',
+			'/debug': 'http://localhost:8000',
+			'/gpu': {
+				target: process.env.GPU_SERVER_URL || 'http://localhost:8080',
+				changeOrigin: true,
+				secure: false,
+				rewrite: (path: string) => path.replace(/^\/gpu/, ''),
+			},
+		},
+		fs: { allow: [WORKSPACE] },
+		watch: {
+			ignored: ['**/target/**', '**/models/**', '**/.venv/**', '**/.export-venv/**'],
+		},
+	},
+});

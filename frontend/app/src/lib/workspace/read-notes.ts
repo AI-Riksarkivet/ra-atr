@@ -1,0 +1,56 @@
+/** What there is to say of a page's reading beside its text: what it waits for, and what came in its way. */
+import type { EnginePhase } from '#lib/engine/engine.svelte.ts';
+import type { Failure } from '#lib/engine/failure.ts';
+import type { PageStatus, Setback } from '#lib/engine/reading.svelte.ts';
+import type { ImageDocument, PageRead } from '#lib/types.ts';
+
+export type Note =
+	/** What reads is being loaded for this page, asks something, or cannot be started: `EngineState` says which. */
+	| { kind: 'engine' }
+	/** Other pages are read before it. */
+	| { kind: 'waiting' }
+	/** `read`: which region of the page, or the page, could not be read; `kept`: its former text is there still. */
+	| { kind: 'failed'; failure?: Failure; read?: PageRead; kept: boolean }
+	/** The former text is there still, for this reason. Whoever stopped the reading is told so at once. */
+	| { kind: 'setback'; why: Exclude<Setback['why'], 'stopped'> }
+	/** The text is not all there is. */
+	| { kind: 'stopped' | 'incomplete' }
+	/** It was read at this size, in pixels on its longer side: the page was too large for the graphics card. */
+	| { kind: 'scaled'; side: number }
+	/** The model that read the page has not said where anything stands. */
+	| { kind: 'placeless' };
+
+export function notesOn(
+	page: ImageDocument,
+	{ status, setback, phase }: { status: PageStatus; setback?: Setback; phase: EnginePhase },
+): Note[] {
+	const isWaiting = status === 'waiting';
+	const engineHasSome =
+		phase === 'asking' || phase === 'failed' || (phase === 'loading' && isWaiting);
+	const notes: Note[] = engineHasSome ? [{ kind: 'engine' }] : [];
+	if (isWaiting && phase === 'ready') notes.push({ kind: 'waiting' });
+	if (isWaiting || status === 'reading') return notes;
+
+	const { groups, reads = [], failure } = page;
+	const failed = reads.filter((read) => read.status === 'error');
+	const failures = [setback?.failure, failure, ...failed.map((read) => read.failure)];
+	/** What is wrong with the engine is said once, where that is all there is to say. */
+	const engineSaysIt =
+		phase === 'failed' && failures.every((each) => each === undefined || each.trouble);
+	if (setback?.failure && !engineSaysIt)
+		notes.push({ kind: 'failed', failure: setback.failure, read: setback.tooLarge, kept: true });
+	else if (setback && setback.why !== 'stopped') notes.push({ kind: 'setback', why: setback.why });
+	if (!engineSaysIt) {
+		for (const read of failed)
+			notes.push({ kind: 'failed', failure: read.failure, read, kept: false });
+		if (failure) notes.push({ kind: 'failed', failure, kept: false });
+	}
+	for (const cut of ['stopped', 'incomplete'] as const)
+		if (reads.some((read) => read.status === cut)) notes.push({ kind: cut });
+	const side = reads.find((read) => read.scaledTo)?.scaledTo;
+	if (side) notes.push({ kind: 'scaled', side });
+	const ofPage = reads.find(({ whole, status }) => whole && status === 'done')?.id;
+	const found = groups.filter(({ readId }) => readId !== undefined && readId === ofPage);
+	if (found.length > 0 && !found.some(({ rect }) => rect)) notes.push({ kind: 'placeless' });
+	return notes;
+}

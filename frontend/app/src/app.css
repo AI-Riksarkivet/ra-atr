@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+/* The design system: its type, themes and tokens. Nothing below may repeat what it has. */
+@import '@ui-kit/core/styles.css';
+/* Tailwind reads this app's sources by itself, and no others. */
+@source '../../packages/page-viewer/src';
+
+/* A window for what belongs to the page below it, and not beside it: a phone that is held upright. */
+@custom-variant upright (@media (max-width: 767px) and (max-aspect-ratio: 4/3));
+/* A pane (`lib/ui/panes`) that is too low for a list of its own below the rest: all of it is scrolled as one. */
+@custom-variant low (@container (max-height: 26rem));
+
+/* What a search found in a text: the mark of a highlighter, in no other use. */
+:root {
+	--highlight: oklch(0.72 0.15 75);
+}
+
+.dark {
+	--highlight: oklch(0.82 0.15 85);
+}
+
+@theme inline {
+	--color-highlight: var(--highlight);
+}
+
+@layer base {
+	mark {
+		background-color: color-mix(in oklab, var(--highlight) 35%, transparent);
+		color: inherit;
+	}
+
+	/* A search field has a button of its own that clears it. WebKit on Linux draws its sign beside that one unless the
+	   sign is no box at all. */
+	[type='search']::-webkit-search-cancel-button {
+		display: none;
+	}
+}
+
+/* Where a person lets the system choose the colours ("high contrast"), shadows and tints are not drawn: what has the focus
+   and what is chosen gets a line round it instead, and a mark that says something by its colour keeps it. */
+@media (forced-colors: active) {
+	/* What lies over the page ends where its shadow would begin, and a notice's button where its colour does. */
+	:is([role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-sonner-toast]),
+	:where([data-sonner-toast]) [data-button] {
+		outline: 1px solid CanvasText !important;
+	}
+
+	:is(
+		[aria-pressed='true'],
+		[aria-selected='true'],
+		[aria-current='page'],
+		[data-state='on'],
+		[role='menuitemradio'][aria-checked='true']
+	),
+	label:has(:checked) {
+		outline: 2px solid CanvasText !important;
+		outline-offset: -2px !important;
+	}
+
+	:focus-visible,
+	label:has(:focus-visible) {
+		outline: 3px solid Highlight !important;
+		outline-offset: 0 !important;
+	}
+
+	[data-slot='status-mark-dot'],
+	[data-slot='block-mark'] > * {
+		forced-color-adjust: none;
+	}
+
+	/* A switch is nothing but two backgrounds. */
+	[data-slot='switch'] {
+		border-color: ButtonText !important;
+
+		& > * {
+			forced-color-adjust: none;
+			background: ButtonText !important;
+		}
+
+		&[data-state='checked'] {
+			forced-color-adjust: none;
+			background: Highlight !important;
+
+			& > * {
+				background: HighlightText !important;
+			}
+		}
+	}
+}
+
+/* On paper: the picture of the page and its text, without the tools round them, and black on white in every theme. */
+@media print {
+	[data-print='hide'] {
+		display: none !important;
+	}
+
+	* {
+		background: transparent !important;
+		color: black !important;
+	}
+
+	/* Said, and not left to what lies behind the page: in the desktop app that is dark. */
+	:root {
+		background: white !important;
+		color-scheme: light !important;
+	}
+}

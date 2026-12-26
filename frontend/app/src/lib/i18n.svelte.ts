@@ -1,0 +1,1457 @@
+/** The interface in Swedish and English. A key that is not in the table is a type error where it is used. */
+
+import { keep, recall } from '#lib/kept.ts';
+
+export type Locale = 'en' | 'sv';
+
+const translations = {
+	'app.title': { en: 'RA-ATR', sv: 'RA-ATR' },
+	cancel: { en: 'Cancel', sv: 'Avbryt' },
+	close: { en: 'Close', sv: 'Stäng' },
+	done: { en: 'Done', sv: 'Klar' },
+	remove: { en: 'Remove', sv: 'Ta bort' },
+	save: { en: 'Save', sv: 'Spara' },
+	show: { en: 'Show', sv: 'Visa' },
+	tryAgain: { en: 'Try again', sv: 'Försök igen' },
+	undo: { en: 'Undo', sv: 'Ångra' },
+	redo: { en: 'Redo', sv: 'Gör om' },
+	opensNewTab: { en: '(opens in a new tab)', sv: '(öppnas i en ny flik)' },
+	ownWindow: { en: 'Open the app in its own window', sv: 'Öppna appen i ett eget fönster' },
+	notices: { en: 'Notices', sv: 'Meddelanden' },
+	'notices.close': { en: 'Close the notice', sv: 'Stäng meddelandet' },
+
+	// The frame
+	'nav.skip': { en: 'Skip to the content', sv: 'Hoppa till innehållet' },
+	'nav.home': { en: '{app}, to the volumes', sv: '{app}, till volymerna' },
+	'nav.catalogue': { en: 'Catalogue', sv: 'Arkivkatalog' },
+	'trail.label': { en: 'Where you are', sv: 'Var du är' },
+	'trail.pages': { en: 'All pages', sv: 'Alla sidor' },
+	settings: { en: 'Settings', sv: 'Inställningar' },
+	'settings.language': { en: 'Language', sv: 'Språk' },
+	'settings.mode': { en: 'Light or dark', sv: 'Ljust eller mörkt' },
+	'mode.light': { en: 'Light', sv: 'Ljust' },
+	'mode.dark': { en: 'Dark', sv: 'Mörkt' },
+	'mode.system': { en: 'As the computer is set', sv: 'Som datorn är inställd' },
+	'settings.theme': { en: 'Theme', sv: 'Tema' },
+	'theme.ink': { en: 'Ink', sv: 'Bläck' },
+	'theme.ink.about': {
+		en: 'Neutral greys, a blue-violet accent',
+		sv: 'Neutrala gråtoner, blåviolett accent',
+	},
+	'theme.fjord': { en: 'Fjord', sv: 'Fjord' },
+	'theme.fjord.about': {
+		en: 'Cool blue-grey, a sea-glass teal',
+		sv: 'Kall blågrå, sjögrön accent',
+	},
+	'theme.paper': { en: 'Paper', sv: 'Papper' },
+	'theme.paper.about': { en: 'Warm paper, a sealing-wax red', sv: 'Varmt papper, lackröd accent' },
+	'theme.ember': { en: 'Ember', sv: 'Glöd' },
+	'theme.ember.about': { en: 'Cream, a burnt orange', sv: 'Gräddvitt, bränd orange' },
+	'theme.moss': { en: 'Moss', sv: 'Mossa' },
+	'theme.moss.about': { en: 'Green-grey, a forest green', sv: 'Grågrönt, skogsgrön accent' },
+	'theme.contrast': { en: 'Contrast', sv: 'Kontrast' },
+	'theme.contrast.about': {
+		en: 'Black and white, for the clearest text',
+		sv: 'Svart och vitt, för tydligast text',
+	},
+	accent: { en: 'Accent colour', sv: 'Accentfärg' },
+	'accent.theme': { en: 'The theme’s own', sv: 'Temats egen' },
+	'accent.about': {
+		en: 'The colour of what is chosen and what to press. Where it would be hard to read, it is made lighter or darker.',
+		sv: 'Färgen på det som är valt och det man trycker på. Där den vore svår att läsa görs den ljusare eller mörkare.',
+	},
+	'settings.speed': { en: 'Frame rate (FPS)', sv: 'Bildfrekvens (FPS)' },
+	'settings.speed.hidden': { en: 'Not shown', sv: 'Visas inte' },
+	'settings.speed.shown': { en: 'Shown', sv: 'Visas' },
+
+	// The list of all keys
+	'keys.title': { en: 'Keyboard shortcuts', sv: 'Kortkommandon' },
+	'keys.about': {
+		en: 'They work wherever you are, but not in a field, a menu or a dialog.',
+		sv: 'De fungerar var du än är, utom i ett fält, en meny eller en dialogruta.',
+	},
+	'keys.or': { en: 'or', sv: 'eller' },
+	'keys.gallery': { en: 'To the gallery', sv: 'Till galleriet' },
+	'keys.read': { en: 'Read the page, or read it again', sv: 'Läs sidan, eller läs den igen' },
+	'keys.leave': {
+		en: 'Put the tool away and choose nothing',
+		sv: 'Lägg undan verktyget och välj inget',
+	},
+	'keys.bare': { en: 'Hide or show the marks', sv: 'Dölj eller visa markeringarna' },
+	'keys.line.before': { en: 'The line before', sv: 'Föregående rad' },
+	'keys.line.after': { en: 'The next line', sv: 'Nästa rad' },
+	'keys.along': {
+		en: 'In the text: the next word, or cell of a table',
+		sv: 'I texten: nästa ord, eller cell i en tabell',
+	},
+	'keys.along.words': { en: 'In a table: word by word', sv: 'I en tabell: ord för ord' },
+	'keys.check': {
+		en: 'Right as it is, and on to the next unsure line',
+		sv: 'Stämmer som den är, och vidare till nästa osäkra rad',
+	},
+	'keys.remove': {
+		en: 'Remove the chosen region or line, or empty the cell',
+		sv: 'Ta bort vald region eller rad, eller töm cellen',
+	},
+	'keys.find.next': { en: 'The next find', sv: 'Nästa träff' },
+	'keys.find.before': { en: 'The find before', sv: 'Föregående träff' },
+	'keys.editing': { en: 'Correcting a line', sv: 'När du rättar en rad' },
+	'keys.save.next': {
+		en: 'Save and take the next line, or cell of a table',
+		sv: 'Spara och ta nästa rad, eller cell i en tabell',
+	},
+	'keys.save.before': {
+		en: 'Save and take the line or cell before',
+		sv: 'Spara och ta föregående rad eller cell',
+	},
+	'keys.save.not': { en: 'Leave the line as it was', sv: 'Lämna raden som den var' },
+	'keys.picture': {
+		en: 'The picture, when it has the keyboard',
+		sv: 'Bilden, när den har tangentbordet',
+	},
+	'keys.pan': {
+		en: 'Move over the page, with Shift faster',
+		sv: 'Flytta över sidan, med Skift snabbare',
+	},
+	'keys.pages': { en: 'Gallery', sv: 'Galleri' },
+	'keys.larger': {
+		en: 'Larger pictures, in fewer columns',
+		sv: 'Större bilder, i färre kolumner',
+	},
+	'keys.smaller': {
+		en: 'Smaller pictures, in more columns',
+		sv: 'Mindre bilder, i fler kolumner',
+	},
+	'keys.fit': { en: 'As many columns as fit', sv: 'Så många kolumner som får plats' },
+	'keys.everywhere': { en: 'Everywhere', sv: 'Överallt' },
+
+	// The start page
+	'add.drop': {
+		en: 'Drop pictures or a PDF here, or click to choose',
+		sv: 'Släpp bilder eller en PDF här, eller klicka för att välja',
+	},
+	'add.opening': { en: 'Opening {name}', sv: 'Öppnar {name}' },
+	'add.files.one': { en: '{n} file', sv: '{n} fil' },
+	'add.files.many': { en: '{n} files', sv: '{n} filer' },
+	'add.dropping': { en: 'Let go to open them', sv: 'Släpp för att öppna dem' },
+	'add.kinds': {
+		en: 'JPEG, PNG, TIFF or PDF, or a volume that was saved as a file. A copied picture can be pasted.',
+		sv: 'JPEG, PNG, TIFF eller PDF, eller en volym som sparats som fil. En kopierad bild går att klistra in.',
+	},
+	'add.folder': { en: 'Choose a folder', sv: 'Välj en mapp' },
+	'add.filter': {
+		en: 'Pictures, PDFs and saved volumes',
+		sv: 'Bilder, PDF:er och sparade volymer',
+	},
+	'add.failed': {
+		en: 'This could not be read: {why}',
+		sv: 'Det här gick inte att läsa: {why}',
+	},
+	'add.withheld': {
+		en: 'Files do not reach the app that way here. On the start page, click to choose them.',
+		sv: 'Filer når inte appen på det sättet här. Klicka på startsidan för att välja dem.',
+	},
+	'add.refused': {
+		en: '{name} is of a kind that cannot be opened here. Save it as JPEG, PNG or PDF first.',
+		sv: '{name} är av en sort som inte kan öppnas här. Spara den som JPEG, PNG eller PDF först.',
+	},
+	'add.locked': {
+		en: '{name} is locked with a password. Save it without one, and open that.',
+		sv: '{name} är låst med ett lösenord. Spara den utan lösenord och öppna den i stället.',
+	},
+	'add.broken': {
+		en: '{name} could not be opened: it is damaged, or not what its name says.',
+		sv: '{name} gick inte att öppna: filen är skadad, eller något annat än namnet säger.',
+	},
+	'add.unreachable': {
+		en: 'To open {name}, a part of ra-atr has to be fetched first. Check the network and try again.',
+		sv: 'För att öppna {name} måste en del av ra-atr hämtas först. Kontrollera nätverket och försök igen.',
+	},
+	'add.empty': {
+		en: 'There are no pictures in {folder}.',
+		sv: 'Det finns inga bilder i {folder}.',
+	},
+	'add.skipped.one': {
+		en: '{name} was left out: it is of a kind that cannot be opened here.',
+		sv: '{name} togs inte med: filen är av en sort som inte kan öppnas här.',
+	},
+	'add.skipped.many': {
+		en: '{n} files were left out, {name} among them: they are of a kind that cannot be opened here.',
+		sv: '{n} filer togs inte med, bland dem {name}: de är av en sort som inte kan öppnas här.',
+	},
+	'add.other': {
+		en: '{name} is not a volume that was saved in ra-atr, or it is damaged.',
+		sv: '{name} är ingen volym som sparats i ra-atr, eller så är filen skadad.',
+	},
+	'add.newer': {
+		en: '{name} was saved in a newer version of ra-atr than this one. Reload the page, or update the desktop app, and open it again.',
+		sv: '{name} sparades i en nyare version av ra-atr än den här. Ladda om sidan, eller uppdatera skrivbordsappen, och öppna den igen.',
+	},
+	'add.damaged.one': {
+		en: 'The file is damaged: what was read on page {pages} could not be taken from it.',
+		sv: 'Filen är skadad: det som lästs på sidan {pages} gick inte att hämta ur den.',
+	},
+	'add.damaged.many': {
+		en: 'The file is damaged: what was read on {n} pages could not be taken from it: {pages}.',
+		sv: 'Filen är skadad: det som lästs på {n} sidor gick inte att hämta ur den: {pages}.',
+	},
+	'archive.title': { en: 'From Riksarkivet', sv: 'Från Riksarkivet' },
+	'archive.how': {
+		en: 'Reference code, image ID, or the address of a page in the archive’s image viewer.',
+		sv: 'Referenskod, bild-ID eller adressen till en sida i arkivets bildvisare.',
+	},
+	'archive.short': {
+		en: 'Reference code or image ID',
+		sv: 'Referenskod eller bild-ID',
+	},
+	'archive.open': { en: 'Open', sv: 'Öppna' },
+	'archive.not.catalogue': {
+		en: 'Riksarkivet’s catalogue, which knows the reference codes, does not answer. The image ID (such as R0001203) or the address of a page in the image viewer opens the volume without it.',
+		sv: 'Riksarkivets katalog, som känner till referenskoderna, svarar inte. Bild-ID (till exempel R0001203) eller adressen till en sida i bildvisaren öppnar volymen utan den.',
+	},
+	'archive.not.pictures': {
+		en: 'Riksarkivet’s picture server does not answer just now. Try again in a while, or check the network if nothing else loads either.',
+		sv: 'Riksarkivets bildserver svarar inte just nu. Försök igen om en stund, eller kontrollera nätverket om inget annat heller går att hämta.',
+	},
+	'archive.not.unknown': {
+		en: 'Riksarkivet’s catalogue has nothing called {name}.',
+		sv: 'Riksarkivets katalog har inget som heter {name}.',
+	},
+	'archive.not.none': {
+		en: 'Riksarkivet has no pictures of {name}.',
+		sv: 'Riksarkivet har inga bilder av {name}.',
+	},
+	'examples.title': { en: 'Examples', sv: 'Exempel' },
+	'examples.letter': { en: 'Letter, 1882', sv: 'Brev, 1882' },
+	'examples.police': { en: 'Police reports, 1874', sv: 'Polisrapporter, 1874' },
+	'examples.moving': { en: 'Moving certificate, 1773', sv: 'Flyttningsattest, 1773' },
+	'examples.royal': { en: 'Royal letter, 1592–1625', sv: 'Kungligt brev, 1592–1625' },
+	'examples.ivan': {
+		en: 'A history of Ivan the Terrible',
+		sv: 'En historia om Ivan den förskräcklige',
+	},
+	'examples.norwegian': { en: 'Norwegian letter', sv: 'Norskt brev' },
+	'reads.with': { en: 'Read with:', sv: 'Läses med:' },
+	'reads.change': { en: 'Change', sv: 'Byt' },
+	'volumes.title': { en: 'Volumes', sv: 'Volymer' },
+	'volumes.one': { en: '{n} volume', sv: '{n} volym' },
+	'volumes.many': { en: '{n} volumes', sv: '{n} volymer' },
+	'volumes.read.one': { en: '{n} read', sv: '{n} läst' },
+	'volumes.read.many': { en: '{n} read', sv: '{n} lästa' },
+	'volumes.partly.one': { en: '{n} in part', sv: '{n} delvis' },
+	'volumes.partly.many': { en: '{n} in part', sv: '{n} delvis' },
+	'volumes.all': { en: 'Show all {n}', sv: 'Visa alla {n}' },
+	/** So many of all there are, of what is named beside it. */
+	'n.of': { en: '{n} of {total}', sv: '{n} av {total}' },
+	'pages.one': { en: '{n} page', sv: '{n} sida' },
+	'pages.many': { en: '{n} pages', sv: '{n} sidor' },
+	'pages.some': { en: '{n} of {total} pages', sv: '{n} av {total} sidor' },
+	'pages.read.one': { en: '{n} read page', sv: '{n} läst sida' },
+	'pages.read.many': { en: '{n} read pages', sv: '{n} lästa sidor' },
+	'named.more': { en: '{n} more', sv: '{n} till' },
+
+	// The archive's catalogue
+	'catalogue.search': { en: 'Search the catalogue', sv: 'Sök i katalogen' },
+	'catalogue.searching': { en: 'Searching', sv: 'Söker' },
+	'catalogue.random': { en: 'A volume at random', sv: 'En slumpad volym' },
+	'catalogue.none': { en: 'Nothing found', sv: 'Inget hittades' },
+	'catalogue.failed': { en: 'The catalogue did not answer.', sv: 'Katalogen svarade inte.' },
+	'catalogue.more': { en: 'Show more ({n} left)', sv: 'Visa fler ({n} kvar)' },
+
+	// Volumes and pages
+	'volume.opening': { en: 'Opening the volume', sv: 'Öppnar volymen' },
+	'volume.menu': { en: 'More for {name}', sv: 'Mer för {name}' },
+	'volume.rename': { en: 'Rename', sv: 'Byt namn' },
+	'volume.name': { en: 'Name', sv: 'Namn' },
+	'volume.save': { en: 'Save the whole volume', sv: 'Spara hela volymen' },
+	'volume.saving': { en: 'Saving {name}', sv: 'Sparar {name}' },
+	'volume.saved': { en: 'The whole volume is saved', sv: 'Hela volymen är sparad' },
+	'volume.saved.files': {
+		en: 'The file holds the pictures, the text and your corrections. Open it in ra-atr on any computer to go on there.',
+		sv: 'Filen innehåller bilderna, texten och dina rättelser. Öppna den i ra-atr på vilken dator som helst och fortsätt där.',
+	},
+	'volume.saved.archive': {
+		en: 'The file holds the text and your corrections; the pictures are at Riksarkivet. Open it in ra-atr on any computer to go on there.',
+		sv: 'Filen innehåller texten och dina rättelser; bilderna finns hos Riksarkivet. Öppna den i ra-atr på vilken dator som helst och fortsätt där.',
+	},
+	'volume.saved.examples': {
+		en: 'The file holds the text and your corrections. Open it in ra-atr on any computer to go on there.',
+		sv: 'Filen innehåller texten och dina rättelser. Öppna den i ra-atr på vilken dator som helst och fortsätt där.',
+	},
+	'volume.saved.without.one': {
+		en: 'The volume is saved, but the picture of page {pages} is not in the file: it could not be found.',
+		sv: 'Volymen är sparad, men bilden av sidan {pages} finns inte i filen: den gick inte att hitta.',
+	},
+	'volume.saved.without.many': {
+		en: 'The volume is saved, but the pictures of {n} pages are not in the file: {pages}. They could not be found.',
+		sv: 'Volymen är sparad, men bilderna av {n} sidor finns inte i filen: {pages}. De gick inte att hitta.',
+	},
+	'volume.notSaved': { en: 'The volume could not be saved', sv: 'Volymen gick inte att spara' },
+	'volume.replace.title': { en: 'Replace {name}?', sv: 'Ersätt {name}?' },
+	'volume.replace.body': {
+		en: 'This volume is open here already. The one in the file takes its place, and what is here is removed.\n\nHere: {here}.\nIn the file, saved {at}: {there}.',
+		sv: 'Volymen är redan öppen här. Den i filen tar dess plats, och det som finns här tas bort.\n\nHär: {here}.\nI filen, sparad {at}: {there}.',
+	},
+	'volume.replace': { en: 'Replace', sv: 'Ersätt' },
+	'volume.close': { en: 'Remove from this computer', sv: 'Ta bort från den här datorn' },
+	'volume.close.title': { en: 'Remove {name}?', sv: 'Ta bort {name}?' },
+	'volume.close.read.one': {
+		en: 'The text of the page that was read is removed. Save the volume as a file first if you want to go on with it later.',
+		sv: 'Texten på den lästa sidan tas bort. Spara volymen som en fil först om du vill fortsätta med den senare.',
+	},
+	'volume.close.read.many': {
+		en: 'The text of {n} read pages is removed. Save the volume as a file first if you want to go on with it later.',
+		sv: 'Texten på {n} lästa sidor tas bort. Spara volymen som en fil först om du vill fortsätta med den senare.',
+	},
+	'volume.close.unread': {
+		en: 'Nothing on it has been read. It can be opened again.',
+		sv: 'Inget i den är läst. Den går att öppna igen.',
+	},
+	'volume.notHere': { en: 'This volume is not open', sv: 'Volymen är inte öppen' },
+	'volume.notHere.why': {
+		en: 'It was removed, or it was opened in another browser.',
+		sv: 'Den har tagits bort, eller öppnats i en annan webbläsare.',
+	},
+	'volume.notHere.go': { en: 'To the volumes', sv: 'Till volymerna' },
+	'page.number': { en: 'Page {n}', sv: 'Sida {n}' },
+	'page.notHere': { en: 'There is no page {n}', sv: 'Det finns ingen sida {n}' },
+	'page.notHere.why': { en: 'The volume has {pages}.', sv: 'Volymen har {pages}.' },
+	'page.notHere.go': { en: 'Show the pages', sv: 'Visa sidorna' },
+	'page.left': { en: '{n} left', sv: '{n} vänster' },
+	'page.right': { en: '{n} right', sv: '{n} höger' },
+	'page.missing': {
+		en: 'There is no picture of this page.',
+		sv: 'Det finns ingen bild av den här sidan.',
+	},
+	'page.unreadable': {
+		en: 'It is not a picture that can be shown here. Save it as JPEG or PNG and open it again.',
+		sv: 'Det är ingen bild som kan visas här. Spara den som JPEG eller PNG och öppna den igen.',
+	},
+	'page.unreachable': {
+		en: 'The picture could not be fetched. Check the network and try again.',
+		sv: 'Bilden kunde inte hämtas. Kontrollera nätverket och försök igen.',
+	},
+	'page.status.unread': { en: 'Not read', sv: 'Inte läst' },
+	'page.status.cover': { en: 'Cover or card', sv: 'Omslag eller kort' },
+	'page.status.waiting': { en: 'Waiting', sv: 'Väntar' },
+	'page.status.reading': { en: 'Reading', sv: 'Läser' },
+	'page.status.read': { en: 'Read', sv: 'Läst' },
+	'page.status.partly': { en: 'Read in part', sv: 'Delvis läst' },
+	'page.status.failed': { en: 'Failed', sv: 'Misslyckades' },
+	'details.title': { en: 'About the volume', sv: 'Om volymen' },
+	'details.reference': { en: 'Reference code', sv: 'Referenskod' },
+	'details.date': { en: 'Date', sv: 'Tid' },
+	'details.creator': { en: 'Creator', sv: 'Arkivbildare' },
+	'details.fonds': { en: 'Archive', sv: 'Arkiv' },
+	'details.series': { en: 'Series', sv: 'Serie' },
+	'details.description': { en: 'Description', sv: 'Beskrivning' },
+	'details.source': { en: 'At Riksarkivet', sv: 'Hos Riksarkivet' },
+
+	// Where the text is kept
+	'kept.here': { en: 'Kept on this computer', sv: 'Sparas på den här datorn' },
+	'kept.here.why': {
+		en: 'The browser can clear it by itself: when the disk is full, and Safari after a week without a visit. Save the whole volume, from its menu, to have it elsewhere too.',
+		sv: 'Webbläsaren kan rensa det på egen hand: när disken är full, och Safari efter en vecka utan besök. Spara hela volymen, från dess meny, för att ha den på fler ställen.',
+	},
+	'kept.hereOnly': { en: 'Kept on this computer only', sv: 'Sparas bara på den här datorn' },
+	'kept.hereOnly.why': {
+		en: 'The server keeps lines, and has no place for regions with their kinds. Save the whole volume, from its menu, to have it elsewhere too.',
+		sv: 'Servern sparar rader, och har ingen plats för regioner med sina typer. Spara hela volymen, från dess meny, för att ha den på fler ställen.',
+	},
+	'kept.there': { en: 'Kept on the server', sv: 'Sparas på servern' },
+	'kept.saving': { en: 'Saving', sv: 'Sparar' },
+	'kept.notThere': { en: 'Not saved on the server', sv: 'Inte sparat på servern' },
+	'kept.nowhere': { en: 'Not kept', sv: 'Sparas inte' },
+	'kept.nowhere.why': {
+		en: 'This browser keeps nothing for the app, or its storage is full. What is read is gone when the tab is closed: save the whole volume before that, from its menu.',
+		sv: 'Webbläsaren sparar inget åt appen, eller så är lagringen full. Det som läses försvinner när fliken stängs: spara hela volymen innan dess, från dess meny.',
+	},
+
+	// What reads
+	'engine.title': { en: 'Read with', sv: 'Välj läsmodell' },
+	'engine.button.here': { en: 'Reads on this computer with', sv: 'Läser på den här datorn med' },
+	'engine.button.server': { en: 'Reads on a server with', sv: 'Läser på en server med' },
+	'engine.about': {
+		en: 'The model that turns the picture into text, and where it runs.',
+		sv: 'Modellen som gör bilden till text, och var den körs.',
+	},
+	'engine.where': { en: 'Where pages are read', sv: 'Var sidorna läses' },
+	awake: {
+		en: 'Keep the computer awake while the app works',
+		sv: 'Håll datorn vaken medan appen arbetar',
+	},
+	'awake.about': {
+		en: 'For as long as this window can be seen. The screen stays on, and does not lock.',
+		sv: 'Så länge det här fönstret syns. Skärmen är på och låses inte.',
+	},
+	'awake.now': {
+		en: 'The computer is kept awake until this is done, as long as this window can be seen',
+		sv: 'Datorn hålls vaken tills det här är klart, så länge fönstret syns',
+	},
+	'awake.framed': {
+		en: 'The page that the app is shown in does not allow it. In its own window the app can do it. What is open here does not come along.',
+		sv: 'Sidan som appen visas i tillåter det inte. I ett eget fönster kan appen göra det. Det som är öppet här följer inte med.',
+	},
+	'awake.barred': { en: 'This browser cannot do that.', sv: 'Den här webbläsaren kan inte det.' },
+	leave: { en: 'Close anyway', sv: 'Stäng ändå' },
+	'leave.reading': { en: 'Close before all is read?', sv: 'Stänga innan allt är läst?' },
+	'leave.rest.one': {
+		en: '{n} page is not read yet. What has been read is kept, and the rest can be read another time.',
+		sv: '{n} sida är inte läst än. Det som är läst sparas, och resten kan läsas en annan gång.',
+	},
+	'leave.rest.many': {
+		en: '{n} pages are not read yet. What has been read is kept, and the rest can be read another time.',
+		sv: '{n} sidor är inte lästa än. Det som är läst sparas, och resten kan läsas en annan gång.',
+	},
+	'leave.saving': { en: 'Close before the file is saved?', sv: 'Stänga innan filen är sparad?' },
+	'leave.saving.about': { en: 'It is not finished yet.', sv: 'Den är inte färdig än.' },
+	'leave.copying': {
+		en: 'Close before the pictures are copied?',
+		sv: 'Stänga innan bilderna är kopierade?',
+	},
+	'leave.copying.about': {
+		en: 'Pages whose picture is not copied yet would have none the next time.',
+		sv: 'Sidor vars bild inte är kopierad än skulle sakna den nästa gång.',
+	},
+	'leave.unkept': { en: 'Close and lose the text?', sv: 'Stänga och förlora texten?' },
+	'leave.unkept.about': {
+		en: 'This computer does not keep what was read. Save the volume as a file or export its text first.',
+		sv: 'Den här datorn sparar inte det som är läst. Spara volymen som en fil eller exportera texten först.',
+	},
+	'engine.where.here': { en: 'On this computer', sv: 'På den här datorn' },
+	'engine.where.here.about': {
+		en: 'The model is downloaded once and runs here. No page leaves the computer.',
+		sv: 'Modellen laddas ner en gång och körs här. Ingen sida lämnar datorn.',
+	},
+	'engine.where.server': { en: 'On a server', sv: 'På en server' },
+	'engine.where.server.about': {
+		en: 'Pages are sent to a server with a graphics card that you name. Nothing is downloaded.',
+		sv: 'Sidorna skickas till en server med grafikkort som du anger. Inget laddas ner.',
+	},
+	'engine.gives.blocks': { en: 'Regions in reading order', sv: 'Regioner i läsordning' },
+	'engine.gives.lines': { en: 'The place of every line', sv: 'Varje rads plats' },
+	'engine.takes.card': {
+		en: 'Takes up to {n} GB of the graphics card’s memory',
+		sv: 'Tar upp till {n} GB av grafikkortets minne',
+	},
+	'engine.takes.processor': { en: 'Takes {n} GB of memory', sv: 'Tar {n} GB minne' },
+	'fit.card': {
+		en: 'Runs here, on the graphics card{maker}',
+		sv: 'Går att köra här, på grafikkortet{maker}',
+	},
+	'fit.builtIn': {
+		en: 'Runs slowly here, on the graphics built into the processor{maker}',
+		sv: 'Går långsamt här, på grafiken som är inbyggd i processorn{maker}',
+	},
+	'fit.builtIn.windows': {
+		en: 'If the computer has a graphics card of its own as well: set the browser to “High performance” in Windows, under Settings › System › Display › Graphics, and start it again.',
+		sv: 'Om datorn också har ett eget grafikkort: ställ in webbläsaren på ”Höga prestanda” i Windows, under Inställningar › System › Bildskärm › Grafik, och starta om den.',
+	},
+	'fit.processor': {
+		en: 'Runs slowly here, on the processor',
+		sv: 'Går långsamt här, på processorn',
+	},
+	'fit.memory': {
+		en: 'May not run here: the computer has little memory (about {n} GB)',
+		sv: 'Går kanske inte att köra här: datorn har lite minne (cirka {n} GB)',
+	},
+	'fit.memory.do': {
+		en: 'While it reads, a model takes 4 to 6 GB. Close other programs first, or read on a server.',
+		sv: 'Medan den läser tar en modell 4 till 6 GB. Stäng andra program först, eller läs på en server.',
+	},
+	'fit.phone': {
+		en: 'May not run here: a phone or tablet gives a page little memory',
+		sv: 'Går kanske inte att köra här: en telefon eller surfplatta ger en sida lite minne',
+	},
+	'fit.phone.do': {
+		en: 'Read on a server instead, or on a computer.',
+		sv: 'Läs på en server i stället, eller på en dator.',
+	},
+	'fit.insecure': {
+		en: 'Does not run here: the app was not opened over https',
+		sv: 'Går inte att köra här: appen är inte öppnad över https',
+	},
+	'fit.insecure.do': {
+		en: 'Browsers let a page use the graphics card only over https, or from the computer itself (localhost).',
+		sv: 'Webbläsare låter en sida använda grafikkortet bara över https, eller från datorn själv (localhost).',
+	},
+	'fit.noWebGpu': {
+		en: 'Does not run here: this browser cannot use the graphics card',
+		sv: 'Går inte att köra här: webbläsaren kan inte använda grafikkortet',
+	},
+	'fit.noWebGpu.do': {
+		en: 'The newest Chrome, Edge, Firefox and Safari can, on most computers.',
+		sv: 'Den senaste versionen av Chrome, Edge, Firefox och Safari kan det, på de flesta datorer.',
+	},
+	'fit.noWebGpu.desktop': {
+		en: 'On Linux the desktop app cannot. Open ra-atr in Chrome instead, or read on a server.',
+		sv: 'I Linux kan skrivbordsappen inte det. Öppna ra-atr i Chrome i stället, eller läs på en server.',
+	},
+	'fit.noCard': {
+		en: 'Does not run here: the browser has found no graphics card that it can use',
+		sv: 'Går inte att köra här: webbläsaren har inte hittat något grafikkort som den kan använda',
+	},
+	'fit.noCard.do': {
+		en: 'If the computer has one, turn on graphics acceleration in the browser’s settings and start the browser again.',
+		sv: 'Om datorn har ett: slå på grafikacceleration i webbläsarens inställningar och starta om webbläsaren.',
+	},
+	'pace.here': {
+		en: 'A page has taken about {time} here.',
+		sv: 'En sida har tagit cirka {time} här.',
+	},
+	'pace.processor': {
+		en: 'A page takes about {time} on an ordinary laptop.',
+		sv: 'En sida tar cirka {time} på en vanlig bärbar dator.',
+	},
+	'pace.builtIn': { en: 'A page can take a minute.', sv: 'En sida kan ta en minut.' },
+	'engine.kept': { en: 'Downloaded', sv: 'Nedladdad' },
+	'engine.server': { en: 'Server', sv: 'Server' },
+	'engine.connect': { en: 'Connect', sv: 'Anslut' },
+	'engine.connecting': { en: 'Connecting to the server', sv: 'Ansluter till servern' },
+	'engine.start': { en: 'Start', sv: 'Starta' },
+	'engine.isKept': {
+		en: 'It is downloaded already and starts in a few seconds.',
+		sv: 'Den är redan nedladdad och startar på några sekunder.',
+	},
+	'engine.download': { en: 'Download ({size})', sv: 'Ladda ner ({size})' },
+	'engine.willKeep': {
+		en: 'It is kept, so this is done once.',
+		sv: 'Den sparas, så det görs en gång.',
+	},
+	'engine.isBegun': {
+		en: 'Part of it is here already and is not downloaded again.',
+		sv: 'En del av den finns redan här och laddas inte ner igen.',
+	},
+	'engine.remove': { en: 'Remove from this computer', sv: 'Ta bort från datorn' },
+	'engine.remove.title': { en: 'Remove {name}?', sv: 'Ta bort {name}?' },
+	'engine.remove.body': {
+		en: 'Its files are deleted from this computer. The text it has read stays. To read with it again, it has to be downloaded again ({size}).',
+		sv: 'Filerna raderas från datorn. Texten som den har läst finns kvar. För att läsa med den igen måste den laddas ner på nytt ({size}).',
+	},
+	'engine.opening': { en: 'Opening the model', sv: 'Öppnar modellen' },
+	'engine.steps': { en: 'Steps of the start', sv: 'Startens steg' },
+	'engine.step.selfcheck': { en: 'Check', sv: 'Kontroll' },
+	'engine.step.download': { en: 'Files', sv: 'Filer' },
+	'engine.step.session': { en: 'Model', sv: 'Modell' },
+	'engine.step.warmup': { en: 'Warm-up', sv: 'Uppvärmning' },
+	'engine.readyHere': {
+		en: 'Ready. Pages are read on this computer.',
+		sv: 'Redo. Sidorna läses på den här datorn.',
+	},
+	'engine.notKept': {
+		en: 'The browser has not kept the model: it had no room, or this is a private window. It is downloaded again the next time.',
+		sv: 'Webbläsaren har inte sparat modellen: den hade inte plats, eller så är det här ett privat fönster. Den laddas ner igen nästa gång.',
+	},
+	'engine.readyThere': {
+		en: 'Ready. Pages are read on {name}.',
+		sv: 'Redo. Sidorna läses på {name}.',
+	},
+	'engine.failed': { en: 'It could not be started', sv: 'Det gick inte att starta' },
+	'engine.other': { en: 'Read with something else', sv: 'Läs med något annat' },
+	'engine.needsToken': {
+		en: 'The model is not public. Put your Hugging Face token in the console: sessionStorage.setItem("hf_token", "…")',
+		sv: 'Modellen är inte publik. Ange din Hugging Face-token i konsolen: sessionStorage.setItem("hf_token", "…")',
+	},
+	'engine.phase.off': { en: 'Not started', sv: 'Inte startad' },
+	'engine.phase.asking': { en: 'Waits for your answer', sv: 'Väntar på ditt svar' },
+	'engine.phase.loading': { en: 'Starting', sv: 'Startar' },
+	'engine.phase.ready': { en: 'Ready', sv: 'Redo' },
+	'engine.phase.failed': { en: 'Failed', sv: 'Misslyckades' },
+	'reader.starting': { en: 'Starting', sv: 'Startar' },
+	'reader.step.selfcheck': { en: 'Checking the graphics card', sv: 'Kontrollerar grafikkortet' },
+	'reader.step.download': { en: 'Downloading the model', sv: 'Laddar ner modellen' },
+	'reader.step.session': { en: 'Preparing the model', sv: 'Förbereder modellen' },
+	'reader.step.warmup': { en: 'Warming up', sv: 'Värmer upp' },
+	'reader.cpu.body': {
+		en: '{name} can run on the processor instead. {pace} It takes several GB of memory, and the page is read at a smaller size, so small handwriting is read worse.',
+		sv: '{name} kan köras på processorn i stället. {pace} Det tar flera GB minne, och sidan läses i mindre storlek, så liten handstil läses sämre.',
+	},
+	'reader.cpu.continue': { en: 'Continue anyway', sv: 'Fortsätt ändå' },
+
+	// A server of the person's own
+	'server.address': { en: 'Address', sv: 'Adress' },
+	'server.key': { en: 'API key', sv: 'API-nyckel' },
+	'server.withKey': { en: 'The server wants a key', sv: 'Servern kräver en nyckel' },
+	'server.connected': { en: 'Connected', sv: 'Ansluten' },
+	'server.disconnect': { en: 'Disconnect', sv: 'Koppla från' },
+	'server.about': {
+		en: 'The address is enough: the app asks the server what it can read.',
+		sv: 'Adressen räcker: appen frågar servern vad den kan läsa.',
+	},
+	'server.shutIn': {
+		en: 'Shown inside another page, as here, the app only reaches servers on the internet. To use one on your own computer or network, open the app in its own window. What is open here does not come along.',
+		sv: 'Inuti en annan sida, som här, når appen bara servrar på internet. Öppna den i ett eget fönster för att använda en på din egen dator eller i ditt nätverk. Det som är öppet här följer inte med.',
+	},
+	'server.browserAsks': {
+		en: 'If your browser asks whether the app may reach your computer or network, say yes.',
+		sv: 'Svara ja om webbläsaren frågar om appen får nå din dator eller ditt nätverk.',
+	},
+	'server.technical': {
+		en: 'For whoever sets up the server',
+		sv: 'För den som sätter upp servern',
+	},
+	'server.kinds': {
+		en: 'It either offers a model that reads pictures over OpenAI’s API, as vLLM does: Swemotron-HTR, Nemotron or another. Or it speaks the model protocol, for line models such as YOLO with TrOCR.',
+		sv: 'Den erbjuder antingen en modell som läser bilder över OpenAI:s API, som vLLM gör: Swemotron-HTR, Nemotron eller en annan. Eller så talar den modellprotokollet, för radmodeller som YOLO med TrOCR.',
+	},
+	'server.model': { en: 'Model', sv: 'Modell' },
+	'server.how': { en: 'How to start one', sv: 'Så startar du en' },
+	'server.care': {
+		en: 'Check what it writes: on old handwriting, many models write fluent text that is not on the page.',
+		sv: 'Kontrollera det den skriver: på gammal handskrift skriver många modeller flytande text som inte står på sidan.',
+	},
+	prompt: { en: 'Prompt', sv: 'Prompt' },
+	'prompt.changed': { en: 'your own', sv: 'din egen' },
+	'prompt.label': { en: 'What the model is asked', sv: 'Vad modellen får för instruktion' },
+	'prompt.known': {
+		en: 'This model reads best when it is asked like this.',
+		sv: 'Den här modellen läser bäst när den får den här instruktionen.',
+	},
+	'prompt.general': {
+		en: 'A general prompt: the app does not know this model. Those who made it may recommend another.',
+		sv: 'En allmän prompt: appen känner inte till den här modellen. De som har gjort den kan rekommendera en annan.',
+	},
+	'prompt.own': {
+		en: 'Your own prompt for this model. It is kept in this browser.',
+		sv: 'Din egen prompt för den här modellen. Den sparas i den här webbläsaren.',
+	},
+	'prompt.none': {
+		en: 'Empty: the model is given the picture alone.',
+		sv: 'Tomt: modellen får bara bilden.',
+	},
+	'prompt.reset': { en: 'Use the usual prompt', sv: 'Använd den vanliga prompten' },
+
+	// What can be wrong with what reads, and what to do about it
+	'trouble.detail': { en: 'Technical details', sv: 'Tekniska detaljer' },
+	'trouble.address': { en: 'That is not an address', sv: 'Det är ingen adress' },
+	'trouble.address.do': {
+		en: 'Write it as http://name:8000.',
+		sv: 'Skriv den som http://namn:8000.',
+	},
+	'trouble.insecure': {
+		en: 'The browser does not let this page ask that server',
+		sv: 'Webbläsaren låter inte den här sidan fråga den servern',
+	},
+	'trouble.insecure.do': {
+		en: 'The page came over https, and the server is on http. Give the server a certificate, or open the app over http from the server’s own network.',
+		sv: 'Sidan kom över https och servern ligger på http. Ge servern ett certifikat, eller öppna appen över http från serverns eget nätverk.',
+	},
+	'trouble.framed': {
+		en: 'Inside another page, the app cannot reach your own servers',
+		sv: 'Inuti en annan sida når appen inte dina egna servrar',
+	},
+	'trouble.framed.do': {
+		en: 'The browser does not allow it. Open the app in its own window and connect there. What is open here does not come along.',
+		sv: 'Webbläsaren tillåter det inte. Öppna appen i ett eget fönster och anslut där. Det som är öppet här följer inte med.',
+	},
+	'trouble.barred': {
+		en: 'The browser does not let the app reach your computer or network',
+		sv: 'Webbläsaren låter inte appen nå din dator eller ditt nätverk',
+	},
+	'trouble.barred.do': {
+		en: 'Connect again and say yes when it asks. If it does not ask any more, allow it in the browser’s settings for this site.',
+		sv: 'Anslut igen och svara ja när den frågar. Frågar den inte längre, tillåt det i webbläsarens inställningar för den här webbplatsen.',
+	},
+	'trouble.overHttps': {
+		en: 'This page came over https. From here a server on http can only be asked in your own network: one on the internet needs a certificate.',
+		sv: 'Den här sidan kom över https. En server på http går härifrån bara att fråga i ditt eget nätverk: en på internet behöver ett certifikat.',
+	},
+	'trouble.unreachable': { en: 'The server does not answer', sv: 'Servern svarar inte' },
+	'trouble.unreachable.do': {
+		en: 'Check the address, and that the server is running. It looks the same from here when the server wants a key, or does not let this app in.',
+		sv: 'Kontrollera adressen, och att servern är igång. Det ser likadant ut härifrån när servern kräver en nyckel, eller inte släpper in den här appen.',
+	},
+	'trouble.closed': {
+		en: 'A server is there, but it does not let this app in',
+		sv: 'Där finns en server, men den släpper inte in den här appen',
+	},
+	'trouble.closed.do': {
+		en: 'If it wants a key, write it beside the address. Otherwise whoever runs the server has to let this app in.',
+		sv: 'Skriv nyckeln bredvid adressen, om den kräver en. Annars behöver den som driver servern släppa in den här appen.',
+	},
+	'trouble.letIn': {
+		en: 'The server has to allow requests from {origin} (CORS). vLLM does when it is started with --allowed-origins \'["{origin}"]\'.',
+		sv: 'Servern måste tillåta anrop från {origin} (CORS). vLLM gör det när den startas med --allowed-origins \'["{origin}"]\'.',
+	},
+	'trouble.key': {
+		en: 'The server wants a key, or another than it got',
+		sv: 'Servern kräver en nyckel, eller en annan än den fick',
+	},
+	'trouble.key.do': {
+		en: 'Write it beside the server’s address.',
+		sv: 'Skriv den bredvid serverns adress.',
+	},
+	'trouble.busy': {
+		en: 'The server cannot read right now',
+		sv: 'Servern kan inte läsa just nu',
+	},
+	'trouble.busy.do': {
+		en: 'It is starting, has too much to do, or is down behind its address. Try again in a while.',
+		sv: 'Den håller på att starta, har för mycket att göra eller är nere bakom sin adress. Försök igen om en stund.',
+	},
+	'trouble.answer': {
+		en: 'No server that can read pages is there',
+		sv: 'Där finns ingen server som kan läsa sidor',
+	},
+	'trouble.answer.do': {
+		en: 'Something answers at the address, but it offers no model that the app can use.',
+		sv: 'Något svarar på adressen, men det erbjuder ingen modell som appen kan använda.',
+	},
+	'trouble.graphics': {
+		en: 'No graphics card that this browser can use',
+		sv: 'Inget grafikkort som webbläsaren kan använda',
+	},
+	'trouble.graphics.do': {
+		en: 'This model needs one. Choose another, or read on a server.',
+		sv: 'Den här modellen kräver ett. Välj en annan, eller läs på en server.',
+	},
+	'trouble.memory': {
+		en: 'The graphics card has too little free memory',
+		sv: 'Grafikkortet har för lite ledigt minne',
+	},
+	'trouble.memory.do': {
+		en: 'Close other tabs and programs that use the card, or read on a server.',
+		sv: 'Stäng andra flikar och program som använder kortet, eller läs på en server.',
+	},
+	'trouble.unfit': {
+		en: 'This graphics card does not compute the model correctly',
+		sv: 'Det här grafikkortet räknar inte rätt med modellen',
+	},
+	'trouble.unfit.do': {
+		en: 'Choose another model, or read on a server.',
+		sv: 'Välj en annan modell, eller läs på en server.',
+	},
+	'trouble.broken': { en: 'The model stopped working', sv: 'Modellen slutade fungera' },
+	'trouble.broken.do': {
+		en: 'It is started again when you try again.',
+		sv: 'Den startas om när du försöker igen.',
+	},
+	'trouble.network': { en: 'The download was cut off', sv: 'Nedladdningen bröts' },
+	'trouble.network.do': {
+		en: 'What has arrived is kept. Try again when the connection is back.',
+		sv: 'Det som har kommit fram är sparat. Försök igen när anslutningen är tillbaka.',
+	},
+
+	// Reading
+	'read.page': { en: 'Read the page', sv: 'Läs sidan' },
+	'read.again': { en: 'Read again', sv: 'Läs igen' },
+	'read.whole': { en: 'Read the whole page', sv: 'Läs hela sidan' },
+	'read.download': {
+		en: 'Download the model ({size}) and read',
+		sv: 'Ladda ner modellen ({size}) och läs',
+	},
+	'read.volume': { en: 'Read all {n} pages', sv: 'Läs alla {n} sidor' },
+	'read.some.one': { en: 'Read {n} page', sv: 'Läs {n} sida' },
+	'read.some.many': { en: 'Read {n} pages', sv: 'Läs {n} sidor' },
+	'read.rest.one': { en: 'Read the page left', sv: 'Läs sidan som är kvar' },
+	'read.rest.many': { en: 'Read the {n} left', sv: 'Läs de {n} som är kvar' },
+	'read.done': {
+		en: 'The page is read: {regions}, {lines}',
+		sv: 'Sidan är läst: {regions}, {lines}',
+	},
+	'read.stop': { en: 'Stop', sv: 'Stoppa' },
+	'read.stop.what': { en: 'Stop the reading', sv: 'Stoppa läsningen' },
+	'read.more': { en: 'More ways to read', sv: 'Fler sätt att läsa' },
+	'read.loads': {
+		en: 'Downloads the model first: {size}',
+		sv: 'Laddar ner modellen först: {size}',
+	},
+	'read.at': { en: 'Reading {n} of {total}', sv: 'Läser {n} av {total}' },
+	'time.left': { en: 'about {time} left', sv: 'cirka {time} kvar' },
+	'time.moment': { en: 'less than a minute left', sv: 'mindre än en minut kvar' },
+	'read.before.one': { en: '{n} page is read before it.', sv: '{n} sida läses före den.' },
+	'read.before.many': { en: '{n} pages are read before it.', sv: '{n} sidor läses före den.' },
+	'read.next': { en: 'Read it next', sv: 'Läs den härnäst' },
+	'read.step.finding': { en: 'Finding the lines', sv: 'Letar efter raderna' },
+	'read.step.left.one': { en: 'Reading, {n} line left', sv: 'Läser, {n} rad kvar' },
+	'read.step.left.many': { en: 'Reading, {n} lines left', sv: 'Läser, {n} rader kvar' },
+	'read.step.server': { en: 'The server reads', sv: 'Servern läser' },
+	'reader.readStep.prepare': { en: 'Preparing the picture', sv: 'Förbereder bilden' },
+	'reader.readStep.vision': { en: 'Looking at the page', sv: 'Tittar på sidan' },
+	'reader.readStep.write': { en: 'Writing', sv: 'Skriver' },
+	'download.title': { en: 'Download {name}?', sv: 'Ladda ner {name}?' },
+	'download.body': {
+		en: 'It is {size}. It is downloaded once, kept on this computer and runs here, so no page leaves it.',
+		sv: 'Den är på {size}. Den laddas ner en gång, sparas på den här datorn och körs här, så ingen sida lämnar den.',
+	},
+	'download.yes': { en: 'Download and read', sv: 'Ladda ner och läs' },
+	'ended.one': { en: '{n} page is read', sv: '{n} sida är läst' },
+	'ended.many': { en: '{n} pages are read', sv: '{n} sidor är lästa' },
+	'ended.failed.one': { en: '{n} page could not be read', sv: '{n} sida kunde inte läsas' },
+	'ended.failed.many': { en: '{n} pages could not be read', sv: '{n} sidor kunde inte läsas' },
+	'ended.partly.one': { en: '{n} of them is incomplete', sv: '{n} av dem är ofullständig' },
+	'ended.partly.many': { en: '{n} of them are incomplete', sv: '{n} av dem är ofullständiga' },
+	'ended.page': { en: 'Page {n} is read', sv: 'Sida {n} är läst' },
+	'ended.page.partly': {
+		en: 'Page {n} is read, but not all of it',
+		sv: 'Sida {n} är läst, men inte hela',
+	},
+	'ended.page.failed': { en: 'Page {n} could not be read', sv: 'Sida {n} kunde inte läsas' },
+	'ended.kept.one': {
+		en: '{n} page was not read again and has its former text',
+		sv: '{n} sida lästes inte om och har kvar sin text',
+	},
+	'ended.kept.many': {
+		en: '{n} pages were not read again and have their former text',
+		sv: '{n} sidor lästes inte om och har kvar sin text',
+	},
+	'ended.page.kept': { en: 'Page {n} was not read again', sv: 'Sida {n} lästes inte om' },
+	'again.title': { en: 'Read it again?', sv: 'Läsa den igen?' },
+	'again.body.one': {
+		en: 'The line you corrected or checked gives way to the new text. You can take that back with Undo.',
+		sv: 'Raden du har rättat eller granskat ersätts av den nya texten. Du kan ta tillbaka det med Ångra.',
+	},
+	'again.body.many': {
+		en: 'The {n} lines you corrected or checked give way to the new text. You can take that back with Undo.',
+		sv: 'De {n} rader du har rättat eller granskat ersätts av den nya texten. Du kan ta tillbaka det med Ångra.',
+	},
+	'again.whole.title': { en: 'Replace {lines}?', sv: 'Ersätta {lines}?' },
+	'again.whole.body': {
+		en: 'Your frame lies in a region of {lines}, and it is not known where on the page each of them is. So the new text takes the place of them all. You can take that back with Undo.',
+		sv: 'Din ram ligger i en region med {lines}, och det är inte känt var på sidan var och en av dem står. Därför ersätter den nya texten dem alla. Du kan ta tillbaka det med Ångra.',
+	},
+	'again.whole.yes': { en: 'Replace them', sv: 'Ersätt dem' },
+	'setback.failed': {
+		en: 'Nothing was changed: your text is still here.',
+		sv: 'Inget ändrades: din text är kvar.',
+	},
+	'setback.nothing': {
+		en: 'No text was found this time. Your text is still here.',
+		sv: 'Ingen text hittades den här gången. Din text är kvar.',
+	},
+	'setback.corrected': {
+		en: 'This was not read again: you have corrected or checked lines since you asked for it.',
+		sv: 'Det här lästes inte om: du har rättat eller granskat rader sedan du bad om det.',
+	},
+	'setback.stopped': {
+		en: 'Stopped. Your text is still here.',
+		sv: 'Stoppat. Din text är kvar.',
+	},
+	'reader.status.incomplete': {
+		en: 'Incomplete: the reading broke off before it was done. Read what is missing as a region.',
+		sv: 'Ofullständig: läsningen bröts innan den var klar. Läs det som saknas som en region.',
+	},
+	'reader.status.stopped': {
+		en: 'Stopped: the reading is not complete.',
+		sv: 'Stoppad: läsningen är inte fullständig.',
+	},
+	'reader.status.error': { en: 'The reading failed', sv: 'Läsningen misslyckades' },
+	'reader.status.tooLarge': {
+		en: 'The page is too large for this graphics card.',
+		sv: 'Sidan är för stor för det här grafikkortet.',
+	},
+	'reader.status.readScaled': { en: 'Read it smaller', sv: 'Läs den mindre' },
+	'reader.status.scaled': {
+		en: 'Read at a smaller size, {n} px on the longer side.',
+		sv: 'Läst i mindre storlek, {n} px på längsta sidan.',
+	},
+
+	'reader.status.placeless': {
+		en: 'The model did not say where on the page its text stands, so the picture shows no boxes for it.',
+		sv: 'Modellen sa inte var på sidan texten står, så bilden visar inga rutor för den.',
+	},
+
+	// The tools over a page
+	'tools.label': { en: 'Tools', sv: 'Verktyg' },
+	'tools.pointer': { en: 'What a drag does', sv: 'Vad dragningar gör' },
+	'tools.picture': { en: 'The picture', sv: 'Bilden' },
+	'tools.view': { en: 'View', sv: 'Visning' },
+	'tools.hand': { en: 'Move the page', sv: 'Flytta sidan' },
+	'tools.region': { en: 'Read a region', sv: 'Läs en region' },
+	'tools.region.how': {
+		en: 'Draw a frame round what is to be read',
+		sv: 'Rita en ram runt det som ska läsas',
+	},
+	'tools.marks': { en: 'Show on the page', sv: 'Visa på sidan' },
+	'tools.regions': { en: 'Regions', sv: 'Regioner' },
+	'tools.regions.what': { en: 'Only the regions of the page', sv: 'Bara sidans regioner' },
+	'tools.regions.none': { en: 'This page has no regions', sv: 'Sidan har inga regioner' },
+	'tools.lines': { en: 'Lines', sv: 'Rader' },
+	'tools.lines.what': { en: 'Every line, where it was found', sv: 'Varje rad, där den hittades' },
+	'tools.lines.none': {
+		en: 'The lines of this page have no place of their own',
+		sv: 'Sidans rader har ingen egen plats',
+	},
+	'tools.words': { en: 'Words', sv: 'Ord' },
+	'tools.words.what': { en: 'A box round every word', sv: 'En ruta runt varje ord' },
+	'tools.words.none': {
+		en: 'Where the words of this page stand is not known',
+		sv: 'Var sidans ord står är inte känt',
+	},
+	'tools.attention': { en: 'Attention', sv: 'Attention' },
+	'tools.attention.what': {
+		en: 'Where the model looked while it wrote the text',
+		sv: 'Där modellen tittade när den skrev texten',
+	},
+	'tools.attention.none': {
+		en: 'Where the model looked is not known for this page. Swemotron-HTR and Nemotron say it, and servers that are set up to',
+		sv: 'Var modellen tittade är inte känt för sidan. Swemotron-HTR och Nemotron säger det, och servrar som är inställda för det',
+	},
+	'tools.bare': { en: 'Hide the marks', sv: 'Dölj markeringarna' },
+	'tools.bare.off': { en: 'Show the marks', sv: 'Visa markeringarna' },
+	'tools.adjust': { en: 'Light and contrast', sv: 'Ljus och kontrast' },
+	'tools.arrange': { en: 'Cut and crop', sv: 'Dela och beskär' },
+	'tools.fullscreen': { en: 'Full screen', sv: 'Helskärm' },
+	'tools.print': { en: 'Print', sv: 'Skriv ut' },
+	'adjust.brightness': { en: 'Brightness', sv: 'Ljusstyrka' },
+	'adjust.contrast': { en: 'Contrast', sv: 'Kontrast' },
+	'adjust.saturation': { en: 'Colour', sv: 'Färg' },
+	'adjust.reset': { en: 'As the picture is', sv: 'Som bilden är' },
+
+	// The page itself
+	// How a scan is made into pages
+	'scan.title': {
+		en: 'Cut and crop the scan of page {n}',
+		sv: 'Dela och beskär bilden av sida {n}',
+	},
+	'scan.as': { en: 'Make it into', sv: 'Gör den till' },
+	'scan.as.whole': { en: 'One page', sv: 'En sida' },
+	'scan.as.pages': { en: 'Two pages', sv: 'Två sidor' },
+	'scan.as.crop': { en: 'A part of it', sv: 'En del av den' },
+	'scan.as.whole.how': { en: 'The whole scan is one page.', sv: 'Hela bilden är en sida.' },
+	'scan.as.pages.how': {
+		en: 'Pull the line to the fold. The arrow keys move it a little at a time.',
+		sv: 'Dra linjen till vecket. Piltangenterna flyttar den lite i taget.',
+	},
+	'scan.as.crop.how': {
+		en: 'Pull the frame’s edges and corners, or draw a new frame outside of it.',
+		sv: 'Dra i ramens kanter och hörn, eller rita en ny ram utanför den.',
+	},
+	'scan.turn': { en: 'Turn it', sv: 'Vrid den' },
+	'scan.turn.left': { en: 'To the left', sv: 'Åt vänster' },
+	'scan.turn.right': { en: 'To the right', sv: 'Åt höger' },
+	'scan.turn.page': { en: 'Turn page {n}', sv: 'Vrid sida {n}' },
+	'scan.wait': {
+		en: 'The page is being read. The scan can be cut when that is done.',
+		sv: 'Sidan läses just nu. Bilden kan delas när det är klart.',
+	},
+	'scan.found': { en: 'Found on it', sv: 'Hittat på den' },
+	'scan.found.none': { en: 'Nothing was found out about it.', sv: 'Inget hittades om den.' },
+	'scan.found.looking': { en: 'Looking at the scan', sv: 'Tittar på bilden' },
+	'scan.found.sure': { en: '{n} % sure', sv: '{n} % säkert' },
+	'scan.found.use': { en: 'Do it so', sv: 'Gör så' },
+	'scan.kind.two': { en: 'An opening of two pages', sv: 'Ett uppslag med två sidor' },
+	'scan.kind.account': {
+		en: 'An opening with one title over both pages',
+		sv: 'Ett uppslag med en rubrik över båda sidorna',
+	},
+	'scan.kind.across': {
+		en: 'An opening whose table runs over both pages',
+		sv: 'Ett uppslag vars tabell går över båda sidorna',
+	},
+	'scan.kind.loose': { en: 'A loose sheet over the fold', sv: 'Ett löst blad över vecket' },
+	'scan.kind.one': { en: 'One page', sv: 'En sida' },
+	'scan.kind.card': { en: 'A cover or a card', sv: 'Ett omslag eller ett kort' },
+	'scan.pages': { en: 'What comes of it', sv: 'Vad det blir' },
+	'scan.itself': { en: 'Without asking', sv: 'Utan att fråga' },
+	'scan.itself.cut': { en: 'Cut openings into two pages', sv: 'Dela uppslag i två sidor' },
+	'scan.itself.turn': { en: 'Turn pages upright', sv: 'Vrid sidor rätt' },
+	'scan.itself.skip': {
+		en: 'Leave out covers and cards when a volume is read',
+		sv: 'Hoppa över omslag och kort när en volym läses',
+	},
+	'scan.itself.about': {
+		en: 'In every volume. The files stay as they are, and pages that have been read are left alone.',
+		sv: 'I alla volymer. Filerna ändras inte, och sidor som är lästa lämnas i fred.',
+	},
+	'scan.tally.about': {
+		en: 'How the scans are made into pages',
+		sv: 'Hur bilderna görs till sidor',
+	},
+	'scan.tally.looking': {
+		en: 'Looking at the scans: {n} of {total}',
+		sv: 'Tittar på bilderna: {n} av {total}',
+	},
+	'scan.tally.cut.one': { en: '{n} scan cut in two', sv: '{n} bild delad i två' },
+	'scan.tally.cut.many': { en: '{n} scans cut in two', sv: '{n} bilder delade i två' },
+	'scan.tally.turned.one': { en: '{n} scan turned', sv: '{n} bild vriden' },
+	'scan.tally.turned.many': { en: '{n} scans turned', sv: '{n} bilder vridna' },
+	'scan.tally.none': { en: 'Scans as they are', sv: 'Bilderna som de är' },
+	'scan.tally.partly': {
+		en: '{n} of {total} scans have been looked at. The others are when they come into view, and before they are read.',
+		sv: '{n} av {total} bilder är genomgångna. De andra gås igenom när de syns, och innan de läses.',
+	},
+	'scan.cut': { en: 'Where the scan is cut', sv: 'Var bilden delas' },
+	'scan.edge.left': { en: 'Left edge', sv: 'Vänster kant' },
+	'scan.edge.top': { en: 'Top edge', sv: 'Övre kant' },
+	'scan.edge.right': { en: 'Right edge', sv: 'Höger kant' },
+	'scan.edge.bottom': { en: 'Bottom edge', sv: 'Nedre kant' },
+	'scan.at': { en: 'at {n} %', sv: 'vid {n} %' },
+	'scan.done.pages': { en: 'Page {n} is two pages now.', sv: 'Sida {n} är två sidor nu.' },
+	'scan.done.crop': { en: 'Page {n} is cropped.', sv: 'Sida {n} är beskuren.' },
+	'scan.done.whole': { en: 'Page {n} is one page now.', sv: 'Sida {n} är en sida nu.' },
+	'scan.lost.one': {
+		en: 'One line that was read stands outside of it and will be removed.',
+		sv: 'En läst rad står utanför och tas bort.',
+	},
+	'scan.lost.many': {
+		en: '{n} lines that were read stand outside of it and will be removed.',
+		sv: '{n} lästa rader står utanför och tas bort.',
+	},
+	'scan.offer.pages': { en: 'This scan shows two pages.', sv: 'Bilden visar två sidor.' },
+	'scan.offer.whole': { en: 'This page is not upright.', sv: 'Sidan är inte rättvänd.' },
+	'scan.offer.pages.do': { en: 'Cut it in two', sv: 'Dela den' },
+	'scan.offer.whole.do': { en: 'Turn it', sv: 'Vrid den' },
+	'scan.offer.leave': { en: 'Leave it', sv: 'Låt den vara' },
+
+	'stage.failed': { en: 'The page cannot be shown', sv: 'Sidan kan inte visas' },
+	'stage.fetching': { en: 'Fetching the picture', sv: 'Hämtar bilden' },
+	'stage.opening': { en: 'Opening the picture', sv: 'Öppnar bilden' },
+	'stage.drawnWithGpu': { en: 'Drawn by the graphics card', sv: 'Ritas av grafikkortet' },
+	'stage.shownSmaller': {
+		en: 'Shown at {drawn} of {full}: the graphics card takes no larger picture',
+		sv: 'Visas i {drawn} av {full}: grafikkortet tar ingen större bild',
+	},
+	'stage.viewer': { en: 'image viewer', sv: 'bildvisare' },
+	'zoom.controls': { en: 'Zoom', sv: 'Zoom' },
+	'zoom.level': { en: 'Zoom level', sv: 'Zoomnivå' },
+	'zoom.out': { en: 'Zoom out', sv: 'Zooma ut' },
+	'zoom.in': { en: 'Zoom in', sv: 'Zooma in' },
+	'zoom.fit': { en: 'Fit the page', sv: 'Hela sidan' },
+	'zoom.actual': { en: 'The picture’s own size', sv: 'Bildens egen storlek' },
+	'pager.label': { en: 'Pages', sv: 'Sidor' },
+	'pager.before': { en: 'The page before', sv: 'Föregående sida' },
+	'pager.after': { en: 'The next page', sv: 'Nästa sida' },
+	'pager.go': { en: 'Go to page', sv: 'Gå till sida' },
+	'pager.none': {
+		en: 'There is no page {typed}. The pages are 1 to {n}',
+		sv: 'Det finns ingen sida {typed}. Sidorna är 1 till {n}',
+	},
+	'strip.label': { en: 'The volume’s pages', sv: 'Volymens sidor' },
+	'panes.pages.width': { en: 'Width of the pages', sv: 'Sidornas bredd' },
+	'panes.pages.show': { en: 'Show the pages', sv: 'Visa sidorna' },
+	'panes.text.width': { en: 'Width of the text', sv: 'Textens bredd' },
+	'panes.text.height': { en: 'Height of the text', sv: 'Textens höjd' },
+	'panes.text.show': { en: 'Show the text', sv: 'Visa texten' },
+	'panes.pixels': { en: '{n} pixels', sv: '{n} pixlar' },
+	'panes.shut': { en: 'hidden', sv: 'dold' },
+
+	// The text beside it
+	'text.label': { en: 'What was read', sv: 'Det som lästes' },
+	'text.title': { en: 'Text', sv: 'Text' },
+	'text.as': { en: 'Show the text as', sv: 'Visa texten som' },
+	'text.as.lines': { en: 'Lines', sv: 'Rader' },
+	'text.as.text': { en: 'Running text', sv: 'Löptext' },
+	'text.search': { en: 'Search the page', sv: 'Sök på sidan' },
+	'text.copy': { en: 'Copy all the text', sv: 'Kopiera all text' },
+	'text.none': { en: 'The page is not read', sv: 'Sidan är inte läst' },
+	'text.none.how': {
+		en: 'Read the whole page, or draw a frame round a part of it (R).',
+		sv: 'Läs hela sidan, eller rita en ram runt en del av den (R).',
+	},
+	'text.cover': { en: 'A cover or a card', sv: 'Ett omslag eller ett kort' },
+	'text.cover.how': {
+		en: 'It is left out when the volume is read. You can still read it by itself.',
+		sv: 'Den hoppas över när volymen läses. Det går ändå att läsa den för sig.',
+	},
+	'text.nothing': { en: 'No text was found', sv: 'Ingen text hittades' },
+	'text.nothing.how': {
+		en: 'If there is writing on the page, draw a frame round it (R), or let another model read it.',
+		sv: 'Om det finns skrift på sidan, rita en ram runt den (R), eller låt en annan modell läsa den.',
+	},
+	'text.reading.how': {
+		en: 'Its text appears here as it is written.',
+		sv: 'Texten visas här medan den skrivs.',
+	},
+	'text.waiting': { en: 'The page is waiting to be read', sv: 'Sidan väntar på att läsas' },
+	'text.notFound': { en: '“{query}” is not on this page', sv: '”{query}” finns inte på sidan' },
+	'text.notLike': {
+		en: 'Nothing like “{query}” is on this page',
+		sv: 'Inget som liknar ”{query}” finns på sidan',
+	},
+	'text.find.next': { en: 'The next one', sv: 'Nästa' },
+	'text.find.before': { en: 'The one before', sv: 'Föregående' },
+	'text.certainty': { en: 'Confidence', sv: 'Konfidens' },
+	'text.certainty.about': {
+		en: 'How sure the model was of what it read. A line has the average of its words, a region the average of all its words. That is the model’s own opinion, not a measured error rate.',
+		sv: 'Hur säker modellen var på det den läste. En rad har genomsnittet av sina ord, en region genomsnittet av alla sina ord. Det är modellens egen uppfattning, inte en uppmätt felfrekvens.',
+	},
+	'text.certainty.missing': { en: 'Confidence not known', sv: 'Konfidens inte känd' },
+	filter: { en: 'Filter', sv: 'Filter' },
+	'filter.clear': { en: 'Show all', sv: 'Visa allt' },
+	'filter.any': { en: 'all', sv: 'alla' },
+	'filter.lower': { en: 'lower limit', sv: 'nedre gräns' },
+	'filter.upper': { en: 'upper limit', sv: 'övre gräns' },
+	'filter.line.certainty': { en: 'Confidence per line', sv: 'Konfidens per rad' },
+	'filter.line.certainty.about': {
+		en: 'How sure the model was of the words in a line, on average. That is its own opinion, not a measured error rate.',
+		sv: 'Hur säker modellen var på orden i en rad, i genomsnitt. Det är dess egen uppfattning, inte en uppmätt felfrekvens.',
+	},
+	'filter.page.certainty': { en: 'Confidence per page', sv: 'Konfidens per sida' },
+	'filter.page.certainty.about': {
+		en: 'How sure the model was of the words on a page, on average. That is its own opinion, not a measured error rate.',
+		sv: 'Hur säker modellen var på orden på en sida, i genomsnitt. Det är dess egen uppfattning, inte en uppmätt felfrekvens.',
+	},
+	'filter.certainty.from': { en: 'from {from} %', sv: 'från {from} %' },
+	'filter.certainty.under': { en: 'under {to} %', sv: 'under {to} %' },
+	'filter.certainty.between': { en: '{from}–{to} %', sv: '{from}–{to} %' },
+	'filter.certainty.notSent': {
+		en: 'The server sent none with the text',
+		sv: 'Servern skickade ingen med texten',
+	},
+	'filter.certainty.unread': { en: 'Nothing is read yet', sv: 'Inget är läst än' },
+	'filter.line.length': { en: 'Length per line', sv: 'Längd per rad' },
+	'filter.page.length': { en: 'Length per page', sv: 'Längd per sida' },
+	'filter.length.from': { en: 'from {from} characters', sv: 'från {from} tecken' },
+	'filter.length.under': { en: 'under {to} characters', sv: 'under {to} tecken' },
+	'filter.length.between': { en: '{from}–{to} characters', sv: '{from}–{to} tecken' },
+	kinds: { en: 'Kinds', sv: 'Typer' },
+	'kinds.said': { en: '{kind}: {n}', sv: '{kind}: {n}' },
+	'kinds.said.hidden': { en: '{kind}: {n}, hidden on the page', sv: '{kind}: {n}, dold på sidan' },
+	'text.only.kinds': {
+		en: 'Show only regions of these kinds',
+		sv: 'Visa bara regioner av dessa typer',
+	},
+	'text.only.states': { en: 'Show only these lines', sv: 'Visa bara dessa rader' },
+	'text.only.unsure': { en: 'Unsure', sv: 'Osäkert' },
+	'text.only.unsure.what': {
+		en: 'Only lines with words that the model was unsure of',
+		sv: 'Bara rader med ord som modellen var osäker på',
+	},
+	'text.only.corrected': { en: 'Corrected', sv: 'Rättat' },
+	'text.only.corrected.what': {
+		en: 'Only lines that you have corrected',
+		sv: 'Bara rader som du har rättat',
+	},
+	'text.only.unread': { en: 'Not read', sv: 'Inte läst' },
+	'text.only.unread.what': {
+		en: 'Only lines that were found but not read',
+		sv: 'Bara rader som hittades men inte lästes',
+	},
+	'text.only.none': {
+		en: 'Nothing on this page matches the filter',
+		sv: 'Inget på sidan stämmer med filtret',
+	},
+	'text.all': { en: 'Show all the text', sv: 'Visa all text' },
+	'regions.one': { en: '{n} region', sv: '{n} region' },
+	'regions.many': { en: '{n} regions', sv: '{n} regioner' },
+	'lines.one': { en: '{n} line', sv: '{n} rad' },
+	'lines.many': { en: '{n} lines', sv: '{n} rader' },
+	'lines.some': { en: '{n} of {total} lines', sv: '{n} av {total} rader' },
+	'lines.seen.one': { en: '{n} line corrected or checked', sv: '{n} rad rättad eller granskad' },
+	'lines.seen.many': {
+		en: '{n} lines corrected or checked',
+		sv: '{n} rader rättade eller granskade',
+	},
+	'line.is.sure': { en: '{n} % sure', sv: '{n} % säker' },
+	'line.is.unsure': { en: 'marked as unsure', sv: 'markerad som osäker' },
+	'line.is.corrected': { en: 'corrected', sv: 'rättad' },
+	'line.is.checked': { en: 'checked', sv: 'granskad' },
+	'line.is.number': { en: 'line {n}', sv: 'rad {n}' },
+	'line.copy': { en: 'Copy the line', sv: 'Kopiera raden' },
+	'line.edit': { en: 'Correct the line', sv: 'Rätta raden' },
+	'line.picture': { en: 'The line on the page', sv: 'Raden på sidan' },
+	'cell.picture': { en: 'The cell on the page', sv: 'Cellen på sidan' },
+	'line.next': { en: 'saves and takes the next', sv: 'sparar och tar nästa' },
+	'line.name': { en: 'Line {n}', sv: 'Rad {n}' },
+	'line.again': { en: 'Read this line again', sv: 'Läs den här raden igen' },
+	'line.remove': { en: 'Remove this line', sv: 'Ta bort den här raden' },
+	'line.removed': { en: 'Line {n} is removed', sv: 'Rad {n} är borttagen' },
+	'line.check': { en: 'Right as it is', sv: 'Stämmer som den är' },
+	'unsure.none': {
+		en: 'No unsure line is left on this page',
+		sv: 'Ingen osäker rad är kvar på sidan',
+	},
+	'unsure.none.shown': {
+		en: 'None of the lines shown is unsure',
+		sv: 'Ingen av raderna som visas är osäker',
+	},
+	'unsure.unknown': {
+		en: 'How sure the model was is not known for this page',
+		sv: 'Hur säker modellen var är inte känt för sidan',
+	},
+	'line.revert': {
+		en: 'Back to what was read: {text}',
+		sv: 'Tillbaka till det som lästes: {text}',
+	},
+	'line.corrected': { en: 'You corrected this line', sv: 'Du har rättat raden' },
+	'line.checked': { en: 'You found this line right', sv: 'Du har sett att raden stämmer' },
+	'line.empty': { en: 'Empty', sv: 'Tom' },
+	'line.unread': { en: 'Not read', sv: 'Inte läst' },
+	'line.failed': { en: 'This line could not be read', sv: 'Raden kunde inte läsas' },
+	'word.sure': { en: 'The model was {n} % sure', sv: 'Modellen var {n} % säker' },
+	'cell.is': { en: 'Column {n} of {total}', sv: 'Kolumn {n} av {total}' },
+	'cell.empty': { en: 'empty', sv: 'tom' },
+	'cell.next': { en: 'takes the next cell', sv: 'tar nästa cell' },
+	'row.edit': { en: 'Correct the row', sv: 'Rätta raden' },
+	'line.sure': {
+		en: 'The model was {n} % sure of this line. That is its own opinion, not a measured error rate.',
+		sv: 'Modellen var {n} % säker på raden. Det är dess egen uppfattning, inte en uppmätt felfrekvens.',
+	},
+	'line.sure.check': {
+		en: 'The dot marks a line to check.',
+		sv: 'Pricken märker en rad att granska.',
+	},
+	'group.name': { en: 'Region {n}', sv: 'Region {n}' },
+	'block.removed': { en: '{name} is removed', sv: '{name} är borttagen' },
+	'block.expand': { en: 'Open {name}', sv: 'Fäll ut {name}' },
+	'block.collapse': { en: 'Fold {name}', sv: 'Fäll ihop {name}' },
+	'block.menu': { en: 'More for {name}', sv: 'Mer för {name}' },
+	'block.sure': { en: 'Found with {n} % confidence', sv: 'Hittad med {n} % konfidens' },
+	'block.average': { en: 'average', sv: 'snitt' },
+	'block.certainty': {
+		en: 'How sure the model was of the words in this region, on average',
+		sv: 'Hur säker modellen var på orden i den här regionen, i genomsnitt',
+	},
+	'block.show': { en: 'Show on the page', sv: 'Visa på sidan' },
+	'block.copy': { en: 'Copy the text', sv: 'Kopiera texten' },
+	'block.copyBoth': { en: 'Copy the text and its picture', sv: 'Kopiera texten och dess bild' },
+	'block.again': { en: 'Read this region again', sv: 'Läs den här regionen igen' },
+	'block.asTable': { en: 'Read it as a table', sv: 'Läs den som en tabell' },
+	'block.reshape': { en: 'Move or resize', sv: 'Flytta eller ändra storlek' },
+	'block.rename': { en: 'Rename', sv: 'Byt namn' },
+	'block.remove': { en: 'Remove this region', sv: 'Ta bort den här regionen' },
+	'box.move': { en: 'Move', sv: 'Flytta' },
+	'box.move.how': {
+		en: 'Drag it to move the box, or use the arrow keys. Drag an edge or a corner to resize it.',
+		sv: 'Dra för att flytta rutan, eller använd piltangenterna. Dra i en kant eller ett hörn för att ändra storleken.',
+	},
+	'copy.done': { en: 'Copied', sv: 'Kopierat' },
+	'file.saved': { en: 'Saved', sv: 'Sparat' },
+	'copy.refused': {
+		en: 'It could not be copied.',
+		sv: 'Det gick inte att kopiera.',
+	},
+
+	// A volume's pages side by side
+	'gallery.tools': { en: 'Tools for the pages', sv: 'Verktyg för sidorna' },
+	'gallery.show': { en: 'Show pages', sv: 'Visa sidor' },
+	'search.clear': { en: 'Clear the search', sv: 'Rensa sökningen' },
+	'search.how': {
+		en: 'Old spellings are found too: kvarn finds qwarn. In quotation marks, "kvarn" finds only that. kvarn | bro finds either, and kvarn~ similar words as well.',
+		sv: 'Gammal stavning hittas också: kvarn hittar qwarn. Inom citattecken hittar "kvarn" bara det. kvarn | bro hittar båda, och kvarn~ även liknande ord.',
+	},
+	'search.similar': { en: 'Look for similar words too', sv: 'Sök även efter liknande ord' },
+	'search.similar.what': {
+		en: 'Similar words count too, as the model may have misread a letter. Most of these are other words.',
+		sv: 'Liknande ord räknas också, eftersom modellen kan ha läst fel på en bokstav. De flesta av dem är andra ord.',
+	},
+	'search.similar.without': { en: 'Without similar words', sv: 'Utan liknande ord' },
+	'gallery.kinds': {
+		en: 'Show only pages with these kinds of region',
+		sv: 'Visa bara sidor med dessa typer av regioner',
+	},
+	'gallery.search': { en: 'Page number or word', sv: 'Sidnummer eller ord' },
+	'gallery.none': { en: 'No page matches', sv: 'Ingen sida stämmer' },
+	'gallery.look': { en: 'How the pages are shown', sv: 'Hur sidorna visas' },
+	'gallery.columns': { en: 'Columns', sv: 'Kolumner' },
+	'gallery.columns.fit': { en: 'Auto', sv: 'Auto' },
+	'gallery.sketch': { en: 'Regions on the pictures', sv: 'Regioner på bilderna' },
+	'gallery.sure': {
+		en: 'The model was {n} % sure of the page’s words',
+		sv: 'Modellen var {n} % säker på sidans ord',
+	},
+	'gallery.sure.short': { en: 'sure', sv: 'säker' },
+	'gallery.pick': { en: 'Pick page {n}', sv: 'Välj sida {n}' },
+	'gallery.picked.one': { en: '{n} picked', sv: '{n} vald' },
+	'gallery.picked.many': { en: '{n} picked', sv: '{n} valda' },
+	'gallery.unpick': { en: 'Clear', sv: 'Rensa' },
+	'gallery.readPicked': { en: 'Read {n}', sv: 'Läs {n}' },
+	'gallery.readAgain': { en: 'Read {n} again', sv: 'Läs {n} igen' },
+
+	// Export
+	export: { en: 'Export', sv: 'Exportera' },
+	'export.title': { en: 'Export', sv: 'Exportera' },
+	'export.about': {
+		en: 'Pages that have been read, with your corrections.',
+		sv: 'Sidor som är lästa, med dina rättelser.',
+	},
+	'export.elsewhere': {
+		en: 'To go on with them in ra-atr on another computer:',
+		sv: 'För att fortsätta med dem i ra-atr på en annan dator:',
+	},
+	'export.which': { en: 'Which pages', sv: 'Vilka sidor' },
+	'export.scope.page': { en: 'This page', sv: 'Den här sidan' },
+	'export.scope.chosen': { en: 'The picked pages ({read})', sv: 'De valda sidorna ({read})' },
+	'export.scope.volume': { en: 'Every read page ({n})', sv: 'Alla lästa sidor ({n})' },
+	'export.format': { en: 'Format', sv: 'Format' },
+	'export.joined': { en: 'All pages in one file', sv: 'Alla sidor i en fil' },
+	'export.preview': { en: 'The beginning of the file', sv: 'Början av filen' },
+	'export.copy': { en: 'Copy this', sv: 'Kopiera detta' },
+	'export.nothing': { en: 'Nothing has been read here yet.', sv: 'Inget är läst här ännu.' },
+	'export.pdf': {
+		en: 'The page’s picture with its text laid over it unseen, so that it can be searched and copied.',
+		sv: 'Sidans bild med texten osynligt ovanpå, så att den går att söka i och kopiera.',
+	},
+	'export.without.one': {
+		en: 'The file is saved, but page {pages} has no picture in it: the picture could not be fetched. Its text is there, and can be searched. Save the file again to try once more.',
+		sv: 'Filen är sparad, men sidan {pages} saknar bild: bilden gick inte att hämta. Texten finns med och går att söka i. Spara filen igen för att försöka en gång till.',
+	},
+	'export.without.many': {
+		en: 'The file is saved, but {n} pages have no picture in it: {pages}. The pictures could not be fetched. Their text is there, and can be searched. Save the file again to try once more.',
+		sv: 'Filen är sparad, men {n} sidor saknar bild: {pages}. Bilderna gick inte att hämta. Texten finns med och går att söka i. Spara filen igen för att försöka en gång till.',
+	},
+	'export.save': { en: 'Save the file', sv: 'Spara filen' },
+	'export.saving': { en: 'Writing the file', sv: 'Skriver filen' },
+	'format.txt': { en: 'Plain text', sv: 'Ren text' },
+	'format.txt.about': { en: 'Only the text, line by line', sv: 'Bara texten, rad för rad' },
+	'format.md': { en: 'Markdown', sv: 'Markdown' },
+	'format.md.about': {
+		en: 'Text with its headings, lists and tables',
+		sv: 'Text med rubriker, listor och tabeller',
+	},
+	'format.pdf': { en: 'Searchable PDF', sv: 'Sökbar PDF' },
+	'format.pdf.about': { en: 'The pictures, with the text in them', sv: 'Bilderna, med texten i' },
+	'format.alto': { en: 'ALTO', sv: 'ALTO' },
+	'format.alto.about': {
+		en: 'Text and places, for libraries and archives',
+		sv: 'Text och platser, för bibliotek och arkiv',
+	},
+	'format.page': { en: 'PAGE XML', sv: 'PAGE XML' },
+	'format.page.about': {
+		en: 'Text and places, for Transkribus and eScriptorium',
+		sv: 'Text och platser, för Transkribus och eScriptorium',
+	},
+	'format.hocr': { en: 'hOCR', sv: 'hOCR' },
+	'format.hocr.about': {
+		en: 'Text and places in a web page',
+		sv: 'Text och platser i en webbsida',
+	},
+	'format.tei': { en: 'TEI', sv: 'TEI' },
+	'format.tei.about': { en: 'For scholarly editions', sv: 'För vetenskapliga utgåvor' },
+	'format.csv': { en: 'Table (CSV)', sv: 'Tabell (CSV)' },
+	'format.csv.about': { en: 'One row for each line', sv: 'En post för varje rad' },
+	'format.json': { en: 'JSON', sv: 'JSON' },
+	'format.json.about': {
+		en: 'All that is known, for programs',
+		sv: 'Allt som är känt, för program',
+	},
+
+	// An address that leads nowhere, and what the app could not do
+	'lost.title': { en: 'There is nothing here', sv: 'Här finns inget' },
+	'lost.about': {
+		en: 'The address leads to no page of the app.',
+		sv: 'Adressen leder inte till någon sida i appen.',
+	},
+	'broken.title': { en: 'Something in the app broke', sv: 'Något i appen gick sönder' },
+	'broken.about': {
+		en: 'What was read is kept on this computer. Open the app again to go on.',
+		sv: 'Det som lästes finns kvar på den här datorn. Öppna appen igen för att fortsätta.',
+	},
+	'lost.home': { en: 'To your volumes', sv: 'Till dina volymer' },
+
+	// What nobody had foreseen, the log, and telling others of a problem
+	'fault.title': { en: 'Something went wrong', sv: 'Något gick fel' },
+	'fault.about': {
+		en: 'The app was not prepared for this. If something stays stuck, load the page again.',
+		sv: 'Appen var inte beredd på det här. Om något har fastnat, ladda om sidan.',
+	},
+	'part.title': {
+		en: 'A part of the app could not be fetched',
+		sv: 'En del av appen kunde inte hämtas',
+	},
+	'part.about': {
+		en: 'Check the network, and do the same once more.',
+		sv: 'Kontrollera nätverket och gör samma sak en gång till.',
+	},
+	'newer.title': {
+		en: 'There is a newer version of the app',
+		sv: 'Det finns en nyare version av appen',
+	},
+	'newer.about': {
+		en: 'Some parts of the one in this window are gone from the site.',
+		sv: 'Några delar av den i det här fönstret finns inte längre på webbplatsen.',
+	},
+	'newer.load': { en: 'Load the newer version', sv: 'Ladda den nyare versionen' },
+	'broke.title': { en: 'The app broke off last time', sv: 'Appen avbröts förra gången' },
+	'broke.here': { en: 'The app broke off', sv: 'Appen avbröts' },
+	'broke.load': {
+		en: 'It was starting {engine}. Mostly that means that the computer has too little memory for the model.',
+		sv: 'Den höll på att starta {engine}. Oftast betyder det att datorn har för lite minne för modellen.',
+	},
+	'broke.read': {
+		en: 'It was reading with {engine}. Mostly that means that the computer has too little memory for the model.',
+		sv: 'Den läste med {engine}. Oftast betyder det att datorn har för lite minne för modellen.',
+	},
+	help: { en: 'Help', sv: 'Hjälp' },
+	'help.guide': { en: 'Guide', sv: 'Guide (på engelska)' },
+	copy: { en: 'Copy', sv: 'Kopiera' },
+	'log.title': { en: 'Log', sv: 'Logg' },
+	'log.about': {
+		en: 'What the app has done, and what went wrong. It stays on this computer.',
+		sv: 'Vad appen har gjort, och vad som gick fel. Den stannar på den här datorn, och är på engelska så att den som hjälper till kan läsa den.',
+	},
+	'log.about.shared': {
+		en: 'What the app has done, and what went wrong.',
+		sv: 'Vad appen har gjort, och vad som gick fel. Den är på engelska så att den som hjälper till kan läsa den.',
+	},
+	'log.show': { en: 'Show details', sv: 'Visa detaljer' },
+	'log.faults': { en: 'Problems', sv: 'Problem' },
+	'log.all': { en: 'Everything', sv: 'Allt' },
+	'log.visit': { en: 'Opened {at}', sv: 'Öppnad {at}' },
+	'log.none': { en: 'Nothing has gone wrong.', sv: 'Inget har gått fel.' },
+	'log.troubles.one': { en: '1 problem', sv: '1 problem' },
+	'log.troubles.many': { en: '{n} problems', sv: '{n} problem' },
+	'log.error': { en: 'Problem', sv: 'Problem' },
+	'log.warning': { en: 'Warning', sv: 'Varning' },
+	'log.clear': { en: 'Empty the log', sv: 'Töm loggen' },
+	sharing: {
+		en: 'Share usage data and errors with {to}',
+		sv: 'Dela användningsdata och fel med {to}',
+	},
+	'sharing.about': {
+		en: 'What the app does, how long it takes and what goes wrong. Never your pages, their text, the name of a file or an address.',
+		sv: 'Vad appen gör, hur lång tid det tar och vad som går fel. Aldrig dina sidor, deras text, ett filnamn eller en adress.',
+	},
+	'sharing.told': {
+		en: 'The app shares usage data and errors with {to}',
+		sv: 'Appen delar användningsdata och fel med {to}',
+	},
+	'sharing.asked': {
+		en: 'Share usage data and errors with {to}?',
+		sv: 'Dela användningsdata och fel med {to}?',
+	},
+	'sharing.stop': { en: 'Do not share', sv: 'Dela inte' },
+	'sharing.begin': { en: 'Share', sv: 'Dela' },
+	'sharing.title': { en: 'Usage data and errors', sv: 'Användningsdata och fel' },
+	'sharing.on': { en: 'Shared with {to}', sv: 'Delas med {to}' },
+	'sharing.off': { en: 'Not shared', sv: 'Delas inte' },
+	'report.title': { en: 'Report a problem', sv: 'Rapportera ett problem' },
+	'report.said': { en: 'What happened?', sv: 'Vad hände?' },
+	'report.said.hint': {
+		en: 'What did you do, and what did you expect?',
+		sv: 'Vad gjorde du, och vad väntade du dig?',
+	},
+	'report.along': { en: 'This goes along', sv: 'Det här följer med' },
+	'report.about': {
+		en: 'About the app, the computer and what reads. Never a picture, a text, the name of a file or an address.',
+		sv: 'Om appen, datorn och det som läser. Aldrig en bild, en text, ett filnamn eller en adress.',
+	},
+	'report.public': {
+		en: 'Nothing is sent yet. On GitHub you can change it before you send it, and everyone can read it then. You need an account there.',
+		sv: 'Inget är skickat än. På GitHub kan du ändra det innan du skickar, och sedan kan alla läsa det. Du behöver ett konto där.',
+	},
+	'report.cut': {
+		en: 'Only the end of the log fits into the address. Copy it here to add the rest there.',
+		sv: 'Bara slutet av loggen får plats i adressen. Kopiera den här för att lägga till resten där.',
+	},
+	'report.open': { en: 'Go on to GitHub', sv: 'Vidare till GitHub' },
+} satisfies Record<string, Record<Locale, string>>;
+
+export type TranslationKey = keyof typeof translations;
+
+const STORAGE_KEY = 'ra-atr-locale';
+
+function firstLocale(): Locale {
+	const stored = recall(STORAGE_KEY);
+	if (stored === 'sv' || stored === 'en') return stored;
+	const [language = 'en'] = globalThis.navigator?.languages ?? [];
+	return language.toLowerCase().startsWith('sv') ? 'sv' : 'en';
+}
+
+let current = $state<Locale>(firstLocale());
+
+export const getLocale = (): Locale => current;
+
+export function setLocale(locale: Locale): void {
+	current = locale;
+	keep(STORAGE_KEY, locale);
+}
+
+/** The text in the person's language, with each `{name}` in it replaced by its value. */
+export function t(key: TranslationKey, values?: Readonly<Record<string, string | number>>): string {
+	const text = translations[key][current];
+	return values
+		? text.replace(/\{(\w+)\}/g, (all, name: string) => String(values[name] ?? all))
+		: text;
+}

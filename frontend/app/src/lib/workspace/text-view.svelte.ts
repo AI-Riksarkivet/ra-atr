@@ -1,0 +1,530 @@
+/**
+ * What the text beside a page shows of it: all of it, what is searched for in it, or what is left to look at. And the
+ * step from one find to the next, on the page and in the text at once.
+ */
+import {
+	cellOfWords,
+	certaintyOf,
+	certaintyOver,
+	kindsOn,
+	PageText,
+	partsOfFind,
+	wordsWithin,
+	type Find,
+	type Range,
+} from '@ra-atr/document';
+import {
+	foundOn,
+	pageMarks,
+	textSize,
+	type CellRef,
+	type Found,
+	type Only,
+	type PageFocus,
+	type PageTarget,
+	type WordRef,
+} from '@ra-atr/page-viewer';
+import { sureOfLine } from '@ra-atr/reading';
+import { reading } from '#lib/engine/reading.svelte.ts';
+import { t } from '#lib/i18n.svelte.ts';
+import { edits } from '#lib/library/edits.svelte.ts';
+import { library } from '#lib/library/library.svelte.ts';
+import type { ImageDocument, Line, LineGroup } from '#lib/types.ts';
+import { look } from './look.svelte.ts';
+import { cellTexts, lineText, rowText, tableOf, type Table } from './pieces.ts';
+import {
+	ALL_TEXT,
+	asksForLines,
+	doubtsIn,
+	isOfKind,
+	lengthOf,
+	passes,
+	stateOf,
+	type TextFilter,
+} from './text-filter.ts';
+
+export interface ShownBlock {
+	group: LineGroup;
+	/** Its place on the page, from 1. */
+	number: number;
+	/** The lines that are shown. */
+	lines: Line[];
+	/** How many lines it has. */
+	all: number;
+	/** How sure the model was of all its words, in percent; null where it does not say, and while the page is read. */
+	certainty: number | null;
+}
+
+/** The most milliseconds between the clicks of a double click: browsers go by the system, and do not say. */
+const DOUBLE_CLICK = 500;
+
+export class TextView {
+	readonly page: ImageDocument;
+	readonly focus: PageFocus;
+
+	/** What is searched for. */
+	query = $state('');
+	/** The kind of block that is pointed at in the filter: the page shows where they are. */
+	pointedKind = $state<string | null>(null);
+	/** The line that is being corrected. */
+	editing = $state<number | null>(null);
+	/** The columns of the table that is being written in, once what is written there asks for others than it has. */
+	#room = $state.raw<{ block: string; columns: string } | null>(null);
+	/** The line corrected last stays where it is, though it may no longer be one of those that are shown. */
+	#edited = $state<number | null>(null);
+	#current = $state.raw<Find | null>(null);
+	/** The row whose editor a press outside of it closes keeps the height that it had until that press is over. */
+	held = $state.raw<{ line: number; height: number } | null>(null);
+	#release: ReturnType<typeof setTimeout> | undefined;
+	/** While a part of the text is shown its blocks are folded apart from how they are kept. */
+	#folded = $state.raw<{ by: string; ids: ReadonlySet<string> }>({ by: '', ids: new Set() });
+
+	constructor(page: ImageDocument, focus: PageFocus, query = '') {
+		this.page = page;
+		this.focus = focus;
+		this.query = query;
+	}
+
+	/** The whole page is being read: its text is shown as it comes, whatever is asked for else. */
+	readonly isWritten: boolean = $derived.by(() => reading.resultOf(this.page) === null);
+	readonly #asked: TextFilter = $derived(this.isWritten ? ALL_TEXT : look.only);
+
+	readonly #lines: Map<number, Line> = $derived.by(
+		() => new Map(this.page.lines.map((line) => [line.id, line])),
+	);
+	/** By line: its place on the whole page, from 1, whichever of them are shown. */
+	readonly places: ReadonlyMap<number, number> = $derived.by(() => {
+		const lines = this.page.groups.flatMap(({ lineIds }) => lineIds);
+		return new Map(lines.filter((id) => this.#lines.has(id)).map((id, i) => [id, i + 1]));
+	});
+	readonly wanted: string = $derived(this.query.trim());
+	readonly #text = $derived.by(() => new PageText(this.page));
+	/** Every place of what is searched for, on the whole page. */
+	readonly #sought: Find[] = $derived.by(() => this.#text.finds(this.wanted));
+	/** The lines that it stands in: more than one where a passage goes over the end of a line. */
+	readonly #soughtIn: ReadonlySet<number> = $derived.by(
+		() => new Set(this.#sought.flatMap(partsOfFind).map(({ line }) => line)),
+	);
+	/** Names the part of the lines that is shown; '' for all of them. */
+	readonly #part: string = $derived.by(() => {
+		const { states, certainty, length } = this.#asked;
+		return this.wanted || asksForLines(this.#asked)
+			? JSON.stringify([this.wanted, states, certainty, length])
+			: '';
+	});
+	readonly narrowed: boolean = $derived(this.#part !== '' || this.#asked.kinds.length > 0);
+
+	readonly blocks: ShownBlock[] = $derived.by(() => {
+		const only = this.#asked;
+		const { chosenLine, chosenGroup } = this.focus;
+		/** What the person has before them stays there. */
+		const held = new Set([this.editing, this.#edited, chosenLine]);
+		const isWanted = (line: Line): boolean =>
+			(!this.wanted || this.#soughtIn.has(line.id)) && passes(line, only);
+		return this.page.groups.flatMap((group, i) => {
+			const all = group.lineIds.flatMap((id) => this.#lines.get(id) ?? []);
+			const ofKind = isOfKind(group, only);
+			const lines = all.filter((line) => held.has(line.id) || (ofKind && isWanted(line)));
+			const isShown = lines.length > 0 || group.id === chosenGroup || (ofKind && !this.#part);
+			if (!isShown) return [];
+			const certainty = this.isWritten ? null : certaintyOver(all);
+			return { group, number: i + 1, lines, all: all.length, certainty };
+		});
+	});
+
+	/** How many blocks the page has of each kind. */
+	readonly kinds: ReadonlyMap<string, number> = $derived.by(() => kindsOn(this.page));
+
+	/** Why no line of the page says how sure the model was of it; null where one does. */
+	readonly missing: 'unread' | 'notSent' | null = $derived.by(() => {
+		const { lines } = this.page;
+		if (lines.some(({ confidence }) => confidence > 0)) return null;
+		return lines.some(({ complete }) => complete) ? 'notSent' : 'unread';
+	});
+
+	/** Of the lines that the rest of the filter lets through: how sure the model was of each, and how long it is. */
+	readonly spread: { certainty: number[]; length: number[] } = $derived.by(() => {
+		const only = this.#asked;
+		const lines = this.page.groups
+			.filter((group) => isOfKind(group, only))
+			.flatMap(({ lineIds }) => lineIds.flatMap((id) => this.#lines.get(id) ?? []))
+			.filter((line) => !this.wanted || this.#soughtIn.has(line.id));
+		return {
+			certainty: lines.flatMap((line) =>
+				passes(line, only, 'certainty') ? (certaintyOf(line) ?? []) : [],
+			),
+			length: lines.flatMap((line) => (passes(line, only, 'length') ? (lengthOf(line) ?? []) : [])),
+		};
+	});
+
+	/** How high the text stands on the page, in its pixels. */
+	readonly textHeight: number | undefined = $derived.by(() => textSize(pageMarks(this.page))?.high);
+
+	/** By block: the table that its lines are the rows of. */
+	readonly tables: ReadonlyMap<string, Table> = $derived.by(
+		() =>
+			new Map(
+				this.page.groups.flatMap(({ id, lineIds }) => {
+					const table = tableOf(lineIds.map((line) => this.#textOf(line)));
+					return table ? [[id, table] as const] : [];
+				}),
+			),
+	);
+
+	#textOf(line: number): string {
+		return this.#lines.get(line)?.text ?? '';
+	}
+
+	/** The columns that a table's rows lie in, for `grid-template-columns`. */
+	columnsOf(block: string): string | undefined {
+		return this.#room?.block === block ? this.#room.columns : this.tables.get(block)?.columns;
+	}
+
+	/** A table's row is being written in: the columns make room for that. For null they are the table's own again. */
+	makeRoom(line: number, written: string | null): void {
+		const group = this.groupOf(line);
+		const table =
+			written !== null &&
+			group &&
+			tableOf(group.lineIds.map((id) => (id === line ? written : this.#textOf(id))));
+		if (!table) this.#room = null;
+		// Not told at every letter: all the rows would be laid out anew.
+		else if (table.columns !== this.columnsOf(group.id))
+			this.#room = { block: group.id, columns: table.columns };
+	}
+
+	/** The lines that are shown, in reading order. */
+	readonly order: { group: string; line: number }[] = $derived(
+		this.blocks.flatMap(({ group, lines }) =>
+			lines.map(({ id: line }) => ({ group: group.id, line })),
+		),
+	);
+
+	/** Every place of what is searched for; else, while only what the model doubted is shown, every doubt. */
+	readonly finds: Find[] = $derived.by(() => {
+		if (this.wanted) {
+			const shown = new Set(this.order.map(({ line }) => line));
+			return this.#sought.flatMap((find) => {
+				const [first, ...on] = partsOfFind(find).filter(({ line }) => shown.has(line));
+				return first ? { ...first, on } : [];
+			});
+		}
+		if (!this.#asked.states.includes('unsure')) return [];
+		return this.blocks.flatMap(({ group, lines }) =>
+			lines.flatMap((line) =>
+				doubtsIn(line).map((range) => ({
+					group: group.id,
+					line: line.id,
+					range,
+					words: wordsWithin(line, range),
+				})),
+			),
+		);
+	});
+
+	/** What of the page is shown, while that is not all of it: the rest steps back on the page too. */
+	readonly only: Only | null = $derived.by(() => {
+		const { pointedKind } = this;
+		if (pointedKind !== null) {
+			const groups = this.page.groups.filter((group) => isOfKind(group, { kinds: [pointedKind] }));
+			return {
+				groups: new Set(groups.map(({ id }) => id)),
+				lines: new Set(groups.flatMap(({ lineIds }) => lineIds)),
+				eachLine: false,
+			};
+		}
+		if (!this.narrowed) return null;
+		return {
+			groups: new Set(this.blocks.map(({ group }) => group.id)),
+			lines: new Set(this.order.map(({ line }) => line)),
+			// A find is marked by itself.
+			eachLine: this.finds.length === 0 && asksForLines(this.#asked),
+		};
+	});
+
+	/** By line: each stretch of it that was found, and which of the finds that is a part of. */
+	readonly #marked = $derived.by(() => {
+		const parts = this.finds.flatMap((find, i) =>
+			partsOfFind(find).map(({ line, range }) => ({ line, range, i })),
+		);
+		return Map.groupBy(parts, ({ line }) => line);
+	});
+
+	/** Which of the finds is stepped to, from 0; -1 for none yet. */
+	readonly at: number = $derived.by(() => {
+		const now = this.#current;
+		return this.finds.findIndex(
+			({ line, range }) => line === now?.line && range[0] === now.range[0],
+		);
+	});
+
+	/** What was searched for and found in a line, and which of it is stepped to; -1 for none of it. */
+	foundIn(line: number): { ranges: Range[]; current: number } {
+		const own = this.wanted ? (this.#marked.get(line) ?? []) : [];
+		return {
+			ranges: own.map(({ range }) => range),
+			current: own.findIndex(({ i }) => i === this.at),
+		};
+	}
+
+	/** Where on the page the other finds stand: their words, or the line where no more is known. */
+	readonly found: Found[] = $derived.by(() =>
+		foundOn(
+			this.page,
+			// The first word of the one that is stepped to is chosen there, and marked as that.
+			this.finds.flatMap((find, i) => partsOfFind(find).slice(i === this.at ? 1 : 0)),
+		),
+	);
+
+	/** Go to the next find, or the one before; round at the ends. */
+	step(by: 1 | -1): PageTarget | null {
+		const { finds, at } = this;
+		if (finds.length === 0) return null;
+		const find = finds[(at < 0 ? this.#nearest(by) : at + by + finds.length) % finds.length];
+		this.#current = find;
+		const [word] = find.words;
+		return this.choose({
+			group: find.group,
+			line: find.line,
+			word: word === undefined ? null : { line: find.line, word },
+		});
+	}
+
+	/** The first find from the chosen line on, or the last one before it. */
+	#nearest(by: 1 | -1): number {
+		const place = new Map(this.order.map(({ line }, i) => [line, i]));
+		const from = place.get(this.focus.chosenLine ?? -1) ?? 0;
+		const next = this.finds.findIndex(({ line }) => place.get(line)! >= from);
+		if (by > 0) return Math.max(0, next);
+		return (next <= 0 ? this.finds.length : next) - 1;
+	}
+
+	/** Choose the next line, or the one before; from a block its first line, or the one before that. */
+	stepLine(by: 1 | -1): PageTarget | null {
+		const { chosenGroup, chosenLine } = this.focus;
+		const from = this.order.findIndex(
+			({ group, line }) => line === chosenLine || group === chosenGroup,
+		);
+		const isBefore = chosenGroup !== null && by > 0;
+		const to = from < 0 ? this.order.at(by > 0 ? 0 : -1) : this.order[from + (isBefore ? 0 : by)];
+		return to ? this.goTo(to) : null;
+	}
+
+	/** Choose a line; from a cell of a table, the cell of the same column in it. */
+	goTo({ group, line }: { group: string; line: number }): PageTarget {
+		const { chosenCell } = this.focus;
+		const isBelow = chosenCell !== null && this.groupOf(chosenCell.line)?.id === group;
+		return this.choose({ group, line, cell: isBelow ? { line, cell: chosenCell.cell } : null });
+	}
+
+	/** The table that the chosen line is a row of. */
+	get #table(): Table | undefined {
+		return this.tables.get(this.groupOf(this.focus.chosenLine)?.id ?? '');
+	}
+
+	/** Go along the chosen line: in a table from cell to cell, else from word to word. */
+	stepAlong(by: 1 | -1): PageTarget | null {
+		const table = this.#table;
+		if (!table) return this.stepWord(by);
+		const { chosenLine, chosenCell } = this.focus;
+		const cell = (chosenCell?.cell ?? -1) + by;
+		return cell < table.cells ? this.#chooseIn(chosenLine!, cell < 0 ? {} : { cell }) : null;
+	}
+
+	/** Choose the next word of the chosen line, or the one before; before the first is the line itself. */
+	stepWord(by: 1 | -1): PageTarget | null {
+		const { chosenLine, chosenCell, chosenWord } = this.focus;
+		const line = this.#lines.get(chosenLine ?? -1);
+		if (!line?.placed || !line.words) return null;
+		/** How many words stand before the chosen cell. */
+		const before = cellOfWords(line.text).filter((cell) => cell < (chosenCell?.cell ?? 0)).length;
+		let word = chosenWord ? chosenWord.word + by : by > 0 ? before : before - 1;
+		while (line.words[word]?.bbox.w === 0) word += by;
+		return word < line.words.length ? this.#chooseIn(line.id, word < 0 ? {} : { word }) : null;
+	}
+
+	/** The block that a line is in. */
+	groupOf(line: number | null): LineGroup | undefined {
+		return line === null
+			? undefined
+			: this.page.groups.find(({ lineIds }) => lineIds.includes(line));
+	}
+
+	/** Choose a cell or a word of a line, or the line itself. */
+	#chooseIn(line: number, { cell, word }: { cell?: number; word?: number }): PageTarget | null {
+		const group = this.groupOf(line);
+		if (!group) return null;
+		return this.choose({
+			group: group.id,
+			line,
+			cell: cell === undefined ? null : { line, cell },
+			word: word === undefined ? null : { line, word },
+		});
+	}
+
+	/** Choose something on the page and in the text, where its block opens for it; a word of a table in its cell. */
+	choose({ group, line, word = null, cell }: PageTarget): PageTarget {
+		if (line !== null) this.fold(group, false);
+		const target = { group, line, cell: cell ?? (word && this.#cellOf(word)), word };
+		this.focus.choose(target);
+		return target;
+	}
+
+	/** The cell that a word stands in, where its line is a table's row. */
+	#cellOf({ line, word }: WordRef): CellRef | null {
+		const text = this.#textOf(line);
+		return text.includes('\t') ? { line, cell: cellOfWords(text)[word] } : null;
+	}
+
+	/**
+	 * What is chosen in a line, for a screen reader: a cell with its column, or a word; and how sure the model was. A
+	 * cell that is being corrected is a field, which says it itself.
+	 */
+	readonly said: string = $derived.by(() => {
+		if (this.editing !== null) return '';
+		const { chosenCell, chosenWord } = this.focus;
+		const line = this.#lines.get((chosenWord ?? chosenCell)?.line ?? -1);
+		if (!line) return '';
+		const { words = [] } = line;
+		const cells = chosenCell ? cellOfWords(line.text) : [];
+		const own = words.filter((_, i) =>
+			chosenWord ? i === chosenWord.word : cells[i] === chosenCell!.cell,
+		);
+		const sure = own.flatMap(({ certainty }) => certainty ?? []);
+		const text = chosenWord ? own[0]?.text : line.text.split('\t')[chosenCell!.cell]?.trim();
+		return [
+			chosenCell && t('cell.is', { n: chosenCell.cell + 1, total: this.#table?.cells ?? 1 }),
+			text || t('cell.empty'),
+			sure.length > 0 && t('word.sure', { n: Math.round(100 * sureOfLine(sure)) }),
+		]
+			.filter(Boolean)
+			.join('. ');
+	});
+
+	isFolded({ id, collapsed }: LineGroup): boolean {
+		return this.#part ? this.#folded.by === this.#part && this.#folded.ids.has(id) : collapsed;
+	}
+
+	fold(id: string, folded: boolean): void {
+		const group = this.page.groups.find((group) => group.id === id);
+		if (!group || this.isFolded(group) === folded) return;
+		if (!this.#part) {
+			group.collapsed = folded;
+			library.keep(this.page);
+			return;
+		}
+		const ids = new Set(this.#folded.by === this.#part ? this.#folded.ids : []);
+		if (folded) ids.add(id);
+		else ids.delete(id);
+		this.#folded = { by: this.#part, ids };
+	}
+
+	/** Show all of the text again. */
+	showAll(): void {
+		this.query = '';
+		look.only = ALL_TEXT;
+	}
+
+	/** Take the person's last change back, or make it again, and choose what it changed. */
+	goBack(by: 'undo' | 'redo'): PageTarget | null {
+		this.edit(null);
+		const where = edits[by](this.page);
+		return where && this.choose(where);
+	}
+
+	/** Correct a line, or none. Only the list of lines has a field for it, and only where the line's block is open. */
+	edit(line: number | null): void {
+		const group = this.groupOf(line);
+		if (group) {
+			look.textAs = 'lines';
+			this.fold(group.id, false);
+			// The click has come to what it was for.
+			this.letGo();
+		}
+		this.editing = line;
+		// The pointer rests over something else now, and not every browser says so before it moves.
+		this.focus.point(null);
+	}
+
+	/**
+	 * The mouse is pressed outside the editor, whose row is so high. The editor closes with that, and without it the rows
+	 * below would move up from under the pointer: the click would come to another line, or to none.
+	 */
+	press(height = 0): void {
+		clearTimeout(this.#release);
+		if (this.editing !== null) this.held = { line: this.editing, height };
+	}
+
+	/** The mouse is let go. A second press may follow, for a double click. */
+	lift(): void {
+		clearTimeout(this.#release);
+		if (this.held) this.#release = setTimeout(() => this.letGo(), DOUBLE_CLICK);
+	}
+
+	/** The row is as high as its text again. */
+	letGo(): void {
+		clearTimeout(this.#release);
+		this.held = null;
+	}
+
+	/** Whether the model was unsure of the line, and nobody has seen to it since. */
+	#isUnsure = ({ line }: { line: number }): boolean => stateOf(this.#lines.get(line)!) === 'unsure';
+
+	/** One of the lines that are shown is in doubt still. */
+	get isInDoubt(): boolean {
+		return this.order.some(this.#isUnsure);
+	}
+
+	/**
+	 * Go on to the next line that the model was unsure of; from the last one round to the first. Is the chosen line one of
+	 * them, the person has seen by then that it is right as it is.
+	 */
+	checkOn(): PageTarget | null {
+		const at = this.order.findIndex(({ line }) => line === this.focus.chosenLine);
+		const here = this.order[at];
+		const next = [...this.order.slice(at + 1), ...this.order.slice(0, Math.max(at, 0))].find(
+			this.#isUnsure,
+		);
+		if (here && this.#isUnsure(here)) this.keep(here.line, this.#lines.get(here.line)!.text);
+		else if (!next) return null;
+		return this.choose(next ?? here);
+	}
+
+	/** Take what was written for a line, and correct the one that many places on; 0: none. */
+	save(id: number, text: string, go: -1 | 0 | 1): PageTarget | null {
+		const next = go === 0 ? undefined : this.order[this.order.findIndex((o) => o.line === id) + go];
+		this.keep(id, text);
+		this.edit(next?.line ?? null);
+		if (!next) return null;
+		// Into the row's first cell from the one before it, and into its last from the one after.
+		const table = this.tables.get(next.group);
+		const cell = go > 0 ? 0 : (table?.cells ?? 1) - 1;
+		return this.choose({ ...next, cell: table ? { line: next.line, cell } : null });
+	}
+
+	/** Take the text out of the chosen cell. */
+	emptyCell(): void {
+		const { chosenCell } = this.focus;
+		const line = this.#lines.get(chosenCell?.line ?? -1);
+		const cells = this.#table?.cells;
+		if (!line || !cells) return;
+		const texts = cellTexts(line.text, cells);
+		if (!texts[chosenCell!.cell]) return;
+		const text = rowText(texts.with(chosenCell!.cell, ''), line.text.split('\t').length);
+		this.keep(line.id, text);
+		this.focus.choose({ group: this.groupOf(line.id)!.id, line: line.id, cell: chosenCell });
+	}
+
+	/**
+	 * Take what was written for a line, and say whether it is new. `left`: the person left it, which says nothing of a
+	 * text that is the same.
+	 */
+	keep(id: number, text: string, left = false): boolean {
+		const line = this.#lines.get(id);
+		if (!line || (left && text === line.text)) return false;
+		const isRow = this.tables.has(this.groupOf(id)?.id ?? '');
+		edits.write(this.page, line, isRow ? text : lineText(text));
+		this.#edited = id;
+		return true;
+	}
+}

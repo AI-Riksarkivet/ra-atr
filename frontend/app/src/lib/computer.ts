@@ -1,0 +1,200 @@
+/**
+ * What a browser does by itself, and the desktop app's window has to ask the computer for: a place for a file, files or
+ * a folder to open, and what is dropped on the window. The app reads and writes only what the person has named in the
+ * computer's own dialog, or dropped.
+ */
+import { isTauri } from '@tauri-apps/api/core';
+import { toast } from '@ui-kit/core/toast';
+import type { ExportedFile } from '@ra-atr/document';
+import { t } from '#lib/i18n.svelte.ts';
+import { typeOf } from '#lib/library/pictures.ts';
+import {
+	acceptsFile,
+	inOrder,
+	isLeftThere,
+	type Dropped,
+	type Found,
+} from '#lib/ui/drop-zone/files.ts';
+
+const dialogs = () => import('@tauri-apps/plugin-dialog');
+const files = () => import('@tauri-apps/plugin-fs');
+
+/** So much of a file goes to the computer or comes from it at one time, in bytes: some gigabytes at once are too much. */
+const PIECE = 2 ** 24;
+
+/** `bytes` may be what makes them, which begins once it is known where the file goes. */
+export type NewFile = Omit<ExportedFile, 'bytes'> & {
+	bytes: ExportedFile['bytes'] | (() => Promise<Blob>);
+};
+
+/**
+ * Save it as the person says; in a browser it is a download. False when they were asked where to and gave it up. The app
+ * says that it is there where the browser does not, unless `quietly`.
+ */
+export async function saveFile(
+	{ name, type, bytes }: NewFile,
+	{ quietly = false }: { quietly?: boolean } = {},
+): Promise<boolean> {
+	const made = async () =>
+		new Blob([typeof bytes === 'function' ? await bytes() : bytes], { type });
+	if (isTauri()) {
+		const { save } = await dialogs();
+		const path = await save({ defaultPath: name });
+		if (path === null) return false;
+		await writeTo(path, await made());
+		if (!quietly) toast.success(t('file.saved'), { description: path });
+		return true;
+	}
+	const address = URL.createObjectURL(await made());
+	Object.assign(document.createElement('a'), { href: address, download: name }).click();
+	// The browser reads the address after the click has returned.
+	setTimeout(() => URL.revokeObjectURL(address), 60_000);
+	return true;
+}
+
+async function writeTo(path: string, file: Blob): Promise<void> {
+	const { writeFile } = await files();
+	for (let at = 0; at === 0 || at < file.size; at += PIECE) {
+		const piece = await file.slice(at, at + PIECE).arrayBuffer();
+		await writeFile(path, new Uint8Array(piece), { append: at > 0 });
+	}
+}
+
+async function readFrom(path: string): Promise<BlobPart[]> {
+	const { open, readFile, stat } = await files();
+	if ((await stat(path)).size <= PIECE) return [await readFile(path)];
+	const file = await open(path, { read: true });
+	const pieces: Blob[] = [];
+	try {
+		for (;;) {
+			const piece = new Uint8Array(PIECE);
+			const size = await file.read(piece);
+			if (size === null) return pieces;
+			pieces.push(new Blob([piece.subarray(0, size)]));
+		}
+	} finally {
+		await file.close();
+	}
+}
+
+/**
+ * Ask for files, or for a folder. Not in a browser, whose file inputs do it. The web view on Linux has none for a
+ * folder, and does not show a file there whose kind the computer does not know, as that of a saved volume.
+ */
+export const pick = isTauri() ? askComputer : undefined;
+
+/** The files, or what is in the folder; null when nothing was chosen. */
+async function askComputer(accept: string, isFolder: boolean): Promise<Dropped | null> {
+	const { open } = await dialogs();
+	const chosen = isFolder
+		? await open({ directory: true, recursive: true })
+		: await open({
+				multiple: true,
+				filters: [{ name: t('add.filter'), extensions: extensionsIn(accept) }],
+			});
+	return chosen === null ? null : filesAt([chosen].flat(), accept);
+}
+
+/** Both as `jpg` and as `JPG`: on Linux the dialog takes them for two. */
+const extensionsIn = (accept: string): string[] =>
+	accept
+		.split(',')
+		.filter((kind) => kind.startsWith('.'))
+		.flatMap((kind) => [kind.slice(1).toLowerCase(), kind.slice(1).toUpperCase()]);
+
+/** The picture that was copied. The web view on Linux does not give it with the paste, but does when it is asked. */
+export const copiedPicture = isTauri() ? pictureOnClipboard : undefined;
+
+async function pictureOnClipboard(): Promise<File[]> {
+	const items = await navigator.clipboard.read();
+	const pictures = items.map(async (item) => {
+		const type = item.types.find((each) => each.startsWith('image/'));
+		// Named as a browser does it: `image.png`.
+		return type ? [new File([await item.getType(type)], type.replace('/', '.'), { type })] : [];
+	});
+	return (await Promise.all(pictures)).flat();
+}
+
+/**
+ * Have a person asked who is about to close the window, until the returned function is called. A browser does so in its
+ * own words, and only where something in the page was pressed before; the desktop app's window closes if they `mayClose`.
+ */
+export const askBeforeClosing: (mayClose: () => Promise<boolean>) => () => void = isTauri()
+	? askInWindow
+	: askInBrowser;
+
+function askInBrowser(): () => void {
+	const ask = (e: Event): void => e.preventDefault();
+	addEventListener('beforeunload', ask);
+	return () => removeEventListener('beforeunload', ask);
+}
+
+function askInWindow(mayClose: () => Promise<boolean>): () => void {
+	const asking = import('@tauri-apps/api/window').then(({ getCurrentWindow }) =>
+		getCurrentWindow().onCloseRequested(async (e) => {
+			if (!(await mayClose())) e.preventDefault();
+		}),
+	);
+	return () => void asking.then((stop) => stop());
+}
+
+/**
+ * Watch what is held over the window and dropped on it. Not in a browser, whose pages see that for themselves. In the
+ * desktop app the window takes it, since its web view on Linux keeps files from the page (WebKitGTK from 2.50.3 on, for
+ * CVE-2025-13947) and shows a dropped picture in place of the app.
+ */
+export const watchDrops = isTauri() ? dropsOnWindow : undefined;
+
+/** Where a link leads that is dragged about in the page. The window calls it a path, too. */
+const ADDRESS = /^[a-z][a-z\d+.-]+:\/\//i;
+
+function dropsOnWindow(
+	accept: string,
+	{
+		onheld,
+		ondropped,
+	}: { onheld: (isHeld: boolean) => void; ondropped: (files: Promise<Dropped>) => void },
+): () => void {
+	const watching = import('@tauri-apps/api/webview').then(({ getCurrentWebview }) =>
+		getCurrentWebview().onDragDropEvent(({ payload }) => {
+			if (payload.type === 'over') return;
+			const paths =
+				payload.type === 'leave' ? [] : payload.paths.filter((path) => !ADDRESS.test(path));
+			onheld(payload.type === 'enter' && paths.length > 0);
+			if (payload.type === 'drop' && paths.length > 0) ondropped(filesAt(paths, accept));
+		}),
+	);
+	return () => void watching.then((stop) => stop());
+}
+
+/** The files that lie there, and all that are in the folders. Of a file that is not wanted only the name. */
+async function filesAt(paths: readonly string[], accept: string): Promise<Dropped> {
+	const [{ readDir, stat }, { basename, join }] = await Promise.all([
+		files(),
+		import('@tauri-apps/api/path'),
+	]);
+	const found: Found[] = [];
+	const addFile = async (path: string, name: string): Promise<void> => {
+		const wanted = acceptsFile({ name, type: '' }, accept);
+		const type = typeOf(name);
+		found.push({ path, file: new File(wanted ? await readFrom(path) : [], name, { type }) });
+	};
+	const addFolder = async (folder: string): Promise<void> => {
+		for (const { name, isDirectory, isFile } of await readDir(folder)) {
+			// The app may not even look into a hidden folder.
+			if (isLeftThere(name)) continue;
+			const path = await join(folder, name);
+			if (isDirectory) await addFolder(path);
+			else if (isFile) await addFile(path, name);
+		}
+	};
+	let folder: string | undefined;
+	for (const path of paths) {
+		const name = await basename(path);
+		if ((await stat(path)).isDirectory) {
+			await addFolder(path);
+			if (paths.length === 1) folder = name;
+		} else await addFile(path, name);
+	}
+	return { files: inOrder(found), folder };
+}

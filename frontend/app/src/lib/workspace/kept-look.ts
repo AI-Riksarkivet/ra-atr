@@ -1,0 +1,31 @@
+/** How pages are shown, as this browser keeps it between visits. */
+import { marksFrom, type KeptMarks } from '@ra-atr/page-viewer';
+import { keep, recallJson } from '#lib/kept.ts';
+
+export interface KeptLook extends KeptMarks {
+	/** Whether the text's filter stands open; null: they have not said. */
+	filter: boolean | null;
+	/** How many scans stand side by side in the gallery; null: as many as fit. */
+	columns: number | null;
+	/** Whether the gallery's pictures have the regions on them. */
+	sketch: boolean;
+}
+
+const KEY = 'ra-atr-marks';
+
+/** What was kept, with what the app starts with in the place of all that is missing or not known. */
+export function readLook(kept: unknown): KeptLook {
+	const from: Record<string, unknown> = Object(kept);
+	return {
+		...marksFrom(from),
+		filter: typeof from.filter === 'boolean' ? from.filter : null,
+		columns:
+			Number.isInteger(from.columns) && Number(from.columns) > 0 ? Number(from.columns) : null,
+		sketch: from.sketch !== false,
+	};
+}
+
+export const keptLook = {
+	read: (): KeptLook => readLook(recallJson(KEY)),
+	write: ({ look, ...rest }: KeptLook): void => keep(KEY, JSON.stringify({ ...rest, ...look })),
+};
