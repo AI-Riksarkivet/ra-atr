@@ -19,5 +19,7 @@ describe('a block', () => {
 		expect(blockName(block)).toBe('Heading');
 		expect(blockName({ ...block, name: 'The clerk’s note' })).toBe('The clerk’s note');
 		expect(blockName({ id: 'group-1', name: 'text_region (93%)' })).toBe('Region');
+		expect(blockName({ id: 'group-7', name: 'Region 7' })).toBe('Region');
+		expect(blockName({ id: 'group-7', name: 'Region 2' })).toBe('Region 2');
 	});
 });

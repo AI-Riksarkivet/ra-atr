@@ -1,6 +1,6 @@
 /** What a block is called on the screen. Its stored name (`LineGroup.name`) is what a person wrote or a model gave. */
 import { classKey, kindName as nameOfKind } from '@ra-atr/document';
-import { getLocale } from '#lib/i18n.svelte.ts';
+import { getLocale, t } from '#lib/i18n.svelte.ts';
 import { readerName } from '#lib/reader-document.ts';
 import type { LineGroup } from '#lib/types.ts';
 
@@ -22,5 +22,8 @@ export const kindName = (kind: string): string => nameOfKind(kind, getLocale());
 export function blockName(group: Named): string {
 	const { id, name, blockClass } = group;
 	if (blockClass && name === readerName(blockClass, id)) return kindName(classKey(blockClass));
-	return foundWith(group) === null ? name : kindName('');
+	// One that a layout model found, that a person drew, or that a file has no word for.
+	const isNameless =
+		foundWith(group) !== null || name === t('group.name', { n: id.replace('group-', '') });
+	return isNameless ? kindName('') : name;
 }
