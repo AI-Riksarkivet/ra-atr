@@ -157,6 +157,9 @@ The server was switched off in the middle of a volume. The pages with a blue dot
 **Try now** asks at once. Meanwhile you can also connect another server under **Read with something else**, and it goes on
 with the pages that are left.
 
+The pages of a volume from Riksarkivet wait in the same way while the archive sends no pictures. Your own files are read
+meanwhile. If the archive has trouble with a single picture, that page is marked **Failed**, and the reading goes on.
+
 Every page is kept as soon as it is read. If you close the window before all are done, ra-atr asks first, and the next
 time **Read 312 pages** goes on with the rest. It also asks while it copies pictures that you have opened, or writes a file.
 

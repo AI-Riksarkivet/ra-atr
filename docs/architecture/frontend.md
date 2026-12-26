@@ -471,10 +471,14 @@ and Helvetica: they are under the GNU General Public License. The computer's own
   nobody is behind it (502 or 504), the fault is the server's and not the page's. A 500 is about the one page.
 - **What is only away is waited for**: a server that does not answer or stays busy, and a model whose download was cut
   off. The engine's phase is `away` then. It is tried again after five seconds, then after twice as long each time, up to
-  five minutes, and at once when the network is there again or the person comes back to the window (`engine/pause.ts`).
-  Whoever asked for the engine (`ready`) simply waits longer, so the pages keep their places in the queue. Those that were
-  in hand are read once more from their beginning. What a person has to put right, such as a wrong key, stops the reading
-  as above, and "Try again" goes on with what is left.
+  five minutes, and at once when the network is there again or the person comes back to the window
+  (`engine/absence.svelte.ts`). Whoever asked for the engine (`ready`) simply waits longer, so the pages keep their places
+  in the queue. Those that were in hand are read once more from their beginning. What a person has to put right, such as a
+  wrong key, stops the reading as above, and "Try again" goes on with what is left.
+- **The archive's pictures are waited for in the same way** (`reading.picturesAway`). A page whose picture does not come
+  goes back to its place in the queue, and pages from a person's own files are read meanwhile. One picture alone says
+  little: the archive is away only when it gives none of three others from the volume either (`library.isStillToCome`).
+  If it gives them, it is asked once more for this one, and then the page has failed.
 - A streamed answer that ends without saying why (`finish_reason`) is marked incomplete.
 - The runtime reports a lost card and full memory only on the console, so the workers listen there (`watchGpu`).
 - **What nobody caught** comes in at `log/faults.ts`: errors and failed promises, of the page and of every worker. What
