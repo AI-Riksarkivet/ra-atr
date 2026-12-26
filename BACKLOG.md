@@ -6,7 +6,7 @@ done, and how one sees that it is.
 - **Take a row** by writing your branch into its last column. **Finish it** by removing the row in the pull request that
   closes it: what was done is in the git history.
 - **Add a row** when something is left out or found on the way. The numbers of removed rows are not used again: the next
-  ones are RA-150, RA-234, RA-312 and RA-413.
+  ones are RA-150, RA-234, RA-312 and RA-415.
 - A row that waits for a decision names it (`D-…`). The decisions are the owner's.
 
 ## Decisions
@@ -35,6 +35,9 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 
 | | A person can | Closes when | Waits for | Taken by |
 |---|---|---|---|---|
+| RA-133 | keep every reading of a page, and see how two of them differ | a page that is read again keeps its former text as a version, with the model's name and the date. Any two versions stand side by side with the differences marked, and each can be made the page's text again. They are kept on the computer and in a saved volume | — | |
+| RA-132 | bring a transcription that another program or a person has made | ALTO, PAGE XML and plain text open beside their pictures, or as a version of a page that is there already, and leave corrected in the same format | RA-133 | |
+| RA-147 | know how well a model reads one's own documents | where one version is the right text, brought along or checked by hand, the comparison says how many characters and words the other one got wrong, for the page and for the volume | RA-133 | |
 | RA-127 | see what ra-atr keeps on the computer, and remove it all | the settings name every volume and model with the space it takes, and one button leaves nothing behind, for a computer that others use too | — | |
 | RA-128 | correct the same word in a whole volume | what is found in the volume is replaced in all places or in those one picks, and one Undo takes it back | — | |
 | RA-103 | go from one unsure line to the next, on whichever page it is, and correct each beside its place in the picture | in a volume that is read, one key goes to the next unsure line, that line of the picture is shown above its text, and a corrected line does not come back. Within a page the filter "Unsure" lists them already | — | |
@@ -59,9 +62,7 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 | RA-123 | open a volume of hundreds of pages at once | the window stands still for less than 0.1 s when a volume of 500 pages is opened (0.1 to 0.2 s on 23 December 2026) | — | |
 | RA-124 | put right what kind a region is, and the order in which regions are read | both can be changed by hand, and the exports follow | — | |
 | RA-131 | open pictures of any library that offers them over IIIF | the address of a manifest opens as a volume, with its title and what may be done with the pictures | — | |
-| RA-132 | go on with a text that another program has read | pictures with their ALTO or PAGE files open with that text, and leave corrected in the same format | — | |
 | RA-137 | go on with the text that a PDF holds already | a PDF that another program has made searchable opens with that text at its places, and one with none is read as now | — | |
-| RA-133 | see how two readings of a page differ | the text of two models, or of one before and after, stands side by side with the differences marked | — | |
 | RA-134 | use ra-atr where huggingface.co cannot be reached | the models are taken from an address that the site's operator names, or from files that a person chooses | — | |
 | RA-135 | have the newest desktop app | the app says that there is a newer version, and where it is | RA-111 | |
 | RA-141 | hear that the app breaks for many people at once | whoever runs it with telemetry gets alert rules beside the dashboard: models that do not start, servers that do not answer, pages that fail more often than usual | — | |
@@ -70,7 +71,6 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 | RA-144 | correct what a model always gets wrong once and for all | a list of one's own replacements is applied to every new text, says how often it did, and can be taken back | RA-128 | |
 | RA-145 | see under which licence a model may be used, where one chooses it | each model in the dialog names its licence, and the one that asks for a credit says how to give it (Swedish Lion 2026 is CC BY 4.0) | — | |
 | RA-146 | find a volume of the archive by its title | words in the start page's search find volumes in the archive's catalogue without a search backend, those with pictures first | — | |
-| RA-147 | know how well a model reads one's own documents | for lines that a person has checked or corrected, the volume says how many characters each model had got wrong | — | |
 | RA-148 | give corrected pages to whoever trains the models | a volume's checked lines and pages are saved as pairs of picture and text, in the form that the training of TrOCR and of the page reader takes | — | |
 | RA-149 | get one page of an opening by its address at once | `/viewer?volume=A0065848&page=10-right` shows the right page also if the scan has not been cut yet; today it shows the whole opening | — | |
 | RA-136 | open a saved volume by a double click on its file | with the desktop app installed, a `.ra-atr` file opens in it on each of the three systems | RA-111 | |
@@ -119,6 +119,8 @@ What an assistant can do with ra-atr's [MCP server](docs/getting-started/mcp.md)
 | RA-410 | have a scan read as it is, where it was cut wrongly | the call and the app in the chat can ask for the whole scan | — | |
 | RA-411 | find what they read in the chat's app when they open the conversation again | the app hands the open page and the search to the chat to keep (`ui/set-view-state`), and shows them again; another scan than the one in the conversation is offered, not read unasked. It is a draft of the Apps extension that no chat is known to have, but the project's test chat does | the draft | |
 | RA-412 | have the assistant show something in the reader where the server runs in several copies | the app offers `show_in_reader` to the chat itself, as the Apps extension lets it in a draft. Then no server has to know which readers are open. Until a chat can be asked whether it has this, the assistant would see the tool twice | the draft | |
+| RA-413 | have the server with the desktop app | the installer brings it along, and the app shows what to paste into Claude Desktop, Claude Code and VS Code, with the model server that it is connected to. The assistant can list and read the volumes that are kept in the app, too, if the person allows it: today the server knows nothing of them. Tried on Linux, macOS and Windows | — | |
+| RA-414 | let an assistant in their browser work on the page that is open | the web app offers reading, search, showing a place and export as WebMCP tools, with whatever model the app reads with, so that nothing has to be installed. In December 2026 Opera and ChatGPT Desktop have it, and Chrome tries it out | Chrome's release of the new interface (`window.toolManager`) | |
 
 ## Upkeep
 
