@@ -33,9 +33,11 @@ WebKitGTK leaves out the memory that threads share, for the sake of pages that l
 compute on one core, and the page above took Swemotron-HTR 351 seconds. In this window there are only the app's own pages,
 so it turns that memory on (`JSC_useSharedArrayBuffer`, in `frontend/app/src-tauri/src/main.rs`).
 
-The web view keeps 1 GB at most, which is for the volumes. The models are files in
-`~/.local/share/se.riksarkivet.ra-atr/models`. Copied to the same place on another computer, they are read there without a
-download, also where there is no internet.
+A volume may be large. A folder of 3,000 scans (2.1 GB) was open after 9 seconds and copied after 30, and whole when the
+app was killed then and started again. Until it is copied it takes as much of the computer's memory as it is large.
+
+The models are files in `~/.local/share/se.riksarkivet.ra-atr/models`. Copied to the same place on another computer, they
+are read there without a download, also where there is no internet.
 
 A copied picture can be pasted, but not a file that was copied in the file manager. Drop that one on the window.
 

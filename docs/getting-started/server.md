@@ -178,6 +178,7 @@ On one RTX PRO 6000 that other programs were using too:
 | A handwritten page | 0.8 s, and its first words after half a second |
 | The same without the drafter (`--speculative-config`) | 2.1 s |
 | A page of a whole volume, four being read at once | 0.3 to 0.4 s |
+| A volume of 1,000 scans, which are 1,329 pages | 6 and a half minutes |
 
 With the drafter the text is not always letter for letter the same. On 35 pages it was no worse.
 

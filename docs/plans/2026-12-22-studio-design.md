@@ -107,5 +107,5 @@ macOS 26, and Windows' web view is Edge's engine; the app has not been tried on 
 - How a private Space behaves: its page is shown inside huggingface.co, where browsers may refuse the cookies that its
   files need.
 - Whether the page readers run in the web views of macOS and Windows.
-- How large a volume a browser keeps in practice. Chromium allows a site a share of the disk, WebKit's web view on Linux
-  about 1 GB (RA-122).
+- How large a volume a browser keeps in practice. Chromium allows a site a share of the disk. WebKit's web view on Linux
+  allows it 1 GB, but does not count the pictures: 3,000 scans (2.1 GB) were whole after a restart.
