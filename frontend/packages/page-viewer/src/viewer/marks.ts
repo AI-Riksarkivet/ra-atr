@@ -101,6 +101,8 @@ export interface Found {
 	readonly word: WordRef | null;
 	/** It is a whole region, which is only faintly filled: it is to be read through it. */
 	readonly isRegion?: boolean;
+	/** It is chosen or pointed at, and the page has no mark of its own there that would say so. */
+	readonly isLit?: boolean;
 }
 
 /** The part of the page that is asked for, while that is not all of it: the rest steps back. */
@@ -255,11 +257,13 @@ const isWord = (mark: Mark, word: WordRef | null): boolean =>
 const isInCell = (mark: Mark, cell: CellRef | null): boolean =>
 	cell !== null && cell.line === mark.line && cell.cell === mark.cell;
 
-/** Whether a mark lies in a line that the person points at or has chosen, and not in one cell or word of it alone. */
-const inLine = (mark: Mark, focus: Focus): boolean =>
-	mark.line !== null &&
-	((mark.line === focus.hoveredLine && !focus.hoveredCell && !focus.hoveredWord) ||
-		(mark.line === focus.chosenLine && !focus.chosenCell && !focus.chosenWord));
+/** Whether a mark lies in the line that the person has chosen, and not in one cell or word of it alone. */
+const inChosenLine = ({ line }: Mark, focus: Focus): boolean =>
+	line !== null && line === focus.chosenLine && !focus.chosenCell && !focus.chosenWord;
+
+/** The same for the line that is pointed at. */
+const inHoveredLine = ({ line }: Mark, focus: Focus): boolean =>
+	line !== null && line === focus.hoveredLine && !focus.hoveredCell && !focus.hoveredWord;
 
 /** Whether a word is what the person points at or has chosen, or lies in it. */
 export const inFocus = (mark: Mark, focus: Focus): boolean =>
@@ -267,7 +271,8 @@ export const inFocus = (mark: Mark, focus: Focus): boolean =>
 	isWord(mark, focus.chosenWord) ||
 	(isInCell(mark, focus.hoveredCell) && !focus.hoveredWord) ||
 	(isInCell(mark, focus.chosenCell) && !focus.chosenWord) ||
-	inLine(mark, focus) ||
+	inChosenLine(mark, focus) ||
+	inHoveredLine(mark, focus) ||
 	mark.group === focus.hoveredGroup ||
 	mark.group === focus.chosenGroup;
 
@@ -310,12 +315,15 @@ export function markFlags(mark: Mark, showing: Showing): number {
 	if (mark.kind === 'word') {
 		const flags = lit(isWord(mark, focus.chosenWord), isWord(mark, focus.hoveredWord));
 		if (flags !== 0 && !mark.isAlone) return flags;
-		if (shown.words && !isHidden)
-			return found.size > 0 && !found.has(mark.key) ? STYLE_DIMMED : rest;
-		// The words stand for a line that has no mark of its own, by their glow where that is what is shown.
+		// The words stand for a line that has no mark of its own: by their glow where that is what is shown, and those that
+		// were found by what is drawn over them.
+		const isFound = found.has(mark.key);
 		const glows = shown.attention && mark.looked;
-		const isMeant = inLine(mark, focus) || isAskedFor(mark, only);
-		return !glows && !placed.hasOwn(mark.line!) && isMeant ? 0 : STYLE_HIDDEN;
+		const stands = !placed.hasOwn(mark.line!) && !glows && !isFound;
+		const ofLine = lit(inChosenLine(mark, focus), inHoveredLine(mark, focus));
+		if (stands && ofLine !== 0) return ofLine;
+		if (shown.words && !isHidden) return found.size > 0 && !isFound ? STYLE_DIMMED : rest;
+		return stands && isAskedFor(mark, only) ? 0 : STYLE_HIDDEN;
 	}
 	if (mark.kind === 'line') {
 		const flags = lit(mark.line === focus.chosenLine, mark.line === focus.hoveredLine);

@@ -325,7 +325,11 @@ export class PageMarks {
 		return [
 			...boxes.map((find) => ({
 				rect: find.rect,
-				style: { ...style, fillAlpha: fillOf(find) },
+				style: {
+					...style,
+					stroke: find.isLit ? FOCUS_RGB : colour,
+					fillAlpha: fillOf(find),
+				},
 			})),
 			...this.#regions.map((rect) => ({ rect, style: MARKED })),
 		];
@@ -460,16 +464,17 @@ export class PageMarks {
 				const pointedAt = (flags & STYLE_HOVERED) !== 0;
 				const dim = flags & STYLE_DIMMED ? DIM_ALPHA : 1;
 				const outline = pointedAt ? Math.max(strokeAlpha, DEFAULT_ALPHA.outline) : strokeAlpha;
+				const colour = chosen || pointedAt ? FOCUS_RGB : colourOf(mark);
 				paint(context, view, mark.outline ?? cornersOf(mark.box), {
-					colour: chosen || pointedAt ? FOCUS_RGB : colourOf(mark),
+					stroke: colour,
+					fill: colour,
 					width: strokePx * (chosen ? 1.5 : flags & STYLE_PROPOSAL ? 0.7 : 1),
 					strokeAlpha: chosen ? 1 : outline * dim,
 					fillAlpha: fillAlpha * dim,
 				});
 			}
 		}
-		for (const { rect, style } of this.#outlines())
-			paint(context, view, cornersOf(rect), { colour: style.stroke, ...style });
+		for (const { rect, style } of this.#outlines()) paint(context, view, cornersOf(rect), style);
 	}
 
 	close(): void {
@@ -496,15 +501,15 @@ function paint(
 	context: CanvasRenderingContext2D,
 	{ zoom, panX, panY }: View,
 	points: readonly number[],
-	style: { colour: number; width: number; strokeAlpha: number; fillAlpha: number },
+	style: typeof MARKED,
 ): void {
 	context.beginPath();
 	for (let k = 0; k < points.length; k += 2)
 		context.lineTo(points[k]! * zoom + panX, points[k + 1]! * zoom + panY);
 	context.closePath();
-	const colour = `#${style.colour.toString(16).padStart(6, '0')}`;
-	context.fillStyle = colour;
-	context.strokeStyle = colour;
+	const css = (colour: number): string => `#${colour.toString(16).padStart(6, '0')}`;
+	context.fillStyle = css(style.fill);
+	context.strokeStyle = css(style.stroke);
 	context.lineWidth = style.width;
 	context.globalAlpha = style.fillAlpha;
 	context.fill();

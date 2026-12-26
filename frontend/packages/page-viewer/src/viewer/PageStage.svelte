@@ -384,15 +384,16 @@
 		image?.flyTo(settled(viewOf(rect, image.stage), image.stage));
 	}
 
-	/** Bring a word, a cell, a line or a block into view where it is not, large enough to read. */
-	export function follow(target: PageTarget): void {
-		const area = areaOf(target);
+	/** Bring a word, a cell, a line or a block into view where it is not, large enough to read; or a place on the page. */
+	export function follow(to: PageTarget | Rect): void {
+		const target = 'group' in to ? to : null;
+		const area = target ? areaOf(target) : (to as Rect);
 		if (!image || !area) return;
-		const word = target.word ? wordArea(marks, target.word) : null;
-		const part = word ?? placed.cellArea(target.cell ?? null) ?? area;
-		const text = target.line === null ? null : textSize(marks);
-		const to = followTo(part, image.stage, image.goal, area, text ?? undefined);
-		if (to) image.flyTo(to);
+		const word = target?.word ? wordArea(marks, target.word) : null;
+		const part = word ?? placed.cellArea(target?.cell ?? null) ?? area;
+		const text = target?.line === null ? null : textSize(marks);
+		const next = followTo(part, image.stage, image.goal, area, text ?? undefined);
+		if (next) image.flyTo(next);
 	}
 
 	/** Show a line or a block whole. */

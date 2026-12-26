@@ -210,7 +210,13 @@ describe('markFlags', () => {
 		const of = (focus: typeof NO_FOCUS, shown = NONE) =>
 			its.map((mark) => markFlags(mark, showing({ focus, shown, placed: itsPlaced })));
 		expect(of(NO_FOCUS)).toEqual([STYLE_HIDDEN, STYLE_HIDDEN, STYLE_HIDDEN]);
-		expect(of({ ...NO_FOCUS, hoveredLine: 1 })).toEqual([STYLE_HIDDEN, 0, 0]);
+		expect(of({ ...NO_FOCUS, hoveredLine: 1 })).toEqual([
+			STYLE_HIDDEN,
+			STYLE_HOVERED,
+			STYLE_HOVERED,
+		]);
+		expect(of(onLine)).toEqual([STYLE_HIDDEN, STYLE_SELECTED, STYLE_SELECTED]);
+		expect(of(onLine, ALL)).toEqual([0, STYLE_SELECTED, STYLE_SELECTED]);
 		expect(of({ ...NO_FOCUS, hoveredLine: 1, hoveredWord: { line: 1, word: 1 } })).toEqual([
 			STYLE_HIDDEN,
 			STYLE_HIDDEN,
@@ -229,7 +235,11 @@ describe('markFlags', () => {
 		const shown = { ...NONE, attention: true };
 		expect(all.map((mark) => mark.looked)).toEqual([null, looked, null]);
 		const now = showing({ focus: onLine, shown, placed: new Placed(read, all) });
-		expect(all.map((mark) => markFlags(mark, now))).toEqual([STYLE_HIDDEN, STYLE_HIDDEN, 0]);
+		expect(all.map((mark) => markFlags(mark, now))).toEqual([
+			STYLE_HIDDEN,
+			STYLE_HIDDEN,
+			STYLE_SELECTED,
+		]);
 	});
 
 	it('lets the other words step back from those that were found', () => {
@@ -244,6 +254,9 @@ describe('markFlags', () => {
 		expect(of(NO_FOCUS, ALL)).toEqual([STYLE_DIMMED, 0]);
 		expect(of(onWord, ALL)).toEqual([STYLE_SELECTED, 0]);
 		expect(of(NO_FOCUS, NONE)).toEqual([STYLE_HIDDEN, STYLE_HIDDEN]);
+		// In the chosen line they are told from its other words.
+		expect(of(onLine, ALL)).toEqual([STYLE_SELECTED, 0]);
+		expect(of(onLine, NONE)).toEqual([STYLE_SELECTED, STYLE_HIDDEN]);
 	});
 
 	describe('while a part of the page is asked for', () => {
@@ -380,7 +393,11 @@ describe('markFlags', () => {
 		});
 
 		it('the row stands for a cell that is empty', () => {
-			expect(drawn(inCell(2))).toEqual({ 'word:1:0': 0, 'word:1:1': 0, 'word:1:2': 0 });
+			expect(drawn(inCell(2))).toEqual({
+				'word:1:0': STYLE_HOVERED,
+				'word:1:1': STYLE_HOVERED,
+				'word:1:2': STYLE_HOVERED,
+			});
 			expect(drawn(inCell(2))).toEqual(drawn(onRow));
 			expect(glowing(inCell(2))).toEqual([0, 1, 2]);
 			expect(glowing({ ...NO_FOCUS, chosenLine: 1, chosenCell: { line: 1, cell: 2 } })).toEqual([
