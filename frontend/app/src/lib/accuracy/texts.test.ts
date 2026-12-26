@@ -74,6 +74,13 @@ describe('ground truth', () => {
 		expect(readings(CHECKED)).toEqual([[HTR, 1]]);
 	});
 
+	it('is no page without a line that they could have seen', () => {
+		const [page] = volume.pages;
+		say(page, { model: HTR, lines: [] });
+		add(page, { model: LION, lines: ['a'] });
+		expect(yardsticks().map(([source]) => source)).not.toContain(CHECKED);
+	});
+
 	it('is not what a person has gone through in a text from a file: that is one already', () => {
 		const [page] = volume.pages;
 		say(page, { file: '1.xml', lines: [{ text: 'a', checked: true }] });
@@ -137,6 +144,11 @@ describe('the readings', () => {
 		const [here, there] = textsIn(volume);
 		expect([here.texts.get(HTR)?.id, here.texts.get(before)]).toEqual([later.id, null]);
 		expect([there.texts.get(HTR), there.texts.has(twice)]).toEqual([null, false]);
+	});
+
+	it('are none of a page that nothing was read of', () => {
+		add(volume.pages[0], { file: '1.xml', lines: ['a'] });
+		expect(yardsticks()).toEqual([]);
 	});
 
 	it('are none of a page that is being read: its text is not all there', () => {

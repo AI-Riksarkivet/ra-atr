@@ -1,6 +1,8 @@
 // @vitest-environment node
+import { partsOf } from '@ra-atr/document';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setLocale } from '#lib/i18n.svelte.ts';
+import { edits } from '#lib/library/edits.svelte.ts';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
 import { FROM_FILES } from '#lib/library/versions.ts';
 import { add, say } from './fixtures.ts';
@@ -75,6 +77,31 @@ describe('a reading', () => {
 		// The model has not come to the end by itself.
 		say(third, { model: HTR, lines: ['Kära'], status: 'incomplete' });
 		expect(wrong(await measure(FROM_FILES))).toEqual([[3, { [HTR]: 41 - 4 }]]);
+	});
+
+	it('of a scan that was cut since counts on each page with what stands there', async () => {
+		const [scan] = volume.pages;
+		const at = (x: number) => ({ x, y: 100, w: 300, h: 30, confidence: 1 });
+		const across = (left: string, right: string) => [
+			{ text: left, bbox: at(100) },
+			{ text: right, bbox: at(600) },
+		];
+		add(scan, { file: 'a.xml', lines: across('Kära', 'Syster') });
+		say(scan, { model: HTR, lines: across('Kåra', 'Svstar') });
+		add(scan, { model: LION, lines: across('Kära', 'Svster') });
+		edits.arrange(scan, partsOf({ as: 'pages', turn: 0, at: 0.5 }, { width: 1000, height: 1000 }));
+		expect(wrong(await measure(FROM_FILES))).toEqual([
+			[1, { [HTR]: 1, [LION]: 0 }],
+			[1, { [HTR]: 2, [LION]: 1 }],
+		]);
+	});
+
+	it('is left out where its text is gone, as another window may have removed it', async () => {
+		const [page] = volume.pages;
+		say(page, { model: HTR, lines: RIGHT });
+		const version = add(page, { file: 'a.xml', lines: RIGHT });
+		page.versions!.push({ ...version, id: 'v-gone', models: [LION], made: undefined });
+		expect(wrong(await measure(FROM_FILES))).toEqual([[1, { [HTR]: 0 }]]);
 	});
 
 	it('is given up when nobody wants to know any more', async () => {
