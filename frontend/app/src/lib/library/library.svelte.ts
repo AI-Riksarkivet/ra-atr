@@ -710,13 +710,18 @@ class Library {
 	}
 
 	/** Keep a volume that was opened just now with what is on its scans, and its files, by their first scans. */
-	async #takeIn(volume: Volume, files: ReadonlyMap<number, Blob> = new Map()): Promise<void> {
+	#takeIn(volume: Volume, files: ReadonlyMap<number, Blob> = new Map()): Promise<void> {
 		this.#taking.add(volume);
 		for (const [number, file] of files) this.#files.set(scanId(volume.id, number), file);
+		return this.#keepAll(volume, [...files.keys()]);
+	}
+
+	/** `first`: the scans that its files begin with. The files themselves would all stay in memory until this is done. */
+	async #keepAll(volume: Volume, first: readonly number[]): Promise<void> {
 		const isKept = this.#keepVolume(volume);
 		for (const [page] of byScan(volume.pages)) this.keep(page);
 		await isKept;
-		await this.#copy(volume, files);
+		await this.#copy(volume, first);
 		await this.#makeSmall(volume);
 	}
 
@@ -724,11 +729,12 @@ class Library {
 	 * Have the files on the shelf before anything is made of them: whatever is not there is gone if the visit breaks off,
 	 * and the small pictures of a thousand scans take a minute, their files two seconds.
 	 */
-	async #copy(volume: Volume, files: ReadonlyMap<number, Blob>): Promise<void> {
-		for (const [number, file] of files) {
+	async #copy(volume: Volume, first: readonly number[]): Promise<void> {
+		for (const number of first) {
 			const id = scanId(volume.id, number);
+			const file = this.#files.get(id);
 			// Closed meanwhile; there may be another one with its id by now.
-			if (this.#files.get(id) !== file) break;
+			if (!file || this.volume(volume.id) !== volume) break;
 			await this.#put(`${id} file`, async (shelf) => {
 				await shelf.keepPicture(volume.id, number, file);
 				// It is had from the shelf from now on, so that a volume's pictures do not all stay in memory.
