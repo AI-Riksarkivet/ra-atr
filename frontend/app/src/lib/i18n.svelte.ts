@@ -658,7 +658,43 @@ const translations = {
 	'engine.phase.asking': { en: 'Waits for your answer', sv: 'Väntar på ditt svar' },
 	'engine.phase.loading': { en: 'Starting', sv: 'Startar' },
 	'engine.phase.ready': { en: 'Ready', sv: 'Redo' },
+	'engine.phase.away': { en: 'Waits for the server', sv: 'Väntar på servern' },
+	'engine.phase.away.model': { en: 'Waits for the network', sv: 'Väntar på nätverket' },
 	'engine.phase.failed': { en: 'Failed', sv: 'Misslyckades' },
+	'away.unreachable': {
+		en: 'The server has not answered since {time}',
+		sv: 'Servern har inte svarat sedan {time}',
+	},
+	'away.busy': {
+		en: 'The server has not been able to read since {time}',
+		sv: 'Servern har inte kunnat läsa sedan {time}',
+	},
+	'away.closed': {
+		en: 'The server has not let this app in since {time}',
+		sv: 'Servern har inte släppt in den här appen sedan {time}',
+	},
+	'away.closed.key': {
+		en: 'If it has a new key, connect it again with that one.',
+		sv: 'Har den fått en ny nyckel behöver du ansluta den igen med den.',
+	},
+	'away.answer': {
+		en: 'No server that can read pages has been there since {time}',
+		sv: 'Där har inte funnits någon server som kan läsa sidor sedan {time}',
+	},
+	'away.reading': {
+		en: 'The app tries again by itself, and goes on reading as soon as the server is back.',
+		sv: 'Appen försöker igen av sig själv, och läser vidare så fort servern är tillbaka.',
+	},
+	'away.idle': {
+		en: 'The app tries again by itself until the server is back.',
+		sv: 'Appen försöker igen av sig själv tills servern är tillbaka.',
+	},
+	'away.network': { en: 'The download was cut off at {time}', sv: 'Nedladdningen bröts {time}' },
+	'away.network.do': {
+		en: 'What has arrived is kept. The app goes on by itself when the connection is back.',
+		sv: 'Det som har kommit fram är sparat. Appen fortsätter när anslutningen är tillbaka.',
+	},
+	'away.now': { en: 'Try now', sv: 'Försök nu' },
 	'reader.starting': { en: 'Starting', sv: 'Startar' },
 	'reader.step.selfcheck': { en: 'Checking the graphics card', sv: 'Kontrollerar grafikkortet' },
 	'reader.step.download': { en: 'Downloading the model', sv: 'Laddar ner modellen' },

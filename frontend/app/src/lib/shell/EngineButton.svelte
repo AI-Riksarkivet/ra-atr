@@ -8,6 +8,7 @@
 	import { ChevronDown, Monitor, Server, Square } from '@lucide/svelte';
 	import EngineChoice from '#lib/engine/EngineChoice.svelte';
 	import { engine, type EnginePhase } from '#lib/engine/engine.svelte.ts';
+	import { phaseInWords } from '#lib/engine/phase-in-words.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { JOINED } from '#lib/ui/joined.ts';
@@ -20,18 +21,18 @@
 		off: 'neutral',
 		asking: 'warning',
 		loading: 'accent',
+		away: 'warning',
 		ready: 'success',
 		failed: 'destructive',
 	};
 
-	const isReading = $derived(reading.pages.length > 0);
+	const isReading = $derived(reading.pages.length > 0 && engine.phase !== 'away');
 	const percent = $derived(engine.phase === 'loading' ? engine.progress.percent : null);
-	const phase = $derived(t(`engine.phase.${engine.phase}`));
-	/** What it does now, where that is to be seen: how far a start or a reading is, or that it waits for the person. */
+	const phase = $derived(phaseInWords());
+	/** What it does now, where that is to be seen: how far a start or a reading is, or what it waits for. */
 	const beside = $derived.by((): string => {
 		if (percent !== null) return `${Math.floor(percent)} %`;
-		if (engine.phase === 'failed' || engine.phase === 'asking') return phase;
-		return reading.howFar;
+		return ['failed', 'asking', 'away'].includes(engine.phase) ? phase : reading.howFar;
 	});
 	/** All of it in words, with what is seen on the button in one piece. */
 	const said = $derived(

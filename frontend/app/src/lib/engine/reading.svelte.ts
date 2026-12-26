@@ -240,7 +240,7 @@ class Reading {
 
 	/** What is done with the page now, in words; null where it is not read. */
 	stepOf(page: ImageDocument): string | null {
-		if (!this.pages.includes(page)) return null;
+		if (this.statusOf(page) !== 'reading') return null;
 		if (this.#settling.has(page)) return t('scan.found.looking');
 		// This answers with the whole page at once, and the other says nothing until it begins to write.
 		if (engine.served) return t('read.step.server');
@@ -283,8 +283,14 @@ class Reading {
 	}
 
 	statusOf(page: ImageDocument): PageStatus {
-		if (this.pages.includes(page)) return 'reading';
+		// What was in hand when a server went away is read again when that is back.
+		if (this.pages.includes(page)) return engine.phase === 'away' ? 'waiting' : 'reading';
 		return this.#waitingPages.has(page) ? 'waiting' : outcomeOf(page);
+	}
+
+	/** Whether another engine may be chosen: not while this one reads, but while it is only waited for. */
+	get mayChange(): boolean {
+		return !this.busy || engine.phase === 'away';
 	}
 
 	/** The page is read, or waits for its turn. */
@@ -325,7 +331,7 @@ class Reading {
 
 	/** Read the page, before what waits; `whole`: also where only regions of it were read, which it reads again else. */
 	readPage(page: ImageDocument, whole = false): void {
-		if (this.statusOf(page) === 'reading') return;
+		if (this.pages.includes(page)) return;
 		this.#ask([
 			wishFor(page, { whole }),
 			...this.#waiting.filter((wish) => wish.rect || wish.page !== page),
@@ -438,6 +444,8 @@ class Reading {
 		let last: Wish | null = null;
 		try {
 			while (this.#waiting.length > 0 && this.#lanes <= engine.atOnce) {
+				// That may take hours where it is away, and the page before is read.
+				if (engine.phase !== 'ready') this.#now = this.#now.filter((each) => each !== last);
 				// Asked before each: another engine may have been chosen meanwhile.
 				if (!(await engine.ready())) {
 					this.#giveUp();
@@ -575,11 +583,11 @@ class Reading {
 
 	/**
 	 * Read the page or a region of it. Text that was there gives way only to a reading that came to something, and what a
-	 * person has corrected only where they knew of it. An engine that breaks down over it is started anew and gets a
-	 * second try; what is wrong with it, where that was no help.
+	 * person has corrected only where they knew of it. An engine that breaks down over it is started anew, or waited for
+	 * where it is away, and gets a second try; what is wrong with it, where that was no help.
 	 */
 	async #read(wish: Wish): Promise<Failure | null> {
-		const { page, rect, line, asTable } = wish;
+		const { page, rect, line, asTable, course } = wish;
 		if (rect) this.#regions.set(page, { rect, line, asTable });
 		else this.#regions.delete(page);
 		this.#setbacks.delete(page);
@@ -593,11 +601,20 @@ class Reading {
 		edits.beforeReading(page);
 		const { lineCounter } = page;
 		let trouble = await this.#try(wish);
-		const mayTry = trouble && engine.phase !== 'failed' && !edits.changedWhileRead(page);
-		if (mayTry && (await engine.ready())) {
+		const { signal } = course.stop;
+		const mayTry = () =>
+			!signal.aborted && engine.phase !== 'failed' && !edits.changedWhileRead(page);
+		// Until it is back the person may have corrected what there is of the page, or closed its volume.
+		if (trouble && mayTry() && (await engine.ready()) && mayTry()) {
 			const former = library.formerOf(page);
 			if (former) putBack(page, former);
+			// The page is not what took the time until then.
+			course.began = performance.now();
 			trouble = await this.#try(wish);
+		}
+		if (trouble && signal.aborted) {
+			endStopped(page);
+			trouble = null;
 		}
 		const former = library.formerOf(page);
 		// Its volume was closed.
@@ -909,5 +926,12 @@ const failedRead = ({ reads }: ImageDocument): PageRead | undefined =>
 	reads?.find(({ status }) => status === 'error');
 const failureOn = (page: ImageDocument): Failure | undefined =>
 	page.failure ?? failedRead(page)?.failure;
+
+/** Its reading broke off, and a person has stopped it before it was tried again: that is no failure of the page. */
+function endStopped(page: ImageDocument): void {
+	page.failure = undefined;
+	for (const read of page.reads ?? [])
+		if (read.status === 'error') Object.assign(read, { status: 'stopped', failure: undefined });
+}
 
 export const reading = new Reading();

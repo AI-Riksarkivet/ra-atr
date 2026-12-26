@@ -42,13 +42,15 @@ import {
 } from './engines.ts';
 import { failureOf, type Failure, type Trouble } from './failure.ts';
 import { fitOf, thisComputer, type Computer, type Fit } from './fit.ts';
+import { pause, waitAfter } from './pause.ts';
 import { remembered, type Connection } from './remembered.ts';
 
 /**
  * `asking`: without a graphics card this engine is slow and takes gigabytes of memory, and it loads when the person
- * has said that this is all right (`answer`).
+ * has said that this is all right (`answer`). `away`: its server does not answer for a while, or the network that its
+ * files come over is gone. It is tried again by itself until it reads.
  */
-export type EnginePhase = 'off' | 'asking' | 'loading' | 'ready' | 'failed';
+export type EnginePhase = 'off' | 'asking' | 'loading' | 'away' | 'ready' | 'failed';
 
 export interface LoadProgress {
 	/** What is happening, in words. */
@@ -95,6 +97,11 @@ const OUTSIDE: ReadonlySet<string> = new Set<EndpointProblem | Trouble>([
 	'network',
 ]);
 
+/** What passes by itself: nobody has to change anything before it is tried again. */
+const PASSES: ReadonlySet<Trouble> = new Set(['unreachable', 'busy', 'network']);
+/** And what does with a server that has let the app in before: something in front of it answers while it is gone. */
+const STANDS_IN: ReadonlySet<Trouble> = new Set(['closed', 'answer']);
+
 class Engine {
 	/** The line pipeline: regions, lines, then the text of each line. */
 	readonly lines = new HTRWorkerState();
@@ -113,8 +120,14 @@ class Engine {
 
 	id = $state<EngineId>(remembered.engine ?? 'page-reader');
 	phase = $state<EnginePhase>('off');
-	/** Why it cannot read, while `failed`. */
+	/** Why it cannot read, while `failed` or `away`. */
 	failure = $state.raw<Failure | null>(null);
+	/** Since when it is `away`, in milliseconds as `Date.now` tells them. */
+	awaySince = $state.raw<number | null>(null);
+	/** What ends the wait before it is tried again, while it is `away`; null while it is tried. */
+	#wait = $state.raw<AbortController | null>(null);
+	/** The connection over which the server has answered on this visit. */
+	#served: Connection | null = null;
 	/** What there is to read with on this computer; null until the browser has answered. */
 	computer = $state.raw<Computer | null>(null);
 	/** The models whose files are all in this browser. */
@@ -242,40 +255,50 @@ class Engine {
 		return loading;
 	}
 
+	/** Load it, and once more each time that it is only away, until it reads or is given up. Says whether it reads. */
 	async #load(): Promise<boolean> {
-		const { model } = this;
 		this.failure = null;
+		for (let tries = 1; ; tries++) {
+			const broken = await this.#tryToLoad();
+			// Another may have been chosen meanwhile, and may read already.
+			if (!broken) return this.#reads;
+			const { failure, error } = broken;
+			if (!this.#passes(failure)) {
+				this.fail(failure, error);
+				return false;
+			}
+			if (!(await this.#stayAway(failure, error, waitAfter(tries)))) return this.#reads;
+		}
+	}
+
+	/** What is in the way of it, with what was thrown; null where it reads, or was given up. */
+	async #tryToLoad(): Promise<{ failure: Failure; error?: unknown } | null> {
+		const { model } = this;
 		if (!model) {
 			const { address = '', key, model: name } = this.connection ?? {};
-			this.phase = 'loading';
-			const problem = await this.#connectAndKeep(address, key, name);
-			if (problem) this.fail({ trouble: problem, detail: address });
-			// Another may have been chosen meanwhile, and may read already.
-			return this.#reads;
+			if (this.phase !== 'away') this.phase = 'loading';
+			const problem = await this.#connectAndKeep(address, key, name, this.#holds);
+			return problem && { failure: { trouble: problem, detail: address } };
 		}
 		const round = this.round;
 		this.computer ??= await thisComputer();
-		if (round !== this.round) return false;
+		if (round !== this.round) return null;
 		const { on } = fitOf(model, this.computer);
-		if (!on) {
-			this.fail({ trouble: 'graphics', detail: '' });
-			return false;
-		}
+		if (!on) return { failure: { trouble: 'graphics', detail: '' } };
 		// A no is also the answer when the model is given up.
-		if (on === 'processor' && model.card && !(await this.#ask())) return false;
+		if (on === 'processor' && model.card && !(await this.#ask())) return null;
 		this.phase = 'loading';
-		if (on !== 'processor' && !(await this.#hasRoomFor(model))) {
-			if (round === this.round) this.fail({ trouble: 'memory', detail: '' });
-			return false;
-		}
-		if (round !== this.round) return false;
+		const hasRoom = on === 'processor' || (await this.#hasRoomFor(model));
+		if (round !== this.round) return null;
+		if (!hasRoom) return { failure: { trouble: 'memory', detail: '' } };
 		const began = performance.now();
 		const steps = timeSteps(() => this.progress.at);
 		try {
 			if (model.gives === 'blocks') await this.blocks.load(PAGE_MODELS[model.id as PageModelId]);
 			else await this.lines.loadModels(MODEL_PROFILES[model.id as ModelProfileId]);
-			if (round !== this.round) return false;
+			if (round !== this.round) return null;
 			this.phase = 'ready';
+			this.failure = this.awaySince = null;
 			remembered.engine = model.id;
 			const took = performance.now() - began;
 			note('info', 'engine.start', 'A model was started', {
@@ -283,13 +306,48 @@ class Engine {
 				took,
 				steps: steps(),
 			});
-			return true;
+			return null;
 		} catch (error) {
-			if (round === this.round) this.fail(failureOf(error as Error), error);
-			return false;
+			return round === this.round ? { failure: failureOf(error as Error), error } : null;
 		} finally {
 			steps();
 		}
+	}
+
+	/** Whether this passes, for somebody who waits for it. */
+	#passes({ trouble }: Failure): boolean {
+		if (!trouble || this.#unasked) return false;
+		const hasServed = !this.model && this.connection === this.#served;
+		return PASSES.has(trouble) || (hasServed && STANDS_IN.has(trouble));
+	}
+
+	/** It is away, and is left alone for so long. False when it was given up meanwhile, or something else was chosen. */
+	async #stayAway(failure: Failure, error: unknown, ms: number): Promise<boolean> {
+		const { awaySince } = this;
+		const loading = this.#loading;
+		if (awaySince === null) this.#noteFailure(failure, error);
+		this.letGo();
+		// Whoever wants to read waits for this one still.
+		this.#loading = loading;
+		this.phase = 'away';
+		this.failure = failure;
+		this.awaySince = awaySince ?? Date.now();
+		this.#wait = new AbortController();
+		const { round } = this;
+		await pause(ms, this.#wait.signal);
+		if (round !== this.round) return false;
+		this.#wait = null;
+		return true;
+	}
+
+	/** It is `away`, and is being tried again. */
+	get isTried(): boolean {
+		return this.phase === 'away' && this.#wait === null;
+	}
+
+	/** Try it again at once, while it is `away`. */
+	tryNow(): void {
+		this.#wait?.abort();
 	}
 
 	/** What a page reader has picked for this graphics card, and the seconds that a whole page's picture takes there. */
@@ -307,17 +365,21 @@ class Engine {
 	}
 
 	/** It cannot read, for this reason. What it holds is let go of, and it can be started again (`ready`). */
-	fail(failure: Failure, error: unknown = failure.detail || undefined): void {
+	fail(failure: Failure, error?: unknown): void {
+		this.#noteFailure(failure, error);
+		// A server that is still being connected was chosen after this one, and may answer.
+		this.letGo();
+		this.phase = 'failed';
+		this.failure = failure;
+	}
+
+	#noteFailure(failure: Failure, error: unknown = failure.detail || undefined): void {
 		const { trouble = 'unknown' } = failure;
 		note(OUTSIDE.has(trouble) ? 'warning' : 'error', 'engine.fail', 'What reads has failed', {
 			facts: { ...this.facts, trouble },
 			// Of a server that is its address.
 			...(this.model && { error }),
 		});
-		// A server that is still being connected was chosen after this one, and may answer.
-		this.letGo();
-		this.phase = 'failed';
-		this.failure = failure;
 	}
 
 	#ask(): Promise<boolean> {
@@ -346,6 +408,8 @@ class Engine {
 	letGo(): void {
 		this.round++;
 		this.#loading = null;
+		this.#wait?.abort();
+		this.#wait = this.awaySince = null;
 		this.answer(false);
 		this.lines.unload();
 		this.blocks.unload();
@@ -368,12 +432,14 @@ class Engine {
 		return problem;
 	}
 
+	/** `choice`: the number of the choice that it belongs to, where it is no new one. */
 	async #connectAndKeep(
 		address: string,
 		key?: string,
 		model?: string,
+		choice = ++this.#choices,
 	): Promise<EndpointProblem | null> {
-		const problem = await this.#connect(address, key, model);
+		const problem = await this.#connect(address, key, model, choice);
 		if (problem === 'overtaken') return null;
 		if (problem) return problem;
 		remembered.engine = this.id;
@@ -383,10 +449,10 @@ class Engine {
 
 	async #connect(
 		address: string,
-		key?: string,
-		wanted?: string,
+		key: string | undefined,
+		wanted: string | undefined,
+		choice: number,
 	): Promise<EndpointProblem | 'overtaken' | null> {
-		const choice = ++this.#choices;
 		// A path is behind this app's own address.
 		const typed = address.trim();
 		const at = typed && !/^(\/|https?:\/\/)/i.test(typed) ? `http://${typed}` : typed;
@@ -468,6 +534,7 @@ class Engine {
 
 	#serves(): void {
 		this.phase = 'ready';
+		this.#served = this.connection;
 		note('info', 'engine.start', 'A server was connected', { facts: this.facts });
 	}
 

@@ -70,6 +70,7 @@ const PHASES: Readonly<Record<EnginePhase, string>> = {
 	off: 'not started',
 	asking: 'asked about first',
 	loading: 'starting',
+	away: 'away, and tried again by itself',
 	ready: 'ready',
 	failed: 'failed',
 };

@@ -2,6 +2,7 @@
 	// What the browser's tab is called: where the person is, and before that how far it is with what they wait for, for
 	// whoever looks at another tab meanwhile.
 	import { engine } from '#lib/engine/engine.svelte.ts';
+	import { phaseInWords } from '#lib/engine/phase-in-words.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 
@@ -11,8 +12,9 @@
 	const howFar = $derived.by((): string => {
 		if (engine.phase === 'loading') {
 			const { percent } = engine.progress;
-			return percent === null ? t('engine.phase.loading') : `${Math.floor(percent)} %`;
+			return percent === null ? phaseInWords() : `${Math.floor(percent)} %`;
 		}
+		if (engine.phase === 'away') return phaseInWords();
 		if (reading.pages.length === 0) return '';
 		const { at, of } = reading.progress;
 		return of > 1 ? `${at}/${of}` : t('page.status.reading');

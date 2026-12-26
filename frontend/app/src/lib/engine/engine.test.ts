@@ -1,4 +1,5 @@
 // @vitest-environment node
+import type { EndpointProblem } from '@ra-atr/reading';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Note } from '#lib/log/note.ts';
 import { CUT_OFF, named } from '#lib/trouble.ts';
@@ -22,6 +23,7 @@ const {
 	hasRoomFor,
 	keptOf,
 	forgetFormer,
+	waits,
 } = vi.hoisted(() => {
 	const words = new Map<string, string | null>();
 	const keepWords = vi.fn((name: string, own: string | null | undefined) => {
@@ -67,8 +69,19 @@ const {
 		hasRoomFor: vi.fn(async (_: number) => true),
 		keptOf: vi.fn(async (_: string) => 'none'),
 		forgetFormer: vi.fn(async () => {}),
+		/** The waits between two tries, after how many tries each was, and what ends the last one. */
+		waits: { after: [] as number[], end: () => {} },
 	};
 });
+vi.mock('./pause.ts', () => ({
+	waitAfter: (tries: number) => tries,
+	pause: (tries: number, signal: AbortSignal) =>
+		new Promise<void>((resolve) => {
+			waits.after.push(tries);
+			waits.end = resolve;
+			signal.addEventListener('abort', () => resolve());
+		}),
+}));
 vi.mock('@ra-atr/reading', async (original) => ({
 	...(await original<typeof import('@ra-atr/reading')>()),
 	servedAt,
@@ -128,6 +141,7 @@ beforeEach(() => {
 		vi.spyOn(console, level).mockImplementation(() => {});
 	blocks.state.step = '';
 	blocks.loaded = undefined;
+	waits.after = [];
 	servedAt.mockReset();
 	servedAt.mockResolvedValue({ kind: 'openai', models: [{ name: 'reader', title: 'Reader' }] });
 	asksFirst.mockResolvedValue(false);
@@ -288,7 +302,7 @@ it('a server is noted when it is connected and when it fails, and not where it i
 	const notes = await notesOf();
 	const { length } = notes;
 	const { EndpointError } = await import('@ra-atr/reading');
-	servedAt.mockRejectedValue(new EndpointError('unreachable', 'http://gpu.example/v1/models'));
+	servedAt.mockRejectedValue(new EndpointError('key', '401'));
 	engine.letGo();
 	await engine.ready();
 	expect(length).toBe(1);
@@ -302,7 +316,7 @@ it('a server is noted when it is connected and when it fails, and not where it i
 		{
 			level: 'warning',
 			name: 'engine.fail',
-			facts: { engine: 'endpoint', on: 'server', trouble: 'unreachable' },
+			facts: { engine: 'endpoint', on: 'server', trouble: 'key' },
 		},
 	]);
 	expect(JSON.stringify(notes)).not.toMatch(/gpu\.example|[rR]eader/);
@@ -453,7 +467,8 @@ describe('a model on this computer', () => {
 		loading.reject(new Error('no such file'));
 		await ready;
 		blocks.load.mockRejectedValue(named(CUT_OFF, new TypeError('Failed to fetch')));
-		await engine.ready();
+		void engine.ready();
+		await vi.waitUntil(() => engine.phase === 'away');
 		engine.fail({ detail: '' });
 		expect(notes).toMatchObject([
 			{
@@ -669,10 +684,29 @@ describe('while a server has not answered', () => {
 		const second = engine.connect(B);
 		await hasAsked(B);
 		answers.get(LAST)!.no();
-		expect(await first).toBe(false);
-		expect(engine.phase).toBe('failed');
+		await vi.waitUntil(() => engine.phase === 'away');
 		answers.get(B)!.yes();
 		await second;
+		// Whatever waited for the one that is away is read by the other.
+		expect(await first).toBe(true);
+		expect(state()).toEqual(['ready', B]);
+	});
+
+	it('its answer comes too late where it was away, and another one was connected', async () => {
+		const { engine, state } = await app();
+		const first = engine.ready();
+		await hasAsked(LAST);
+		answers.get(LAST)!.no();
+		await vi.waitUntil(() => engine.phase === 'away');
+		const second = engine.connect(B);
+		await hasAsked(B);
+		answers.delete(LAST);
+		waits.end();
+		await hasAsked(LAST);
+		answers.get(B)!.yes();
+		await second;
+		answers.get(LAST)!.yes();
+		expect(await first).toBe(true);
 		expect(state()).toEqual(['ready', B]);
 	});
 
@@ -736,6 +770,159 @@ describe('while a server has not answered', () => {
 		await first;
 		expect(state()).toEqual(['ready', A]);
 	});
+});
+
+describe('a server that goes away', () => {
+	/** Of a kind of trouble with it that passes, unless the test says another. */
+	async function isGone(trouble: EndpointProblem = 'unreachable') {
+		const { EndpointError } = await import('@ra-atr/reading');
+		servedAt.mockRejectedValue(new EndpointError(trouble));
+	}
+	const isBack = () =>
+		servedAt.mockResolvedValue({ kind: 'openai', models: [{ name: 'reader', title: 'Reader' }] });
+
+	/** The app that has read on a server, which breaks down over a page and does not answer any more. */
+	async function app(trouble?: EndpointProblem) {
+		const engine = await started();
+		await isGone(trouble);
+		engine.letGo();
+		servedAt.mockClear();
+		const ready = engine.ready();
+		await vi.waitUntil(() => ['away', 'failed'].includes(engine.phase));
+		return { engine, ready };
+	}
+	/** Have it tried again, till it is away once more. */
+	async function tryAgain() {
+		const { length } = waits.after;
+		waits.end();
+		await vi.waitUntil(() => waits.after.length > length);
+	}
+
+	it('is asked again after longer and longer waits, and reads when it answers', async () => {
+		const now = vi.spyOn(Date, 'now').mockReturnValue(1000);
+		const { engine, ready } = await app();
+		expect([engine.phase, engine.told]).toEqual(['away', 'away']);
+		expect(engine.failure).toEqual({ trouble: 'unreachable', detail: 'http://gpu.example' });
+		now.mockReturnValue(9000);
+		await tryAgain();
+		await isGone('busy');
+		await tryAgain();
+		expect(waits.after).toEqual([1, 2, 3]);
+		expect([engine.failure?.trouble, engine.awaySince]).toEqual(['busy', 1000]);
+		isBack();
+		waits.end();
+		expect(await ready).toBe(true);
+		expect([engine.phase, engine.failure, engine.awaySince]).toEqual(['ready', null, null]);
+		expect(servedAt).toHaveBeenCalledTimes(4);
+		// The next time it begins anew.
+		engine.letGo();
+		await isGone();
+		void engine.ready();
+		await vi.waitUntil(() => engine.phase === 'away');
+		expect([waits.after.at(-1), engine.awaySince]).toEqual([1, 9000]);
+	});
+
+	it('is one for all that wait for it, and asked at once when the person says so', async () => {
+		const { engine, ready } = await app();
+		const others = [engine.ready(), engine.ready()];
+		const answer = Promise.withResolvers<object>();
+		servedAt.mockReturnValue(answer.promise);
+		expect(engine.isTried).toBe(false);
+		engine.tryNow();
+		await vi.waitUntil(() => servedAt.mock.calls.length > 1);
+		expect([engine.phase, engine.isTried]).toEqual(['away', true]);
+		answer.resolve({ kind: 'openai', models: [{ name: 'reader', title: 'Reader' }] });
+		expect(await Promise.all([ready, ...others])).toEqual([true, true, true]);
+		expect(servedAt).toHaveBeenCalledTimes(2);
+	});
+
+	it('is not asked again once it is given up, and anew when somebody wants to read', async () => {
+		const { engine, ready } = await app();
+		engine.unload();
+		expect(await ready).toBe(false);
+		expect([engine.phase, engine.failure, engine.awaySince]).toEqual(['off', null, null]);
+		expect(servedAt).toHaveBeenCalledOnce();
+		isBack();
+		expect(await engine.ready()).toBe(true);
+	});
+
+	it('gives way to a model on this computer, which is loaded when it is needed', async () => {
+		const { engine, ready } = await app();
+		engine.select('swedish-lion');
+		expect(await ready).toBe(false);
+		expect([engine.id, engine.phase]).toEqual(['swedish-lion', 'off']);
+	});
+
+	it.each(['closed', 'answer'] as const)(
+		'may have something answer in its place, which is not to be asked for pages: %s',
+		async (trouble) => {
+			const { engine } = await app(trouble);
+			expect(engine.phase).toBe('away');
+		},
+	);
+
+	it('is not waited for where it is the person who has to do something', async () => {
+		const { engine, ready } = await app();
+		await isGone('key');
+		waits.end();
+		expect(await ready).toBe(false);
+		expect([engine.phase, engine.failure?.trouble, engine.awaySince]).toEqual([
+			'failed',
+			'key',
+			null,
+		]);
+	});
+
+	it.each([
+		['unreachable', 'away'],
+		['closed', 'failed'],
+		['answer', 'failed'],
+	] as const)(
+		'and has not answered on this visit yet may want something else: %s',
+		async (trouble, phase) => {
+			await isGone(trouble);
+			const engine = await started();
+			expect([engine.phase, engine.told]).toEqual(['failed', 'off']);
+			void engine.ready();
+			await vi.waitUntil(() => engine.told !== 'off' && engine.phase !== 'loading');
+			expect(engine.phase).toBe(phase);
+		},
+	);
+
+	it('is noted when it goes, when it is back, and not each time that it is asked', async () => {
+		const engine = await started();
+		const notes = await notesOf();
+		notes.length = 0;
+		await isGone();
+		engine.letGo();
+		const ready = engine.ready();
+		await vi.waitUntil(() => engine.phase === 'away');
+		await tryAgain();
+		isBack();
+		waits.end();
+		await ready;
+		expect(notes.map(({ name }) => name)).toEqual(['engine.fail', 'engine.start']);
+	});
+});
+
+it('a model whose download breaks off goes on with it by itself', async () => {
+	Object.assign(remembered, { engine: 'page-reader', connection: null });
+	const engine = await started();
+	blocks.load.mockRejectedValueOnce(named(CUT_OFF, new TypeError('Failed to fetch')));
+	blocks.unload.mockClear();
+	expect(engine.isTried).toBe(false);
+	const ready = engine.ready();
+	await vi.waitUntil(() => engine.phase === 'away');
+	expect(engine.failure?.trouble).toBe('network');
+	expect(blocks.unload).toHaveBeenCalled();
+	const loading = Promise.withResolvers<void>();
+	blocks.load.mockReturnValueOnce(loading.promise);
+	waits.end();
+	// How far it is with it is seen again.
+	await vi.waitUntil(() => engine.phase === 'loading');
+	loading.resolve();
+	expect(await ready).toBe(true);
+	expect([engine.phase, engine.failure, engine.awaySince]).toEqual(['ready', null, null]);
 });
 
 describe('the GPU server on this computer', () => {

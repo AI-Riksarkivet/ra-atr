@@ -36,8 +36,14 @@ const { engine, answers, scans, notePace } = vi.hoisted(() => {
 		atOnce: 1,
 		/** Counts up when it is let go of. */
 		round: 0,
+		/** Set: its server is away, and with this it is back, or given up. */
+		away: null as PromiseWithResolvers<boolean> | null,
 		async ready() {
 			if (engine.phase === 'ready') return true;
+			if (engine.away) {
+				engine.phase = 'away';
+				return engine.away.promise;
+			}
 			if (engine.starts === engine.can) {
 				engine.fail({});
 				return false;
@@ -48,6 +54,8 @@ const { engine, answers, scans, notePace } = vi.hoisted(() => {
 		},
 		unload: vi.fn(() => {
 			engine.phase = 'off';
+			engine.away?.resolve(false);
+			engine.away = null;
 		}),
 		/** After a breakdown. */
 		letGo() {
@@ -152,7 +160,7 @@ const read = async (which: ImageDocument[]) => {
 beforeEach(() => {
 	library.remove('R1');
 	answers.clear();
-	Object.assign(engine, { phase: 'off', failure: null, starts: 0, can: Infinity });
+	Object.assign(engine, { phase: 'off', failure: null, starts: 0, can: Infinity, away: null });
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
 	vi.spyOn(library, 'picture').mockResolvedValue(new Blob());
@@ -1146,6 +1154,117 @@ describe('an engine that reads several pages at once', () => {
 		library.remove('R2');
 	});
 
+	describe('of which the server goes away', () => {
+		const gone = { trouble: 'unreachable', detail: '' } as const;
+		const statuses = () => pages.map((page) => reading.statusOf(page));
+
+		/** While it reads the first two pages: the first is broken off, and the second still comes. */
+		async function goAway() {
+			answers.get('R1/1')!.unshift(gone);
+			await begin(pages);
+			engine.away = Promise.withResolvers();
+			await end('R1/1');
+			await end('R1/2');
+		}
+		/** What is read then. */
+		function comeBack() {
+			const { away } = engine;
+			Object.assign(engine, { phase: 'ready', away: null });
+			away!.resolve(true);
+			return end();
+		}
+
+		it('waits for it with all that is not read, and goes on when it is back', async () => {
+			await goAway();
+			expect(statuses()).toEqual(['waiting', 'read', 'waiting', 'waiting']);
+			expect(reading.busy).toBe(true);
+			expect(reading.stepOf(pages[0])).toBeNull();
+			expect(reading.progress).toEqual({ at: 2, of: 4 });
+			expect(await comeBack()).toEqual(['R1/1', 'R1/3']);
+			expect(statuses()).toEqual(['reading', 'read', 'reading', 'waiting']);
+			await end('R1/1', 'R1/3');
+			await end('R1/4');
+			await idle();
+			expect(pages.map(textOf)).toEqual(['R1/1', 'R1/2', 'R1/3', 'R1/4']);
+			expect(pages[0].reads).toMatchObject([{ status: 'done' }]);
+			expect(engine.fail).not.toHaveBeenCalled();
+		});
+
+		it('lets something else be chosen only while it is away', async () => {
+			expect(reading.mayChange).toBe(true);
+			await begin(pages);
+			expect(reading.mayChange).toBe(false);
+			reading.stop();
+			await idle();
+			await goAway();
+			expect(reading.mayChange).toBe(true);
+			reading.stop();
+			await idle();
+		});
+
+		it('can be stopped, and that is no failure of the page that was in hand', async () => {
+			await goAway();
+			reading.stop();
+			await idle();
+			expect(reading.stopped).toBe(true);
+			expect(textOf(pages[0])).toBe('half of');
+			expect(pages[0].reads).toMatchObject([{ status: 'stopped', failure: undefined }]);
+			expect(statuses()).toEqual(['partly', 'read', 'unread', 'unread']);
+		});
+
+		it('has not failed when it is stopped with several pages in hand', async () => {
+			for (const { id } of pages.slice(0, 2)) answers.get(id)!.unshift(gone);
+			await begin(pages);
+			engine.away = Promise.withResolvers();
+			await end('R1/1', 'R1/2');
+			reading.stop();
+			await idle();
+			expect(statuses()).toEqual(['partly', 'partly', 'unread', 'unread']);
+			expect(engine.fail).not.toHaveBeenCalled();
+		});
+
+		it('gives a page that is read again its former text back when it is stopped', async () => {
+			await begin(pages.slice(0, 1));
+			await end('R1/1');
+			await idle();
+			await goAway();
+			reading.stop();
+			await idle();
+			expect(textOf(pages[0])).toBe('R1/1');
+			expect(reading.setbackOf(pages[0])).toEqual({ why: 'stopped' });
+		});
+
+		it('goes on with another volume when that of the page in hand was closed meanwhile', async () => {
+			const [other] = library.addArchive({
+				id: 'R2',
+				title: '',
+				pages: [{ number: 1, size }],
+			}).pages;
+			answers.set(other.id, ['another volume']);
+			answers.get('R1/1')!.unshift(gone);
+			engine.atOnce = 1;
+			await begin([pages[0], other]);
+			engine.away = Promise.withResolvers();
+			await end('R1/1');
+			reading.leave(library.volume('R1')!);
+			library.remove('R1');
+			expect(await comeBack()).toEqual(['R2/1']);
+			await end('R2/1');
+			await idle();
+			expect(textOf(other)).toBe('another volume');
+			library.remove('R2');
+		});
+
+		it('reads nothing over what a person has corrected on the page meanwhile', async () => {
+			await goAway();
+			edits.write(pages[0], pages[0].lines[0], 'corrected');
+			expect(await comeBack()).toEqual(['R1/3', 'R1/4']);
+			await end('R1/3', 'R1/4');
+			await idle();
+			expect(textOf(pages[0])).toBe('corrected');
+		});
+	});
+
 	it('ends with all of them when it is stopped', async () => {
 		await begin(pages);
 		reading.stop();
@@ -1342,6 +1461,19 @@ describe('the time that is left of a run', () => {
 		expect(seen[0]).toBe('Reading 1 of 2');
 		await read(pages.slice(0, 1));
 		expect(seen.at(-1)).toBe('Reading');
+	});
+
+	it('has nothing in it of how long a server was away', async () => {
+		answers.get('R1/1')!.unshift({ trouble: 'unreachable', detail: '' });
+		take({}, () => void (engine.away = seen.length === 1 ? Promise.withResolvers() : null));
+		reading.readPages(pages);
+		await vi.waitUntil(() => engine.phase === 'away');
+		now += 60 * MINUTE;
+		const { away } = engine;
+		Object.assign(engine, { phase: 'ready', away: null });
+		away!.resolve(true);
+		await vi.waitUntil(() => !reading.busy);
+		expect(seen.slice(1, 3)).toEqual(['Reading 1 of 4', 'Reading 2 of 4, about 3 min left']);
 	});
 
 	it('takes the two pages of an opening for one, however many wait uncut', async () => {

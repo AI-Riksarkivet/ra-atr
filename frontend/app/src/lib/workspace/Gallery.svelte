@@ -356,7 +356,7 @@
 				{/if}
 			</div>
 		{/if}
-		{#if ['loading', 'asking', 'failed'].includes(engine.told)}
+		{#if ['loading', 'asking', 'away', 'failed'].includes(engine.told)}
 			<div class="border-border border-b px-4 py-3">
 				<div class="max-w-md"><EngineState apart stops={!stops} /></div>
 			</div>

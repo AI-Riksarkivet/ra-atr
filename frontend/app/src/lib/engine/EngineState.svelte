@@ -9,6 +9,7 @@
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { megabytes } from '#lib/amounts.ts';
 	import { StepTrack } from '#lib/ui/step-track/index.ts';
+	import AwayNote from './AwayNote.svelte';
 	import { engine } from './engine.svelte.ts';
 	import { keptOf } from './engines.ts';
 	import FailureNote from './FailureNote.svelte';
@@ -78,6 +79,8 @@
 				>{t('cancel')}</Button
 			>
 		{/if}
+	{:else if engine.phase === 'away'}
+		<AwayNote {apart} />
 	{:else if engine.failure}
 		<FailureNote
 			title={t('engine.failed')}

@@ -33,6 +33,12 @@
 
 	/** Which half is on show: the one that reads, until the person looks at the other. */
 	let where = $derived(engine.model ? 'here' : 'server');
+
+	/** Pages that wait for a server which is away do not wait for it any longer. */
+	function choose({ id }: BrowserEngine): void {
+		if (reading.busy) reading.stop();
+		engine.select(id);
+	}
 </script>
 
 <div class="flex min-w-0 flex-col gap-4">
@@ -103,9 +109,9 @@
 						class="sr-only"
 						{name}
 						value={model.id}
-						disabled={on === null || reading.busy}
+						disabled={on === null || !reading.mayChange}
 						checked={isChosen}
-						onchange={() => engine.select(model.id)}
+						onchange={() => choose(model)}
 						data-engine-choice={model.id}
 					/>
 					<span class="flex items-baseline justify-between gap-3">

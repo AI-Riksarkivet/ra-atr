@@ -5,7 +5,7 @@ import type { PageStatus, Setback } from '#lib/engine/reading.svelte.ts';
 import type { ImageDocument, PageRead } from '#lib/types.ts';
 
 export type Note =
-	/** What reads is being loaded for this page, asks something, or cannot be started: `EngineState` says which. */
+	/** What reads is being loaded for this page or is away, asks something, or cannot be started: see `EngineState`. */
 	| { kind: 'engine' }
 	/** Other pages are read before it. */
 	| { kind: 'waiting' }
@@ -26,7 +26,9 @@ export function notesOn(
 ): Note[] {
 	const isWaiting = status === 'waiting';
 	const engineHasSome =
-		phase === 'asking' || phase === 'failed' || (phase === 'loading' && isWaiting);
+		phase === 'asking' ||
+		phase === 'failed' ||
+		((phase === 'loading' || phase === 'away') && isWaiting);
 	const notes: Note[] = engineHasSome ? [{ kind: 'engine' }] : [];
 	if (isWaiting && phase === 'ready') notes.push({ kind: 'waiting' });
 	if (isWaiting || status === 'reading') return notes;

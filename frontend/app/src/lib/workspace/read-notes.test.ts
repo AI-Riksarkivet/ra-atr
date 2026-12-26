@@ -33,6 +33,13 @@ describe('what there is to say of a page', () => {
 		expect(kinds(page(), { ...loading, status: 'read' })).toEqual([]);
 	});
 
+	it('is that a server is away, where the page waits for it, and not that it failed before', () => {
+		const away = { phase: 'away' } as const;
+		const gone = page({ failure: { trouble: 'unreachable', detail: '' } });
+		expect(kinds(gone, { ...away, status: 'waiting' })).toEqual(['engine']);
+		expect(kinds(page(), { ...away, status: 'read' })).toEqual([]);
+	});
+
 	it('is what the engine asks, and that it cannot be started, whatever page is open', () => {
 		expect(kinds(page(), { phase: 'asking' })).toEqual(['engine']);
 		expect(kinds(page(), { phase: 'failed' })).toEqual(['engine']);
