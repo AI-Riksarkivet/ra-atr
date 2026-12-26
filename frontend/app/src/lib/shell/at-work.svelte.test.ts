@@ -5,7 +5,13 @@ interface Volume {
 	pages: { groups: object[] }[];
 }
 const { library, reading, engine } = vi.hoisted(() => ({
-	library: { keeps: true, isCopying: false, volumes: [] as object[] },
+	library: {
+		keeps: true,
+		isCopying: false,
+		volumes: [] as object[],
+		outdated: false,
+		isAhead: false,
+	},
 	reading: { busy: false, progress: { at: 1, of: 1 } },
 	engine: { phase: 'ready' },
 }));
@@ -23,7 +29,13 @@ function watched<T extends object>(fields: T): T {
 
 const { atWork } = await import('./at-work.svelte.ts');
 const its = states.now as unknown as {
-	keeps: { keeps: boolean; isCopying: boolean; volumes: Volume[] };
+	keeps: {
+		keeps: boolean;
+		isCopying: boolean;
+		volumes: Volume[];
+		outdated: boolean;
+		isAhead: boolean;
+	};
 	busy: { busy: boolean; progress: { at: number; of: number } };
 	phase: { phase: string };
 };
@@ -31,7 +43,8 @@ const unread = { groups: [] };
 const read = { groups: [{}] };
 
 beforeEach(() => {
-	Object.assign(its.keeps, { keeps: true, isCopying: false, volumes: [] });
+	const nothing = { isCopying: false, volumes: [], outdated: false, isAhead: false };
+	Object.assign(its.keeps, { keeps: true, ...nothing });
 	Object.assign(its.busy, { busy: false, progress: { at: 1, of: 1 } });
 	its.phase.phase = 'ready';
 });
@@ -110,5 +123,13 @@ describe('what would be lost if the window were closed', () => {
 		expect(atWork.loss).toBe('unkept');
 		its.keeps.keeps = true;
 		expect(atWork.loss).toBeNull();
+	});
+
+	it('is what is new in a window that a newer version of the app has taken the shelf from', () => {
+		const volumes = [{ kind: 'files', pages: [read] }];
+		Object.assign(its.keeps, { keeps: false, outdated: true, volumes });
+		expect(atWork.loss).toBeNull();
+		its.keeps.isAhead = true;
+		expect(atWork.loss).toBe('unkept');
 	});
 });

@@ -2,14 +2,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { partsOf } from '@ra-atr/document';
 import type { ImageDocument, Line } from '#lib/types.ts';
+import { contentOf, type Content } from './content.ts';
 import { scanName } from './library.svelte.ts';
-import type { KeptScan, KeptVolume } from './shelf.ts';
+import type { KeptScan, KeptVolume, Shelf, Windows } from './shelf.ts';
+import type { SavedVolume } from './volume-file.ts';
 
 const { db, shelf } = vi.hoisted(() => {
 	const db = {
 		volumes: new Map<string, KeptVolume>(),
 		scans: new Map<string, KeptScan>(),
 		pictures: new Map<string, Blob>(),
+		/** What stands in the versions. */
+		texts: new Map<string, Content>(),
+		/** What the last window to open it is told of the others. */
+		windows: null as Windows | null,
+		isClosed: false,
 		/** Whether it takes these scans. */
 		takes: (_: readonly KeptScan[]): boolean => true,
 		/** Called while a picture is being written. */
@@ -33,11 +40,22 @@ const { db, shelf } = vi.hoisted(() => {
 		picture: async (id: string, number: number) => db.pictures.get(keyOf(id, number)),
 		keepVolume: async (volume: KeptVolume) =>
 			void db.volumes.set(volume.id, structuredClone(volume)),
-		keepScans: async (scans: readonly KeptScan[]) => {
+		keepScans: async (
+			scans: readonly KeptScan[],
+			texts: Parameters<Shelf['keepScans']>[1] = [],
+		) => {
 			if (!db.takes(scans)) throw new DOMException('No room', 'QuotaExceededError');
 			for (const scan of scans)
 				db.scans.set(keyOf(scan.volumeId, scan.pageNumber), structuredClone(scan));
+			for (const { volumeId, pageNumber, id, text } of texts) {
+				const key = `${keyOf(volumeId, pageNumber)}/${id}`;
+				if (text) db.texts.set(key, structuredClone(text));
+				else db.texts.delete(key);
+			}
 		},
+		text: async (id: string, number: number, version: string) =>
+			structuredClone(db.texts.get(`${keyOf(id, number)}/${version}`)),
+		close: () => void (db.isClosed = true),
 		keepPicture: async (id: string, number: number, picture: Blob) => {
 			await Promise.resolve();
 			db.pictures.set(keyOf(id, number), picture);
@@ -45,13 +63,20 @@ const { db, shelf } = vi.hoisted(() => {
 		},
 		remove: async (id: string) => {
 			db.volumes.delete(id);
-			for (const store of [db.scans, db.pictures])
+			for (const store of [db.scans, db.pictures, db.texts])
 				for (const key of store.keys()) if (key.startsWith(`${id}/`)) store.delete(key);
 		},
 	};
 	return { db, shelf };
 });
-vi.mock('./shelf.ts', () => ({ Shelf: { open: async () => shelf } }));
+vi.mock('./shelf.ts', () => ({
+	Shelf: {
+		open: async (windows: Windows) => {
+			db.windows = windows;
+			return shelf;
+		},
+	},
+}));
 
 /** What the windows tell each other through. */
 let channels: Channel[];
@@ -110,7 +135,8 @@ beforeEach(() => {
 	db.volumes.clear();
 	db.scans.clear();
 	db.pictures.clear();
-	Object.assign(db, { takes: () => true, onpicture: () => {}, onscan: () => {} });
+	db.texts.clear();
+	Object.assign(db, { takes: () => true, onpicture: () => {}, onscan: () => {}, isClosed: false });
 	const notes = new Map([['ra-atr-examples', 'given']]);
 	vi.stubGlobal('BroadcastChannel', Channel);
 	vi.stubGlobal('addEventListener', () => {});
@@ -306,6 +332,120 @@ describe('what is new on many pages', () => {
 	});
 });
 
+describe('the versions of a page', () => {
+	/** A window whose first page has been read twice. */
+	async function twice() {
+		const window = await first();
+		const { library, page } = window;
+		library.putVersion(page(), { ...contentOf(page()), made: { at: 7 } });
+		page().lines[0].text = 'again';
+		library.changed(page());
+		return window;
+	}
+	const idIn = ({ library, page }: Awaited<ReturnType<typeof open>>) =>
+		library.versionsOf(page())[0]?.id;
+	const said = async ({ library, page }: Awaited<ReturnType<typeof open>>, id: string) =>
+		(await library.versionText(page(), { id }))?.lines.map(({ text }) => text);
+
+	it('are kept with it, and are there at the next visit', async () => {
+		const window = await twice();
+		await window.library.keepNow();
+		const id = idIn(window)!;
+		expect(db.scans.get('R1/1')?.versions).toMatchObject([{ id, made: { at: 7 }, lines: 2 }]);
+		expect([...db.texts.keys()]).toEqual([`R1/1/${id}`]);
+		const next = await open();
+		expect([next.texts(), idIn(next)]).toEqual([['again', 'two'], id]);
+		expect(await said(next, id)).toEqual(['one', 'two']);
+	});
+
+	it('are in the other windows too, also where the page is being read there', async () => {
+		const other = await open();
+		const window = await first();
+		await done();
+		other.library.hold(other.page());
+		window.library.putVersion(window.page(), contentOf(window.page()));
+		window.library.changed(window.page());
+		await window.library.keepNow();
+		await done();
+		const id = idIn(window)!;
+		expect(idIn(other)).toBe(id);
+		expect(await said(other, id)).toEqual(['one', 'two']);
+		window.library.putVersion(window.page(), null, { id });
+		window.library.changed(window.page());
+		await window.library.keepNow();
+		await done();
+		expect([idIn(other), db.texts.size]).toEqual([undefined, 0]);
+	});
+
+	it('are there without the browser, which gets them as soon as it takes them', async () => {
+		const window = await twice();
+		const id = idIn(window)!;
+		vi.useFakeTimers();
+		db.takes = () => false;
+		await window.library.keepNow();
+		expect([window.library.keeps, db.texts.size]).toEqual([false, 0]);
+		expect(await said(window, id)).toEqual(['one', 'two']);
+		db.takes = () => true;
+		await vi.advanceTimersByTimeAsync(10_000);
+		expect([window.library.keeps, [...db.texts.keys()]]).toEqual([true, [`R1/1/${id}`]]);
+	});
+
+	it('go with their volume', async () => {
+		const window = await twice();
+		await window.library.keepNow();
+		window.library.remove('R1');
+		await done();
+		expect(db.texts.size).toBe(0);
+	});
+
+	it('each have an id of their own, also those that are gone', async () => {
+		const { library, page } = await first();
+		vi.spyOn(Date, 'now').mockReturnValue(1000);
+		const text = contentOf(page());
+		const [one, two] = [library.putVersion(page(), text)!, library.putVersion(page(), text)!];
+		library.putVersion(page(), null, two);
+		const three = library.putVersion(page(), text, one)!;
+		expect(new Set([one.id, two.id, three.id]).size).toBe(3);
+		expect(library.versionsOf(page()).map(({ id }) => id)).toEqual([three.id]);
+	});
+});
+
+describe('windows with different versions of the app', () => {
+	it('have what is new kept before the newer one gets it all, and say so', async () => {
+		const { library, write } = await first();
+		write(0, 'ONE');
+		db.windows!.onoutdated();
+		await done();
+		expect([kept(), db.isClosed, library.outdated, library.keeps]).toEqual([
+			['ONE', 'two'],
+			true,
+			true,
+			false,
+		]);
+		// Closing it loses nothing until something is new in it.
+		expect(library.isAhead).toBe(false);
+		write(1, 'TWO');
+		await done();
+		expect([kept(), library.isAhead]).toEqual([['ONE', 'two'], true]);
+	});
+
+	it('wait for the older ones to be closed', async () => {
+		vi.resetModules();
+		const { Shelf } = await import('./shelf.ts');
+		const { library } = await import('./library.svelte.ts');
+		let give: () => void = () => {};
+		vi.spyOn(Shelf, 'open').mockImplementation(({ onwait }) => {
+			onwait();
+			return new Promise((resolve) => (give = () => resolve(shelf as unknown as Shelf)));
+		});
+		const restoring = library.restore();
+		expect([library.waits, library.restored]).toEqual([true, false]);
+		give();
+		await restoring;
+		expect([library.waits, library.restored]).toEqual([false, true]);
+	});
+});
+
 describe('a volume that was saved as a file', () => {
 	const scan = (volumeId: string, pageNumber: number, text?: string): KeptScan => ({
 		volumeId,
@@ -317,17 +457,18 @@ describe('a volume that was saved as a file', () => {
 		lines: text ? [line(0, 100, text)] : [],
 		lineCounter: 1,
 	});
-	const savedOf = (id: string, ...texts: string[]) => ({
+	const savedOf = (id: string, ...texts: string[]): SavedVolume => ({
 		at: new Date(),
 		volume: {
 			id,
 			title: 'Brev',
-			kind: id.startsWith('files') ? ('files' as const) : ('archive' as const),
+			kind: id.startsWith('files') ? 'files' : 'archive',
 			addedAt: 1,
 			pages: texts.map((_, i) => ({ number: i + 1, size })),
 		},
 		scans: texts.map((text, i) => scan(id, i + 1, text)),
 		pictures: new Map(texts.map((text, i) => [i + 1, new File([text], `${i + 1}.jpg`)] as const)),
+		texts: [],
 		damaged: [],
 	});
 
@@ -411,6 +552,44 @@ describe('a volume that was saved as a file', () => {
 		const [scan] = await saving(window, 'R1');
 		expect([scan.scan.part?.side, scan.scan.right?.part?.side]).toEqual(['left', 'right']);
 		expect(library.keptVolume(library.volume('R1')!).pages[0]).toEqual({ number: 1, size });
+	});
+
+	it('comes with its versions one by one, but for a damaged one, and is saved with them', async () => {
+		const window = await open();
+		const { library } = window;
+		const saved = savedOf('files-a1', 'ett', 'två');
+		const text = (said: string) => scan('files-a1', 2, said);
+		const versionOf = (id: string) => ({ id, models: ['First model'], lines: 1, seen: 0 });
+		let give: (text: Content) => void = () => {};
+		saved.texts = [
+			{ pageNumber: 2, version: versionOf('v-1'), open: async () => text('tva') },
+			{
+				pageNumber: 2,
+				version: versionOf('v-2'),
+				open: () => Promise.reject(new Error('It is damaged')),
+			},
+			{
+				pageNumber: 1,
+				version: versionOf('v-3'),
+				open: () => new Promise((resolve) => (give = resolve)),
+			},
+		];
+		const { pages } = library.addSaved(saved);
+		await done();
+		await done();
+		const ids = () => pages.map((page) => library.versionsOf(page).map(({ id }) => id));
+		// What is not there yet is no version yet, and the window is not to be closed over it.
+		expect([ids(), library.isCopying]).toEqual([[[], ['v-1']], true]);
+		give(text('et'));
+		await done();
+		expect([ids(), library.isCopying]).toEqual([[['v-3'], ['v-1']], false]);
+		expect([...db.texts.keys()]).toEqual(['files-a1/2/v-1', 'files-a1/1/v-3']);
+		const scans = await saving(window, 'files-a1');
+		expect(scans.map(({ texts }) => texts!.map(({ text }) => text.lines[0].text))).toEqual([
+			['et'],
+			['tva'],
+		]);
+		expect(scans[0].scan.versions).toEqual([versionOf('v-3')]);
 	});
 
 	it('goes without the pictures of an archive, and says which of one’s own is missing', async () => {

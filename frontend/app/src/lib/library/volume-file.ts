@@ -5,12 +5,15 @@
  *     volume.json               what the volume is, and which version of this format the file has
  *     pictures/00001 page.jpg   the files as they were opened, by the number of the scan; a PDF's by its first page's
  *     text/00001.json           what was read on the scan and what a person did to it, as in shelf.ts
+ *     versions/00001 v-1a.json  what stands in one of its other texts, which are listed there
  *
  * The pictures of an archive's volume are not in it: they are fetched from there again.
  */
 import { fileName } from '@ra-atr/document';
+import type { TextVersion } from '#lib/types.ts';
+import type { Content } from './content.ts';
 import { typeOf } from './pictures.ts';
-import { asScan, asVolume } from './saved-shape.ts';
+import { asScan, asText, asVolume } from './saved-shape.ts';
 import type { KeptScan, KeptVolume } from './shelf.ts';
 import { unzip, zip, type Entry, type Zipped } from './zip.ts';
 
@@ -38,13 +41,23 @@ export interface SavedScan {
 	picture: Blob | null;
 	/** It is the person's own, and cannot be had. */
 	isMissing?: boolean;
+	/** What stands in its versions, where it has any. */
+	texts?: { version: TextVersion; text: Content }[];
+}
+
+/** One of a scan's other texts, which is read from the file when it is asked for; rejects where that is damaged. */
+export interface SavedText {
+	pageNumber: number;
+	version: TextVersion;
+	open: () => Promise<Content>;
 }
 
 export interface SavedVolume {
 	at: Date;
 	volume: KeptVolume;
-	/** Those of which something is known. */
+	/** Those of which something is known, without their versions. */
 	scans: KeptScan[];
+	texts: SavedText[];
 	/** By the numbers of the scans. */
 	pictures: Map<number, Blob>;
 	/** The scans whose text cannot be read any more. */
@@ -80,6 +93,7 @@ const json = (value: unknown): Pick<Entry, 'data' | 'shrinks'> => ({
 
 const numbered = (n: number): string => String(n).padStart(5, '0');
 const textOf = (n: number): string => `text/${numbered(n)}.json`;
+const versionIn = (n: number, { id }: TextVersion): string => `versions/${numbered(n)} ${id}.json`;
 /** By the file's own name: that of a page in it says something else. */
 function pictureName({ pageNumber, name }: KeptScan, picture: Blob): string {
 	const own = picture instanceof File ? picture.name : name;
@@ -95,9 +109,11 @@ export function writeVolume(
 	async function* entries(): AsyncGenerator<Entry> {
 		const head: Head = { format: FORMAT, version: VERSION, at: now.toISOString(), volume };
 		yield { name: 'volume.json', ...json(head) };
-		for await (const { scan, picture } of scans) {
+		for await (const { scan, picture, texts = [] } of scans) {
 			if (picture) yield { name: pictureName(scan, picture), data: picture };
 			yield { name: textOf(scan.pageNumber), ...json(scan) };
+			for (const { version, text } of texts)
+				yield { name: versionIn(scan.pageNumber, version), ...json(text) };
 		}
 	}
 	return zip(entries(), { now });
@@ -125,6 +141,7 @@ export async function readVolume(
 			at: new Date(at),
 			volume: asVolume(volume),
 			scans: [],
+			texts: [],
 			pictures: new Map(),
 			damaged: [],
 		};
@@ -143,6 +160,15 @@ export async function readVolume(
 		);
 		scans.forEach((scan, i) => (scan ? saved.scans.push(scan) : saved.damaged.push(some[i])));
 		onread((at + some.length) / numbers.length);
+	}
+	for (const scan of saved.scans) {
+		const { pageNumber, versions = [] } = scan;
+		delete scan.versions;
+		for (const version of versions) {
+			const name = versionIn(pageNumber, version);
+			const open = async () => asText(await jsonIn(files, name));
+			if (files.has(name)) saved.texts.push({ pageNumber, version, open });
+		}
 	}
 	for (const [path, open] of files) {
 		const [, number, name] = /^pictures\/(\d+) (.*)$/.exec(path) ?? [];

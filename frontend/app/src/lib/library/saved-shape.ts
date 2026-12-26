@@ -8,7 +8,8 @@ import { pictureIdIn, type Finding } from '@ra-atr/reading';
 import type { CatalogResult } from '#lib/api.ts';
 import { count, flag, list, maybe, number, one, refuse, shape, text, type As } from '#lib/as.ts';
 import type { Failure, Trouble } from '#lib/engine/failure.ts';
-import type { PageRead } from '#lib/types.ts';
+import type { Made, PageRead, TextVersion } from '#lib/types.ts';
+import type { Content } from './content.ts';
 import { EXAMPLES_ID } from './examples.ts';
 import type { KeptPage, KeptScan, KeptVolume } from './shelf.ts';
 
@@ -122,11 +123,19 @@ const finding = shape<Finding>({
 	turns: list(one(0, 90, 180, 270)),
 });
 
-const kept = {
-	volumeId: text,
-	pageNumber: count,
-	name: text,
-	source: maybe(text),
+const made = shape<Made>({ at: number, file: maybe(text) });
+
+const version = shape<TextVersion>({
+	// It is part of a file's name.
+	id: (value) => (/^[\w-]{1,40}$/.test(text(value)) ? text(value) : refuse()),
+	part: maybe(part),
+	made: maybe(made),
+	models: list(text),
+	lines: count,
+	seen: count,
+});
+
+const content = {
 	imageSize: maybe(size),
 	part: maybe(part),
 	groups: list(group),
@@ -137,26 +146,45 @@ const kept = {
 	readCounter: maybe(count),
 	failure: maybe(failure),
 	nothingFound: maybe(flag),
-	finding: maybe(finding),
+	made: maybe(made),
 	arrangedByHand: maybe(flag),
+};
+
+const kept = {
+	...content,
+	volumeId: text,
+	pageNumber: count,
+	name: text,
+	source: maybe(text),
+	finding: maybe(finding),
+	versions: maybe(list(version)),
 };
 
 const isSet = (ids: readonly unknown[]): boolean => new Set(ids).size === ids.length;
 
-/** A page whose regions have lines that are there, each once. */
-const page: As<KeptPage> = (value) => {
-	const made = shape<KeptPage>(kept)(value);
-	const { groups, lines, lineCounter } = made;
+/** Its regions have lines that are there, each once. */
+function isWhole({ groups, lines, lineCounter }: Content): boolean {
 	const ids = lines.map(({ id }) => id);
 	const used = groups.flatMap(({ lineIds }) => lineIds);
 	const there = new Set(ids);
-	const isWhole =
+	return (
 		isSet(ids) &&
 		isSet(used) &&
 		isSet(groups.map(({ id }) => id)) &&
 		used.every((id) => there.has(id)) &&
-		ids.every((id) => id < lineCounter);
-	return isWhole ? made : refuse();
+		ids.every((id) => id < lineCounter)
+	);
+}
+
+const page: As<KeptPage> = (value) => {
+	const page = shape<KeptPage>(kept)(value);
+	return isWhole(page) && isSet((page.versions ?? []).map(({ id }) => id)) ? page : refuse();
+};
+
+/** What stands in a version. */
+export const asText: As<Content> = (value) => {
+	const text = shape<Content>(content)(value);
+	return isWhole(text) ? text : refuse();
 };
 
 export const asScan: As<KeptScan> = (value) => {

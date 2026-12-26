@@ -22,7 +22,7 @@ import { note } from '#lib/log/note.ts';
 import { PagesError, pictureOf, smallOf } from '#lib/paged-files/index.ts';
 import { moveText, type Reading } from '#lib/scans/move-text.ts';
 import { byScan } from '#lib/scans/pages.ts';
-import type { ImageDocument } from '#lib/types.ts';
+import type { ImageDocument, TextVersion } from '#lib/types.ts';
 import { contentOf, putBack, type Content } from './content.ts';
 import {
 	EXAMPLES,
@@ -37,7 +37,8 @@ import { otherWindows, type News } from './other-windows.ts';
 import { partOf, sizeOf, THUMB_HEIGHT } from './pictures.ts';
 import { plain } from './plain.ts';
 import { Shelf, type KeptPage, type KeptScan, type KeptVolume } from './shelf.ts';
-import type { SavedScan, SavedVolume } from './volume-file.ts';
+import { isOn, versionOf } from './versions.ts';
+import type { SavedScan, SavedText, SavedVolume } from './volume-file.ts';
 
 export interface Volume extends Omit<KeptVolume, 'pages'> {
 	/** Those of an opening that was cut follow each other, the left one first. */
@@ -102,6 +103,8 @@ const scanId = (volumeId: string, number: number): string => `${volumeId}/${numb
 /** Of the right page of an opening; the left one has the scan's own. */
 const rightId = (volumeId: string, number: number): string => `${scanId(volumeId, number)}-right`;
 
+const versionId = (at: number): string => `v-${at.toString(36)}`;
+
 const blankPage = (volumeId: string, pageNumber: number, name: string): ImageDocument => ({
 	id: scanId(volumeId, pageNumber),
 	volumeId,
@@ -130,6 +133,12 @@ class Library {
 	mayBeCleared = $state(false);
 	/** The app's own examples are on their way. */
 	examplesComing = $state(false);
+	/** Other windows have an older version of the app, and what is kept can be had only once they are closed. */
+	waits = $state(false);
+	/** Another window has a newer version of the app: nothing that is new in this one is kept any more. */
+	outdated = $state(false);
+	/** Something is new in it since: closing it loses that. */
+	isAhead = $state(false);
 
 	#pages = new SvelteMap<string, ImageDocument>();
 	#shelf: Shelf | null = null;
@@ -147,6 +156,10 @@ class Library {
 	#shown = new Set<string>();
 	/** What stood on the pages that are being read, before that; nothing where one is read for the first time. */
 	#former = new Map<string, Content>();
+	/** By their scans, what stands in the versions that the shelf has not got yet; null for one that it is to let go of. */
+	#texts = new Map<string, Map<string, Content | null>>();
+	/** So many versions of opened volumes have yet to be taken from their files. */
+	#textsLeft = $state(0);
 	#dirty = new Set<string>();
 	#timer: ReturnType<typeof setTimeout> | undefined;
 	/** What the browser did not take, by what it is of. */
@@ -179,9 +192,9 @@ class Library {
 		return this.#taking.has(volume);
 	}
 
-	/** Files that were opened in this visit are still being copied: the next one finds only those that are. */
+	/** What was opened in this visit is still being copied: the next one finds only what is. */
 	get isCopying(): boolean {
-		return this.keeps && this.#files.size > 0;
+		return this.keeps && (this.#files.size > 0 || this.#textsLeft > 0);
 	}
 
 	/** The pages of the scan that this one is a page of, the first of them first; none when its volume was closed. */
@@ -195,7 +208,11 @@ class Library {
 		const { promise: isBack, resolve } = Promise.withResolvers<void>();
 		let taken = isBack;
 		this.#tell = otherWindows((news) => (taken = taken.then(() => this.#hear(news))));
-		this.#shelf = await Shelf.open();
+		this.#shelf = await Shelf.open({
+			onwait: () => (this.waits = true),
+			onoutdated: () => void this.#giveWay(),
+		});
+		this.waits = false;
 		this.keeps = this.#shelf !== null;
 		this.#noteIfPromised(navigator.storage?.persisted?.());
 		try {
@@ -214,6 +231,16 @@ class Library {
 		// On a phone, a window that was put away is ended without another word.
 		addEventListener('visibilitychange', () => void (document.hidden && this.keepNow()));
 		await examples;
+	}
+
+	/** A newer version of the app waits for the shelf in another window. */
+	async #giveWay(): Promise<void> {
+		this.outdated = true;
+		await this.keepNow();
+		this.isAhead ||= this.isCopying;
+		this.#shelf?.close();
+		this.#shelf = null;
+		this.keeps = false;
 	}
 
 	/** Open a volume that is on the shelf. */
@@ -258,6 +285,9 @@ class Library {
 		// Closed since, or changed here: that is kept after it, and is the newer one.
 		if (!kept || !this.#theirs.has(id)) return;
 		const { right, ...left } = kept;
+		// With what stands in them: what this window had still to keep is of no list any more.
+		first.versions = left.versions;
+		this.#texts.delete(id);
 		const theirs: KeptPage[] = right ? [left, right] : [left];
 		const pages = this.pagesBeside(first);
 		const isSame =
@@ -311,12 +341,12 @@ class Library {
 	}
 
 	/** Open a volume that was saved as a file. The one that it was saved from is closed for it, where that is open. */
-	addSaved({ volume: saved, scans, pictures }: SavedVolume): Volume {
+	addSaved({ volume: saved, scans, pictures, texts }: SavedVolume): Volume {
 		this.remove(saved.id);
 		const about: KeptVolume = { ...saved, addedAt: Date.now() };
 		const volume = this.#add(about, pagesOf(about, scans, new Map()));
 		this.#askToLast();
-		void this.#takeIn(volume, pictures);
+		void this.#takeIn(volume, pictures, texts);
 		return volume;
 	}
 
@@ -331,16 +361,25 @@ class Library {
 		};
 	}
 
-	/** Its scans as they are kept, one by one, each with the file that was opened where that is the person's own. */
+	/**
+	 * Its scans as they are kept, one by one, each with what stands in its versions, and with the file that was opened where
+	 * that is the person's own.
+	 */
 	async *scansOf(volume: Volume): AsyncGenerator<SavedScan> {
 		for (const [first] of byScan(volume.pages)) {
 			const isOwn = volume.kind === 'files';
 			const { file = null, page } = isOwn ? await this.#fileOf(first).catch(() => NONE) : NONE;
+			const texts: SavedScan['texts'] = [];
+			for (const version of $state.snapshot(first.versions) ?? []) {
+				const text = await this.versionText(first, version);
+				if (text) texts.push({ version, text });
+			}
 			if (this.#pages.get(first.id) !== first) throw new Error(t('volume.notHere'));
 			yield {
 				scan: this.#keptScan(first),
 				picture: page === 1 ? file : null,
 				isMissing: isOwn && !file,
+				texts,
 			};
 		}
 	}
@@ -423,6 +462,7 @@ class Library {
 				this.#shown,
 				this.#dirty,
 				this.#former,
+				this.#texts,
 				this.#theirs,
 			])
 				at.delete(page.id);
@@ -435,6 +475,7 @@ class Library {
 
 	/** What is read on the page changed. */
 	changed(page: ImageDocument): void {
+		if (this.outdated) this.isAhead = true;
 		this.keep(page);
 		this.onchange?.(page);
 	}
@@ -463,6 +504,54 @@ class Library {
 	settled(page: ImageDocument): ImageDocument {
 		const former = this.#former.get(page.id);
 		return former && former.groups.length > 0 ? { ...page, ...former } : page;
+	}
+
+	/** The other texts of the page, the last one first. */
+	versionsOf(page: ImageDocument): TextVersion[] {
+		const [first] = this.pagesBeside(page);
+		const own = (first?.versions ?? []).filter(({ part }) => isOn(part, page));
+		return own.toSorted((a, b) => (b.made?.at ?? 0) - (a.made?.at ?? 0));
+	}
+
+	/**
+	 * What stands in one of them, as it was: the page may be another part of its scan now (`textOn`). Null where it cannot
+	 * be had any more.
+	 */
+	async versionText(
+		{ volumeId, pageNumber }: ImageDocument,
+		{ id }: Pick<TextVersion, 'id'>,
+	): Promise<Content | null> {
+		const isNew = this.#texts.get(scanId(volumeId, pageNumber))?.get(id);
+		if (isNew !== undefined) return isNew;
+		return (await this.#shelf?.text(volumeId, pageNumber, id).catch(() => null)) ?? null;
+	}
+
+	/**
+	 * Keep the text as one of the page's other texts, in place of `old` where that is given; with no text, that is gone.
+	 * Whoever calls this says that the page has changed: it is kept with it.
+	 */
+	putVersion(
+		page: ImageDocument,
+		text: Content | null,
+		old?: Pick<TextVersion, 'id'>,
+	): TextVersion | undefined {
+		const [first] = this.pagesBeside(page);
+		if (!first) return;
+		const texts = this.#texts.get(first.id) ?? new Map<string, Content | null>();
+		this.#texts.set(first.id, texts);
+		const versions = first.versions ?? [];
+		// Of no other one, though that is gone: what stands in a version is known by its id.
+		const taken = new Set([...versions.map(({ id }) => id), ...texts.keys()]);
+		let at = Date.now();
+		while (taken.has(versionId(at))) at++;
+		const version = text ? versionOf(text, versionId(at)) : undefined;
+		if (old) texts.set(old.id, null);
+		if (version) texts.set(version.id, text);
+		first.versions = [
+			...versions.filter(({ id }) => id !== old?.id),
+			...(version ? [version] : []),
+		];
+		return version;
 	}
 
 	/** What was read on the pages of the page's scan, whose size has to be known. */
@@ -709,19 +798,31 @@ class Library {
 		return volume;
 	}
 
-	/** Keep a volume that was opened just now with what is on its scans, and its files, by their first scans. */
-	#takeIn(volume: Volume, files: ReadonlyMap<number, Blob> = new Map()): Promise<void> {
+	/**
+	 * Keep a volume that was opened just now with what is on its scans, its files, by their first scans, and what stands in
+	 * the versions that it was saved with.
+	 */
+	#takeIn(
+		volume: Volume,
+		files: ReadonlyMap<number, Blob> = new Map(),
+		texts: readonly SavedText[] = [],
+	): Promise<void> {
 		this.#taking.add(volume);
 		for (const [number, file] of files) this.#files.set(scanId(volume.id, number), file);
-		return this.#keepAll(volume, [...files.keys()]);
+		return this.#keepAll(volume, [...files.keys()], texts);
 	}
 
 	/** `first`: the scans that its files begin with. The files themselves would all stay in memory until this is done. */
-	async #keepAll(volume: Volume, first: readonly number[]): Promise<void> {
+	async #keepAll(
+		volume: Volume,
+		first: readonly number[],
+		texts: readonly SavedText[],
+	): Promise<void> {
 		const isKept = this.#keepVolume(volume);
 		for (const [page] of byScan(volume.pages)) this.keep(page);
 		await isKept;
 		await this.#copy(volume, first);
+		await this.#takeTexts(volume, texts);
 		await this.#makeSmall(volume);
 	}
 
@@ -740,6 +841,32 @@ class Library {
 				// It is had from the shelf from now on, so that a volume's pictures do not all stay in memory.
 				if (this.#files.get(id) === file) this.#files.delete(id);
 			});
+		}
+	}
+
+	/**
+	 * Keep what stands in the versions of a volume that was opened from its file, one after the other. The scans have them
+	 * as they come: none is there that has no text, whenever the visit ends.
+	 */
+	async #takeTexts(volume: Volume, texts: readonly SavedText[]): Promise<void> {
+		this.#textsLeft += texts.length;
+		for (const [i, { pageNumber, version, open }] of texts.entries()) {
+			const text = await open().catch((error: unknown) => {
+				note('warning', 'shelf.read', 'A version of a text could not be read', { error });
+			});
+			const first = this.#pages.get(scanId(volume.id, pageNumber));
+			// Closed meanwhile; there may be another one with its id by now.
+			if (!first || this.volume(volume.id) !== volume) {
+				this.#textsLeft -= texts.length - i;
+				return;
+			}
+			if (text) {
+				const own = this.#texts.get(first.id) ?? new Map<string, Content | null>();
+				this.#texts.set(first.id, own.set(version.id, text));
+				first.versions = [...(first.versions ?? []), version];
+				await this.#put(first.id, this.#putScans([first]));
+			}
+			this.#textsLeft--;
 		}
 	}
 
@@ -821,7 +948,24 @@ class Library {
 			const here = pages.filter((page) => this.#pages.has(page.id));
 			// Half a page is nothing to the others; they hear of it when it is read.
 			const whole = here.filter((page) => !this.isRead(page));
-			if (here.length > 0) await shelf.keepScans(here.map((page) => this.#keptScan(page)));
+			const texts = here.flatMap(({ id, volumeId, pageNumber }) =>
+				[...(this.#texts.get(id) ?? [])].map(([version, text]) => ({
+					volumeId,
+					pageNumber,
+					id: version,
+					text,
+				})),
+			);
+			if (here.length > 0)
+				await shelf.keepScans(
+					here.map((page) => this.#keptScan(page)),
+					texts,
+				);
+			for (const { volumeId, pageNumber, id, text } of texts) {
+				const its = this.#texts.get(scanId(volumeId, pageNumber));
+				// It may have been let go of meanwhile, which is still to be kept.
+				if (its?.get(id) === text) its?.delete(id);
+			}
 			if (whole.length === 0) return;
 			this.#tell({
 				scans: whole.map(({ volumeId, pageNumber }) => ({ volumeId, number: pageNumber })),

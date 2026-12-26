@@ -207,6 +207,7 @@ describe('opening a file with a volume', () => {
 		volume: { ...volumeOf('files', []), pages: [{ number: 1 }] },
 		scans: [{ ...pageOf(1, [{ checked: true }, {}]), right: pageOf(1, [{ edited: true }]) }],
 		pictures: new Map(),
+		texts: [],
 		damaged: [],
 		...over,
 	});

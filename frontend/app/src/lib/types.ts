@@ -1,4 +1,4 @@
-import type { Page, Rect } from '@ra-atr/document';
+import type { Page, Part, Rect } from '@ra-atr/document';
 import type { Finding } from '@ra-atr/reading';
 import type { Failure } from './engine/failure.ts';
 
@@ -32,6 +32,31 @@ export interface PageRead {
 	open?: string;
 }
 
+/** Where the text of a page is from. */
+export interface Made {
+	/** When its reading ended, or when its file was loaded. */
+	at: number;
+	/** The file that it was loaded from; unset where a model has read it. */
+	file?: string;
+}
+
+/**
+ * One of the other texts of a page: what it said before it was read again, or a transcription that was loaded beside it.
+ * It never changes. This is what is known of it; what stands in it is on the shelf by itself.
+ */
+export interface TextVersion {
+	id: string;
+	/** The part of the scan that it is of; unset: the scan as it is. */
+	part?: Part;
+	/** Unset for a text from before this was noted. */
+	made?: Made;
+	/** What has read it, each by the name that people know it by. */
+	models: string[];
+	lines: number;
+	/** So many of them a person has corrected or found right. */
+	seen: number;
+}
+
 /**
  * A page of an open volume: what was read on it, and what it takes to show it and to read it again. A scan is one page,
  * or two when it was cut at the fold of an opening (`part`).
@@ -56,10 +81,14 @@ export interface ImageDocument extends Page {
 	failure?: Failure;
 	/** The line pipeline has read the page and found no text on it. */
 	nothingFound?: boolean;
+	/** Where its text is from; unset where it has none, and for a text from before this was noted. */
+	made?: Made;
 	/** While a region of it is being read: the block that what this brings comes before. Unset: it comes at the end. */
 	gap?: string;
-	/** What its scan shows, once that was looked at. On the scan's first page, as is the next. */
+	/** What its scan shows, once that was looked at. On the scan's first page, as are the next two. */
 	finding?: Finding;
 	/** A person said which pages the scan is made into. */
 	arrangedByHand?: boolean;
+	/** The other texts of the scan's pages. */
+	versions?: TextVersion[];
 }

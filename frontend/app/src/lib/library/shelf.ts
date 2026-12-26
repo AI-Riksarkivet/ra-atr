@@ -5,6 +5,7 @@
 import type { Size } from '@ra-atr/document';
 import type { CatalogResult } from '#lib/api.ts';
 import type { ImageDocument } from '#lib/types.ts';
+import type { Content } from './content.ts';
 
 export interface KeptVolume {
 	id: string;
@@ -29,8 +30,25 @@ export type KeptPage = Omit<ImageDocument, 'id' | 'imageUrl' | 'imageError' | 't
 /** A scan, which is its page, and the right one beside it where it was cut into the two of an opening. */
 export type KeptScan = KeptPage & { right?: KeptPage };
 
+/** What stands in one of the other texts of a scan's pages. */
+export interface KeptText {
+	volumeId: string;
+	pageNumber: number;
+	/** Of the version that it is of. */
+	id: string;
+	text: Content;
+}
+
+/** The app is open in windows of different versions, whose shelves are not alike. */
+export interface Windows {
+	/** Others hold it as it was: this one waits until they are closed. */
+	onwait: () => void;
+	/** A newer one is to change it, and waits until this one has let go of it (`close`), or has done so already. */
+	onoutdated: () => void;
+}
+
 const NAME = 'ra-atr';
-const VERSION = 2;
+const VERSION = 3;
 
 /**
  * The stores and their keys. Pictures have stores of their own, where each is written once: Safari drops the file
@@ -39,6 +57,7 @@ const VERSION = 2;
 const STORES: Readonly<Record<string, IDBObjectStoreParameters>> = {
 	volumes: { keyPath: 'id' },
 	pages: { keyPath: ['volumeId', 'pageNumber'] },
+	versions: { keyPath: ['volumeId', 'pageNumber', 'id'] },
 	/** The files themselves, one of several pages by the first of them, and the small pictures of all scans. */
 	pictures: {},
 	thumbs: {},
@@ -66,18 +85,27 @@ export class Shelf {
 	}
 
 	/** Null where the browser keeps nothing for this site (storage turned off, some private windows). */
-	static async open(): Promise<Shelf | null> {
+	static async open({ onwait, onoutdated }: Windows): Promise<Shelf | null> {
 		try {
 			const request = indexedDB.open(NAME, VERSION);
+			request.onblocked = onwait;
 			request.onupgradeneeded = () => {
 				const db = request.result;
 				for (const [name, keys] of Object.entries(STORES))
 					if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, keys);
 			};
-			return new Shelf(await answer(request));
-		} catch {
+			const db = await answer(request);
+			db.onversionchange = onoutdated;
+			return new Shelf(db);
+		} catch (error) {
+			if ((error as Partial<DOMException> | null)?.name === 'VersionError') onoutdated();
 			return null;
 		}
+	}
+
+	/** Let go of it: what is written after that is refused. */
+	close(): void {
+		this.#db.close();
 	}
 
 	#store(name: string): IDBObjectStore {
@@ -110,6 +138,14 @@ export class Shelf {
 		return answer(this.#store('pages').get([volumeId, number]));
 	}
 
+	/** What stands in that version. */
+	async text(volumeId: string, number: number, id: string): Promise<Content | undefined> {
+		const kept = await answer<KeptText | undefined>(
+			this.#store('versions').get([volumeId, number, id]),
+		);
+		return kept?.text;
+	}
+
 	picture(volumeId: string, number: number): Promise<Blob | undefined> {
 		return answer(this.#store('pictures').get([volumeId, number]));
 	}
@@ -133,9 +169,17 @@ export class Shelf {
 		return this.#write(['volumes'], ([volumes]) => volumes.put(volume));
 	}
 
-	keepScans(scans: readonly KeptScan[]): Promise<void> {
-		return this.#write(['pages'], ([store]) => {
-			for (const scan of scans) store.put(scan);
+	/** `texts`: what is new among the versions of the scans; those with no text are let go of. */
+	keepScans(
+		scans: readonly KeptScan[],
+		texts: readonly (Omit<KeptText, 'text'> & { text: Content | null })[] = [],
+	): Promise<void> {
+		// Together: a scan has no version whose text is not there.
+		return this.#write(['pages', 'versions'], ([pages, versions]) => {
+			for (const scan of scans) pages.put(scan);
+			for (const { volumeId, pageNumber, id, text } of texts)
+				if (text) versions.put({ volumeId, pageNumber, id, text } satisfies KeptText);
+				else versions.delete([volumeId, pageNumber, id]);
 		});
 	}
 

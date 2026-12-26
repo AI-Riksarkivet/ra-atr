@@ -1,5 +1,7 @@
 /** A volume that is saved as a file is the same one where that is opened, whatever has happened to the file meanwhile. */
 import { describe, expect, it } from 'vitest';
+import type { TextVersion } from '#lib/types.ts';
+import { contentOf } from './content.ts';
 import type { KeptPage, KeptScan, KeptVolume } from './shelf.ts';
 import {
 	readVolume,
@@ -165,6 +167,52 @@ describe('a volume that was saved', () => {
 		expect(shares.length).toBeGreaterThan(1);
 		expect(shares).toEqual(shares.toSorted((a, b) => a - b));
 		expect(shares.at(-1)).toBe(1);
+	});
+});
+
+describe('the versions of a page', () => {
+	const version: TextVersion = {
+		id: 'v-m1x2',
+		made: { at: 7, file: '2.xml' },
+		models: ['First model'],
+		lines: 2,
+		seen: 1,
+	};
+	const text = { ...contentOf(pageOf(2, ['tva', 'tre'])), made: version.made };
+	const [, second] = all();
+	/** The volume, with one version of its second page. */
+	const withOne = (versions = [version]) =>
+		save([
+			{ ...second, scan: { ...second.scan, versions }, texts: [{ version: versions[0], text }] },
+		]);
+
+	it('are in the file each by itself, and are the same when they are asked for', async () => {
+		const file = await withOne();
+		expect([...(await unzip(file)).keys()]).toContain('versions/00002 v-m1x2.json');
+		const { scans, texts } = await readVolume(file);
+		// They come one by one: the page has none of them before it is there.
+		expect(scans[0]).toStrictEqual(second.scan);
+		expect(texts).toEqual([{ pageNumber: 2, version, open: expect.any(Function) }]);
+		expect(texts[0].version).toStrictEqual(version);
+		const again = await texts[0].open();
+		expect(again.lines.map(({ text }) => text)).toEqual(['tva', 'tre']);
+		expect(again.made).toStrictEqual(version.made);
+	});
+
+	it('are left out where their text is not in the file, and are refused where it is damaged', async () => {
+		const name = 'versions/00002 v-m1x2.json';
+		expect((await readVolume(await changed({ [name]: null }, await withOne()))).texts).toEqual([]);
+		const wrong = { ...text, lines: [] };
+		const { texts, damaged } = await readVolume(await changed({ [name]: wrong }, await withOne()));
+		expect(damaged).toEqual([]);
+		await expect(texts[0].open()).rejects.toThrow();
+	});
+
+	it.each([
+		['one that leads elsewhere', [{ ...version, id: '../volume' }]],
+		['two of one name', [version, version]],
+	])('do not open a page with %s', async (_, versions) => {
+		expect((await readVolume(await withOne(versions))).damaged).toEqual([2]);
 	});
 });
 

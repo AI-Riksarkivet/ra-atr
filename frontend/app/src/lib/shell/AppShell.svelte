@@ -19,6 +19,7 @@
 	import EngineButton from './EngineButton.svelte';
 	import HelpMenu from './HelpMenu.svelte';
 	import KeySheet from './KeySheet.svelte';
+	import OtherWindows from './OtherWindows.svelte';
 	import Question from './Question.svelte';
 	import ReadingEnds from './ReadingEnds.svelte';
 	import SaveState from './SaveState.svelte';
@@ -76,6 +77,7 @@
 				<Settings />
 			</div>
 		</header>
+		<OtherWindows />
 		<main
 			id="main-content"
 			tabindex="-1"

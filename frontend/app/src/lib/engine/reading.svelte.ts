@@ -596,7 +596,10 @@ class Reading {
 			putBack(page, former);
 			this.#setbacks.set(page, setback);
 		}
-		edits.readAgain(page, former, !!setback);
+		const [isBack, isWhole] = [!!setback, !rect];
+		const isFirst = former.groups.length === 0;
+		if (!isBack && page.groups.length > 0 && (isWhole || isFirst)) page.made = { at: Date.now() };
+		edits.readAgain(page, former, { isBack, isWhole });
 		library.release(page);
 		library.changed(page);
 		// At once: what a model took its time for does not go with a window that is closed now.

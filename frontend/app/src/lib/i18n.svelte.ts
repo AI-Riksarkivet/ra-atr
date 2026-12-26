@@ -360,6 +360,15 @@ const translations = {
 	},
 	'kept.there': { en: 'Kept on the server', sv: 'Sparas på servern' },
 	'kept.saving': { en: 'Saving', sv: 'Sparar' },
+	'windows.waits': {
+		en: 'ra-atr is open in another window or tab, in an older version. Close it there, and this one goes on.',
+		sv: 'ra-atr är öppen i ett annat fönster eller en annan flik, i en äldre version. Stäng den där, så fortsätter den här.',
+	},
+	'windows.outdated': {
+		en: 'A newer version of ra-atr is open in another window or tab. What you do in this one is not kept any more.',
+		sv: 'En nyare version av ra-atr är öppen i ett annat fönster eller en annan flik. Det du gör i den här sparas inte längre.',
+	},
+	'windows.load': { en: 'Load the newer version', sv: 'Ladda den nyare versionen' },
 	'kept.notThere': { en: 'Not saved on the server', sv: 'Inte sparat på servern' },
 	'kept.nowhere': { en: 'Not kept', sv: 'Sparas inte' },
 	'kept.nowhere.why': {

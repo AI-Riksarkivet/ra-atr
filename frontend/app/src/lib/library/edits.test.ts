@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { partsOf } from '@ra-atr/document';
-import type { ImageDocument, Line } from '#lib/types.ts';
+import type { ImageDocument, Line, TextVersion } from '#lib/types.ts';
 import { contentOf, putBack } from './content.ts';
 import { edits } from './edits.svelte.ts';
 import { library, type Volume } from './library.svelte.ts';
@@ -166,7 +166,7 @@ describe('while the page is read', () => {
 	const end = (of: ImageDocument, isBack = false) => {
 		const former = library.formerOf(of)!;
 		if (isBack) putBack(of, former);
-		edits.readAgain(of, former, isBack);
+		edits.readAgain(of, former, { isBack, isWhole: false });
 		library.release(of);
 	};
 	const read = [line(3, 100), line(4, 200)];
@@ -285,6 +285,198 @@ describe('while the page is read', () => {
 		end(right);
 		expect([edits.canUndo(left), edits.canUndo(right)]).toEqual([false, false]);
 		expect(library.pagesBeside(left)).toHaveLength(2);
+	});
+});
+
+describe('the other texts of a page', () => {
+	/** Read it as a whole by this model, which says that; `at`: when. */
+	const read = (of: ImageDocument, model: string, said: string[], at = 1, isWhole = true) => {
+		library.hold(of);
+		edits.beforeReading(of);
+		const from = of.lineCounter;
+		of.lines = said.map((text, i) => ({ ...line(from + i, 100), text }));
+		of.lineCounter += said.length;
+		const id = `group-${++of.groupCounter}`;
+		const lineIds = of.lines.map(({ id }) => id);
+		of.groups = [{ id, name: 'Text', lineIds, collapsed: false, model }];
+		if (isWhole) of.made = { at };
+		edits.readAgain(of, library.formerOf(of)!, { isBack: false, isWhole });
+		library.release(of);
+	};
+	const versions = (of = page) =>
+		library.versionsOf(of).map(({ models, made }) => [...models, made?.at ?? made].join());
+	const textIn = async (version: TextVersion, of = page) =>
+		(await library.versionText(of, version))?.lines.map(({ text }) => text);
+
+	beforeEach(() => {
+		for (const group of page.groups) group.model = 'First model';
+	});
+
+	it('are what it said before each reading, the last one first', async () => {
+		read(page, 'Second model', ['two'], 2);
+		read(page, 'Third model', ['three'], 3);
+		expect(versions()).toEqual(['Second model,2', 'First model,']);
+		const [second, first] = library.versionsOf(page);
+		expect([await textIn(second), await textIn(first)]).toEqual([
+			['two'],
+			['line 0', 'line 1', 'line 2'],
+		]);
+		expect([first.lines, second.lines]).toEqual([3, 1]);
+		// Another page has none of them.
+		expect(library.versionsOf(volume.pages[0])).toEqual([]);
+	});
+
+	it('have the reading that is taken back, and not the text that is there again', () => {
+		read(page, 'Second model', ['two'], 2);
+		edits.undo(page);
+		expect([texts(page), versions()]).toEqual([['line 0', 'line 1', 'line 2'], ['Second model,2']]);
+		edits.redo(page);
+		expect([texts(page), versions()]).toEqual([['two'], ['First model,']]);
+	});
+
+	it('are none for a region that is read again, which is taken back as before', () => {
+		read(page, 'Second model', ['two'], 2, false);
+		expect(versions()).toEqual([]);
+		edits.undo(page);
+		expect([texts(page).length, versions()]).toEqual([3, []]);
+	});
+
+	it('are none where the same model says the same again, unless a person has worked on it', () => {
+		const same = ['line 0', 'line 1', 'line 2'];
+		read(page, 'First model', same, 2);
+		expect(versions()).toEqual([]);
+		// Another model that says the same is worth knowing of.
+		read(page, 'Second model', same, 3);
+		expect(versions()).toEqual(['First model,2']);
+		edits.write(page, page.lines[0], page.lines[0].text);
+		read(page, 'Second model', same, 4);
+		expect(versions()).toEqual(['Second model,3', 'First model,2']);
+		expect(library.versionsOf(page)[0].seen).toBe(1);
+	});
+
+	it('change places with the text of the page where one of them is used, there and back', async () => {
+		read(page, 'Second model', ['two'], 2);
+		edits.write(page, page.lines[0], 'TWO');
+		expect(await edits.use(page, library.versionsOf(page)[0])).toBe(true);
+		expect([texts(page), versions()]).toEqual([['line 0', 'line 1', 'line 2'], ['Second model,2']]);
+		expect(await textIn(library.versionsOf(page)[0])).toEqual(['TWO']);
+		edits.undo(page);
+		expect([texts(page), versions()]).toEqual([['TWO'], ['First model,']]);
+		edits.undo(page);
+		expect(texts(page)).toEqual(['two']);
+		for (const _ of [1, 2]) edits.redo(page);
+		expect([texts(page).length, versions()]).toEqual([3, ['Second model,2']]);
+	});
+
+	it('are not put on a page that is being read, nor on one whose volume was closed', async () => {
+		read(page, 'Second model', ['two'], 2);
+		const [version] = library.versionsOf(page);
+		library.hold(page);
+		expect(await edits.use(page, version)).toBe(false);
+		await edits.removeVersion(page, version);
+		expect(versions()).toHaveLength(1);
+		library.release(page);
+		const using = edits.use(page, version);
+		library.remove('R1');
+		expect(await using).toBe(false);
+	});
+
+	it('are taken away one by one, and brought back', async () => {
+		read(page, 'Second model', ['two'], 2);
+		read(page, 'Third model', ['three'], 3);
+		await edits.removeVersion(page, library.versionsOf(page)[0]);
+		expect(versions()).toEqual(['First model,']);
+		edits.undo(page);
+		expect(versions()).toEqual(['Second model,2', 'First model,']);
+		expect(await textIn(library.versionsOf(page)[0])).toEqual(['two']);
+		edits.redo(page);
+		expect(versions()).toEqual(['First model,']);
+	});
+
+	it('of the whole scan are those of its two pages too, each with its own half', async () => {
+		read(page, 'Second model', ['two'], 2);
+		edits.arrange(page, halves);
+		const [, left, right] = volume.pages;
+		expect([versions(left), versions(right)]).toEqual([['First model,'], ['First model,']]);
+		const [first] = library.versionsOf(right);
+		expect(await edits.use(right, first)).toBe(true);
+		expect(texts(right)).toEqual(['line 2']);
+		expect(right.lines[0].bbox.x).toBe(300);
+		// The left page has its half still.
+		expect([versions(left), texts(left)]).toEqual([['First model,'], ['two']]);
+		edits.undo(right);
+		expect([texts(right), versions(right)]).toEqual([[], ['First model,']]);
+	});
+
+	it('of one half are none of the whole scan, and are there again with the half', () => {
+		edits.arrange(page, halves);
+		const [, left, right] = volume.pages;
+		read(left, 'Second model', ['two'], 2);
+		expect([versions(left), versions(right)]).toEqual([['First model,'], []]);
+		edits.arrange(left, []);
+		expect(versions(volume.pages[1])).toEqual([]);
+		edits.arrange(volume.pages[1], halves);
+		expect(versions(volume.pages[1])).toEqual(['First model,']);
+	});
+
+	it('say nothing of what a person has said the scan is made into', async () => {
+		read(page, 'Second model', ['two'], 2);
+		edits.arrange(page, partsOf({ as: 'crop', turn: 0, to: { x: 0, y: 0, w: 0.9, h: 1 } }, size));
+		expect(page.arrangedByHand).toBe(true);
+		await edits.use(page, library.versionsOf(page)[0]);
+		expect([page.arrangedByHand, page.part?.rect.w, page.imageSize?.width]).toEqual([
+			true,
+			1800,
+			1800,
+		]);
+	});
+
+	describe('from a file', () => {
+		const loaded = (...said: string[]) => ({
+			...contentOf(volume.pages[2]),
+			groups: [{ id: 'group-1', name: 'Text', lineIds: said.map((_, i) => i), collapsed: false }],
+			lines: said.map((text, i) => ({ ...line(i, 100), text })),
+			lineCounter: said.length,
+			made: { at: 5, file: '2.xml' },
+		});
+
+		it('are the text of a page that has none, which is taken back like a change', async () => {
+			const [blank] = volume.pages;
+			expect(await edits.load(blank, loaded('ett'))).toBe('text');
+			expect([texts(blank), blank.made, versions(blank)]).toEqual([
+				['ett'],
+				{ at: 5, file: '2.xml' },
+				[],
+			]);
+			edits.undo(blank);
+			expect([texts(blank), versions(blank)]).toEqual([[], []]);
+			edits.redo(blank);
+			expect(texts(blank)).toEqual(['ett']);
+		});
+
+		it('stand beside the text that is there, once each', async () => {
+			expect(await edits.load(page, loaded('ett'))).toBe('version');
+			expect(await edits.load(page, loaded('ett'))).toBeNull();
+			expect([texts(page).length, versions()]).toEqual([3, ['5']]);
+			// Somebody has changed the file.
+			expect(await edits.load(page, loaded('två'))).toBe('version');
+			expect(versions()).toHaveLength(2);
+			for (const _ of [1, 2]) edits.undo(page);
+			expect([versions(), edits.canUndo(page)]).toEqual([[], false]);
+		});
+
+		it('stand beside a page that is being read for the first time, and stay there', async () => {
+			const [blank] = volume.pages;
+			library.hold(blank);
+			edits.beforeReading(blank);
+			expect(await edits.load(blank, loaded('ett'))).toBe('version');
+			expect([texts(blank), edits.changedWhileRead(blank)]).toEqual([[], false]);
+			blank.lines = [line(0, 100)];
+			blank.groups = [{ id: 'group-1', name: 'Text', lineIds: [0], collapsed: false }];
+			edits.readAgain(blank, library.formerOf(blank)!, { isBack: false, isWhole: true });
+			library.release(blank);
+			expect([texts(blank), versions(blank)]).toEqual([['line 0'], ['5']]);
+		});
 	});
 });
 

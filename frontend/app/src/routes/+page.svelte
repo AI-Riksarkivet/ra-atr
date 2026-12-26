@@ -39,7 +39,7 @@
 					<OpenArchive />
 				</div>
 			</div>
-			{#if !library.keeps}
+			{#if !library.keeps && !library.outdated}
 				<Alert.Root variant="warning" size="sm">
 					<Alert.Description>{t('kept.nowhere.why')}</Alert.Description>
 				</Alert.Root>

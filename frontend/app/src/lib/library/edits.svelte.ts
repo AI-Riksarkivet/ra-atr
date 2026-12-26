@@ -1,20 +1,22 @@
 /**
  * A person's changes to what was read on a page, and the way back from each: Undo takes the last one back, Redo makes it
- * again. A reading that takes the place of text is one of them. The way back is there for as long as the app is open;
- * what the changes made of the page is kept like everything on it.
+ * again. A reading that takes the place of text is one of them, and so is another of the page's texts that a person has
+ * on it instead. The way back is there for as long as the app is open; what the changes made of the page is kept like
+ * everything on it.
  *
  * While a page is read again its former text is there still (`library.formerOf`), and is what stands on the page if the
  * reading comes to nothing. A change of something that both have is made in both.
  */
-import { isSeen, type Part, type Rect } from '@ra-atr/document';
+import { isSamePart, isSeen, type Part, type Rect } from '@ra-atr/document';
 import { carry } from '@ra-atr/reading';
 import { resize } from '#lib/engine/regions.ts';
 import { keep, recall, recallJson } from '#lib/kept.ts';
 import { removeGroups } from '#lib/reader-document.ts';
-import type { BBox, ImageDocument, Line, LineGroup } from '#lib/types.ts';
+import type { BBox, ImageDocument, Line, LineGroup, TextVersion } from '#lib/types.ts';
 import { contentOf, putBack, type Content } from './content.ts';
 import { library } from './library.svelte.ts';
 import { OfPages } from './of-pages.svelte.ts';
+import { isSameAgain, textOn } from './versions.ts';
 
 /** Where a change was made. */
 export interface Changed {
@@ -111,6 +113,46 @@ function movedTo({ polygon, ...from }: BBox, to: Rect): BBox {
 		y: Math.round(to.y + ((y - from.y) * to.h) / Math.max(1, from.h)),
 	}));
 	return { ...from, ...to, ...(outline && { polygon: outline }) };
+}
+
+/** A text that is not on the page, and may be put there. */
+interface Away {
+	text: Content;
+	/** Whether it is one of the page's other texts while it is away, and which one. */
+	isKept: boolean;
+	version?: TextVersion;
+}
+
+/**
+ * Has that text on the page and what is there away, and the other way round each time it is taken back or made again.
+ * `isKept`: what is on the page now is one of its other texts once it is away.
+ */
+function exchange(page: ImageDocument, away: Away, isKept: boolean): Step {
+	const swap = (on: Content): null => {
+		const text = contentOf(on);
+		putBack(on, away.text);
+		const version =
+			isKept || away.version
+				? library.putVersion(page, isKept ? text : null, away.version)
+				: undefined;
+		[away, isKept] = [{ text, isKept, ...(version && { version }) }, away.isKept];
+		return null;
+	};
+	return { undo: swap, redo: swap };
+}
+
+/** Has that text among the page's other ones, or has it no longer. `version`: which one it is, where it is there. */
+function besides(page: ImageDocument, text: Content, version?: TextVersion) {
+	return {
+		add: (): null => {
+			version = library.putVersion(page, text);
+			return null;
+		},
+		drop: (): null => {
+			library.putVersion(page, null, version);
+			return null;
+		},
+	};
 }
 
 class Edits {
@@ -317,6 +359,66 @@ class Edits {
 		else library.changed(first);
 	}
 
+	/**
+	 * Have one of the page's other texts on it, and what stands there as one of them. Says whether that could be done: not
+	 * while the scan is read, nor where the text cannot be had any more.
+	 */
+	async use(page: ImageDocument, version: TextVersion): Promise<boolean> {
+		const text = await library.versionText(page, version);
+		if (!text || !this.#isFree(page)) return false;
+		// One of another part of the scan has more in it than comes on this page, and stays where it is.
+		const isKept = isSamePart(text.part, contentOf(page).part);
+		const away = { text: textOn(text, page), isKept, ...(isKept && { version }) };
+		const step = exchange(page, away, page.groups.length > 0);
+		this.#go('redo', step, page);
+		void this.#did(page, step);
+		return true;
+	}
+
+	/** Take one of the page's other texts away. */
+	async removeVersion(page: ImageDocument, version: TextVersion): Promise<void> {
+		const text = await library.versionText(page, version);
+		if (!this.#isFree(page)) return;
+		if (!text) {
+			// Nothing is there to bring back.
+			library.putVersion(page, null, version);
+			void this.#keep(page);
+			return;
+		}
+		const { add, drop } = besides(page, text, version);
+		drop();
+		void this.#did(page, { undo: add, redo: drop });
+	}
+
+	/**
+	 * Take a text that was loaded from a file: on the page where nothing stands there, else as one of its other texts.
+	 * Says which; null where the page has the same one already. Resolves when it is kept, or cannot be.
+	 */
+	async load(page: ImageDocument, text: Content): Promise<'text' | 'version' | null> {
+		const own = library.versionsOf(page).filter(({ made }) => made?.file === text.made?.file);
+		const there = await Promise.all(own.map((version) => library.versionText(page, version)));
+		if ([contentOf(page), ...there].some((each) => each && isSameAgain(each, text))) return null;
+		if (library.page(page.id) !== page) return null;
+		const { add, drop } = besides(page, text);
+		if (library.isRead(page)) {
+			add();
+			await this.#keep(page);
+			return 'version';
+		}
+		const isFirst = page.groups.length === 0;
+		const step = isFirst
+			? exchange(page, { text, isKept: false }, false)
+			: { undo: drop, redo: add };
+		this.#go('redo', step, page);
+		await this.#did(page, step);
+		return isFirst ? 'text' : 'version';
+	}
+
+	/** Whether another text can be put on the page: it is open, and nothing is being written on its scan. */
+	#isFree(page: ImageDocument): boolean {
+		return library.page(page.id) === page && !library.isRead(page);
+	}
+
 	/** The page is about to be read. Until `readAgain`, only what is changed meanwhile goes back. */
 	beforeReading(page: ImageDocument): void {
 		this.#histories.set(page, { done: [], undone: [], before: this.#of(page).done });
@@ -328,8 +430,15 @@ class Edits {
 		return this.#of(page).done.some(({ former }) => !former);
 	}
 
-	/** The reading has ended; `former`: what stood on the page before it, `isBack`: and stands there again. */
-	readAgain(page: ImageDocument, former: Content, isBack: boolean): void {
+	/**
+	 * The reading has ended. `former`: what stood on the page before it, and stands there again with `isBack`. Where all of
+	 * the page was read (`isWhole`), the former text is one of its other texts from now on.
+	 */
+	readAgain(
+		page: ImageDocument,
+		former: Content,
+		{ isBack, isWhole }: { isBack: boolean; isWhole: boolean },
+	): void {
 		const { done, undone, before = [] } = this.#of(page);
 		const ofFormer = done.flatMap(({ former }) => former ?? []);
 		const ofNew = done.filter(({ former }) => !former);
@@ -339,15 +448,13 @@ class Edits {
 		// What was taken back of both is not made again on the one that is left.
 		const again = undone.some(({ former }) => former) ? [] : undone;
 		if (former.groups.length > 0) {
-			let other = former;
-			const swap = (on: Content): null => {
-				const now = contentOf(on);
-				putBack(on, other);
-				other = now;
-				return null;
-			};
+			// A person's work is never the same again.
+			const isOther = former.lines.some(isSeen) || !isSameAgain(former, page);
+			const isKept = isWhole && isOther;
+			const version = isKept ? library.putVersion(page, former) : undefined;
+			const step = exchange(page, { text: former, isKept, ...(version && { version }) }, isKept);
 			// It comes under the changes that were made to its text.
-			return set([...before, ...ofFormer, { undo: swap, redo: swap }, ...ofNew], again);
+			return set([...before, ...ofFormer, step, ...ofNew], again);
 		}
 		if (page.groups.length === 0) return set([...before, ...done], again);
 		// Nobody means to lose the first text of a page by taking back what was done before it was there.

@@ -23,7 +23,10 @@ class AtWork {
 
 	/** The worst of what would be lost; null for nothing. */
 	readonly loss: Loss | null = $derived.by(() => {
-		if (!library.keeps && library.volumes.some(hasText)) return 'unkept';
+		const isLost = library.outdated
+			? library.isAhead
+			: !library.keeps && library.volumes.some(hasText);
+		if (isLost) return 'unkept';
 		if (this.#files > 0) return 'saving';
 		if (library.isCopying) return 'copying';
 		return reading.busy ? 'reading' : null;

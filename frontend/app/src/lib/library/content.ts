@@ -17,6 +17,7 @@ export type Content = Pick<
 	| 'readCounter'
 	| 'nothingFound'
 	| 'failure'
+	| 'made'
 	| 'arrangedByHand'
 >;
 
@@ -32,6 +33,7 @@ export const contentOf = ({
 	readCounter,
 	nothingFound,
 	failure,
+	made,
 	arrangedByHand,
 }: Content): Content =>
 	plain({
@@ -45,6 +47,7 @@ export const contentOf = ({
 		readCounter,
 		nothingFound,
 		failure,
+		made,
 		arrangedByHand,
 	});
 

@@ -9,8 +9,10 @@
 	let { volume }: { volume: Volume } = $props();
 
 	const state = $derived.by((): { tone: StatusMarkTone; words: string; why?: string } => {
-		if (!library.keeps)
-			return { tone: 'warning', words: t('kept.nowhere'), why: t('kept.nowhere.why') };
+		if (!library.keeps) {
+			const why = t(library.outdated ? 'windows.outdated' : 'kept.nowhere.why');
+			return { tone: 'warning', words: t('kept.nowhere'), why };
+		}
 		if (library.isCopying) return { tone: 'accent', words: t('kept.saving') };
 		if (!serverCopy.on || volume.kind !== 'archive') {
 			const why = library.mayBeCleared ? t('kept.here.why') : undefined;

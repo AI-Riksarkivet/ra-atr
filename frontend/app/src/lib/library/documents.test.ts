@@ -208,7 +208,14 @@ describe('a file of several pages', () => {
 		const saved = await Array.fromAsync(library.scansOf(volume));
 		const scans = saved.map(({ scan }) => scan);
 		const pictures = new Map([[1, file('Brev.pdf')]]);
-		const again = library.addSaved({ at: new Date(), volume: kept, scans, pictures, damaged: [] });
+		const again = library.addSaved({
+			at: new Date(),
+			volume: kept,
+			scans,
+			pictures,
+			texts: [],
+			damaged: [],
+		});
 		await settled(library);
 		await library.picture(again.pages[1]);
 		expect(pictureOf.mock.calls.at(-1)![0]).not.toBe(gone);
@@ -325,7 +332,14 @@ describe('a file of several pages', () => {
 		for (const store of Object.values(db)) store.clear();
 		const other = await visit();
 		const scans = saved.map(({ scan }) => scan);
-		const again = other.addSaved({ at: new Date(), volume: kept, scans, pictures, damaged: [] });
+		const again = other.addSaved({
+			at: new Date(),
+			volume: kept,
+			scans,
+			pictures,
+			texts: [],
+			damaged: [],
+		});
 		await settled(other);
 		expect(await (await other.picture(again.pages[2]))!.text()).toBe('Brev.pdf, page 2');
 		expect(await smallOnes(again.pages)).toHaveLength(4);
