@@ -39,6 +39,20 @@ An assistant such as Claude can have scans read, and show them in the chat. See 
 Searching the archive's catalogue, and saving text to a server, need a search backend at `localhost:8000`. Without one
 the app leaves both out. See [Configuration](configuration.md#search-backend).
 
+## In a Space of Your Own
+
+ra-atr is a static site, so a static [Space](https://huggingface.co/docs/hub/spaces-sdks-static) on Hugging Face can hold
+it, free of charge. A private Space is open to you and those you share it with. Create it with the
+[`hf` command](https://huggingface.co/docs/huggingface_hub/guides/cli), and put the app there:
+
+```bash
+hf auth login
+hf repos create you/ra-atr --type space --space-sdk static --private
+make deploy SPACE=you/ra-atr
+```
+
+The models and the pages stay in your browser there too.
+
 ## Make Targets
 
 | Target | Description |
@@ -50,7 +64,7 @@ the app leaves both out. See [Configuration](configuration.md#search-backend).
 | `make desktop` | Build the [desktop app](desktop.md) and its installer for this computer (needs Rust) |
 | `make desktop-dev` | Start the desktop app on the dev server (needs Rust) |
 | `make desktop-icons` | Make the desktop app's icons from its drawing |
-| `make deploy` | Build and deploy to HF Space |
+| `make deploy` | Build and deploy to Riksarkivet's public Space, or to [your own](#in-a-space-of-your-own) with `SPACE=you/ra-atr` |
 | `make fmt` | Format the frontend in place |
 | `make quality` | Check types, lint, format and unused code |
 | `make test` | Run tests |

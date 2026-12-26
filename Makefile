@@ -35,7 +35,8 @@ desktop-icons:
 	cd frontend/app && bunx tauri icon src-tauri/app-icon.svg -o src-tauri/target/icons
 	cd frontend/app/src-tauri && cp target/icons/32x32.png target/icons/128x128.png target/icons/128x128@2x.png target/icons/icon.icns target/icons/icon.ico icons/
 
-## deploy: build and deploy to HF Space
+## deploy: build and deploy to a static Space of Hugging Face, the public one or SPACE=you/yours
+SPACE ?= Riksarkivet/ra-atr
 deploy:
 	VITE_DISABLE_BACKEND=true bun --cwd=frontend run build
 	@# Everything of the build before this one; the Space's own README stays.
@@ -48,8 +49,8 @@ deploy:
 	cp space/index.html space/200.html
 	cp space/index.html space/404.html
 	@# What versions before this one left on the Space is deleted: an old viewer.html would open the old app on a reload.
-	cd space && python3 -c "from huggingface_hub import HfApi; HfApi().upload_folder(folder_path='.', repo_id='Riksarkivet/ra-atr', repo_type='space', delete_patterns='*')"
-	@echo "Deployed to https://huggingface.co/spaces/Riksarkivet/ra-atr"
+	hf upload $(SPACE) space . --type space --delete '*'
+	@echo "Deployed to https://huggingface.co/spaces/$(SPACE)"
 
 ## lint: run oxlint
 lint:
