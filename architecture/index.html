@@ -28,7 +28,7 @@
         
       
       
-      <link rel="icon" href="../assets/images/favicon.png">
+      <link rel="icon" href="../images/favicon.svg">
       <meta name="generator" content="zensical-0.1.8">
     
     
@@ -107,8 +107,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="ra-atr" class="md-header__button md-logo" aria-label="ra-atr" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../images/lion.svg" alt="ra-atr">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -291,8 +290,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="ra-atr" class="md-nav__button md-logo" aria-label="ra-atr" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../images/lion.svg" alt="ra-atr">
 
     </a>
     ra-atr
@@ -758,6 +756,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#what-there-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What there is
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#services" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1023,6 +1032,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#what-there-is" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What there is
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#services" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1215,6 +1235,22 @@
 
 
 <h1 id="architecture-overview">Architecture Overview<a class="headerlink" href="#architecture-overview" title="Permanent link">&para;</a></h1>
+<h2 id="what-there-is">What there is<a class="headerlink" href="#what-there-is" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart LR
+  subgraph computer [A person's computer]
+    local[Models in&lt;br&gt;the browser]
+    app[Frontend]
+    kept[(Volumes,&lt;br&gt;text, models)]
+    app --&gt; local
+    app --- kept
+  end
+  app --&gt; endpoint[Model server]
+  app --&gt; archive[(Riksarkivet's&lt;br&gt;pictures)]
+  app -.-&gt; backend[Search backend]
+  mcp[MCP server] --&gt; endpoint
+  mcp --&gt; archive
+  assistant([An assistant]) --&gt; mcp</code></pre>
+<p>The frontend alone is a complete app: it needs no server of ours, and keeps everything on the person's computer.</p>
 <h2 id="services">Services<a class="headerlink" href="#services" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1277,16 +1313,11 @@
 </tbody>
 </table>
 <h2 id="two-ways-to-read-a-page">Two Ways to Read a Page<a class="headerlink" href="#two-ways-to-read-a-page" title="Permanent link">&para;</a></h2>
-<p>The <strong>line pipeline</strong> finds the regions, the lines in each, and reads line by line:</p>
-<div class="highlight"><pre><span></span><code>1. Layout Detection (RTMDet, 97MB)
-   Input: page image → Output: text region bounding boxes
-
-2. Line Detection (YOLO, 229MB)
-   Input: region crop → Output: line bounding boxes
-
-3. Transcription (TrOCR, 1.5–2.3GB by model, or MiniCPM-OCR, 2.2GB)
-   Input: line crop → Output: text + confidence
-</code></pre></div>
+<pre class="mermaid"><code>flowchart LR
+  page([A page]) --&gt;|line pipeline| regions[Its regions&lt;br&gt;RTMDet] --&gt; lines[The lines&lt;br&gt;in each&lt;br&gt;YOLO] --&gt; text[Text of&lt;br&gt;each line&lt;br&gt;TrOCR or&lt;br&gt;MiniCPM‑OCR]
+  page --&gt;|page reader| all[Its regions with their text&lt;br&gt;Swemotron‑HTR&lt;br&gt;or Nemotron]</code></pre>
+<p>The <strong>line pipeline</strong> finds the regions (RTMDet, 97 MB) and the lines in each (YOLO, 229 MB), and reads line by line, with
+a TrOCR model (1.5 to 2.3 GB) or MiniCPM-OCR (2.2 GB). So the place of every line is known.</p>
 <p>A <strong>page reader</strong> (1.4 GB) reads the whole page at once and gives it as blocks in reading order: each with a rectangle, a
 class and its text. There are two: Swemotron-HTR for handwriting (<code>Gabriel/diffu-nemotron-parse-htr</code>), and Nemotron for
 print and tables (<code>nvidia/Nemotron-3.5-Parse</code>), from which the first was trained.</p>

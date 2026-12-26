@@ -28,7 +28,7 @@
         
       
       
-      <link rel="icon" href="../assets/images/favicon.png">
+      <link rel="icon" href="../images/favicon.svg">
       <meta name="generator" content="zensical-0.1.8">
     
     
@@ -107,8 +107,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="ra-atr" class="md-header__button md-logo" aria-label="ra-atr" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../images/lion.svg" alt="ra-atr">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -291,8 +290,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="ra-atr" class="md-nav__button md-logo" aria-label="ra-atr" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../images/lion.svg" alt="ra-atr">
 
     </a>
     ra-atr
@@ -526,6 +524,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#on-a-web-server-of-your-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        On a Web Server of Your Own
+      </span>
+    </span>
+  </a>
   
 </li>
       
@@ -1089,6 +1098,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#on-a-web-server-of-your-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        On a Web Server of Your Own
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#in-a-space-of-your-own" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1203,6 +1223,45 @@
 
 
 <h1 id="getting-started">Getting Started<a class="headerlink" href="#getting-started" title="Permanent link">&para;</a></h1>
+<p>ra-atr is two programs that you can use on their own:</p>
+<ul>
+<li><strong>The app</strong> opens scans, reads them and shows the text beside the picture. It reads with a model on your own computer, or
+  on a server that you connect.</li>
+<li><strong>The <a href="mcp/">MCP server</a></strong> lets an assistant such as Claude read scans. It is not part of the app, and always needs a
+  model server.</li>
+</ul>
+<pre class="mermaid"><code>flowchart LR
+  you([You]) --&gt; app[The app]
+  assistant([An assistant]) --&gt; mcp[The MCP server]
+  app --&gt; here[A model on&lt;br&gt;your computer]
+  app --&gt; server[A model server&lt;br&gt;such as vLLM]
+  mcp --&gt; server
+  app -.-&gt;|scans| archive[(Riksarkivet)]
+  mcp -.-&gt;|scans| archive</code></pre>
+<p>The same app runs in three places. In all of them, volumes, text and models stay on the computer of whoever uses it.</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#on-a-web-server-of-your-own">On a web server</a></td>
+<td>A container that people open in their browser</td>
+</tr>
+<tr>
+<td><a href="#in-a-space-of-your-own">On Hugging Face</a>, or any host for static sites</td>
+<td>The same site as files alone</td>
+</tr>
+<tr>
+<td><a href="desktop/">On the desktop</a></td>
+<td>The same site in a window of its own</td>
+</tr>
+</tbody>
+</table>
+<p>The rest of this page is about running it from the repository.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://bun.sh/">Bun</a> 1.4 or later</li>
@@ -1219,6 +1278,12 @@ make<span class="w"> </span>setup
 make<span class="w"> </span>dev
 </code></pre></div>
 <p>Open http://localhost:5173. What the app does, and its keys, are in <a href="using/">Using ra-atr</a>.</p>
+<figure>
+<p><a class="glightbox" data-type="image" href="../images/start.webp"><img alt="The start page: a field to drop pictures on, and a volume called Examples" height="420" loading="lazy" src="../images/start.webp" width="1080" /></a></p>
+<figcaption>
+<p>The start page. The examples have been read already, so you can look around before you download a model</p>
+</figcaption>
+</figure>
 <p>Models run in the browser, best on a graphics card. <a href="webgpu/">On Your Graphics Card</a> says which browsers can use one, and
 what to do when yours does not.</p>
 <h2 id="optional-services">Optional Services<a class="headerlink" href="#optional-services" title="Permanent link">&para;</a></h2>
@@ -1230,6 +1295,13 @@ what to do when yours does not.</p>
 <h3 id="search-backend">Search Backend<a class="headerlink" href="#search-backend" title="Permanent link">&para;</a></h3>
 <p>Searching the archive's catalogue, and saving text to a server, need a search backend at <code>localhost:8000</code>. Without one
 the app leaves both out. See <a href="configuration/#search-backend">Configuration</a>.</p>
+<h2 id="on-a-web-server-of-your-own">On a Web Server of Your Own<a class="headerlink" href="#on-a-web-server-of-your-own" title="Permanent link">&para;</a></h2>
+<p>The repository builds into a container that serves the app on port 80:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-f<span class="w"> </span>.docker/frontend.dockerfile<span class="w"> </span>-t<span class="w"> </span>ra-atr<span class="w"> </span>.
+docker<span class="w"> </span>run<span class="w"> </span>-p<span class="w"> </span><span class="m">8080</span>:80<span class="w"> </span>ra-atr
+</code></pre></div>
+<p>Open http://localhost:8080. For others to use it, <a href="webgpu/#if-you-run-the-site">put HTTPS before it</a>. <code>charts/</code> has a
+Helm chart for Kubernetes. If you want to know how the app does for those who use it, switch on <a href="telemetry/">telemetry</a>.</p>
 <h2 id="in-a-space-of-your-own">In a Space of Your Own<a class="headerlink" href="#in-a-space-of-your-own" title="Permanent link">&para;</a></h2>
 <p>ra-atr is a static site, so a static <a href="https://huggingface.co/docs/hub/spaces-sdks-static">Space</a> on Hugging Face can hold
 it, free of charge. A private Space is open to you and those you share it with. Create it with the
@@ -1303,6 +1375,10 @@ make<span class="w"> </span>deploy<span class="w"> </span><span class="nv">SPACE
 <tr>
 <td><code>make docs-dev</code></td>
 <td>Serve documentation locally</td>
+</tr>
+<tr>
+<td><code>make docs-pictures</code></td>
+<td>Take the pictures in the documentation anew, from the app that <code>make dev</code> has started</td>
 </tr>
 <tr>
 <td><code>make claude-bootstrap</code></td>

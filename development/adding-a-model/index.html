@@ -28,7 +28,7 @@
         
       
       
-      <link rel="icon" href="../../assets/images/favicon.png">
+      <link rel="icon" href="../../images/favicon.svg">
       <meta name="generator" content="zensical-0.1.8">
     
     
@@ -107,8 +107,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="ra-atr" class="md-header__button md-logo" aria-label="ra-atr" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../../images/lion.svg" alt="ra-atr">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -291,8 +290,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="ra-atr" class="md-nav__button md-logo" aria-label="ra-atr" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../../images/lion.svg" alt="ra-atr">
 
     </a>
     ra-atr
@@ -1292,6 +1290,13 @@
 
 <h1 id="adding-a-model">Adding a Model<a class="headerlink" href="#adding-a-model" title="Permanent link">&para;</a></h1>
 <p>What it takes depends on what the model reads and where it is to run.</p>
+<pre class="mermaid"><code>flowchart LR
+  where([Where is it&lt;br&gt;to run?]) --&gt;|on a server| what([What does&lt;br&gt;it read?])
+  where --&gt;|in the browser| kind([What does&lt;br&gt;it read?])
+  what --&gt;|a whole page| api[Connect the server]
+  what --&gt;|lines| protocol[Write a server that speaks&lt;br&gt;the model protocol]
+  kind --&gt;|a line at a time| line[Convert it, and enter it&lt;br&gt;in one file]
+  kind --&gt;|a whole page| page[A larger piece of work]</code></pre>
 <table>
 <thead>
 <tr>

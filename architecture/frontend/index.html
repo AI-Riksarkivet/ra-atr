@@ -28,7 +28,7 @@
         
       
       
-      <link rel="icon" href="../../assets/images/favicon.png">
+      <link rel="icon" href="../../images/favicon.svg">
       <meta name="generator" content="zensical-0.1.8">
     
     
@@ -107,8 +107,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="ra-atr" class="md-header__button md-logo" aria-label="ra-atr" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../../images/lion.svg" alt="ra-atr">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -291,8 +290,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="ra-atr" class="md-nav__button md-logo" aria-label="ra-atr" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+  <img src="../../images/lion.svg" alt="ra-atr">
 
     </a>
     ra-atr
@@ -1768,12 +1766,13 @@ to build between a change in one and the app.</p>
 </table>
 <h2 id="how-a-page-is-read">How a page is read<a class="headerlink" href="#how-a-page-is-read" title="Permanent link">&para;</a></h2>
 <p>Everything the app does goes through three modules that hold its state, in <code>frontend/app/src/lib</code>:</p>
-<div class="highlight"><pre><span></span><code>library  ──  volumes and their pages, kept in the browser
-   ▲
-reading  ──  the queue: what is read now, each on its own page while it comes, and what is next
-   ▼
-engine   ──  what reads: a model in this browser, or a connected server
-</code></pre></div>
+<pre class="mermaid"><code>flowchart LR
+  reading["reading&lt;br&gt;the queue"]
+  library["library&lt;br&gt;volumes and pages"]
+  engine["engine&lt;br&gt;a model or a server"]
+  reading --&gt;|1. the page's picture| engine
+  engine --&gt;|2. its text, while it comes| reading
+  reading --&gt;|3. written on the page| library</code></pre>
 <ul>
 <li><strong><code>library/library.svelte.ts</code></strong> holds the open volumes. A page is one reactive object (<code>ImageDocument</code>) for as long as
   its volume is open; whoever changes it says so with <code>library.changed(page)</code>, which keeps it in IndexedDB, at most once
