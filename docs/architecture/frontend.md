@@ -715,8 +715,8 @@ speaks of (`workspace/change-notice.svelte.ts`).
 reading has ended while the person was elsewhere (`shell/ReadingEnds.svelte`).
 
 **The three panes** (`ui/panes/`) keep the sizes that a person gives them, in pixels, and can be shut. Until then the text
-gets what an upright page at full height leaves free, up to 800 pixels. On a phone held upright the text stands below the
-page instead of beside it, with sizes of its own.
+gets what an upright page at full height leaves free, up to 800 pixels. In a window that is narrower than 768 pixels, and
+not much wider than high, the text stands below the page instead of beside it, with sizes of its own.
 
 How it is used, with all keys, is in [Using ra-atr](../getting-started/using.md).
 

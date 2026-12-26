@@ -15,15 +15,37 @@ It does not see what a browser on the same computer keeps. Bring those volumes o
 It sends no usage data to anybody, unless whoever built it for you has [switched that on](telemetry.md). Then it says so.
 What went wrong is in [its own log](using.md#the-log).
 
+## Install it
+
+There is no download yet. [Build it](#build-it), or take an installer from a run of
+[the desktop workflow](https://github.com/AI-Riksarkivet/ra-atr/actions/workflows/desktop.yml), for which one has to be
+signed in to GitHub:
+
+| System | File |
+|---|---|
+| Ubuntu 22.04, Debian 12 and newer | `.deb` |
+| Fedora | `.rpm` |
+| Other Linux | `.AppImage` |
+| macOS 15.4 and newer | `.dmg`, one for all Macs |
+| Windows | `.exe`, or `.msi` to install it for everybody on the computer |
+
+No certificate is on them, so macOS and Windows warn the first time:
+
+- **macOS** does not open the app until it is allowed under *System Settings → Privacy & Security*
+  ([Apple's guide](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac)).
+- **Windows** says that it does not know the app; *More info* has the button that starts it all the same. Windows 11 with
+  [Smart App Control](https://learn.microsoft.com/windows/apps/develop/smart-app-control/overview) switched on does not
+  let it start at all.
+
 ## What works where
 
 The app computes in the web view that the system brings, and so do its models. What that can do differs:
 
-| System | Web view | State on 25 December 2026 |
+| System | Web view | State on 26 December 2026 |
 |---|---|---|
-| Linux | WebKitGTK | Built and tried in a container (Debian 12, WebKitGTK 2.50). It has no WebGPU, so Nemotron and MiniCPM-OCR need a server; the other models run on the processor. On 16 cores a page of 32 lines took 100 seconds with Swemotron-HTR and five and a half minutes with Swedish Lion 2024 |
-| macOS | WebKit | Not tried. WebKit has WebGPU from macOS 26 |
-| Windows | WebView2 | Not tried. WebView2 is Edge's engine |
+| Linux | WebKitGTK | Tried in containers (Debian 12 with WebKitGTK 2.50, Ubuntu 24.04 with 2.52). It has no WebGPU, so Nemotron and MiniCPM-OCR need a server; the other models run on the processor. On 16 cores a page of 32 lines took 100 seconds with Swemotron-HTR and five and a half minutes with Swedish Lion 2024 |
+| macOS | WebKit | The installer is built, but the app has not been opened there yet. WebKit has WebGPU from macOS 26 |
+| Windows | WebView2, which is Edge's engine | The installer is built, but the app has not been opened there yet |
 
 ### On Linux
 
@@ -41,29 +63,73 @@ are read there without a download, also where there is no internet.
 
 A copied picture can be pasted, but not a file that was copied in the file manager. Drop that one on the window.
 
+??? note "The window stays white or flickers"
+
+    This happens with some graphics drivers, most often NVIDIA's. Start the app with one of these, the first that helps:
+
+    ```bash
+    __NV_DISABLE_EXPLICIT_SYNC=1 ra-atr
+    WEBKIT_DISABLE_DMABUF_RENDERER=1 ra-atr
+    WEBKIT_DISABLE_COMPOSITING_MODE=1 ra-atr
+    ```
+
+    The first costs no speed, and the last does without the graphics card. Tauri's page
+    [Linux Graphics Issues](https://v2.tauri.app/develop/debug/linux-graphics/) has more on them.
+
+### On a Mac
+
+- The app may ask a server that has no certificate, as `http://192.168.1.20:8000`. macOS asks you first whether the app
+  may reach other computers in your network.
+- **Quit** in the menu bar and ++cmd+q++ ask before something is lost. **Quit** in the Dock and logging out do not
+  ([Tauri's issue](https://github.com/tauri-apps/tauri/issues/9198)).
+
+## The window
+
+There is one window: if you start the app a second time, the open one comes to the front.
+
+It opens where you left it and as large. On Linux it only remembers whether it filled the screen, because of
+[a fault in Tauri](https://github.com/tauri-apps/plugins-workspace/issues/3553).
+
+All [keys](using.md#keys) work in it, and these besides. On a Mac, ++cmd++ takes the place of ++ctrl++:
+
+| Key | |
+| --- | --- |
+| ++ctrl+plus++ ++ctrl+minus++ ++ctrl+0++ | Everything larger, smaller, as usual |
+| ++ctrl+f++ | Search, as ++slash++ does |
+| ++ctrl+p++ | Print the page |
+
+Closing the window asks first if something would be lost. If the app has stopped answering, close it again after two
+seconds, and it goes.
+
 ## Build it
 
-Needs [Rust](https://rustup.rs/) and [Tauri's system packages](https://v2.tauri.app/start/prerequisites/), besides Bun.
+Needs [Rust](https://rustup.rs/) 1.94 or newer and
+[Tauri's system packages](https://v2.tauri.app/start/prerequisites/), besides Bun.
 
 ```bash
-make desktop       # The app and its installer for this computer
-make desktop-dev   # The app on the development server
+make desktop         # The app and its installer for this computer
+make desktop-dev     # The app on the development server
+make desktop-check   # Format, lint and tests of its Rust code
 ```
 
 `make desktop` writes both to `frontend/app/src-tauri/target/release/`.
 
 `.github/workflows/desktop.yml` builds installers for the three systems, by hand, for a tag, or when
-`frontend/app/src-tauri` changes. They are not signed with a certificate: macOS and Windows warn the person who opens one.
+`frontend/app/src-tauri` changes.
 
 ## How it differs
 
-- `frontend/app/src-tauri/` holds the window's settings (`tauri.conf.json`), the Rust that starts it and keeps the models'
-  files on Linux (`src/`), and what the window may do (`capabilities/`): open and save where the person says in the
-  computer's own dialogs, read what is dropped on it, print, and open a link in the browser.
+- `frontend/app/src-tauri/` holds the window's settings (`tauri.conf.json`), what macOS is told besides (`Info.plist`), the
+  Rust that opens and closes the window and keeps the models' files on Linux (`src/`), and what the page may ask of the
+  computer (`capabilities/`): open and save where the person says in the computer's own dialogs, read what is dropped on
+  the window, print, show everything larger, close, and open a link in the browser.
 - Files that are dropped are taken by the window, not by the page: WebKitGTK gives a page none since 2.50.3
   ([CVE-2025-13947](https://nvd.nist.gov/vuln/detail/CVE-2025-13947)).
 - Files are chosen in the computer's own dialog, not in the web view's: WebKitGTK's hides files of a kind that the computer
   does not know, such as saved volumes.
 - Closing the window while it reads or writes a file is asked about in the app's own words. A browser uses its own.
-- `frontend/app/src/lib/computer.ts` holds what the window has to ask the computer for. Everything else is the site's.
+- If the page's process ends, as when a model needs more memory than the computer has, the page is loaded again on Linux
+  and macOS, with everything that was kept.
+- `frontend/app/src/lib/computer.ts` holds what the window has to ask the computer for, and `desktop-window.ts` what a
+  person knows from the browser and a web view does not have. Everything else is the site's.
 - The window sends the headers for cross-origin isolation and a content security policy itself.

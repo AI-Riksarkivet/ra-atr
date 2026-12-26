@@ -6,7 +6,7 @@ done, and how one sees that it is.
 - **Take a row** by writing your branch into its last column. **Finish it** by removing the row in the pull request that
   closes it: what was done is in the git history.
 - **Add a row** when something is left out or found on the way. The numbers of removed rows are not used again: the next
-  ones are RA-150, RA-234, RA-312 and RA-415.
+  ones are RA-155, RA-234, RA-312 and RA-415.
 - A row that waits for a decision names it (`D-…`). The decisions are the owner's.
 
 ## Decisions
@@ -43,7 +43,7 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 | RA-130 | put right where a line begins and ends | a line that the model passed over is written by hand, one that holds two is split, and two halves are joined | — | |
 | RA-138 | export a word in one piece that is written over two lines | an export can write `under` where one line ends in `un¬` or `un-` and the next begins with `der`, as the search reads it already | — | |
 | RA-139 | find a word in all volumes at once | a search on the start page names the volumes and pages that it is on, and leads to each | — | |
-| RA-111 | use ra-atr as a program on the computer | the desktop app opens, reads the sample page and saves an export on macOS and Windows, built by `.github/workflows/desktop.yml`, which has never run. On Linux it does this, but slowly: its window has no WebGPU, so Swemotron-HTR and the line models run on the processor, and Nemotron needs a server | D-8 | |
+| RA-111 | use ra-atr as a program on the computer | the desktop app opens, reads the sample page and saves an export on macOS and Windows, too. Its installers for both are built by `.github/workflows/desktop.yml`, but nobody has opened them. On Linux it does this, but slowly: its window has no WebGPU, so Swemotron-HTR and the line models run on the processor, and Nemotron needs a server | D-8 | |
 | RA-112 | keep the settings of work that is repeated, and have a folder read as files arrive | a saved setting reads and exports a volume in one step; in the desktop app a picture put into a watched folder is read | RA-111 for folders | |
 | RA-105 | reach any volume or command by typing | Ctrl+K or Cmd+K opens a search over both | — | |
 | RA-114 | leave a volume alone while its server is away for a while | a server that has stopped answering is asked again from time to time, and the pages that were waiting go on without a press; today "Try again" goes on with them | — | |
@@ -73,6 +73,11 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 | RA-148 | give corrected pages to whoever trains the models | a volume's checked lines and pages are saved as pairs of picture and text, in the form that the training of TrOCR and of the page reader takes | — | |
 | RA-149 | get one page of an opening by its address at once | `/viewer?volume=A0065848&page=10-right` shows the right page also if the scan has not been cut yet; today it shows the whole opening | — | |
 | RA-136 | open a saved volume by a double click on its file | with the desktop app installed, a `.ra-atr` file opens in it on each of the three systems | RA-111 | |
+| RA-150 | get the desktop app without building it or signing in | a tag makes a release on GitHub with the installers for the three systems, and the documentation leads there | D-8 | |
+| RA-151 | find what was just saved | in the desktop app, the notice after an export or a saved volume has a button that shows the file in its folder | — | |
+| RA-152 | rely on the desktop app after a change to it | the workflow starts the app that it has built on each system, opens an example page, and saves an export. Tauri's documentation names a [driver](https://v2.tauri.app/develop/tests/webdriver/) for all three | — | |
+| RA-153 | end the desktop app on a Mac in any way and lose nothing | "Quit" in the Dock and logging out ask as the window's cross does. Tauri does not tell the app of them yet ([its issue](https://github.com/tauri-apps/tauri/issues/9198)) | Tauri | |
+| RA-154 | find the desktop app's window on Linux as it was left | its size and place are kept there, too. Tauri's plugin opens it larger by its frame every time ([its issue](https://github.com/tauri-apps/plugins-workspace/issues/3553)), so only a window that fills the screen comes back as it was | Tauri | |
 
 ## Reading
 

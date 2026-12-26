@@ -422,7 +422,8 @@ is never a page, a text or a name.
 ## Keys
 
 ++question++ shows all keys in the app. Every button also says its own when the pointer rests on it, when the keyboard
-reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place of ++ctrl++.
+reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place of ++ctrl++. The desktop app has
+[a few more](desktop.md#the-window).
 
 | On a page | |
 |---|---|
