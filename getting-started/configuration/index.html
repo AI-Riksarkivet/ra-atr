@@ -1236,13 +1236,13 @@ under "Read with".</p>
 <td>Swedish Lion 2024</td>
 <td>Handwriting, line by line</td>
 <td>The processor</td>
-<td>1.8 GB</td>
+<td>1.9 GB</td>
 </tr>
 <tr>
 <td>Swedish Lion 2026 (large)</td>
 <td>Handwriting, line by line and character by character</td>
 <td>The processor</td>
-<td>2.2 GB</td>
+<td>2.4 GB</td>
 </tr>
 <tr>
 <td>Tridis (Medieval)</td>
@@ -1290,14 +1290,14 @@ model changes:</p>
 <tr>
 <td>Swedish Lion 2024</td>
 <td>uses none</td>
-<td>4.0 GB</td>
-<td>5 min</td>
+<td>4.2 GB</td>
+<td>1 min 25 s</td>
 </tr>
 <tr>
 <td>Swedish Lion 2026 (large)</td>
 <td>uses none</td>
-<td>4.2 GB</td>
-<td>14 min</td>
+<td>4.3 GB</td>
+<td>4 min 45 s</td>
 </tr>
 <tr>
 <td>Tridis</td>
@@ -1339,13 +1339,13 @@ model changes:</p>
 </tr>
 <tr>
 <td>Swedish Lion 2024</td>
-<td><a href="https://huggingface.co/carpelan/htr-onnx-models">carpelan/htr-onnx-models</a></td>
+<td><a href="https://huggingface.co/Riksarkivet/trocr-base-handwritten-hist-swe-2-onnx">Riksarkivet/trocr-base-handwritten-hist-swe-2-onnx</a></td>
 <td><a href="https://huggingface.co/Riksarkivet/trocr-base-handwritten-hist-swe-2">Riksarkivet/trocr-base-handwritten-hist-swe-2</a> (v0.2.0)</td>
 <td><a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a></td>
 </tr>
 <tr>
 <td>Swedish Lion 2026 (large)</td>
-<td><a href="https://huggingface.co/carpelan/swedish-lion-trocr-large-char-onnx">carpelan/swedish-lion-trocr-large-char-onnx</a></td>
+<td><a href="https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char-onnx">Riksarkivet/swedish-lion-trocr-large-handwritten-char-onnx</a></td>
 <td><a href="https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char">Riksarkivet/swedish-lion-trocr-large-handwritten-char</a> (v1.0.0)</td>
 <td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td>
 </tr>
@@ -1357,8 +1357,9 @@ model changes:</p>
 </tr>
 </tbody>
 </table>
-<p>The two models that find regions and lines for the line models lie beside Swedish Lion 2024, and their original models and
-licences are not recorded either.</p>
+<p>The two models that find regions and lines for the line models are in
+<a href="https://huggingface.co/carpelan/htr-onnx-models">carpelan/htr-onnx-models</a>. Their original models and licences are not
+recorded either.</p>
 <h2 id="cutting-openings">Cutting Openings<a class="headerlink" href="#cutting-openings" title="Permanent link">&para;</a></h2>
 <p>Two small networks look at every scan before it is read, cut openings and turn pages (see
 <a href="../../architecture/frontend/#from-a-scan-to-its-pages">From a scan to its pages</a>). Their weights (7 MB) come from
