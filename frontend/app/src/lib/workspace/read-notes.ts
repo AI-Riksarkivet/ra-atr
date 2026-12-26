@@ -22,6 +22,9 @@ export type Note =
 	/** The model that read the page has not said where anything stands. */
 	| { kind: 'placeless' };
 
+/** It is about what reads, or where the pictures come from, and not about the page alone. */
+export const isOfReading = ({ kind }: Note): boolean => kind === 'engine' || kind === 'pictures';
+
 export function notesOn(
 	page: ImageDocument,
 	{

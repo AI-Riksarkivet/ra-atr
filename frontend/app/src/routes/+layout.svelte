@@ -12,6 +12,7 @@
 	import { library } from '#lib/library/library.svelte.ts';
 	import { serverCopy } from '#lib/library/server-copy.svelte.ts';
 	import AppShell from '#lib/shell/AppShell.svelte';
+	import { noticeRoom } from '#lib/shell/notice-room.svelte.ts';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -29,7 +30,7 @@
 
 <AppShell>{@render children()}</AppShell>
 <Toaster
-	offset={{ bottom: '2.75rem', right: '1.5rem' }}
+	offset={{ bottom: `calc(2.75rem + ${noticeRoom.taken}px)`, right: '1.5rem' }}
 	containerAriaLabel={t('notices')}
 	closeButtonAriaLabel={t('notices.close')}
 />

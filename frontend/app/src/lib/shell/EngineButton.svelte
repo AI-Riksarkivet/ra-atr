@@ -6,6 +6,7 @@
 	import { Spinner } from '@ui-kit/core/spinner';
 	import { StatusMark, type StatusMarkTone } from '@ui-kit/core/status-mark';
 	import { ChevronDown, Monitor, Server, Square } from '@lucide/svelte';
+	import AwayNote from '#lib/engine/AwayNote.svelte';
 	import EngineChoice from '#lib/engine/EngineChoice.svelte';
 	import { engine, type EnginePhase } from '#lib/engine/engine.svelte.ts';
 	import { phaseInWords } from '#lib/engine/phase-in-words.ts';
@@ -100,6 +101,7 @@
 				<Dialog.Title>{t('engine.title')}</Dialog.Title>
 				<Dialog.Description>{t('engine.about')}</Dialog.Description>
 			</div>
+			{#if reading.picturesAway}<AwayNote pictures />{/if}
 			<EngineChoice />
 			<KeepAwake />
 		</div>

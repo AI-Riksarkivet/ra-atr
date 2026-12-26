@@ -25,7 +25,6 @@
 	import { targetOf, type PageTarget } from '@ra-atr/page-viewer';
 	import { amountOf } from '#lib/amounts.ts';
 	import { copy } from '#lib/clipboard.ts';
-	import { engine } from '#lib/engine/engine.svelte.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyIn, keyOf, PAGE_KEYS, SEARCH_KEYS, type Key } from '#lib/keys.ts';
@@ -47,7 +46,8 @@
 	import { look } from './look.svelte.ts';
 	import NoText from './NoText.svelte';
 	import Pager from './Pager.svelte';
-	import { notesOn } from './read-notes.ts';
+	import { notesNow } from './notes-now.svelte.ts';
+	import { isOfReading } from './read-notes.ts';
 	import ReadNotes from './ReadNotes.svelte';
 	import { remove } from './remove.ts';
 	import RunningText from './RunningText.svelte';
@@ -107,14 +107,9 @@
 			? ({ name: 'text.certainty.missing', about: 'filter.certainty.notSent' } as const)
 			: ({ name: 'text.places.missing', about: 'text.places.about' } as const);
 	});
-	const notes = $derived(
-		notesOn(page, {
-			status,
-			setback: reading.setbackOf(page),
-			phase: engine.told,
-			picturesAway: reading.picturesAway !== null && volume.kind === 'archive',
-		}),
-	);
+	const notes = $derived(notesNow(page));
+	/** Those above its text. The others come and go by themselves, and would push it about: see `EngineNotice`. */
+	const above = $derived(page.groups.length > 0 ? notes.filter((note) => !isOfReading(note)) : []);
 
 	const { isFull } = $derived(comparing);
 	const as = $derived<Way>(view.isCompared ? 'compare' : look.textAs);
@@ -323,8 +318,10 @@
 	bind:this={panel}
 	{onscroll}
 >
-	{#if page.groups.length > 0 && notes.length > 0}
-		<div class="border-border flex flex-col gap-3 border-b p-3"><ReadNotes {page} {notes} /></div>
+	{#if above.length > 0}
+		<div class="border-border flex flex-col gap-3 border-b p-3">
+			<ReadNotes {page} notes={above} />
+		</div>
 	{/if}
 	{#if page.groups.length > 0 || isFull}
 		<div

@@ -19,7 +19,7 @@
 	import PageView from '#lib/workspace/PageView.svelte';
 
 	const volume = $derived(opened.volume);
-	const page = $derived(opened.page ?? (volume?.pages.length === 1 ? volume.pages[0] : undefined));
+	const page = $derived(opened.page);
 
 	/** The volume of the last address: it is here, or was; or why it could not be opened. */
 	let known = $state.raw<{ id: string; failed?: string; later?: boolean } | null>(null);

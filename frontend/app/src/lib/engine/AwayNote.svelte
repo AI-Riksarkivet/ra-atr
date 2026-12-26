@@ -34,10 +34,12 @@
 		void absence?.isTried;
 		const since = new Date(absence?.since ?? Date.now());
 		const isToday = since.toDateString() === new Date().toDateString();
-		return since.toLocaleString(getLocale(), {
+		const said = since.toLocaleString(getLocale(), {
 			...(!isToday && { dateStyle: 'medium' }),
 			timeStyle: 'short',
 		});
+		// "7:33" and "PM" stay on one line.
+		return said.replace(/ (?=[AP]M$)/, '\u00a0');
 	});
 </script>
 

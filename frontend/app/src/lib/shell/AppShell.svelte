@@ -17,6 +17,7 @@
 	import { Tips } from '#lib/ui/tips/index.ts';
 	import AtWork from './AtWork.svelte';
 	import EngineButton from './EngineButton.svelte';
+	import EngineNotice from './EngineNotice.svelte';
 	import HelpMenu from './HelpMenu.svelte';
 	import KeySheet from './KeySheet.svelte';
 	import OtherWindows from './OtherWindows.svelte';
@@ -83,6 +84,7 @@
 			tabindex="-1"
 			class="flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden outline-none print:overflow-visible"
 		>
+			<EngineNotice />
 			{@render children()}
 		</main>
 	</div>

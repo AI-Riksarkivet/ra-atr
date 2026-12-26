@@ -7,10 +7,7 @@
 	import { SearchInput } from '@ui-kit/core/search-input';
 	import { StateStrip } from '@ui-kit/core/state-strip';
 	import { Download, ScanText, Square } from '@lucide/svelte';
-	import AwayNote from '#lib/engine/AwayNote.svelte';
-	import EngineState from '#lib/engine/EngineState.svelte';
 	import { amountOf, partOf } from '#lib/amounts.ts';
-	import { engine } from '#lib/engine/engine.svelte.ts';
 	import type { Outcome } from '#lib/engine/outcome.svelte.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -355,15 +352,6 @@
 						</div>
 					</div>
 				{/if}
-			</div>
-		{/if}
-		{#if ['loading', 'asking', 'away', 'failed'].includes(engine.told)}
-			<div class="border-border border-b px-4 py-3">
-				<div class="max-w-md"><EngineState apart stops={!stops} /></div>
-			</div>
-		{:else if reading.picturesAway && volume.kind === 'archive'}
-			<div class="border-border border-b px-4 py-3">
-				<div class="max-w-md"><AwayNote apart pictures /></div>
 			</div>
 		{/if}
 

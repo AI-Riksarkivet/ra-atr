@@ -19,12 +19,16 @@ export const opened = {
 	get pageName(): string | null {
 		return visited.url.searchParams.get('page');
 	},
-	/** The page in the address; its scan's first one where that has been made into other pages since. */
+	/**
+	 * The page that is shown alone: the volume's only one, or the one in the address; its scan's first one where that has
+	 * been made into other pages since.
+	 */
 	get page(): ImageDocument | undefined {
-		const page = this.pageName;
-		if (page === null || this.volumeId === null) return undefined;
-		const [scan] = page.split('-');
-		return library.page(`${this.volumeId}/${page}`) ?? library.page(`${this.volumeId}/${scan}`);
+		const { volume, pageName } = this;
+		if (volume?.pages.length === 1) return volume.pages[0];
+		if (!volume || pageName === null) return undefined;
+		const [scan] = pageName.split('-');
+		return library.page(`${volume.id}/${pageName}`) ?? library.page(`${volume.id}/${scan}`);
 	},
 
 	/** The page is open now: it is the one to come back to from the volume's gallery. */
