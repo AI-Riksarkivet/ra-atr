@@ -22,6 +22,7 @@ export function readAlto(alto: XmlNode): Transcription[] {
 	);
 	const pages = all(first(alto, 'Layout'), 'Page');
 	return pages.map((page) => ({
+		format: 'alto',
 		picture,
 		number: pages.length > 1 ? (numberIn(page, 'PHYSICAL_IMG_NR') ?? null) : null,
 		size: sizeIn(page, 'WIDTH', 'HEIGHT'),

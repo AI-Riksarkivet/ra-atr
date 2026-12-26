@@ -34,6 +34,7 @@ export function readPageXml(file: XmlNode): Transcription[] {
 	const model = models.length === 1 ? models[0] || null : null;
 	return [
 		{
+			format: 'page',
 			picture: page.attributes['imageFilename']?.trim() || null,
 			number: null,
 			size: sizeIn(page, 'imageWidth', 'imageHeight'),

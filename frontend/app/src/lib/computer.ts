@@ -83,14 +83,37 @@ async function readFrom(path: string): Promise<BlobPart[]> {
  */
 export const pick = isTauri() ? askComputer : undefined;
 
+/**
+ * Ask for files where the page has no place for them, as from a menu; null when nothing was chosen. `name`: what they
+ * are, for the computer's dialog.
+ */
+export const askForFiles = (accept: string, name: string): Promise<Dropped | null> =>
+	isTauri() ? askComputer(accept, false, name) : askBrowser(accept);
+
+function askBrowser(accept: string): Promise<Dropped | null> {
+	const input = document.createElement('input');
+	// In the page for as long as it asks: Safari may forget one that is not.
+	Object.assign(input, { type: 'file', accept, multiple: true, hidden: true });
+	document.body.append(input);
+	return new Promise<Dropped | null>((done) => {
+		input.addEventListener('change', () => done({ files: [...(input.files ?? [])] }));
+		input.addEventListener('cancel', () => done(null));
+		input.click();
+	}).finally(() => input.remove());
+}
+
 /** The files, or what is in the folder; null when nothing was chosen. */
-async function askComputer(accept: string, isFolder: boolean): Promise<Dropped | null> {
+async function askComputer(
+	accept: string,
+	isFolder: boolean,
+	name = t('add.filter'),
+): Promise<Dropped | null> {
 	const { open } = await dialogs();
 	const chosen = isFolder
 		? await open({ directory: true, recursive: true })
 		: await open({
 				multiple: true,
-				filters: [{ name: t('add.filter'), extensions: extensionsIn(accept) }],
+				filters: [{ name, extensions: extensionsIn(accept) }],
 			});
 	return chosen === null ? null : filesAt([chosen].flat(), accept);
 }
@@ -218,5 +241,5 @@ async function filesAt(paths: readonly string[], accept: string): Promise<Droppe
 			if (paths.length === 1) folder = name;
 		} else await addFile(path, name);
 	}
-	return { files: inOrder(found), folder };
+	return { ...inOrder(found), folder };
 }

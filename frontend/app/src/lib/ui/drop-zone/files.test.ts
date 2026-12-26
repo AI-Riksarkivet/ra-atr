@@ -32,9 +32,10 @@ describe('sortOut', () => {
 	it('tells of what is left out, but not of what the computer put there', () => {
 		const names = ['1.jpg', 'notes.txt', '.DS_Store', '._1.jpg', 'Thumbs.db', '2.jpg'];
 		const files = names.map((name) => new File([], name));
-		const { refused, ...rest } = sortOut({ files, folder: 'Bok' }, '.jpg');
+		const paths = new Map(files.map((file) => [file, `Bok/${file.name}`]));
+		const { refused, ...rest } = sortOut({ files, folder: 'Bok', paths }, '.jpg');
 		expect(rest.files.map(({ name }) => name)).toEqual(['1.jpg', '2.jpg']);
-		expect(rest.folder).toBe('Bok');
+		expect(rest).toMatchObject({ folder: 'Bok', paths });
 		expect(refused.map(({ name }) => name)).toEqual(['notes.txt']);
 	});
 });
@@ -43,13 +44,11 @@ describe('chosenFolder', () => {
 	it('sorts pages as a person counts and gives the folder its name', () => {
 		const file = (webkitRelativePath: string) => ({ webkitRelativePath }) as File;
 		const list = ['Bok/sida 10.jpg', 'Bok/sida 2.jpg', 'Bok/sida 1.jpg'].map(file);
-		const { files, folder } = chosenFolder(list as unknown as FileList);
+		const { files, folder, paths } = chosenFolder(list as unknown as FileList);
 		expect(folder).toBe('Bok');
-		expect(files.map((each) => each.webkitRelativePath)).toEqual([
-			'Bok/sida 1.jpg',
-			'Bok/sida 2.jpg',
-			'Bok/sida 10.jpg',
-		]);
+		const sorted = ['Bok/sida 1.jpg', 'Bok/sida 2.jpg', 'Bok/sida 10.jpg'];
+		expect(files.map((each) => each.webkitRelativePath)).toEqual(sorted);
+		expect(files.map((each) => paths?.get(each))).toEqual(sorted);
 	});
 
 	it('leaves out what is in a hidden folder', () => {
@@ -79,8 +78,8 @@ describe('droppedFiles', () => {
 	};
 	const drop = async (...entries: FileSystemEntry[]) => {
 		const items = entries.map((each) => ({ webkitGetAsEntry: () => each }));
-		const { files, folder } = await droppedFiles({ items } as unknown as DataTransfer);
-		return [files.map(({ name }) => name), folder];
+		const { files, folder, paths } = await droppedFiles({ items } as unknown as DataTransfer);
+		return [files.map((file) => paths?.get(file)), folder];
 	};
 
 	it('goes through a folder and those in it, but for the hidden ones', async () => {
@@ -92,12 +91,15 @@ describe('droppedFiles', () => {
 			inner,
 			hidden,
 		]);
-		expect(await drop(folder)).toEqual([['1.jpg', 'sida 2.jpg', 'sida 10.jpg'], 'Bok']);
+		expect(await drop(folder)).toEqual([
+			['/Bok/del 2/1.jpg', '/Bok/sida 2.jpg', '/Bok/sida 10.jpg'],
+			'Bok',
+		]);
 	});
 
 	it('gives no name to what is dropped from several places', async () => {
 		const folder = entry('/Bok', [entry('/Bok/1.jpg')]);
-		expect(await drop(entry('/a.jpg'), folder)).toEqual([['a.jpg', '1.jpg'], undefined]);
+		expect(await drop(entry('/a.jpg'), folder)).toEqual([['/a.jpg', '/Bok/1.jpg'], undefined]);
 	});
 });
 

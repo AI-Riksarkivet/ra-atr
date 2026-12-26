@@ -12,8 +12,11 @@ export function readText(text: string): Transcription[] {
 	// A page can begin with a word in brackets, too.
 	const isVolume =
 		headings[0]?.index === 0 && (names.length > 1 || plainName(names[0]!) !== names[0]);
-	if (!isVolume) return [{ picture: null, number: null, size: null, ...pageOf(blocksIn(whole)) }];
+	const format = 'txt';
+	if (!isVolume)
+		return [{ format, picture: null, number: null, size: null, ...pageOf(blocksIn(whole)) }];
 	return headings.map(({ index, 0: heading }, i) => ({
+		format,
 		picture: names[i]!,
 		number: i + 1,
 		size: null,

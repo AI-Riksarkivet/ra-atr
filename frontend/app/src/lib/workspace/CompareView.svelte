@@ -6,7 +6,7 @@
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import * as Empty from '@ui-kit/core/empty';
 	import { cn } from '@ui-kit/core/utils';
-	import { ChevronDown, UnfoldVertical } from '@lucide/svelte';
+	import { ChevronDown, FileInput, UnfoldVertical } from '@lucide/svelte';
 	import { targetOf, type PageTarget } from '@ra-atr/page-viewer';
 	import { amountOf } from '#lib/amounts.ts';
 	import { blockName } from '#lib/block-names.ts';
@@ -14,6 +14,7 @@
 	import { library } from '#lib/library/library.svelte.ts';
 	import { aboutText } from '#lib/library/versions.ts';
 	import { textDate, textName } from '#lib/text-names.ts';
+	import { askForText } from '#lib/transcriptions/ask.ts';
 	import type { Rect, TextVersion } from '#lib/types.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import type { Pair } from './compared-page.svelte.ts';
@@ -95,6 +96,14 @@
 			<Empty.Title>{t('compare.none')}</Empty.Title>
 			<Empty.Description>{t('compare.how')}</Empty.Description>
 		</Empty.Header>
+		<Empty.Content>
+			<Button
+				variant="secondary"
+				size="sm"
+				onclick={() => void askForText(page)}
+				data-action="import"><FileInput data-icon="inline-start" />{t('import.page')}</Button
+			>
+		</Empty.Content>
 	</Empty.Root>
 {:else}
 	<!-- What is pointed at is lit on the page, and what is pressed is brought into view there. The keys that go from line

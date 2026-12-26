@@ -8,15 +8,26 @@ import { t } from '#lib/i18n.svelte.ts';
 import { library, type OpenedFile, type Volume } from '#lib/library/library.svelte.ts';
 import { VolumeFileError, VOLUME_FILE } from '#lib/library/volume-file.ts';
 import { note } from '#lib/log/note.ts';
+import { opened } from '#lib/opened.ts';
 import { PagesError, pagesIn } from '#lib/paged-files/index.ts';
 import { openVolume } from '#lib/shell/volume-files.svelte.ts';
 import { whileOpening } from '#lib/shell/while-opening.ts';
-import { WithheldError, type SortedOut } from '#lib/ui/drop-zone/index.ts';
+import {
+	ImportError,
+	importFiles,
+	importWith,
+	type NewVolume,
+} from '#lib/transcriptions/import.ts';
+import { TEXT_FILES, textsIn } from '#lib/transcriptions/take.ts';
+import { acceptsFile, WithheldError, type SortedOut } from '#lib/ui/drop-zone/index.ts';
 
-/** What can be opened: pictures that a browser can show, files that hold pages, and volumes that were saved as files. */
+/**
+ * What can be opened: pictures that a browser can show, files that hold pages, volumes that were saved as files, and
+ * transcriptions.
+ */
 export const OPENED =
 	'.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.tif,.tiff,.pdf,' +
-	`image/jpeg,image/png,image/webp,image/avif,image/tiff,application/pdf,${VOLUME_FILE}`;
+	`image/jpeg,image/png,image/webp,image/avif,image/tiff,application/pdf,${VOLUME_FILE},${TEXT_FILES}`;
 
 /** To the page with that number, or the only one there is; else to all of them. */
 export const goTo = (volume: Volume, page?: number): Promise<void> => {
@@ -26,13 +37,20 @@ export const goTo = (volume: Volume, page?: number): Promise<void> => {
 };
 
 /**
- * Open the files, each volume that was saved as the one that it was. Leads to what was opened, and rejects where nothing
- * could be.
+ * Open the files, each volume that was saved as the one that it was. Transcriptions go to their pages, of those that are
+ * opened with them or else of those that are here. Leads to what was opened, and rejects where nothing could be.
  */
-export async function openFiles({ files, folder, refused }: SortedOut): Promise<void> {
+export async function openFiles({ files, folder, paths, refused }: SortedOut): Promise<void> {
 	const [first] = refused;
 	if (first) toast.warning(amountOf('add.skipped', refused.length, { name: first.name }));
 	const isSaved = ({ name }: File) => name.toLowerCase().endsWith(VOLUME_FILE);
+	const isText = (file: File) => acceptsFile(file, TEXT_FILES);
+	const texts = { files: files.filter(isText), paths };
+	if (texts.files.length === files.length) {
+		const { volume, page } = await importFiles(texts);
+		if (volume.id !== opened.volumeId) await goTo(volume, page?.pageNumber);
+		return;
+	}
 	const began = performance.now();
 	const failures: unknown[] = [];
 	const fail = (error: unknown) => {
@@ -40,19 +58,22 @@ export async function openFiles({ files, folder, refused }: SortedOut): Promise<
 		const { why = 'failed' } = error as Partial<PagesError | VolumeFileError>;
 		note('warning', 'files.open', 'A file could not be opened', { facts: { outcome: why }, error });
 	};
-	const volumes: Volume[] = [];
+	// Before the pictures are: a scan that has its text is left as it is, and not cut into pages by itself.
+	const found = await textsIn(texts);
+	const made: NewVolume[] = [];
 	for (const file of files.filter(isSaved)) {
 		try {
 			const volume = await openVolume(file);
-			if (volume) volumes.push(volume);
+			if (volume) made.push({ volume });
 		} catch (why) {
 			fail(why);
 		}
 	}
-	const others = files.filter((file) => !isSaved(file));
-	const opened = await countPages(others, fail);
-	for (const its of folder ? [opened] : volumesOf(opened))
-		if (its.length > 0) volumes.push(library.addFiles(its, folder));
+	const others = files.filter((file) => !isSaved(file) && !isText(file));
+	const counted = await countPages(others, fail);
+	for (const its of folder ? [counted] : volumesOf(counted))
+		if (its.length > 0) made.push({ volume: library.addFiles(its, folder), files: its, paths });
+	const volumes = made.map(({ volume }) => volume);
 	if (volumes.length > 0)
 		note('info', 'files.open', 'Files were opened', {
 			facts: {
@@ -64,6 +85,7 @@ export async function openFiles({ files, folder, refused }: SortedOut): Promise<
 		});
 	if (volumes.length === 0 && failures.length > 0) throw failures[0];
 	for (const why of failures) toast.warning(whyFailed(why));
+	if (texts.files.length > 0 && volumes.length > 0) await importWith(found, made);
 	if (volumes.length === 1) await goTo(volumes[0]);
 	else if (volumes.length > 1) await goto(resolve('/'));
 }
@@ -100,6 +122,7 @@ export function whyRefused({ refused: [first], folder }: SortedOut): string | nu
 
 export function whyFailed(why: unknown): string {
 	if (why instanceof WithheldError) return t('add.withheld');
+	if (why instanceof ImportError) return why.message;
 	if (why instanceof VolumeFileError || why instanceof PagesError)
 		return t(`add.${why.why}`, { name: why.file });
 	return t('add.failed', { why: String(why) });

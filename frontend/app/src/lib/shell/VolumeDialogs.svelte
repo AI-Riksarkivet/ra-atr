@@ -1,5 +1,6 @@
 <script lang="ts">
-	// What a volume's menu opens: its new name, its export, and whether to remove it with what was read.
+	// What a volume's menu opens: its new name, the transcriptions to import, its export, and whether to remove it with
+	// what was read.
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { AlertDialog } from '@ui-kit/core/alert-dialog';
@@ -11,6 +12,7 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { library, titleOf } from '#lib/library/library.svelte.ts';
 	import { opened } from '#lib/opened.ts';
+	import ImportDialog from '#lib/transcriptions/ImportDialog.svelte';
 	import ExportDialog from '#lib/workspace/ExportDialog.svelte';
 	import { volumeActions as actions } from './volume-actions.svelte.ts';
 	import { saveVolume } from './volume-files.svelte.ts';
@@ -48,6 +50,8 @@
 		</form>
 	</Dialog.Content>
 </Dialog.Root>
+
+<ImportDialog bind:open={() => actions.asking === 'import', () => actions.done()} />
 
 {#if volume}
 	<ExportDialog bind:open={() => actions.asking === 'export', () => actions.done()} {volume} />

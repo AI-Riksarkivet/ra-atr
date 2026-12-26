@@ -20,6 +20,8 @@ export interface Dropped {
 	files: File[];
 	/** The folder's name, where one folder is all there is. */
 	folder?: string;
+	/** Where each file lies, of those that come from a folder: two in it can have the same name. */
+	paths?: ReadonlyMap<File, string>;
 }
 
 export interface SortedOut extends Dropped {
@@ -32,12 +34,12 @@ export const isLeftThere = (name: string): boolean =>
 	/^(\..*|thumbs\.db|desktop\.ini)$/i.test(name);
 
 /** The files of the kind in `accept`, and apart from them the others. */
-export function sortOut({ files, folder }: Dropped, accept: string): SortedOut {
+export function sortOut({ files, ...rest }: Dropped, accept: string): SortedOut {
 	const [wanted, refused]: File[][] = [[], []];
 	for (const file of files)
 		if (acceptsFile(file, accept)) wanted.push(file);
 		else if (!isLeftThere(file.name)) refused.push(file);
-	return { files: wanted, folder, refused };
+	return { ...rest, files: wanted, refused };
 }
 
 const byName = new Intl.Collator(undefined, { numeric: true });
@@ -59,7 +61,7 @@ export async function droppedFiles(data: DataTransfer): Promise<Dropped> {
 	if (entries.length === 0) return { files: listedFiles(data) };
 	const files = (await Promise.all(entries.map((entry) => filesIn(entry)))).flat();
 	const folder = entries.length === 1 && entries[0].isDirectory ? entries[0].name : undefined;
-	return { files: inOrder(files), folder };
+	return { ...inOrder(files), folder };
 }
 
 /** The files that are pasted. `copied` is how to ask for a picture where a page is not given it with the paste. */
@@ -77,7 +79,7 @@ export function chosenFolder(list: FileList): Dropped {
 	const files = [...list].map((file) => ({ file, path: file.webkitRelativePath }));
 	const isHidden = ({ path }: Found): boolean => path.split('/').slice(1).some(isLeftThere);
 	return {
-		files: inOrder(files.filter((each) => !isHidden(each))),
+		...inOrder(files.filter((each) => !isHidden(each))),
 		folder: files[0]?.path.split('/')[0] || undefined,
 	};
 }
@@ -88,8 +90,13 @@ export interface Found {
 }
 
 /** As a person would order them, folder by folder. */
-export const inOrder = (files: readonly Found[]): File[] =>
-	files.toSorted((a, b) => byName.compare(a.path, b.path)).map(({ file }) => file);
+export function inOrder(found: readonly Found[]): Pick<Dropped, 'files' | 'paths'> {
+	const sorted = found.toSorted((a, b) => byName.compare(a.path, b.path));
+	return {
+		files: sorted.map(({ file }) => file),
+		paths: new Map(sorted.map(({ file, path }) => [file, path])),
+	};
+}
 
 async function filesIn(entry: FileSystemEntry): Promise<Found[]> {
 	if (entry.isFile) {

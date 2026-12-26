@@ -4,13 +4,14 @@
 	import { tick } from 'svelte';
 	import { Button } from '@ui-kit/core/button';
 	import * as Popover from '@ui-kit/core/popover';
-	import { ChevronDown, Trash2 } from '@lucide/svelte';
+	import { ChevronDown, FileInput, Trash2 } from '@lucide/svelte';
 	import { amountOf } from '#lib/amounts.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
 	import { library } from '#lib/library/library.svelte.ts';
 	import { aboutText } from '#lib/library/versions.ts';
 	import { textDate, textName } from '#lib/text-names.ts';
+	import { askForText } from '#lib/transcriptions/ask.ts';
 	import type { ImageDocument, TextVersion } from '#lib/types.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import { tellChange } from './change-notice.svelte.ts';
@@ -128,11 +129,20 @@
 				</li>
 			{/each}
 		</ul>
-		{#if versions.length === 0}
-			<p class="border-border text-muted-foreground border-t px-4 py-2.5 text-xs text-pretty">
-				{t('versions.how')}
-			</p>
-		{/if}
+		<div class="border-border flex flex-col items-start gap-1.5 border-t px-2 py-2">
+			{#if versions.length === 0}
+				<p class="text-muted-foreground px-2 pt-0.5 text-xs text-pretty">{t('versions.how')}</p>
+			{/if}
+			<Button
+				variant="ghost"
+				size="sm"
+				data-action="import"
+				onclick={() => {
+					open = false;
+					void askForText(page);
+				}}><FileInput data-icon="inline-start" />{t('import.page')}</Button
+			>
+		</div>
 	</Popover.Content>
 </Popover.Root>
 

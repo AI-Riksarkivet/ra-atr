@@ -479,17 +479,80 @@ describe('the other texts of a page', () => {
 			expect([versions(), edits.canUndo(page)]).toEqual([[], false]);
 		});
 
-		it('stand beside a page that is being read for the first time, and stay there', async () => {
+		it('are none of its other texts again, whatever their file is called', async () => {
+			await edits.load(page, loaded('ett'));
+			expect(
+				await edits.load(page, { ...loaded('ett'), made: { at: 6, file: 'b.xml' } }),
+			).toBeNull();
+			// One of a model's, which was exported and comes back.
+			const [group] = loaded('ett').groups;
+			const read = { ...loaded('ett'), groups: [{ ...group, model: 'Nemotron' }] };
+			expect(await edits.load(page, read)).toBe('version');
+			expect(await edits.load(page, { ...read, made: { at: 7, file: 'c.xml' } })).toBeNull();
+		});
+
+		it('are no change of a page that they came with', async () => {
 			const [blank] = volume.pages;
-			library.hold(blank);
-			edits.beforeReading(blank);
-			expect(await edits.load(blank, loaded('ett'))).toBe('version');
-			expect([texts(blank), edits.changedWhileRead(blank)]).toEqual([[], false]);
-			blank.lines = [line(0, 100)];
-			blank.groups = [{ id: 'group-1', name: 'Text', lineIds: [0], collapsed: false }];
-			edits.readAgain(blank, library.formerOf(blank)!, { isBack: false, isWhole: true });
-			library.release(blank);
-			expect([texts(blank), versions(blank)]).toEqual([['line 0'], ['5']]);
+			expect(await edits.load(blank, loaded('ett'), { isChange: false })).toBe('text');
+			expect(await edits.load(blank, loaded('två'), { isChange: false })).toBe('version');
+			expect([texts(blank), versions(blank)]).toEqual([['ett'], ['5']]);
+			expect([edits.canUndo(blank), edits.last(blank)]).toEqual([false, undefined]);
+		});
+
+		describe('that is loaded while the page is read', () => {
+			/** The page is read, and this is loaded meanwhile; then the reading ends, with this for a text or with nothing. */
+			const readAndLoad = async (of: ImageDocument, said: string | null) => {
+				library.hold(of);
+				edits.beforeReading(of);
+				expect(await edits.load(of, loaded('ett'))).toBe('version');
+				expect([versions(of), edits.changedWhileRead(of)]).toEqual([['5'], false]);
+				const former = library.formerOf(of)!;
+				if (said === null) putBack(of, former);
+				else {
+					of.lines = [{ ...line(3, 100), text: said }];
+					of.groups = [{ id: 'group-3', name: 'Text', lineIds: [3], collapsed: false }];
+					of.made = { at: 9 };
+				}
+				edits.readAgain(of, former, { isBack: said === null, isWhole: true });
+				library.release(of);
+			};
+
+			it('can be taken back at once, and again when the page is read', async () => {
+				library.hold(page);
+				edits.beforeReading(page);
+				await edits.load(page, loaded('ett'));
+				edits.undo(page);
+				expect([versions(), edits.canUndo(page)]).toEqual([[], false]);
+				edits.redo(page);
+				expect(versions()).toEqual(['5']);
+			});
+
+			it('stands beside the first text of a page, which stays when it is taken back', async () => {
+				const [blank] = volume.pages;
+				await readAndLoad(blank, 'new');
+				expect([texts(blank), versions(blank)]).toEqual([['new'], ['5']]);
+				edits.undo(blank);
+				expect([texts(blank), versions(blank)]).toEqual([['new'], []]);
+				expect(edits.canUndo(blank)).toBe(false);
+			});
+
+			it('is taken back after the reading that took the place of a text', async () => {
+				const before = texts(page);
+				await readAndLoad(page, 'new');
+				expect([texts(page), versions().length]).toEqual([['new'], 2]);
+				edits.undo(page);
+				expect([texts(page), versions()]).toEqual([before, ['9', '5']]);
+				edits.undo(page);
+				expect([texts(page), versions(), edits.canUndo(page)]).toEqual([before, ['9'], false]);
+			});
+
+			it('is there where nothing comes of the reading, and taken back like before it', async () => {
+				const before = texts(page);
+				await readAndLoad(page, null);
+				expect([texts(page), versions()]).toEqual([before, ['5']]);
+				edits.undo(page);
+				expect([texts(page), versions(), edits.canUndo(page)]).toEqual([before, [], false]);
+			});
 		});
 	});
 });

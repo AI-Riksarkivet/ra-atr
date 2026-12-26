@@ -1,49 +1,65 @@
-/** Pictures and saved volumes from wherever a person takes them, and what is said of what cannot be opened. */
+/** Files from wherever a person takes them: what is made of each kind, and what is said of what cannot be opened. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { OpenedFile } from '#lib/library/library.svelte.ts';
+import type { OpenedFile, Volume } from '#lib/library/library.svelte.ts';
 import { hearNotes } from '#lib/log/note.fixtures.ts';
+import type { importFiles, importWith } from '#lib/transcriptions/import.ts';
+import type { ImageDocument } from '#lib/types.ts';
 import type { SortedOut } from '#lib/ui/drop-zone/index.ts';
 
-const { goto, library, openVolume, pagesIn, warned, whileOpening } = vi.hoisted(() => ({
-	goto: vi.fn(async (_: string) => {}),
-	library: {
-		addFiles: vi.fn((files: readonly OpenedFile[], title?: string) => ({
-			id: 'files-new',
-			title,
-			pages: files
-				.flatMap(({ pages }) => Array.from({ length: pages }))
-				.map((_, i) => ({
-					id: `files-new/${i + 1}`,
-					volumeId: 'files-new',
-					pageNumber: i + 1,
-				})),
-		})),
-		page: vi.fn((_: string) => undefined),
-	},
-	openVolume: vi.fn(),
-	/** As many as the number in its name, else one. */
-	pagesIn: vi.fn(async ({ name }: File) => Number(/(\d+)\.pdf$/.exec(name)?.[1] ?? 1)),
-	warned: [] as string[],
-	whileOpening: vi.fn(
-		(_: string, work: (say: (how: string) => void) => Promise<unknown>): Promise<unknown> =>
-			work(() => {}),
-	),
-}));
+const { goto, imports, library, opened, openVolume, pagesIn, warned, whileOpening } = vi.hoisted(
+	() => ({
+		goto: vi.fn(async (_: string) => {}),
+		imports: { importFiles: vi.fn<typeof importFiles>(), importWith: vi.fn<typeof importWith>() },
+		opened: { volumeId: null as string | null },
+		library: {
+			addFiles: vi.fn((files: readonly OpenedFile[], title?: string) => ({
+				id: 'files-new',
+				title,
+				pages: files
+					.flatMap(({ pages }) => Array.from({ length: pages }))
+					.map((_, i) => ({
+						id: `files-new/${i + 1}`,
+						volumeId: 'files-new',
+						pageNumber: i + 1,
+					})),
+			})),
+			page: vi.fn((_: string): unknown => undefined),
+		},
+		openVolume: vi.fn(),
+		/** As many as the number in its name, else one. */
+		pagesIn: vi.fn(async ({ name }: File) => Number(/(\d+)\.pdf$/.exec(name)?.[1] ?? 1)),
+		warned: [] as string[],
+		whileOpening: vi.fn(
+			(_: string, work: (say: (how: string) => void) => Promise<unknown>): Promise<unknown> =>
+				work(() => {}),
+		),
+	}),
+);
 vi.mock('$app/navigation', () => ({ goto }));
 vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
 vi.mock('@ui-kit/core/toast', () => ({ toast: { warning: (text: string) => warned.push(text) } }));
 vi.mock('#lib/library/library.svelte.ts', () => ({ library }));
+vi.mock('#lib/opened.ts', () => ({ opened }));
 vi.mock('#lib/paged-files/index.ts', async () => ({
 	...(await vi.importActual('#lib/paged-files/index.ts')),
 	pagesIn,
 }));
 vi.mock('#lib/shell/volume-files.svelte.ts', () => ({ openVolume }));
 vi.mock('#lib/shell/while-opening.ts', () => ({ whileOpening }));
-vi.mock('#lib/ui/drop-zone/index.ts', () => ({ WithheldError: class extends Error {} }));
+vi.mock('#lib/transcriptions/import.ts', () => ({
+	...imports,
+	ImportError: class extends Error {},
+}));
+vi.mock('#lib/transcriptions/take.ts', () => ({
+	TEXT_FILES: '.xml,.txt',
+	textsIn: async ({ files }: SortedOut) => ({ texts: files.map(({ name }) => name), damaged: [] }),
+}));
+vi.mock('#lib/ui/drop-zone/index.ts', () => import('#lib/ui/drop-zone/files.ts'));
 
 const { openFiles, whyFailed } = await import('./open.ts');
 const { VolumeFileError } = await import('#lib/library/volume-file.ts');
 const { PagesError } = await import('#lib/paged-files/index.ts');
+const { ImportError } = await import('#lib/transcriptions/import.ts');
 
 const given = (...names: string[]): SortedOut => ({
 	files: names.map((name) => new File([], name)),
@@ -58,6 +74,7 @@ const made = () =>
 beforeEach(() => {
 	vi.clearAllMocks();
 	warned.length = 0;
+	opened.volumeId = null;
 	openVolume.mockImplementation(async ({ name }: File) => saved(name.split('.')[0]));
 });
 
@@ -146,6 +163,51 @@ describe('opening', () => {
 		await openFiles({ ...given('hemligt.pdf', '1.jpg'), folder: 'Arkiv' });
 		expect(warned).toEqual([expect.stringMatching(/^hemligt\.pdf is locked with a password/)]);
 		expect(made()).toEqual([[['1.jpg'], 'Arkiv']]);
+	});
+});
+
+describe('a transcription', () => {
+	it('goes with the pictures that are opened with it, by where they lie', async () => {
+		const files = given('1.jpg', 'brev 3.pdf', '1.xml', 'a.ra-atr', '2.txt');
+		const paths = new Map(files.files.map((file) => [file, `Bok/${file.name}`]));
+		await openFiles({ ...files, folder: 'Bok', paths });
+		expect(made()).toEqual([[['1.jpg', 'brev 3.pdf'], 'Bok']]);
+		expect(imports.importWith).toHaveBeenCalledExactlyOnceWith(
+			{ texts: ['1.xml', '2.txt'], damaged: [] },
+			[
+				{ volume: saved('a') },
+				{ volume: expect.anything(), files: library.addFiles.mock.calls[0][0], paths },
+			],
+		);
+		expect(imports.importFiles).not.toHaveBeenCalled();
+		expect(warned).toEqual([]);
+	});
+
+	it('is none where only pictures are opened, or where none of them could be', async () => {
+		await openFiles(given('1.jpg'));
+		openVolume.mockRejectedValueOnce(new VolumeFileError('newer', 'a.ra-atr'));
+		await expect(openFiles(given('a.ra-atr', '1.xml'))).rejects.toThrow();
+		expect(imports.importWith).not.toHaveBeenCalled();
+	});
+
+	it('goes to a page that is here where it comes alone, and leads to that', async () => {
+		const volume = saved('R1') as unknown as Volume;
+		const page = { pageNumber: 2 } as ImageDocument;
+		library.page.mockImplementation((id) => ({ id, volumeId: 'R1', pageNumber: 2 }));
+		imports.importFiles.mockResolvedValue({ volume, page });
+		await openFiles(given('2.xml'));
+		const [[{ files }]] = imports.importFiles.mock.calls;
+		expect(files.map(({ name }) => name)).toEqual(['2.xml']);
+		expect(went()).toEqual(['/viewer?volume=R1&page=2']);
+		// The volume is open already.
+		opened.volumeId = 'R1';
+		await openFiles(given('2.xml'));
+		expect(went()).toHaveLength(1);
+		expect(library.addFiles).not.toHaveBeenCalled();
+	});
+
+	it('says why nothing came of it', () => {
+		expect(whyFailed(new ImportError('No page is called so.'))).toBe('No page is called so.');
 	});
 });
 

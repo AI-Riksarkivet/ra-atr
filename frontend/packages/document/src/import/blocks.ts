@@ -5,6 +5,8 @@ import { numberIn, type XmlNode } from './xml.ts';
 
 /** A page's text as it was found in a file. */
 export interface Transcription {
+	/** What the file is written in, by the name that the format has for an export. */
+	format: 'page' | 'alto' | 'txt';
 	/** The file name of the picture that it says it was written from. */
 	picture: string | null;
 	/** Which page it is, in a file with several. */

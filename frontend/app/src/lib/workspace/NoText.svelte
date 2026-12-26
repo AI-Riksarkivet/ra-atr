@@ -3,7 +3,7 @@
 	import { Button } from '@ui-kit/core/button';
 	import * as Empty from '@ui-kit/core/empty';
 	import { Spinner } from '@ui-kit/core/spinner';
-	import { ScanText } from '@lucide/svelte';
+	import { FileInput, ScanText } from '@lucide/svelte';
 	import { amountOf } from '#lib/amounts.ts';
 	import { engine } from '#lib/engine/engine.svelte.ts';
 	import { foundNothing } from '#lib/engine/page-status.ts';
@@ -11,6 +11,7 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { library, type Volume } from '#lib/library/library.svelte.ts';
 	import { engineDialog } from '#lib/shell/engine-dialog.svelte.ts';
+	import { askForText } from '#lib/transcriptions/ask.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import type { Note } from './read-notes.ts';
 	import ReadNotes from './ReadNotes.svelte';
@@ -119,7 +120,16 @@
 						>{t('reads.change')}</Button
 					>
 				</p>
-				{@render versions()}
+				{#if library.versionsOf(page).length > 0}
+					<Versions {page} />
+				{:else}
+					<Button
+						variant="ghost"
+						size="sm"
+						onclick={() => void askForText(page)}
+						data-action="import"><FileInput data-icon="inline-start" />{t('import.page')}</Button
+					>
+				{/if}
 			</Empty.Content>
 		{/if}
 	</Empty.Root>

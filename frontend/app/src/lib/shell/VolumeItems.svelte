@@ -1,7 +1,7 @@
 <script lang="ts">
 	// What can be done with a volume, in whichever menu it stands.
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
-	import { Download, Pencil, Save, Trash2 } from '@lucide/svelte';
+	import { Download, FileInput, Pencil, Save, Trash2 } from '@lucide/svelte';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { Volume } from '#lib/library/library.svelte.ts';
@@ -13,6 +13,9 @@
 
 <DropdownMenu.Item onSelect={() => volumeActions.ask('rename', volume)}>
 	<Pencil class="text-muted-foreground" />{t('volume.rename')}
+</DropdownMenu.Item>
+<DropdownMenu.Item onSelect={() => volumeActions.ask('import', volume)}>
+	<FileInput class="text-muted-foreground" />{t('import.volume')}
 </DropdownMenu.Item>
 <DropdownMenu.Item
 	disabled={reading.readIn(volume.pages) === 0}

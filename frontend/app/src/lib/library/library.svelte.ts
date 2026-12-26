@@ -621,7 +621,7 @@ class Library {
 	keep(page: ImageDocument): void {
 		this.#theirs.delete(scanId(page.volumeId, page.pageNumber));
 		this.#dirty.add(page.id);
-		this.#timer ??= setTimeout(() => void this.#keepInTurn(), KEEP_EVERY);
+		this.#timer ??= setTimeout(() => void this.keepInTurn(), KEEP_EVERY);
 	}
 
 	/**
@@ -638,6 +638,11 @@ class Library {
 	 */
 	keepNow(): Promise<boolean> {
 		return this.#keep();
+	}
+
+	/** Keep what is new, a few scans at a time, so that the window goes on. */
+	async keepInTurn(): Promise<void> {
+		while (this.#dirty.size > 0) await this.#keep(AT_A_TIME);
 	}
 
 	/**
@@ -919,10 +924,6 @@ class Library {
 			await shelf.keepVolume(kept);
 			this.#tell({ volume: kept.id });
 		});
-	}
-
-	async #keepInTurn(): Promise<void> {
-		while (this.#dirty.size > 0) await this.#keep(AT_A_TIME);
 	}
 
 	/** Keep what is new, or as many of its pages. */

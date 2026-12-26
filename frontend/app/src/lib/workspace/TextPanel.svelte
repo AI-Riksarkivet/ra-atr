@@ -31,6 +31,7 @@
 	import { keyIn, keyOf, PAGE_KEYS, SEARCH_KEYS, type Key } from '#lib/keys.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
 	import type { Volume } from '#lib/library/library.svelte.ts';
+	import { hasPlaces } from '#lib/transcriptions/content.ts';
 	import type { Line, Rect } from '#lib/types.ts';
 	import { Along } from '#lib/ui/along.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
@@ -96,8 +97,15 @@
 			: t('text.notFound', { query: sought });
 	});
 	const asText = $derived(look.textAs === 'text');
-	/** Whoever read the page does not say how sure it was. */
-	const isUnsaid = $derived(!underWay && view.missing === 'notSent');
+	/** What the figures at the end of the rows are, or why there are none. */
+	const ofFigures = $derived.by(() => {
+		if (underWay || view.missing !== 'notSent')
+			return { name: 'text.certainty', about: 'text.certainty.about' } as const;
+		// Of plain text even less is known, and that is why nothing is lit on the page.
+		return hasPlaces(page)
+			? ({ name: 'text.certainty.missing', about: 'filter.certainty.notSent' } as const)
+			: ({ name: 'text.places.missing', about: 'text.places.about' } as const);
+	});
 	const notes = $derived(
 		notesOn(page, { status, setback: reading.setbackOf(page), phase: engine.told }),
 	);
@@ -484,12 +492,10 @@
 				<button
 					type="button"
 					class="focus-visible:ring-ring hover:text-foreground flex h-5 cursor-help items-center gap-1 rounded-sm px-1 outline-none focus-visible:ring-2"
-					{...tip(isUnsaid ? t('filter.certainty.notSent') : t('text.certainty.about'))}
+					{...tip(t(ofFigures.about))}
 					data-certainty-about
 					onclick={({ currentTarget }) => showTip(currentTarget)}
-					>{t(isUnsaid ? 'text.certainty.missing' : 'text.certainty')}<CircleQuestionMark
-						class="size-3"
-					/></button
+					>{t(ofFigures.name)}<CircleQuestionMark class="size-3" /></button
 				>
 			{/if}
 		</div>

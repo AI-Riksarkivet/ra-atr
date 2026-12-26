@@ -56,6 +56,7 @@ describe('what this app has written itself', () => {
 	it.each(Object.entries(pages))('%s comes back from ALTO and from PAGE XML', (_name, page) => {
 		for (const format of ['alto', 'page'] as const) {
 			const found = one(previewPage(page, format, NOW)!);
+			expect(found.format).toBe(format);
 			expect(found.picture).toBe(page.name);
 			expect(found.size).toEqual(page.part?.scan ?? page.imageSize);
 			expect(textsIn(found)).toEqual(written(page));
@@ -121,7 +122,7 @@ describe('what this app has written itself', () => {
 			'Table',
 			undefined,
 		]);
-		expect(alone).toMatchObject({ picture: null, size: null });
+		expect(alone).toMatchObject({ format: 'txt', picture: null, size: null });
 
 		const { bytes } = await exportPages([linePage(), readerPage(), partPages().right], {
 			format: 'txt',
@@ -130,10 +131,10 @@ describe('what this app has written itself', () => {
 			now: NOW,
 		});
 		const pages = readTranscription(bytes);
-		expect(pages.map(({ picture, number }) => [picture, number])).toEqual([
-			['page.jpg', 1],
-			['A&B.jpg', 2],
-			['page_right.jpg', 3],
+		expect(pages.map(({ format, picture, number }) => [format, picture, number])).toEqual([
+			['txt', 'page.jpg', 1],
+			['txt', 'A&B.jpg', 2],
+			['txt', 'page_right.jpg', 3],
 		]);
 		expect(textsIn(pages[0]!)).toEqual([['första raden', 'andra raden']]);
 		expect(textsIn(pages[1]!)).toEqual([

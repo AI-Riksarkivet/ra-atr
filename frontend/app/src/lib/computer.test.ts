@@ -179,6 +179,34 @@ describe('in a browser', () => {
 		const { copiedPicture, pick, watchDrops } = await import('./computer.ts');
 		expect([copiedPicture, pick, watchDrops]).toEqual([undefined, undefined, undefined]);
 	});
+
+	it('asks for files with an input that is in the page for as long as it asks', async () => {
+		computer.isApp = false;
+		const { askForFiles } = await import('./computer.ts');
+		const page = new Set<object>();
+		const asks: (EventTarget & { accept?: string; files?: File[] })[] = [];
+		vi.stubGlobal('document', {
+			createElement: () => {
+				const input = Object.assign(new EventTarget(), {
+					click: () => void asks.push(input),
+					remove: () => void page.delete(input),
+				});
+				return input;
+			},
+			body: { append: (input: object) => page.add(input) },
+		});
+		const chosen = askForFiles('.xml,.txt', 'Transcriptions');
+		const [ask] = asks;
+		expect([page.has(ask), ask.accept]).toEqual([true, '.xml,.txt']);
+		const file = new File([], '0012.xml');
+		ask.files = [file];
+		ask.dispatchEvent(new Event('change'));
+		expect(await chosen).toEqual({ files: [file] });
+		const given = askForFiles('.xml', 'Transcriptions');
+		asks[1].dispatchEvent(new Event('cancel'));
+		expect([await given, page.size]).toEqual([null, 0]);
+		vi.unstubAllGlobals();
+	});
 });
 
 describe('in the desktop app', () => {
@@ -221,6 +249,14 @@ describe('in the desktop app', () => {
 		expect(computer.asked).toEqual([{ multiple: true, filters }]);
 		computer.chosen = null;
 		expect(await pick!('.jpg', false)).toBeNull();
+	});
+
+	it('has the computer’s dialog say what kind of files are asked for', async () => {
+		const { askForFiles } = await import('./computer.ts');
+		computer.chosen = ['/hem/b.jpg'];
+		expect(names((await askForFiles('.jpg', 'Transcriptions'))!)).toEqual([['b.jpg'], undefined]);
+		const filters = [{ name: 'Transcriptions', extensions: ['jpg', 'JPG'] }];
+		expect(computer.asked).toEqual([{ multiple: true, filters }]);
 	});
 
 	it('gives the picture that was copied, and nothing for a text', async () => {

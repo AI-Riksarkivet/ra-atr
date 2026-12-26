@@ -33,6 +33,8 @@ interface Step {
 	ofScan?: true;
 	/** The same change of the text that the page had before the reading under way. */
 	former?: Step;
+	/** It is of the page's other texts alone: the same, whichever text the page has when its reading ends. */
+	beside?: true;
 }
 
 interface History {
@@ -420,25 +422,27 @@ class Edits {
 
 	/**
 	 * Take a text that was loaded from a file: on the page where nothing stands there, else as one of its other texts.
-	 * Says which; null where the page has the same one already. Resolves when it is kept, or cannot be.
+	 * Says which; null where the page has the same one already. `isChange`: whether that is one that can be taken back,
+	 * and not what the page came with. There may be hundreds of them: whoever loads them sees to that they are kept.
 	 */
-	async load(page: ImageDocument, text: Content): Promise<'text' | 'version' | null> {
-		const own = library.versionsOf(page).filter(({ made }) => made?.file === text.made?.file);
-		const there = await Promise.all(own.map((version) => library.versionText(page, version)));
+	async load(
+		page: ImageDocument,
+		text: Content,
+		{ isChange = true }: { isChange?: boolean } = {},
+	): Promise<'text' | 'version' | null> {
+		// The others cannot be the same, and are not asked for.
+		const alike = library.versionsOf(page).filter(({ lines }) => lines === text.lines.length);
+		const there = await Promise.all(alike.map((version) => library.versionText(page, version)));
 		if ([contentOf(page), ...there].some((each) => each && isSameAgain(each, text))) return null;
 		if (library.page(page.id) !== page) return null;
+		const isFirst = page.groups.length === 0 && !library.isRead(page);
 		const { add, drop } = besides(page, text);
-		if (library.isRead(page)) {
-			add();
-			await this.#keep(page);
-			return 'version';
-		}
-		const isFirst = page.groups.length === 0;
-		const step = isFirst
+		const step: Step = isFirst
 			? exchange(page, { text, isKept: false }, false)
-			: { undo: drop, redo: add };
+			: { undo: drop, redo: add, beside: true };
 		this.#go('redo', step, page);
-		await this.#did(page, step);
+		if (isChange) this.#remember(page, step);
+		library.changed(page);
 		return isFirst ? 'text' : 'version';
 	}
 
@@ -456,7 +460,7 @@ class Edits {
 
 	/** Whether something was changed on the text that is being read, and not on the former text. */
 	changedWhileRead(page: ImageDocument): boolean {
-		return this.#of(page).done.some(({ former }) => !former);
+		return this.#of(page).done.some(({ former, beside }) => !former && !beside);
 	}
 
 	/**
@@ -469,8 +473,8 @@ class Edits {
 		{ isBack, isWhole }: { isBack: boolean; isWhole: boolean },
 	): TextVersion | null {
 		const { done, undone, before = [] } = this.#of(page);
-		const ofFormer = done.flatMap(({ former }) => former ?? []);
-		const ofNew = done.filter(({ former }) => !former);
+		const ofFormer = done.flatMap((step) => (step.beside ? step : (step.former ?? [])));
+		const ofNew = done.filter(({ former, beside }) => !former && !beside);
 		const set = (steps: readonly Step[], undone: readonly Step[] = []): null => {
 			this.#histories.set(page, { done: steps.slice(-KEPT), undone });
 			return null;
@@ -490,7 +494,7 @@ class Edits {
 		}
 		if (page.groups.length === 0) return set([...before, ...done], again);
 		// Nobody means to lose the first text of a page by taking back what was done before it was there.
-		set(ofNew, again);
+		set([...done.filter(({ beside }) => beside), ...ofNew], again);
 		this.#leaveBehind(page, { done: true, undone: true });
 		return null;
 	}
@@ -532,12 +536,17 @@ class Edits {
 	}
 
 	#did(page: ImageDocument, step: Step): Promise<boolean> {
+		this.#remember(page, step);
+		return this.#keep(page);
+	}
+
+	/** It can be taken back from now on. */
+	#remember(page: ImageDocument, step: Step): void {
 		const { done, before } = this.#of(page);
 		// While it is read none is dropped: the first of them follows on what was done before.
 		const all = before ? [...done, step] : [...done, step].slice(-KEPT);
 		this.#histories.set(page, { done: all, undone: [], ...(before && { before }) });
 		this.#leaveBehind(page, { undone: true });
-		return this.#keep(page);
 	}
 
 	/** At once, and not with the next words that are read: it is a person's work. */

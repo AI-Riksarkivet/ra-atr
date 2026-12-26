@@ -2,9 +2,9 @@
 	// Adapted from Baby UI's `file-upload` (https://github.com/kanakkholwal/baby-ui, Apache-2.0; see THIRD_PARTY.md). A
 	// place to drop files or folders on, or to click and choose them. A picture that is pasted anywhere on the page
 	// counts as dropped. What to do with the files is the caller's; what is not of the kind asked for is given apart.
-	import type { Snippet } from 'svelte';
+	import type { Component, Snippet } from 'svelte';
 	import { cn } from '@ui-kit/core/utils';
-	import { ImageUp } from '@lucide/svelte';
+	import { ImageUp, type LucideProps } from '@lucide/svelte';
 	import {
 		chosenFolder,
 		droppedFiles,
@@ -19,6 +19,7 @@
 		title,
 		dropping,
 		hint,
+		icon: Icon = ImageUp,
 		pick,
 		copiedPicture,
 		onfiles,
@@ -35,6 +36,8 @@
 		dropping: string;
 		/** Which files it takes. */
 		hint?: string;
+		/** What stands for them. */
+		icon?: Component<LucideProps>;
 		/** How to ask for files, or for a folder, where a file input cannot; null when nothing was chosen. */
 		pick?: (accept: string, isFolder: boolean) => Promise<Dropped | null>;
 		/** How to ask for a copied picture where a page is not given it with the paste. */
@@ -126,7 +129,7 @@
 		aria-describedby={hint ? `${id}-hint` : undefined}
 		onclick={() => browse()}
 	></button>
-	<ImageUp
+	<Icon
 		aria-hidden="true"
 		strokeWidth={1.25}
 		class="text-muted-foreground group-data-dragging/zone:text-primary pointer-events-none size-7 transition-[translate,color] duration-(--duration-base) group-data-dragging/zone:-translate-y-1"

@@ -139,13 +139,13 @@ const translations = {
 	'add.files.many': { en: '{n} files', sv: '{n} filer' },
 	'add.dropping': { en: 'Let go to open them', sv: 'Släpp för att öppna dem' },
 	'add.kinds': {
-		en: 'JPEG, PNG, TIFF or PDF, or a volume that was saved as a file. A copied picture can be pasted.',
-		sv: 'JPEG, PNG, TIFF eller PDF, eller en volym som sparats som fil. En kopierad bild går att klistra in.',
+		en: 'JPEG, PNG, TIFF or PDF, also with their transcriptions, or a saved volume. A copied picture can be pasted.',
+		sv: 'JPEG, PNG, TIFF eller PDF, även med transkriptioner, eller en sparad volym. En kopierad bild går att klistra in.',
 	},
 	'add.folder': { en: 'Choose a folder', sv: 'Välj en mapp' },
 	'add.filter': {
-		en: 'Pictures, PDFs and saved volumes',
-		sv: 'Bilder, PDF:er och sparade volymer',
+		en: 'Pictures, PDFs, transcriptions and saved volumes',
+		sv: 'Bilder, PDF:er, transkriptioner och sparade volymer',
 	},
 	'add.failed': {
 		en: 'This could not be read: {why}',
@@ -198,6 +198,94 @@ const translations = {
 	'add.damaged.many': {
 		en: 'The file is damaged: what was read on {n} pages could not be taken from it: {pages}.',
 		sv: 'Filen är skadad: det som lästs på {n} sidor gick inte att hämta ur den: {pages}.',
+	},
+
+	// Transcriptions
+	'import.page': { en: 'Import a transcription', sv: 'Importera en transkription' },
+	'import.volume': { en: 'Import transcriptions', sv: 'Importera transkriptioner' },
+	'import.volume.how': {
+		en: 'A page that has a text already keeps it. The imported one is put beside it, to compare or to use.',
+		sv: 'En sida som redan har en text behåller den. Den importerade läggs bredvid, att jämföra med eller använda.',
+	},
+	'import.drop': {
+		en: 'Drop the files or their folder here, or click to choose',
+		sv: 'Släpp filerna eller deras mapp här, eller klicka för att välja',
+	},
+	'import.dropping': { en: 'Let go to import them', sv: 'Släpp för att importera dem' },
+	'import.kinds': {
+		en: 'PAGE XML, ALTO or plain text. A file goes to the page whose picture has its name: 0012.xml to 0012.jpg.',
+		sv: 'PAGE XML, ALTO eller ren text. En fil hamnar på sidan vars bild har samma namn: 0012.xml på 0012.jpg.',
+	},
+	'import.filter': { en: 'Transcriptions', sv: 'Transkriptioner' },
+	'import.refused': {
+		en: '{name} is of a kind that cannot be imported. Take PAGE XML, ALTO or plain text.',
+		sv: '{name} är av en sort som inte går att importera. Ta PAGE XML, ALTO eller ren text.',
+	},
+	'import.empty': {
+		en: 'There are no transcriptions in {folder}.',
+		sv: 'Det finns inga transkriptioner i {folder}.',
+	},
+	'import.others.one': {
+		en: '{names} fits no page. A file goes to the page whose picture has its name: 0012.xml to 0012.jpg.',
+		sv: '{names} hör inte till någon sida. En fil hamnar på sidan vars bild har samma namn: 0012.xml på 0012.jpg.',
+	},
+	'import.others.many': {
+		en: '{n} files fit no page: {names}. A file goes to the page whose picture has its name: 0012.xml to 0012.jpg.',
+		sv: '{n} filer hör inte till någon sida: {names}. En fil hamnar på sidan vars bild har samma namn: 0012.xml på 0012.jpg.',
+	},
+	'import.damaged.one': {
+		en: '{names} could not be read: the file is damaged.',
+		sv: '{names} gick inte att läsa: filen är skadad.',
+	},
+	'import.damaged.many': {
+		en: '{n} files could not be read, as they are damaged: {names}.',
+		sv: '{n} filer gick inte att läsa eftersom de är skadade: {names}.',
+	},
+	'import.blank.one': {
+		en: 'There is no text of a page in {name}.',
+		sv: 'Det finns ingen text från en sida i {name}.',
+	},
+	'import.blank.many': {
+		en: 'There is no text of a page in these {n} files.',
+		sv: 'Det finns ingen text från en sida i de här {n} filerna.',
+	},
+	'imported.text': {
+		en: 'The text from {file} is on the page',
+		sv: 'Texten från {file} står på sidan',
+	},
+	'imported.version': {
+		en: '{file} is imported, beside the text on the page',
+		sv: '{file} är importerad, bredvid texten på sidan',
+	},
+	'imported.page': { en: 'Text imported for page {n}', sv: 'Text importerad till sida {n}' },
+	'imported.pages': { en: 'Text imported for {pages}', sv: 'Text importerad till {pages}' },
+	'imported.beside.it': {
+		en: 'The page had a text already. The imported one is beside it, to compare or to use.',
+		sv: 'Sidan hade redan en text. Den importerade finns bredvid, att jämföra med eller använda.',
+	},
+	'imported.beside.one': {
+		en: '{n} page had a text already. The imported one is beside it, to compare or to use.',
+		sv: '{n} sida hade redan en text. Den importerade finns bredvid, att jämföra med eller använda.',
+	},
+	'imported.beside.many': {
+		en: '{n} pages had a text already. The imported one is beside it, to compare or to use.',
+		sv: '{n} sidor hade redan en text. Den importerade finns bredvid, att jämföra med eller använda.',
+	},
+	'imported.also.one': {
+		en: '{n} other page has the text of its file already.',
+		sv: '{n} annan sida har redan texten i sin fil.',
+	},
+	'imported.also.many': {
+		en: '{n} other pages have the texts of their files already.',
+		sv: '{n} andra sidor har redan texterna i sina filer.',
+	},
+	'imported.same.one': {
+		en: 'Page {page} has this text already',
+		sv: 'Sidan {page} har redan den här texten',
+	},
+	'imported.same.many': {
+		en: 'The {n} pages have these texts already',
+		sv: 'De {n} sidorna har redan de här texterna',
 	},
 	'archive.title': { en: 'From Riksarkivet', sv: 'Från Riksarkivet' },
 	'archive.how': {
@@ -1089,6 +1177,11 @@ const translations = {
 		sv: 'Hur säker modellen var på det den läste. En rad har genomsnittet av sina ord, en region genomsnittet av alla sina ord. Det är modellens egen uppfattning, inte en uppmätt felfrekvens.',
 	},
 	'text.certainty.missing': { en: 'Confidence not known', sv: 'Konfidens inte känd' },
+	'text.places.missing': { en: 'Place not known', sv: 'Plats inte känd' },
+	'text.places.about': {
+		en: 'The file does not say where on the page the text stands. Read the page too, and Compare shows the two beside each other, with their places.',
+		sv: 'Filen säger inte var på sidan texten står. Läs sidan också, så visar Jämför de två bredvid varandra, med deras platser.',
+	},
 
 	// The page's texts, one after another, and two of them beside each other
 	versions: { en: 'Versions of the text', sv: 'Versioner av texten' },
@@ -1131,8 +1224,8 @@ const translations = {
 		sv: 'Det finns ingen annan text av den här sidan att jämföra med',
 	},
 	'compare.how': {
-		en: 'Read the page again, with another model for example. Then you can compare the two texts.',
-		sv: 'Läs sidan igen, till exempel med en annan modell. Sedan kan du jämföra de två texterna.',
+		en: 'Read the page again, with another model for example, or import a transcription. Then you can compare the two texts.',
+		sv: 'Läs sidan igen, till exempel med en annan modell, eller importera en transkription. Sedan kan du jämföra de två texterna.',
 	},
 	'compare.lines.one': {
 		en: '{n} of {total} lines differs',
@@ -1252,8 +1345,8 @@ const translations = {
 		sv: 'Ingen av raderna som visas är osäker',
 	},
 	'unsure.unknown': {
-		en: 'How sure the model was is not known for this page',
-		sv: 'Hur säker modellen var är inte känt för sidan',
+		en: 'The model or the file that this text comes from does not say how sure each line is',
+		sv: 'Modellen eller filen som texten kommer från säger inte hur säker varje rad är',
 	},
 	'line.revert': {
 		en: 'Back to what was read: {text}',
