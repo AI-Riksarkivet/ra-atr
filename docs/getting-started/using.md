@@ -3,6 +3,22 @@
 Open a picture of a page, let a model read it, and check the text beside it. The pages stay on your computer unless you
 connect a server.
 
+![A window with a strip of small pages, a page of handwriting and its text beside each other. Numbers from 1 to 8 stand at its parts](../images/overview.webp){ width="1080" height="680" loading=lazy }
+/// caption
+A page that has been read. This is page 2 of the examples that come with the app
+///
+
+1. **The way back.** *Volumes* leads to everything you have opened, and the volume's name to its
+   [gallery](#work-on-a-whole-volume).
+2. **The model** that reads, on this computer or on a server. Press it to [choose another](#choose-what-reads).
+3. **What is drawn on the page**, and [in which colours](#see-where-it-stands).
+4. **[Read](#read)** this page, or all of them.
+5. **[Export](#export)** the text.
+6. **The other pages** of the volume. A green dot stands for a page that has been read.
+7. **The page.** The line that the pointer is on in the text is marked in it.
+8. **The text**, with [how sure the model was](#check-and-correct) of each line. Above it you can
+   [search](#search-the-text) and filter.
+
 ## Open pages
 
 - **From your computer.** Drop pictures, a PDF or a folder anywhere in the app. On the start page you can also click to
@@ -13,10 +29,17 @@ connect a server.
   ([Take a volume along](#take-a-volume-along)).
 - **Examples.** Eight pages that are read already, to look round in. If you have removed them, a button brings them back.
 
+![The start page: a field to drop pictures on, a field for a reference code, and the volume "Examples"](../images/start.webp){ width="1080" height="420" loading=lazy }
+/// caption
+The start page. What you open is added to the volumes
+///
+
 What you open together is a *volume*, and a PDF or TIFF of several pages is one by itself. The start page shows all
-volumes, and the path at the top leads back there from any page. A volume stays in this browser with its text and your corrections until you remove it, and is the same in every
-window that you have ra-atr open in. A browser can also clear it by itself: when the disk is full, and Safari after a week
-without a visit. [Save a volume as a file](#take-a-volume-along) if it has to last.
+volumes, and the path at the top leads back there from any page.
+
+A volume stays in this browser with its text and your corrections until you remove it, and is the same in every window
+that you have ra-atr open in. A browser can also clear it by itself: when the disk is full, and Safari after a week without
+a visit. [Save a volume as a file](#take-a-volume-along) if it has to last.
 
 ### PDF and TIFF
 
@@ -39,10 +62,20 @@ Click there to switch any of this off.
 To do it by hand, press ++c++ on a page, or the button on a scan in the gallery: move the cut, turn the scan, or keep only
 a part of it. Your files stay as they are.
 
+![A scan of an open book with a blue line along the fold. At the right the two pages that come of it](../images/cut.webp){ width="1080" height="680" loading=lazy }
+/// caption
+The blue line is where the scan is cut. Pull it to the fold, and the two pages below at the right follow
+///
+
 ## Choose what reads
 
 The button at the top right names the model that reads, shows whether it runs on this computer or on a server, and opens
 the choice.
+
+![The dialog "Read with": a list of models with what each is for, how large it is, and a button to download it](../images/read-with.webp){ width="616" height="652" loading=lazy }
+/// caption
+On a computer with a graphics card. The models are listed by how they will run here
+///
 
 | | For | What you get |
 |---|---|---|
@@ -71,13 +104,23 @@ closed, and Chrome's already after some ten minutes without use.
 ## Read
 
 **Read the page** (++ctrl+enter++) reads the page you see. The arrow beside it has the rest: all pages of the volume, or
-another model. The page lights up where the model is looking, and the text appears while it is written. **Stop** keeps
-what is written so far.
+another model. The text appears while it is written. If Swemotron-HTR or Nemotron runs on your graphics card, the page also
+lights up where the model is looking. **Stop** keeps what is written so far.
+
+![A letter with a yellow light on three of its lines. Beside it stand the first lines of its text](../images/reading.webp){ width="1080" height="680" loading=lazy }
+/// caption
+Swemotron-HTR writes the text of a letter. The light lies on what it is reading
+///
 
 You can go on working while a volume is read. A server reads up to four of its pages at the same time, this computer one
-after another. The top of the window says how far it is, with a **Stop** of its own, and a
-notice tells you when it is done, and how many pages did not come out whole. If a server or a model fails on the way,
-**Try again** goes on with all pages that were left.
+after another. The top of the window says how far it is, with a **Stop** of its own. A notice tells you when it is done, and
+how many pages did not come out whole. If a server or a model fails on the way, **Try again** goes on with all pages that
+were left.
+
+![The gallery of a volume. Some of its pages show their regions and how sure the model was, others a small turning wheel](../images/reading-volume.webp){ width="1080" height="680" loading=lazy }
+/// caption
+A server reads a volume. The pages that are done show their regions, and a wheel turns at those it is reading
+///
 
 To read only a part, press ++r++ and draw a frame round it. On a page that has text already, what is read in the frame
 takes the place of the lines in it, and the other lines stay. A server that reads whole pages may not say where each line
@@ -115,8 +158,37 @@ shown in the text. The buttons above the picture choose what is drawn all the ti
 | **Attention** | ++a++ | Where the model looked while it read |
 | The eye | ++m++ | Hides all of it |
 
+<div class="grid" markdown>
+
+![The corner of a letter, with one green frame round all of its text](../images/marks-regions.webp){ width="340" height="250" loading=lazy }
+/// caption
+**Regions**
+///
+
+![The same corner, with a green outline round every line](../images/marks-lines.webp){ width="340" height="250" loading=lazy }
+/// caption
+**Lines**, read by Swedish Lion 2024
+///
+
+![The same corner, with a yellow box round every word](../images/marks-words.webp){ width="340" height="250" loading=lazy }
+/// caption
+**Words**
+///
+
+![The same corner, with a soft yellow light on the writing](../images/marks-attention.webp){ width="340" height="250" loading=lazy }
+/// caption
+**Attention**
+///
+
+</div>
+
 The palette beside them sets the colours, and how strong outlines and fills are. The icons under **Filter** beside the
 text show the kinds of region on the page, and hide or show each.
+
+![The palette is open: a list of what is drawn, a field of colours, two sliders for outline and fill, and swatches](../images/colours.webp){ width="1080" height="680" loading=lazy }
+/// caption
+The colours of regions and lines. Each kind of region can have one of its own
+///
 
 The wheel zooms at the pointer, dragging moves the page, and two fingers on a trackpad do both. **1:1** shows the picture in
 its own size, and the button beside it the whole page.
@@ -136,6 +208,11 @@ words too**, below the last place that was found, is the same as typing `~`. It 
 or in two if the word is long, where the model was not sure and you have not corrected or checked the line. Most of them
 are other words. Words of up to three letters have no similar ones.
 
+![The search for "zink~" has found six lines. The words are marked in them and on the page](../images/similar.webp){ width="1080" height="680" loading=lazy }
+/// caption
+The page says *zink* in line 20 too, but the model read *zing*. Only `zink~` finds it
+///
+
 ## Check and correct
 
 The words that the model was unsure of are underlined, and a dot marks the lines with such words. The column
@@ -146,10 +223,20 @@ send it, and then it is not known.
 **Filter** narrows the text down to unsure lines, corrected ones, or kinds of region. It can also go by the confidence
 and the length of each line.
 
+![The filter is set to unsure lines. Eight of 17 are left, and their doubtful words are marked on the page](../images/filter.webp){ width="1080" height="680" loading=lazy }
+/// caption
+Only the lines with words that the model was unsure of. Those words are marked on the page as well
+///
+
 To correct a line, double-click it, or choose it and press ++e++. What is written on the page stands right above the
 field, with the word that you are at lit in it. Double-click a word, and it is selected: type the right one.
 ++enter++ saves, ++tab++ saves and takes the next line, ++esc++ leaves it as it was. The check mark says that a line is
 right as it is.
+
+![Line 20 is open for correction. Above its field stands a strip of the page with the same line, and the word "zing" is marked in both](../images/correct.webp){ width="1080" height="680" loading=lazy }
+/// caption
+*zing* was double-clicked. It is selected in the field, and marked in the strip above it and on the page
+///
 
 ++k++ goes from one unsure line to the next, and marks the one that you leave as right.
 
@@ -157,11 +244,21 @@ A table is shown as a table, and corrected cell by cell: ++tab++ takes the next 
 lines, choose **Read it as a table** in the region's menu or on its frame. It then gives rows and columns, and Undo
 brings the lines back. A closely ruled ledger with many narrow columns is still too hard for it.
 
+![A printed page with a table, two paragraphs and a heading, each in a frame of its colour. Beside it the same table with its rows and columns](../images/table.webp){ width="1080" height="680" loading=lazy }
+/// caption
+A page of this guide in print, read by Nemotron. The pointer is on a cell, and its place on the page is marked
+///
+
 ### Regions that are not right
 
 Click on a region's name in the picture, and it gets a frame. Pull an edge or a corner to resize it. The small bar at the
 frame moves it, reads it again in its new place, or removes it. With the keyboard, choose **Move or resize** in the
 region's menu in the text.
+
+![A small region in the margin of a page has a blue frame with eight grips, and a bar with three buttons](../images/region.webp){ width="1080" height="680" loading=lazy }
+/// caption
+The note in the margin is a region of its own. Its frame is open to be changed
+///
 
 ++delete++ removes what is chosen: a region, a line, or what stands in a cell. Undo brings it back.
 
@@ -172,11 +269,21 @@ A line that a line model has found has a frame of its own, and can be changed in
 The **gallery** (++g++) shows every scan with the regions that were found on it. Beneath each stand its number, a mark for
 each of its pages (read, not read, failed and so on), and how sure the model was of what it read.
 
+![Six scans with green frames round their text, each with its number and how sure the model was](../images/gallery.webp){ width="1080" height="680" loading=lazy }
+/// caption
+The gallery of the examples. Scans 2 and 5 are openings, and have a mark for each of their two pages
+///
+
 - **Columns.** The button with the small squares holds the number of columns. ++plus++ and ++minus++ change it as well, and
   ++0++ goes back to as many as fit. The regions can be switched off there.
 - **Search.** Type a page number, or a word [as on a page](#search-the-text). It is looked for in everything that is
   read and marked on the pictures, and the lines that it stands in are shown beneath.
 - **Pick.** Tick pages, or click with ++shift++ for a range, to read or export only those.
+
+![The gallery after a search for "Johansson": one scan is left, with the name marked on it and two lines of text beneath](../images/gallery-search.webp){ width="1080" height="480" loading=lazy }
+/// caption
+A search in the gallery leaves the pages that have the word
+///
 
 On an open page the other pages stand at the left. To jump to one, press ++p++ and type its number, as `212`, or `7 right`
 for the right half of an opening. An opening that is still one page is cut when you ask for one of its halves.
@@ -187,6 +294,11 @@ for the right half of an opening. An opening that is still one page is cut when 
 text, your corrections, how the scans are cut, and the pictures that you opened. Pictures from Riksarkivet are not in the
 file; they are fetched from there again. Open it in ra-atr on any computer, in a browser or in the desktop app, and go on
 where you were.
+
+![The menu beside the name of a volume: Rename, Export, Save the whole volume, Remove from this computer](../images/volume-menu.webp){ width="560" height="340" loading=lazy }
+/// caption
+The menu beside the volume's name
+///
 
 If the volume is open there already, ra-atr says how much is read and corrected in each of the two, and asks before the
 one in the file takes the other's place. They are not merged.
@@ -201,6 +313,11 @@ searchable PDF, ALTO, PAGE XML, hOCR, TEI, CSV or JSON. The beginning of the fil
 If the picture of a page could not be fetched for a PDF, the page has its text only, and the dialog says which pages those
 are.
 
+![The dialog "Export": at the left the formats with what each is good for, at the right the beginning of the file](../images/export.webp){ width="936" height="666" loading=lazy }
+/// caption
+At the right stands what the file will hold
+///
+
 A search in the PDF marks the word itself on the picture. Where a word stands is the app's estimate, so now and then a
 mark lies beside its word. No other format holds the places of single words, because it would state them as facts.
 
@@ -209,21 +326,41 @@ mark lies beside its word. No other format holds the places of single words, bec
 Where something goes wrong, ra-atr says there what it was and what you can do about it. For what nobody had foreseen, a
 notice comes up, and **Show details** in it opens the log.
 
-**Help**, the question mark at the top right, has both of these:
+![A page beside a red box that says "The server does not answer", what to check, and has two buttons: "Try again" and "Read with something else"](../images/trouble.webp){ width="1080" height="680" loading=lazy }
+/// caption
+The server was switched off. What to do about it stands where the text would be
+///
 
-- **Log** is what the app has done and what went wrong, in this visit and in the two before it. It also says how long a
-  model took to start, step by step, and how long each page took: that tells why reading is slow. It stays on your
-  computer, and **Empty the log** removes it.
-- **Report a problem** opens an issue on GitHub that is filled in with the version of the app, the browser, the graphics
-  card, what reads, and the log. You see all of it first, and can leave the log out. It never holds a picture, a text,
-  the name of a file or an address. Once you have sent it, everyone can read it.
+A browser that runs out of memory closes the app without a word. When you open ra-atr the next time, it says what it was
+doing then, and offers another model. What was read is kept.
+
+### The log
+
+**Help**, the question mark at the top right, has the **Log**: what the app has done and what went wrong, in this visit
+and in the two before it. It also says how long a model took to start, step by step, and how long each page took: that
+tells why reading is slow. It stays on your computer, and **Empty the log** removes it.
+
+![The log, with the latest on top: a page was read, a model was started, a file was opened, the app was opened](../images/log.webp){ width="532" height="480" loading=lazy }
+/// caption
+A model was started, and has read one page
+///
+
+### Report a problem
+
+**Report a problem**, in the same menu, opens an issue on GitHub that is filled in with the version of the app, the browser,
+the graphics card, what reads, and the log. You see all of it first, and can leave the log out. It never holds a picture, a
+text, the name of a file or an address. Once you have sent it, everyone can read it.
+
+![The dialog "Report a problem": a field for what happened, a list of what goes along, and the button "Go on to GitHub"](../images/report.webp){ width="616" height="652" loading=lazy }
+/// caption
+Everything that goes along is listed, and nothing is sent before you press the button on GitHub
+///
+
+### Usage data
 
 Whoever runs ra-atr for you may want to know how it does, and be sent usage data and errors. A notice tells you so at your
 first visit. You can say no there, and later in the settings or the log. [Telemetry](telemetry.md) lists what is sent; it
 is never a page, a text or a name.
-
-A browser that runs out of memory closes the app without a word. When you open ra-atr the next time, it says what it was
-doing then, and offers another model. What was read is kept.
 
 ## Keys
 

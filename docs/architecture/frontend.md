@@ -34,12 +34,14 @@ frontend/
 
 Everything the app does goes through three modules that hold its state, in `frontend/app/src/lib`:
 
-```
-library  ──  volumes and their pages, kept in the browser
-   ▲
-reading  ──  the queue: what is read now, each on its own page while it comes, and what is next
-   ▼
-engine   ──  what reads: a model in this browser, or a connected server
+``` mermaid
+flowchart LR
+  reading["reading<br>the queue"]
+  library["library<br>volumes and pages"]
+  engine["engine<br>a model or a server"]
+  reading -->|1. the page's picture| engine
+  engine -->|2. its text, while it comes| reading
+  reading -->|3. written on the page| library
 ```
 
 - **`library/library.svelte.ts`** holds the open volumes. A page is one reactive object (`ImageDocument`) for as long as

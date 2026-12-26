@@ -18,6 +18,17 @@ The same checks run in a container with `dagger call checks --source=.`, and in 
 The app's tests run with Svelte as the browser has it, so that effects run, but without a DOM: see
 `frontend/app/src/test-environment.ts`. What needs a browser is looked at in one.
 
+## Pictures in the Documentation
+
+`make docs-pictures` takes them from the app that `make dev` has started. Run it when the app looks different, and look at
+what `git diff --stat docs/images` names before you commit it. One picture is taken with
+`uv run tools/docs-pictures/take.py gallery`; without a name it takes all.
+
+Some pictures need a graphics card, downloaded models or a model server. The script leaves them out and says what it needs:
+see its `--help`. Three were taken by hand: `chat`, `window` and `dashboard`.
+
+Every picture shows the example pages that come with the app. Do not put other scans into the repository.
+
 ## Commit Messages
 
 We use [Conventional Commits](https://www.conventionalcommits.org/):

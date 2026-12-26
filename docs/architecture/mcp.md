@@ -10,15 +10,28 @@ readers are open in chats, in memory.
 
 ## A call
 
+``` mermaid
+sequenceDiagram
+  participant A as Assistant
+  participant S as MCP server
+  participant R as Picture server
+  participant M as Model server
+  A->>S: read_page { source: "A0065848_00010" }
+  S->>R: a small copy of the scan
+  Note over S: which pages it shows
+  S->>R: each page's picture
+  S->>M: each page, both at the same time
+  M-->>S: the text, how sure, where
+  S-->>A: the text, with [?] behind doubtful words
 ```
-read_page { source: "A0065848_00010" }
-   │
-   ├─ scans.ts          whose scan it is: Riksarkivet's, or a picture in a folder
-   ├─ read.ts           a small copy → which pages it shows (finder.ts) → each page's picture
-   ├─ model-server.ts   each page to the model server, both at the same time
-   └─ reading.ts        the text for the assistant, with [?] behind doubtful words
-                        the reading itself (wire.ts), for the app
-```
+
+| File in `src/` | What it does in a call |
+|---|---|
+| `scans.ts` | Finds out whose scan it is: Riksarkivet's, or a picture in a folder |
+| `read.ts` | Leads through the steps. `finder.ts` says which pages a scan shows |
+| `model-server.ts` | Asks the model server |
+| `reading.ts` | Writes the text for the assistant |
+| `wire.ts` | Packs the reading itself, for the app |
 
 The assistant gets the text alone (`content`). What only the app needs, such as the places of the words, goes beside it in
 `_meta`, and only to a client that shows apps or does not say. It is not in `structuredContent`, because some clients
@@ -70,14 +83,18 @@ is a draft of the Apps extension; the project's own test chat has it.
 
 A chat passes no message from a server to an app. So the app asks:
 
-```
-assistant                    server                             reader
-   │                           │  ◄── what_to_show { names } ─────┤  stays open for up to 25 s
-   ├── show_in_reader ───────► │                                  │
-   │   { reader, line: 12 }    ├── the order ───────────────────► │  shows it (showing.ts)
-   │                           │  ◄── what_to_show { shown } ─────┤  says what is shown, and asks for the next
-   │ ◄── "Line 12 of … is      │                                  │
-   │      in view: …"          │                                  │
+``` mermaid
+sequenceDiagram
+  participant A as Assistant
+  participant S as MCP server
+  participant R as Reader
+  R->>S: what_to_show { names }
+  Note over R,S: stays open for up to 25 s
+  A->>S: show_in_reader { reader, line: 12 }
+  S-->>R: the order
+  Note over R: shows it (showing.ts)
+  R->>S: what_to_show { shown }: what is shown,<br>and the question for the next order
+  S-->>A: "Line 12 of … is in view: …"
 ```
 
 - **The name.** The answer that opens a reader ends with a name for it, which nobody can guess. The assistant names it in

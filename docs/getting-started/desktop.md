@@ -4,8 +4,16 @@ The same app in a window of its own, built with [Tauri 2](https://v2.tauri.app/)
 computer as the browser does, saves exports through the computer's own dialog, and opens whole folders. The search
 backend is left out of it.
 
+![The desktop app on Linux: its start page in a window, and over it the window in which the system lets one choose files](../images/window.webp){ width="1080" height="717" }
+/// caption
+The desktop app on Linux. The system asks which files to open
+///
+
 It does not see what a browser on the same computer keeps. Bring those volumes over as files
 ([Take a volume along](using.md#take-a-volume-along)).
+
+It sends no usage data to anybody, unless whoever built it for you has [switched that on](telemetry.md). Then it says so.
+What went wrong is in [its own log](using.md#the-log).
 
 ## What works where
 

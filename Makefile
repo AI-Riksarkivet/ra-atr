@@ -1,7 +1,7 @@
 # ──────────────────────────────────────────────────────────────────────
 #  ra-atr — Development commands
 # ──────────────────────────────────────────────────────────────────────
-.PHONY: setup dev build mcp desktop desktop-dev desktop-icons deploy lint fmt quality test telemetry telemetry-check docs-dev docs-build claude-bootstrap clean help
+.PHONY: setup dev build mcp desktop desktop-dev desktop-icons deploy lint fmt quality test telemetry telemetry-check docs-dev docs-build docs-pictures claude-bootstrap clean help
 
 ## setup: install the frontend's packages and the git hooks
 setup:
@@ -91,6 +91,11 @@ docs-dev:
 ## docs-build: build documentation site
 docs-build:
 	$(ZENSICAL) build --strict
+
+## docs-pictures: take the pictures in the docs anew, from the app that `make dev` has started
+docs-pictures:
+	uv run --with playwright==1.66.1 playwright install chromium
+	uv run tools/docs-pictures/take.py
 
 ## claude-bootstrap: install the Claude Code plugins and skills this repository declares
 claude-bootstrap:

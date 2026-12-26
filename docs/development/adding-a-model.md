@@ -2,6 +2,16 @@
 
 What it takes depends on what the model reads and where it is to run.
 
+``` mermaid
+flowchart LR
+  where([Where is it<br>to run?]) -->|on a server| what([What does<br>it read?])
+  where -->|in the browser| kind([What does<br>it read?])
+  what -->|a whole page| api[Connect the server]
+  what -->|lines| protocol[Write a server that speaks<br>the model protocol]
+  kind -->|a line at a time| line[Convert it, and enter it<br>in one file]
+  kind -->|a whole page| page[A larger piece of work]
+```
+
 | The model | Runs | What you do |
 |---|---|---|
 | A page reader trained from Swemotron-HTR or Nemotron | Behind vLLM | [Connect the server](../getting-started/server.md). ra-atr needs no change |

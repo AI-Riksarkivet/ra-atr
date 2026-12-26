@@ -1,1 +1,12 @@
 /* Project-wide custom styles */
+
+/* Pictures of the app: most of the window is as white as the page around them. */
+.md-typeset figure img {
+  border: 0.05rem solid var(--md-default-fg-color--lightest);
+  border-radius: 0.3rem;
+}
+
+/* What is said below them takes one line where it can. */
+.md-typeset figcaption {
+  max-width: 32rem;
+}

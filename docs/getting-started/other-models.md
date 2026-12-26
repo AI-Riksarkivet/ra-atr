@@ -113,6 +113,11 @@ Under "Read with", **Prompt** shows what the model is asked. You can write your 
 Face for what its makers recommend. If you leave it empty, the model gets the picture alone. ra-atr keeps your prompt in this
 browser, for this model.
 
+![The window Read with, connected to a server. Below the name of the model, the prompt it is asked with: grounding](../images/prompt.webp){ width="616" height="652" loading=lazy }
+/// caption
+LightOnOCR-3 is asked with a single word
+///
+
 ## What is different
 
 - **The form of the answer does not matter.** ra-atr recognises Markdown, HTML, DocTags, and the forms that these models have

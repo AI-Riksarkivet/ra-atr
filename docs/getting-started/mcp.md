@@ -6,6 +6,13 @@ chat that can show it, the page also opens there, beside its text.
 This goes through the [Model Context Protocol](https://modelcontextprotocol.io) (MCP), which Claude, VS Code, ChatGPT and
 many other assistants know. ra-atr's MCP server is one file that needs nothing installed, and it stores nothing.
 
+![A chat with a letter and its text beside each other. Line 10 is marked in both, and below it stands: Line 10 goes with your next message](../images/chat.webp){ width="1082" height="558" }
+/// caption
+The reader in a chat, here the test chat of the project that defines such apps. Line 10 was clicked, so the assistant gets it with the next message
+///
+
+It is a program of its own. The app does not contain it, and it does not see the volumes that you have open there.
+
 !!! note "It needs a model server"
 
     The MCP server does not read by itself. It asks [a server that reads](server.md), such as vLLM with one of the page

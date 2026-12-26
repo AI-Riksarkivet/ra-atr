@@ -9,6 +9,11 @@ Open ra-atr and press the button at the top right. Each model there says how it 
 download it. "Runs here, on the graphics card" is what you want to read. If it says something else, look it up
 [below](#when-it-says-something-else).
 
+![The window Read with: a list of models, each with what it is for, its size and whether it runs on this computer](../images/read-with.webp){ width="616" height="652" loading=lazy }
+/// caption
+On a computer with a graphics card that the browser can use
+///
+
 A model is a download of 1.4 to 2.6 GB, once. It takes this much of the graphics card's memory:
 
 | Model | While it is loaded | While it reads, at most |
@@ -41,6 +46,11 @@ as of October 2026, which has the exceptions too.
     [tell us](https://github.com/AI-Riksarkivet/ra-atr/issues).
 
 ## When it says something else
+
+![The same window on a computer without a graphics card: some models do not run there, others are slow](../images/without-card.webp){ width="616" height="652" loading=lazy }
+/// caption
+The same list in a browser that has found no graphics card
+///
 
 | It says | What to do |
 |---|---|

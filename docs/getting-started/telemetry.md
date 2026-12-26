@@ -64,13 +64,18 @@ It never sends pictures, text, names of files, titles or codes of volumes, or ad
     allow the app's address as an origin (`RA_ATR_ORIGIN` for [the collector below](#collect-it)). Anybody can read the
     file, so it is no place for a key.
 
-    For a desktop app of your own, change `frontend/app/static/telemetry.json` before you
+    For a desktop app that you give to others, change `frontend/app/static/telemetry.json` before you
     [build it](desktop.md). Its origin is `tauri://localhost` on Linux and macOS, and `http://tauri.localhost` on Windows.
 
 ## What people see
 
 At the first visit a notice says with which site usage data and errors are shared, and has a button to say no. It stays
 until it is answered or closed. The same choice is in the settings and at the top of the log.
+
+![A notice: The app shares usage data and errors with localhost. What the app does, how long it takes and what goes wrong. Never your pages, their text, the name of a file or an address. Below it a button: Do not share](../images/notice.webp){ width="424" height="190" loading=lazy }
+/// caption
+The notice of an app that sends to `localhost:8190`
+///
 
 A no holds at once, in every open window and at later visits. What was still waiting to be sent is dropped.
 
@@ -187,6 +192,11 @@ make telemetry
 This starts the app at <http://localhost:8080>, a collector, and Grafana with the dashboard at <http://localhost:3000>. It
 needs Docker, and downloads about 1 GB the first time. Read a page, and it shows up within half a minute; the charts take
 up to five.
+
+![The dashboard: numbers of visits and pages, how long a page takes, which models were started, and what failed](../images/dashboard.webp){ width="1440" height="745" loading=lazy }
+/// caption
+The upper half of the dashboard after a quarter of an hour of trial visits. The pages that failed are from visits during which the model server was switched off
+///
 
 `make telemetry-check` starts the same, sends a visit through it and asks every panel of the dashboard for it. Run it after
 changing a name anywhere.

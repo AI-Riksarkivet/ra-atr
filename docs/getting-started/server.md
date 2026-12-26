@@ -74,7 +74,9 @@ It is ready when it writes "Application startup complete". That took four minute
 vLLM keeps what it has worked out for your card (with Docker in the volume for `/cache`).
 
 - **`--allowed-origins`** lets ra-atr in. A browser does not let a page ask another server unless that server allows it, and
-  vLLM 0.34 allows none until it is told to.
+  vLLM 0.34 allows none until it is told to. For the [desktop app](desktop.md) the address is `tauri://localhost` on Linux
+  and macOS, and `http://tauri.localhost` on Windows. Several stand in one list: `'["https://ra-atr.example.com",
+  "tauri://localhost"]'`.
 - **`VLLM_NO_USAGE_STATS`** keeps vLLM from [reporting to its makers](https://docs.vllm.ai/en/stable/usage/usage_stats.html)
   how it is used, which it does by default.
 - **The last four options** are the rules by which the model's authors decode it, and a small second model, the drafter, that
@@ -93,8 +95,22 @@ The answer should begin with `200`, have a line `access-control-allow-origin` wi
 ### 4. Connect ra-atr
 
 Press the button at the top right, choose **On a server**, and type the server's address, such as
-`http://localhost:8000`. If it wants a key, a field for that comes up. "Connected" and the model's name tell you that it
+`http://localhost:8000`. If it wants a key, a field for that comes up. The model's name with a green dot tells you that it
 works.
+
+<div class="grid" markdown>
+
+![The window Read with, On a server: the address, a message that the server does not let the app in, and a field for its key](../images/server-key.webp){ width="616" height="642" loading=lazy }
+/// caption
+The server wants its key
+///
+
+![The same window with the name of the model, the address of the server and a green dot](../images/server.webp){ width="616" height="506" loading=lazy }
+/// caption
+Connected
+///
+
+</div>
 
 ra-atr remembers the address and connects by itself the next time. It keeps the key only until you close the window. If the
 server is off by then, ra-atr says so when you want to read.

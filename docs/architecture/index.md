@@ -1,5 +1,26 @@
 # Architecture Overview
 
+## What there is
+
+``` mermaid
+flowchart LR
+  subgraph computer [A person's computer]
+    local[Models in<br>the browser]
+    app[Frontend]
+    kept[(Volumes,<br>text, models)]
+    app --> local
+    app --- kept
+  end
+  app --> endpoint[Model server]
+  app --> archive[(Riksarkivet's<br>pictures)]
+  app -.-> backend[Search backend]
+  mcp[MCP server] --> endpoint
+  mcp --> archive
+  assistant([An assistant]) --> mcp
+```
+
+The frontend alone is a complete app: it needs no server of ours, and keeps everything on the person's computer.
+
 ## Services
 
 | Service | Technology | Port | Purpose |
@@ -15,18 +36,14 @@
 
 ## Two Ways to Read a Page
 
-The **line pipeline** finds the regions, the lines in each, and reads line by line:
-
+``` mermaid
+flowchart LR
+  page([A page]) -->|line pipeline| regions[Its regions<br>RTMDet] --> lines[The lines<br>in each<br>YOLO] --> text[Text of<br>each line<br>TrOCR or<br>MiniCPM‑OCR]
+  page -->|page reader| all[Its regions with their text<br>Swemotron‑HTR<br>or Nemotron]
 ```
-1. Layout Detection (RTMDet, 97MB)
-   Input: page image → Output: text region bounding boxes
 
-2. Line Detection (YOLO, 229MB)
-   Input: region crop → Output: line bounding boxes
-
-3. Transcription (TrOCR, 1.5–2.3GB by model, or MiniCPM-OCR, 2.2GB)
-   Input: line crop → Output: text + confidence
-```
+The **line pipeline** finds the regions (RTMDet, 97 MB) and the lines in each (YOLO, 229 MB), and reads line by line, with
+a TrOCR model (1.5 to 2.3 GB) or MiniCPM-OCR (2.2 GB). So the place of every line is known.
 
 A **page reader** (1.4 GB) reads the whole page at once and gives it as blocks in reading order: each with a rectangle, a
 class and its text. There are two: Swemotron-HTR for handwriting (`Gabriel/diffu-nemotron-parse-htr`), and Nemotron for

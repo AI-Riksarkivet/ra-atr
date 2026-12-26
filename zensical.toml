@@ -42,6 +42,9 @@ extra_css = ["stylesheets/extra.css"]
 # ----------------------------------------------------------------------------
 [project.theme]
 language = "en"
+# The app's own, from frontend/app/static.
+logo = "images/lion.svg"
+favicon = "images/favicon.svg"
 
 features = [
     "announce.dismiss",
@@ -73,6 +76,9 @@ repo = "fontawesome/brands/github"
 [project.plugins.privacy]
 assets_exclude = ["cdn.plyr.io/*", "github.com/*"]
 
+# A click on a picture opens it large.
+[project.plugins.glightbox]
+
 # ----------------------------------------------------------------------------
 # Color palette (light/dark toggle)
 # ----------------------------------------------------------------------------
@@ -103,6 +109,7 @@ toggle.name = "Switch to light mode"
 [project.markdown_extensions.toc]
 permalink = true
 
+[project.markdown_extensions.pymdownx.blocks.caption]
 [project.markdown_extensions.pymdownx.betterem]
 smart_enable = "all"
 [project.markdown_extensions.pymdownx.caret]

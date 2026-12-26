@@ -1,5 +1,33 @@
 # Getting Started
 
+ra-atr is two programs that you can use on their own:
+
+- **The app** opens scans, reads them and shows the text beside the picture. It reads with a model on your own computer, or
+  on a server that you connect.
+- **The [MCP server](mcp.md)** lets an assistant such as Claude read scans. It is not part of the app, and always needs a
+  model server.
+
+``` mermaid
+flowchart LR
+  you([You]) --> app[The app]
+  assistant([An assistant]) --> mcp[The MCP server]
+  app --> here[A model on<br>your computer]
+  app --> server[A model server<br>such as vLLM]
+  mcp --> server
+  app -.->|scans| archive[(Riksarkivet)]
+  mcp -.->|scans| archive
+```
+
+The same app runs in three places. In all of them, volumes, text and models stay on the computer of whoever uses it.
+
+| Where | What it is |
+|---|---|
+| [On a web server](#on-a-web-server-of-your-own) | A container that people open in their browser |
+| [On Hugging Face](#in-a-space-of-your-own), or any host for static sites | The same site as files alone |
+| [On the desktop](desktop.md) | The same site in a window of its own |
+
+The rest of this page is about running it from the repository.
+
 ## Prerequisites
 
 - [Bun](https://bun.sh/) 1.4 or later
@@ -20,6 +48,11 @@ make dev
 
 Open http://localhost:5173. What the app does, and its keys, are in [Using ra-atr](using.md).
 
+![The start page: a field to drop pictures on, and a volume called Examples](../images/start.webp){ width="1080" height="420" loading=lazy }
+/// caption
+The start page. The examples have been read already, so you can look around before you download a model
+///
+
 Models run in the browser, best on a graphics card. [On Your Graphics Card](webgpu.md) says which browsers can use one, and
 what to do when yours does not.
 
@@ -38,6 +71,18 @@ An assistant such as Claude can have scans read, and show them in the chat. See 
 
 Searching the archive's catalogue, and saving text to a server, need a search backend at `localhost:8000`. Without one
 the app leaves both out. See [Configuration](configuration.md#search-backend).
+
+## On a Web Server of Your Own
+
+The repository builds into a container that serves the app on port 80:
+
+```bash
+docker build -f .docker/frontend.dockerfile -t ra-atr .
+docker run -p 8080:80 ra-atr
+```
+
+Open http://localhost:8080. For others to use it, [put HTTPS before it](webgpu.md#if-you-run-the-site). `charts/` has a
+Helm chart for Kubernetes. If you want to know how the app does for those who use it, switch on [telemetry](telemetry.md).
 
 ## In a Space of Your Own
 
@@ -71,4 +116,5 @@ The models and the pages stay in your browser there too.
 | `make telemetry` | Start the app with a collector and Grafana ([Telemetry](telemetry.md#try-it), needs Docker) |
 | `make telemetry-check` | The same, and check that what a visit sends arrives |
 | `make docs-dev` | Serve documentation locally |
+| `make docs-pictures` | Take the pictures in the documentation anew, from the app that `make dev` has started |
 | `make claude-bootstrap` | Install the Claude Code plugins that `.claude/settings.json` declares |

@@ -1,0 +1,602 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["playwright==1.66.1", "pillow==13.0.0"]
+# ///
+"""The pictures of the app in the docs, taken from the running app.
+
+    uv run --with playwright==1.66.1 playwright install chromium   # once
+    make dev                                                       # in another terminal
+    uv run tools/docs-pictures/take.py                             # all of them, or those that are named
+
+They show the example pages, which come with the app and are read already. Some need more, and are left out without it:
+
+- `--server http://localhost:8000 --key choose-a-key`: a server with Swemotron-HTR, as docs/getting-started/server.md sets
+  it up. It has to let the address of `--app` in. `prompt` wants a server with one of the other models instead.
+- `--models FOLDER`: where a browser keeps the models that it downloads for these pictures, some 5 GB.
+- `--card`: the computer has a graphics card that the browser can use.
+- `--telemetry http://localhost:8080`: the app as `make telemetry` starts it.
+
+The size that is printed after a picture's name goes into the docs with it: a page then keeps room for a picture that is
+still on its way. The pictures whose names begin with `chat`, `window` and `dashboard` were taken by hand.
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import math
+import tempfile
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+from PIL import Image
+from playwright.sync_api import (
+    BrowserContext,
+    CDPSession,
+    Locator,
+    Page,
+    Playwright,
+    sync_playwright,
+)
+
+ROOT = Path(__file__).parents[2]
+EXAMPLES = ROOT / "frontend/app/static/examples"
+
+WINDOW = {"width": 1080, "height": 680}
+"""Small, so that the text can be read where the docs show it, in a column of some 700 pixels."""
+DENSITY = 2
+
+CARD = ["--enable-unsafe-webgpu", "--enable-features=Vulkan", "--use-angle=vulkan"]
+"""How a browser without a window gets to the graphics card on Linux."""
+
+ORDINARY = """
+	const told = navigator.userAgent.replace('Headless', '');
+	for (const [name, value] of Object.entries({ userAgent: told, hardwareConcurrency: 8, deviceMemory: 16 }))
+		Object.defineProperty(navigator, name, { get: () => value });
+"""
+"""A report says which browser and computer it comes from: in the docs it is an ordinary one."""
+
+DRAWN_WITHOUT_CARD = """
+    const ask = GPUAdapter.prototype.requestDevice;
+    GPUAdapter.prototype.requestDevice = function (wishes) {
+        return wishes?.requiredLimits ? Promise.reject(new Error('No card for the viewer')) : ask.call(this, wishes);
+    };
+"""
+"""What a graphics card draws is missing in many pictures. The viewer, which asks for one with limits of its own, gets none
+and draws the page on a canvas that never is. The models run in workers, where this does not reach."""
+
+
+@dataclass
+class Options:
+    app: str
+    out: Path
+    server: str | None
+    key: str
+    models: Path | None
+    card: bool
+    telemetry: str | None
+
+
+class Camera:
+    """A window of the app, and what is done in it for a picture."""
+
+    def __init__(self, page: Page, options: Options, name: str) -> None:
+        self.page, self.options, self.name = page, options, name
+
+    # Where to
+
+    def open(self, address: str, there: str) -> None:
+        self.page.goto(self.options.app + address)
+        self.page.locator(there).first.wait_for()
+
+    def volumes(self) -> None:
+        self.open("/", "[data-volume]")
+
+    def gallery(self) -> None:
+        self.open("/viewer?volume=examples", "[data-tile]")
+        self.settle(2000)
+
+    def example(self, page: str) -> None:
+        self.open(f"/viewer?volume=examples&page={page}", "[data-line]")
+        self.settle()
+
+    # What with
+
+    def settle(self, ms: int = 1200) -> None:
+        """Take the pointer away, and wait until nothing moves any more."""
+        self.page.mouse.move(2, 2)
+        self.page.wait_for_timeout(ms)
+
+    def click(self, thing: str) -> None:
+        self.page.locator(thing).first.click()
+
+    def line(self, text: str) -> Locator:
+        return self.page.locator("[data-line]", has_text=text).first
+
+    def search(self, words: str) -> None:
+        self.page.get_by_role("searchbox").first.fill(words)
+        self.page.keyboard.press("Enter")
+        self.settle()
+
+    def zoom_in(self, steps: int, x: float, y: float) -> None:
+        """Zoom in where this point of the page is, told in shares of the frame that the page is in."""
+        box = self._box("[data-testid=page-stage]")
+        self.page.mouse.move(box["x"] + x * box["width"], box["y"] + y * box["height"])
+        for _ in range(steps):
+            self.page.mouse.wheel(0, -100)
+            self.page.wait_for_timeout(120)
+        self.settle()
+
+    def choose(self, model: str) -> None:
+        """Choose a model on this computer."""
+        self.volumes()
+        self.click("header button[data-engine]")
+        self.click(f'label:has([data-engine-choice="{model}"])')
+        self.settle()
+        self.done()
+
+    def read(self, *files: Path | dict[str, object]) -> None:
+        """Open pictures of one's own and read the first page. A model is downloaded if it is not there yet."""
+        self.page.locator("[data-start] input[type=file]").first.set_input_files(list(files))
+        self.page.locator("[role=toolbar] [data-action=transcribe]").wait_for()
+        self.settle(2500)
+        self.click("[role=toolbar] [data-action=transcribe]")
+        self.page.wait_for_timeout(600)
+        download = self.page.get_by_role("button", name="Download and read")
+        if download.is_visible():
+            download.click()
+
+    def wait_until_read(self) -> None:
+        self.page.locator("[data-line]").first.wait_for(timeout=600_000)
+        self.page.locator("[data-action=stop]").first.wait_for(state="detached", timeout=600_000)
+        self.settle()
+
+    def connect(self, on_the_way: Callable[[], None] = lambda: None) -> None:
+        """Choose the server, and give it the key that it asks for."""
+        dialog = self.page.get_by_role("dialog")
+        self.click("header button[data-engine]")
+        dialog.get_by_text("On a server").first.click()
+        dialog.locator("input").first.fill(self.options.server or "")
+        self.page.keyboard.press("Enter")
+        dialog.get_by_text("does not let this app in").wait_for()
+        self.page.wait_for_timeout(600)
+        on_the_way()
+        dialog.locator("input[type=password]").fill(self.options.key)
+        self.page.keyboard.press("Enter")
+        dialog.locator("[data-connected]").wait_for()
+        self.settle(600)
+
+    def done(self) -> None:
+        self.page.get_by_role("dialog").get_by_role("button", name="Done").click()
+
+    def slowly(self, bytes_a_second: int) -> None:
+        """Let what comes over the network come so slowly that a picture can be taken on the way."""
+        devtools = self._devtools()
+        speed = {"downloadThroughput": bytes_a_second, "uploadThroughput": -1}
+        devtools.send("Network.emulateNetworkConditions", {"offline": False, "latency": 0, **speed})
+
+    def without_server(self) -> None:
+        """From now on the server does not answer."""
+        self._devtools().send("Network.setBlockedURLs", {"urls": [f"{self.options.server}/*"]})
+
+    def _devtools(self) -> CDPSession:
+        devtools = self.page.context.new_cdp_session(self.page)
+        devtools.send("Network.enable")
+        return devtools
+
+    # The picture
+
+    def window(self, height: int = WINDOW["height"]) -> None:
+        """The whole window, or a lower one where the rest of it would be empty."""
+        if height != WINDOW["height"]:
+            self.page.set_viewport_size({**WINDOW, "height": height})
+            self.settle()
+        self._keep(0, 0, WINDOW["width"], height)
+
+    def corner(self, width: int, height: int) -> None:
+        """As much of the window as is wanted from its top left corner."""
+        self._keep(0, 0, width, height)
+
+    def dialog(self, part: str = "") -> None:
+        """What is open over the window. The docs show it in its own size."""
+        self.over("[role=dialog]", part)
+
+    def over(self, thing: str, part: str = "") -> None:
+        """Something that lies over the window, with a little of the window round it."""
+        box, margin, window = self._box(thing), 20, self.page.viewport_size or WINDOW
+        left, top = max(0, int(box["x"]) - margin), max(0, int(box["y"]) - margin)
+        right = min(window["width"], math.ceil(box["x"] + box["width"]) + margin)
+        bottom = min(window["height"], math.ceil(box["y"] + box["height"]) + margin)
+        self._keep(left, top, right - left, bottom - top, f"{self.name}-{part}" if part else "")
+
+    def piece(self, part: str) -> None:
+        """A piece of the page round the corner of its text, so large that two stand beside each other in the docs."""
+        box = self._box("[data-testid=page-stage]")
+        self._keep(int(box["x"]) + 40, int(box["y"]) + 24, 340, 250, f"marks-{part}")
+
+    def number(self, *things: tuple[str, str]) -> None:
+        """Put 1, 2, 3 … beside parts of the window: to the left of each, below it or in its corner."""
+        for n, (thing, where) in enumerate(things, 1):
+            box = self._box(thing)
+            left, top, middle = box["x"], box["y"], box["y"] + box["height"] / 2
+            below = (left + box["width"] / 2, top + box["height"] + 11)
+            at = {"left": (left - 15, middle), "below": below, "corner": (left + 17, top + 17)}[where]
+            self.page.evaluate(NUMBER, [n, *at])
+
+    def _box(self, thing: str | Locator) -> dict[str, float]:
+        found = self.page.locator(thing).first if isinstance(thing, str) else thing
+        box = found.bounding_box()
+        if not box:
+            raise LookupError(f"{thing} is not to be seen")
+        return box
+
+    def _keep(self, left: int, top: int, width: int, height: int, name: str = "") -> None:
+        png = self.page.screenshot(clip={"x": left, "y": top, "width": width, "height": height})
+        path = self.options.out / f"{name or self.name}.webp"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        Image.open(io.BytesIO(png)).convert("RGB").save(path, quality=82, method=6)
+        print(f'{path.stem:20} width="{width}" height="{height}"  {path.stat().st_size // 1024} KB')
+
+
+NUMBER = """([n, x, y]) => {
+	const mark = document.createElement('div');
+	mark.textContent = n;
+	mark.style = `position: fixed; left: ${x - 12}px; top: ${y - 12}px; z-index: 9999; width: 24px; height: 24px;
+		border-radius: 50%; background: #c2410c; color: white; font: 600 14px/24px sans-serif; text-align: center;
+		box-shadow: 0 0 0 2px white, 0 1px 6px #0006`;
+	document.body.append(mark);
+}"""
+
+type Take = Callable[[Camera], None]
+
+
+@dataclass
+class Shot:
+    take: Take
+    needs: tuple[str, ...]
+
+
+SHOTS: dict[str, Shot] = {}
+
+
+def shot(needs: tuple[str, ...] = ()) -> Callable[[Take], Take]:
+    def add(take: Take) -> Take:
+        SHOTS[take.__name__.replace("_", "-")] = Shot(take, needs)
+        return take
+
+    return add
+
+
+# The start page and the gallery
+
+
+@shot()
+def start(camera: Camera) -> None:
+    camera.volumes()
+    camera.settle()
+    camera.window(420)
+
+
+@shot()
+def gallery(camera: Camera) -> None:
+    camera.gallery()
+    camera.window()
+
+
+@shot()
+def gallery_search(camera: Camera) -> None:
+    camera.gallery()
+    camera.search("Johansson")
+    camera.settle(2000)
+    camera.window(480)
+
+
+@shot()
+def volume_menu(camera: Camera) -> None:
+    camera.gallery()
+    camera.click("[data-trail] button")
+    camera.settle()
+    camera.corner(560, 340)
+
+
+@shot()
+def cut(camera: Camera) -> None:
+    camera.example("2")
+    camera.page.keyboard.press("c")
+    camera.settle(2000)
+    camera.window()
+
+
+# A page and its text
+
+
+@shot()
+def page(camera: Camera) -> None:
+    camera.example("2")
+    camera.line("gripit zing").hover()
+    camera.page.wait_for_timeout(600)
+    camera.window()
+
+
+@shot()
+def overview(camera: Camera) -> None:
+    """The window of a page, with a number at each part that the guide explains."""
+    camera.example("2")
+    camera.line("gripit zing").hover()
+    camera.page.wait_for_timeout(600)
+    camera.number(
+        ("[data-trail] a", "left"),
+        ("header button[data-engine]", "left"),
+        ("[data-tool=words]", "below"),
+        ("[role=toolbar] [data-action=transcribe]", "below"),
+        ("[data-action=export]", "below"),
+        ("nav:has([data-scan])", "corner"),
+        ("[data-testid=page-stage]", "corner"),
+        ("button[aria-label*=opy]", "left"),
+    )
+    camera.window()
+
+
+@shot()
+def similar(camera: Camera) -> None:
+    camera.example("2")
+    camera.search("zink~")
+    camera.window()
+
+
+@shot()
+def correct(camera: Camera) -> None:
+    camera.example("2")
+    camera.line("gripit zing").get_by_text("zing").first.dblclick()
+    camera.settle()
+    camera.window()
+
+
+@shot()
+def marks(camera: Camera) -> None:
+    """A piece of a page, once with each kind of mark that a page reader's text can have."""
+    camera.example("1")
+    camera.zoom_in(3, 0.2, 0.11)
+    for kind in ("regions", "words", "attention"):
+        button = camera.page.locator(f"[data-tool={kind}]")
+        if button.get_attribute("aria-pressed") != "true" and button.get_attribute("aria-checked") != "true":
+            button.click()
+        camera.settle()
+        camera.piece(kind)
+
+
+@shot(needs=("models",))
+def lines(camera: Camera) -> None:
+    """The same piece, read by a line model."""
+    camera.choose("swedish-lion")
+    camera.read(EXAMPLES / "letter-1882.jpg")
+    camera.wait_until_read()
+    camera.window()
+    camera.zoom_in(3, 0.2, 0.11)
+    camera.piece("lines")
+
+
+@shot()
+def colours(camera: Camera) -> None:
+    camera.example("2-right")
+    camera.click("[data-tool=colours]")
+    camera.settle()
+    camera.window()
+
+
+@shot()
+def filter(camera: Camera) -> None:
+    camera.example("1")
+    camera.page.get_by_role("button", name="Unsure").first.click()
+    camera.settle()
+    camera.window()
+
+
+@shot()
+def region(camera: Camera) -> None:
+    camera.example("2-right")
+    camera.click("[data-testid=block-chips] button >> nth=1")
+    camera.settle()
+    camera.window()
+
+
+@shot()
+def export(camera: Camera) -> None:
+    camera.example("2")
+    camera.click("[data-action=export]")
+    camera.settle()
+    camera.dialog()
+
+
+@shot(needs=("models", "card"))
+def table(camera: Camera) -> None:
+    """A table of this very guide, printed without its pictures and read."""
+    guide = ROOT / "site/getting-started/webgpu/index.html"
+    if not guide.exists():
+        raise FileNotFoundError("The table is one of the guide's own: run `make docs-build` first")
+    camera.page.goto(guide.as_uri())
+    camera.page.evaluate("document.querySelectorAll('figure').forEach((figure) => figure.remove())")
+    camera.page.wait_for_timeout(1500)
+    pdf = camera.page.pdf(page_ranges="2", format="A5", print_background=True)
+    camera.choose("print-reader")
+    camera.read({"name": "guide.pdf", "mimeType": "application/pdf", "buffer": pdf})
+    camera.page.locator("[data-cell]").first.wait_for(timeout=600_000)
+    camera.wait_until_read()
+    camera.click("[data-action=filter]")
+    camera.page.locator("[data-cell]", has_text="5.9 GB").first.hover()
+    camera.page.wait_for_timeout(1200)
+    camera.window()
+
+
+# Help
+
+
+@shot(needs=("models", "card"))
+def log(camera: Camera) -> None:
+    """From an empty log: the folder with the models keeps that of earlier pictures too."""
+    camera.volumes()
+    camera.click("[data-help]")
+    camera.click("[data-action=log]")
+    if camera.page.locator("[data-action=clear-log]").is_enabled():
+        camera.click("[data-action=clear-log]")
+    camera.choose("page-reader")
+    camera.read(EXAMPLES / "letter-1882.jpg")
+    camera.wait_until_read()
+    camera.click("[data-help]")
+    camera.click("[data-action=log]")
+    camera.page.get_by_text("Everything", exact=True).click()
+    camera.page.set_viewport_size({**WINDOW, "height": 480})
+    camera.settle()
+    camera.dialog()
+
+
+@shot(needs=("server",))
+def trouble(camera: Camera) -> None:
+    """The server is gone when it is to read."""
+    camera.volumes()
+    camera.connect()
+    camera.done()
+    camera.page.locator("[data-start] input[type=file]").first.set_input_files(EXAMPLES / "letter-1882.jpg")
+    camera.page.locator("[role=toolbar] [data-action=transcribe]").wait_for()
+    camera.settle(1500)
+    camera.without_server()
+    camera.click("[role=toolbar] [data-action=transcribe]")
+    camera.page.get_by_text("The server does not answer").first.wait_for()
+    camera.settle()
+    camera.window()
+
+
+@shot()
+def report(camera: Camera) -> None:
+    camera.page.add_init_script(ORDINARY)
+    camera.example("2")
+    camera.click("[data-help]")
+    camera.click("[data-action=report]")
+    camera.settle()
+    camera.dialog()
+
+
+@shot(needs=("telemetry",))
+def notice(camera: Camera) -> None:
+    """What people see where the site shares usage data."""
+    camera.page.goto(camera.options.telemetry or "")
+    camera.page.get_by_role("button", name="Do not share").wait_for()
+    camera.settle()
+    camera.over("[data-sonner-toast]")
+
+
+# What reads
+
+
+@shot()
+def without_card(camera: Camera) -> None:
+    camera.volumes()
+    camera.click("header button[data-engine]")
+    camera.settle()
+    camera.dialog()
+
+
+@shot(needs=("card",))
+def read_with(camera: Camera) -> None:
+    camera.volumes()
+    camera.click("header button[data-engine]")
+    camera.page.get_by_text("on the graphics card (").first.wait_for()
+    camera.settle()
+    camera.dialog()
+
+
+@shot(needs=("server",))
+def server(camera: Camera) -> None:
+    camera.volumes()
+    camera.connect(lambda: camera.dialog("key"))
+    camera.dialog()
+
+
+@shot(needs=("server",))
+def prompt(camera: Camera) -> None:
+    camera.volumes()
+    camera.connect()
+    camera.click("[data-prompt] summary, [data-prompt] button")
+    camera.settle()
+    camera.dialog()
+
+
+@shot(needs=("server",))
+def reading_volume(camera: Camera) -> None:
+    camera.volumes()
+    camera.connect()
+    camera.done()
+    names = ("royal-letter", "letter-1882", "moving-certificate-1773", "norwegian-letter", "police-reports-1874")
+    files = [EXAMPLES / f"{name}.jpg" for name in (*names, "ivan-the-terrible")]
+    camera.page.locator("[data-start] input[type=file]").first.set_input_files(files)
+    camera.page.locator("[data-action=read-volume]").first.wait_for()
+    camera.settle(4000)
+    camera.slowly(30_000)
+    camera.click("[data-action=read-volume]")
+    camera.page.get_by_text("Reading 4 of 8").first.wait_for(timeout=60_000)
+    camera.settle(400)
+    camera.window()
+
+
+@shot(needs=("models", "card"))
+def reading(camera: Camera) -> None:
+    """Half a page is written, and the place is lit where the model looks."""
+    camera.choose("page-reader")
+    camera.read(EXAMPLES / "letter-1882.jpg")
+    enough = "document.querySelectorAll('[data-line]').length >= 9"
+    camera.page.wait_for_function(enough, timeout=600_000)
+    camera.page.wait_for_timeout(300)
+    camera.window()
+
+
+# Taking them
+
+
+def context_for(playwright: Playwright, needs: tuple[str, ...], options: Options, temporary: str) -> BrowserContext:
+    folder = options.models if "models" in needs and options.models else temporary
+    context = playwright.chromium.launch_persistent_context(
+        folder,
+        channel="chromium",
+        args=CARD if "card" in needs else [],
+        viewport=WINDOW,
+        device_scale_factor=DENSITY,
+        locale="en-US",
+    )
+    if "card" in needs:
+        context.add_init_script(DRAWN_WITHOUT_CARD)
+    return context
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("names", nargs="*", metavar="NAME", help=", ".join(SHOTS))
+    parser.add_argument("--app", default="http://localhost:5173")
+    parser.add_argument("--out", type=Path, default=ROOT / "docs/images")
+    parser.add_argument("--server")
+    parser.add_argument("--key", default="choose-a-key")
+    parser.add_argument("--models", type=Path)
+    parser.add_argument("--card", action="store_true")
+    parser.add_argument("--telemetry")
+    given = vars(parser.parse_args())
+    names = given.pop("names") or list(SHOTS)
+    options = Options(**given)
+    with sync_playwright() as playwright:
+        for name in names:
+            take, needs = SHOTS[name].take, SHOTS[name].needs
+            missing = [f"--{need}" for need in needs if not getattr(options, need)]
+            if missing:
+                print(f"{name:20} left out: it needs {' and '.join(missing)}")
+                continue
+            with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temporary:
+                context = context_for(playwright, needs, options, temporary)
+                try:
+                    page = context.pages[0]
+                    page.set_default_timeout(15_000)
+                    take(Camera(page, options, name))
+                finally:
+                    context.close()
+
+
+if __name__ == "__main__":
+    main()

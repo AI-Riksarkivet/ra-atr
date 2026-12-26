@@ -5,10 +5,15 @@
 [![CodeQL](https://github.com/AI-Riksarkivet/ra-atr/actions/workflows/codeql.yml/badge.svg)](https://github.com/AI-Riksarkivet/ra-atr/actions/workflows/codeql.yml)
 [![Scorecard](https://github.com/AI-Riksarkivet/ra-atr/actions/workflows/scorecard.yml/badge.svg)](https://github.com/AI-Riksarkivet/ra-atr/actions/workflows/scorecard.yml)
 
+<!-- --8<-- [start:about] -->
 Collaborative handwritten text recognition for historical documents from Sweden's National Archives (Riksarkivet). It
 reads handwriting, print and tables, in the browser or on a server with a graphics card, and shows the text beside the page
 to be checked.
+<!-- --8<-- [end:about] -->
 
+![A page of handwriting in ra-atr. Beside it stands its text, line by line, with how sure the model was of each](docs/images/page.webp)
+
+<!-- --8<-- [start:more] -->
 **Live demo**: https://huggingface.co/spaces/carpelan/lejonet
 
 | Layer | Technology |
@@ -71,3 +76,4 @@ What is planned, in progress and undecided is in [BACKLOG.md](https://github.com
 ## License
 
 [Apache 2.0](https://github.com/AI-Riksarkivet/ra-atr/blob/main/LICENSE). Source from elsewhere is listed in [THIRD_PARTY.md](https://github.com/AI-Riksarkivet/ra-atr/blob/main/THIRD_PARTY.md).
+<!-- --8<-- [end:more] -->
