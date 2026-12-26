@@ -1,7 +1,7 @@
 # ──────────────────────────────────────────────────────────────────────
 #  ra-atr — Development commands
 # ──────────────────────────────────────────────────────────────────────
-.PHONY: setup dev build mcp desktop desktop-dev desktop-icons deploy lint fmt quality test telemetry telemetry-check docs-dev docs-build docs-pictures claude-bootstrap clean help
+.PHONY: setup dev build mcp desktop desktop-dev desktop-check desktop-icons deploy lint fmt quality test telemetry telemetry-check docs-dev docs-build docs-pictures claude-bootstrap clean help
 
 ## setup: install the frontend's packages and the git hooks
 setup:
@@ -28,6 +28,12 @@ desktop:
 ## desktop-dev: start the desktop app on the dev server (needs Rust)
 desktop-dev:
 	bun --cwd=frontend/app run desktop:dev
+
+## desktop-check: check the format of the desktop app's own code, lint it and test it (needs Rust)
+desktop-check:
+	cd frontend/app/src-tauri && cargo fmt --check
+	cd frontend/app/src-tauri && cargo clippy --locked --all-targets -- --deny warnings
+	cd frontend/app/src-tauri && cargo test --locked
 
 ## desktop-icons: make the desktop app's icons from frontend/app/src-tauri/app-icon.svg
 desktop-icons:

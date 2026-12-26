@@ -42,10 +42,12 @@ jobs:
       - name: Build
         working-directory: frontend/app
         run: bun run desktop -- -- --locked
-      - name: Test (the folder for models, which only Linux has)
+      # The folder for models is only in the Linux app, so all of the code is looked at there.
+      - name: Format, lint and test
         if: runner.os == 'Linux'
-        working-directory: frontend/app/src-tauri
-        run: cargo test --locked
+        run: |
+          rustup component add clippy rustfmt
+          make desktop-check
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ra-atr-${{ runner.os }}

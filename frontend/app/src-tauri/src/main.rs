@@ -10,8 +10,11 @@ mod models;
 fn main() {
     // WebKitGTK leaves out the memory that threads share, without which a model computes on one core. It is left out
     // for the sake of pages that lie beside strangers' pages; in this window there are only the app's own.
+    // SAFETY: the program has just begun, so that no other thread can be reading the environment.
     #[cfg(target_os = "linux")]
-    std::env::set_var("JSC_useSharedArrayBuffer", "1");
+    unsafe {
+        std::env::set_var("JSC_useSharedArrayBuffer", "1");
+    }
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
