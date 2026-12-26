@@ -63,6 +63,9 @@ are read there without a download, also where there is no internet.
 
 A copied picture can be pasted, but not a file that was copied in the file manager. Drop that one on the window.
 
+A press on [the notification of a reading that is done](using.md#long-readings) brings the window to the front with X11.
+With Wayland, which Ubuntu and Fedora use, the window stays where it is, and the desktop only says that it is ready.
+
 ??? note "The window stays white or flickers"
 
     This happens with some graphics drivers, most often NVIDIA's. Start the app with one of these, the first that helps:
@@ -101,6 +104,9 @@ All [keys](using.md#keys) work in it, and these besides. On a Mac, ++cmd++ takes
 Closing the window asks first if something would be lost. If the app has stopped answering, close it again after two
 seconds, and it goes.
 
+The app's icon shows how far a long reading is, in the taskbar on Windows and in the Dock on a Mac. On Linux it depends
+on the desktop.
+
 ## Build it
 
 Needs [Rust](https://rustup.rs/) 1.94 or newer and
@@ -122,7 +128,8 @@ make desktop-check   # Format, lint and tests of its Rust code
 - `frontend/app/src-tauri/` holds the window's settings (`tauri.conf.json`), what macOS is told besides (`Info.plist`), the
   Rust that opens and closes the window and keeps the models' files on Linux (`src/`), and what the page may ask of the
   computer (`capabilities/`): open and save where the person says in the computer's own dialogs, read what is dropped on
-  the window, print, show everything larger, close, and open a link in the browser.
+  the window, print, show everything larger, show a notification, show on the app's icon how far it is, close, and open a
+  link in the browser.
 - Files that are dropped are taken by the window, not by the page: WebKitGTK gives a page none since 2.50.3
   ([CVE-2025-13947](https://nvd.nist.gov/vuln/detail/CVE-2025-13947)).
 - Files are chosen in the computer's own dialog, not in the web view's: WebKitGTK's hides files of a kind that the computer
@@ -130,6 +137,6 @@ make desktop-check   # Format, lint and tests of its Rust code
 - Closing the window while it reads or writes a file is asked about in the app's own words. A browser uses its own.
 - If the page's process ends, as when a model needs more memory than the computer has, the page is loaded again on Linux
   and macOS, with everything that was kept.
-- `frontend/app/src/lib/computer.ts` holds what the window has to ask the computer for, and `desktop-window.ts` what a
-  person knows from the browser and a web view does not have. Everything else is the site's.
+- `frontend/app/src/lib/computer.ts` holds what the window has to ask the computer for, `notify.ts` its notifications, and
+  `desktop-window.ts` what a person knows from the browser and a web view does not have. Everything else is the site's.
 - The window sends the headers for cross-origin isolation and a content security policy itself.

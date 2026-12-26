@@ -6,7 +6,7 @@ done, and how one sees that it is.
 - **Take a row** by writing your branch into its last column. **Finish it** by removing the row in the pull request that
   closes it: what was done is in the git history.
 - **Add a row** when something is left out or found on the way. The numbers of removed rows are not used again: the next
-  ones are RA-161, RA-234, RA-312 and RA-415.
+  ones are RA-163, RA-234, RA-312 and RA-415.
 - A row that waits for a decision names it (`D-…`). The decisions are the owner's.
 
 ## Decisions
@@ -44,7 +44,6 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 | RA-111 | use ra-atr as a program on the computer | the desktop app opens, reads the sample page and saves an export on macOS and Windows, too. Its installers for both are built by `.github/workflows/desktop.yml`, but nobody has opened them. On Linux it does this, but slowly: its window has no WebGPU, so Swemotron-HTR and the line models run on the processor, and Nemotron needs a server | D-8 | |
 | RA-112 | keep the settings of work that is repeated, and have a folder read as files arrive | a saved setting reads and exports a volume in one step; in the desktop app a picture put into a watched folder is read | RA-111 for folders | |
 | RA-105 | reach any volume or command by typing | Ctrl+K or Cmd+K opens a search over both | — | |
-| RA-140 | learn that a long reading is done without looking | the computer shows a notice of its own when a volume is read while the window is out of sight, if the person has asked for that | — | |
 | RA-115 | start with the pages that need it most | the gallery shows how many unsure lines a page has, and sorts by it | — | |
 | RA-116 | cut a whole volume the way one page was cut, along a slanted gutter, and around a loose leaf | the cut of one page can be given to all that look like it, its line can be tilted, and a crop can have more than four corners | — | |
 | RA-117 | get a table that runs over both pages of an opening as one table | an account book's opening, cut into two pages, leaves in Markdown, CSV and TEI with its rows joined. Which openings these are is known (`across` in the reading package's `finding.ts`) | — | |
@@ -65,6 +64,7 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 | RA-158 | see what one has changed on a page | the text as the model had read it is one of the texts that a corrected page can be compared with | — | |
 | RA-159 | see any reading of a page beside the ground truth | in **Compare readings**, the figure of each reading opens that reading beside the ground truth. Today the page opens with the text that it has now, and another reading can only be compared with that one | — | |
 | RA-160 | read on a Mac with a server that takes its time | in Safari and in the desktop app, a page is read whose server says nothing for two minutes first. WebKit leaves the limit for that to macOS ([its source](https://github.com/WebKit/WebKit/blob/webkitgtk-2.50.6/Source/WebCore/platform/network/ResourceRequestBase.cpp#L45)), where it is 60 seconds. `fetch` cannot ask for more, `XMLHttpRequest` can. This is known from the source only: nobody has tried it on a Mac | — | |
+| RA-161 | trust that a picture from the archive is whole, in the desktop app on Linux, too | a scan whose connection breaks off in the middle is asked for again. WebKitGTK takes a body that is sent in pieces for whole when the connection is closed between two of them. A JPEG says itself where it ends | — | |
 | RA-134 | use ra-atr where huggingface.co cannot be reached | the models are taken from an address that the site's operator names, or from files that a person chooses | — | |
 | RA-135 | have the newest desktop app | the app says that there is a newer version, and where it is | RA-111 | |
 | RA-141 | hear that the app breaks for many people at once | whoever runs it with telemetry gets alert rules beside the dashboard: models that do not start, servers that do not answer, pages that fail more often than usual | — | |
@@ -81,6 +81,7 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 | RA-152 | rely on the desktop app after a change to it | the workflow starts the app that it has built on each system, opens an example page, and saves an export. Tauri's documentation names a [driver](https://v2.tauri.app/develop/tests/webdriver/) for all three | — | |
 | RA-153 | end the desktop app on a Mac in any way and lose nothing | "Quit" in the Dock and logging out ask as the window's cross does. Tauri does not tell the app of them yet ([its issue](https://github.com/tauri-apps/tauri/issues/9198)) | Tauri | |
 | RA-154 | find the desktop app's window on Linux as it was left | its size and place are kept there, too. Tauri's plugin opens it larger by its frame every time ([its issue](https://github.com/tauri-apps/plugins-workspace/issues/3553)), so only a window that fills the screen comes back as it was | Tauri | |
+| RA-162 | get to the pages by pressing a notification on Linux with Wayland | the app's window comes to the front, as it does with X11. The desktop sends a token for that with the press (`ActivationToken` in [the specification](https://specifications.freedesktop.org/notification/latest/protocol.html)), and Tauri's plugin does not pass it on: the window only asks for attention | Tauri | |
 
 ## Reading
 

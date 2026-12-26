@@ -656,6 +656,24 @@ def reading_volume(camera: Camera) -> None:
 
 
 @shot(needs=("server",))
+def bell(camera: Camera) -> None:
+    """The top right corner of the window while a volume is read, with the bell on."""
+    # What is not named here counts as refused from then on.
+    camera.page.context.grant_permissions(["notifications", "local-network-access"])
+    open_volume(camera)
+    # So wide that the model's name has room, too.
+    camera.page.set_viewport_size({**WINDOW, "width": 1440})
+    camera.slowly(30_000)
+    camera.click("[data-action=read-volume]")
+    camera.click("header [data-action=bell]")
+    camera.page.get_by_text("Reading 4 of 8").first.wait_for(timeout=60_000)
+    camera.page.mouse.move(700, 500)
+    camera.settle(400)
+    # As high as the bar that it is in.
+    camera.over("header [data-tip-side=left]", margin=8)
+
+
+@shot(needs=("server",))
 def away(camera: Camera) -> None:
     """The server is gone in the middle of a volume."""
     open_volume(camera)

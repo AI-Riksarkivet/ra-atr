@@ -139,11 +139,23 @@ again, and **Read the whole page** reads everything.
 After the first scans the top of the window also says how long the rest will take. It reckons from the scans that it has
 read.
 
-ra-atr keeps the computer awake while it works, as long as its window can be seen. The screen stays on and does not lock.
-If it has to lock where you work, switch this off: press the button with the model's name. On huggingface.co the browser
-does not let the app do it. Open the app in a window of its own there, with the button in the same place.
+ra-atr keeps the computer awake while it works, as long as its window can be seen. The screen stays on and does not
+lock. If it has to lock where you work, switch this off: press the button with the model's name.
 
-Behind other windows ra-atr reads on, but the computer may then go to sleep as it usually does.
+Behind other windows ra-atr reads on, but the computer may then go to sleep as it usually does. To hear when it is done,
+press the bell :lucide-bell: beside the model's name:
+
+![The top right corner of the window: the model's name, "Reading 4 of 8, less than a minute left", a bell that is on, and a button to stop](../images/bell.webp){ width="542" height="48" loading=lazy }
+/// caption
+The bell is on. It is there while several pages are read
+///
+
+The first time, the browser asks you whether ra-atr may show notifications. If you are in another window when the
+reading ends, the computer shows one, and a press on it leads to the pages. You also hear of it when the reading has
+waited for five minutes, such as for a server that does not answer. The bell stays on until you press it again.
+
+On huggingface.co the browser lets the app neither keep the computer awake nor show notifications. Open the app in a
+window of its own there: press the button with the model's name, and then the one below the two switches.
 
 If the server stops answering, ra-atr waits and asks it again by itself: after five seconds, then less and less often, but
 at least every five minutes. The pages keep their places, and the reading goes on without a press when the server is back.

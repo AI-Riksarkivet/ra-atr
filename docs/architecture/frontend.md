@@ -483,7 +483,10 @@ and Helvetica: they are under the GNU General Public License. The computer's own
   goes back to its place in the queue, and pages from a person's own files are read meanwhile. One picture alone says
   little: the archive is away only when it gives none of three others from the volume either (`library.isStillToCome`).
   If it gives them, it is asked once more for this one, and then the page has failed.
-- A streamed answer that ends without saying why (`finish_reason`) is marked incomplete.
+- **A streamed answer that ends without saying why** (`finish_reason`) comes from a server that never says it, or from
+  one that is gone. WebKitGTK does not tell the two apart: when a server is killed between two pieces of its answer, the
+  body counts as whole there. So the app asks the server for its models. If it answers, the page is marked incomplete;
+  if not, the app waits for it and reads the page again.
 - The runtime reports a lost card and full memory only on the console, so the workers listen there (`watchGpu`).
 - **What nobody caught** comes in at `log/faults.ts`: errors and failed promises, of the page and of every worker. What
   was given up on purpose and errors of browser extensions do not count. One notice tells of it, however often it happens
@@ -543,6 +546,12 @@ soon as it is read, and whoever asks for the volume again has the missing ones r
   can be seen and takes it back when that is hidden. WebKit refuses it until the person has pressed something, and within
   another page it needs that page's leave, which huggingface.co does not give. So it is asked for when the work starts,
   and again when the window comes back or something is pressed; where it cannot be had, the switch says why.
+- **Whoever is in another window is told** (`shell/bell.svelte.ts`), if they have asked for it: that a run is over, that
+  the engine has given up, and that a run has waited for five minutes. `notify.ts` shows it, as a page's
+  [notification](https://developer.mozilla.org/docs/Web/API/Notification) or as the desktop app's. What is no longer so,
+  or has been seen because the person came back, is taken away again; the desktop app can do that only on Linux. A
+  browser asks for leave only when something was just pressed, and gives none to a page inside another site's. The
+  desktop app also shows on its icon, in the taskbar or the Dock, how much is done (`atWork.share`).
 - **A tab behind others is not put to sleep** while it holds a Web Lock. To save energy, Chrome
   [freezes tabs](https://developer.chrome.com/blog/freezing-on-energy-saver) that have been hidden and silent for five
   minutes. For the desktop window on a Mac `backgroundThrottling` in `tauri.conf.json` is to do the same; it has not been
