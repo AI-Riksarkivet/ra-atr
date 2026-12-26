@@ -1,0 +1,70 @@
+export {
+	EXPORT_FORMATS,
+	exportPages,
+	fileName,
+	previewPage,
+	type ExportedFile,
+	type ExportFormat,
+	type ExportOptions,
+	type FormatId,
+} from './export.ts';
+export {
+	arrangementOf,
+	AS_SCANNED,
+	isSamePart,
+	partsOf,
+	turnedBy,
+	turnedOnce,
+	wholeOf,
+	type Arrangement,
+} from './arrangement.ts';
+export { fromBase64, toBase64 } from './base64.ts';
+export { cellOfWords, classKey, isHeading, isTable, tableRows } from './blocks.ts';
+export { certaintyOf, certaintyOver, UNSURE_LINE, UNSURE_WORD } from './certainty.ts';
+export type { PageImage } from './formats/pdf.ts';
+export { byKind, kindName, kindsOn, type Locale } from './kinds.ts';
+export { writeMarkdown as pageMarkdown, writeText as pageText } from './formats/text.ts';
+export {
+	boundsOf,
+	centredIn,
+	isSeen,
+	pageName,
+	placeOfLine,
+	plainName,
+	readerLineIds,
+	type BBox,
+	type Line,
+	type LineGroup,
+	type LineWord,
+	type Looked,
+	type Page,
+	type Point,
+	type Rect,
+	type Size,
+} from './page.ts';
+export {
+	pagePoint,
+	pageRect,
+	partSize,
+	scanPoint,
+	scanRect,
+	turned,
+	type Part,
+	type Turn,
+} from './part.ts';
+export { cellsOf, piecesOf, type Piece } from './pieces.ts';
+export { readingOrder } from './reading-order.ts';
+export {
+	findsIn,
+	foundLines,
+	PageText,
+	partsOfFind,
+	rangesOf,
+	similarIn,
+	wordRanges,
+	wordsAt,
+	wordsWithin,
+	type Find,
+	type FoundLine,
+	type Range,
+} from './search.ts';

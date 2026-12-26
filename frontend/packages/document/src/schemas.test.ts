@@ -1,0 +1,41 @@
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import { validateXML } from 'xmllint-wasm';
+import { previewPage } from './export.ts';
+import { linePage, partPages, readerPage } from './fixtures.ts';
+import type { Page } from './page.ts';
+
+const schema = (name: string) =>
+	readFileSync(new URL(`../schemas/${name}`, import.meta.url), 'utf8');
+// ALTO names the schema it builds on by its address; the validator has no network and looks for a file.
+const alto = schema('alto-4-4.xsd').replace(
+	'http://www.loc.gov/standards/xlink/xlink.xsd',
+	'xlink.xsd',
+);
+const page = schema('page-2019-07-15.xsd');
+const xlink = [{ fileName: 'xlink.xsd', contents: schema('xlink.xsd') }];
+
+const { imageSize: _, ...unsized } = linePage();
+const seen = linePage();
+seen.lines[0]!.edited = true;
+seen.lines[1]!.checked = true;
+const pages: Record<string, Page> = {
+	'a page of reader blocks': readerPage(),
+	'a page of measured lines': linePage(),
+	'a page whose lines a person has seen to': seen,
+	'a page whose size is not known': unsized,
+	'the right page of an opening': partPages().right,
+	'a page that lay on its side': partPages().turned,
+	'an empty page': { name: 'tom.jpg', lines: [], groups: [], imageSize: { width: 10, height: 10 } },
+};
+
+it.each(Object.entries(pages))('%s is valid ALTO 4.4 and PAGE 2019-07-15', async (_name, given) => {
+	const validate = (format: 'alto' | 'page') =>
+		validateXML({
+			xml: [{ fileName: 'page.xml', contents: previewPage(given, format) ?? '' }],
+			schema: [format === 'alto' ? alto : page],
+			preload: format === 'alto' ? xlink : [],
+		});
+	expect((await validate('alto')).errors).toEqual([]);
+	expect((await validate('page')).errors).toEqual([]);
+});
