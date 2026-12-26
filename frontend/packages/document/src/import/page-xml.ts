@@ -1,0 +1,169 @@
+/** Reads PAGE XML, all versions of it: what Transkribus, eScriptorium and other transcription tools write. */
+import { classKey } from '../blocks.ts';
+import { type Rect } from '../page.ts';
+import {
+	pageOf,
+	placeIn,
+	pointsIn,
+	type ReadBlock,
+	type ReadLine,
+	sizeIn,
+	type Transcription,
+} from './blocks.ts';
+import { all, first, numberIn, type XmlNode } from './xml.ts';
+
+/** What PAGE calls the kinds of region, by this app's names. The others keep their own. */
+const CLASSES: Readonly<Record<string, string>> = {
+	paragraph: 'Text',
+	heading: 'Section-Header',
+	header: 'Page-Header',
+	footer: 'Page-Footer',
+	caption: 'Caption',
+	footnote: 'Footnote',
+	'toc-entry': 'TOC',
+};
+/** These say nothing. */
+const NONE = ['', 'default', 'other'];
+
+export function readPageXml(file: XmlNode): Transcription[] {
+	const page = first(file, 'Page');
+	if (!page) return [];
+	const models = all(first(file, 'Metadata'), 'MetadataItem').flatMap(({ attributes }) =>
+		attributes['type'] === 'processingStep' ? [attributes['value'] ?? ''] : [],
+	);
+	const model = models.length === 1 ? models[0] || null : null;
+	return [
+		{
+			picture: page.attributes['imageFilename']?.trim() || null,
+			number: null,
+			size: sizeIn(page, 'imageWidth', 'imageHeight'),
+			...pageOf(inOrder(page).flatMap((region) => blocksIn(region, model))),
+		},
+	];
+}
+
+/** Which place in the order the custom attribute of a region or a line gives it. */
+const indexIn = ({ attributes }: XmlNode): number | undefined => {
+	const [, index] = /readingOrder\s*\{[^}]*?index:\s*(\d+)/.exec(attributes['custom'] ?? '') ?? [];
+	return index === undefined ? undefined : Number(index);
+};
+
+/** The page's regions, in the order that the file gives, and those that it leaves out after them as they come. */
+function inOrder(page: XmlNode): XmlNode[] {
+	const named: string[] = [];
+	const walk = (node: XmlNode): void => {
+		const ref = node.attributes['regionRef'];
+		if (ref) named.push(ref);
+		const isIndexed = node.children.every((child) => numberIn(child, 'index') !== undefined);
+		const children = isIndexed
+			? node.children.toSorted((a, b) => numberIn(a, 'index')! - numberIn(b, 'index')!)
+			: node.children;
+		children.forEach(walk);
+	};
+	const order = first(page, 'ReadingOrder');
+	if (order) walk(order);
+	const place = new Map(named.map((id, i) => [id, i]));
+	const regions = page.children.filter(({ name }) => name.endsWith('Region'));
+	const placeOf = (region: XmlNode): number =>
+		place.get(region.attributes['id'] ?? '') ?? (order ? Infinity : (indexIn(region) ?? Infinity));
+	return regions.toSorted((a, b) =>
+		placeOf(a) < placeOf(b) ? -1 : placeOf(a) > placeOf(b) ? 1 : 0,
+	);
+}
+
+function blocksIn(region: XmlNode, model: string | null): ReadBlock[] {
+	const rect = placeIn(outlineOf(region))?.rect ?? null;
+	const inner = region.children.filter(({ name }) => name.endsWith('Region'));
+	if (region.name === 'TableRegion')
+		return [{ cls: 'Table', rect, model, lines: rowsIn([...all(region, 'TableCell'), ...inner]) }];
+	if (region.name !== 'TextRegion')
+		return [
+			...(/^(Image|Graphic)Region$/.test(region.name)
+				? [{ cls: 'Picture', rect, model, lines: [] }]
+				: []),
+			...inner.flatMap((child) => blocksIn(child, model)),
+		];
+	const lines = linesIn(region);
+	// Lines without places are written as the text of their region, one below the other. Its outline is then the page's.
+	const isWhole = lines.length === 0;
+	const isSomewhere = first(region, 'Coords')?.attributes['conf'] === '0';
+	const own = isWhole
+		? textOf(region)
+				.split('\n')
+				.map((text): ReadLine => ({ text, place: null, confidence: null }))
+		: lines;
+	return [
+		{ cls: classIn(region), rect: isWhole && isSomewhere ? null : rect, model, lines: own },
+		...inner.flatMap((child) => blocksIn(child, model)),
+	];
+}
+
+function classIn({ attributes }: XmlNode): string | null {
+	const [, said] = /structure\s*\{[^}]*?type:\s*([^;}]*)/.exec(attributes['custom'] ?? '') ?? [];
+	const word = (said ?? attributes['type'] ?? '').replace(/\\u([\da-f]{4})/gi, ' ').trim();
+	return NONE.includes(classKey(word)) ? null : (CLASSES[classKey(word)] ?? word);
+}
+
+function linesIn(region: XmlNode): ReadLine[] {
+	const lines = all(region, 'TextLine');
+	const isIndexed = lines.every((line) => indexIn(line) !== undefined);
+	return (isIndexed ? lines.toSorted((a, b) => indexIn(a)! - indexIn(b)!) : lines).map((line) => ({
+		text: textOf(line).replaceAll('\n', ' '),
+		place: placeIn(outlineOf(line)),
+		confidence: numberIn(bestIn(line), 'conf') ?? null,
+	}));
+}
+
+/** The rows of a table, a tab between two cells. */
+function rowsIn(cells: readonly XmlNode[]): ReadLine[] {
+	const rows: { texts: string[]; places: Rect[] }[] = [];
+	for (const cell of cells) {
+		const role = first(cell, 'Roles', 'TableCellRole');
+		const row = numberIn(cell, 'row') ?? numberIn(role, 'rowIndex') ?? 0;
+		const column = numberIn(cell, 'col') ?? numberIn(role, 'columnIndex') ?? 0;
+		const lines = linesIn(cell);
+		const text = lines.length > 0 ? lines.map((line) => line.text).join(' ') : textOf(cell);
+		const { texts, places } = (rows[row] ??= { texts: [], places: [] });
+		texts[column] = text.replace(/\s+/g, ' ').trim();
+		const place = placeIn(outlineOf(cell));
+		if (place) places.push(place.rect);
+	}
+	return rows.flatMap(({ texts, places }): ReadLine[] => {
+		const corners = places.flatMap(({ x, y, w, h }) => [
+			{ x, y },
+			{ x: x + w, y: y + h },
+		]);
+		const rect = placeIn(corners)?.rect;
+		const text = Array.from(texts, (cell) => cell ?? '').join('\t');
+		return [{ text, place: rect ? { rect, polygon: null } : null, confidence: null }];
+	});
+}
+
+const outlineOf = (node: XmlNode) => {
+	const coords = first(node, 'Coords');
+	const points = pointsIn(coords?.attributes['points']);
+	// As it was written until 2013.
+	return points.length > 0
+		? points
+		: all(coords, 'Point').map((point) => ({
+				x: numberIn(point, 'x') ?? 0,
+				y: numberIn(point, 'y') ?? 0,
+			}));
+};
+
+/** Of several readings of the same line, the one that the file puts first. */
+const bestIn = (node: XmlNode): XmlNode | undefined =>
+	all(node, 'TextEquiv').toSorted(
+		(a, b) => (numberIn(a, 'index') ?? 0) - (numberIn(b, 'index') ?? 0),
+	)[0];
+
+function textOf(node: XmlNode): string {
+	const best = bestIn(node);
+	const text = first(best, 'Unicode')?.text || first(best, 'PlainText')?.text;
+	return (
+		text ??
+		all(node, 'Word')
+			.map((word) => textOf(word).trim())
+			.join(' ')
+	);
+}

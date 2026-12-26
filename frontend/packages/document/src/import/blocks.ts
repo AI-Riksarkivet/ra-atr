@@ -1,0 +1,87 @@
+/** From the blocks that a file has to a page: the other way round from `writtenBlocks`. */
+import { classKey, type WrittenBlock, type WrittenLine } from '../blocks.ts';
+import { boundsOf, type Line, type LineGroup, type Point, type Rect, type Size } from '../page.ts';
+import { numberIn, type XmlNode } from './xml.ts';
+
+/** A page's text as it was found in a file. */
+export interface Transcription {
+	/** The file name of the picture that it says it was written from. */
+	picture: string | null;
+	/** Which page it is, in a file with several. */
+	number: number | null;
+	/** The size of the picture that its places are given for; null where it does not say. */
+	size: Size | null;
+	/** In reading order. A block without places for its single lines is one of a page reader's. */
+	groups: LineGroup[];
+	lines: Line[];
+}
+
+export type ReadLine = Omit<WrittenLine, 'id'>;
+export type ReadBlock = Omit<WrittenBlock, 'name' | 'lines'> & { lines: ReadLine[] };
+
+/** The groups and lines for these blocks. One without text is left out, but for a picture. */
+export function pageOf(blocks: readonly ReadBlock[]): Pick<Transcription, 'groups' | 'lines'> {
+	const lines: Line[] = [];
+	const groups = blocks.flatMap((block): LineGroup[] => {
+		const written = block.lines.filter(({ text }) => text.trim() !== '');
+		const isPicture = classKey(block.cls) === 'picture' && block.rect !== null;
+		if (written.length === 0 && !isPicture) return [];
+		// Where one of its lines has no place, the file says at most where the block is.
+		const isWhole = written.some(({ place }) => !place) || written.length === 0;
+		const rect =
+			block.rect ?? boundsOf(written.flatMap(({ place }) => (place ? [place.rect] : [])));
+		const own = written.map(({ text, place, confidence }, i): Line => {
+			const at = isWhole ? (rect ?? { x: 0, y: 0, w: 0, h: 0 }) : place!.rect;
+			const polygon = isWhole ? null : place!.polygon;
+			return {
+				id: lines.length + i,
+				bbox: { ...at, confidence: isWhole ? 0 : 1, ...(polygon && { polygon }) },
+				text: classKey(block.cls) === 'table' ? text.replace(/^ +| +$/g, '') : text.trim(),
+				confidence: confidence ?? 0,
+				complete: true,
+			};
+		});
+		lines.push(...own);
+		return [
+			{
+				id: '',
+				name: '',
+				lineIds: own.map(({ id }) => id),
+				collapsed: false,
+				...(isWhole && { reader: true }),
+				...(rect && { rect }),
+				...(block.cls && { blockClass: block.cls }),
+				...(block.model && { model: block.model }),
+			},
+		];
+	});
+	return { groups: groups.map((group, i) => ({ ...group, id: `group-${i + 1}` })), lines };
+}
+
+/** `x,y x,y` as today, and `x y x y` as in older files. */
+export function pointsIn(text: string | undefined): Point[] {
+	const numbers = (text?.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+	return Array.from({ length: numbers.length >> 1 }, (_, i) => ({
+		x: numbers[2 * i]!,
+		y: numbers[2 * i + 1]!,
+	}));
+}
+
+/** Where a line with this outline stands: the outline itself only where it is more than a box. */
+export function placeIn(points: readonly Point[]): ReadLine['place'] {
+	const rect = boundsOf(points.map((point) => ({ ...point, w: 0, h: 0 })));
+	if (!rect || rect.w <= 0 || rect.h <= 0) return null;
+	const isBox = points.every(
+		({ x, y }) =>
+			(x === rect.x || x === rect.x + rect.w) && (y === rect.y || y === rect.y + rect.h),
+	);
+	return { rect, polygon: isBox || points.length < 3 ? null : [...points] };
+}
+
+/** The size that these two attributes give. */
+export function sizeIn(node: XmlNode, width: string, height: string): Size | null {
+	const [w, h] = [numberIn(node, width), numberIn(node, height)];
+	return w && h ? { width: w, height: h } : null;
+}
+
+export const hasArea = (rect: Rect | null): rect is Rect => !!rect && rect.w > 0 && rect.h > 0;
