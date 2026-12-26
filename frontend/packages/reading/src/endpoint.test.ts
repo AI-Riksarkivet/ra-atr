@@ -761,22 +761,92 @@ describe('endpointReader', () => {
 	});
 
 	describe('takes a stream that ends without an error', () => {
-		const ended = async (...parts: string[]) => {
-			serve(stream(parts));
-			return (await reader().read(picture, asking)).finish;
+		const isThere = async () => json({ data: [] });
+		/** What comes of these parts, and how often the server was asked meanwhile whether it is there. */
+		const ended = async (
+			parts: readonly string[],
+			models: (init: RequestInit) => Promise<Response> = isThere,
+			{ signal } = asking,
+		) => {
+			let questions = 0;
+			vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+				if (!url.endsWith('/models')) return stream(isQuestion(init) ? PARTS : parts)();
+				questions++;
+				return models(init);
+			});
+			const { finish } = await reader().read(picture, { ...asking, signal });
+			return [finish, questions];
 		};
-
-		it('for cut off when nothing says why it ended', async () => {
-			expect(await ended(...PARTS.slice(0, 4))).toBe('length');
-			expect(await ended(...PARTS.slice(0, 4), 'data: [DONE]\n\n')).toBe('length');
-		});
+		const because = (finish_reason: string) => event({ choices: [{ delta: {}, finish_reason }] });
+		const UNSAID = PARTS.slice(0, 4);
 
 		it('for whole when it was done, however the server says so', async () => {
 			// Without a last mark, and with the reason in a part of its own.
-			expect(await ended(...PARTS.slice(0, 5))).toBe('stop');
-			const reason = event({ choices: [{ delta: {}, finish_reason: 'stop' }] });
-			expect(await ended(...PARTS.slice(0, 4), reason)).toBe('stop');
+			expect(await ended(PARTS.slice(0, 5))).toEqual(['stop', 0]);
+			for (const why of ['stop', 'eos_token'])
+				expect(await ended([...UNSAID, because(why)])).toEqual(['stop', 0]);
 		});
+
+		it.each(['length', 'abort', 'error', 'repetition', 'content_filter'])(
+			'for not whole when it ended for “%s”',
+			async (why) => {
+				expect(await ended([...UNSAID, because(why)])).toEqual(['length', 0]);
+			},
+		);
+
+		it('for not whole when nothing says why it ended, and the server is there', async () => {
+			expect(await ended(UNSAID)).toEqual(['length', 1]);
+			expect(await ended([...UNSAID, 'data: [DONE]\n\n'])).toEqual(['length', 1]);
+			// It has another answer now, or wants a key: somebody is there.
+			expect(await ended(UNSAID, async () => json({}, 404))).toEqual(['length', 1]);
+			expect(await ended(UNSAID, async () => json({}, 401))).toEqual(['length', 1]);
+		});
+
+		it.each([
+			['unreachable', () => Promise.reject(new TypeError('Load failed'))],
+			['busy', async () => json({}, 502)],
+			['busy', async () => json({}, 503)],
+		])('for none when the server is gone: %s', async (problem, models) => {
+			expect(await problemOf(ended(UNSAID, models))).toBe(problem);
+			// It had not written anything yet.
+			expect(await problemOf(ended([], models))).toBe(problem);
+		});
+
+		it('but asks no server whose answer came in one piece', async () => {
+			const asked = serve(() => json({ choices: [{ message: { content: 'text' } }] }));
+			expect((await reader().read(picture, asking)).finish).toBe('stop');
+			expect(asked.mock.calls.filter(([url]) => url.endsWith('/models'))).toEqual([]);
+		});
+
+		it('for one without a text when nothing came, and the server is there', async () => {
+			await expect(ended([])).rejects.toMatchObject({ problem: 'answer', message: 'no text' });
+		});
+
+		it('for one that was stopped, with what was written, when that is while it asks', async () => {
+			const stopped = new AbortController();
+			const models = (init: RequestInit) => {
+				queueMicrotask(() => stopped.abort());
+				return silent(init);
+			};
+			expect(await ended(UNSAID, models, { ...asking, signal: stopped.signal })).toEqual([
+				'stopped',
+				1,
+			]);
+		});
+	});
+
+	it('knows a whole answer that was cut off from one that is none', async () => {
+		const cutOff = () =>
+			new ReadableStream({
+				start(controller) {
+					controller.enqueue(new TextEncoder().encode('{"choices": [{"message"'));
+					controller.error(new TypeError('Load failed'));
+				},
+			});
+		serve(() => new Response(cutOff()));
+		expect(await problemOf(reader().read(picture, asking))).toBe('unreachable');
+		serve(() => new Response('{"choices": [{"message"'));
+		expect(await problemOf(reader().read(picture, asking))).toBe('answer');
 	});
 
 	describe('of a server that is there, but', () => {

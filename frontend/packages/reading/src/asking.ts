@@ -138,10 +138,10 @@ async function* partsOf(res: Response, { signal, heard }: Followed): AsyncGenera
 async function jsonOf(res: Response, signal?: AbortSignal | null): Promise<unknown> {
 	try {
 		return await res.json();
-	} catch {
-		// Stopped in the middle of the answer, or no answer of the kind.
+	} catch (error) {
+		// Stopped or cut off in the middle of the answer, or no answer of the kind.
 		signal?.throwIfAborted();
-		throw new EndpointError('answer', res.url);
+		throw new EndpointError(error instanceof SyntaxError ? 'answer' : 'unreachable', res.url);
 	}
 }
 

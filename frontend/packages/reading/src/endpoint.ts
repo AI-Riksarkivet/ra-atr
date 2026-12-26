@@ -8,7 +8,15 @@
  */
 import type { Looked } from '@ra-atr/document';
 import { type About, type Block, type Finish, splitBlocks } from './answer.ts';
-import { apiRoot, ask, askModel, base64, EndpointError, knock } from './asking.ts';
+import {
+	apiRoot,
+	ask,
+	askModel,
+	base64,
+	EndpointError,
+	knock,
+	type EndpointProblem,
+} from './asking.ts';
 import { answerOf, isDialect } from './dialect.ts';
 import { hasRunAwayOnPage } from './loops.ts';
 import { isOurs, type Manner, mannerOf, type Named, OURS } from './manners.ts';
@@ -133,6 +141,9 @@ export async function servedAt(address: string, key?: string): Promise<Served> {
 /** The text is given on this often at most: it need not come faster than it can be read. */
 const TEXT_EVERY_MS = 60;
 
+/** What is wrong with a server that is there no more. A proxy in front of it may still answer. */
+const GONE: ReadonlySet<EndpointProblem> = new Set(['unreachable', 'closed', 'busy']);
+
 /** How a server that refuses a request speaks of what it was asked for besides. One that does not say it means all. */
 const REFUSED: Readonly<Record<string, RegExp>> = {
 	logprobs: /logprob/i,
@@ -140,6 +151,15 @@ const REFUSED: Readonly<Record<string, RegExp>> = {
 	temperature: /temperature/i,
 	chat_template_kwargs: /chat_template_kwargs/i,
 };
+
+/** What servers say of an answer that ended before the model was done: it had no more room, or was broken off. */
+const NOT_DONE: ReadonlySet<string> = new Set([
+	'length',
+	'abort',
+	'error',
+	'repetition',
+	'content_filter',
+]);
 
 /** A small white picture, to find out what a server gives with an answer. */
 const NOTHING =
@@ -209,6 +229,19 @@ export function endpointReader(
 				const spokenOf = names.filter((name) => REFUSED[name]?.test(error.message));
 				refused = new Set([...refused, ...(spokenOf.length > 0 ? spokenOf : names)]);
 			}
+		}
+	}
+
+	/**
+	 * An answer has ended without a word on why. The server may be gone: a browser need not tell a stream that was cut off
+	 * from a whole one, and WebKit on Linux does not. This fails where it is.
+	 */
+	async function makeSureItIsThere(signal: AbortSignal): Promise<void> {
+		try {
+			await knock(root, key)(AbortSignal.any([signal, AbortSignal.timeout(8000)]));
+		} catch (error) {
+			signal.throwIfAborted();
+			if (GONE.has((error as EndpointError).problem)) throw error;
 		}
 	}
 
@@ -294,14 +327,19 @@ export function endpointReader(
 					tokens.push(...(choice.logprobs?.content ?? []));
 					where = choice.routed_experts ?? where;
 					isStreamed ||= !!choice.delta;
-					if (choice.finish_reason) finish = choice.finish_reason === 'length' ? 'length' : 'stop';
+					const why = choice.finish_reason;
+					if (why) finish = NOT_DONE.has(why) ? 'length' : 'stop';
 					const now = performance.now();
 					if (!written || now - shown < TEXT_EVERY_MS) continue;
 					shown = now;
 					onWritten(splitBlocks(answer(), about));
-					// Its connection is closed with this, and the server stops too.
-					if (hasRunAwayOnPage(written)) break;
+					if (hasRunAwayOnPage(written)) {
+						// Its connection is closed with this, and the server stops too.
+						finish = 'length';
+						break;
+					}
 				}
+				if (!finish && (isStreamed || written === undefined)) await makeSureItIsThere(signal);
 			} catch (error) {
 				// Stopped: what was written until then is kept.
 				if (!signal.aborted || !written) throw error;
@@ -309,8 +347,7 @@ export function endpointReader(
 			}
 			if (written === undefined) throw new EndpointError('answer', 'no text');
 			learnt ??= known;
-			// A stream can also end because what sent it has gone, or because the model had run away. Only a server that was
-			// done says why it ended.
+			// Only of a stream is it unknown whether it was whole when nothing says why it ended.
 			about.finish = finish ??= isStreamed ? 'length' : 'stop';
 
 			const raw = answer();
