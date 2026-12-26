@@ -13,6 +13,12 @@ function serve(answer: () => Response) {
 	return asked;
 }
 
+/** The answer of a server that says nothing: the ask only ends when it is ended. */
+const silent = ({ signal }: RequestInit) =>
+	new Promise<Response>((_, reject) => {
+		signal!.addEventListener('abort', () => reject(signal!.reason));
+	});
+
 const problemOf = (work: Promise<unknown>): Promise<EndpointProblem | 'none'> =>
 	work.then(
 		() => 'none',
@@ -453,12 +459,9 @@ describe('endpointReader', () => {
 
 		it('is asked by the next page when the one that asked is stopped', async () => {
 			const stopped = new AbortController();
-			const asked = vi.fn((_: string, init?: RequestInit) =>
-				init?.signal === stopped.signal
-					? new Promise<Response>((_, reject) => {
-							stopped.signal.onabort = () => reject(stopped.signal.reason);
-						})
-					: Promise.resolve(whole(LOOKED)()),
+			const answers = [silent, async () => whole(LOOKED)()];
+			const asked = vi.fn((_: string, init: RequestInit = {}) =>
+				(answers.length > 1 ? answers.shift()! : answers[0]!)(init),
 			);
 			vi.stubGlobal('fetch', asked);
 			const one = reader();
@@ -828,6 +831,105 @@ describe('endpointReader', () => {
 			serve(() => Object.assign(json({}, 503), { text }));
 			const read = reader().read(picture, { ...asking, signal: stopped.signal });
 			await expect(read).rejects.toMatchObject({ name: 'AbortError' });
+		});
+	});
+
+	describe('of a server that says nothing', () => {
+		const minutes = (n: number) => vi.advanceTimersByTimeAsync(60_000 * n);
+		const sleep = (seconds: number) =>
+			new Promise<void>((resolve) => void setTimeout(resolve, 1000 * seconds));
+		beforeEach(() => void vi.useFakeTimers());
+		afterEach(() => void vi.useRealTimers());
+
+		/** The page is answered with `page`, and the question whether it is there with `models`. */
+		const serveSlowly = (
+			page: (init: RequestInit) => Promise<Response>,
+			models: (init: RequestInit) => Promise<Response>,
+		) => {
+			const asked = vi.fn((url: string, init: RequestInit) => {
+				if (url.endsWith('/models')) return models(init);
+				return isQuestion(init) ? Promise.resolve(answer('x')()) : page(init);
+			});
+			vi.stubGlobal('fetch', asked);
+			return () => asked.mock.calls.filter(([url]) => url.endsWith('/models'));
+		};
+
+		it('waits while it is there, however long that takes', async () => {
+			const late = Promise.withResolvers<Response>();
+			const questions = serveSlowly(
+				() => late.promise,
+				async () => json({ data: [] }),
+			);
+			const read = reader({ key: 'secret' }).read(picture, asking);
+			await minutes(60.5);
+			expect(questions()).toHaveLength(60);
+			expect(questions()[0]).toEqual([
+				'http://localhost:8000/v1/models',
+				expect.objectContaining({
+					cache: 'no-store',
+					headers: { Authorization: 'Bearer secret' },
+				}),
+			]);
+			late.resolve(answer('at last')());
+			expect(textOf((await read).blocks)).toBe('at last');
+			await minutes(5);
+			expect(questions()).toHaveLength(60);
+		});
+
+		it('asks nothing beside while the answer comes, however slowly', async () => {
+			const questions = serveSlowly(async () => {
+				await sleep(50);
+				const body = new ReadableStream({
+					async pull(controller) {
+						await sleep(50);
+						const part = parts.shift();
+						if (part) controller.enqueue(new TextEncoder().encode(part));
+						else controller.close();
+					},
+				});
+				return new Response(body, { headers: { 'Content-Type': 'text/event-stream' } });
+			}, silent);
+			const parts = [...PARTS];
+			const read = reader().read(picture, asking);
+			await minutes(PARTS.length + 2);
+			expect((await read).blocks).toEqual([READ]);
+			expect(questions()).toEqual([]);
+		});
+
+		it('gives it up when it does not say that it is there either', async () => {
+			serveSlowly(silent, silent);
+			const problem = problemOf(reader().read(picture, asking));
+			await minutes(15.01);
+			expect(await problem).toBe('unreachable');
+		});
+
+		it('gives it up in the middle of an answer as well', async () => {
+			const begun = (init: RequestInit) => {
+				const body = new ReadableStream({
+					start(controller) {
+						controller.enqueue(new TextEncoder().encode(PARTS[1]));
+						// As a browser says it that does not pass the reason on.
+						init.signal!.onabort = () => controller.error(new DOMException('', 'AbortError'));
+					},
+				});
+				const headers = { 'Content-Type': 'text/event-stream' };
+				return Promise.resolve(new Response(body, { headers }));
+			};
+			serveSlowly(begun, () => Promise.reject(new TypeError('Failed to fetch')));
+			const problem = problemOf(reader().read(picture, asking));
+			await minutes(1.01);
+			expect(await problem).toBe('unreachable');
+		});
+
+		it('waits no more when it is stopped', async () => {
+			const stopped = new AbortController();
+			const questions = serveSlowly(silent, silent);
+			const read = reader().read(picture, { ...asking, signal: stopped.signal });
+			setTimeout(() => stopped.abort(), 90_000);
+			const ended = expect(read).rejects.toMatchObject({ name: 'AbortError' });
+			await minutes(2);
+			await ended;
+			expect(questions().map(([, { signal }]) => signal?.aborted)).toEqual([true]);
 		});
 	});
 

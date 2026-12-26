@@ -96,6 +96,56 @@ it.each([
 	expect((why as Failure).trouble).toBe(trouble);
 });
 
+describe('a server that says nothing', () => {
+	const seconds = (n: number) => vi.advanceTimersByTimeAsync(1000 * n);
+	/** What it was asked, and the answers that it still owes. */
+	let asked: string[];
+	let owed: ((answer: object) => void)[];
+	beforeEach(() => {
+		vi.useFakeTimers();
+		[asked, owed] = [[], []];
+		const silent = (url: string, { signal, cache }: RequestInit) =>
+			new Promise<Response>((resolve, reject) => {
+				asked.push([new URL(url).pathname, cache].filter(Boolean).join(' '));
+				owed.push((answer) => resolve(Response.json(answer)));
+				// As a browser says it that does not pass on why an ask was ended.
+				signal!.addEventListener('abort', () => reject(new DOMException('', 'AbortError')));
+			});
+		vi.stubGlobal('fetch', silent);
+		useGpuServer('http://silent.example');
+		return () => void vi.useRealTimers();
+	});
+
+	it('is given up after a quarter of an hour, and asked nothing more', async () => {
+		const lines = [1, 2].map((y) => gpuTranscribe(new Blob(['a scan']), line(y)).catch(failureOf));
+		await seconds(15 * 60);
+		expect(await Promise.all(lines)).toEqual([
+			expect.objectContaining({ trouble: 'unreachable' }),
+			expect.objectContaining({ trouble: 'unreachable' }),
+		]);
+		await seconds(5 * 60);
+		expect(asked).toEqual(['/upload-image', '/upload-image', '/health no-store']);
+	});
+
+	it('is there as long as it answers something', async () => {
+		const [one, other] = [1, 2].map(() => gpuTranscribe(new Blob(['a scan']), line(1)));
+		await seconds(50);
+		owed[0]!({ image_id: 'one' });
+		await seconds(50);
+		owed[2]!({ text: 'read' });
+		await expect(one).resolves.toEqual({ text: 'read' });
+		expect(asked).toEqual(['/upload-image', '/upload-image', '/transcribe']);
+		await seconds(50);
+		owed[1]!({ image_id: 'other' });
+		await seconds(5);
+		owed[3]!({ text: 'read too' });
+		await expect(other).resolves.toEqual({ text: 'read too' });
+		// All is answered.
+		await seconds(5 * 60);
+		expect(asked).toHaveLength(4);
+	});
+});
+
 describe('findGpuServer', () => {
 	const find = (health: unknown) => {
 		vi.stubGlobal('fetch', async (url: string) =>

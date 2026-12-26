@@ -45,6 +45,7 @@ export { askLeave, asksFirst, barTo, besides } from './own-network.ts';
 export { PAGE_READERS, titleOf } from './page-readers.ts';
 export type { Pictures } from './pictures.ts';
 export { classOfOpen, textLines } from './text.ts';
+export { Silence } from './silence.ts';
 export type { Pixels } from './thumbnail.ts';
 export {
 	lookedAt,

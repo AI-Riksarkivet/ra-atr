@@ -1,14 +1,19 @@
 /** The client of this project's GPU server, which runs the line pipeline's models on a graphics card of its own. */
-import { besides, EndpointError, reach } from '@ra-atr/reading';
+import { besides, EndpointError, reach, Silence } from '@ra-atr/reading';
 import { upright } from './library/pictures.ts';
 import type { Rect } from './types.ts';
 
+const silenceOf = (address: string): Silence =>
+	new Silence((signal) => reach(`${address}/health`, { signal, cache: 'no-store' }));
+
 /** The server that reads now; '' for none. */
 let base = '';
+let silence = silenceOf(base);
 
 /** Read on the server at this address from now on; '' for the models in this browser. */
 export function useGpuServer(address: string): void {
 	base = address.replace(/\/$/, '');
+	silence = silenceOf(base);
 	uploads = new WeakMap();
 }
 
@@ -43,11 +48,17 @@ export async function findGpuServer(address: string): Promise<string | null> {
 export const LOCAL_GPU_SERVERS = ['/gpu', 'http://localhost:8080', 'http://127.0.0.1:8080'];
 
 async function post(path: string, body: FormData, signal?: AbortSignal): Promise<Response> {
-	const answer = await reach(`${base}${path}`, { method: 'POST', body, signal });
-	// It is not about what was asked: the server is starting, or a proxy answers for one that is gone.
-	if ([502, 503, 504].includes(answer.status))
-		throw new EndpointError('busy', `GPU ${path} failed: ${answer.status}`);
-	return answer;
+	const followed = silence.follow(signal);
+	try {
+		const answer = await reach(`${base}${path}`, { method: 'POST', body, signal: followed.signal });
+		followed.heard();
+		// It is not about what was asked: the server is starting, or a proxy answers for one that is gone.
+		if ([502, 503, 504].includes(answer.status))
+			throw new EndpointError('busy', `GPU ${path} failed: ${answer.status}`);
+		return answer;
+	} finally {
+		followed.end();
+	}
 }
 
 /** The server's name for a picture that it has been sent. A page has another picture once it is cut or cropped. */

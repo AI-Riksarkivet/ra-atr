@@ -14,8 +14,9 @@ import {
 	type Point,
 	type Rect,
 } from '@ra-atr/document';
-import { apiRoot, askModel, base64, EndpointError } from './asking.ts';
+import { apiRoot, askModel, base64, EndpointError, knock } from './asking.ts';
 import type { Pictures } from './pictures.ts';
+import { Silence } from './silence.ts';
 import { textLines } from './text.ts';
 
 /** A model that a server offers. */
@@ -156,6 +157,8 @@ export function protocolReader(
 	{ url, key, model }: { url: string; key?: string; model: ServedModel },
 	{ smaller, upright }: Pictures,
 ): ProtocolReader {
+	const root = apiRoot(url);
+	const silence = new Silence(knock(root, key));
 	return {
 		...model,
 		async read(picture, { id, box, signal }) {
@@ -171,12 +174,10 @@ export function protocolReader(
 				item: { id, content: { kind: 'image', mime: sent.type, data: await base64(sent) } },
 				...(prompts && { prompts }),
 			};
+			let answer: { proposals?: Proposal[] } | null | undefined;
 			// It comes whole.
-			const { value } = await askModel(`${apiRoot(url)}/proposals`, asked, {
-				key,
-				signal,
-			}).next();
-			const answer = value as { proposals?: Proposal[] } | null;
+			for await (const whole of askModel(`${root}/proposals`, asked, { key, signal, silence }))
+				answer = whole as typeof answer;
 			if (!Array.isArray(answer?.proposals)) throw new EndpointError('answer', 'no proposals');
 			return blocksOf(answer.proposals, box);
 		},

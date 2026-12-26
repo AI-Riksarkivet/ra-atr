@@ -234,6 +234,30 @@ describe('protocolReader', () => {
 		await expect(read).rejects.toMatchObject({ name: 'AbortError' });
 	});
 
+	it('gives up a server that says nothing, not even whether it is there', async () => {
+		vi.useFakeTimers();
+		const asked = vi.fn(
+			(_: string, { signal }: RequestInit) =>
+				new Promise<Response>((_, reject) => {
+					signal!.addEventListener('abort', () => reject(signal!.reason));
+				}),
+		);
+		vi.stubGlobal('fetch', asked);
+		const one = reader();
+		// Both are asked of one server: it is asked once.
+		const reads = [1, 2].map(() => one.read(picture, asking));
+		const ended = Promise.all(
+			reads.map((read) => expect(read).rejects.toMatchObject({ problem: 'unreachable' })),
+		);
+		await vi.advanceTimersByTimeAsync(15 * 60_000);
+		await ended;
+		expect(asked.mock.calls.map(([url]) => new URL(url).pathname)).toEqual([
+			'/v1/proposals',
+			'/v1/proposals',
+			'/v1/models',
+		]);
+	});
+
 	it('says what the server says is wrong', async () => {
 		serve(() => json({ status: 422, detail: 'the picture is not one' }, { status: 422 }));
 		await expect(reader().read(picture, asking)).rejects.toThrow('the picture is not one (422)');

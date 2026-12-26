@@ -1,6 +1,7 @@
 /** Asking a server that a person has connected, whichever kind it is: its address, its key, and what can go wrong. */
 import { toBase64 } from '@ra-atr/document';
 import { barTo, besides, type Bar } from './own-network.ts';
+import type { Followed, Silence } from './silence.ts';
 
 /** Why a server cannot be used, for the interface to say in words. */
 export type EndpointProblem =
@@ -69,6 +70,8 @@ interface Ask {
 	key?: string | undefined;
 	headers?: Readonly<Record<string, string>> | undefined;
 	signal: AbortSignal;
+	/** The server's, for all that is asked of it. */
+	silence: Silence;
 	/** Called each time that the server is too busy for it. */
 	onbusy?: (() => void) | undefined;
 }
@@ -80,28 +83,33 @@ interface Ask {
 export async function* askModel(
 	url: string,
 	body: object,
-	{ key, headers, signal, onbusy }: Ask,
+	{ key, headers, signal, silence, onbusy }: Ask,
 ): AsyncGenerator<unknown> {
 	const init = {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json', ...headers },
-		signal,
 		body: JSON.stringify(body),
 	};
 	for (let attempt = 1; ; attempt++) {
+		const followed = silence.follow(signal);
+		let wait: number | undefined;
 		try {
-			return yield* partsOf(await send(url, key, init), signal);
+			const res = await send(url, key, { ...init, signal: followed.signal });
+			return yield* partsOf(res, followed);
 		} catch (error) {
-			const wait = error instanceof EndpointError ? error.retryAfter : undefined;
+			wait = error instanceof EndpointError ? error.retryAfter : undefined;
 			if (wait !== undefined) onbusy?.();
 			if (wait === undefined || attempt === BUSY_TRIES) throw error;
-			await sleep(Math.min(60, wait || BUSY_SECONDS), signal);
+		} finally {
+			followed.end();
 		}
+		await sleep(Math.min(60, wait || BUSY_SECONDS), signal);
 	}
 }
 
 /** The parts of an answer: the data of its server-sent events, or the whole of it. */
-async function* partsOf(res: Response, signal: AbortSignal): AsyncGenerator<unknown> {
+async function* partsOf(res: Response, { signal, heard }: Followed): AsyncGenerator<unknown> {
+	heard();
 	if (!res.body || !res.headers.get('Content-Type')?.startsWith('text/event-stream'))
 		return yield await jsonOf(res, signal);
 	const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -109,6 +117,7 @@ async function* partsOf(res: Response, signal: AbortSignal): AsyncGenerator<unkn
 		let rest = '';
 		for (;;) {
 			const { done, value } = await reader.read();
+			heard();
 			const lines = (rest + (value ?? '')).split('\n');
 			rest = done ? '' : lines.pop()!;
 			for (const line of lines) {
@@ -153,12 +162,20 @@ async function detailOf(res: Response): Promise<string> {
 export const ask = async (url: string, key: string | undefined, init: RequestInit = {}) =>
 	jsonOf(await send(url, key, init), init.signal);
 
+/** Knock at a server that says nothing: it is asked for its models, which every one can name at once. */
+export const knock =
+	(root: string, key: string | undefined) =>
+	(signal: AbortSignal): Promise<unknown> =>
+		ask(`${root}/models`, key, { signal, cache: 'no-store' });
+
 /** `fetch`, from a server that a person has connected: what is in the way is an `EndpointError`. */
 export async function reach(url: string, init: RequestInit = {}): Promise<Response> {
 	try {
 		return await fetch(url, { ...init, ...besides(url) });
 	} catch (error) {
 		const { name } = error as Error;
+		// The server is known to be gone already, whatever the browser calls it.
+		if (init.signal?.reason instanceof EndpointError) throw init.signal.reason;
 		if (name === 'AbortError') throw error;
 		const isThere = async () => name !== 'TimeoutError' && (await answers(url));
 		throw new EndpointError(

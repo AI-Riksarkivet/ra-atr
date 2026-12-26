@@ -8,7 +8,7 @@
  */
 import type { Looked } from '@ra-atr/document';
 import { type About, type Block, type Finish, splitBlocks } from './answer.ts';
-import { apiRoot, ask, askModel, base64, EndpointError } from './asking.ts';
+import { apiRoot, ask, askModel, base64, EndpointError, knock } from './asking.ts';
 import { answerOf, isDialect } from './dialect.ts';
 import { hasRunAwayOnPage } from './loops.ts';
 import { isOurs, type Manner, mannerOf, type Named, OURS } from './manners.ts';
@@ -16,6 +16,7 @@ import { servedModels, type ServedModel } from './model-protocol.ts';
 import { titleOf } from './page-readers.ts';
 import type { Pictures } from './pictures.ts';
 import { askForLooks, looksIn } from './served-looks.ts';
+import { Silence } from './silence.ts';
 import { readerWords, spansIn, type ReaderWord } from './words.ts';
 
 /** Something that reads a picture and gives the blocks of text on it. */
@@ -172,7 +173,9 @@ export function endpointReader(
 	{ url, key, words, onbusy, ...named }: Endpoint,
 	{ sizeOf, smaller, upright }: Pictures,
 ): EndpointReader {
-	const address = `${apiRoot(url)}/chat/completions`;
+	const root = apiRoot(url);
+	const address = `${root}/chat/completions`;
+	const silence = new Silence(knock(root, key));
 	const model = named.name;
 	const other = mannerOf(named, words);
 	/** What the server has refused to give besides an answer. */
@@ -190,7 +193,7 @@ export function endpointReader(
 		signal: AbortSignal,
 		headers?: Record<string, string>,
 	): AsyncGenerator<Part> {
-		const how = { key, headers, signal, onbusy };
+		const how = { key, headers, signal, silence, onbusy };
 		let refused = without;
 		for (;;) {
 			const taken = Object.entries(besides).filter(([name]) => !refused.has(name));
@@ -228,7 +231,7 @@ export function endpointReader(
 		const { body, headers } = askForLooks();
 		const asked = { model, ...OURS.ask(NOTHING, false), ...OURS.besides, ...body, max_tokens: 1 };
 		try {
-			const how = { key, headers, signal, onbusy };
+			const how = { key, headers, signal, silence, onbusy };
 			for await (const part of askModel(address, asked, how) as AsyncGenerator<Part>) {
 				const choice = part?.choices?.[0];
 				learnt = {
