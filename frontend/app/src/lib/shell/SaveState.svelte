@@ -11,6 +11,7 @@
 	const state = $derived.by((): { tone: StatusMarkTone; words: string; why?: string } => {
 		if (!library.keeps)
 			return { tone: 'warning', words: t('kept.nowhere'), why: t('kept.nowhere.why') };
+		if (library.isCopying) return { tone: 'accent', words: t('kept.saving') };
 		if (!serverCopy.on || volume.kind !== 'archive') {
 			const why = library.mayBeCleared ? t('kept.here.why') : undefined;
 			return { tone: 'success', words: t('kept.here'), why };

@@ -435,6 +435,17 @@ describe('a volume that was saved as a file', () => {
 	});
 });
 
+it('has all files that were opened before it makes small pictures of them, which takes far longer', async () => {
+	// The visit breaks off before the first of those is made.
+	vi.stubGlobal('createImageBitmap', () => new Promise(() => {}));
+	const { library } = await open();
+	const files = ['a', 'b', 'c'].map((name) => new File([name], `${name}.jpg`));
+	const volume = library.addFiles(files.map((file) => ({ file, pages: 1 })));
+	await done();
+	expect([...db.pictures.keys()]).toEqual([1, 2, 3].map((number) => `${volume.id}/${number}`));
+	expect([library.isCopying, library.isTakingIn(volume)]).toEqual([false, true]);
+});
+
 it('a volume that is closed while its pictures are copied leaves nothing behind', async () => {
 	const { library } = await open();
 	const files = ['a', 'b'].map((name) => new File([name], `${name}.jpg`));

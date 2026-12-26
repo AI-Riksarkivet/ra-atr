@@ -25,10 +25,12 @@ const { db, shelf, pictureOf, smallOf } = vi.hoisted(() => {
 		keepScans: async (scans: readonly KeptScan[]) => {
 			for (const scan of scans) db.scans.set(`${scan.volumeId}/${scan.pageNumber}`, scan);
 		},
-		keepPicture: vi.fn(async (id: string, number: number, picture?: Blob, thumb?: Blob) => {
-			if (picture) db.pictures.set(`${id}/${number}`, picture);
-			if (thumb) db.thumbs.set(`${id}/${number}`, thumb);
+		keepPicture: vi.fn(async (id: string, number: number, picture: Blob) => {
+			db.pictures.set(`${id}/${number}`, picture);
 		}),
+		keepThumb: async (id: string, number: number, thumb: Blob) => {
+			db.thumbs.set(`${id}/${number}`, thumb);
+		},
 		remove: async () => {},
 	};
 	const nameOf = (file: Blob, page: number) => `${(file as File).name}, page ${page}`;
@@ -225,10 +227,7 @@ describe('a file of several pages', () => {
 		]);
 		expect(smallOf.mock.calls.map(([, page]) => page)).toEqual([2, 3]);
 		// Safari loses a file that is written over with itself.
-		expect(shelf.keepPicture.mock.calls.map(([, , picture]) => picture)).toEqual([
-			undefined,
-			undefined,
-		]);
+		expect(shelf.keepPicture).not.toHaveBeenCalled();
 	});
 
 	it('is had from the browser as soon as that has it: the person may move their own', async () => {

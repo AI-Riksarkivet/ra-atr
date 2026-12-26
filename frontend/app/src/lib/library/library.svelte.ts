@@ -716,7 +716,25 @@ class Library {
 		const isKept = this.#keepVolume(volume);
 		for (const [page] of byScan(volume.pages)) this.keep(page);
 		await isKept;
+		await this.#copy(volume, files);
 		await this.#makeSmall(volume);
+	}
+
+	/**
+	 * Have the files on the shelf before anything is made of them: whatever is not there is gone if the visit breaks off,
+	 * and the small pictures of a thousand scans take a minute, their files two seconds.
+	 */
+	async #copy(volume: Volume, files: ReadonlyMap<number, Blob>): Promise<void> {
+		for (const [number, file] of files) {
+			const id = scanId(volume.id, number);
+			// Closed meanwhile; there may be another one with its id by now.
+			if (this.#files.get(id) !== file) break;
+			await this.#put(`${id} file`, async (shelf) => {
+				await shelf.keepPicture(volume.id, number, file);
+				// It is had from the shelf from now on, so that a volume's pictures do not all stay in memory.
+				if (this.#files.get(id) === file) this.#files.delete(id);
+			});
+		}
 	}
 
 	/** The last visit may have ended before all scans had their small pictures. */
@@ -725,7 +743,7 @@ class Library {
 		for (const volume of this.volumes.slice()) await this.#makeSmall(volume);
 	}
 
-	/** Make the small picture of each scan that has none, one after the other; its file is kept with it. */
+	/** Make the small picture of each scan that has none, one after the other. */
 	async #makeSmall(volume: Volume): Promise<void> {
 		this.#taking.add(volume);
 		// Some are made into two pages while this goes on.
@@ -736,21 +754,18 @@ class Library {
 			const small = await smallOf(file, page, THUMB_HEIGHT).catch(whyNotDrawn);
 			// Closed meanwhile; there may be another one with its id by now.
 			if (this.#pages.get(scan.id) !== scan) break;
-			const picture = small instanceof Error ? undefined : small.picture;
 			if (small instanceof Error) {
 				noPicture(small);
 				scan.imageError = small.message;
 			} else {
-				scan.imageSize ??= small.full;
-				const thumbUrl = URL.createObjectURL(small.picture);
+				const { full, picture } = small;
+				scan.imageSize ??= full;
+				const thumbUrl = URL.createObjectURL(picture);
 				for (const each of this.pagesBeside(scan)) each.thumbUrl = thumbUrl;
+				await this.#put(`${scan.id} small`, (shelf) =>
+					shelf.keepThumb(volume.id, scan.pageNumber, picture),
+				);
 			}
-			const own = this.#files.get(scan.id);
-			await this.#put(`${scan.id} picture`, async (shelf) => {
-				await shelf.keepPicture(volume.id, scan.pageNumber, own, picture);
-				// It is had from the shelf from now on, so that a volume's pictures do not all stay in memory.
-				if (this.#files.get(scan.id) === own) this.#files.delete(scan.id);
-			});
 			this.keepFound(scan);
 		}
 		this.#taking.delete(volume);

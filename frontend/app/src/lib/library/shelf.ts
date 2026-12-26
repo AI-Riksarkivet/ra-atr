@@ -139,12 +139,13 @@ export class Shelf {
 		});
 	}
 
-	/** Keep a scan's file, where it has one of its own, and the small picture where one could be made. */
-	keepPicture(volumeId: string, number: number, picture?: Blob, thumb?: Blob): Promise<void> {
-		return this.#write(['pictures', 'thumbs'], ([pictures, thumbs]) => {
-			if (picture) pictures.put(picture, [volumeId, number]);
-			if (thumb) thumbs.put(thumb, [volumeId, number]);
-		});
+	/** Keep a file that was opened, by the first of its scans. */
+	keepPicture(volumeId: string, number: number, picture: Blob): Promise<void> {
+		return this.#write(['pictures'], ([pictures]) => pictures.put(picture, [volumeId, number]));
+	}
+
+	keepThumb(volumeId: string, number: number, thumb: Blob): Promise<void> {
+		return this.#write(['thumbs'], ([thumbs]) => thumbs.put(thumb, [volumeId, number]));
 	}
 
 	remove(volumeId: string): Promise<void> {
