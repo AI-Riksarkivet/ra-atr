@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	downloadAndCacheModel,
+	downloadToFolder,
 	forget,
 	howMuchIsKept,
 	keptSize,
@@ -8,7 +9,7 @@ import {
 	PART,
 	type DownloadProgress,
 } from './model-cache.ts';
-import { browserCaches } from './stores.fixtures.ts';
+import { browserCaches, desktopFolder } from './stores.fixtures.ts';
 
 /** The bytes 0, 1, 2, ... (mod 251): a part in the wrong place shows. */
 function file(length: number): Uint8Array<ArrayBuffer> {
@@ -274,6 +275,108 @@ describe('downloadAndCacheModel', () => {
 		await expect(downloadAndCacheModel(URL_, 'decoder', () => {})).rejects.toThrow(said);
 		expect(fetch).toHaveBeenCalledTimes(2);
 		expect(browser.names()).toEqual([]);
+	});
+});
+
+describe("downloadToFolder, in the desktop app's", () => {
+	let desktop: ReturnType<typeof desktopFolder>;
+
+	/** The models' server, and the folder beside it. */
+	function servers(...how: Parameters<typeof server>) {
+		const state = server(...how);
+		const { fetch } = globalThis;
+		vi.stubGlobal('fetch', (url: string, init?: RequestInit) =>
+			url.startsWith('models:') ? desktop.answer(url, init) : fetch(url, init),
+		);
+		return state;
+	}
+
+	beforeEach(() => {
+		desktop = desktopFolder();
+		vi.stubGlobal('location', { protocol: 'tauri:' });
+		vi.stubGlobal('XMLHttpRequest', desktop.Request);
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+	});
+
+	it.each([
+		['over the border between two parts', PART - 3, PART + 5],
+		['of the last part', 2 * PART + 10, LARGE.length],
+		['of all parts', 0, LARGE.length],
+		['of none', 7, 7],
+	])('gives the bytes %s, to a worker at once', async (_, from, to) => {
+		servers({ [URL_]: LARGE });
+		const got = (await downloadToFolder(URL_, 'decoder', () => {}))!;
+		expect([got.size, got.fromCache]).toEqual([LARGE.length, false]);
+		expect(same((await got.read(from, to)).buffer, LARGE.subarray(from, to))).toBe(true);
+		expect(same(got.readNow(from, to).buffer, LARGE.subarray(from, to))).toBe(true);
+	});
+
+	it('says how far the download is', async () => {
+		servers({ [URL_]: LARGE });
+		const progress: DownloadProgress[] = [];
+		await downloadToFolder(URL_, 'decoder', (p) => progress.push(p));
+		expect(progress.at(-1)).toMatchObject({ loaded: LARGE.length, percent: 100 });
+	});
+
+	it('finds a file that is there, without its server and without reading it', async () => {
+		servers({ [URL_]: LARGE });
+		await downloadToFolder(URL_, 'decoder', () => {});
+		servers({});
+		desktop.given.most = 0;
+		const progress: DownloadProgress[] = [];
+		const again = (await downloadToFolder(URL_, 'decoder', (p) => progress.push(p)))!;
+		expect(again.fromCache).toBe(true);
+		expect(progress.map((p) => p.percent)).toEqual([100]);
+		expect(desktop.given.most).toBeLessThan(1000);
+		expect(same(again.readNow(PART, PART + 9).buffer, LARGE.subarray(PART, PART + 9))).toBe(true);
+	});
+
+	it.each([
+		['shorter', 7],
+		['empty', 0],
+		['longer', PART + 1],
+	])('fetches a part again that is %s than it was', async (_, length) => {
+		const { asked } = servers({ [URL_]: LARGE });
+		await downloadToFolder(URL_, 'decoder', () => {});
+		const second = [...desktop.files.keys()].find((name) => name.includes(`bytes=${PART}-`))!;
+		desktop.files.set(second, file(length).buffer);
+		asked.length = 0;
+		const got = (await downloadToFolder(URL_, 'decoder', () => {}))!;
+		expect(asked).toEqual([`bytes=${PART}-${2 * PART - 1}`]);
+		expect(same(got.readNow(0, LARGE.length).buffer, LARGE)).toBe(true);
+	});
+
+	it('fetches nothing where there is no room for it', async () => {
+		const { asked } = servers({ [URL_]: LARGE });
+		desktop.room.left = 0;
+		expect(await downloadToFolder(URL_, 'decoder', () => {})).toBeNull();
+		expect(asked).toEqual([]);
+		expect(desktop.files.size).toBe(0);
+	});
+
+	it('leaves nothing of a file that there was no room for in the end', async () => {
+		servers({ [URL_]: LARGE });
+		desktop.room.left = 2;
+		expect(await downloadToFolder(URL_, 'decoder', () => {})).toBeNull();
+		expect(desktop.files.size).toBe(0);
+	});
+
+	it('leaves a file to others that cannot be had in parts', async () => {
+		servers({ [URL_]: LARGE }, { ranges: false });
+		expect(await downloadToFolder(URL_, 'decoder', () => {})).toBeNull();
+	});
+
+	it('says so when a part is gone while the file is in use', async () => {
+		servers({ [URL_]: LARGE });
+		const got = (await downloadToFolder(URL_, 'decoder', () => {}))!;
+		await forget([URL_]);
+		expect(() => got.readNow(0, 5)).toThrow('is gone');
+		await expect(got.read(0, 5)).rejects.toThrow('is gone');
 	});
 });
 

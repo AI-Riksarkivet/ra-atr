@@ -217,17 +217,22 @@ vision encoder there. `frontend/app/src/lib/reader-size.ts` scales such a page d
 was measured to fit (the page then says at which size it was read); small handwriting reads worse at that size.
 
 The files (about 1.4 GB for each reader) are downloaded in parallel ranges and kept in the browser's origin private file
-system (folders `htr-packs` and `nemotron-parse`), not in Cache Storage. The desktop app on Linux keeps them where it keeps
-the line models' (`reader/pack-files.ts`). A download cut off by the network is tried again; the files that arrived whole
-are not fetched twice. A reader that is here in full, its tokenizer with it, also starts when
-Hugging Face does not answer: its addresses are pinned to a revision, so what is kept of them cannot be out of date.
+system (folders `htr-packs` and `nemotron-parse`), not in Cache Storage. The desktop app on Linux keeps them where it
+keeps the line models', in parts as those (`reader/pack-files.ts`). A download cut off by the network is tried again;
+the files that arrived whole are not fetched twice. A reader that is here in full, its tokenizer with it, also starts
+when Hugging Face does not answer: its addresses are pinned to a revision, so what is kept of them cannot be out of
+date.
 
-In a browser the large files are never in memory as a whole, unless the disk has no room for them. What arrives is written
-to its place on the disk at once (`download.ts`). The runtime is handed something that looks like the file and reads a part
-of it when that is asked for (`weights.ts`). The decoder and the drafter compute in single precision, but most of their
-weights are stored in half. The published graphs widen them with nodes of their own, and the runtime then holds both. The
-graphs in `frontend/app/static/` ask for the same weights in single precision instead, as a second file. There is no such
-file: the page makes each part of it when it is asked for.
+The large files are never in memory as a whole, unless the disk has no room for them. What arrives is written to its place
+on the disk at once (`download.ts`, and `downloadToFolder` in `model-cache.ts` for the desktop app on Linux). The runtime is
+handed something that looks like the file and reads a part of it when that is asked for (`weights.ts`). On Linux the
+desktop app could not do without: on a computer with 16 GB, WebKit ends a page that takes 8 GB. With the files whole in
+memory it came to more than that after a download, and without them it takes about 6 GB.
+
+The decoder and the drafter compute in single precision, but most of their weights are stored in half. The published
+graphs widen them with nodes of their own, and the runtime then holds both. The graphs in `frontend/app/static/` ask for
+the same weights in single precision instead, as a second file. There is no such file: the page makes each part of it
+when it is asked for.
 
 ### The page in steps
 

@@ -3,17 +3,20 @@
  *
  * A browser keeps them whole, in its private file system (download.ts). WebKitGTK, the desktop app's window on Linux,
  * gives a page one gigabyte for all that it keeps, and one model is larger. There they are in the app's own folder, in
- * parts, as the line models' are (model-cache.ts).
+ * parts, as the line models' are (model-cache.ts). In both the runtime reads them from the disk piece by piece: beside
+ * its own copy there is not always room for another.
  */
 import {
 	downloadAndCacheModel,
+	downloadToFolder,
 	forget,
 	howMuchIsKept,
 	keepText,
 	keptSize,
 	keptText,
+	type ModelFile,
 } from '../model-cache';
-import { hasFolder } from '../model-store';
+import { modelFolder } from '../model-store';
 import {
 	CONNECTIONS,
 	Pool,
@@ -42,7 +45,7 @@ export async function packFiles(
 	{ keeps, allocate }: { keeps: boolean; allocate: (size: number) => ArrayBuffer },
 ): Promise<PackFiles> {
 	const pool = new Pool(CONNECTIONS);
-	const isInFolder = keeps && (await hasFolder());
+	const isInFolder = keeps && (await modelFolder()) !== null;
 	const store = keeps && !isInFolder ? await openStore(name) : undefined;
 	const asUsual: PackFiles = {
 		expect: async () => {},
@@ -51,6 +54,13 @@ export async function packFiles(
 		get: (file, onBytes) => download(file, { pool, store, allocate, onBytes }),
 	};
 	return isInFolder ? inFolder(name, asUsual) : asUsual;
+}
+
+/** A file that the folder does not take. */
+function inMemory(buffer: ArrayBuffer): ModelFile {
+	const bytes = new Uint8Array(buffer);
+	const some = (from: number, to: number) => bytes.subarray(from, to);
+	return { size: bytes.length, fromCache: false, read: async (from, to) => some(from, to), readNow: some };
 }
 
 /** What came with the app is not kept a second time. */
@@ -80,19 +90,19 @@ function inFolder(name: string, asUsual: PackFiles): PackFiles {
 			const { url } = file;
 			if (!isFetched(url)) return asUsual.get(file, onBytes);
 			const started = performance.now();
-			const fromCache = (await keptSize(url)) !== null;
 			let before = 0;
-			const bytes = new Uint8Array(
-				await downloadAndCacheModel(url, name, ({ loaded }) => {
-					onBytes(loaded - before);
-					before = loaded;
-				}),
-			);
+			const count = ({ loaded }: { loaded: number }) => {
+				onBytes(loaded - before);
+				before = loaded;
+			};
+			const { size, read, readNow, fromCache } =
+				(await downloadToFolder(url, name, count)) ??
+				inMemory(await downloadAndCacheModel(url, name, count));
 			const kept = (await keptSize(url)) !== null;
 			return {
-				size: bytes.byteLength,
-				read: async (from, to) => bytes.subarray(from, to),
-				readNow: (from, to) => bytes.subarray(from, to),
+				size,
+				read: (from = 0, to = size) => read(from, to),
+				readNow: (from = 0, to = size) => readNow(from, to),
 				fromCache,
 				chunks: 0,
 				kept,
@@ -111,7 +121,7 @@ const listOf = async (name: string): Promise<string[]> =>
 
 /** How much of the model that is kept as `name`, and is so many bytes large, is on this computer. */
 export async function howMuchOfPack(name: string, size: number): Promise<'all' | 'some' | 'none'> {
-	if (await hasFolder()) {
+	if (await modelFolder()) {
 		const files = await listOf(name);
 		return files.length > 0 ? howMuchIsKept(files) : 'none';
 	}
@@ -131,7 +141,7 @@ export async function howMuchOfPack(name: string, size: number): Promise<'all' |
 
 /** Remove the model that is kept as `name` from this computer. */
 export async function forgetPack(name: string): Promise<void> {
-	if (await hasFolder()) return forget([...(await listOf(name)), nameOfList(name)]);
+	if (await modelFolder()) return forget([...(await listOf(name)), nameOfList(name)]);
 	const root = await navigator.storage.getDirectory();
 	await root.removeEntry(name, { recursive: true }).catch(() => {});
 }

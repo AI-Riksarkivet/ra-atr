@@ -34,6 +34,19 @@ it('is the folder of the desktop app where that has one', async () => {
 	expect(files.size).toBe(0);
 });
 
+it('gives some of a file of that folder, and to a worker at once', async () => {
+	const { answer, Request } = desktopFolder();
+	vi.stubGlobal('fetch', answer);
+	vi.stubGlobal('XMLHttpRequest', Request);
+	vi.stubGlobal('location', { protocol: 'tauri:' });
+	const { modelFolder } = await import('./model-store.ts');
+	const folder = (await modelFolder())!;
+	await folder.put(PART, bytes);
+	expect(new Uint8Array((await folder.get(PART, 1, 3))!)).toEqual(bytes.slice(1));
+	expect(new Uint8Array(folder.getNow(PART, 0, 2)!)).toEqual(bytes.slice(0, 2));
+	expect(folder.getNow(`${PART}0`, 0, 2)).toBeNull();
+});
+
 it('says so when the computer has no room', async () => {
 	const { room, answer } = desktopFolder();
 	room.left = 0;

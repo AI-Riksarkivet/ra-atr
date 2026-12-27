@@ -149,15 +149,40 @@ export function browserCaches() {
 export function desktopFolder() {
 	const files = new Map<string, ArrayBuffer>();
 	const room = { left: Infinity };
+	/** The most bytes that were given at once. */
+	const given = { most: 0 };
+	const read = (url: string): ArrayBuffer | undefined => {
+		const { origin, pathname, searchParams, protocol, host } = new URL(url);
+		const [from, to] = ['from', 'to'].map((name) => searchParams.get(name));
+		const file = files.get(`${origin === 'null' ? `${protocol}//${host}` : origin}${pathname}`);
+		const bytes = file?.slice(Number(from ?? 0), Number(to ?? file.byteLength));
+		given.most = Math.max(given.most, bytes?.byteLength ?? 0);
+		return bytes;
+	};
 	const answer = async (url: string, { method = 'GET', body }: RequestInit = {}) => {
 		if (url === 'models://localhost/') return new Response();
-		const file = files.get(url);
 		if (method === 'PUT') {
 			if (room.left-- <= 0) return new Response('No space left on device', { status: 500 });
 			files.set(url, await new Response(body).arrayBuffer());
-		} else if (!file) return new Response(null, { status: 404 });
-		else if (method === 'DELETE') files.delete(url);
+			return new Response();
+		}
+		const file = read(url);
+		if (!file) return new Response(null, { status: 404 });
+		if (method === 'DELETE') files.delete(url);
 		return new Response(method === 'GET' ? file : null);
 	};
-	return { files, room, answer };
+	/** What a worker asks with that cannot wait. */
+	class Request {
+		#url = '';
+		status = 0;
+		response: ArrayBuffer | null = null;
+		open(_method: string, url: string): void {
+			this.#url = url;
+		}
+		send(): void {
+			this.response = read(this.#url) ?? null;
+			this.status = this.response ? 200 : 404;
+		}
+	}
+	return { files, room, given, answer, Request };
 }

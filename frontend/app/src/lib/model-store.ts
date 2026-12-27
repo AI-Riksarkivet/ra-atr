@@ -36,28 +36,43 @@ const CACHES: ModelStore = {
 	browserCache: 'no-store',
 };
 
+/** One that also gives some of a file's bytes, those from one place up to another. */
+export interface ModelFolder extends ModelStore {
+	get(name: string, from?: number, to?: number): Promise<ArrayBuffer | null>;
+	/** The same for whoever cannot wait. Only a worker can do that. */
+	getNow(name: string, from: number, to: number): ArrayBuffer | null;
+}
+
 /**
  * A folder of the desktop app's on Linux (src-tauri/src/models.rs), where the web view keeps a gigabyte at most and one
  * model is larger. A file's parts are the files of a folder there that has its address.
  */
 const FOLDER = 'models://localhost/';
 
-const inFolder = (name: string, init?: RequestInit): Promise<Response> => {
+const inFolder = (name: string, from?: number, to?: number): string => {
 	const { host, pathname, search } = new URL(name);
-	return fetch(`${FOLDER}${host}${pathname}${search.replace('?', '/')}`, init);
+	const some = to === undefined ? '' : `?from=${from}&to=${to}`;
+	return `${FOLDER}${host}${pathname}${search.replace('?', '/')}${some}`;
 };
 
-const FILES: ModelStore = {
-	has: async (name) => (await inFolder(name, { method: 'HEAD' })).ok,
-	get: async (name) => {
-		const response = await inFolder(name);
+const FILES: ModelFolder = {
+	has: async (name) => (await fetch(inFolder(name), { method: 'HEAD' })).ok,
+	get: async (name, from, to) => {
+		const response = await fetch(inFolder(name, from, to));
 		return response.ok ? response.arrayBuffer() : null;
 	},
+	getNow: (name, from, to) => {
+		const request = new XMLHttpRequest();
+		request.open('GET', inFolder(name, from, to), false);
+		request.responseType = 'arraybuffer';
+		request.send();
+		return request.status === 200 ? (request.response as ArrayBuffer) : null;
+	},
 	put: async (name, body) => {
-		const response = await inFolder(name, { method: 'PUT', body });
+		const response = await fetch(inFolder(name), { method: 'PUT', body });
 		if (!response.ok) throw new Error(await response.text());
 	},
-	delete: async (name) => void (await inFolder(name, { method: 'DELETE' })),
+	delete: async (name) => void (await fetch(inFolder(name), { method: 'DELETE' })),
 	browserCache: 'no-store',
 };
 
@@ -70,19 +85,18 @@ const NOWHERE: ModelStore = {
 	browserCache: 'default',
 };
 
-let folder: Promise<boolean> | undefined;
+let folder: Promise<ModelFolder | null> | undefined;
 
-/** Whether the models have the desktop app's folder; asked once. */
-export async function hasFolder(): Promise<boolean> {
-	if (globalThis.location?.protocol !== 'tauri:') return false;
+/** The desktop app's folder, or null where there is none; asked once. */
+export async function modelFolder(): Promise<ModelFolder | null> {
+	if (globalThis.location?.protocol !== 'tauri:') return null;
 	return (folder ??= fetch(FOLDER).then(
-		({ ok }) => ok,
-		() => false,
+		({ ok }) => (ok ? FILES : null),
+		() => null,
 	));
 }
 
 /** The one that there is on this computer. */
 export async function modelStore(): Promise<ModelStore> {
-	if (await hasFolder()) return FILES;
-	return globalThis.caches ? CACHES : NOWHERE;
+	return (await modelFolder()) ?? (globalThis.caches ? CACHES : NOWHERE);
 }

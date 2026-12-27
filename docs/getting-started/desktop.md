@@ -58,6 +58,8 @@ so it turns that memory on (`JSC_useSharedArrayBuffer`, in `frontend/app/src-tau
 A volume may be large. A folder of 3,000 scans (2.1 GB) was open after 9 seconds and copied after 30, and whole when the
 app was killed then and started again. Until it is copied it takes as much of the computer's memory as it is large.
 
+While Swemotron-HTR reads, the app takes about 6 GB of memory.
+
 The models are files in `~/.local/share/se.riksarkivet.ra-atr/models`. Copied to the same place on another computer, they
 are read there without a download, also where there is no internet.
 

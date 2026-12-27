@@ -6,7 +6,7 @@
  * and WebKit takes minutes over a file of that size and holds it in memory several times meanwhile.
  */
 import { note } from './log/note.ts';
-import { modelStore, type ModelStore } from './model-store.ts';
+import { modelFolder, modelStore, type ModelFolder, type ModelStore } from './model-store.ts';
 import { head, Pool, versionTag, type Head } from './reader/download.ts';
 import { CUT_OFF, named } from './trouble.ts';
 
@@ -41,6 +41,9 @@ const partOf = ({ url, size, version }: Head, from: number): string =>
 
 const startsOf = (size: number): number[] =>
 	Array.from({ length: Math.ceil(size / PART) }, (_, i) => i * PART);
+
+/** How many bytes the part has that begins at `from`. */
+const lengthOf = (size: number, from: number): number => Math.min(PART, size - from);
 
 /** What is kept of a file, if anything is. */
 async function indexIn(store: ModelStore, url: string): Promise<Index | null> {
@@ -80,19 +83,23 @@ async function keptFile(store: ModelStore, url: string): Promise<ArrayBuffer | n
 	return at === size ? bytes.buffer : null;
 }
 
+const telling =
+	(model: string, onProgress: (p: DownloadProgress) => void): Tell =>
+	(loaded, total) =>
+		onProgress({
+			model,
+			loaded,
+			total,
+			percent: total > 0 ? Math.round((loaded / total) * 100) : 0,
+		});
+
 export async function downloadAndCacheModel(
 	url: string,
 	modelName: string,
 	onProgress: (p: DownloadProgress) => void,
 	headers: Record<string, string> = {},
 ): Promise<ArrayBuffer> {
-	const tell = (loaded: number, total: number) =>
-		onProgress({
-			model: modelName,
-			loaded,
-			total,
-			percent: total > 0 ? Math.round((loaded / total) * 100) : 0,
-		});
+	const tell = telling(modelName, onProgress);
 	const store = await modelStore();
 	const here = await keptFile(store, url);
 	if (here) {
@@ -102,7 +109,11 @@ export async function downloadAndCacheModel(
 	// Asked without the headers: a file that needs a key says nothing here, and comes in one stream.
 	const file = await head(url);
 	try {
-		if (file.ranges) return await inParts(store, file, headers, tell);
+		if (file.ranges) {
+			const bytes = new Uint8Array(file.size);
+			await inParts(store, file, together(store, bytes), { headers, tell });
+			return bytes.buffer;
+		}
 	} catch (error) {
 		// 200: the server, or something between, gives the whole file whatever part is asked for.
 		if (!(error instanceof Refused) || error.status !== 200) throw failed(modelName, error);
@@ -110,6 +121,91 @@ export async function downloadAndCacheModel(
 	return inOneStream(store, file, headers, tell).catch((error: unknown) => {
 		throw failed(modelName, error);
 	});
+}
+
+/** A file of a model, for whoever wants some of its bytes at a time. */
+export interface ModelFile {
+	size: number;
+	/** Whether it was on this computer before it was asked for. */
+	fromCache: boolean;
+	read(from: number, to: number): Promise<Uint8Array<ArrayBuffer>>;
+	/** The same for whoever cannot wait. Only a worker can do that. */
+	readNow(from: number, to: number): Uint8Array<ArrayBuffer>;
+}
+
+/**
+ * A file in the desktop app's folder, downloaded first if it is not there: of one that is larger than the memory that
+ * the computer has for it, only the parts are in memory that are on their way. Null where it cannot be had so: there is
+ * no such folder, it has no room, or the server gives no parts.
+ */
+export async function downloadToFolder(
+	url: string,
+	modelName: string,
+	onProgress: (p: DownloadProgress) => void,
+): Promise<ModelFile | null> {
+	const folder = await modelFolder();
+	if (!folder) return null;
+	const tell = telling(modelName, onProgress);
+	const here = await indexIn(folder, url);
+	if (here && !here.unfinished && (await isWhole(folder, here))) {
+		tell(here.size, here.size);
+		return { ...inFolder(folder, here), fromCache: true };
+	}
+	const file = await head(url);
+	if (!file.ranges) return null;
+	try {
+		const index = await inParts(folder, file, onlyKept(folder), { headers: {}, tell });
+		return index && { ...inFolder(folder, index), fromCache: false };
+	} catch (error) {
+		if (error instanceof Refused && error.status === 200) return null;
+		throw failed(modelName, error);
+	}
+}
+
+const isWhole = async (folder: ModelFolder, { size, parts }: Index): Promise<boolean> =>
+	(
+		await Promise.all(
+			startsOf(size).map((from, i) => isThere(folder, parts[i]!, lengthOf(size, from))),
+		)
+	).every(Boolean);
+
+/** Whether a part has so many bytes: its last one is there, and none after it. */
+const isThere = async (folder: ModelFolder, part: string, length: number): Promise<boolean> =>
+	(await folder.get(part, length - 1, length + 1))?.byteLength === 1;
+
+function inFolder(folder: ModelFolder, { size, parts }: Index): Omit<ModelFile, 'fromCache'> {
+	/** What to ask for, to have the bytes from one place up to another: some of each part that they lie in. */
+	const wanted = (from: number, to: number) =>
+		startsOf(size).flatMap((start, i) => {
+			const [first, end] = [Math.max(from, start), Math.min(to, start + PART)];
+			return first < end
+				? [{ part: parts[i]!, from: first - start, to: end - start, at: first - from }]
+				: [];
+		});
+	const put = (
+		bytes: Uint8Array,
+		{ from, to, at }: { from: number; to: number; at: number },
+		got: ArrayBuffer | null,
+	) => {
+		if (got?.byteLength !== to - from) throw new Error('A part of a file of the model is gone');
+		bytes.set(new Uint8Array(got), at);
+	};
+	return {
+		size,
+		read: async (from, to) => {
+			const bytes = new Uint8Array(to - from);
+			for (const some of wanted(from, to))
+				// oxlint-disable-next-line no-await-in-loop -- all at once, they would be in memory twice
+				put(bytes, some, await folder.get(some.part, some.from, some.to));
+			return bytes;
+		},
+		readNow: (from, to) => {
+			const bytes = new Uint8Array(to - from);
+			for (const some of wanted(from, to))
+				put(bytes, some, folder.getNow(some.part, some.from, some.to));
+			return bytes;
+		},
+	};
 }
 
 function failed(modelName: string, cause: unknown): Error {
@@ -132,25 +228,51 @@ class Refused extends Error {
 
 type Tell = (loaded: number, total: number) => void;
 
+/** What becomes of a file's parts beside being kept. */
+interface Destination {
+	/** Take a part that is here already; whether it was, with so many bytes. */
+	take(name: string, from: number, length: number): Promise<boolean>;
+	/** Where the bytes go of one that is not. */
+	roomFor(from: number, length: number): Uint8Array<ArrayBuffer>;
+	/** Nothing: a file for which there is no room is not fetched to its end. */
+	isOnlyKept: boolean;
+}
+
+/** They are put together. */
+const together = (store: ModelStore, bytes: Uint8Array<ArrayBuffer>): Destination => ({
+	take: async (name, from, length) => {
+		const here = await store.get(name);
+		if (here?.byteLength !== length) return false;
+		bytes.set(new Uint8Array(here), from);
+		return true;
+	},
+	roomFor: (from, length) => bytes.subarray(from, from + length),
+	isOnlyKept: false,
+});
+
+/** They are let go of. */
+const onlyKept = (folder: ModelFolder): Destination => ({
+	take: (name, _, length) => isThere(folder, name, length),
+	roomFor: (_, length) => new Uint8Array(length),
+	isOnlyKept: true,
+});
+
+/** Take a file's parts, download those that are not here yet, and keep them. What is kept then, or null. */
 async function inParts(
 	store: ModelStore,
 	file: Head,
-	headers: Record<string, string>,
-	tell: Tell,
-): Promise<ArrayBuffer> {
-	const bytes = new Uint8Array(file.size);
+	to: Destination,
+	{ headers, tell }: { headers: Record<string, string>; tell: Tell },
+): Promise<Index | null> {
 	const keeper = await keeperOf(store, file);
 	const stop = new AbortController();
 	let loaded = 0;
 	const count = (n: number) => tell((loaded += n), file.size);
 	const load = async (from: number) => {
-		const part = bytes.subarray(from, from + PART);
-		const here = await store.get(partOf(file, from));
-		if (here?.byteLength === part.length) {
-			part.set(new Uint8Array(here));
-			count(part.length);
-			return;
-		}
+		if (to.isOnlyKept && keeper.isFull) return;
+		const length = lengthOf(file.size, from);
+		if (await to.take(partOf(file, from), from, length)) return count(length);
+		const part = to.roomFor(from, length);
 		const { browserCache: cache } = store;
 		await fetchPart(file.url, from, part, { headers, count, cache, signal: stop.signal });
 		await keeper.keep(from, part);
@@ -162,8 +284,7 @@ async function inParts(
 		stop.abort();
 		throw error;
 	}
-	await keeper.finish();
-	return bytes.buffer;
+	return keeper.finish();
 }
 
 /** Fetch one part into its place, and again when the connection breaks. */
@@ -276,12 +397,17 @@ async function keeperOf(store: ModelStore, file: Head) {
 	const index = { size: file.size, parts };
 	await unlessFull(() => write(store, file.url, { ...index, unfinished: true }));
 	return {
+		get isFull() {
+			return full;
+		},
 		keep: (from: number, part: Uint8Array<ArrayBuffer>) =>
 			unlessFull(() => store.put(partOf(file, from), part)),
-		async finish(): Promise<void> {
+		/** What is kept of it now, or null. */
+		async finish(): Promise<Index | null> {
 			await unlessFull(() => write(store, file.url, index));
 			// Again: some parts were on their way when there was no more room.
 			if (full) await discard();
+			return full ? null : index;
 		},
 	};
 }

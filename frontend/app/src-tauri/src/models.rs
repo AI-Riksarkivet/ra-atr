@@ -1,10 +1,11 @@
 //! A folder on this computer for the files of the models. WebKitGTK gives the files that an app keeps in its web view one
 //! gigabyte together, and one model is larger: it was downloaded again at every start.
 //!
-//! The app asks at `models://localhost/<path>` (src/lib/model-store.ts): GET, HEAD, PUT and DELETE of a file there.
+//! The app asks at `models://localhost/<path>` (src/lib/model-store.ts): GET, HEAD, PUT and DELETE of a file there. Some
+//! of a file's bytes, those from one place up to another, are at `<path>?from=<place>&to=<place>`.
 
 use std::fs::{self, File};
-use std::io::{self, ErrorKind, Write};
+use std::io::{self, ErrorKind, Read, Seek, SeekFrom, Write};
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
@@ -64,7 +65,7 @@ fn ask(folder: &Path, request: &Request<Vec<u8>>) -> io::Result<(StatusCode, Vec
         // A folder is there as well, and is no file.
         (&Method::HEAD, Place::File(file)) if file.is_file() => Ok(done(())),
         (&Method::GET, Place::File(file)) if file.is_file() => {
-            fs::read(file).map(|bytes| (StatusCode::OK, bytes))
+            read(file, request.uri().query()).map(|bytes| (StatusCode::OK, bytes))
         }
         (&Method::HEAD | &Method::GET, Place::File(_)) => Err(ErrorKind::NotFound.into()),
         (&Method::PUT, Place::File(file)) => write(file, request.body()).map(done),
@@ -96,6 +97,24 @@ impl Place {
             Err(ErrorKind::InvalidInput.into())
         }
     }
+}
+
+/// All of a file, or what there is of it between the two places that are asked for.
+fn read(file: &Path, asked: Option<&str>) -> io::Result<Vec<u8>> {
+    let Some(asked) = asked else {
+        return fs::read(file);
+    };
+    let (from, to) = places(asked).ok_or(ErrorKind::InvalidInput)?;
+    let mut file = File::open(file)?;
+    file.seek(SeekFrom::Start(from))?;
+    let mut bytes = Vec::new();
+    file.take(to.saturating_sub(from)).read_to_end(&mut bytes)?;
+    Ok(bytes)
+}
+
+fn places(asked: &str) -> Option<(u64, u64)> {
+    let (from, to) = asked.strip_prefix("from=")?.split_once("&to=")?;
+    Some((from.parse().ok()?, to.parse().ok()?))
 }
 
 /// The other name under which a file is written until it is whole. What lies there is removed when this goes out of
@@ -195,6 +214,24 @@ mod tests {
         assert_eq!(folder.ask(Method::GET, PART, b""), (200, b"xyz".to_vec()));
         assert_eq!(folder.ask(Method::HEAD, FILE, b"").0, 404);
         assert_eq!(fs::read_dir(folder.0.join(FILE)).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn gives_some_of_a_file() {
+        let folder = Folder::new("some");
+        folder.ask(Method::PUT, PART, b"abcdef");
+        let ask = |some: &str| folder.ask(Method::GET, &format!("{PART}?{some}"), b"");
+        assert_eq!(ask("from=1&to=3"), (200, b"bc".to_vec()));
+        assert_eq!(ask("from=0&to=6"), (200, b"abcdef".to_vec()));
+        // Only what there is.
+        assert_eq!(ask("from=5&to=7"), (200, b"f".to_vec()));
+        assert_eq!(ask("from=9&to=12"), (200, vec![]));
+        assert_eq!(ask("from=3&to=1"), (200, vec![]));
+        for some in ["from=-1&to=3", "from=1", "to=3", "bytes=1-3"] {
+            assert_eq!(ask(some).0, 400, "{some}");
+        }
+        let nowhere = format!("{FILE}?from=0&to=1");
+        assert_eq!(folder.ask(Method::GET, &nowhere, b"").0, 404);
     }
 
     #[test]

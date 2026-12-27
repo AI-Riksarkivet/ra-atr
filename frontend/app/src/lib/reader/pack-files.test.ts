@@ -93,6 +93,7 @@ beforeEach(() => {
 	vi.stubGlobal('fetch', (url: string, init?: RequestInit) =>
 		url.startsWith('models:') ? desktop.answer(url, init) : answer(url, init),
 	);
+	vi.stubGlobal('XMLHttpRequest', desktop.Request);
 	return () => vi.unstubAllGlobals();
 });
 
@@ -216,6 +217,16 @@ describe("in the desktop app's folder", () => {
 		expect(kept().filter((name) => name.includes('/resolve/1/'))).toEqual([]);
 		const { howMuchOfPack } = await visit();
 		expect(await howMuchOfPack(NAME, 0)).toBe('all');
+	});
+
+	it('is what a worker reads that cannot wait, a piece at a time', async () => {
+		await load();
+		const { packFiles } = await visit();
+		const files = await packFiles(NAME, how);
+		const { size, readNow } = await files.get(await files.head(WEIGHTS), () => {});
+		expect(size).toBe(bytesOf(WEIGHTS).length);
+		expect(readNow(2, 9)).toEqual(bytesOf(WEIGHTS).slice(2, 9));
+		expect(readNow()).toEqual(bytesOf(WEIGHTS));
 	});
 
 	it('is nothing that came with the app itself', async () => {
