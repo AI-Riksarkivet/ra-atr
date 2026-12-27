@@ -2,7 +2,7 @@
 import { isTauri } from '@tauri-apps/api/core';
 import { getLocale, t } from '#lib/i18n.svelte.ts';
 import type { BrowserEngine } from './engines.ts';
-import { fitOf, type Computer, type Verdict } from './fit.ts';
+import { fitOf, type Computer, type Place, type Verdict } from './fit.ts';
 import { paceOf } from './pace.ts';
 
 /** `Runs here, on the graphics card (NVIDIA)`. */
@@ -18,6 +18,19 @@ export function adviceOn(verdict: Verdict): string | null {
 	if (verdict === 'builtIn')
 		return /Windows/.test(navigator.userAgent) ? t('fit.builtIn.windows') : null;
 	return t(verdict === 'noWebGpu' && isTauri() ? 'fit.noWebGpu.desktop' : `fit.${verdict}.do`);
+}
+
+/** The gigabytes that the page holds beside what lies on the card. */
+const BESIDE = 1.3;
+
+/** `Takes 3–5 GB of the graphics card’s memory`. */
+export function memoryInWords({ card, processor }: BrowserEngine, on: Place): string {
+	if (on === 'processor') return t('engine.takes.processor', { n: processor!.memory });
+	// Graphics that are a part of the processor have the computer's memory, as the page has.
+	const besides = on === 'builtIn' ? BESIDE : 0;
+	const [from, to] = [card!.least, card!.most].map((most) => Math.round(most + besides));
+	const n = from === to ? `${to}` : `${from}–${to}`;
+	return t(on === 'card' ? 'engine.takes.card' : 'engine.takes.processor', { n });
 }
 
 const SECOND = 1000;

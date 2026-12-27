@@ -14,15 +14,17 @@ download it. "Runs here, on the graphics card" is what you want to read. If it s
 On a computer with a graphics card that the browser can use
 ///
 
-A model is a download of 1.4 to 2.6 GB, once. It takes this much of the graphics card's memory:
+A model is a download of 1.4 to 2.6 GB, once. While it reads, it takes at most this much of the graphics card's memory:
 
-| Model | While it is loaded | While it reads, at most |
+| Model | On a slow card | On a fast one |
 |---|---|---|
-| Swemotron-HTR | 2.9 GB | 5.7 GB |
-| Nemotron | 3.0 GB | 5.9 GB |
-| MiniCPM-OCR | 3.6 GB | 3.9 GB |
+| Swemotron-HTR | 2.5 GB | 5.1 GB |
+| Nemotron | 2.8 GB | 5.2 GB |
+| MiniCPM-OCR | 3.9 GB | 3.9 GB |
 
-The Swedish Lions and Tridis run on the processor and use no graphics card.
+Graphics that are built into the processor have no memory of their own and take it from the computer's.
+[On an older computer](#on-an-older-computer) says how the page readers get by with less on a slow card. The Swedish
+Lions and Tridis run on the processor and use no graphics card.
 
 ## Which browser
 

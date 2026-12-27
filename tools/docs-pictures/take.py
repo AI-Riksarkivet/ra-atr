@@ -558,7 +558,7 @@ def table(camera: Camera) -> None:
     camera.page.locator("[data-cell]").first.wait_for(timeout=600_000)
     camera.wait_until_read()
     camera.click("[data-action=filter]")
-    camera.page.locator("[data-cell]", has_text="5.9 GB").first.hover()
+    camera.page.locator("[data-cell]", has_text="5.2 GB").first.hover()
     camera.page.wait_for_timeout(1200)
     camera.window()
 

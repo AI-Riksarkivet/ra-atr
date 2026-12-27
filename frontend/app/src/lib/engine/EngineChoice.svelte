@@ -11,7 +11,7 @@
 	import { engine } from './engine.svelte.ts';
 	import { BROWSER_ENGINES, type BrowserEngine } from './engines.ts';
 	import EngineState from './EngineState.svelte';
-	import { adviceOn, paceInWords, verdictInWords } from './fit-in-words.ts';
+	import { adviceOn, memoryInWords, paceInWords, verdictInWords } from './fit-in-words.ts';
 	import { byFit, fitOf, type Computer, type Verdict } from './fit.ts';
 	import OwnServer from './OwnServer.svelte';
 	import { reading } from './reading.svelte.ts';
@@ -133,11 +133,7 @@
 					{#if isChosen && on}
 						<span class="text-muted-foreground flex flex-wrap gap-x-3 pt-1 text-xs">
 							<span>{t(`engine.gives.${model.gives}`)}</span>
-							<span
-								>{on === 'processor'
-									? t('engine.takes.processor', { n: model.processor!.memory })
-									: t('engine.takes.card', { n: model.card!.most })}</span
-							>
+							<span>{memoryInWords(model, on)}</span>
 						</span>
 					{/if}
 				</label>

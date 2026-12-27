@@ -353,7 +353,7 @@ class Engine {
 
 	/** Whether the graphics card has room for the model: looked at before that is downloaded for nothing. */
 	async #hasRoomFor({ id, card }: BrowserEngine): Promise<boolean> {
-		return !card || (await keptOf(id)) === 'all' || (await hasRoomFor(card.loaded * 1e9));
+		return !card || (await keptOf(id)) === 'all' || (await hasRoomFor(card.least * 1e9));
 	}
 
 	/** It cannot read, for this reason. What it holds is let go of, and it can be started again (`ready`). */

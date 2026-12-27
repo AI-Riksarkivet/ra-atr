@@ -76,8 +76,8 @@ flowchart LR
   speed. So every model says what it needs, as measured
   ([the numbers](../getting-started/configuration.md#what-a-model-needs)), and "Read with" sorts them by that. How long a
   page takes is said from the pages that were read here (`engine/pace.ts`), and before there are any from the
-  measurement. Whether the card has room can only be tried: the app asks for as much memory as the model takes, and gives
-  it back (`hasRoomFor` in `webgpu.ts`).
+  measurement. Whether the card has room can only be tried: the app asks for the least memory that the model gets by with,
+  and gives it back (`hasRoomFor` in `webgpu.ts`).
 
 An engine gives one of two things, and the rest of the app is told which (`engine.gives`):
 

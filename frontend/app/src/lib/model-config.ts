@@ -40,7 +40,7 @@ export interface TrocrProfile extends ProfileBase {
 export interface MiniCpmProfile extends ProfileBase {
 	reader: 'minicpm';
 	/** See `BrowserEngine`. */
-	card: { loaded: number; most: number };
+	card: { least: number; most: number };
 }
 
 export type ModelProfile = TrocrProfile | MiniCpmProfile;
@@ -111,7 +111,7 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 		baseUrl:
 			'https://huggingface.co/carpelan/diffu-minicpm-ocr-htr-onnx/resolve/17d3b1425da6aabda67f80517cc13d63f8ed55d7',
 		detectionBaseUrl: FINDERS,
-		card: { loaded: 3.6, most: 4 },
+		card: { least: 3.9, most: 3.9 },
 		modelSizes: {
 			layout: 102,
 			yolo: 239,

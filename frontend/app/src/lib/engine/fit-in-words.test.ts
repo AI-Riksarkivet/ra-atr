@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setLocale } from '#lib/i18n.svelte.ts';
 import { browserEngine, type BrowserEngineId } from './engines.ts';
-import { adviceOn, paceInWords, verdictInWords } from './fit-in-words.ts';
+import { adviceOn, memoryInWords, paceInWords, verdictInWords } from './fit-in-words.ts';
 import type { Computer } from './fit.ts';
 
 const { isTauri, paceOf } = vi.hoisted(() => ({
@@ -69,6 +69,22 @@ describe('what to do about it', () => {
 		isTauri.mockReturnValue(true);
 		expect(adviceOn('noWebGpu')).toContain('the desktop app cannot');
 		expect(adviceOn('noCard')).toContain('graphics acceleration');
+	});
+});
+
+describe('the memory that a model takes', () => {
+	const [reader, lines] = [browserEngine('page-reader')!, browserEngine('minicpm-ocr-htr')!];
+
+	it('is that of the graphics card, from the least to the most', () => {
+		const ofCard = 'GB of the graphics card’s memory';
+		expect(memoryInWords(reader, 'card')).toBe(`Takes 3–5 ${ofCard}`);
+		// As much on every card.
+		expect(memoryInWords(lines, 'card')).toBe(`Takes 4 ${ofCard}`);
+	});
+
+	it('is that of the computer where the graphics have none of their own', () => {
+		expect(memoryInWords(reader, 'builtIn')).toBe('Takes 4–6 GB of memory');
+		expect(memoryInWords(reader, 'processor')).toBe('Takes 5 GB of memory');
 	});
 });
 

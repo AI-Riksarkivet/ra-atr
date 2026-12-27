@@ -14,7 +14,7 @@ describe('a model that runs in a browser', () => {
 		const { name, reads, about, card, processor, megabytes } = engine;
 		for (const words of [name, reads, about]) expect(words.en && words.sv).toBeTruthy();
 		expect(card ?? processor).toBeTruthy();
-		if (card) expect(card.most).toBeGreaterThanOrEqual(card.loaded);
+		if (card) expect(card.most).toBeGreaterThanOrEqual(card.least);
 		if (processor) expect(processor.minutes).toBeGreaterThan(0);
 		expect(megabytes).toBeGreaterThan(1000);
 	});

@@ -579,7 +579,7 @@ describe('a model is looked at against this computer before it is downloaded', (
 		hasRoomFor.mockResolvedValue(false);
 		expect(await engine.ready()).toBe(false);
 		expect([engine.phase, engine.failure?.trouble]).toEqual(['failed', 'memory']);
-		expect(hasRoomFor).toHaveBeenCalledExactlyOnceWith(3e9);
+		expect(hasRoomFor).toHaveBeenCalledExactlyOnceWith(2.5e9);
 		expect(blocks.load).not.toHaveBeenCalled();
 		// Other programs may have been closed since.
 		hasRoomFor.mockResolvedValue(true);

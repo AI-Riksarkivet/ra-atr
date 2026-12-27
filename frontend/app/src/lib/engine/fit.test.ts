@@ -19,7 +19,7 @@ const computer = (its: Partial<Computer>): Computer => ({
 	...its,
 });
 
-const card = { loaded: 3, most: 6 };
+const card = { least: 3, most: 5 };
 const processor = { memory: 5, minutes: 2 };
 
 describe('a model runs', () => {

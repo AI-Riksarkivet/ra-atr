@@ -557,8 +557,8 @@ const translations = {
 	'engine.gives.blocks': { en: 'Regions in reading order', sv: 'Regioner i läsordning' },
 	'engine.gives.lines': { en: 'The place of every line', sv: 'Varje rads plats' },
 	'engine.takes.card': {
-		en: 'Takes up to {n} GB of the graphics card’s memory',
-		sv: 'Tar upp till {n} GB av grafikkortets minne',
+		en: 'Takes {n} GB of the graphics card’s memory',
+		sv: 'Tar {n} GB av grafikkortets minne',
 	},
 	'engine.takes.processor': { en: 'Takes {n} GB of memory', sv: 'Tar {n} GB minne' },
 	'fit.card': {

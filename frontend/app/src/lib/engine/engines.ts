@@ -28,8 +28,11 @@ export interface BrowserEngine {
 	about: { en: string; sv: string };
 	/** `blocks`: the page's blocks in reading order with their class; `lines`: every line with its place. */
 	gives: 'blocks' | 'lines';
-	/** On a graphics card: the gigabytes that it takes of its memory, once loaded and at most. Unset: it uses none. */
-	card?: { loaded: number; most: number };
+	/**
+	 * On a graphics card: the gigabytes that it takes of its memory while it reads, where the card is slow or has little,
+	 * and where it is fast and has plenty. Unset: it uses none.
+	 */
+	card?: { least: number; most: number };
 	/**
 	 * On the processor: the gigabytes that it takes of the computer's memory, and the minutes for a page of 32 lines on
 	 * four cores. Unset: it does not run there.
@@ -66,7 +69,7 @@ export const BROWSER_ENGINES: readonly BrowserEngine[] = [
 			sv: 'Svenska, 1600–1800-talet. Läser hela sidan på en gång: text i läsordning, rubriker, tabeller och var varje ord står.',
 		},
 		gives: 'blocks',
-		card: { loaded: 3, most: 6 },
+		card: { least: 2.5, most: 5.1 },
 		processor: { memory: 5, minutes: 2 },
 		megabytes: PAGE_MODELS['page-reader'].megabytes,
 	},
@@ -79,7 +82,7 @@ export const BROWSER_ENGINES: readonly BrowserEngine[] = [
 			sv: 'Tryckta och maskinskrivna sidor på många språk, med tabeller och formler. Läser hela sidan på en gång, som Swemotron-HTR.',
 		},
 		gives: 'blocks',
-		card: { loaded: 3, most: 6 },
+		card: { least: 2.8, most: 5.2 },
 		megabytes: PAGE_MODELS['print-reader'].megabytes,
 	},
 	...profiles,
