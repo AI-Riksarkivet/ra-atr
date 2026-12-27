@@ -12,9 +12,13 @@
 		},
 		"huggingface-skills": {
 			"source": { "source": "github", "repo": "huggingface/skills" }
+		},
+		"addy-agent-skills": {
+			"source": { "source": "github", "repo": "addyosmani/agent-skills" }
 		}
 	},
 	"enabledPlugins": {
+		"agent-skills@addy-agent-skills": true,
 		"writing-typescript@ra-skills": true,
 		"writing-prose@ra-skills": true,
 		"writing-python@ra-skills": true,

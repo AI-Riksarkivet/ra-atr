@@ -27,6 +27,10 @@ What is planned, in progress and undecided is in [`BACKLOG.md`](../BACKLOG.md).
 `make claude-bootstrap` installs them. The Bun skills in `.claude/skills/` are copies, listed with their source commit
 in `skills-lock.json`. For browser tests use the `playwright-cli` skill.
 
+How to work comes from `agent-skills`: before each piece of work, load the skill that fits it, such as
+`agent-skills:test-driven-development`. Where a skill and this guide differ, this guide counts. Tasks go into
+`BACKLOG.md`, not into a `tasks/` folder or a `SPEC.md`.
+
 ## Architecture
 
 ```
