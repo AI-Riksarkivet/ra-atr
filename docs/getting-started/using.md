@@ -347,7 +347,7 @@ The button above the text names the model that has read it, and opens the list o
 of them and when, how many lines it has, and how many of these you have corrected or checked. There you can compare one
 with the text on the page, put it there, or remove it.
 
-![The list says "Swedish Lion 2024, on the page" and below it "Swemotron-HTR", with the buttons "Compare" and "Use" and a bin](../images/compare-texts.webp){ width="456" height="173" loading=lazy }
+![The list says "Swedish Lion 2024, on the page", below it "Swemotron-HTR" with the buttons "Compare" and "Use" and a bin, and last "Import a transcription"](../images/compare-texts.webp){ width="456" height="218" loading=lazy }
 /// caption
 The letter has two texts. The first is the one on the page
 ///

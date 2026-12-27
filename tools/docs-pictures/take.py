@@ -283,14 +283,13 @@ class Camera:
         self._keep(int(box["x"]) + 40, int(box["y"]) + 24, 340, 250, f"marks-{part}")
 
     def number(self, *things: tuple[str, str]) -> None:
-        """Put 1, 2, 3 … beside parts of the window: to the left or right of each, below it or in its corner."""
+        """Put 1, 2, 3 … beside parts of the window: to the left of each, below it or in its corner."""
         for n, (thing, where) in enumerate(things, 1):
             box = self._box(thing)
             left, top, middle = box["x"], box["y"], box["y"] + box["height"] / 2
             below = (left + box["width"] / 2, top + box["height"] + 11)
             at = {
                 "left": (left - 15, middle),
-                "right": (left + box["width"] + 17, middle),
                 "below": below,
                 "corner": (left + 17, top + 17),
             }[where]
@@ -408,7 +407,7 @@ def overview(camera: Camera) -> None:
         ("[data-action=export]", "below"),
         ("nav:has([data-scan])", "corner"),
         ("[data-testid=page-stage]", "corner"),
-        ("[data-action=versions]", "right"),
+        ("[data-action=versions]", "left"),
     )
     camera.window()
 
