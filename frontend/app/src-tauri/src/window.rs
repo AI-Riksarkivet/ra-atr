@@ -60,8 +60,13 @@ pub fn remembered() -> TauriPlugin<Wry> {
 
 pub fn open(app: &mut App) -> Result<(), Box<dyn Error>> {
     app.manage(Closing::default());
-    let about = &app.config().app.windows[0];
-    let window = WebviewWindowBuilder::from_config(app.handle(), about)?
+    let mut about = app.config().app.windows[0].clone();
+    // macOS 26 writes the window's title in light letters where the window's background is dark, also on a title bar that
+    // is light. Without a background of our own, the letters and the bar both follow the system's look.
+    if cfg!(target_os = "macos") {
+        about.background_color = None;
+    }
+    let window = WebviewWindowBuilder::from_config(app.handle(), &about)?
         // The page's title says where the person is, and how far a volume is read: the taskbar has it, too.
         .on_document_title_changed(|window, title| {
             let _ = window.set_title(&title);
