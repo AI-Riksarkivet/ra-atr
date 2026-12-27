@@ -1,7 +1,7 @@
 # ──────────────────────────────────────────────────────────────────────
 #  ra-atr — Development commands
 # ──────────────────────────────────────────────────────────────────────
-.PHONY: setup dev build mcp desktop desktop-dev desktop-check desktop-icons deploy lint fmt quality test telemetry telemetry-check docs-dev docs-build docs-pictures claude-bootstrap clean help
+.PHONY: setup dev build mcp desktop desktop-dev desktop-check desktop-trial desktop-icons deploy lint fmt quality test telemetry telemetry-check docs-dev docs-build docs-pictures claude-bootstrap clean help
 
 ## setup: install the frontend's packages and the git hooks
 setup:
@@ -34,6 +34,12 @@ desktop-check:
 	cd frontend/app/src-tauri && cargo fmt --check
 	cd frontend/app/src-tauri && cargo clippy --locked --all-targets -- --deny warnings
 	cd frontend/app/src-tauri && cargo test --locked
+
+## desktop-trial: build the desktop app with a server that drives its window, and try it on this computer (needs Rust)
+DESKTOP_TRIAL := --features trial --config src-tauri/trial.conf.json
+desktop-trial:
+	bun --cwd=frontend/app run desktop -- $(if $(filter Darwin,$(shell uname)),--bundles app,--no-bundle) $(DESKTOP_TRIAL) -- --locked
+	uv run tools/desktop-trial/trial.py $(ARGS)
 
 ## desktop-icons: make the desktop app's icons, and the one of the page's notifications, from frontend/app/src-tauri/app-icon.svg
 desktop-icons:

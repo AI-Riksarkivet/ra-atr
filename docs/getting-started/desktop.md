@@ -41,11 +41,15 @@ No certificate is on them, so macOS and Windows warn the first time:
 
 The app computes in the web view that the system brings, and so do its models. What that can do differs:
 
-| System | Web view | State on 26 December 2026 |
+| System | Web view | State on 27 December 2026 |
 |---|---|---|
-| Linux | WebKitGTK | Tried in containers (Debian 12 with WebKitGTK 2.50, Ubuntu 24.04 with 2.52). It has no WebGPU, so Nemotron and MiniCPM-OCR need a server; the other models run on the processor. On 16 cores a page of 32 lines took 100 seconds with Swemotron-HTR and five and a half minutes with Swedish Lion 2024 |
-| macOS | WebKit | The installer is built, but the app has not been opened there yet. WebKit has WebGPU from macOS 26 |
-| Windows | WebView2, which is Edge's engine | The installer is built, but the app has not been opened there yet |
+| Linux | WebKitGTK | Tried on Ubuntu 22.04 and, in containers, on Debian 12 and Ubuntu 24.04. It has no WebGPU, so Nemotron and MiniCPM-OCR need a server; the other models run on the processor. On 16 cores a page of 32 lines took 100 seconds with Swemotron-HTR and five and a half minutes with Swedish Lion 2024 |
+| macOS | WebKit, which has WebGPU from macOS 26 | Tried on macOS 26 without a graphics card, where Swemotron-HTR reads on the processor. Not tried with one |
+| Windows | WebView2, which is Edge's engine | Tried on Windows Server 2025 without a graphics card, where Swemotron-HTR reads on the processor. Not tried with one |
+
+On each of the three [a trial](#build-it) opens a folder with pictures, a TIFF and a PDF, reads a page with a server and
+one without, saves a file, and closes the app. It runs on computers of GitHub's with four cores. In three runs
+Swemotron-HTR took between 81 and 146 seconds there for a page with three lines.
 
 ### On Linux
 
@@ -133,12 +137,18 @@ Needs [Rust](https://rustup.rs/) 1.94 or newer and
 make desktop         # The app and its installer for this computer
 make desktop-dev     # The app on the development server
 make desktop-check   # Format, lint and tests of its Rust code
+make desktop-trial   # Open, read and save with the app, and say what works
 ```
 
 `make desktop` writes both to `frontend/app/src-tauri/target/release/`.
 
-`.github/workflows/desktop.yml` builds installers for the three systems, by hand, for a tag, or when
-`frontend/app/src-tauri` changes.
+`make desktop-trial` needs [uv](https://docs.astral.sh/uv/) besides. It builds the app once more, with a server in it that
+drives the window, and leaves a picture of each step and `report.md` in `frontend/app/src-tauri/target/trial/`. With
+`ARGS=--read` a model reads a page on this computer, too, which it downloads first (1.4 GB). The volumes in a desktop app
+that you use are left alone.
+
+`.github/workflows/desktop.yml` builds the installers for the three systems, installs each and starts it, and runs the
+trial on each system. It does so by hand, for a tag, and when the desktop app's own files change.
 
 ## How it differs
 

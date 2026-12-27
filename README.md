@@ -52,7 +52,7 @@ make dev     # Start frontend dev server at http://localhost:5173
 - **How much a model gets wrong** — measured on your own pages, against transcriptions that you import or pages that you have checked: wrong characters (CER) and words (WER), for the volume and for each page
 - **Export** — plain text, Markdown, PDF, ALTO, PAGE, hOCR, TEI, CSV and JSON
 - **For everyone** — Swedish and English, light, dark and high contrast, everything by keyboard
-- **As a desktop app** — with Tauri; so far tried on Linux only
+- **As a desktop app** — with Tauri, for Windows, macOS and Linux
 - **In a chat** — an [MCP server](https://AI-Riksarkivet.github.io/ra-atr/getting-started/mcp/) lets an assistant such as Claude read scans, and shows the page beside its text there
 
 ## HTR Pipeline

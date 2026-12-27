@@ -7,6 +7,10 @@ repository = "https://github.com/AI-Riksarkivet/ra-atr"
 edition = "2024"
 publish = false
 
+[features]
+# A server in the app that drives its window, for `tools/desktop-trial`. The app that people get is built without it.
+trial = ["dep:tauri-plugin-wdio-webdriver"]
+
 [build-dependencies]
 tauri-build = "2.8.1"
 
@@ -21,6 +25,7 @@ tauri-plugin-notification = "2.8.1"
 tauri-plugin-opener = "2.7.3"
 # Whoever starts the app again gets the window that is open.
 tauri-plugin-single-instance = "2.5.5"
+tauri-plugin-wdio-webdriver = { version = "2.0.0", optional = true }
 # The window opens where it was left.
 tauri-plugin-window-state = "2.5.1"
 

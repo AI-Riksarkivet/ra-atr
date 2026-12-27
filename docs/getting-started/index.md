@@ -109,6 +109,7 @@ The models and the pages stay in your browser there too.
 | `make desktop` | Build the [desktop app](desktop.md) and its installer for this computer (needs Rust) |
 | `make desktop-dev` | Start the desktop app on the dev server (needs Rust) |
 | `make desktop-check` | Check the format of the desktop app's Rust code, lint it and test it (needs Rust) |
+| `make desktop-trial` | Open, read and save with the desktop app on this computer, and say [what works](desktop.md#build-it) (needs Rust and uv) |
 | `make desktop-icons` | Make the desktop app's icons from its drawing |
 | `make deploy` | Build and deploy to Riksarkivet's public Space, or to [your own](#in-a-space-of-your-own) with `SPACE=you/ra-atr` |
 | `make fmt` | Format the frontend in place |

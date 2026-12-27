@@ -1,7 +1,7 @@
 name: Desktop app
 
-# The desktop app's installers for the three systems, as files of the run. Nobody's certificate is on them: macOS and
-# Windows warn a person who opens one.
+# The desktop app's installers for the three systems, as files of the run, and a trial of the app on each of them.
+# Nobody's certificate is on the installers: macOS and Windows warn a person who opens one.
 
 on:
   workflow_dispatch:
@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - "frontend/app/src-tauri/**"
+      - "tools/desktop-trial/**"
       - ".github/workflows/desktop.yml"
 
 permissions:
@@ -63,3 +64,54 @@ jobs:
             frontend/app/src-tauri/target/release/bundle/deb/*.deb
             frontend/app/src-tauri/target/release/bundle/rpm/*.rpm
             frontend/app/src-tauri/target/release/bundle/appimage/*.AppImage
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install it and start it
+        run: ${{ runner.os == 'Linux' && 'xvfb-run dbus-run-session --' || '' }} uv run tools/desktop-trial/installed.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: installed-${{ runner.os }}
+          path: frontend/app/src-tauri/target/installed.png
+
+  # The app with a server in it that drives its window opens, reads and saves on each of the systems.
+  trial:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: frontend/package.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Web view and packaging tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils
+      - name: Install (frozen lock file)
+        working-directory: frontend
+        run: bun install --frozen-lockfile
+      - name: Build it for the trial
+        working-directory: frontend/app
+        run: >-
+          bun run desktop -- ${{ runner.os == 'macOS' && '--bundles app' || '--no-bundle' }}
+          --features trial --config src-tauri/trial.conf.json -- --locked
+      - name: Try it, and let it read a page
+        run: >-
+          ${{ runner.os == 'Linux' && 'xvfb-run --server-args="-screen 0 1600x1000x24" dbus-run-session --' || '' }}
+          uv run tools/desktop-trial/trial.py --read
+      - name: Say how it went
+        if: always()
+        shell: bash
+        run: cat frontend/app/src-tauri/target/trial/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: trial-${{ runner.os }}
+          path: frontend/app/src-tauri/target/trial

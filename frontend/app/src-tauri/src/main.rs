@@ -27,6 +27,9 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![closing::ask_before_closing])
         .setup(window::open);
+    // It listens only where TAURI_WEBDRIVER_PORT is set, and on this computer only.
+    #[cfg(feature = "trial")]
+    let app = app.plugin(tauri_plugin_wdio_webdriver::init());
     #[cfg(target_os = "linux")]
     let app = models::serve(app);
     app.run(tauri::generate_context!())
