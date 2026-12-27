@@ -79,6 +79,19 @@ With Wayland, which Ubuntu and Fedora use, the window stays where it is, and the
     The first costs no speed, and the last does without the graphics card. Tauri's page
     [Linux Graphics Issues](https://v2.tauri.app/develop/debug/linux-graphics/) has more on them.
 
+??? note "On Debian 12 the window starts over while a page is read"
+
+    Without a graphics card, as in a virtual machine, Debian 12 draws with Mesa 22.3, and
+    [a fault in it](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/24414) can end the page. The app opens it
+    again with your volumes, but the reading has to be started again. It happened in 3 of 21 readings, and in none of 24
+    after the app was started like this:
+
+    ```bash
+    WEBKIT_SKIA_ENABLE_CPU_RENDERING=1 ra-atr
+    ```
+
+    Ubuntu 22.04 and newer have a version of Mesa without this fault.
+
 ### On a Mac
 
 - The app may ask a server that has no certificate, as `http://192.168.1.20:8000`. macOS asks you first whether the app
