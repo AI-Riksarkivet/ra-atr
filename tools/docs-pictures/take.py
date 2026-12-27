@@ -106,6 +106,23 @@ HALF_AN_ANSWER = """globalThis.Worker = class extends Worker {
 }"""
 
 
+# A slow card has a minute's work or more with the picture of a page. The app is told of a third of it, and that it has
+# taken so long.
+SLOW_CARD = """globalThis.Worker = class extends Worker {
+	constructor(...given) {
+		super(...given);
+		let isHeld = false;
+		this.addEventListener('message', (e) => {
+			const { step, progress } = e.data.state ?? {};
+			if (isHeld) return e.stopImmediatePropagation();
+			if (step !== 'vision' || !progress) return;
+			e.data.state.since = Date.now() - 2.4e5 * (progress / 100);
+			isHeld = progress > 33;
+		});
+	}
+}"""
+
+
 class Camera:
     """A window of the app, and what is done in it for a picture."""
 
@@ -698,6 +715,17 @@ def reading(camera: Camera) -> None:
     camera.page.wait_for_function("document.querySelectorAll('[data-line]').length >= 12", timeout=600_000)
     camera.page.wait_for_timeout(600)
     camera.window()
+
+
+@shot(needs=("models", "card"))
+def slow_card(camera: Camera) -> None:
+    """The model looks at the page, for which a slow card needs a while."""
+    camera.page.add_init_script(SLOW_CARD)
+    camera.choose("page-reader")
+    camera.read(EXAMPLES / "letter-1882.jpg")
+    camera.page.get_by_text("its text begins to appear here").first.wait_for(timeout=600_000)
+    camera.settle()
+    camera.window(600)
 
 
 # Taking them

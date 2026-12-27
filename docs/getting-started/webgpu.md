@@ -42,7 +42,8 @@ as of October 2026, which has the exceptions too.
 
 !!! note "Tried in one browser so far"
 
-    We have read with a graphics card in Chromium 151, on Linux with an NVIDIA card. If it does not work with yours, please
+    We have read with a graphics card in Chromium 151, on Linux with an NVIDIA card. Firefox 162 has read a page with
+    Swemotron-HTR too, but on a graphics card that was only simulated. If it does not work with yours, please
     [tell us](https://github.com/AI-Riksarkivet/ra-atr/issues).
 
 ## When it says something else
@@ -101,6 +102,34 @@ On a slow card most of the time goes into looking at the picture, before the fir
 when the model starts. If it would take more than 20 seconds for a full page, the page is made smaller first, to 1,536
 pixels on its longer side, and says so afterwards. On 174 test pages the smaller size raised the share of wrong characters
 from 5.4 to 6.2 %.
+
+## On an older computer
+
+A small graphics card has to draw the screen as well, and graphics that are built into the processor share its memory. So
+where the card is slow, both page readers work in another way:
+
+- **The computer stays usable.** The work is given to the card in pieces of about a twentieth of a second. Between two of
+  them your screen, your mouse and other programs have their turn.
+- **They take less memory.** The part of the model that looks at the picture stays on the disk, and comes onto the card a
+  little at a time. The browser and the card together then take about 4 GB, and 6.5 GB on a fast card.
+- **You see how far they are.** It says how much of the page the model has looked at, and in about how many minutes the
+  text begins to appear.
+- **Stop works at once**, also in the middle of a page.
+
+![A letter that is being read: on its picture it says Looking at the page 33 %, and beside it In about 3 min its text begins to appear here, with a bar that is filled to a third](../images/slow-card.webp){ width="1080" height="600" loading=lazy }
+/// caption
+While the model looks at the page. The slow card was only simulated for this picture
+///
+
+If it is still too slow, these help:
+
+- Close other tabs and programs, above all where the graphics are built into the processor.
+- Mark only the part of the page that you need, with the region tool. A smaller part is read sooner.
+- Let [a server](server.md) read.
+
+We have not tried this on an older computer yet, only on a fast card that ra-atr was made to treat as a slow one. If yours
+stops responding while a page is read, please tell us with *Report a problem* in the help menu. The report says for how long
+the screen stood still.
 
 ## Whether the card computes right
 
