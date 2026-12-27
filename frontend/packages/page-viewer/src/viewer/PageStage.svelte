@@ -87,6 +87,7 @@
 		boxes = null,
 		adjust = AS_IT_IS,
 		status = null,
+		share,
 		onregion,
 		onretry,
 		onshown,
@@ -117,6 +118,8 @@
 		adjust?: Adjust;
 		/** What is being done with the page now, said in the stage's corner. */
 		status?: string | null;
+		/** How much of that is done, from 0 to 1, where it is known. */
+		share?: number | undefined;
 		/** A region was marked, in page pixels, whole on the page. */
 		onregion?: (rect: Rect) => void;
 		/** Fetch the page's picture again after it failed. */
@@ -644,6 +647,12 @@
 			class="bg-card/90 text-card-foreground border-border pointer-events-none absolute top-2 left-2 z-10 flex items-center rounded-md border px-2 py-1 text-xs shadow-sm backdrop-blur"
 		>
 			<Spinner size="sm" label={status} showLabel />
+			<!-- Not read aloud: it changes every other second. -->
+			{#if share !== undefined}
+				<span class="text-muted-foreground ml-1.5 tabular-nums" aria-hidden="true"
+					>{Math.round(100 * share)} %</span
+				>
+			{/if}
 		</div>
 	{/if}
 

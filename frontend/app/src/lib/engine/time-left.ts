@@ -37,13 +37,19 @@ const STEPS = [
 
 /** `about 1 hr 40 min left`. */
 export function leftInWords(ms: number): string {
+	const time = inWords(ms);
+	return time ? t('time.left', { time }) : t('time.moment');
+}
+
+/** `1 hr 40 min`; null for less than a minute. */
+export function inWords(ms: number): string | null {
 	const minutes = ms / MINUTE;
-	if (minutes < 1) return t('time.moment');
+	if (minutes < 1) return null;
 	const [, step] = STEPS.find(([most]) => minutes <= most)!;
 	const rounded = Math.round(minutes / step) * step;
 	const [hours, rest] = [Math.floor(rounded / 60), rounded % 60];
 	const parts = [hours > 0 && inUnits(hours, 'hour'), rest > 0 && inUnits(rest, 'minute')];
-	return t('time.left', { time: parts.filter(Boolean).join(' ') });
+	return parts.filter(Boolean).join(' ');
 }
 
 const inUnits = (n: number, unit: 'hour' | 'minute'): string =>

@@ -262,6 +262,17 @@ class Reading {
 		return t(step === 'decode' ? 'reader.readStep.write' : 'reader.readStep.vision');
 	}
 
+	/**
+	 * How much of the page the model has taken in before it writes, from 0 to 1, and in how many milliseconds it will have;
+	 * null where it does not say.
+	 */
+	takenIn(page: ImageDocument): { share: number; left: number } | null {
+		const { step, progress = 0, since = 0 } = engine.blocks.client.state;
+		if (step !== 'vision' || progress === 0 || this.statusOf(page) !== 'reading') return null;
+		const share = progress / 100;
+		return { share, left: ((Date.now() - since) * (1 - share)) / share };
+	}
+
 	/** The page reader has begun to write the page's text. */
 	#isWritten(page: ImageDocument): boolean {
 		const now = engine.blocks.underWay(page.id)?.readId;

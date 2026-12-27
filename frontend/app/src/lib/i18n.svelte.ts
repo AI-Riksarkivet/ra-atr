@@ -1234,6 +1234,10 @@ const translations = {
 		en: 'Its text appears here as it is written.',
 		sv: 'Texten visas här medan den skrivs.',
 	},
+	'text.reading.in': {
+		en: 'In about {time} its text begins to appear here.',
+		sv: 'Om cirka {time} börjar texten visas här.',
+	},
 	'text.waiting': { en: 'The page is waiting to be read', sv: 'Sidan väntar på att läsas' },
 	'text.notFound': { en: '“{query}” is not on this page', sv: '”{query}” finns inte på sidan' },
 	'text.notLike': {

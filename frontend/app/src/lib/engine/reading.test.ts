@@ -104,7 +104,7 @@ const { engine, answers, scans, notePace, watchScreen, waits } = vi.hoisted(() =
 			readScaledDown: vi.fn(async (_id: string, _read: PlannedRead, _stop: AbortSignal) => {}),
 			prepare: vi.fn(async (_id: string) => {}),
 			underWay: (_id: string): object | undefined => undefined,
-			client: { state: {} },
+			client: { state: {} as { step?: string; since?: number; progress?: number | undefined } },
 		},
 	};
 	const scans = {
@@ -2357,6 +2357,30 @@ describe('what is told of a page while it is read', () => {
 		expect(told).toEqual(once);
 		await read([page]);
 		expect(told).toEqual([...once, ...once]);
+	});
+
+	it('is how much of it the model has taken in, and how long the rest will take', async () => {
+		const [page] = pages;
+		const { state } = engine.blocks.client;
+		const now = vi.spyOn(Date, 'now').mockReturnValue(100_000);
+		vi.spyOn(engine.blocks, 'readDocument').mockImplementation(async () => {
+			const tell = () => note((of) => reading.takenIn(of));
+			Object.assign(state, { step: 'vision', since: 100_000, progress: undefined });
+			tell();
+			// A quarter in half a minute.
+			now.mockReturnValue(130_000);
+			state.progress = 25;
+			tell();
+			Object.assign(state, { step: 'decode', progress: undefined });
+			tell();
+		});
+		await read([page]);
+		now.mockRestore();
+		expect(told).toEqual([
+			[null, null],
+			[{ share: 0.25, left: 90_000 }, null],
+			[null, null],
+		]);
 	});
 
 	it('is what it came to before, unless all of it is read again', async () => {

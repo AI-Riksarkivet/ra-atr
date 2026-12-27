@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setLocale } from '#lib/i18n.svelte.ts';
-import { leftInWords, timeLeft } from './time-left.ts';
+import { inWords, leftInWords, timeLeft } from './time-left.ts';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -70,5 +70,10 @@ describe('that time in words', () => {
 		setLocale('sv');
 		expect(leftInWords(96 * MINUTE)).toBe('cirka 1 tim 40 min kvar');
 		expect(leftInWords(10)).toBe('mindre än en minut kvar');
+	});
+
+	it('is given alone, but not where it is less than a minute', () => {
+		expect(inWords(2.4 * MINUTE)).toBe('2 min');
+		expect(inWords(MINUTE - 1)).toBeNull();
 	});
 });

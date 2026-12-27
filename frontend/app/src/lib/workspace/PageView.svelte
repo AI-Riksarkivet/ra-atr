@@ -328,6 +328,7 @@
 				{boxes}
 				adjust={look.adjust}
 				{status}
+				share={reading.takenIn(page)?.share}
 				onregion={read}
 				onretry={() => {
 					reading.picturesAway?.tryNow();

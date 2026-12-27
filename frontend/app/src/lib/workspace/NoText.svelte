@@ -2,12 +2,14 @@
 	// In the place of the text, on a page that has none yet: the way to it, and how far that is.
 	import { Button } from '@ui-kit/core/button';
 	import * as Empty from '@ui-kit/core/empty';
+	import { Progress } from '@ui-kit/core/progress';
 	import { Spinner } from '@ui-kit/core/spinner';
 	import { FileInput, ScanText } from '@lucide/svelte';
 	import { amountOf } from '#lib/amounts.ts';
 	import { engine } from '#lib/engine/engine.svelte.ts';
 	import { foundNothing } from '#lib/engine/page-status.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
+	import { inWords } from '#lib/engine/time-left.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { library, type Volume } from '#lib/library/library.svelte.ts';
 	import { engineDialog } from '#lib/shell/engine-dialog.svelte.ts';
@@ -37,6 +39,8 @@
 	const ahead = $derived(reading.ahead(page));
 	const unread = $derived(reading.unread(volume.pages).length);
 	const size = $derived(downloadFirst());
+	const takenIn = $derived(reading.takenIn(page));
+	const begins = $derived(takenIn && inWords(takenIn.left));
 </script>
 
 {#snippet elsewhere()}
@@ -59,7 +63,21 @@
 		<Empty.Header>
 			<Empty.Media><Spinner size="lg" label="" aria-hidden="true" /></Empty.Media>
 			<Empty.Title data-reader-step>{reading.stepOf(page)}</Empty.Title>
-			<Empty.Description>{t('text.reading.how')}</Empty.Description>
+			<Empty.Description
+				>{begins
+					? t('text.reading.in', { time: begins })
+					: t('text.reading.how')}</Empty.Description
+			>
+			<!-- Its place is kept, so that nothing moves when it comes and goes. -->
+			<div class="mt-2 h-1.5 w-48">
+				{#if takenIn}
+					<Progress
+						value={100 * takenIn.share}
+						segments={24}
+						aria-label={t('reader.readStep.vision')}
+					/>
+				{/if}
+			</div>
 		</Empty.Header>
 	</Empty.Root>
 {:else if status === 'waiting'}
