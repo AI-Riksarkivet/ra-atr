@@ -44,6 +44,7 @@ import {
 import { failureOf, type Failure, type Trouble } from './failure.ts';
 import { fitOf, thisComputer, type Computer, type Fit } from './fit.ts';
 import { remembered, type Connection } from './remembered.ts';
+import { watchScreen } from './standstill.ts';
 
 /**
  * `asking`: without a graphics card this engine is slow and takes gigabytes of memory, and it loads when the person
@@ -291,6 +292,7 @@ class Engine {
 		if (!hasRoom) return { failure: { trouble: 'memory', detail: '' } };
 		const began = performance.now();
 		const steps = timeSteps(() => this.progress.at);
+		const standstill = watchScreen(on);
 		try {
 			if (model.gives === 'blocks') await this.blocks.load(PAGE_MODELS[model.id as PageModelId]);
 			else await this.lines.loadModels(MODEL_PROFILES[model.id as ModelProfileId]);
@@ -300,7 +302,11 @@ class Engine {
 			remembered.engine = model.id;
 			const took = performance.now() - began;
 			note('info', 'engine.start', 'A model was started', {
-				facts: { ...this.facts, ...(model.gives === 'blocks' && this.#pickedFor()) },
+				facts: {
+					...this.facts,
+					...(model.gives === 'blocks' && this.#pickedFor()),
+					...standstill(),
+				},
 				took,
 				steps: steps(),
 			});
@@ -309,6 +315,7 @@ class Engine {
 			return round === this.round ? { failure: failureOf(error as Error), error } : null;
 		} finally {
 			steps();
+			standstill();
 		}
 	}
 

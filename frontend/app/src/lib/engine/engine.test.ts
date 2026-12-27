@@ -23,6 +23,7 @@ const {
 	hasRoomFor,
 	keptOf,
 	forgetFormer,
+	watchScreen,
 	waits,
 } = vi.hoisted(() => {
 	const words = new Map<string, string | null>();
@@ -69,6 +70,7 @@ const {
 		hasRoomFor: vi.fn(async (_: number) => true),
 		keptOf: vi.fn(async (_: string) => 'none'),
 		forgetFormer: vi.fn(async () => {}),
+		watchScreen: vi.fn((_on: string | null | undefined) => () => ({})),
 		/** The waits between two tries, after how many tries each was, and what ends the last one. */
 		waits: { after: [] as number[], end: () => {} },
 	};
@@ -97,6 +99,7 @@ vi.mock('./engines.ts', async (original) => ({
 	forgetFormer,
 }));
 vi.mock('./remembered.ts', () => ({ remembered }));
+vi.mock('./standstill.ts', () => ({ watchScreen }));
 vi.mock('#lib/webgpu.ts', () => ({ graphics, hasRoomFor }));
 vi.mock('#lib/gpu-client.ts', () => ({
 	findGpuServer,
@@ -430,11 +433,13 @@ describe('a model on this computer', () => {
 
 	it('is noted when it is started, with how long that took and each step of it', async () => {
 		blocks.state.step = 'warmup';
+		watchScreen.mockReturnValueOnce(() => ({ stillSeconds: 1.5 }));
 		const { engine, ready, loading } = await app('page-reader');
 		const notes = await notesOf();
 		blocks.loaded = { pack: 'fast32w16d', speed: { estimate: 1.34 } };
 		loading.resolve();
 		await ready;
+		expect(watchScreen).toHaveBeenLastCalledWith('card');
 		// A model that reads lines has no such things to tell, and one on the processor has not measured the card.
 		engine.select('swedish-lion');
 		await engine.ready();
@@ -451,6 +456,7 @@ describe('a model on this computer', () => {
 					on: 'card',
 					pack: 'fast32w16d',
 					imageSeconds: 1.3,
+					stillSeconds: 1.5,
 				},
 				took: expect.any(Number),
 				steps: { warmup: expect.any(Number) },

@@ -43,7 +43,7 @@ type Word =
 	| 'while'
 	| 'worker';
 
-export type Amount = 'files' | 'imageSeconds' | 'lines' | 'missing' | 'pages';
+export type Amount = 'files' | 'imageSeconds' | 'lines' | 'missing' | 'pages' | 'stillSeconds';
 
 /**
  * What is known beside the sentence. Nothing of what is on a page, of what a file is called or of where a server is: what

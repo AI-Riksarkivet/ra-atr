@@ -48,6 +48,7 @@ const NAMES: Readonly<Record<keyof Facts, string | null>> = {
 	outcome: 'ra_atr.outcome',
 	pack: 'ra_atr.model.pack',
 	pages: 'ra_atr.page_count',
+	stillSeconds: 'ra_atr.screen.still_time',
 	trouble: 'error.type',
 	version: null,
 	while: 'ra_atr.busy_with',

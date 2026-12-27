@@ -20,7 +20,7 @@ const size = { width: 1000, height: 1000 };
 const full = failureOf(named(MEMORY_FULL, 'WebGPU device error(3)'));
 
 /** A page reader that writes what `answers` says of the page, one after another, or fails with it. */
-const { engine, answers, scans, notePace, waits } = vi.hoisted(() => {
+const { engine, answers, scans, notePace, watchScreen, waits } = vi.hoisted(() => {
 	const answers = new Map<string, unknown[]>();
 	const engine = {
 		phase: 'off',
@@ -114,10 +114,12 @@ const { engine, answers, scans, notePace, waits } = vi.hoisted(() => {
 	};
 	/** Before the archive is asked again: after how many tries each wait was, and what ends the last one. */
 	const waits = { after: [] as number[], end: () => {} };
-	return { engine, answers, scans, notePace: vi.fn(), waits };
+	const watchScreen = vi.fn((_on: string | null | undefined) => () => ({}));
+	return { engine, answers, scans, notePace: vi.fn(), watchScreen, waits };
 });
 vi.mock('./engine.svelte.ts', () => ({ engine }));
 vi.mock('./pace.ts', () => ({ notePace }));
+vi.mock('./standstill.ts', () => ({ watchScreen }));
 vi.mock('./pause.ts', () => ({
 	waitAfter: (tries: number) => tries,
 	pause: (tries: number, signal: AbortSignal) =>
@@ -355,6 +357,21 @@ describe('what is noted of a reading', () => {
 			},
 		]);
 		expect(JSON.stringify(notes)).not.toMatch(/one|two|three|R1/);
+	});
+
+	it('is how long the screen stood still, where a model on this computer read', async () => {
+		const notes = hearNotes();
+		watchScreen.mockImplementation((on) => () => (on ? { stillSeconds: 2.1 } : {}));
+		for (const { id } of pages) answers.set(id, ['one']);
+		Object.assign(engine, { model: { id: 'page-reader' }, fit: { on: 'builtIn' } });
+		await read([pages[0]]);
+		// A server's card is another one than that which draws the screen.
+		engine.model = null;
+		await read([pages[1]]);
+		engine.fit = null;
+		watchScreen.mockReset();
+		expect(notes).toMatchObject([{ facts: { ...facts, stillSeconds: 2.1 } }, { facts }]);
+		expect(notes[1].facts).not.toHaveProperty('stillSeconds');
 	});
 
 	it('is each time that it failed, with why', async () => {

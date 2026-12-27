@@ -92,6 +92,7 @@ Each of these is a trace of one span, from when the work began until it was done
 |---|---|
 | `read page`, `read region`, `read line` | `ra_atr.outcome`: `read`, `incomplete` (the model broke off), `nothing` (no text found), `stopped` (by the person) or `failed`. `ra_atr.line_count` |
 | `start model` | The seconds of each step: `ra_atr.step.selfcheck`, `.download`, `.session`, `.warmup`. For a page reader also `ra_atr.model.pack`, and the seconds a page's picture takes: `ra_atr.model.image_time` |
+| Both, on a graphics card | `ra_atr.screen.still_time`: the longest time in seconds for which the screen stood still, if it was half a second or more |
 | `open archive volume` | `ra_atr.outcome`: `opened`, `none` (there is no such volume), or why the archive gave none |
 | `open files` | `ra_atr.file_count`, `ra_atr.page_count` |
 | `save volume`, `export pages` | `ra_atr.outcome`, `ra_atr.page_count`, `ra_atr.missing_page_count`. `ra_atr.export.format` |

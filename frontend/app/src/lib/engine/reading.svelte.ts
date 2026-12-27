@@ -40,6 +40,7 @@ import { failureOf, type Failure } from './failure.ts';
 import { isLeft, outcomeOf, type Outcome } from './outcome.svelte.ts';
 import { notePace } from './pace.ts';
 import { givingWay, makeRoom } from './regions.ts';
+import { watchScreen } from './standstill.ts';
 import { leftInWords, timeLeft } from './time-left.ts';
 
 export type PageStatus = Outcome | 'waiting' | 'reading';
@@ -721,6 +722,7 @@ class Reading {
 			);
 		const room = rect && !line ? makeRoom(page, rect) : undefined;
 		const asTable = wish.asTable || (!!room?.again && isTable(room.again));
+		const standstill = watchScreen(engine.model && engine.fit?.on);
 		const began = performance.now();
 		let error: unknown;
 		try {
@@ -752,6 +754,7 @@ class Reading {
 				of,
 				outcome,
 				lines,
+				...standstill(),
 				...(failure?.trouble && { trouble: failure.trouble }),
 			},
 			took,

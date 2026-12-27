@@ -17,6 +17,7 @@ const AMOUNTS: Readonly<Record<Amount, string>> = {
 	lines: 'lines',
 	missing: 'missing',
 	pages: 'pages',
+	stillSeconds: 's with the screen at a standstill',
 };
 
 /** What is known of a note beside its sentence: `Swemotron-HTR, card, 33 lines, 2.9 s`. */
