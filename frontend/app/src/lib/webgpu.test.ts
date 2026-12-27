@@ -40,6 +40,15 @@ describe('the graphics card that a page can compute on', () => {
 		expect(await graphics()).toEqual({ maker: 'Intel', isBuiltIn: true });
 	});
 
+	it('is found by a browser that has only just been started', async () => {
+		const requestAdapter = vi.fn<(which?: object) => Promise<object | null>>(async (which) =>
+			which ? { info: { vendor: 'nvidia' } } : { info: { vendor: 'intel' } },
+		);
+		requestAdapter.mockResolvedValueOnce(null).mockResolvedValueOnce(null);
+		browser(requestAdapter);
+		expect(await graphics()).toEqual({ maker: 'NVIDIA', isBuiltIn: false });
+	});
+
 	it.each([
 		['the browser has no WebGPU', undefined, true, 'noWebGpu'],
 		['the page did not come over https', undefined, false, 'insecure'],

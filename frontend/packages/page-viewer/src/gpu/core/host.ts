@@ -66,9 +66,11 @@ const hosted = new Set<HostedSurface>();
 
 async function makeGpu(): Promise<Gpu | Refusal> {
 	if (typeof navigator === 'undefined' || !navigator.gpu) return { reason: REASON };
-	let adapter: GPUAdapter | null;
+	let adapter: GPUAdapter | null = null;
 	try {
-		adapter = await navigator.gpu.requestAdapter();
+		// A browser that has only just been started may say twice that it has none before it has found one.
+		for (let asked = 0; !adapter && asked < 3; asked++)
+			adapter = await navigator.gpu.requestAdapter();
 	} catch {
 		return { reason: REASON };
 	}

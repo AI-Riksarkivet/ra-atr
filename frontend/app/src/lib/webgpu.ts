@@ -64,11 +64,10 @@ export async function hasRoomFor(bytes: number): Promise<boolean> {
 
 /** The faster card, where there are two of them; null where a page gets none. */
 export async function adapterOf(gpu: GPU): Promise<GPUAdapter | null> {
+	const ask = () => gpu.requestAdapter({ powerPreference: 'high-performance' });
 	try {
-		return (
-			(await gpu.requestAdapter({ powerPreference: 'high-performance' })) ??
-			(await gpu.requestAdapter())
-		);
+		// A browser that has only just been started may say twice that it has none before it has found one.
+		return (await ask()) ?? (await ask()) ?? (await ask()) ?? (await gpu.requestAdapter());
 	} catch {
 		return null;
 	}
