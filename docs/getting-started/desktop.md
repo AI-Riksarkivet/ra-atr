@@ -98,6 +98,8 @@ With Wayland, which Ubuntu and Fedora use, the window stays where it is, and the
 
 - The app may ask a server that has no certificate, as `http://192.168.1.20:8000`. macOS asks you first whether the app
   may reach other computers in your network.
+- Models compute on several cores, as on Linux: `Info.plist` turns on the memory that threads share. It does when the app
+  is opened as an app, and not when its program is started in a terminal.
 - **Quit** in the menu bar and ++cmd+q++ ask before something is lost. **Quit** in the Dock and logging out do not
   ([Tauri's issue](https://github.com/tauri-apps/tauri/issues/9198)).
 

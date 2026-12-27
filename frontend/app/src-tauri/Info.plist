@@ -12,5 +12,13 @@
 	<!-- The Mac's own question, whether the app may reach other computers nearby, gives this as the reason. -->
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>To read pages with a model on a server in your network.</string>
+	<!-- WebKit leaves out the memory that threads share, without which a model computes on one core: see src/main.rs, where
+	     Linux gets the same. A Mac hands a variable with this beginning on to the page's process, and only one that is
+	     there when the app is started. -->
+	<key>LSEnvironment</key>
+	<dict>
+		<key>__XPC_JSC_useSharedArrayBuffer</key>
+		<string>1</string>
+	</dict>
 </dict>
 </plist>
