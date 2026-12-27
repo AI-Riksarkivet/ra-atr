@@ -50,6 +50,10 @@ describe('before it leaves the computer, what an error says', () => {
 			'Could not load /decoders/q8v.onnx (404).',
 		],
 		[
+			'Could not load https://a.example/encoders/fast16/head.onnx (404).',
+			'Could not load /encoders/fast16/head.onnx (404).',
+		],
+		[
 			'https://huggingface.co/Gabriel/x/resolve/main/a.onnx?token=1 (404)',
 			'huggingface.co/Gabriel/x/resolve/main/a.onnx (404)',
 		],

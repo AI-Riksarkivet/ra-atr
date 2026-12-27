@@ -50,6 +50,13 @@ function halfOfBfloat16(): Uint16Array {
 	});
 }
 
+/** ra-atr: bfloat16 values, which are the upper halves of the same in single precision. */
+export function singlesOfBfloat16(values: Uint16Array): Float32Array<ArrayBuffer> {
+	const bits = new Uint32Array(values.length);
+	for (let i = 0; i < values.length; i++) bits[i] = values[i]! << 16;
+	return new Float32Array(bits.buffer);
+}
+
 /** ra-atr: turn bfloat16 values into float16 where they stand. A byte that is not a value's is changed as well. */
 export function halveBfloat16(bytes: Uint8Array): void {
 	const table = (halves ??= halfOfBfloat16());

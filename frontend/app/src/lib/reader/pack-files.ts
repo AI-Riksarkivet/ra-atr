@@ -32,7 +32,7 @@ export interface PackFiles {
 	json(url: string): Promise<object>;
 	/** What is known of a file before its bytes are fetched. */
 	head(url: string): Promise<Head>;
-	/** Its bytes, from this computer if they are here; `onBytes` is told how many have come since the last time. */
+	/** It, from this computer if it is here; `onBytes` is told how many bytes have come since the last time. */
 	get(file: Head, onBytes: (n: number) => void): Promise<Download>;
 }
 
@@ -82,13 +82,17 @@ function inFolder(name: string, asUsual: PackFiles): PackFiles {
 			const started = performance.now();
 			const fromCache = (await keptSize(url)) !== null;
 			let before = 0;
-			const bytes = await downloadAndCacheModel(url, name, ({ loaded }) => {
-				onBytes(loaded - before);
-				before = loaded;
-			});
+			const bytes = new Uint8Array(
+				await downloadAndCacheModel(url, name, ({ loaded }) => {
+					onBytes(loaded - before);
+					before = loaded;
+				}),
+			);
 			const kept = (await keptSize(url)) !== null;
 			return {
-				data: new Uint8Array(bytes),
+				size: bytes.byteLength,
+				read: async (from, to) => bytes.subarray(from, to),
+				readNow: (from, to) => bytes.subarray(from, to),
 				fromCache,
 				chunks: 0,
 				kept,

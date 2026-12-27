@@ -1,7 +1,7 @@
 // ra-atr's own.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrivateFolder } from '../stores.fixtures';
-import { download, head, keptJson, Pool, versionTag, type Head } from './download';
+import { download, head, keptJson, Pool, versionTag, type DownloadOptions, type Head } from './download';
 
 const URL_1 = 'https://files.example/resolve/1/pack/graph.onnx';
 const BYTES = new Uint8Array(100).fill(7);
@@ -9,20 +9,28 @@ let folder: PrivateFolder;
 let store: FileSystemDirectoryHandle;
 /** The requests for bytes, without those that only ask for the size. */
 let fetched: string[];
+/** What was asked of the browser's own cache with the last of them. */
+let cache: RequestCache | undefined;
 
 /** A server with one file, whatever the address. */
 const online = (bytes = BYTES, etag = 'x') =>
-	vi.stubGlobal('fetch', async (url: string, { method }: RequestInit = {}) => {
+	vi.stubGlobal('fetch', async (url: string, { method, cache: how }: RequestInit = {}) => {
 		const headers = { 'content-length': `${bytes.byteLength}`, etag, 'accept-ranges': 'bytes' };
 		if (method === 'HEAD') return new Response(null, { headers });
 		fetched.push(url);
+		cache = how;
 		return new Response(bytes, { headers });
 	});
 const offline = () =>
 	vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')));
 
 const allocate = (size: number) => new ArrayBuffer(size);
-const get = (file: Head) => download(file, { pool: new Pool(2), store, allocate, onBytes() {} });
+/** A file, with all of its bytes. */
+async function get(file: Head, options: Partial<DownloadOptions> = {}) {
+	const how = { pool: new Pool(2), store, allocate, onBytes() {}, ...options };
+	const { read, ...got } = await download(file, how);
+	return { ...got, read, data: await read() };
+}
 const load = async (url = URL_1) => get(await head(url, store));
 
 beforeEach(() => {
@@ -87,11 +95,190 @@ describe('a file that was downloaded', () => {
 		expect((await load()).fromCache).toBe(true);
 	});
 
+	it.each([
+		['is not whole', () => folder.files.set(folder.names[0]!, BYTES.subarray(50))],
+		['cannot be read', () => folder.unreadable.add(folder.names[0]!)],
+	])('is fetched again when its copy %s', async (_, breaks) => {
+		online();
+		await load();
+		breaks();
+		expect(await load()).toMatchObject({ fromCache: false, data: BYTES });
+		expect(fetched).toHaveLength(2);
+	});
+
+	it('is kept once, and not by the browser as well', async () => {
+		online();
+		await load();
+		expect(cache).toBe('no-store');
+		expect(await get(await head(URL_1), { store: undefined })).toMatchObject({ kept: false });
+		expect(cache).toBe('default');
+	});
+
+	it.each([
+		['No room', { most: 99, later: false }],
+		['99 of 100 bytes were taken', { most: 99, later: true }],
+	])('is there also where it cannot be kept, and says why it is not: %s', async (why, room) => {
+		online();
+		folder.room = room;
+		expect(await load()).toMatchObject({
+			kept: false,
+			keepError: expect.stringContaining(why),
+			data: BYTES,
+		});
+		expect(folder.names).toEqual([]);
+	});
+
+	it('is all that has come, where the server told of a packed one', async () => {
+		online();
+		const file = await head(URL_1, store);
+		vi.stubGlobal('fetch', async () => new Response(BYTES));
+		const onBytes = vi.fn();
+		const got = await get({ ...file, size: 40 }, { onBytes });
+		expect(got).toMatchObject({ size: 100, kept: false, data: BYTES });
+		expect(onBytes).toHaveBeenCalledExactlyOnceWith(100);
+		expect(folder.names).toEqual([]);
+	});
+
+	it('is not what a server says instead of it', async () => {
+		online();
+		const file = await head(URL_1, store);
+		vi.stubGlobal('fetch', async () => new Response('Not found', { status: 404 }));
+		await expect(get(file)).rejects.toThrow('404');
+		expect(folder.names).toEqual([]);
+	});
+
 	it('is fetched again when the server has another version, and kept in its place', async () => {
 		online();
 		await load();
 		online(BYTES, 'y');
 		expect((await load()).fromCache).toBe(false);
+		expect(folder.names).toHaveLength(1);
+	});
+});
+
+describe('a large file', () => {
+	/** No two parts of it alike. */
+	const LARGE = Uint8Array.from({ length: 1000 }, (_, i) => (i * 37 + (i >> 5)) % 251);
+	/** What the server makes of a request for a part of it. */
+	let give: (from: number, to: number) => Response | Promise<Response>;
+	const part = (from: number, to: number) =>
+		new Response(LARGE.slice(from, to + 1), { status: 206 });
+	/** How many bytes have been told of. */
+	let told: number;
+
+	beforeEach(() => {
+		give = part;
+		told = 0;
+		vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+			const said = { 'content-length': '1000', etag: 'x', 'accept-ranges': 'bytes' };
+			if (init.method === 'HEAD') return new Response(null, { headers: said });
+			const range = (init.headers as { Range?: string } | undefined)?.Range;
+			fetched.push(range ?? url);
+			cache = init.cache;
+			if (!range) return new Response(LARGE, { headers: said });
+			const [from, to] = range.match(/\d+/g)!.map(Number);
+			return give(from!, to!);
+		});
+	});
+
+	const loadLarge = async () =>
+		get(await head(URL_1, store), { chunk: 300, onBytes: (n) => (told += n) });
+
+	it('goes to the disk in the pieces in which it comes, in whatever order that is', async () => {
+		const first = Promise.withResolvers<void>();
+		give = async (from, to) => {
+			if (from === 0) await first.promise;
+			else if (to === 999) first.resolve();
+			return part(from, to);
+		};
+		const allocated = vi.fn(allocate);
+		const got = await get(await head(URL_1, store), { chunk: 300, allocate: allocated });
+		expect(got).toMatchObject({ kept: true, fromCache: false, chunks: 4, size: 1000, data: LARGE });
+		expect(fetched).toEqual(['bytes=0-299', 'bytes=300-599', 'bytes=600-899', 'bytes=900-999']);
+		// None of it had to be in memory, and the browser keeps none of it as well.
+		expect(allocated).not.toHaveBeenCalled();
+		expect(cache).toBe('no-store');
+		expect([...folder.files.values()]).toEqual([LARGE]);
+		// A piece of it is read by itself.
+		expect(await got.read(290, 310)).toEqual(LARGE.slice(290, 310));
+	});
+
+	it('gives a piece of it also to those who cannot wait', async () => {
+		const readAsArrayBuffer = vi.fn((_: Blob) => Uint8Array.of(1, 2, 3).buffer);
+		vi.stubGlobal(
+			'FileReaderSync',
+			class {
+				readAsArrayBuffer = readAsArrayBuffer;
+			},
+		);
+		expect((await loadLarge()).readNow(290, 310)).toEqual(Uint8Array.of(1, 2, 3));
+		const [asked] = readAsArrayBuffer.mock.lastCall!;
+		expect(new Uint8Array(await asked.arrayBuffer())).toEqual(LARGE.slice(290, 310));
+	});
+
+	it('is told of as it comes, and at once where it is here', async () => {
+		await loadLarge();
+		expect(told).toBe(1000);
+		told = 0;
+		expect((await loadLarge()).fromCache).toBe(true);
+		expect(told).toBe(1000);
+	});
+
+	it.each([
+		['has no room for it', { most: 999, later: false }],
+		['is full before all of it is written', { most: 500, later: true }],
+	])('is there also where the disk %s, but is not kept', async (_, room) => {
+		folder.room = room;
+		const got = await loadLarge();
+		expect(got).toMatchObject({ kept: false, size: 1000, data: LARGE });
+		expect(got.keepError).toBeTruthy();
+		expect(await got.read(290, 310)).toEqual(LARGE.slice(290, 310));
+		expect(got.readNow(290, 310)).toEqual(LARGE.slice(290, 310));
+		expect(folder.names).toEqual([]);
+		expect(told).toBe(1000);
+	});
+
+	it('is there also where it cannot get its name on the disk, and leaves nothing there', async () => {
+		folder.isFixed = true;
+		expect(await loadLarge()).toMatchObject({ kept: false, data: LARGE });
+		expect(folder.names).toEqual([]);
+		expect(told).toBe(1000);
+	});
+
+	it('is there also where nothing can be kept', async () => {
+		const got = await get(await head(URL_1), { store: undefined, chunk: 300 });
+		expect(got).toMatchObject({ kept: false, keepError: undefined, chunks: 4, data: LARGE });
+	});
+
+	it('is not fetched for nothing where the disk has no room', async () => {
+		folder.room = { most: 999, later: false };
+		await loadLarge();
+		expect(fetched).toHaveLength(4);
+	});
+
+	it('is fetched as one where the server gives no parts', async () => {
+		const cancel = vi.fn();
+		give = () => new Response(new ReadableStream({ cancel }));
+		expect(await loadLarge()).toMatchObject({ kept: true, chunks: 0, data: LARGE });
+		expect(folder.names).toHaveLength(1);
+		expect(told).toBe(1000);
+		// What came in the place of a part is all of it, which nobody waits for.
+		expect(cancel).toHaveBeenCalled();
+	});
+
+	it('leaves nothing behind when it is cut off, and asks for no more of it', async () => {
+		give = (from, to) =>
+			from === 0 ? part(from, to - 10) : Promise.reject(new TypeError('Failed to fetch'));
+		await expect(loadLarge()).rejects.toThrow();
+		expect(folder.names).toEqual([]);
+		expect(told).toBe(0);
+		// Two at a time: the others were not begun.
+		expect(fetched).toHaveLength(2);
+	});
+
+	it('takes the place of another version of it', async () => {
+		folder.files.set('pack__graph.onnx__7__0', new Uint8Array(7));
+		await loadLarge();
 		expect(folder.names).toHaveLength(1);
 	});
 });

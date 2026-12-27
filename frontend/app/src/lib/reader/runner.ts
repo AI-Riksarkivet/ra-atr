@@ -10,6 +10,7 @@ import type { Tokenizer } from '@huggingface/tokenizers';
 import type { InferenceSession, Tensor as OrtTensor, TensorConstructor } from 'onnxruntime-common';
 import { PROMPT, answerOf, type Look } from '@ra-atr/reading';
 import { Chooser, MASK_TOKEN, accept, walk, type DraftStats } from './draft';
+import type { EncodeOptions, Encoder } from './encoder';
 import { fastDecoder } from './fast-decode';
 import { Highest, type Row } from './highest';
 import { PATCH, SOURCE_GRID, positionWeights, type Page } from '@ra-atr/reading/preprocess';
@@ -233,7 +234,8 @@ class Looks {
 }
 
 export interface Sessions {
-	vision: InferenceSession;
+	/** ra-atr: the graph's session, or the graph in steps (encoder.ts). */
+	vision: Encoder;
 	/** Absent in the fused layout, whose decoder takes token ids (the table folded into its tied lm_head). */
 	embed?: InferenceSession | undefined;
 	decoder: InferenceSession;
@@ -322,6 +324,30 @@ export interface Read {
 	looks?: Look[] | undefined;
 }
 
+/** What the vision encoder is given of a page. ra-atr: a function of its own, for its speed is measured without a runner. */
+export function encoderFeeds(
+	Tensor: TensorConstructor,
+	page: Page,
+	inputNames: readonly string[],
+): Record<string, OrtTensor> {
+	const [contentHeight, contentWidth] = page.contentSize;
+	if (Math.min(contentHeight, contentWidth) <= PATCH) {
+		throw new Error('A page of at most 16 px on a side cannot be read (that branch is not exported).');
+	}
+	const pixels = new Tensor('float32', page.pixelValues, [page.rows, page.cols, 768]);
+	if (inputNames.includes('pos_wy')) {
+		const weights = (patches: number, content: number) =>
+			new Tensor('float32', positionWeights(patches, content), [patches, SOURCE_GRID]);
+		return {
+			pixel_values: pixels,
+			pos_wy: weights(page.rows, contentHeight),
+			pos_wx: weights(page.cols, contentWidth),
+		};
+	}
+	const sizes = BigInt64Array.from([BigInt(contentHeight), BigInt(contentWidth)]);
+	return { pixel_values: pixels, content_sizes: new Tensor('int64', sizes, [1, 2]) };
+}
+
 export class Runner {
 	readonly #Tensor: TensorConstructor;
 	readonly #sessions: Sessions;
@@ -368,11 +394,11 @@ export class Runner {
 	}
 
 	/** A graph's session (Details → Profile swaps one for a profiling session of the same graph, and back). */
-	session(kind: 'vision' | 'decoder' | 'draft'): InferenceSession | undefined {
+	session(kind: 'decoder' | 'draft'): InferenceSession | undefined {
 		return this.#sessions[kind];
 	}
 
-	setSession(kind: 'vision' | 'decoder' | 'draft', session: InferenceSession): void {
+	setSession(kind: 'decoder' | 'draft', session: InferenceSession): void {
 		this.#sessions[kind] = session;
 	}
 
@@ -482,30 +508,12 @@ export class Runner {
 	 */
 	featuresToCpu = false;
 
-	async encodePage(page: Page): Promise<OrtTensor> {
+	async encodePage(page: Page, how?: EncodeOptions): Promise<OrtTensor> {
 		const Tensor = this.#Tensor;
-		const [contentHeight, contentWidth] = page.contentSize;
-		if (Math.min(contentHeight, contentWidth) <= PATCH) {
-			throw new Error('A page of at most 16 px on a side cannot be read (that branch is not exported).');
-		}
-		const feeds: Record<string, OrtTensor> = {
-			pixel_values: new Tensor('float32', page.pixelValues, [page.rows, page.cols, 768]),
-		};
-		if (this.#sessions.vision.inputNames.includes('pos_wy')) {
-			feeds.pos_wy = new Tensor('float32', positionWeights(page.rows, contentHeight), [
-				page.rows,
-				SOURCE_GRID,
-			]);
-			feeds.pos_wx = new Tensor('float32', positionWeights(page.cols, contentWidth), [
-				page.cols,
-				SOURCE_GRID,
-			]);
-		} else {
-			const sizes = BigInt64Array.from([BigInt(contentHeight), BigInt(contentWidth)]);
-			feeds.content_sizes = new Tensor('int64', sizes, [1, 2]);
-		}
+		const { vision } = this.#sessions;
+		const feeds = encoderFeeds(Tensor, page, vision.inputNames);
 		try {
-			const outputs = await this.#sessions.vision.run(feeds, this.#runOptions);
+			const outputs = await vision.run(feeds, this.#runOptions, how);
 			const features = outputs.image_features!;
 			if (features.location !== 'gpu-buffer' || !this.featuresToCpu) return features;
 			const data = (await features.getData(true)) as Float32Array;
@@ -645,13 +653,22 @@ export class Runner {
 	/** One preprocessed page -> token ids and text. */
 	async read(
 		page: Page,
-		options: GreedyOptions & { prompt?: string; onVisionDone?: (seconds: number) => void } = {},
+		options: GreedyOptions & {
+			prompt?: string;
+			/** ra-atr: told how much of the page has been taken in, from 0 to 1. */
+			onVision?: (share: number) => void;
+			onVisionDone?: (seconds: number) => void;
+		} = {},
 	): Promise<Read> {
 		const prompt = options.prompt ?? PROMPT;
 		const maxNewTokens = options.maxNewTokens ?? MAX_NEW;
 		const promptIds = this.promptIds(prompt);
 		const visionStarted = performance.now();
-		const features = await this.encodePage(page);
+		const features = await this.encodePage(page, {
+			told: options.onVision,
+			cancelled: options.cancelled,
+			isTrial: options.warmup,
+		});
 		const visionSeconds = (performance.now() - visionStarted) / 1000;
 		options.onVisionDone?.(visionSeconds);
 		const prefixLength = features.dims[1]!;

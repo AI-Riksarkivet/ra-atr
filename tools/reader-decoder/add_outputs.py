@@ -8,7 +8,7 @@
 # ]
 # ///
 """Give the page reader's decoder graphs two more outputs: where on the page the model looked for each token, and the
-highest scores of each.
+highest scores of each. And let the page widen the weights of the decoder and of its drafter.
 
     uv run tools/reader-decoder/add_outputs.py frontend/app/static/decoders --check
 
@@ -20,6 +20,13 @@ own `decoder_model_merged.onnx_data`, which the page downloads anyway), and
   output  row_shares  float32 [1, rows, cells]  for each row of `logits`, the share of its attention on each cell
   output  row_choice  float32 [1, rows, 33]     for each row of `logits`, the logarithm of the sum of the exponentials
                                                 of all its scores, its 16 highest scores, and their tokens
+
+Most weights of `fast32w16d` are stored in half precision and used in single precision. The published graphs have a
+Cast for each, which the browser's runtime works out while it makes the session, in memory of its own that never
+shrinks again: 400 MB for the decoder and its drafter. Here such a weight is in single precision already, at twice its
+place in a file that is called like its own with `.wide` after it. There is no such file: the page widens the part that
+the runtime asks for (frontend/app/src/lib/reader/weights.ts). That is all that is done to the drafter, which is
+written as `<pack>-draft.onnx`.
 
 `graphs.json` beside them names each graph by the SHA-256 of the published graph it was made from: the page uses a
 graph only with the very weights it belongs to.
@@ -42,7 +49,8 @@ masked here as the attention masks them. The cache may be a buffer longer than i
 attention mask counts are read.
 
 `--check` runs both graphs on onnxruntime (CPU) with the published weights: every published output must be the same
-bit for bit, and the shares and the highest scores must be those that numpy gets by the definitions above.
+bit for bit, the drafter's too, and the shares and the highest scores must be those that numpy gets by the definitions
+above.
 """
 
 from __future__ import annotations
@@ -51,6 +59,7 @@ import argparse
 import hashlib
 import json
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -61,7 +70,9 @@ from onnx import TensorProto, helper, numpy_helper
 REPO = "Gabriel/diffu-nemotron-parse-htr"
 REVISION = "894043daec2b2d27270f0777138d9c083208149f"
 PACKS = ("fast32w16d", "fast32w16", "q8v")
-GRAPH = "decoder_model_merged.onnx"
+WITH_DRAFT = ("fast32w16d",)
+GRAPH, DRAFT = "decoder_model_merged.onnx", "draft.onnx"
+WIDE = ".wide"
 LAYERS = (7, 8, 9)
 HEADS, KV_HEADS, HEAD_DIM = 16, 8, 64
 PER_KEY = HEADS // KV_HEADS
@@ -179,9 +190,35 @@ def add_choice(b: Builder) -> None:
     b.node("Unsqueeze", choice, b.ints("first", [0]), out="row_choice")
 
 
-def with_outputs(published: onnx.ModelProto) -> onnx.ModelProto:
+def widened_by_the_page(published: onnx.ModelProto) -> onnx.ModelProto:
+    """The graph without the Casts of its stored weights."""
     model = onnx.ModelProto()
     model.CopyFrom(published)
+    graph = model.graph
+    halves = {
+        t.name: t
+        for t in graph.initializer
+        if t.data_location == TensorProto.EXTERNAL and t.data_type == TensorProto.FLOAT16
+    }
+    uses = Counter(name for node in graph.node for name in node.input)
+    for cast in [n for n in graph.node if n.op_type == "Cast" and n.input[0] in halves]:
+        tensor = halves[cast.input[0]]
+        assert cast.attribute[0].i == TensorProto.FLOAT and uses[tensor.name] == 1, cast
+        tensor.name, tensor.data_type = cast.output[0], TensorProto.FLOAT
+        for entry in tensor.external_data:
+            entry.value = entry.value + WIDE if entry.key == "location" else str(2 * int(entry.value))
+        graph.node.remove(cast)
+    return model
+
+
+def write_wide(data: Path) -> None:
+    """The file that the page only makes believe, for a runtime that reads files."""
+    with np.errstate(invalid="ignore"):  # what is stored in single precision, which nobody asks for there
+        np.fromfile(data, np.float16).astype(np.float32).tofile(f"{data}{WIDE}")
+
+
+def with_outputs(published: onnx.ModelProto) -> onnx.ModelProto:
+    model = widened_by_the_page(published)
     graph = model.graph
     graph.input.append(helper.make_tensor_value_info("cell_count", TensorProto.INT64, [1]))
     b = Builder(graph)
@@ -239,6 +276,7 @@ def check(pack: str, published: onnx.ModelProto, made: onnx.ModelProto, threads:
 
     folder = Path(tempfile.gettempdir()) / "ra-atr-reader-decoder"
     data = Path(hf_hub_download(REPO, f"onnx/web/{pack}/{GRAPH}_data", revision=REVISION, local_dir=folder))
+    write_wide(data)
     probe = onnx.ModelProto()
     probe.CopyFrom(published)
     probe.graph.output.extend(helper.make_empty_tensor_value_info(name) for name in probed(published))
@@ -300,6 +338,44 @@ def check(pack: str, published: onnx.ModelProto, made: onnx.ModelProto, threads:
     print(f"{pack}: every published output unchanged over {len(calls)} calls, {compared} rows as numpy has them")
 
 
+def check_draft(pack: str, published: onnx.ModelProto, made: onnx.ModelProto, threads: int) -> None:
+    import onnxruntime as ort
+
+    folder = Path(tempfile.gettempdir()) / "ra-atr-reader-decoder"
+    data = Path(hf_hub_download(REPO, f"onnx/web/{pack}/{DRAFT}_data", revision=REVISION, local_dir=folder))
+    table = hf_hub_download(REPO, f"onnx/web/{pack}/table_t.bin", revision=REVISION, local_dir=folder)
+    write_wide(data)
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = threads
+    rng = np.random.default_rng(0)
+    given = {
+        "ctx_states_all": rng.normal(0, 1, (1, 60, 3072)).astype(np.float32),
+        "ctx_len": np.array([60], np.int64),
+        "input_ids": np.array([500, *[3] * 16], np.int64),
+        "table_t": np.fromfile(table, np.float16).reshape(1024, -1).astype(np.float32),
+    }
+    none = np.zeros((KV_HEADS, 0, HEAD_DIM), np.float32)
+    outputs = []
+    for name, model in (("published-draft", published), ("made-draft", made)):
+        path = data.with_name(f"{name}.onnx")
+        onnx.save(model, path)
+        session = ort.InferenceSession(path, options, providers=["CPUExecutionProvider"])
+        past = {i.name: none for i in session.get_inputs() if i.name.startswith("past_")}
+        outputs.append(session.run(None, given | past))
+    old, new = outputs
+    assert len(old) == len(new) and all(np.array_equal(a, b) for a, b in zip(old, new, strict=True)), pack
+    print(f"{pack}: all {len(old)} outputs of the drafter unchanged")
+
+
+def without_notes(model: onnx.ModelProto) -> onnx.ModelProto:
+    """Without what the exporter noted at every node, such as the lines of code that it was made from."""
+    graph = model.graph
+    for each in (model, graph, *graph.node, *graph.initializer, *graph.input, *graph.output, *graph.value_info):
+        each.ClearField("doc_string")
+        each.ClearField("metadata_props")
+    return model
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("out", type=Path)
@@ -311,14 +387,18 @@ def main() -> None:
     listing = args.out / "graphs.json"
     graphs: dict[str, str] = json.loads(listing.read_text()) if listing.exists() else {}
     for pack in args.packs:
-        path = hf_hub_download(REPO, f"onnx/web/{pack}/{GRAPH}", revision=REVISION)
-        published = onnx.load(path, load_external_data=False)
-        made = with_outputs(published)
-        (args.out / f"{pack}.onnx").write_bytes(made.SerializeToString(deterministic=True))
-        graphs = {k: v for k, v in graphs.items() if v != f"{pack}.onnx"}
-        graphs[hashlib.sha256(Path(path).read_bytes()).hexdigest()] = f"{pack}.onnx"
-        if args.check:
-            check(pack, published, made, args.threads)
+        ways = [(GRAPH, f"{pack}.onnx", with_outputs, check)]
+        if pack in WITH_DRAFT:
+            ways.append((DRAFT, f"{pack}-draft.onnx", widened_by_the_page, check_draft))
+        for graph, name, make, compare in ways:
+            path = hf_hub_download(REPO, f"onnx/web/{pack}/{graph}", revision=REVISION)
+            published = onnx.load(path, load_external_data=False)
+            made = make(published)
+            (args.out / name).write_bytes(without_notes(made).SerializeToString(deterministic=True))
+            graphs = {digest: other for digest, other in graphs.items() if other != name}
+            graphs[hashlib.sha256(Path(path).read_bytes()).hexdigest()] = name
+            if args.check:
+                compare(pack, published, made, args.threads)
     listing.write_text(json.dumps(graphs, indent="\t") + "\n")
     print(f"wrote {', '.join(args.packs)} to {args.out}")
 

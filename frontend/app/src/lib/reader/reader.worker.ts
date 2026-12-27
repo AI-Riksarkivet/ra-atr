@@ -37,6 +37,7 @@ import {
 	Runner,
 	decoderOutputLocations,
 	draftOutputLocations,
+	encoderFeeds,
 	type DraftConfig,
 	type Graph,
 	type Rule,
@@ -55,15 +56,26 @@ import {
 	type ProbeOutcome,
 	type SelfCheckReport,
 } from './selfcheck';
-import { halveBfloat16, widen } from './half';
-import { CALIBRATION, SPEED_VERSION, speedReport, type SpeedReport } from './speed';
-import { decoderGraph } from './decoder-graph';
+import { widen } from './half';
+import {
+	CALIBRATION,
+	LARGER,
+	SLOW_AFTER,
+	SPEED_VERSION,
+	speedReport,
+	type SpeedReport,
+} from './speed';
+import { EncoderInSteps, wholeEncoder, type Encoder, type Place } from './encoder';
+import { decoderGraph, encoderGraphs } from './made-graphs';
 import { piecesOf } from './pieces';
+import { lookingOften, settled, tellsLate } from './waiting';
+import { asExternalData, valuesOf, type WeightsFile } from './weights';
 import { adapterNote, type AdapterNote } from './gpu-kind';
 import { ortBuild, ortFiles } from '../ort-build';
 import { watchPromises } from '../log/faults';
 import { note } from '../log/note';
 import { DEVICE_UNFIT, MEMORY_FULL, MODEL_BROKEN, checkGpu, named, reasonOf, watchGpu } from '../trouble';
+import { hasRoomFor } from '../webgpu';
 /** A graph in words, for the start-up steps. */
 const GRAPH_WORDS: Record<Graph, string> = {
 	vision_encoder: 'vision encoder',
@@ -151,7 +163,11 @@ const jobs = new Map<string, Job>();
 /** The adapter in words, sent with every state once known (the page shows it by the status). */
 let adapterSeen: AdapterNote | undefined;
 
+/** ra-atr: when the step that was told of last began. How far it is may be told more than once. */
+let begun: Pick<WorkerState, 'step' | 'since'> = {};
+
 function state(phase: WorkerState['phase'], label: string, progress?: number, step?: WorkerState['step']) {
+	if (progress === undefined || step !== begun.step) begun = { step, since: Date.now() };
 	post({
 		type: 'state',
 		state: {
@@ -159,8 +175,7 @@ function state(phase: WorkerState['phase'], label: string, progress?: number, st
 			label,
 			backend,
 			...(progress == null ? {} : { progress }),
-			step,
-			since: Date.now(),
+			...begun,
 			adapter: adapterSeen,
 		},
 	});
@@ -198,11 +213,15 @@ function succeed(job: Job, result: unknown) {
 	post({ type: 'result', id: job.id, result });
 }
 
+/** ra-atr: the queue of a card whose browser tells late that it is done with something; unset: it tells at once. */
+let late: GPUQueue | undefined;
+const withoutDelay = <T>(work: () => Promise<T>): Promise<T> => (late ? lookingOften(late, work) : work());
+
 /** Run model work one request at a time. */
 function serial<T>(job: Job, work: () => Promise<T>): Promise<T> {
 	const run = queue.then(async () => {
 		checkCancelled(job);
-		return work();
+		return withoutDelay(work);
 	});
 	queue = run.catch(() => undefined);
 	return run;
@@ -576,28 +595,29 @@ const DEFAULT_DRAFT = DEFAULT_K;
 /** Values widened and written a slice at a time: the peak is the float16 file and one slice, not a float32 copy. */
 const WIDEN_SLICE = 2 * 2 ** 20;
 
-function makeTable(
-	bytes: Uint8Array,
+async function makeTable(
+	stored: Pick<Download, 'size' | 'readNow'>,
 	float16: boolean,
 	device: GPUDevice | undefined,
 	storedFloat16 = false,
-): ort.Tensor {
+): Promise<ort.Tensor> {
 	if (storedFloat16 && !float16) {
-		// A float16 file for a float32 graph (fast32w16d): widened once, here.
-		const aligned = bytes.byteOffset % 2 === 0 ? bytes : bytes.slice();
-		const half = new Uint16Array(aligned.buffer, aligned.byteOffset, aligned.byteLength / 2);
-		const dims = [1024, half.length / 1024];
+		// A float16 file for a float32 graph (fast32w16d): widened once, here. ra-atr: and read a slice at a time.
+		const length = stored.size / 2;
+		const dims = [1024, length / 1024];
 		if (device) {
 			const buffer = device.createBuffer({
-				size: half.length * 4,
+				size: length * 4,
 				usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC,
 			});
 			const slice = new Float32Array(WIDEN_SLICE);
-			for (let start = 0; start < half.length; start += WIDEN_SLICE) {
-				const part = half.subarray(start, Math.min(half.length, start + WIDEN_SLICE));
+			for (let start = 0; start < length; start += WIDEN_SLICE) {
+				const part = valuesOf(stored.readNow(2 * start, 2 * Math.min(length, start + WIDEN_SLICE)));
 				widen(part, slice);
 				// writeBuffer copies the data before it returns: the slice can be reused at once.
 				device.queue.writeBuffer(buffer, start * 4, slice.buffer, 0, part.length * 4);
+				// ra-atr: 64 megabytes at a time.
+				if ((start / WIDEN_SLICE) % 8 === 7) await settled(device.queue);
 			}
 			return ort.Tensor.fromGpuBuffer(buffer, {
 				dataType: 'float32',
@@ -605,10 +625,11 @@ function makeTable(
 				dispose: () => buffer.destroy(),
 			});
 		}
-		const full = new Float32Array(half.length);
-		widen(half, full);
+		const full = new Float32Array(length);
+		widen(valuesOf(stored.readNow()), full);
 		return new ort.Tensor('float32', full, dims);
 	}
+	const bytes = stored.readNow();
 	const dims = [1024, bytes.byteLength / (float16 ? 2 : 4) / 1024];
 	if (device) {
 		const buffer = device.createBuffer({
@@ -674,6 +695,123 @@ function sourceOf(options: InitializeOptions, pack: Pack, graph: Graph): Source 
 	const model = packFile(options, pack, `${graph}.onnx`);
 	return { graph, model, weights: [{ path: `${graph}.onnx_data`, url: `${model}_data` }] };
 }
+
+/** ra-atr: what is found out about a card is kept for it, for what computes on it, and for how. */
+interface OnCard {
+	adapter: GPUAdapter | undefined;
+	/** Unset: the runtime's own. */
+	device: GPUDevice | undefined;
+	pack: Pack;
+	extras: WebGpuExtras;
+	options: InitializeOptions;
+}
+
+/**
+ * ra-atr: so many bytes of the card a reader still needs once the encoder has its first weights there, if all of them
+ * are to stay, by what the encoder computes in: what a full page was measured to take, and 0.2 GB for the longest text.
+ */
+const WITH_ALL: Record<FloatType, number> = { float32: 4.4e9, float16: 3.6e9 };
+
+/**
+ * ra-atr: the vision encoder in steps (encoder.ts), and how fast the card is with it. Undefined where this site has none
+ * for the published graph, or where it does not run: the published graph takes its place.
+ */
+async function encoderInSteps(
+	published: Uint8Array<ArrayBuffer>,
+	weights: readonly (WeightsFile & Download)[],
+	onCard: OnCard,
+): Promise<{ encoder: EncoderInSteps; speed: SpeedReport } | undefined> {
+	const { options, extras } = onCard;
+	const graphs = await encoderGraphs(authed, options.encodersBase!, published);
+	if (!graphs) return undefined;
+	const place: Place = {
+		Tensor: ort.Tensor,
+		device: () => ort.env.webgpu.device as Promise<GPUDevice>,
+		open: (graph, data) =>
+			ort.InferenceSession.create(graph, {
+				executionProviders: [{ name: 'webgpu', ...extras }],
+				externalData: data
+					? asExternalData([
+							{ path: 'weights', size: data.byteLength, readNow: (from, to) => data.subarray(from, to) },
+						])
+					: [],
+				preferredOutputLocation: 'gpu-buffer',
+			}),
+		read: ([file, offset, length]) =>
+			weights.find(({ path }) => path === file)!.read(offset, offset + length),
+	};
+	let encoder: EncoderInSteps | undefined;
+	try {
+		encoder = await EncoderInSteps.open(graphs, place);
+		const { speed, holds } = await tryCard(encoder, onCard);
+		const found = encoder;
+		const hasRoom = () => hasRoomFor(WITH_ALL[graphs.weights.computes]);
+		await withoutDelay(() => found.goBy({ seconds: speed.estimate, holds, hasRoom }));
+		checkGpu();
+		return { encoder, speed };
+	} catch (error) {
+		await encoder?.release().catch(() => undefined);
+		// A card that is full or lost does no better with the graph as one.
+		reasonOf(error);
+		checkGpu();
+		note('warning', 'engine.start', 'The model does not take a page in by steps here', { error });
+		return undefined;
+	}
+}
+
+/** The page on which the card shows that pieces of a page come out of it as the page does: 16 x 12 patches. */
+const IN_PIECES = { width: 256, height: 192 } as const;
+
+/**
+ * How fast the card is with the encoder, from a blank page of CALIBRATION's size scaled to a full page (speed.ts), and
+ * ra-atr: whether a page may be cut into pieces on it. Kept in IndexedDB per runtime, adapter, the pack's vision graph
+ * and the device options, as the self-check's results are; `selfcheck=fresh` measures again.
+ */
+async function tryCard(
+	encoder: Encoder,
+	{ adapter, device, pack, extras, options }: OnCard,
+): Promise<{ speed: SpeedReport; holds: boolean }> {
+	const { queue: its } = device ?? ((await ort.env.webgpu.device) as GPUDevice);
+	late = (await tellsLate(its)) ? its : undefined;
+	const info = adapter?.info;
+	const isInSteps = encoder instanceof EncoderInSteps;
+	const key = `speed:${JSON.stringify([
+		SPEED_VERSION,
+		runtime(),
+		options.own?.graphs ?? pack.sameFiles?.vision_encoder ?? pack.name,
+		isInSteps,
+		info ? [info.vendor, info.architecture, info.device, info.description, info.isFallbackAdapter] : [],
+		options.subgroups ?? true,
+		extras,
+	])}`;
+	type Kept = { runs: number[]; size: typeof CALIBRATION | typeof LARGER; holds: boolean; at: number };
+	if (!options.selfcheckFresh) {
+		const kept = await probeCache<Kept>('get', key);
+		if (kept) return { speed: speedReport(kept.runs, kept.at, kept.size), holds: kept.holds };
+	}
+	const feedsOf = (pixels: Uint8ClampedArray, { width, height }: { width: number; height: number }) =>
+		encoderFeeds(ort.Tensor, preprocess(pixels, width, height, 4), encoder.inputNames);
+	const timed = async (size: Kept['size']) => {
+		const blank = new Uint8ClampedArray(size.width * size.height * 4).fill(255);
+		return { size, runs: [await encoder.secondsFor(feedsOf(blank, size), QUIETLY)] };
+	};
+	let found = await withoutDelay(() => timed(CALIBRATION));
+	if (speedReport(found.runs).estimate < SLOW_AFTER) found = await withoutDelay(() => timed(LARGER));
+	let holds = true;
+	if (isInSteps) {
+		// No two patches alike, or it would not show that one stands in the place of another.
+		const values = fill(1, IN_PIECES.width * IN_PIECES.height * 4);
+		const noise = Uint8ClampedArray.from(values, (value) => 64 * (value + 2));
+		holds = await withoutDelay(() => encoder.holdsInPieces(feedsOf(noise, IN_PIECES), QUIETLY));
+		if (!holds)
+			note('warning', 'engine.start', 'This graphics card gives something else for a page in pieces');
+	}
+	await probeCache('put', key, { ...found, holds, at: Date.now() } satisfies Kept);
+	return { speed: speedReport(found.runs, undefined, found.size), holds };
+}
+
+/** The runtime logs warnings only while it runs a graph. */
+const QUIETLY: ort.InferenceSession.RunOptions = { logSeverityLevel: 2 };
 
 /**
  * One turn of the worker's event loop (a Stop message from the page is handled in it), without setTimeout's clamp:
@@ -840,7 +978,7 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 		if (accumulate !== undefined) extras.enableMatmulFp32Accumulation = accumulate;
 
 		// All six files at once over one pool of connections (large files in range chunks), each graph's session
-		// made as soon as its two files are in. All of a pack's bytes are in JavaScript memory at the peak.
+		// made as soon as its two files are in.
 		const sources = graphs.map((graph) => sourceOf(options, pack, graph));
 		const urls = sources.flatMap(({ model, weights }) => [model, ...weights.map(({ url }) => url)]);
 		const tableUrl = pack.draft && !options.own ? packFile(options, pack, 'table_t.bin') : undefined;
@@ -888,7 +1026,7 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 				report();
 			};
 			const file = repository.get(h, onBytes).then((d) => {
-				if (d.fromCache) fromDisk += d.data.byteLength;
+				if (d.fromCache) fromDisk += d.size;
 				return d;
 			});
 			// No unhandled rejection for files not awaited yet when an earlier one fails.
@@ -903,35 +1041,66 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 		};
 		report(true);
 		const sessions: Partial<Record<Graph, ort.InferenceSession>> = {};
+		let vision: Encoder | undefined;
+		let speed: SpeedReport | undefined;
 		const reports: SessionReport[] = [];
 		/** Set while the decoder is the one with more outputs: puts the published decoder in its place. */
 		let publishedDecoder: ((runner: Runner) => Promise<void>) | undefined;
-		let tableBytes: Uint8Array | undefined;
+		let storedTable: Pick<Download, 'size' | 'readNow'> | undefined;
 		for (const [index, source] of sources.entries()) {
 			const { graph } = source;
 			label = `Downloading ${pack.label}`;
 			step = 'download';
 			detail = undefined;
 			report(true);
-			let model: Download | undefined = await take(source.model);
-			let weights: (Download & { path: string })[] | undefined = [];
-			for (const { path, url } of source.weights) weights.push({ path, ...(await take(url)) });
-			for (const { path, data } of weights) if (options.own?.bfloat16?.includes(path)) halveBfloat16(data);
+			const model = await take(source.model);
+			const weights: (WeightsFile & Download)[] = [];
+			for (const { path, url } of source.weights)
+				weights.push({ path, isBfloat16: options.own?.bfloat16?.includes(path), ...(await take(url)) });
 			const table = options.own?.table;
-			const inThese = weights.find(({ path }) => graph === 'decoder_model_merged' && path === table?.file);
-			if (table && inThese) tableBytes = inThese.data.slice(table.offset, table.offset + table.length);
+			const holds = weights.find(({ path }) => graph === 'decoder_model_merged' && path === table?.file);
+			if (table && holds) {
+				const { offset, length } = table;
+				storedTable = {
+					size: length,
+					readNow: (from = 0, to = length) => holds.readNow(offset + from, offset + to),
+				};
+			}
 			let on: Backend = onCpu.has(graph) ? 'wasm' : backend;
 			let fallbackReason: string | undefined;
 			if (on === 'webgpu' && options.backend === 'auto' && needsF16(graph)) {
 				on = 'wasm';
 				fallbackReason = 'the adapter has no shader-f16, which this float16 graph needs';
 			}
-			let made: Awaited<ReturnType<typeof createSession>>;
 			label = `Creating session ${index + 1} of ${graphs.length}, ${graph.replace(/_/g, ' ')}, on ${on === 'webgpu' ? 'WebGPU' : 'WASM'}`;
 			step = 'session';
 			detail = `${GRAPH_WORDS[graph]}, ${index + 1} of ${graphs.length}`;
 			since = Date.now();
 			report(true);
+			const reportOf = (made: Pick<SessionReport, 'placement' | 'createSeconds'>): SessionReport => ({
+				graph,
+				backend: on,
+				fallbackReason,
+				bytes: [model, ...weights].reduce((sum, { size }) => sum + size, 0),
+				fromCache: weights.every(({ fromCache }) => fromCache),
+				keepError: weights.find(({ keepError }) => keepError)?.keepError ?? model.keepError,
+				downloadSeconds: [model, ...weights].reduce((sum, { seconds }) => sum + seconds, 0),
+				...made,
+			});
+			const published = await model.read();
+			/** What the encoder is measured and kept with. */
+			const onCard = { adapter: picked.adapter, device, pack, extras, options };
+			if (graph === 'vision_encoder' && options.encodersBase && pack.fused && kvOnGpu(on, device)) {
+				const began = performance.now();
+				const inSteps = await encoderInSteps(published, weights, onCard);
+				if (inSteps) {
+					({ encoder: vision, speed } = inSteps);
+					reports.push(reportOf({ createSeconds: (performance.now() - began) / 1000 }));
+					continue;
+				}
+			}
+			const files = asExternalData(weights);
+			let made: Awaited<ReturnType<typeof createSession>>;
 			try {
 				const create = (bytes: Uint8Array, files: readonly { path: string; data: Uint8Array }[]) =>
 					createSession(
@@ -946,27 +1115,25 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 						// CPU), and only when the decoder is meant for WebGPU too.
 						graph === 'vision_encoder' && pack.fused === true && !onCpu.has('decoder_model_merged'),
 					);
-				// ra-atr: the decoder that also gives word positions and its highest scores, over the same weights.
-				// Whatever is wrong with it, the published graph takes its place: the page is read as before, more
-				// slowly and without word boxes.
-				const more =
-					graph === 'decoder_model_merged' && options.decodersBase
-						? await decoderGraph(authed, options.decodersBase, model.data)
+				// ra-atr: over the same weights, the decoder that also gives word positions and its highest scores, and
+				// the drafter. Whatever is wrong with one, the published graph takes its place: the page is read as
+				// before, more slowly and without word boxes.
+				const ours =
+					graph !== 'vision_encoder' && options.decodersBase
+						? await decoderGraph(authed, options.decodersBase, published)
 						: undefined;
-				const withMore = more && (await create(more, weights).catch(() => undefined));
-				if (withMore)
+				const withOurs = ours && (await create(ours, files).catch(() => undefined));
+				if (withOurs && graph === 'decoder_model_merged')
 					publishedDecoder = async (runner) => {
 						await runner.session('decoder')?.release();
-						// Read again (from the kept files): holding the weights until here would cost their size.
-						const again = async (url: string) =>
-							(await repository.get(heads[urls.indexOf(url)]!, () => undefined)).data;
-						const [bytes, ...others] = await Promise.all(
-							[source.model, ...source.weights.map(({ url }) => url)].map(again),
+						// Asked for again: holding those that are not kept until here would cost their size.
+						const again = (url: string) => repository.get(heads[urls.indexOf(url)]!, () => undefined);
+						const files = await Promise.all(
+							source.weights.map(async ({ path, url }) => ({ path, ...(await again(url)) })),
 						);
-						const files = source.weights.map(({ path }, i) => ({ path, data: others[i]! }));
-						runner.setSession('decoder', (await create(bytes!, files)).session);
+						runner.setSession('decoder', (await create(published, asExternalData(files))).session);
 					};
-				made = withMore ?? (await create(model.data, weights));
+				made = withOurs ?? (await create(published, files));
 			} catch (e) {
 				const reason = reasonOf(asError(e));
 				if (on !== 'webgpu' || options.backend !== 'auto' || reason.name === MEMORY_FULL) throw reason;
@@ -979,26 +1146,19 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 				made = await createSession(
 					graph,
 					on,
-					model!.data,
-					weights!,
+					published,
+					files,
 					undefined,
 					{},
 					pack.draft !== undefined,
 				);
 			}
 			sessions[graph] = made.session;
-			reports.push({
-				graph,
-				backend: on,
-				fallbackReason,
-				placement: made.placement,
-				bytes: [model, ...weights].reduce((sum, { data }) => sum + data.byteLength, 0),
-				fromCache: weights.every(({ fromCache }) => fromCache),
-				keepError: weights.find(({ keepError }) => keepError)?.keepError ?? model.keepError,
-				downloadSeconds: [model, ...weights].reduce((sum, { seconds }) => sum + seconds, 0),
-				createSeconds: made.seconds,
-			});
-			model = weights = undefined;
+			reports.push(reportOf({ placement: made.placement, createSeconds: made.seconds }));
+			if (graph === 'vision_encoder') {
+				vision = wholeEncoder(made.session);
+				if (on === 'webgpu') ({ speed } = await tryCard(vision, onCard));
+			}
 			if (on === 'webgpu') {
 				// The device the runtime really runs on: the one handed in (the software adapter's), else its own.
 				const used = device ?? ((await ort.env.webgpu.device) as GPUDevice | undefined);
@@ -1013,18 +1173,18 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 				}
 			}
 		}
-		if (tableUrl) tableBytes = (await take(tableUrl)).data;
+		if (tableUrl) storedTable = await take(tableUrl);
 		const tokenizer = await tokenizerLoad;
 		const runner = new Runner(
 			ort.Tensor,
 			{
-				vision: sessions.vision_encoder!,
+				vision: vision!,
 				embed: sessions.embed_tokens,
 				decoder: sessions.decoder_model_merged!,
 				draft: sessions.draft,
 			},
 			tokenizer,
-			{ logSeverityLevel: 2 },
+			QUIETLY,
 		);
 		// Draft packs: the tied table once for both graphs, and the reader's static cache (draft.ts, runner.ts).
 		const decoderOn = reports.find((r) => r.graph === 'decoder_model_merged')!.backend;
@@ -1038,13 +1198,10 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 				? (device ?? ((await ort.env.webgpu.device) as GPUDevice | undefined))
 				: undefined;
 		const float16 = pack.float16[2]!;
-		const draftConfig = (tableOnGpu: boolean): DraftConfig => {
-			const table = makeTable(
-				tableBytes!,
-				float16,
-				tableOnGpu ? gpuDevice : undefined,
-				pack.draft?.tableStorage === 'float16',
-			);
+		const draftConfig = async (tableOnGpu: boolean): Promise<DraftConfig> => {
+			const on = tableOnGpu ? gpuDevice : undefined;
+			const isHalf = pack.draft?.tableStorage === 'float16';
+			const table = await withoutDelay(() => makeTable(storedTable!, float16, on, isHalf));
 			return {
 				table,
 				tableOnGpu: tableOnGpu && gpuDevice !== undefined,
@@ -1053,13 +1210,13 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 				makeCache: onGpu && gpuDevice ? (capacity) => makeCache(gpuDevice, capacity, float16) : undefined,
 			};
 		};
-		if (tableBytes) {
+		if (storedTable) {
 			label = 'Widening the token table to float32';
 			step = 'session';
 			detail = 'token table, widened to float32';
 			since = Date.now();
 			report(true);
-			runner.setDraft(draftConfig(gpuDevice !== undefined));
+			runner.setDraft(await draftConfig(gpuDevice !== undefined));
 			draftReport = {
 				k: draftK,
 				cacheMode: runner.draft!.cacheMode,
@@ -1078,7 +1235,7 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 			report(true);
 			const warmStarted = performance.now();
 			const blank = preprocess(new Uint8ClampedArray(64 * 64 * 4).fill(255), 64, 64, 4);
-			const warm = async () => {
+			const warmUp = async () => {
 				try {
 					// Draft packs: 3 tokens, the end token not stopping it, so that one draft and one verify call run.
 					await runner.read(blank, { maxNewTokens: 3, warmup: true });
@@ -1090,6 +1247,7 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 					await runner.read(blank, { maxNewTokens: 3, warmup: true });
 				}
 			};
+			const warm = () => withoutDelay(warmUp);
 			try {
 				await warm();
 			} catch (e) {
@@ -1097,7 +1255,7 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 				// The table as a GPU input was refused: a CPU tensor, uploaded each call (slower, the same numbers).
 				draftReport!.tableNote = `the table as a GPU input failed (${asError(e).message.slice(0, 160)}); a CPU tensor instead`;
 				runner.draft.table.dispose();
-				runner.setDraft(draftConfig(false));
+				runner.setDraft(await draftConfig(false));
 				await warm();
 			}
 			warmupSeconds = (performance.now() - warmStarted) / 1000;
@@ -1107,17 +1265,7 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 				draftReport.cacheNote = runner.draft.cacheNote;
 			}
 		}
-		// The encoder's speed on this device (speed.ts): the page reads smaller by default on a slow GPU.
-		let speed: SpeedReport | undefined;
-		if (reports.find((r) => r.graph === 'vision_encoder')?.backend === 'webgpu') {
-			label = 'Measuring the speed of this GPU';
-			step = 'warmup';
-			detail = undefined;
-			since = Date.now();
-			report(true);
-			speed = await measureSpeed(runner, picked.adapter, pack, probeExtras, options);
-		}
-		tableBytes = undefined; // the tensor holds its own copy (GPU buffer, or the CPU tensor's view)
+		storedTable = undefined; // the tensor holds its own copy (GPU buffer, or the CPU tensor's view)
 		const result: InitializeResult = {
 			warmupSeconds,
 			draft: draftReport,
@@ -1267,6 +1415,7 @@ async function read(
 				rule: options.rule === 'plain' ? PLAIN : published,
 				asTable: options.asTable,
 				cancelled: () => job.cancelled,
+				onVision: (share) => state('reading', 'Encoding the page', 100 * share, 'vision'),
 				onVisionDone: () =>
 					state('reading', 'First decoder step (the whole page at once)', undefined, 'prefill'),
 				onLooks: (looks, tokens) => {
@@ -1338,50 +1487,6 @@ async function read(
 			state('ready', 'Ready');
 		}
 	});
-}
-
-/** The encoder on `page`, its output read back (so its GPU work is done): seconds. */
-async function timeEncoder(runner: Runner, page: ReturnType<typeof preprocess>): Promise<number> {
-	const started = performance.now();
-	const features = await runner.encodePage(page);
-	try {
-		if (features.location === 'gpu-buffer') await features.getData();
-	} finally {
-		features.dispose();
-	}
-	return (performance.now() - started) / 1000;
-}
-
-/**
- * The encoder on a blank CALIBRATION page, twice (the first run may compile shaders for its shapes), scaled to a
- * full page (speed.ts). Kept in IndexedDB per runtime, adapter, the pack's vision graph and the device options, as
- * the self-check's results are; `selfcheck=fresh` measures again.
- */
-async function measureSpeed(
-	runner: Runner,
-	adapter: GPUAdapter | undefined,
-	pack: Pack,
-	extras: WebGpuExtras,
-	options: InitializeOptions,
-): Promise<SpeedReport> {
-	const info = adapter?.info;
-	const key = `speed:${JSON.stringify([
-		SPEED_VERSION,
-		runtime(),
-		pack.sameFiles?.vision_encoder ?? pack.name,
-		info ? [info.vendor, info.architecture, info.device, info.description, info.isFallbackAdapter] : [],
-		options.subgroups ?? true,
-		extras,
-	])}`;
-	if (!options.selfcheckFresh) {
-		const kept = await probeCache<{ runs: number[]; at: number }>('get', key);
-		if (kept?.runs.length) return speedReport(kept.runs, kept.at);
-	}
-	const { width, height } = CALIBRATION;
-	const blank = preprocess(new Uint8ClampedArray(width * height * 4).fill(255), width, height, 4);
-	const runs = [await timeEncoder(runner, blank), await timeEncoder(runner, blank)];
-	await probeCache('put', key, { runs, at: Date.now() });
-	return speedReport(runs);
 }
 
 async function handle(msg: WorkerRequest, job: Job) {

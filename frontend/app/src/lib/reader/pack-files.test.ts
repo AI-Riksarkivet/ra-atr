@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PAGE_MODELS } from '../reader-config';
 import { desktopFolder, PrivateFiles } from '../stores.fixtures';
+import type { Download } from './download';
 import type { WorkerResponse } from './types';
 
 /** How many sessions the worker has made, with a runtime that makes them of anything. */
@@ -60,6 +61,9 @@ async function visit() {
 	return import('./pack-files');
 }
 
+/** A file with all of its bytes. */
+const whole = async ({ read, ...got }: Download) => ({ ...got, data: await read() });
+
 const NAME = 'htr-packs';
 const how = { keeps: true, allocate: (size: number) => new ArrayBuffer(size) };
 
@@ -71,7 +75,9 @@ async function load(name = NAME, urls = [GRAPH, WEIGHTS], words = WORDS) {
 	await files.expect([...urls, words]);
 	const heads = await Promise.all(urls.map((url) => files.head(url)));
 	let counted = 0;
-	const got = await Promise.all(heads.map((head) => files.get(head, (n) => (counted += n))));
+	const got = await Promise.all(
+		heads.map(async (head) => whole(await files.get(head, (n) => (counted += n)))),
+	);
 	return { json, got, counted, expected: heads.reduce((sum, { size }) => sum + size, 0) };
 }
 
@@ -228,7 +234,7 @@ describe("in the desktop app's folder", () => {
 		await files.expect([GRAPH]);
 		// Room for what says that a file is on its way, and not for the file.
 		desktop.room.left = 1;
-		const got = await files.get(await files.head(GRAPH), () => {});
+		const got = await whole(await files.get(await files.head(GRAPH), () => {}));
 		expect(got).toMatchObject({ kept: false, data: bytesOf(GRAPH) });
 		expect(got.keepError).toBeTruthy();
 		expect(kept().filter((name) => name.includes('decoder'))).toEqual([]);

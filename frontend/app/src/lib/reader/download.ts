@@ -1,10 +1,13 @@
 /**
  * The files of a pack as bytes: all files at once, each large file in parallel HTTP range chunks, and kept in the
- * browser's Cache Storage so that the next visit reads them from disk.
+ * browser's private file system so that the next visit reads them from disk.
  *
  * - One pool of connections for the whole load (CONNECTIONS); a file larger than one chunk is fetched as
- *   `Range: bytes=a-b` chunks of CHUNK bytes into one buffer. A server that sends no `Accept-Ranges: bytes` or no
- *   `Content-Length`, or answers a range with anything but 206, gets one plain fetch instead.
+ *   `Range: bytes=a-b` chunks of CHUNK bytes. A server that sends no `Accept-Ranges: bytes` or no `Content-Length`, or
+ *   answers a range with anything but 206, gets one plain fetch instead.
+ *   ra-atr: the chunks go to the disk as they come, each to its place, and whoever wants some of a file's bytes reads
+ *   those: a model's largest file has close to a gigabyte, which not every computer has to spare. They are held in
+ *   memory where nothing can be kept.
  * - Kept in the Origin Private File System (OPFS), one file per pack file, named by pack, file, size and version
  *   (a hash of the server's ETag, else its Last-Modified): a file of another size or version on the server is
  *   fetched again, and the other copies of it are deleted. Each visit asks the
@@ -24,7 +27,15 @@ export const CONNECTIONS = 6;
 export const CHUNK = 32 * 2 ** 20;
 
 export interface Download {
-	data: Uint8Array<ArrayBuffer>;
+	/** ra-atr: in bytes. */
+	size: number;
+	/**
+	 * ra-atr: its bytes, or those from `from` up to `to`. Of a file that is kept they are read anew each time; of another
+	 * one they are those that are in memory.
+	 */
+	read(from?: number, to?: number): Promise<Uint8Array<ArrayBuffer>>;
+	/** ra-atr: the same for whoever cannot wait. Only a worker can do that. */
+	readNow(from?: number, to?: number): Uint8Array<ArrayBuffer>;
 	fromCache: boolean;
 	/** Range requests used (0: one plain request, or read from the cache). */
 	chunks: number;
@@ -141,7 +152,9 @@ export async function keptJson(url: string, store?: FileSystemDirectoryHandle): 
 	const data = new Uint8Array(await res.arrayBuffer());
 	// Parsed first: what is no JSON is not kept.
 	const json = JSON.parse(new TextDecoder().decode(data)) as object;
-	if (store) await keep(store, { url: absolute, size: data.byteLength, ranges: false, version: '' }, data);
+	const file = { url: absolute, size: data.byteLength, ranges: false, version: '' };
+	// What cannot be kept is fetched again next time.
+	if (store) await keep(store, file, data).catch(() => undefined);
 	return json;
 }
 
@@ -162,53 +175,115 @@ const rename = (store: FileSystemDirectoryHandle, from: string, to: string): Pro
 		.then((h) => (h as unknown as { move(name: string): Promise<void> }).move(to))
 		.catch(() => undefined);
 
-/** Writes `data` as this file's kept copy (in a worker: a sync access handle); returns an error text or undefined. */
-async function keep(
-	store: FileSystemDirectoryHandle,
-	file: Head,
-	data: Uint8Array,
-): Promise<string | undefined> {
+/** ra-atr: where the bytes of a download go as they come, in any order. */
+interface Target {
+	write(bytes: Uint8Array, at: number): void;
+	/** All of them have come. */
+	finish(): Promise<Blob | Uint8Array<ArrayBuffer>>;
+	/** They will not come. */
+	abandon(): Promise<void>;
+}
+
+/** ra-atr: the folder does not take a file. */
+class NotKept extends Error {
+	constructor(cause: unknown) {
+		const { name, message } = cause as Error;
+		super(`${name}: ${message}`, { cause });
+	}
+}
+
+/** The file's kept copy (in a worker: written with a sync access handle), in the place of those of other versions. */
+async function onDisk(store: FileSystemDirectoryHandle, file: Head): Promise<Target> {
 	const name = nameOf(file);
-	try {
+	const orNotKept = (e: unknown): never => {
+		throw new NotKept(e);
+	};
+	const open = async () => {
 		for await (const old of (store as unknown as { keys(): AsyncIterable<string> }).keys())
 			if (old.startsWith(`${baseName(file)}__`) && old !== name)
 				await store.removeEntry(old).catch(() => undefined);
 		const handle = await store.getFileHandle(`${name}.part`, { create: true });
-		const access = await (
-			handle as unknown as {
-				createSyncAccessHandle(): Promise<{
-					truncate(n: number): void;
-					write(d: Uint8Array, o: { at: number }): number;
-					flush(): void;
-					close(): void;
-				}>;
-			}
-		).createSyncAccessHandle();
-		try {
-			access.truncate(0);
-			let at = 0;
-			while (at < data.byteLength) at += access.write(data.subarray(at, at + 64 * 2 ** 20), { at });
-			access.flush();
-		} finally {
-			access.close();
-		}
-		// Named for its size only once complete, so that a half-written file is never read as kept.
-		await (handle as unknown as { move(name: string): Promise<void> }).move(name);
-		return undefined;
-	} catch (e) {
+		return { handle, access: await (handle as unknown as WithAccess).createSyncAccessHandle() };
+	};
+	const { handle, access } = await open().catch(orNotKept);
+	const abandon = async () => {
+		// Closing it twice is no fault.
+		access.close();
 		await store.removeEntry(`${name}.part`).catch(() => undefined);
-		return `${(e as Error).name}: ${(e as Error).message}`;
+	};
+	try {
+		// As long as it will be: without the room it is refused now, before anything is fetched.
+		access.truncate(file.size);
+	} catch (e) {
+		await abandon();
+		throw new NotKept(e);
 	}
+	return {
+		write(bytes, at) {
+			try {
+				const written = access.write(bytes, { at });
+				if (written < bytes.byteLength) throw new Error(`${written} of ${bytes.byteLength} bytes were taken`);
+			} catch (e) {
+				throw new NotKept(e);
+			}
+		},
+		async finish() {
+			try {
+				access.flush();
+				access.close();
+				// Named for its size only once complete, so that a half-written file is never read as kept.
+				await (handle as unknown as WithAccess).move(name);
+				return await (await store.getFileHandle(name)).getFile();
+			} catch (e) {
+				await abandon();
+				throw new NotKept(e);
+			}
+		},
+		abandon,
+	};
 }
 
-/** Copies a response's body into `data` from `offset`, `expected` bytes; returns the bytes read. */
+/** What TypeScript does not know of a file handle yet. */
+interface WithAccess {
+	createSyncAccessHandle(): Promise<{
+		truncate(n: number): void;
+		write(d: Uint8Array, o: { at: number }): number;
+		flush(): void;
+		close(): void;
+	}>;
+	move(name: string): Promise<void>;
+}
+
+/** ra-atr: for what cannot be kept. */
+function inMemory(size: number, allocate: (size: number) => ArrayBuffer): Target {
+	const data = new Uint8Array(allocate(size), 0, size);
+	return {
+		write: (bytes, at) => data.set(bytes, at),
+		finish: async () => data,
+		abandon: async () => {},
+	};
+}
+
+/** Writes `data` as this file's kept copy; rejects with `NotKept`. */
+async function keep(store: FileSystemDirectoryHandle, file: Head, data: Uint8Array): Promise<void> {
+	const target = await onDisk(store, file);
+	try {
+		target.write(data, 0);
+	} catch (e) {
+		await target.abandon();
+		throw e;
+	}
+	await target.finish();
+}
+
+/** Copies a response's body to its place from `offset` on, `expected` bytes. */
 async function into(
 	res: Response,
-	data: Uint8Array,
+	{ write }: Pick<Target, 'write'>,
 	offset: number,
 	expected: number,
 	onBytes: (n: number) => void,
-): Promise<number> {
+): Promise<void> {
 	if (!res.body) throw new Error(`${res.url}: no body`);
 	const stream = res.body.getReader();
 	let at = offset;
@@ -217,13 +292,12 @@ async function into(
 		if (done) break;
 		if (at + value.byteLength > offset + expected)
 			throw new Error(`${res.url} sent more than ${expected} bytes.`);
-		data.set(value, at);
+		write(value, at);
 		at += value.byteLength;
 		onBytes(value.byteLength);
 	}
 	if (at - offset !== expected)
 		throw new Error(`${res.url} ended after ${at - offset} of ${expected} bytes.`);
-	return expected;
 }
 
 class NoRanges extends Error {}
@@ -236,26 +310,76 @@ export interface DownloadOptions {
 	chunk?: number;
 }
 
+/** ra-atr: the chunks of a file to where they belong; how many there were, or null where the server gives no ranges. */
+async function inChunks(
+	file: Head,
+	target: Target,
+	chunk: number,
+	cache: RequestCache,
+	{ pool, onBytes }: Pick<DownloadOptions, 'pool' | 'onBytes'>,
+): Promise<number | null> {
+	const parts: [number, number][] = [];
+	for (let a = 0; a < file.size; a += chunk) parts.push([a, Math.min(file.size, a + chunk) - 1]);
+	let counted = 0;
+	const count = (n: number) => {
+		counted += n;
+		onBytes(n);
+	};
+	let isOver = false;
+	// Settled, not raced: no chunk may still be writing when the fallback starts.
+	const settled = await Promise.allSettled(
+		parts.map(([a, b]) =>
+			pool.run(async () => {
+				if (isOver) return;
+				try {
+					const res = await fetch(file.url, { headers: { Range: `bytes=${a}-${b}` }, cache });
+					if (res.status !== 206) {
+						await res.body?.cancel();
+						throw new NoRanges(`${file.url}: a range was answered with ${res.status}`);
+					}
+					await into(res, target, a, b - a + 1, count);
+				} catch (e) {
+					isOver = true;
+					throw e;
+				}
+			}),
+		),
+	);
+	const failures = settled.flatMap((s) => (s.status === 'rejected' ? [s.reason as unknown] : []));
+	if (failures.length === 0) return parts.length;
+	onBytes(-counted);
+	await target.abandon();
+	const failed = failures.find((e) => !(e instanceof NoRanges));
+	if (failed) throw failed;
+	return null;
+}
+
+/** Known in workers only. */
+declare const FileReaderSync: new () => { readAsArrayBuffer(blob: Blob): ArrayBuffer };
+
 export async function download(file: Head, options: DownloadOptions): Promise<Download> {
 	const started = performance.now();
-	const { pool, store, onBytes } = options;
+	const { pool, store, allocate, onBytes } = options;
 	const chunk = options.chunk ?? CHUNK;
+	let cacheError: string | undefined;
 	const done = (
-		data: Uint8Array<ArrayBuffer>,
-		fromCache: boolean,
-		chunks: number,
-		kept: boolean,
-		keepError?: string,
+		source: Blob | Uint8Array<ArrayBuffer>,
+		{ keepError, ...how }: Pick<Download, 'fromCache' | 'chunks' | 'kept' | 'keepError'>,
 	): Download => ({
-		data,
-		fromCache,
-		chunks,
-		kept,
+		...how,
+		size: source instanceof Blob ? source.size : source.byteLength,
+		read: async (from = 0, to) =>
+			source instanceof Blob
+				? new Uint8Array(await source.slice(from, to).arrayBuffer())
+				: source.subarray(from, to),
+		readNow: (from = 0, to) =>
+			source instanceof Blob
+				? new Uint8Array(new FileReaderSync().readAsArrayBuffer(source.slice(from, to)))
+				: source.subarray(from, to),
 		keepError,
 		cacheError,
 		seconds: (performance.now() - started) / 1000,
 	});
-	let cacheError: string | undefined;
 
 	if (store && file.size > 0) {
 		// ra-atr: by the name that it has now, or had in an earlier version of the app.
@@ -270,82 +394,66 @@ export async function download(file: Head, options: DownloadOptions): Promise<Do
 			keptAs = formerNameOf(file);
 			kept = await open();
 		}
-		if (kept && kept.size === file.size) {
-			const data = new Uint8Array(options.allocate(file.size), 0, file.size);
-			let counted = 0;
+		if (kept?.size === file.size) {
 			try {
-				await into(new Response(kept.stream()), data, 0, file.size, (n) => {
-					counted += n;
-					onBytes(n);
-				});
+				// ra-atr: a byte of it, for a read may be refused (NotReadableError, a busy file).
+				await kept.slice(-1).arrayBuffer();
 				// ra-atr: from now on it is found without an answer from the server, too.
-				if (keptAs === formerNameOf(file)) await rename(store, keptAs, nameOf(file));
-				return done(data, true, 0, true);
+				if (keptAs === formerNameOf(file)) {
+					await rename(store, keptAs, nameOf(file));
+					keptAs = nameOf(file);
+					kept = (await open()) ?? kept;
+				}
+				onBytes(file.size);
+				return done(kept, { fromCache: true, chunks: 0, kept: true });
 			} catch (e) {
-				// Fetched again below. Deleted only when its bytes are wrong (short or long): a read refused for
-				// another reason (NotReadableError, a busy file) leaves the copy for the next visit.
-				onBytes(-counted);
+				// Fetched again below; the copy is left for the next visit.
 				cacheError = `${(e as Error).name}: ${(e as Error).message}`.slice(0, 200);
-				if (/ended after|sent more than/.test(cacheError))
-					await store.removeEntry(keptAs).catch(() => undefined);
 			}
 		}
 	}
 
 	// What is kept here is not kept in the browser's own cache as well, where it would push out what other pages keep.
 	const cache = store ? 'no-store' : 'default';
-	let data: Uint8Array<ArrayBuffer> | undefined;
-	let chunks = 0;
-	if (file.ranges && file.size > chunk) {
-		data = new Uint8Array(options.allocate(file.size), 0, file.size);
-		const target = data;
-		const parts: [number, number][] = [];
-		for (let a = 0; a < file.size; a += chunk) parts.push([a, Math.min(file.size, a + chunk) - 1]);
-		let counted = 0;
-		const count = (n: number) => {
-			counted += n;
-			onBytes(n);
-		};
-		let refused = false;
-		// Settled, not raced: no chunk may still be writing when the fallback starts.
-		const settled = await Promise.allSettled(
-			parts.map(([a, b]) =>
-				pool.run(async () => {
-					if (refused) return;
-					const res = await fetch(file.url, { headers: { Range: `bytes=${a}-${b}` }, cache });
-					if (res.status !== 206) {
-						refused = true;
-						await res.body?.cancel();
-						throw new NoRanges(`${file.url}: a range was answered with ${res.status}`);
-					}
-					await into(res, target, a, b - a + 1, count);
-				}),
-			),
-		);
-		const failed = settled.find((s): s is PromiseRejectedResult => s.status === 'rejected');
-		if (failed && !(failed.reason instanceof NoRanges)) throw failed.reason;
-		if (refused) {
-			onBytes(-counted);
-			data = undefined;
-		} else chunks = parts.length;
-	}
-	if (!data) {
-		data = await pool.run(async () => {
-			const res = await fetch(file.url, { cache });
-			if (!res.ok) throw new Error(`Could not load ${file.url} (${res.status} ${res.statusText}).`);
-			const length = Number(res.headers.get('content-length') ?? 0);
-			if (length > 0) {
-				const bytes = new Uint8Array(options.allocate(length), 0, length);
-				await into(res, bytes, 0, length, onBytes);
-				return bytes;
-			}
-			const bytes = new Uint8Array(await res.arrayBuffer());
-			onBytes(bytes.byteLength);
-			return bytes;
-		});
-	}
-
 	let keepError: string | undefined;
-	if (store && file.size > 0 && data.byteLength === file.size) keepError = await keep(store, file, data);
-	return done(data, false, chunks, Boolean(store) && !keepError, keepError);
+	if (file.ranges && file.size > chunk) {
+		const ways = [() => inMemory(file.size, allocate)] as (() => Target | Promise<Target>)[];
+		if (store) ways.unshift(() => onDisk(store, file));
+		for (const way of ways) {
+			try {
+				const target = await way();
+				const chunks = await inChunks(file, target, chunk, cache, { pool, onBytes });
+				if (chunks === null) break;
+				const source = await target.finish().catch((e: unknown) => {
+					// It is fetched once more, and told of then.
+					onBytes(-file.size);
+					throw e;
+				});
+				return done(source, { fromCache: false, chunks, kept: source instanceof Blob, keepError });
+			} catch (e) {
+				if (!(e instanceof NotKept)) throw e;
+				keepError = e.message;
+			}
+		}
+	}
+	const data = await pool.run(async () => {
+		const res = await fetch(file.url, { cache });
+		if (!res.ok) throw new Error(`Could not load ${file.url} (${res.status} ${res.statusText}).`);
+		const length = Number(res.headers.get('content-length') ?? 0);
+		if (length > 0) {
+			const bytes = new Uint8Array(allocate(length), 0, length);
+			await into(res, { write: (some, at) => bytes.set(some, at) }, 0, length, onBytes);
+			return bytes;
+		}
+		const bytes = new Uint8Array(await res.arrayBuffer());
+		onBytes(bytes.byteLength);
+		return bytes;
+	});
+	if (!store || file.size === 0 || data.byteLength !== file.size)
+		return done(data, { fromCache: false, chunks: 0, kept: false });
+	keepError = await keep(store, file, data).then(
+		() => undefined,
+		(e: Error) => e.message,
+	);
+	return done(data, { fromCache: false, chunks: 0, kept: !keepError, keepError });
 }

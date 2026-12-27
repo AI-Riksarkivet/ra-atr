@@ -20,7 +20,7 @@ export interface PageModel {
 	/** What it is loaded with. An address that begins with `/` is on this site. */
 	files: Pick<
 		InitializeOptions,
-		'modelBase' | 'packFolders' | 'tokenizerBase' | 'decodersBase' | 'own'
+		'modelBase' | 'packFolders' | 'tokenizerBase' | 'decodersBase' | 'encodersBase' | 'own'
 	>;
 	/** What it is decoded with; unset: reader/runner.ts PUBLISHED. */
 	rule?: Rule;
@@ -55,6 +55,7 @@ export const PAGE_MODELS: Readonly<Record<PageModelId, PageModel>> = {
 			packFolders: PACK_FOLDERS,
 			tokenizerBase: HANDWRITING_ROOT,
 			decodersBase: '/decoders/',
+			encodersBase: '/encoders/',
 		},
 	},
 	/** The model that the one for handwriting was trained from. Its graphs: tools/original-reader. */
@@ -65,6 +66,7 @@ export const PAGE_MODELS: Readonly<Record<PageModelId, PageModel>> = {
 		files: {
 			modelBase: '',
 			tokenizerBase: `${PRINT_ONNX}onnx/fp16/`,
+			encodersBase: '/encoders/',
 			own: {
 				graphs: '/nemotron-parse/',
 				files: {

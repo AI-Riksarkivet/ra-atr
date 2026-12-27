@@ -9,11 +9,15 @@
  * 35.9 ms at 640 patches, 130 ms at 2,560 and 949 ms at 10,240. Scaled by `visionWork`, 640 patches predict 1.31 s
  * and 2,560 predict 0.95 s for the full page: a fast GPU is not kept busy by the small page, so the estimate is too
  * high there (1.4x), far below the threshold; a slow GPU is busy at any size and the arithmetic scales.
+ * ra-atr: the encoder in steps goes by the estimate also where it is far below the threshold (encoder.ts), so there it
+ * is made anew from LARGER.
  * Plain logic without the runtime, so that `bun test` runs it.
  */
 
 /** The blank page of the measurement: 32 x 20 = 640 patches, a 16th of a full page. */
 export const CALIBRATION = { width: 512, height: 320 } as const;
+/** ra-atr: 64 x 40 = 2,560 patches. */
+export const LARGER = { width: 1024, height: 640 } as const;
 /** A full page as the model reads it: 2048 px high, up to 1280 px wide, 128 x 80 patches (the laptop's page). */
 export const FULL_PATCHES = 128 * 80;
 /** Seconds of estimated full-page encoder time above which a page is read smaller by default. */
@@ -21,7 +25,7 @@ export const SLOW_AFTER = 20;
 /** The longer side a slow GPU reads at by default (CER 6.19 % against 5.44 % at full size, 174 test pages). */
 export const AUTO_SIDE = 1536;
 /** Bump when the measurement changes, so that kept results are measured again. */
-export const SPEED_VERSION = 1;
+export const SPEED_VERSION = 2;
 
 /** The vision encoder as exported (webgpu_prof_1213 shapes): 27 blocks of width 1152, MLP 4304, 10 class tokens. */
 const LAYERS = 27;
@@ -57,7 +61,7 @@ export interface SpeedReport {
 	width: number;
 	height: number;
 	patches: number;
-	/** Each timed run of the encoder (read back to the CPU, so its GPU work is done), seconds. */
+	/** Each timed run of the encoder, seconds. */
 	runs: number[];
 	/** The full page's estimated encoder time, from the fastest run. */
 	estimate: number;
@@ -66,8 +70,11 @@ export interface SpeedReport {
 }
 
 /** The report from the measured runs. */
-export function speedReport(runs: number[], keptAt?: number): SpeedReport {
-	const { width, height } = CALIBRATION;
+export function speedReport(
+	runs: number[],
+	keptAt?: number,
+	{ width, height }: { width: number; height: number } = CALIBRATION,
+): SpeedReport {
 	const patches = (width / 16) * (height / 16);
 	const estimate = estimateFull(Math.min(...runs), patches);
 	return { width, height, patches, runs, estimate, keptAt };

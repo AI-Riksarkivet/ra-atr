@@ -1,8 +1,38 @@
 /** Stand-ins for the places in which the files of the models are kept on a computer. */
 
+/** One of the browser's private files. It can be read for as long as it is there under this name. */
+class PrivateFile extends File {
+	#read: () => void;
+	constructor(bytes: BlobPart, name: string, read: () => void) {
+		super([bytes], name);
+		this.#read = read;
+	}
+	override slice(from?: number, to?: number): Blob {
+		const part = super.slice(from, to);
+		const all = part.arrayBuffer.bind(part);
+		part.arrayBuffer = async () => {
+			this.#read();
+			return all();
+		};
+		return part;
+	}
+}
+
 /** A folder of the browser's private files, as far as the app uses one. */
 export class PrivateFolder {
 	files = new Map<string, Uint8Array<ArrayBuffer>>();
+	/** The most bytes that a file may have; with `later`, more are refused only when they are written. */
+	room = { most: Infinity, later: false };
+	/** A file cannot be given another name. */
+	isFixed = false;
+	/** Names of the files that cannot be read. */
+	unreadable = new Set<string>();
+	/** Names of the files that are being written: nobody else gets at them meanwhile. */
+	#busy = new Set<string>();
+	#mayTouch(name: string): void {
+		if (this.#busy.has(name))
+			throw new DOMException('It is being written', 'NoModificationAllowedError');
+	}
 	async *keys(): AsyncGenerator<string> {
 		yield* this.files.keys();
 	}
@@ -10,6 +40,7 @@ export class PrivateFolder {
 		for (const name of this.files.keys()) yield [name, await this.getFileHandle(name)] as const;
 	}
 	async removeEntry(name: string): Promise<void> {
+		this.#mayTouch(name);
 		this.files.delete(name);
 	}
 	async getFileHandle(name: string, { create = false } = {}) {
@@ -19,20 +50,46 @@ export class PrivateFolder {
 			files.set(name, new Uint8Array());
 		}
 		return {
-			getFile: async () => new File([files.get(name)!], name),
-			createSyncAccessHandle: async () => ({
-				truncate() {},
-				write(bytes: Uint8Array, { at }: { at: number }) {
-					files.set(name, new Uint8Array([...files.get(name)!.subarray(0, at), ...bytes]));
-					return bytes.byteLength;
-				},
-				flush() {},
-				close() {},
-			}),
+			getFile: async () =>
+				new PrivateFile(files.get(name)!, name, () => {
+					if (!files.has(name) || this.unreadable.has(name))
+						throw new DOMException('It cannot be read', 'NotReadableError');
+				}),
+			createSyncAccessHandle: async () => {
+				this.#mayTouch(name);
+				this.#busy.add(name);
+				return this.#access(name);
+			},
 			move: async (to: string) => {
+				this.#mayTouch(name);
+				if (this.isFixed) throw new DOMException('It stays', 'InvalidStateError');
 				files.set(to, files.get(name)!);
 				files.delete(name);
 			},
+		};
+	}
+	/** What writes a file, until it is closed. */
+	#access(name: string) {
+		const { files } = this;
+		return {
+			truncate: (size: number) => {
+				if (size > this.room.most && !this.room.later)
+					throw new DOMException('No room', 'QuotaExceededError');
+				const now = new Uint8Array(size);
+				now.set(files.get(name)!.subarray(0, size));
+				files.set(name, now);
+			},
+			write: (bytes: Uint8Array, { at }: { at: number }) => {
+				const taken = bytes.subarray(0, Math.max(0, this.room.most - at));
+				const before = files.get(name)!;
+				const now = new Uint8Array(Math.max(before.length, at + taken.length));
+				now.set(before);
+				now.set(taken, at);
+				files.set(name, now);
+				return taken.length;
+			},
+			flush() {},
+			close: () => void this.#busy.delete(name),
 		};
 	}
 	get names(): string[] {

@@ -219,7 +219,7 @@ compute it wrongly, which the app has to notice. These are the pieces that the t
 | Name and repository, also for servers | `PAGE_READERS` in `frontend/packages/reading/src/page-readers.ts` |
 | Files at a pinned revision, and the rules it is decoded with | `PAGE_MODELS` in `frontend/app/src/lib/reader-config.ts` |
 | Its variants (*packs*), with the size of every file | `PACKS` in `frontend/app/src/lib/reader/types.ts` |
-| Small graphs without weights, which belong to that revision | `frontend/app/static/decoders`, `frontend/app/static/nemotron-parse` |
+| Small graphs without weights, which belong to that revision | `frontend/app/static/decoders`, `frontend/app/static/encoders`, `frontend/app/static/nemotron-parse` |
 | Small graphs with known results, by which a graphics card is checked | `frontend/app/static/selfcheck` |
 | What "Read with" says of it | `frontend/app/src/lib/engine/engines.ts` |
 
@@ -230,6 +230,7 @@ All of this belongs to one revision of the model's repository. After a new one:
 
 | New revision of | Run |
 |---|---|
-| Swemotron-HTR | `uv run tools/reader-decoder/add_outputs.py frontend/app/static/decoders --check`, then the next one |
-| Swemotron-HTR or Nemotron | `uv run tools/original-reader/graphs.py frontend/app/static/nemotron-parse --check` |
+| Swemotron-HTR | `uv run tools/reader-decoder/add_outputs.py frontend/app/static/decoders --check`, then the next two |
+| Swemotron-HTR or Nemotron | `uv run tools/original-reader/graphs.py frontend/app/static/nemotron-parse --check`, then the next one |
+| The same | `uv run tools/reader-encoder/cut.py frontend/app/static/encoders --check` |
 | The networks that cut openings and turn pages (`frontend/packages/reading/src/finder.ts`) | `uv run tools/page-prep/graphs.py` with a copy of their repository |

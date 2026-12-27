@@ -22,13 +22,14 @@ Swemotron-HTR and Nemotron, as the app calls them.
 of the model author's demo. Which files, what is changed in them, and by whose word they are published here is in
 [the record](frontend/app/src/lib/reader/PROVENANCE.md).
 
-**Graphs.** Two folders hold ONNX graphs made from published models. A graph says how a model computes; the weights are
+**Graphs.** Three folders hold ONNX graphs made from published models. A graph says how a model computes; the weights are
 not in it (but for a few hundred values), and the app downloads them from the repositories named here.
 
 | Here | Made from | With |
 |---|---|---|
 | `frontend/app/static/decoders/` | The decoder graphs of [Gabriel/diffu-nemotron-parse-htr](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr), revision `894043daec2b2d27270f0777138d9c083208149f` | `tools/reader-decoder` |
 | `frontend/app/static/nemotron-parse/` | The graphs of that same revision, over the weights of [nvidia/Nemotron-3.5-Parse](https://huggingface.co/nvidia/Nemotron-3.5-Parse), revision `c06ae3d0360b0c7ad02dd2c8ca678eb8d379f423`, and of its conversion [XDcobra/Nemotron-3.5-Parse-ONNX](https://huggingface.co/XDcobra/Nemotron-3.5-Parse-ONNX), revision `eea0b570d3536f8097c244fd25f7fadbd34ed0c5` | `tools/original-reader` |
+| `frontend/app/static/encoders/` | The vision encoders of these two, each cut into four graphs | `tools/reader-encoder` |
 
 All three are under the OpenMDW License Agreement, version 1.1, copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. It
 asks that a copy of it stays with every part that is passed on: that copy is

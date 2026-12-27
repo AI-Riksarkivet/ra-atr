@@ -6,7 +6,7 @@
 import type { Fault } from './note.ts';
 
 /** What the app itself is made of: the names say where in it something happened, or which part did not come. */
-const OWN = /\/(?:_app|decoders|nemotron-parse|ort|pdf|selfcheck)\/.*/;
+const OWN = /\/(?:_app|decoders|encoders|nemotron-parse|ort|pdf|selfcheck)\/.*/;
 /** The models that the app fetches, and what the authors of its framework say of an error. */
 const OPEN = ['huggingface.co', 'svelte.dev'];
 /** That the app asks the archive is no secret; for which page, is. */

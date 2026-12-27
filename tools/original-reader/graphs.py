@@ -20,8 +20,10 @@ and a drafter. This takes those graphs and points every weight in them at the or
   decoder_model_merged.onnx   the page reader's with ra-atr's outputs (tools/reader-decoder), over the conversion's
                               `decoder_model_merged.onnx_data`, whose last tensor is the token table both graphs take
   draft.onnx                  the page reader's drafter, over the original's own `dflash2/model.safetensors`. Its values
-                              are bfloat16, which the browser's runtime does not know: the page turns them into
-                              float16 where they stand (frontend/app/src/lib/reader/half.ts), as the graph expects
+                              are bfloat16, which the browser's runtime does not know: the page widens them
+
+What the decoder and the drafter use in single precision and the files hold in half, they take from a file that is
+called like the published one with `.wide` after it. The page makes it (tools/reader-decoder/add_outputs.py).
 
 The graphs hold no weights but a few hundred values of the drafter's norms. The page downloads the weights from the
 two repositories at the revisions below (frontend/app/src/lib/reader-config.ts).
@@ -57,7 +59,9 @@ READER, READER_REVISION = "Gabriel/diffu-nemotron-parse-htr", "894043daec2b2d272
 CONVERSION, CONVERSION_REVISION = "XDcobra/Nemotron-3.5-Parse-ONNX", "eea0b570d3536f8097c244fd25f7fadbd34ed0c5"
 ORIGINAL, ORIGINAL_REVISION = "nvidia/Nemotron-3.5-Parse", "c06ae3d0360b0c7ad02dd2c8ca678eb8d379f423"
 PACK = "onnx/web/fast32w16d"
-WITH_OUTPUTS = Path(__file__).parents[2] / "frontend/app/static/decoders/fast32w16d.onnx"
+MADE = Path(__file__).parents[2] / "frontend/app/static/decoders"
+WITH_OUTPUTS, WIDE_DRAFT = MADE / "fast32w16d.onnx", MADE / "fast32w16d-draft.onnx"
+WIDE = ".wide"
 
 DRAFTER = "dflash2/model.safetensors"
 POSITIONS = "onnx/int8/pos_embed.npy"  # in half precision there, in single precision beside the other files
@@ -83,6 +87,12 @@ class Stored:
         """One entry along the first axis."""
         of = Stored(self.file, self.offset, self.dims[1:], self.kind)
         return Stored(of.file, of.offset + index * of.length, of.dims, of.kind)
+
+    def used_as(self, kind: int) -> Stored:
+        if self.kind == kind:
+            return self
+        assert (self.kind, kind) == (TensorProto.FLOAT16, TensorProto.FLOAT), self
+        return Stored(self.file + WIDE, 2 * self.offset, self.dims, kind)
 
 
 def external(tensor: TensorProto) -> dict[str, str]:
@@ -113,9 +123,13 @@ def stored_in_safetensors(file: str, header: bytes) -> dict[str, Stored]:
 
 
 class Repointed:
-    """A graph whose weights are taken from other files, one after the other; `made` when none is left."""
+    """A graph whose weights are taken from other files, one after the other; `made` when none is left.
 
-    def __init__(self, published: onnx.ModelProto) -> None:
+    `casts`: what is stored in half precision and used in single goes through a Cast, as in the published graphs.
+    """
+
+    def __init__(self, published: onnx.ModelProto, *, casts: bool = False) -> None:
+        self.casts = casts
         self.model = onnx.ModelProto()
         self.model.CopyFrom(published)
         self.tensors = {t.name: t for t in self.model.graph.initializer}
@@ -143,15 +157,15 @@ class Repointed:
         """The weight `name` (`__w16`: kept in half precision by the published graph), joined of its parts."""
         name = name if name in self.tensors else f"{name}__w16"
         old = self._drop(name)
-        dims, kind = tuple(old.dims), old.data_type
+        dims = tuple(old.dims)
         assert sum(int(np.prod(part.dims)) for part in parts) == int(np.prod(dims)), (name, dims, parts)
-        if len(parts) == 1 and parts[0].kind == kind:
+        if self.casts and len(parts) == 1 and parts[0].kind != old.data_type:
+            self._node("Cast", self._add(f"{name}__stored", parts[0], dims), out=name, to=old.data_type)
+            return
+        parts = tuple(part.used_as(old.data_type) for part in parts)
+        if len(parts) == 1:
             self._add(name, parts[0], dims)
             return
-        if len(parts) == 1:
-            self._node("Cast", self._add(f"{name}__stored", parts[0], dims), out=name, to=kind)
-            return
-        assert all(part.kind == kind for part in parts), name
         joined = [self._add(f"{name}__stored_{i}", part, part.dims) for i, part in enumerate(parts)]
         self._node("Concat", *joined, out=name, axis=1)
 
@@ -163,7 +177,7 @@ class Repointed:
     def rope(self, name: str, op: str) -> None:
         """A table of the rotary embedding, [positions, 32]: worked out when the session is made."""
         old = self._drop(name)
-        assert tuple(old.dims) == (ROPE_ROWS, HEAD_DIM // 2), name
+        assert (*old.dims, old.data_type) == (ROPE_ROWS, HEAD_DIM // 2, TensorProto.FLOAT), name
         graph = self.model.graph
         if "rope_angles" not in {node.output[0] for node in self.first}:
             rates = 1.0 / ROPE_BASE ** (np.arange(0, HEAD_DIM, 2, dtype=np.float32) / HEAD_DIM)
@@ -174,7 +188,11 @@ class Repointed:
             self._node("Range", "rope_0", "rope_rows", "rope_1", out="rope_steps")
             self._node("Unsqueeze", "rope_steps", "rope_axis", out="rope_column")
             self._node("Mul", "rope_column", "rope_rates", out="rope_angles")
-        self._node("Cast", self._node(op, "rope_angles", out=f"{name}__angle"), out=name, to=old.data_type)
+        # Rounded as the published graph stores it: with another last digit, two candidates may change places.
+        half = self._node(
+            "Cast", self._node(op, "rope_angles", out=f"{name}__angle"), out=f"{name}__half", to=TensorProto.FLOAT16
+        )
+        self._node("Cast", half, out=name, to=TensorProto.FLOAT)
 
     def made(self) -> onnx.ModelProto:
         assert not self.left, sorted(self.left)
@@ -195,7 +213,7 @@ def matrices(graph: onnx.GraphProto) -> Iterator[str]:
 
 
 def encoder(published: onnx.ModelProto, patches: onnx.ModelProto, conversion: onnx.ModelProto) -> onnx.ModelProto:
-    made, theirs = Repointed(published), stored_in(conversion.graph) | stored_in(patches.graph)
+    made, theirs = Repointed(published, casts=True), stored_in(conversion.graph) | stored_in(patches.graph)
     order = iter(list(matrices(published.graph)))
     made.take(next(order), theirs["embedder"])
     for block in range(ENCODER_BLOCKS):
@@ -230,8 +248,7 @@ def decoder(published: onnx.ModelProto, conversion: onnx.ModelProto) -> tuple[on
         made.take(f"qkv.{layer}.bias", Stored(first.file, first.offset, (2048,), first.kind))
     assert next(order, None) is None
     for name in sorted(made.left):
-        plain = name.removesuffix("__w16")
-        made.take(plain, theirs[plain.removeprefix("decoder.")])
+        made.take(name, theirs[name.removeprefix("decoder.")])
     return made.made(), theirs["lm_head"]
 
 
@@ -254,13 +271,12 @@ def drafter(published: onnx.ModelProto, theirs: dict[str, Stored], small: dict[s
         for norm in ("q_norm", "k_norm"):
             made.inline(f"layers.{layer}.self_attn.{norm}", small[f"layers.{layer}.self_attn.{norm}.weight"])
     assert next(kernels, None) is None
-    made.rope("cos_table__w16", "Cos")
-    made.rope("sin_table__w16", "Sin")
+    made.rope("cos_table", "Cos")
+    made.rope("sin_table", "Sin")
     for name in sorted(made.left):
-        plain = name.removesuffix("__w16")
-        there = plain.replace("gate_proj", "mlp.gate_proj").replace("up_proj", "mlp.up_proj")
+        there = name.replace("gate_proj", "mlp.gate_proj").replace("up_proj", "mlp.up_proj")
         there = there.replace("down_proj", "mlp.down_proj")
-        made.take(plain, theirs[there if there.endswith("weight") else f"{there}.weight"])
+        made.take(name, theirs[there if there.endswith("weight") else f"{there}.weight"])
     return made.made()
 
 
@@ -287,6 +303,12 @@ def drafter_weights(repo: str, revision: str) -> tuple[dict[str, Stored], dict[s
         if name.endswith(("q_norm.weight", "k_norm.weight"))
     }
     return theirs, small
+
+
+def write_wide(data: Path) -> None:
+    """The file that the page only makes believe, for a runtime that reads files."""
+    with np.errstate(invalid="ignore"):  # what is no value in half precision, which nobody asks for there
+        np.fromfile(data, np.float16).astype(np.float32).tofile(f"{data}{WIDE}")
 
 
 def graph_of(repo: str, revision: str, file: str) -> onnx.ModelProto:
@@ -372,6 +394,7 @@ def check(out: Path, threads: int) -> None:
     drafted = fetched(READER, READER_REVISION, DRAFTER)
     (theirs / positions.name).unlink(missing_ok=True)
     (theirs / positions.name).hardlink_to(positions)
+    write_wide(theirs / "decoder_model_merged.onnx_data")
     ours = {}
     for name in ("vision_encoder", "decoder_model_merged"):
         path = theirs / f"original-{name}.onnx"
@@ -424,13 +447,14 @@ def check(out: Path, threads: int) -> None:
         past = {f"past_{kind}_{layer}": b[f"present_{kind}_{layer}"] for layer, kind in kinds}
 
     # The same steps over the page reader's drafter, whose published graph says what must come out.
-    graph = onnx.load(published / "draft.onnx", load_external_data=False)
+    graph = onnx.load(WIDE_DRAFT, load_external_data=False)
     same = published / "same" / "draft.onnx"
     same.parent.mkdir(exist_ok=True)
     onnx.save(drafter(graph, *drafter_weights(READER, READER_REVISION)), same)
     raw = (drafted / Path(DRAFTER).name).read_bytes()
     with np.errstate(over="ignore"):  # the file's header, which is no value
         (same.parent / Path(DRAFTER).name).write_bytes(halves_of_singles(raw).astype(np.float16).tobytes())
+    write_wide(same.parent / Path(DRAFTER).name)
     a, b = session(published / "draft.onnx"), session(same)
     table = np.fromfile(published / "table_t.bin", np.float16).reshape(1024, -1).astype(np.float32)
     none = np.zeros((8, 0, 64), np.float32)
@@ -444,6 +468,15 @@ def check(out: Path, threads: int) -> None:
     off = np.abs(scores - scores_b).max()
     print(f"drafter: {ids.shape[0]} tokens' candidates, scores at most {off:.4f} off, of up to {np.abs(scores).max():.0f}")
     assert np.array_equal(ids[:, 0], ids_b[:, 0]) and off < 0.2, off
+
+
+def without_notes(model: onnx.ModelProto) -> onnx.ModelProto:
+    """Without what the exporter noted at every node, such as the lines of code that it was made from."""
+    graph = model.graph
+    for each in (model, graph, *graph.node, *graph.initializer, *graph.input, *graph.output, *graph.value_info):
+        each.ClearField("doc_string")
+        each.ClearField("metadata_props")
+    return model
 
 
 def main() -> None:
@@ -464,11 +497,11 @@ def main() -> None:
         "vision_encoder": encoder(read, conversion["patch_embed"], conversion["vision_encoder"]),
         "decoder_model_merged": write,
         "draft": drafter(
-            graph_of(READER, READER_REVISION, f"{PACK}/draft.onnx"), *drafter_weights(ORIGINAL, ORIGINAL_REVISION)
+            onnx.load(WIDE_DRAFT, load_external_data=False), *drafter_weights(ORIGINAL, ORIGINAL_REVISION)
         ),
     }
     for name, model in made.items():
-        (args.out / f"{name}.onnx").write_bytes(model.SerializeToString(deterministic=True))
+        (args.out / f"{name}.onnx").write_bytes(without_notes(model).SerializeToString(deterministic=True))
     print(f"wrote {', '.join(made)} to {args.out}; the token table: {table}")
     if args.check:
         check(args.out, args.threads)

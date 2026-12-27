@@ -9,6 +9,7 @@ import { Tensor } from 'onnxruntime-common';
 import type { InferenceSession } from 'onnxruntime-common';
 import { describe, expect, it } from 'vitest';
 import type { Look } from '@ra-atr/reading';
+import { wholeEncoder } from './encoder';
 import { PLAIN, Runner, type GreedyOptions } from './runner';
 
 const VOCAB = 100;
@@ -84,7 +85,7 @@ function runnerWith(
 		for (let i = 0; i < 3; i++) for (const kind of ['key', 'value']) out[`present_${kind}.${i}`] = zeros([1, 1, 1]);
 		return out;
 	});
-	const runner = new Runner(Tensor, { vision: decoder, decoder, draft }, {} as never);
+	const runner = new Runner(Tensor, { vision: wholeEncoder(decoder), decoder, draft }, {} as never);
 	runner.setDraft({ table: zeros([1, 1]), tableOnGpu: false, k: K, cacheMode: 'cpu-slice' });
 	return runner;
 }

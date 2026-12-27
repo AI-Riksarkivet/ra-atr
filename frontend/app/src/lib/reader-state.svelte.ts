@@ -87,12 +87,13 @@ export class PageReaderState {
 		// Ask the browser not to evict the packs. Some ask the person, and the load does not wait for an answer.
 		void navigator.storage?.persist?.().catch(() => {});
 		const here = (path: string) => new URL(path, location.origin).href;
-		const { decodersBase, own, ...files } = model.files;
+		const { decodersBase, encodersBase, own, ...files } = model.files;
 		for (let attempt = 1; ; attempt++) {
 			try {
 				await this.client.initialize({
 					...files,
 					decodersBase: decodersBase && here(decodersBase),
+					encodersBase: encodersBase && here(encodersBase),
 					own: own && { ...own, graphs: here(own.graphs) },
 					rule: model.rule,
 					store: model.store,

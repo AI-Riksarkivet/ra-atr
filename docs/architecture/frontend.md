@@ -222,6 +222,49 @@ the line models' (`reader/pack-files.ts`). A download cut off by the network is 
 are not fetched twice. A reader that is here in full, its tokenizer with it, also starts when
 Hugging Face does not answer: its addresses are pinned to a revision, so what is kept of them cannot be out of date.
 
+In a browser the large files are never in memory as a whole, unless the disk has no room for them. What arrives is written
+to its place on the disk at once (`download.ts`). The runtime is handed something that looks like the file and reads a part
+of it when that is asked for (`weights.ts`). The decoder and the drafter compute in single precision, but most of their
+weights are stored in half. The published graphs widen them with nodes of their own, and the runtime then holds both. The
+graphs in `frontend/app/static/` ask for the same weights in single precision instead, as a second file. There is no such
+file: the page makes each part of it when it is asked for.
+
+### The page in steps
+
+Before the first word is written, the picture goes through the vision encoder: 27 blocks of one form, over up to 10,250
+tokens. As published it is one graph, and all of its work is given to the graphics card at once. A slow card is then busy
+for a minute, with single steps of more than a second, and hardly draws anything else meanwhile. So
+`tools/reader-encoder/cut.py` cuts the graph into four small ones (`frontend/app/static/encoders/`). Two of them serve all
+27 blocks, with a block's weights as their inputs, and `encoder.ts` decides how they are used:
+
+- **The card is tried once**, with a small blank page, and on a fast card with a larger one. From that the page knows about
+  how long a picture will take (`speed.ts`). It also compares a page that was computed in pieces with the same one computed
+  whole. The browser keeps the outcome.
+- **On a slow card each block is computed in pieces**, in so many that the card has work for about 60 milliseconds at a
+  time. The page waits until that is done before it sends more, and in between the card can draw. If the pieces take much
+  longer or shorter than thought, the next block is cut anew. The result is the same to the last bit.
+- **On a fast card a block is one piece**, and the next is sent while the card computes it, so that it never waits.
+- **The weights of all blocks stay on the card** if it has room for them and if reading them from the disk for every page
+  would take more than 15 % of the time that the page takes. Otherwise only one block's are there at a time, and the next
+  one's are read meanwhile.
+- **The published graph is still there.** It is used if the steps cannot be fetched, belong to another revision of the
+  model or fail on this card.
+
+Firefox tells only every tenth of a second that the card is done, unless it is given something to do. So while it waits, the
+page sends it empty work (`waiting.ts`).
+
+| Swemotron-HTR on an RTX PRO 6000 | One graph | In steps | As on a slow card |
+|---|---|---|---|
+| A letter of 231 tokens | 3.4 s | 3.6 s | 16 s |
+| A police report of 861 tokens | 7.6 s | 7.9 s | 21 s |
+| Memory of the browser and the card together, at most | 9.5 GB | 6.5 GB | 4.7 GB |
+
+The text was the same each time. In the last column the card was as fast, but every block was computed in 38 pieces and its
+weights came from the disk. The memory in the first column is from before the files were read in parts.
+
+For how long the screen stood still at most is noted in the log with every page and every start of a model, if it was half a
+second or more (`engine/standstill.ts`). So a report from a slow computer tells whether the pieces were small enough.
+
 ### Decoding
 
 - **Always the likeliest token**, under the rules that each model's authors publish with it: Swemotron-HTR may not write

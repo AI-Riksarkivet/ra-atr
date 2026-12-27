@@ -162,7 +162,7 @@ export interface WorkerState {
 	phase: WorkerPhase;
 	label: string;
 	backend: Backend;
-	/** Percent of the bytes to download, while loading. */
+	/** Percent of the bytes to download, while loading. ra-atr: and of the page, while the vision encoder takes it in. */
 	progress?: number | undefined;
 	/** What is happening now, for the status line. */
 	step?: LoadStep | ReadStep | undefined;
@@ -261,6 +261,8 @@ export interface InitializeOptions {
 	 * highest (static/decoders), ending in `/`; unset: no word boxes.
 	 */
 	decodersBase?: string | undefined;
+	/** ra-atr: the folder with the vision encoders in steps (static/encoders), ending in `/`; unset: as one graph. */
+	encodersBase?: string | undefined;
 	/** `auto`: the ladder of selfcheck.ts; a pack name forces that pack (its probe still runs and is reported). */
 	pack: PackChoice;
 	/** ra-atr: read with another model than the packs'; WebGPU only, and only where the self-check passes. */
