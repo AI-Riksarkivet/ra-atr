@@ -3,6 +3,7 @@
 ## Quick Start
 
 ```bash
+mise install  # Fetch bun, uv, prek and dagger, at the versions in mise.toml
 make setup    # Install dependencies
 make dev      # Start dev server at http://localhost:5173
 make fmt      # Format the frontend in place
@@ -11,6 +12,9 @@ make test     # Unit tests
 make mcp      # Build the MCP server as one file
 make deploy   # Build and deploy to HF Space
 ```
+
+`make` takes these tools by itself. Put `mise exec --` before any other command that needs one, for example
+`mise exec -- dagger call checks --source=.`: a tool on the `PATH` may have another version.
 
 The toolchain is bun (the version in `frontend/package.json`), oxlint, rsvelte-fmt (oxfmt for everything that is
 not `.svelte`), svelte-check, vitest and knip. `frontend/bun.lock` is the only lock file.

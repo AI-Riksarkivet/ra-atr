@@ -30,14 +30,23 @@ The rest of this page is about running it from the repository.
 
 ## Prerequisites
 
+[mise](https://mise.jdx.dev/getting-started.html) fetches every tool at the version that `mise.toml` names. Without it,
+install them yourself:
+
 - [Bun](https://bun.sh/) 1.4 or later
 - [prek](https://prek.j178.dev/) (optional): runs the git hooks in `prek.toml`
+- [uv](https://docs.astral.sh/uv/) (optional): builds this documentation and runs the scripts in `tools/`
+
+The desktop app needs Rust as well: see [Build it](desktop.md#build-it).
 
 ## Setup
 
 ```bash
 git clone https://github.com/AI-Riksarkivet/ra-atr.git
 cd ra-atr
+
+# Fetch the tools, with mise
+mise install
 
 # Install dependencies
 make setup

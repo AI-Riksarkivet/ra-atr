@@ -3,6 +3,11 @@
 # ──────────────────────────────────────────────────────────────────────
 .PHONY: setup dev build mcp desktop desktop-dev desktop-check desktop-trial desktop-icons deploy lint fmt quality test telemetry telemetry-check docs-dev docs-build docs-pictures claude-bootstrap clean help
 
+# The tools of mise.toml, where mise is installed; else those on the PATH.
+ifneq ($(shell command -v mise 2>/dev/null),)
+export PATH := $(shell mise bin-paths 2>/dev/null | tr '\n' ':')$(PATH)
+endif
+
 ## setup: install the frontend's packages and the git hooks
 setup:
 	bun --cwd=frontend install

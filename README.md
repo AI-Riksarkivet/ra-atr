@@ -69,7 +69,8 @@ positions. See
 
 ## Requirements
 
-- [Bun](https://bun.sh/) 1.4+ — installs, builds and tests the frontend
+- [Bun](https://bun.sh/) 1.4+ — installs, builds and tests the frontend; `mise install` fetches it and the other tools
+  ([mise](https://mise.jdx.dev/))
 - [Rust](https://rustup.rs/) — for the desktop app only
 
 ## Planned

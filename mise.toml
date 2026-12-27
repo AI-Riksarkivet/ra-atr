@@ -1,0 +1,12 @@
+# The tools that this repository is worked on with, at the versions that we use. `mise install` fetches them
+# (https://mise.jdx.dev), and the Makefile takes them from there. oxlint and the formatter come with the frontend's
+# packages. The desktop app needs Rust besides.
+[tools]
+bun = "1.4.4"
+dagger = "1.0.0"
+prek = "0.6.2"
+uv = "0.14.0"
+
+[env]
+# Dagger removes the engines of its other versions when it starts, and another project may be using them.
+DAGGER_LEAVE_OLD_ENGINE = "1"

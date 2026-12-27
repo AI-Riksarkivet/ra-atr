@@ -4,8 +4,9 @@
 
 1. Fork the repository
 2. Clone your fork
-3. Install dependencies: `make setup`
-4. Create a feature branch: `git checkout -b feat/my-feature`
+3. Fetch the tools with `mise install` ([mise](https://mise.jdx.dev/)), or install [Bun](https://bun.sh/) 1.4 yourself
+4. Install dependencies: `make setup`
+5. Create a feature branch: `git checkout -b feat/my-feature`
 
 ## Development Workflow
 

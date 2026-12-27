@@ -5,6 +5,7 @@ See [CONTRIBUTING.md](https://github.com/AI-Riksarkivet/ra-atr/blob/main/.github
 ## Development Workflow
 
 ```bash
+mise install          # Fetch the tools, at the versions in mise.toml
 make setup            # Install packages and git hooks
 make dev              # Start the dev server
 make fmt              # Format in place
@@ -13,7 +14,18 @@ make test             # Run the unit tests
 make telemetry-check  # Send a visit through collector and dashboard (needs Docker)
 ```
 
-The same checks run in a container with `dagger call checks --source=.`, and in CI on every pull request.
+`make` takes the tools that [mise](https://mise.jdx.dev/) has fetched. A command of your own gets them with
+`mise exec -- <command>`, or in every shell once
+[mise is activated](https://mise.jdx.dev/getting-started.html). Without mise, `make` takes the tools on your `PATH`.
+
+The same checks run in CI on every pull request, and in a container with Dagger, which needs Docker:
+
+```bash
+mise exec -- dagger call checks --source=.
+```
+
+Bun's version stands in `frontend/package.json`, `mise.toml`, both dockerfiles and `.dagger/main.go`, and Dagger's in
+`mise.toml` and `dagger.json`. A test fails while they differ.
 
 The app's tests run with Svelte as the browser has it, so that effects run, but without a DOM: see
 `frontend/app/src/test-environment.ts`. What needs a browser is looked at in one.
