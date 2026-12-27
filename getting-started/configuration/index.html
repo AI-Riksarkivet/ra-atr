@@ -1261,7 +1261,7 @@ model changes:</p>
 <thead>
 <tr>
 <th>Model</th>
-<th>Memory of the graphics card, loaded and at most</th>
+<th>Memory of the graphics card, on a slow one and on a fast one</th>
 <th>On the processor: memory of the tab</th>
 <th>On the processor: a page of 32 lines</th>
 </tr>
@@ -1269,19 +1269,19 @@ model changes:</p>
 <tbody>
 <tr>
 <td>Swemotron-HTR</td>
-<td>2.9 and 5.7 GB</td>
+<td>2.5 and 5.1 GB</td>
 <td>5.1 GB</td>
 <td>2 min 15 s</td>
 </tr>
 <tr>
 <td>Nemotron</td>
-<td>3.0 and 5.9 GB</td>
+<td>2.8 and 5.2 GB</td>
 <td>does not run there</td>
 <td>—</td>
 </tr>
 <tr>
 <td>MiniCPM-OCR</td>
-<td>3.6 and 3.9 GB</td>
+<td>3.9 and 3.9 GB</td>
 <td>does not run there</td>
 <td>—</td>
 </tr>
@@ -1305,7 +1305,9 @@ model changes:</p>
 </tr>
 </tbody>
 </table>
-<p>Measured in December 2026 in Chromium 151, on an RTX PRO 6000 and on four cores of a Xeon w7-3565X.</p>
+<p>Measured in December 2026 in Chromium 151, on an RTX PRO 6000 and on four cores of a Xeon w7-3565X. The memory of the
+graphics card is the most that a model takes while it reads. For "a slow one" the page readers had the same card but worked
+as they do <a href="../webgpu/#on-an-older-computer">on an older computer</a>, with a page of 1,536 pixels on its longer side.</p>
 <h3 id="source-models-and-licences">Source Models and Licences<a class="headerlink" href="#source-models-and-licences" title="Permanent link">&para;</a></h3>
 <table>
 <thead>

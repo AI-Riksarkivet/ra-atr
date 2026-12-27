@@ -582,6 +582,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#on-an-older-computer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        On an older computer
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#whether-the-card-computes-right" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1087,6 +1098,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#on-an-older-computer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        On an older computer
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#whether-the-card-computes-right" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1213,34 +1235,36 @@ download it. "Runs here, on the graphics card" is what you want to read. If it s
 <p>On a computer with a graphics card that the browser can use</p>
 </figcaption>
 </figure>
-<p>A model is a download of 1.4 to 2.6 GB, once. It takes this much of the graphics card's memory:</p>
+<p>A model is a download of 1.4 to 2.6 GB, once. While it reads, it takes at most this much of the graphics card's memory:</p>
 <table>
 <thead>
 <tr>
 <th>Model</th>
-<th>While it is loaded</th>
-<th>While it reads, at most</th>
+<th>On a slow card</th>
+<th>On a fast one</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Swemotron-HTR</td>
-<td>2.9 GB</td>
-<td>5.7 GB</td>
+<td>2.5 GB</td>
+<td>5.1 GB</td>
 </tr>
 <tr>
 <td>Nemotron</td>
-<td>3.0 GB</td>
-<td>5.9 GB</td>
+<td>2.8 GB</td>
+<td>5.2 GB</td>
 </tr>
 <tr>
 <td>MiniCPM-OCR</td>
-<td>3.6 GB</td>
+<td>3.9 GB</td>
 <td>3.9 GB</td>
 </tr>
 </tbody>
 </table>
-<p>The Swedish Lions and Tridis run on the processor and use no graphics card.</p>
+<p>Graphics that are built into the processor have no memory of their own and take it from the computer's.
+<a href="#on-an-older-computer">On an older computer</a> says how the page readers get by with less on a slow card. The Swedish
+Lions and Tridis run on the processor and use no graphics card.</p>
 <h2 id="which-browser">Which browser<a class="headerlink" href="#which-browser" title="Permanent link">&para;</a></h2>
 <p>Take Chrome or Edge if you can choose: both page readers are made to run fastest there. These versions and later have
 WebGPU:</p>
@@ -1290,7 +1314,8 @@ WebGPU:</p>
 as of October 2026, which has the exceptions too.</p>
 <div class="admonition note">
 <p class="admonition-title">Tried in one browser so far</p>
-<p>We have read with a graphics card in Chromium 151, on Linux with an NVIDIA card. If it does not work with yours, please
+<p>We have read with a graphics card in Chromium 151, on Linux with an NVIDIA card. Firefox 162 has read a page with
+Swemotron-HTR too, but on a graphics card that was only simulated. If it does not work with yours, please
 <a href="https://github.com/AI-Riksarkivet/ra-atr/issues">tell us</a>.</p>
 </div>
 <h2 id="when-it-says-something-else">When it says something else<a class="headerlink" href="#when-it-says-something-else" title="Permanent link">&para;</a></h2>
@@ -1394,6 +1419,33 @@ again.</p>
 when the model starts. If it would take more than 20 seconds for a full page, the page is made smaller first, to 1,536
 pixels on its longer side, and says so afterwards. On 174 test pages the smaller size raised the share of wrong characters
 from 5.4 to 6.2 %.</p>
+<h2 id="on-an-older-computer">On an older computer<a class="headerlink" href="#on-an-older-computer" title="Permanent link">&para;</a></h2>
+<p>A small graphics card has to draw the screen as well, and graphics that are built into the processor share its memory. So
+where the card is slow, both page readers work in another way:</p>
+<ul>
+<li><strong>The computer stays usable.</strong> The work is given to the card in pieces of about a twentieth of a second. Between two of
+  them your screen, your mouse and other programs have their turn.</li>
+<li><strong>They take less memory.</strong> The part of the model that looks at the picture stays on the disk, and comes onto the card a
+  little at a time. The browser and the card together then take about 4 GB, and 6.5 GB on a fast card.</li>
+<li><strong>You see how far they are.</strong> It says how much of the page the model has looked at, and in about how many minutes the
+  text begins to appear.</li>
+<li><strong>Stop works at once</strong>, also in the middle of a page.</li>
+</ul>
+<figure>
+<p><a class="glightbox" data-type="image" href="../../images/slow-card.webp"><img alt="A letter that is being read: on its picture it says Looking at the page 33 %, and beside it In about 3 min its text begins to appear here, with a bar that is filled to a third" height="600" loading="lazy" src="../../images/slow-card.webp" width="1080" /></a></p>
+<figcaption>
+<p>While the model looks at the page. The slow card was only simulated for this picture</p>
+</figcaption>
+</figure>
+<p>If it is still too slow, these help:</p>
+<ul>
+<li>Close other tabs and programs, above all where the graphics are built into the processor.</li>
+<li>Mark only the part of the page that you need, with the region tool. A smaller part is read sooner.</li>
+<li>Let <a href="../server/">a server</a> read.</li>
+</ul>
+<p>We have not tried this on an older computer yet, only on a fast card that ra-atr was made to treat as a slow one. If yours
+stops responding while a page is read, please tell us with <em>Report a problem</em> in the help menu. The report says for how long
+the screen stood still.</p>
 <h2 id="whether-the-card-computes-right">Whether the card computes right<a class="headerlink" href="#whether-the-card-computes-right" title="Permanent link">&para;</a></h2>
 <p>Some graphics drivers compute parts of these models wrongly, and the text would only look a little odd. So ra-atr first has
 the card compute small samples with known results. Swemotron-HTR is published in several variants, and ra-atr takes the

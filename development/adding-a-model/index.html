@@ -1524,7 +1524,7 @@ compute it wrongly, which the app has to notice. These are the pieces that the t
 </tr>
 <tr>
 <td>Small graphs without weights, which belong to that revision</td>
-<td><code>frontend/app/static/decoders</code>, <code>frontend/app/static/nemotron-parse</code></td>
+<td><code>frontend/app/static/decoders</code>, <code>frontend/app/static/encoders</code>, <code>frontend/app/static/nemotron-parse</code></td>
 </tr>
 <tr>
 <td>Small graphs with known results, by which a graphics card is checked</td>
@@ -1549,11 +1549,15 @@ in <code>frontend/app/src/lib/reader/PROVENANCE.md</code>.</p>
 <tbody>
 <tr>
 <td>Swemotron-HTR</td>
-<td><code>uv run tools/reader-decoder/add_outputs.py frontend/app/static/decoders --check</code>, then the next one</td>
+<td><code>uv run tools/reader-decoder/add_outputs.py frontend/app/static/decoders --check</code>, then the next two</td>
 </tr>
 <tr>
 <td>Swemotron-HTR or Nemotron</td>
-<td><code>uv run tools/original-reader/graphs.py frontend/app/static/nemotron-parse --check</code></td>
+<td><code>uv run tools/original-reader/graphs.py frontend/app/static/nemotron-parse --check</code>, then the next one</td>
+</tr>
+<tr>
+<td>The same</td>
+<td><code>uv run tools/reader-encoder/cut.py frontend/app/static/encoders --check</code></td>
 </tr>
 <tr>
 <td>The networks that cut openings and turn pages (<code>frontend/packages/reading/src/finder.ts</code>)</td>
