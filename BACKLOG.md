@@ -6,7 +6,7 @@ done, and how one sees that it is.
 - **Take a row** by writing your branch into its last column. **Finish it** by removing the row in the pull request that
   closes it: what was done is in the git history.
 - **Add a row** when something is left out or found on the way. The numbers of removed rows are not used again: the next
-  ones are RA-163, RA-234, RA-312 and RA-415.
+  ones are RA-166, RA-238, RA-312 and RA-415.
 - A row that waits for a decision names it (`D-…`). The decisions are the owner's.
 
 ## Decisions
@@ -35,12 +35,15 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 
 | | A person can | Closes when | Waits for | Taken by |
 |---|---|---|---|---|
+| RA-163 | read a page again with another prompt, and see which text came of which | the menu beside "Read again" asks for the words, a reading keeps them, and the list of a page's texts and the comparison show them | — | |
+| RA-164 | have a page read by Claude | it reads with an API key of the person's own, which is kept for the visit only. Before the first page it is said that the picture goes to Anthropic, and about what a page costs | RA-236 | |
 | RA-127 | see what ra-atr keeps on the computer, and remove it all | the settings name every volume and model with the space it takes, and one button leaves nothing behind, for a computer that others use too | — | |
 | RA-128 | correct the same word in a whole volume | what is found in the volume is replaced in all places or in those one picks, and one Undo takes it back | — | |
 | RA-103 | go from one unsure line to the next, on whichever page it is, and correct each beside its place in the picture | in a volume that is read, one key goes to the next unsure line, that line of the picture is shown above its text, and a corrected line does not come back. Within a page the filter "Unsure" lists them already | — | |
 | RA-130 | put right where a line begins and ends | a line that the model passed over is written by hand, one that holds two is split, and two halves are joined | — | |
 | RA-138 | export a word in one piece that is written over two lines | an export can write `under` where one line ends in `un¬` or `un-` and the next begins with `der`, as the search reads it already | — | |
 | RA-139 | find a word in all volumes at once | a search on the start page names the volumes and pages that it is on, and leads to each | — | |
+| RA-165 | go on with a model's download that was cut off | what has come of a file is kept, and only the rest of it is fetched. Today a file that is not whole begins anew, and the largest has 880 MB | — | |
 | RA-111 | use ra-atr as a program on the computer | the desktop app opens, reads the sample page and saves an export on macOS and Windows, too. Its installers for both are built by `.github/workflows/desktop.yml`, but nobody has opened them. On Linux it does this, but slowly: its window has no WebGPU, so Swemotron-HTR and the line models run on the processor, and Nemotron needs a server | D-8 | |
 | RA-112 | keep the settings of work that is repeated, and have a folder read as files arrive | a saved setting reads and exports a volume in one step; in the desktop app a picture put into a watched folder is read | RA-111 for folders | |
 | RA-105 | reach any volume or command by typing | Ctrl+K or Cmd+K opens a search over both | — | |
@@ -87,6 +90,9 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 
 | | Outcome | Closes when | Waits for | Taken by |
 |---|---|---|---|---|
+| RA-234 | A slow card also gets a little at a time when the writing begins | the decoder's first step, which takes in the whole page at once, is cut into pieces as the vision encoder is. On an Intel Iris Xe it is estimated to take 1.5 to 4 s, in which the screen stands still, once a page | — | |
+| RA-235 | The newest Swemotron-HTR reads in the browser | revision `d69f2d73` of its repository, of 26 December 2026, reads the example pages as well and as fast as the one in use, and the tools that make its graphs pass with it | — | |
+| RA-236 | A model of any maker knows how to answer | one JSON schema for a page's regions, with their kinds, places and lines, stands in the docs. It is sent with the prompt to servers that can hold a model to it, and what comes back is shown as regions and lines | — | |
 | RA-212 | The line models can be read with on a server | an application behind Ray Serve finds regions with RTMDet and lines with YOLO, reads them with TrOCR, and answers in the workbench's model protocol; ra-atr reads a page there and shows each line in its place | D-7 | |
 | RA-206 | The line models run on the graphics card where it computes right | regions, lines and TrOCR run on WebGPU after a self-check as the page readers', and on the processor where that fails | — | |
 | RA-230 | Swedish and Finnish handwriting is read with the line model of the National Archives of Finland | `Kansallisarkisto/multicentury-htr-model` (Apache-2.0) can be chosen in the app. It is exported and tried: a page of 30 lines takes 237 s on four cores | D-9 | |
@@ -99,6 +105,7 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 | RA-227 | Swemotron-HTR and Nemotron write about 15 % faster in the browser | the drafter's graph hands the graphics card fewer pieces of work, with the same text. It has 323 for three layers, each costs 0.03 ms to hand over, and a step of the drafter takes 15 of the 25 ms of a round. Counted by hand, 126 of them would go if attention, the turning of positions and the grouped convolutions were one operation each, where ONNX Runtime has them for WebGPU | — | |
 | RA-228 | They write faster still where the work is always the same | the decoder and the drafter run from recorded commands (`enableGraphCapture`), which leaves out handing the pieces over: about 16 of the 25 ms of a round. It needs graphs whose sizes never change, so the model has to be exported anew | RA-222 | |
 | RA-229 | A page takes less than a minute on the graphics of a laptop | on an Intel Iris Xe, measured by the model's author, a page takes 76 to 101 s, 53 to 75 of them before the first word: the picture's encoder, and most of that its attention. Tried by the author and given up: strips, 8 bits, windows without training, the processor. Not tried: an attention kernel made for such graphics | — | |
+| RA-237 | The page readers run in Firefox on Linux with an NVIDIA card | their token table goes to the card in parts. As one buffer of 297 MB Firefox refuses it: it holds every buffer against the smallest part of the card's memory as well, which has 256 MB there. WebGPU is off in Firefox on Linux unless one turns it on | — | |
 | RA-217 | The certainty of the line models means what it says | of the words that Swedish Lion gives 85 %, 85 in 100 are right; today it is 66 | — | |
 | RA-220 | Tables with many columns come out right | handwritten tables of eight and more columns, each read as a table of its own, get the score that the others have: today it is about 30 % for cells beside their right neighbour, against 68 % for all tables. The authors of Swemotron-HTR have a model of its own for tables (`serving/README.md` in its repository, "Tables"). With that one, the app could also read tables a second time without being told to | That model, which is not published yet | |
 | RA-232 | A table that the model begins twice stands there once | rows with which it starts the table again from the top, within the same block, are left out. Of eight readings of page 37 right of volume `40006558`, a ledger with 35 rows, two came out with 45 rows that way | — | |
