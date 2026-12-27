@@ -1241,27 +1241,30 @@ signed in to GitHub:</p>
 <tr>
 <th>System</th>
 <th>Web view</th>
-<th>State on 26 December 2026</th>
+<th>State on 27 December 2026</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Linux</td>
 <td>WebKitGTK</td>
-<td>Tried in containers (Debian 12 with WebKitGTK 2.50, Ubuntu 24.04 with 2.52). It has no WebGPU, so Nemotron and MiniCPM-OCR need a server; the other models run on the processor. On 16 cores a page of 32 lines took 100 seconds with Swemotron-HTR and five and a half minutes with Swedish Lion 2024</td>
+<td>Tried on Ubuntu 22.04 and, in containers, on Debian 12 and Ubuntu 24.04. It has no WebGPU, so Nemotron and MiniCPM-OCR need a server; the other models run on the processor. On 16 cores a page of 32 lines took 100 seconds with Swemotron-HTR and five and a half minutes with Swedish Lion 2024</td>
 </tr>
 <tr>
 <td>macOS</td>
-<td>WebKit</td>
-<td>The installer is built, but the app has not been opened there yet. WebKit has WebGPU from macOS 26</td>
+<td>WebKit, which has WebGPU from macOS 26</td>
+<td>Tried on macOS 26 without a graphics card, where Swemotron-HTR reads on the processor. Not tried with one</td>
 </tr>
 <tr>
 <td>Windows</td>
 <td>WebView2, which is Edge's engine</td>
-<td>The installer is built, but the app has not been opened there yet</td>
+<td>Tried on Windows Server 2025 without a graphics card, where Swemotron-HTR reads on the processor. Not tried with one</td>
 </tr>
 </tbody>
 </table>
+<p>On each of the three <a href="#build-it">a trial</a> opens a folder with pictures, a TIFF and a PDF, reads a page with a server and
+one without, saves a file, and closes the app. It runs on computers of GitHub's with four cores. In three runs
+Swemotron-HTR took between 81 and 146 seconds there for a page with three lines.</p>
 <h3 id="on-linux">On Linux<a class="headerlink" href="#on-linux" title="Permanent link">&para;</a></h3>
 <p>A browser with WebGPU reads far faster there than the desktop app.</p>
 <p>WebKitGTK leaves out the memory that threads share, for the sake of pages that lie beside strangers' pages. Models would
@@ -1269,6 +1272,7 @@ compute on one core, and the page above took Swemotron-HTR 351 seconds. In this 
 so it turns that memory on (<code>JSC_useSharedArrayBuffer</code>, in <code>frontend/app/src-tauri/src/main.rs</code>).</p>
 <p>A volume may be large. A folder of 3,000 scans (2.1 GB) was open after 9 seconds and copied after 30, and whole when the
 app was killed then and started again. Until it is copied it takes as much of the computer's memory as it is large.</p>
+<p>While Swemotron-HTR reads, the app takes about 6 GB of memory.</p>
 <p>The models are files in <code>~/.local/share/se.riksarkivet.ra-atr/models</code>. Copied to the same place on another computer, they
 are read there without a download, also where there is no internet.</p>
 <p>A copied picture can be pasted, but not a file that was copied in the file manager. Drop that one on the window.</p>
@@ -1298,6 +1302,8 @@ after the app was started like this:</p>
 <ul>
 <li>The app may ask a server that has no certificate, as <code>http://192.168.1.20:8000</code>. macOS asks you first whether the app
   may reach other computers in your network.</li>
+<li>Models compute on several cores, as on Linux: <code>Info.plist</code> turns on the memory that threads share. It does when the app
+  is opened as an app, and not when its program is started in a terminal.</li>
 <li><strong>Quit</strong> in the menu bar and <span class="keys"><kbd class="key-command">Cmd</kbd><span>+</span><kbd class="key-q">Q</kbd></span> ask before something is lost. <strong>Quit</strong> in the Dock and logging out do not
   (<a href="https://github.com/tauri-apps/tauri/issues/9198">Tauri's issue</a>).</li>
 </ul>
@@ -1338,10 +1344,15 @@ on the desktop.</p>
 <div class="highlight"><pre><span></span><code>make<span class="w"> </span>desktop<span class="w">         </span><span class="c1"># The app and its installer for this computer</span>
 make<span class="w"> </span>desktop-dev<span class="w">     </span><span class="c1"># The app on the development server</span>
 make<span class="w"> </span>desktop-check<span class="w">   </span><span class="c1"># Format, lint and tests of its Rust code</span>
+make<span class="w"> </span>desktop-trial<span class="w">   </span><span class="c1"># Open, read and save with the app, and say what works</span>
 </code></pre></div>
 <p><code>make desktop</code> writes both to <code>frontend/app/src-tauri/target/release/</code>.</p>
-<p><code>.github/workflows/desktop.yml</code> builds installers for the three systems, by hand, for a tag, or when
-<code>frontend/app/src-tauri</code> changes.</p>
+<p><code>make desktop-trial</code> needs <a href="https://docs.astral.sh/uv/">uv</a> besides. It builds the app once more, with a server in it that
+drives the window, and leaves a picture of each step and <code>report.md</code> in <code>frontend/app/src-tauri/target/trial/</code>. With
+<code>ARGS=--read</code> a model reads a page on this computer, too, which it downloads first (1.4 GB). The volumes in a desktop app
+that you use are left alone.</p>
+<p><code>.github/workflows/desktop.yml</code> builds the installers for the three systems, installs each and starts it, and runs the
+trial on each system. It does so by hand, for a tag, and when the desktop app's own files change.</p>
 <h2 id="how-it-differs">How it differs<a class="headerlink" href="#how-it-differs" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>frontend/app/src-tauri/</code> holds the window's settings (<code>tauri.conf.json</code>), what macOS is told besides (<code>Info.plist</code>), the
@@ -1354,6 +1365,9 @@ make<span class="w"> </span>desktop-check<span class="w">   </span><span class="
 <li>Files are chosen in the computer's own dialog, not in the web view's: WebKitGTK's hides files of a kind that the computer
   does not know, such as saved volumes.</li>
 <li>Closing the window while it reads or writes a file is asked about in the app's own words. A browser uses its own.</li>
+<li>A model computes in several threads. On Windows these never get their script from the app's own files
+  (<a href="https://github.com/tauri-apps/tauri/issues/15755">Tauri's issue</a>), so there the runtime is handed it as a blob
+  (<code>frontend/app/src/lib/ort-build.ts</code>).</li>
 <li>If the page's process ends, as when a model needs more memory than the computer has, the page is loaded again on Linux
   and macOS, with everything that was kept.</li>
 <li><code>frontend/app/src/lib/computer.ts</code> holds what the window has to ask the computer for, <code>notify.ts</code> its notifications, and
