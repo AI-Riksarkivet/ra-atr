@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ortFiles } from './ort-build.ts';
+import { FOR_THE_PROCESSOR, ortFiles } from './ort-build.ts';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -35,6 +35,61 @@ describe('ortFiles', () => {
 		expect(ortFiles('/ort/1/')).toEqual(ofAsyncify);
 		browser(['Not A Brand'], true);
 		expect(ortFiles('/ort/1/')).toEqual(ofAsyncify);
+	});
+});
+
+describe('ortFiles, for the models that only the processor works on', () => {
+	it('are those of the build without a graphics card, in every browser', () => {
+		browser(['Chromium'], true);
+		expect(ortFiles('/ort/1/', FOR_THE_PROCESSOR)).toEqual({
+			mjs: '/ort/1/ort-wasm-simd-threaded.mjs',
+			wasm: '/ort/1/ort-wasm-simd-threaded.wasm',
+		});
+	});
+});
+
+describe("ortFiles, in the desktop app's window on Windows", () => {
+	/** The app's own files there, as a worker gets them when it asks for one at once. */
+	function theApp(files: Record<string, string>): void {
+		vi.stubGlobal('location', new URL('http://tauri.localhost/_app/immutable/workers/reader.js'));
+		vi.stubGlobal(
+			'XMLHttpRequest',
+			class {
+				status = 0;
+				responseText = '';
+				#address = '';
+				#later = true;
+				open(_method: string, address: string, later = true): void {
+					this.#address = address;
+					this.#later = later;
+				}
+				send(): void {
+					if (this.#later) return;
+					const text = files[this.#address];
+					this.status = text === undefined ? 404 : 200;
+					this.responseText = text ?? 'Not found';
+				}
+			},
+		);
+	}
+
+	const BASE = 'http://tauri.localhost/ort/1/';
+
+	it('hold the script itself, which a worker within a worker would wait for in vain', async () => {
+		theApp({ [`${BASE}ort-wasm-simd-threaded.mjs`]: 'export default "åäö";' });
+		const { mjs, wasm } = ortFiles(BASE, FOR_THE_PROCESSOR);
+
+		expect(mjs).toMatch(/^blob:/);
+		const script = await fetch(mjs);
+		expect(await script.text()).toBe('export default "åäö";');
+		// Else no browser runs it as a module.
+		expect(script.headers.get('content-type')).toMatch(/^text\/javascript\b/);
+		expect(wasm).toBe(`${BASE}ort-wasm-simd-threaded.wasm`);
+	});
+
+	it('fail where the script is not there', () => {
+		theApp({});
+		expect(() => ortFiles(BASE, FOR_THE_PROCESSOR)).toThrow('ort-wasm-simd-threaded.mjs: 404');
 	});
 });
 

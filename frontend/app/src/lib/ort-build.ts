@@ -17,11 +17,33 @@ export function ortBuild(): string {
 	return `ort-wasm-simd-threaded.${isChromium && 'Suspending' in WebAssembly ? 'jspi' : 'asyncify'}`;
 }
 
+/** The build that knows no graphics card: `onnxruntime-web/wasm` asks for this one, and only for it. */
+export const FOR_THE_PROCESSOR = 'ort-wasm-simd-threaded';
+
 /**
- * Where its files are, in the folder `base`, for `ort.env.wasm.wasmPaths`. The script that asks for them,
- * `onnxruntime-web/webgpu`, is that of both builds.
+ * Where the files of a build are, in the folder `base`, for `ort.env.wasm.wasmPaths`. The script that asks for those of
+ * the two builds for the graphics card, `onnxruntime-web/webgpu`, is the same for both.
  */
-export const ortFiles = (base: string): { mjs: string; wasm: string } => {
-	const file = `${base}${ortBuild()}`;
-	return { mjs: `${file}.mjs`, wasm: `${file}.wasm` };
-};
+export function ortFiles(base: string, build = ortBuild()): { mjs: string; wasm: string } {
+	const mjs = `${base}${build}.mjs`;
+	const wasm = `${base}${build}.wasm`;
+	// The name that the desktop app's window has for the app's own files on Windows.
+	const isOnWindows = globalThis.location?.hostname === 'tauri.localhost';
+	return { mjs: isOnWindows ? inHand(mjs) : mjs, wasm };
+}
+
+/**
+ * The script itself, behind an address that asks nobody for it.
+ *
+ * The runtime works in a worker, and starts its threads as workers of the same script. In the desktop app's window on
+ * Windows, a worker within a worker never gets a script from the app, and the runtime waits for its threads without an
+ * end (https://github.com/tauri-apps/tauri/issues/15755). What this worker asks for itself, it gets.
+ */
+function inHand(script: string): string {
+	const request = new XMLHttpRequest();
+	// Not later: the runtime has to know its files before it is asked for anything. Only a worker may wait like this.
+	request.open('GET', script, false);
+	request.send();
+	if (request.status !== 200) throw new Error(`${script}: ${request.status}`);
+	return URL.createObjectURL(new Blob([request.responseText], { type: 'text/javascript' }));
+}

@@ -150,6 +150,9 @@ make desktop-check   # Format, lint and tests of its Rust code
 - Files are chosen in the computer's own dialog, not in the web view's: WebKitGTK's hides files of a kind that the computer
   does not know, such as saved volumes.
 - Closing the window while it reads or writes a file is asked about in the app's own words. A browser uses its own.
+- A model computes in several threads. On Windows these never get their script from the app's own files
+  ([Tauri's issue](https://github.com/tauri-apps/tauri/issues/15755)), so there the runtime is handed it as a blob
+  (`frontend/app/src/lib/ort-build.ts`).
 - If the page's process ends, as when a model needs more memory than the computer has, the page is loaded again on Linux
   and macOS, with everything that was kept.
 - `frontend/app/src/lib/computer.ts` holds what the window has to ask the computer for, `notify.ts` its notifications, and

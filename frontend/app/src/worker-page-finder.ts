@@ -12,6 +12,7 @@ import orientation from '@ra-atr/reading/graphs/orientation.onnx?url';
 import { watchPromises } from './lib/log/faults.ts';
 import { note } from './lib/log/note.ts';
 import { downloadAndCacheModel } from './lib/model-cache.ts';
+import { FOR_THE_PROCESSOR, ortFiles } from './lib/ort-build.ts';
 import { threadsFor } from './lib/threads.ts';
 
 export interface FinderAsk {
@@ -28,7 +29,10 @@ watchPromises();
 
 /** A scan takes a quarter of a second with four threads; the models that read want the other cores. */
 ort.env.wasm.numThreads = threadsFor(1 / 4, 4);
-ort.env.wasm.wasmPaths = new URL(__ORT_BASE__, self.location.origin).href;
+ort.env.wasm.wasmPaths = ortFiles(
+	new URL(__ORT_BASE__, self.location.origin).href,
+	FOR_THE_PROCESSOR,
+);
 
 const GRAPHS: Readonly<Record<FinderNetwork, string>> = { gutter, orientation };
 

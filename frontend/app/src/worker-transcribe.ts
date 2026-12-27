@@ -2,6 +2,7 @@ import * as ort from 'onnxruntime-web/wasm';
 import { Certainty, sureOfLine } from '@ra-atr/reading';
 import { downloadAndCacheModel } from './lib/model-cache';
 import { onProcessor } from './lib/on-processor';
+import { FOR_THE_PROCESSOR, ortFiles } from './lib/ort-build';
 import { threadsFor } from './lib/threads';
 import { Pictures } from './lib/pictures';
 import { cropImageData } from './lib/preprocessing';
@@ -20,7 +21,10 @@ watchPromises();
 ort.env.wasm.numThreads = threadsFor(1 / 2, 4);
 // The runtime's WebAssembly build is served by this site (static/ort, scripts/copy-runtimes.mjs): the installed
 // version's files, not a CDN's.
-ort.env.wasm.wasmPaths = new URL(__ORT_BASE__, self.location.origin).href;
+ort.env.wasm.wasmPaths = ortFiles(
+	new URL(__ORT_BASE__, self.location.origin).href,
+	FOR_THE_PROCESSOR,
+);
 if (DEV) console.log(`[transcribe] threads: ${ort.env.wasm.numThreads}`);
 
 let workerId = '0';
