@@ -29,6 +29,7 @@
 	import type { ImageDocument } from '#lib/types.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import { isArrangeable } from './arrangeable.ts';
+	import { whatChanged } from './arranged.ts';
 	import { tellChange } from './change-notice.svelte.ts';
 	import { stageWording } from './look.svelte.ts';
 	import ScansUnasked from './ScansUnasked.svelte';
@@ -124,7 +125,7 @@
 			return;
 		}
 		edits.arrange(first, parts);
-		tellChange(first, t(`scan.done.${how.as}`, { n: first.pageNumber }));
+		tellChange(first, t(`scan.done.${whatChanged(before, how)}`, { n: first.pageNumber }));
 	}
 </script>
 

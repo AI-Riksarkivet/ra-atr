@@ -1301,6 +1301,11 @@ const translations = {
 	'scan.done.pages': { en: 'Page {n} is two pages now.', sv: 'Sida {n} är två sidor nu.' },
 	'scan.done.crop': { en: 'Page {n} is cropped.', sv: 'Sida {n} är beskuren.' },
 	'scan.done.whole': { en: 'Page {n} is one page now.', sv: 'Sida {n} är en sida nu.' },
+	'scan.done.turned': { en: 'Page {n} is turned.', sv: 'Sida {n} är vriden.' },
+	'scan.done.moved': {
+		en: 'The cut of page {n} is moved.',
+		sv: 'Delningen av sida {n} är flyttad.',
+	},
 	'scan.lost.one': {
 		en: 'One line that was read stands outside of it and will be removed.',
 		sv: 'En läst rad står utanför och tas bort.',
