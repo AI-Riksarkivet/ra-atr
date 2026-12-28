@@ -1,6 +1,6 @@
 /** What the reading of a page has come to, from what is on the page. */
 import { isSeen, isWorkedOn } from '@ra-atr/document';
-import { titleOf } from '@ra-atr/reading';
+import { titleOf, type OwnPrompt } from '@ra-atr/reading';
 import type { ImageDocument } from '#lib/types.ts';
 
 /** `partly`: a part of it was not read: the reading was stopped or cut off, or a line failed. */
@@ -36,13 +36,21 @@ export const isChecked = (page: Pick<Read, 'lines' | 'reads'>): boolean =>
 export const foundNothing = ({ groups, nothingFound, reads = [] }: Read): boolean =>
 	groups.length === 0 && (!!nothingFound || reads.some(({ status }) => status === 'done'));
 
+const isSamePrompt = (one: OwnPrompt = {}, other: OwnPrompt = {}): boolean =>
+	one.words === other.words && one.asRegions === other.asRegions;
+
 /**
  * Whether the page is as this model alone has read it, to the end: it would only say the same of it again. `model`: its
- * name on the record.
+ * name on the record; `prompt`: what a person has it asked now.
  */
-export function isAsReadBy(page: Read & Pick<ImageDocument, 'made'>, model: string): boolean {
+export function isAsReadBy(
+	page: Read & Pick<ImageDocument, 'made'>,
+	model: string,
+	prompt?: OwnPrompt,
+): boolean {
 	const { groups, lines, reads = [], made } = page;
 	if (resultOf(page) !== 'read' || made?.file !== undefined || lines.some(isWorkedOn)) return false;
+	if (!reads.every((read) => read.asTable || isSamePrompt(read.prompt, prompt))) return false;
 	const readers = (groups.length > 0 ? groups : reads).flatMap(({ model }) => model ?? []);
 	return readers.length > 0 && readers.every((name) => titleOf(name) === titleOf(model));
 }

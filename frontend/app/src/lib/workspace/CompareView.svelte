@@ -16,10 +16,11 @@
 	import { library } from '#lib/library/library.svelte.ts';
 	import { aboutText } from '#lib/library/versions.ts';
 	import { engineDialog } from '#lib/shell/engine-dialog.svelte.ts';
-	import { textDate, textName } from '#lib/text-names.ts';
+	import { promptInFull, promptInWords, textDate, textName } from '#lib/text-names.ts';
 	import { askForText } from '#lib/transcriptions/ask.ts';
 	import type { Rect, TextVersion } from '#lib/types.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
+	import { tip } from '#lib/ui/tips/index.ts';
 	import type { Pair } from './compared-page.svelte.ts';
 	import { comparing } from './comparing.svelte.ts';
 	import PairRow from './PairRow.svelte';
@@ -38,15 +39,18 @@
 	const page = $derived(view.page);
 	const versions = $derived(library.versionsOf(page));
 	const own = $derived(aboutText(page));
+	const all = $derived([own, ...versions]);
 	const other = $derived(comparing.otherOf(page));
 	const compared = $derived(view.compared);
 
 	const otherInWords = $derived.by(() => {
 		const corrected = compared?.corrected.other ?? 0;
+		const asked = other && promptInWords(other, all);
 		return [
 			other && textName(other),
 			other && textDate(other),
 			corrected > 0 && amountOf('compare.corrected', corrected),
+			asked && `${t('prompt')}: ${asked}`,
 		]
 			.filter(Boolean)
 			.join(', ');
@@ -99,6 +103,7 @@
 
 <!-- `corrected`: so many of its lines are a person's, and not of what its name says. -->
 {#snippet name(text: Omit<TextVersion, 'id'>, about: string, corrected = 0)}
+	{const asked = $derived(promptInWords(text, all))}
 	<span class="flex min-w-0 flex-col">
 		<span class="truncate text-sm font-semibold">{textName(text)}</span>
 		<span class="text-muted-foreground flex min-w-0 flex-wrap gap-x-2 text-xs font-normal">
@@ -109,6 +114,13 @@
 				>
 			{/if}
 		</span>
+		{#if asked}
+			<span
+				class="text-muted-foreground truncate text-xs font-normal"
+				{...tip(promptInFull(text))}
+				data-prompt-of>{t('prompt')}: {asked}</span
+			>
+		{/if}
 	</span>
 {/snippet}
 

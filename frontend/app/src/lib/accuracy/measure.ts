@@ -13,8 +13,17 @@ import { linesInOrder, type Content } from '#lib/library/content.ts';
 import { library } from '#lib/library/library.svelte.ts';
 import { textOn } from '#lib/library/versions.ts';
 import { isOfRegions } from '#lib/reader-document.ts';
+import { ownWords } from '#lib/text-names.ts';
 import type { ImageDocument } from '#lib/types.ts';
-import { countOf, isTruth, nameOf, readingsOn, type PageTexts, type Source } from './texts.ts';
+import {
+	countOf,
+	isTruth,
+	nameOf,
+	readingOf,
+	readingsOn,
+	type PageTexts,
+	type Source,
+} from './texts.ts';
 
 export interface MeasuredPage {
 	page: ImageDocument;
@@ -146,6 +155,7 @@ export function tableOf(
 			const share = shareOf({ of, ...ways }, what, { isOrdered: way === 'inOrder' });
 			return [ways[way][what], Number((100 * share).toFixed(2))];
 		});
+	const all = [...readings, against];
 	const rows = pages.flatMap(({ page, by }) =>
 		readings.flatMap((reading) => {
 			const its = by.get(reading);
@@ -156,12 +166,13 @@ export function tableOf(
 					page.pageNumber,
 					page.part?.side,
 					pageName(page),
-					nameOf(reading),
-					nameOf(against),
+					nameOf(reading, all),
+					nameOf(against, all),
 					letters,
 					words,
 					...figures(its, 'wrong'),
 					...figures(its, 'inOrder'),
+					ownWords(readingOf(reading)),
 				],
 			];
 		}),
@@ -178,6 +189,7 @@ export function tableOf(
 		['characters', 'words'],
 		columns,
 		columns.map((column) => `${column}_in_order`),
+		'prompt',
 	);
 	return csvOf([head, ...rows]);
 }

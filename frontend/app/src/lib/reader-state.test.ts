@@ -105,6 +105,43 @@ it('reads it on the server that it was asked of, though another has come in its 
 	expect(page.reads![0].model).toBe('model');
 });
 
+it('notes what a person had the model asked, where that was not the usual', async () => {
+	const { reader, page, read } = pageThere();
+	const rect = { x: 0, y: 0, w: 50, h: 50 };
+	await reader.readRegion('page', rect, signal);
+	expect(page.reads!.at(-1)!.prompt).toBeUndefined();
+	const prompt = { words: 'Läs sidan.', asRegions: true as const };
+	reader.remote = { model: 'model', ownPrompt: () => prompt, read };
+	await reader.readRegion('page', rect, signal);
+	expect(page.reads!.at(-1)!.prompt).toEqual(prompt);
+	// For a table it was asked in words that are made for one.
+	await reader.readRegion('page', rect, signal, true);
+	expect(page.reads!.at(-1)).toMatchObject({ asTable: true, status: 'done' });
+	expect(page.reads!.at(-1)!.prompt).toBeUndefined();
+});
+
+it.each(['stop', 'gone'])(
+	'notes nothing of it where the model turns out to heed no such words: %s',
+	async (end) => {
+		const { reader, page, read } = pageThere();
+		let isKnown = false;
+		reader.remote = {
+			model: 'model',
+			ownPrompt: () => (isKnown ? undefined : { words: 'Läs sidan.' }),
+			read,
+		};
+		read.mockImplementation(async (_, { onWritten }) => {
+			isKnown = true;
+			onWritten(answer('ny').blocks);
+			if (end === 'gone') throw new Error('gone');
+			return answer('ny');
+		});
+		await reader.readDocument('page', signal);
+		expect(textsOn(page)).toEqual(['ny']);
+		expect(page.reads!.at(-1)!.prompt).toBeUndefined();
+	},
+);
+
 it('makes a page ready for the model in this browser, and none for a server or of which regions are read', async () => {
 	const { reader, page, hasCome } = pageOnItsWay();
 	hasCome();

@@ -853,6 +853,11 @@ const translations = {
 		sv: 'Tomt: modellen får bara bilden.',
 	},
 	'prompt.reset': { en: 'Use the usual prompt', sv: 'Använd den vanliga prompten' },
+	// What a text was read with, behind the name of its model
+	'prompt.quote': { en: '“{words}”', sv: '”{words}”' },
+	'prompt.picture': { en: 'the picture alone', sv: 'bara bilden' },
+	'prompt.regions': { en: 'with regions', sv: 'med regioner' },
+	'prompt.usual': { en: 'the usual one', sv: 'den vanliga' },
 
 	// What can be wrong with what reads, and what to do about it
 	'trouble.detail': { en: 'Technical details', sv: 'Tekniska detaljer' },

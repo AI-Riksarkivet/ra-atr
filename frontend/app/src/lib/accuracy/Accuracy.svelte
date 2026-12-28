@@ -25,6 +25,7 @@
 	import { saveCsv } from '#lib/save-csv.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import { volumeActions } from '#lib/shell/volume-actions.svelte.ts';
+	import { promptInFull } from '#lib/text-names.ts';
 	import { Near } from '#lib/ui/near.ts';
 	import { showTip, tip } from '#lib/ui/tips/index.ts';
 	import { comparing } from '#lib/workspace/comparing.svelte.ts';
@@ -45,6 +46,8 @@
 		countOf,
 		isTruth,
 		nameOf,
+		namesOf,
+		readingOf,
 		textsIn,
 		yardsticksIn,
 		type Source,
@@ -88,6 +91,9 @@
 	/** What has read them, first what has read the most of them. */
 	const counts = $derived(countOf(measured?.map(({ by }) => by.keys()) ?? []));
 	const readings = $derived(counts.map(({ source }) => source));
+	/** All that is named here: each is to be told apart from the others. */
+	const beside = $derived([...readings, ...yardsticks.map(({ source }) => source)]);
+	const named = (source: Source): string => nameOf(source, beside);
 	const common = $derived(commonOf(measured ?? []));
 	/** Each has read the same pages. */
 	const isEven = $derived(counts.every(({ pages }) => pages === measured?.length));
@@ -143,8 +149,12 @@
 	}
 </script>
 
-{#snippet head(by: Source | 'page', name: string, below?: string)}
+{#snippet head(by: Source | 'page', below?: string)}
 	{const isBy = $derived(sortedBy === by)}
+	{const { name, asked } = $derived(
+		by === 'page' ? { name: t('accuracy.page'), asked: null } : namesOf(by, beside),
+	)}
+	{const prompt = $derived(asked && promptInFull(readingOf(by)))}
 	{const Icon = $derived(!isBy ? ChevronsUpDown : choice.isDown ? ChevronDown : ChevronUp)}
 	<div
 		class="flex min-w-0 flex-col items-start px-1.5 py-1"
@@ -154,11 +164,15 @@
 		<Button
 			variant="ghost"
 			size="sm"
-			class="h-auto max-w-full min-w-0 justify-start gap-1 px-1.5 py-1 text-left font-semibold whitespace-normal"
+			class="h-auto max-w-full min-w-0 items-start justify-start gap-1 px-1.5 py-1 text-left font-semibold whitespace-normal"
+			{...tip(prompt && `${t('prompt')}: ${prompt}`)}
 			onclick={() => choice.sort(by, sortedBy)}
-			><span class="line-clamp-2 wrap-anywhere">{name}</span><Icon
-				class={isBy ? '' : 'text-muted-foreground/60'}
-			/></Button
+			><span class="flex min-w-0 flex-col gap-0.5"
+				><span class="line-clamp-3 leading-5 wrap-anywhere">{name}</span>{#if asked}<span
+						class="text-muted-foreground line-clamp-5 text-xs leading-4 font-normal wrap-anywhere"
+						>{asked}</span
+					>{/if}</span
+			><Icon class={['mt-0.5', !isBy && 'text-muted-foreground/60']} /></Button
 		>
 		{#if below}<span class="text-muted-foreground px-1.5 pb-1 text-xs">{below}</span>{/if}
 	</div>
@@ -215,7 +229,7 @@
 				value={against.source}
 				options={yardsticks.map(({ source, pages }) => ({
 					value: source,
-					label: `${isTruth(source) ? nameOf(source) : t('accuracy.without', { name: nameOf(source) })} · ${amountOf('pages', pages)}`,
+					label: `${isTruth(source) ? nameOf(source) : t('accuracy.without', { name: named(source) })} · ${amountOf('pages', pages)}`,
 				}))}
 				onValueChange={(source) => {
 					choice.against = source;
@@ -271,9 +285,9 @@
 				style={COLUMNS}
 				role="row"
 			>
-				{@render head('page', t('accuracy.page'))}
+				{@render head('page')}
 				{#each counts as { source, pages } (source)}
-					{@render head(source, nameOf(source), isEven ? undefined : amountOf('pages', pages))}
+					{@render head(source, isEven ? undefined : amountOf('pages', pages))}
 				{/each}
 			</div>
 			{@render total(isEven ? amountOf('pages', rows.length) : t('accuracy.each'), measured)}
@@ -281,7 +295,7 @@
 				{const isAll = $derived(common.readings.length === readings.length)}
 				{@render total(
 					amountOf('accuracy.common', common.pages.length, {
-						who: isAll ? t('accuracy.common.all') : listOf(common.readings.map(nameOf)),
+						who: isAll ? t('accuracy.common.all') : listOf(common.readings.map(named)),
 					}),
 					common.pages,
 					common.readings,

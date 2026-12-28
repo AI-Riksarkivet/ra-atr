@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { OwnPrompt } from '@ra-atr/reading';
 import type { ImageDocument, PageRead } from '#lib/types.ts';
 import {
 	canBeChecked,
@@ -89,6 +90,27 @@ describe('a page that a model would only say the same of again', () => {
 	it('is one on which it has found nothing', () => {
 		const found = (model: string) => isAsRead({ reads: [{ ...read('done'), model }] }, []);
 		expect([found(model), found(other)]).toEqual([true, false]);
+	});
+
+	it('is none that it was asked in other words for, or in another form', () => {
+		const words = 'Läs sidan.';
+		const asked = (prompt?: OwnPrompt) => ({
+			...by(model),
+			reads: [{ ...read('done'), model, ...(prompt && { prompt }) }],
+		});
+		const isAsReadWith = (then?: OwnPrompt, now?: OwnPrompt) =>
+			isAsReadBy(page([line(true)], asked(then)), model, now);
+		expect(isAsReadWith()).toBe(true);
+		expect(isAsReadWith({ words }, { words })).toBe(true);
+		expect(isAsReadWith(undefined, { words })).toBe(false);
+		expect(isAsReadWith({ words })).toBe(false);
+		expect(isAsReadWith({ words: '' })).toBe(false);
+		expect(isAsReadWith({ words, asRegions: true }, { words })).toBe(false);
+		expect(isAsReadWith(undefined, { asRegions: true })).toBe(false);
+		// A table on it was asked for in words of its own.
+		const [first] = asked({ words }).reads;
+		const both = { ...by(model), reads: [first, { ...read('done'), model, asTable: true }] };
+		expect(isAsReadBy(page([line(true)], both), model, { words })).toBe(true);
 	});
 
 	it('is none that is not what it has read, to the end', () => {

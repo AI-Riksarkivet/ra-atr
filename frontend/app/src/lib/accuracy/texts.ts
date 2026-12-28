@@ -6,7 +6,8 @@
 import { amountOf } from '#lib/amounts.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
-import { aboutText, FROM_FILES, originOf, type Origin } from '#lib/library/versions.ts';
+import { aboutText, FROM_FILES, originOf, readersOf, type Origin } from '#lib/library/versions.ts';
+import { promptInWords, textName, type AskedFor } from '#lib/text-names.ts';
 import type { ImageDocument, TextVersion } from '#lib/types.ts';
 
 /**
@@ -27,12 +28,32 @@ export interface PageTexts {
 /** Whether it can be ground truth: a person has brought it along as such, or has seen to every line of it. */
 export const isTruth = (source: Source): boolean => source === FROM_FILES || source === CHECKED;
 
-export function nameOf(source: Source): string {
-	if (source === FROM_FILES) return t('accuracy.files');
-	if (source === CHECKED) return t('accuracy.checked');
-	const [models, since] = source.split('\t');
-	const name = models.replaceAll('\n', ', ') || t('version.unknown');
-	return since ? amountOf('accuracy.before', Number(since), { name }) : name;
+/** What has read the texts from there, and what it was asked. */
+export const readingOf = (source: Source): AskedFor => readersOf(source.split('\t')[0]);
+
+/**
+ * What a source is called, and what a person had it asked, in short. `among`: those that it stands beside, from which it
+ * is told apart.
+ */
+export function namesOf(
+	source: Source,
+	among: readonly Source[] = [],
+): { name: string; asked: string | null } {
+	if (source === FROM_FILES) return { name: t('accuracy.files'), asked: null };
+	if (source === CHECKED) return { name: t('accuracy.checked'), asked: null };
+	const read = readingOf(source);
+	const [, since] = source.split('\t');
+	const name = textName(read);
+	return {
+		name: since ? amountOf('accuracy.before', Number(since), { name }) : name,
+		asked: promptInWords(read, among.map(readingOf)),
+	};
+}
+
+/** Both in one. */
+export function nameOf(source: Source, among?: readonly Source[]): string {
+	const { name, asked } = namesOf(source, among);
+	return [name, asked].filter(Boolean).join(' · ');
 }
 
 function textsOf(page: ImageDocument): Map<Source, TextVersion | null> {

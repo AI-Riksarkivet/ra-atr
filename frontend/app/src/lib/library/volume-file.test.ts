@@ -52,7 +52,16 @@ function opening(): KeptScan {
 	const first: KeptPage = {
 		...pageOf(1, ['Monmouth den 29', 'Elskade Syster']),
 		...halfOf('left', 0),
-		reads: [{ id: 'read-1', rect, whole: true, status: 'done', groupIds: ['group-1'] }],
+		reads: [
+			{
+				id: 'read-1',
+				rect,
+				whole: true,
+				status: 'done',
+				prompt: { words: 'Läs sidan.', asRegions: true },
+				groupIds: ['group-1'],
+			},
+		],
 		readCounter: 1,
 	};
 	Object.assign(first.lines[0], {

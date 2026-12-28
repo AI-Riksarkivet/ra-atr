@@ -4,7 +4,7 @@
  * picture come from anywhere. Every field of the types has its rule here, or this does not compile.
  */
 import type { BBox, Line, LineGroup, LineWord, Part, Point, Rect, Size } from '@ra-atr/document';
-import { pictureIdIn, type Finding } from '@ra-atr/reading';
+import { pictureIdIn, type Finding, type OwnPrompt } from '@ra-atr/reading';
 import type { CatalogResult } from '#lib/api.ts';
 import { count, flag, list, maybe, number, one, refuse, shape, text, type As } from '#lib/as.ts';
 import type { Failure, Trouble } from '#lib/engine/failure.ts';
@@ -102,6 +102,8 @@ const failure = shape<Failure>({
 	detail: text,
 });
 
+const prompt = shape<OwnPrompt>({ words: maybe(text), asRegions: maybe(one(true)) });
+
 const read = shape<PageRead>({
 	id: text,
 	rect,
@@ -113,6 +115,7 @@ const read = shape<PageRead>({
 	requestedSide: maybe(number),
 	asTable: maybe(flag),
 	model: maybe(text),
+	prompt: maybe(prompt),
 	groupIds: list(text),
 	open: maybe(text),
 });
@@ -132,6 +135,7 @@ const version = shape<TextVersion>({
 	part: maybe(part),
 	made: maybe(made),
 	models: list(text),
+	prompts: maybe(list(prompt)),
 	lines: count,
 	seen: count,
 });

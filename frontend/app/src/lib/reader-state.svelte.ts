@@ -192,10 +192,12 @@ export class PageReaderState {
 		if (!doc?.imageSize || !image || signal.aborted) return false;
 		const plan = { ...asked, rect: asked.whole ? asked.rect : within(asked.rect, doc.imageSize) };
 
+		const prompt = () => (plan.asTable ? undefined : reader.ownPrompt?.());
 		const { id: readId } = beginRead(doc, plan.rect, plan.whole, plan.replaces, {
 			requestedSide: plan.maxSide,
 			asTable: plan.asTable,
 			model: reader.model,
+			prompt: prompt(),
 		});
 		this.#underWay.set(docId, { readId, looked: [] });
 		this.#host.changed(docId);
@@ -210,7 +212,7 @@ export class PageReaderState {
 			flow.come(lettersIn(blocks));
 		};
 		const finish = (outcome: Pick<PageRead, 'status' | 'failure' | 'fitSide' | 'scaledTo'>) =>
-			this.#change(docId, (target) => finishRead(target, readId, outcome));
+			this.#change(docId, (target) => finishRead(target, readId, { ...outcome, prompt: prompt() }));
 		try {
 			// A region is read as a page of its own.
 			const picture = plan.whole ? image : await cutOut(image, plan.rect);

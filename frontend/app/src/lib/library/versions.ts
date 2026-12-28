@@ -3,7 +3,7 @@
  * stands on it, since the scan may have been made into other pages after it was read.
  */
 import { isSamePart, isWorkedOn, partSize, wholeOf, type Part } from '@ra-atr/document';
-import { titleOf } from '@ra-atr/reading';
+import { titleOf, type OwnPrompt } from '@ra-atr/reading';
 import { moveText } from '#lib/scans/move-text.ts';
 import type { ImageDocument, TextVersion } from '#lib/types.ts';
 import { linesInOrder, type Content } from './content.ts';
@@ -13,25 +13,64 @@ const modelsIn = ({ groups }: Content): string[] => [
 	...new Set(groups.flatMap(({ model }) => model ?? [])),
 ];
 
+/** As text without a sign that `Origin` is put together with: JSON writes these in letters. */
+const inText = ({ words, asRegions }: OwnPrompt): string => JSON.stringify({ words, asRegions });
+
+/**
+ * What a person had them asked for what stands there; with `{}` last where only a part of it was not asked as usual. Of
+ * tables that were read as one it says nothing: they are asked for in words of their own.
+ */
+function promptsIn({ groups, reads = [] }: Content): OwnPrompt[] {
+	const there = new Set(groups.map(({ readId }) => readId));
+	const all = new Map(
+		reads.flatMap(({ id, asTable, prompt = {} }) =>
+			there.has(id) && !asTable ? [[inText(prompt), prompt]] : [],
+		),
+	);
+	if (all.size === 1 && all.has(inText({}))) return [];
+	return [...all].toSorted(([one], [other]) => (one < other ? -1 : 1)).map(([, prompt]) => prompt);
+}
+
 /** What is known of a text, as of the ones that are kept as versions. */
-export const aboutText = (text: Content): Omit<TextVersion, 'id'> => ({
-	...(text.part && { part: text.part }),
-	...(text.made && { made: text.made }),
-	models: modelsIn(text),
-	lines: text.lines.length,
-	seen: text.lines.filter(isWorkedOn).length,
-});
+export function aboutText(text: Content): Omit<TextVersion, 'id'> {
+	const prompts = promptsIn(text);
+	return {
+		...(text.part && { part: text.part }),
+		...(text.made && { made: text.made }),
+		models: modelsIn(text),
+		...(prompts.length > 0 && { prompts }),
+		lines: text.lines.length,
+		seen: text.lines.filter(isWorkedOn).length,
+	};
+}
 export const versionOf = (text: Content, id: string): TextVersion => ({ id, ...aboutText(text) });
 
 /**
- * Where the text of a page is from: the models that have read it, each in a line, or this. A model is told by what it is
- * called: it is the same one in the browser and on a server.
+ * Where the text of a page is from: the models that have read it, each in a line, and what a person had them asked, each
+ * thing behind an `ASKED`; or `FROM_FILES`. A model is told by what it is called: it is the same one in the browser and
+ * on a server.
  */
 export type Origin = string;
+const ASKED = '\v';
 export const FROM_FILES: Origin = '\n';
-/** What texts of several pages have in common: that the same models have read them, or that they were loaded. */
-export const originOf = ({ made, models }: Pick<TextVersion, 'made' | 'models'>): Origin =>
-	made?.file === undefined ? models.map(titleOf).join('\n') : FROM_FILES;
+/** What texts of several pages have in common: the same models, asked the same; or that they were loaded. */
+export const originOf = ({
+	made,
+	models,
+	prompts = [],
+}: Pick<TextVersion, 'made' | 'models' | 'prompts'>): Origin =>
+	made?.file === undefined
+		? [models.map(titleOf).join('\n'), ...prompts.map(inText)].join(ASKED)
+		: FROM_FILES;
+
+/** What has read the texts of an origin that is no file. */
+export function readersOf(origin: Origin): { models: string[]; prompts: OwnPrompt[] } {
+	const [models, ...prompts] = origin.split(ASKED);
+	return {
+		models: models.split('\n').filter(Boolean),
+		prompts: prompts.map((prompt) => JSON.parse(prompt) as OwnPrompt),
+	};
+}
 
 /** So much of a page a text is of that is one of the page's. That of one half of an opening is none of the whole. */
 const COVERS = 2 / 3;
@@ -61,10 +100,14 @@ export function textOn(
 	return { ...text, ...moved, ...own, imageSize: partSize(to) };
 }
 
-/** Whether the same models say the same again, as they do of the same picture. */
+/** Whether the same models say the same again, as they do of the same picture when they are asked the same. */
 export function isSameAgain(...both: [one: Content, other: Content]): boolean {
 	const [one, other] = both.map((text) =>
-		JSON.stringify([modelsIn(text), linesInOrder(text).map(({ text }) => text)]),
+		JSON.stringify([
+			modelsIn(text),
+			promptsIn(text).map(inText),
+			linesInOrder(text).map(({ text }) => text),
+		]),
 	);
 	return one === other;
 }

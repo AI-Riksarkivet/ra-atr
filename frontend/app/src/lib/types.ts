@@ -1,5 +1,5 @@
 import type { Page, Part, Rect } from '@ra-atr/document';
-import type { Finding } from '@ra-atr/reading';
+import type { Finding, OwnPrompt } from '@ra-atr/reading';
 import type { Failure } from './engine/failure.ts';
 
 export type { BBox, Line, LineGroup, LineWord, Page, Point, Rect, Size } from '@ra-atr/document';
@@ -26,6 +26,8 @@ export interface PageRead {
 	asTable?: boolean;
 	/** The model that read it, by the name people know it by. */
 	model?: string;
+	/** What a person had it asked; unset where it was asked as usual. */
+	prompt?: OwnPrompt;
 	/** The group of each block of the answer, by the block's place in it. */
 	groupIds: string[];
 	/** The one of them that is being written. */
@@ -52,6 +54,8 @@ export interface TextVersion {
 	made?: Made;
 	/** What has read it, each by the name that people know it by. */
 	models: string[];
+	/** What a person had them asked for it, each thing once; unset where they were asked as usual. */
+	prompts?: OwnPrompt[];
 	lines: number;
 	/** So many of them a person has corrected or found right. */
 	seen: number;

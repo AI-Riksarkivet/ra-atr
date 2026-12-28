@@ -1,4 +1,5 @@
 /** Pages with texts from several sources, for the tests of this folder. */
+import type { OwnPrompt } from '@ra-atr/reading';
 import type { Content } from '#lib/library/content.ts';
 import { contentOf } from '#lib/library/content.ts';
 import { library } from '#lib/library/library.svelte.ts';
@@ -9,6 +10,8 @@ interface Written {
 	lines: readonly (string | Partial<Line>)[];
 	/** The model that has read it, or the file that it was loaded from. */
 	model?: string;
+	/** What it was asked, where a person had chosen that. */
+	prompt?: OwnPrompt;
 	file?: string;
 	status?: PageRead['status'];
 }
@@ -16,9 +19,10 @@ interface Written {
 /** Later than all that were made before. */
 let at = 0;
 
-function textOf({ lines, model, file, status = 'done' }: Written): Partial<Content> {
+function textOf({ lines, model, prompt, file, status = 'done' }: Written): Partial<Content> {
 	const [id, readId] = ['group-1', 'read-1'];
 	const rect = { x: 0, y: 0, w: 1000, h: 1000 };
+	const read: PageRead = { id: readId, rect, whole: true, status, groupIds: [id] };
 	return {
 		groups: [
 			{
@@ -39,7 +43,7 @@ function textOf({ lines, model, file, status = 'done' }: Written): Partial<Conte
 		})),
 		groupCounter: 1,
 		lineCounter: lines.length,
-		reads: model ? [{ id: readId, rect, whole: true, status, groupIds: [id] }] : undefined,
+		reads: model ? [{ ...read, ...(prompt && { prompt }) }] : undefined,
 		made: { at: ++at, ...(file && { file }) },
 	};
 }

@@ -2,13 +2,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setLocale } from '#lib/i18n.svelte.ts';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
-import { FROM_FILES } from '#lib/library/versions.ts';
+import { FROM_FILES, originOf } from '#lib/library/versions.ts';
 import { add, say } from './fixtures.ts';
 import {
 	besideOwn,
 	CHECKED,
 	isTruth,
 	nameOf,
+	namesOf,
+	readingOf,
 	countOf,
 	readingsOn,
 	textsIn,
@@ -136,7 +138,7 @@ describe('the readings', () => {
 		const later = add(first, { model: HTR, lines: ['newest'] });
 		const [[, two], [before, one], [twice]] = readings(FROM_FILES) as [Source, number][];
 		expect([two, one, readings(FROM_FILES).length]).toEqual([2, 2, 3]);
-		expect([HTR, before, twice].map(nameOf)).toEqual([
+		expect([HTR, before, twice].map((source) => nameOf(source))).toEqual([
 			HTR,
 			`${HTR} (earlier reading)`,
 			`${HTR} (2 readings earlier)`,
@@ -144,6 +146,46 @@ describe('the readings', () => {
 		const [here, there] = textsIn(volume);
 		expect([here.texts.get(HTR)?.id, here.texts.get(before)]).toEqual([later.id, null]);
 		expect([there.texts.get(HTR), there.texts.has(twice)]).toEqual([null, false]);
+	});
+
+	it('are told apart by what a person had the model asked', () => {
+		const prompt = { words: 'Behåll långt s.' };
+		for (const page of volume.pages.slice(0, 2)) {
+			add(page, { file: 'a.xml', lines: ['right'] });
+			add(page, { model: 'Qwen', lines: ['old'] });
+			say(page, { model: 'Qwen', prompt, lines: ['new'] });
+		}
+		// Here it was the other way round, and twice in the same words.
+		const [, , third] = volume.pages;
+		add(third, { file: 'a.xml', lines: ['right'] });
+		add(third, { model: 'Qwen', prompt, lines: ['old'] });
+		add(third, { model: 'Qwen', prompt, lines: ['new'] });
+		say(third, { model: 'Qwen', lines: ['newest'] });
+		expect(
+			readings(FROM_FILES).map(([source, pages]) => [nameOf(source as Source), pages]),
+		).toEqual([
+			['Qwen · “Behåll långt s.”', 3],
+			['Qwen', 3],
+			['Qwen (earlier reading) · “Behåll långt s.”', 1],
+		]);
+	});
+
+	it('are told apart also where two prompts begin alike', () => {
+		const alike = 'Läs sidan. Behåll långt s. Skriv av rad för rad, och lägg inget till. Skriv u ';
+		const [page] = volume.pages;
+		add(page, { file: 'a.xml', lines: ['right'] });
+		for (const how of ['med båge.', 'utan båge.'])
+			add(page, { model: 'Qwen', prompt: { words: alike + how }, lines: [how] });
+		const all = readings(FROM_FILES).map(([source]) => source as Source);
+		expect(new Set(all.map((source) => nameOf(source))).size).toBe(1);
+		expect(all.map((source) => nameOf(source, all))).toEqual([
+			'Qwen · “… Skriv u utan båge.”',
+			'Qwen · “… Skriv u med båge.”',
+		]);
+		expect(all.map((source) => readingOf(source).prompts)).toEqual([
+			[{ words: `${alike}utan båge.` }],
+			[{ words: `${alike}med båge.` }],
+		]);
 	});
 
 	it('are none of a page that nothing was read of', () => {
@@ -163,12 +205,16 @@ describe('the readings', () => {
 });
 
 it('each source has a name that says what it is', () => {
-	expect([FROM_FILES, CHECKED].map(nameOf)).toEqual([
+	expect([FROM_FILES, CHECKED].map((source) => nameOf(source))).toEqual([
 		'Imported transcriptions',
 		'Pages you have checked',
 	]);
 	expect(nameOf('Nemotron\nTridis')).toBe('Nemotron, Tridis');
 	expect(nameOf('')).toBe('Model not known');
+	// What it was asked is a thing by itself where there is room for that.
+	const asked = originOf({ models: ['Qwen'], prompts: [{ words: 'Läs.' }] });
+	expect(namesOf(`${asked}\t2`)).toEqual({ name: 'Qwen (2 readings earlier)', asked: '“Läs.”' });
+	expect(namesOf(CHECKED)).toEqual({ name: 'Pages you have checked', asked: null });
 });
 
 it('beside the page’s text stands the right one, or where the page has that, what was read', () => {

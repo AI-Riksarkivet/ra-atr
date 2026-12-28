@@ -11,7 +11,7 @@
 	import { library } from '#lib/library/library.svelte.ts';
 	import { aboutText } from '#lib/library/versions.ts';
 	import { engineDialog } from '#lib/shell/engine-dialog.svelte.ts';
-	import { textDate, textName } from '#lib/text-names.ts';
+	import { promptInFull, promptInWords, textDate, textName } from '#lib/text-names.ts';
 	import { askForText } from '#lib/transcriptions/ask.ts';
 	import type { ImageDocument, TextVersion } from '#lib/types.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
@@ -24,6 +24,7 @@
 	const versions = $derived(library.versionsOf(page));
 	/** What stands on the page now; null where nothing does. */
 	const current = $derived(page.groups.length > 0 ? aboutText(page) : null);
+	const all = $derived(current ? [current, ...versions] : versions);
 	const label = $derived(current ? textName(current) : t('versions'));
 	const isHeld = $derived(!canUseText(page));
 	let open = $state(false);
@@ -92,13 +93,16 @@
 			bind:this={list}
 		>
 			{#if current}
-				<li class="flex items-center gap-3 py-2.5 pr-3 pl-4">
+				<li class="flex items-center gap-3 py-2.5 pr-3 pl-4 has-[details[open]]:items-start">
 					{@render name(current)}
 					<span class="text-muted-foreground shrink-0 text-xs">{t('version.current')}</span>
 				</li>
 			{/if}
 			{#each versions as version (version.id)}
-				<li class="flex items-center gap-1 py-2.5 pr-2 pl-4" data-version={version.id}>
+				<li
+					class="flex items-center gap-1 py-2.5 pr-2 pl-4 has-[details[open]]:items-start"
+					data-version={version.id}
+				>
 					{@render name(version)}
 					{#if current}
 						<Button
@@ -159,8 +163,28 @@
 </Popover.Root>
 
 {#snippet name(text: Omit<TextVersion, 'id'>)}
+	{const asked = $derived(promptInWords(text, all))}
+	{const whole = $derived(promptInFull(text))}
 	<div class="flex min-w-0 flex-1 flex-col gap-0.5">
 		<span class="truncate font-medium">{textName(text)}</span>
 		<span class="text-muted-foreground text-xs tabular-nums">{about(text)}</span>
+		{#if whole}
+			<!-- Who has tried several prompts wants the best one again, as it was. -->
+			<details class="text-muted-foreground text-xs" data-version-prompt>
+				<summary
+					class="hover:text-foreground focus-visible:ring-ring cursor-pointer rounded-sm wrap-anywhere outline-none focus-visible:ring-2"
+					>{t('prompt')}: {asked}</summary
+				>
+				<p
+					class="text-foreground bg-muted/50 mt-1.5 max-h-48 overflow-y-auto p-2 font-mono wrap-anywhere whitespace-pre-wrap select-text"
+				>
+					{whole}
+				</p>
+			</details>
+		{:else if asked}
+			<span class="text-muted-foreground text-xs wrap-anywhere" data-version-prompt
+				>{t('prompt')}: {asked}</span
+			>
+		{/if}
 	</div>
 {/snippet}

@@ -73,7 +73,12 @@ export function beginRead(
 	rect: Rect,
 	whole: boolean,
 	replaces: Iterable<string> = [],
-	{ requestedSide, asTable, model }: Pick<PageRead, 'requestedSide' | 'asTable' | 'model'> = {},
+	{
+		requestedSide,
+		asTable,
+		model,
+		prompt,
+	}: Pick<PageRead, 'requestedSide' | 'asTable' | 'model' | 'prompt'> = {},
 ): PageRead {
 	removeGroups(doc, replaces);
 	doc.readCounter = (doc.readCounter ?? 0) + 1;
@@ -86,6 +91,7 @@ export function beginRead(
 		...(requestedSide ? { requestedSide } : {}),
 		...(asTable ? { asTable } : {}),
 		...(model ? { model } : {}),
+		...(prompt ? { prompt } : {}),
 	};
 	doc.reads = [...(doc.reads ?? []), read];
 	return read;
@@ -271,7 +277,7 @@ const placedAt = ([x0, y0, x1, y1]: [number, number, number, number], { x, y }: 
 export function finishRead(
 	doc: ImageDocument,
 	readId: string,
-	outcome: Pick<PageRead, 'status' | 'failure' | 'fitSide' | 'scaledTo'>,
+	outcome: Pick<PageRead, 'status' | 'failure' | 'fitSide' | 'scaledTo' | 'prompt'>,
 ): void {
 	const read = doc.reads?.find((r) => r.id === readId);
 	if (!read) return;

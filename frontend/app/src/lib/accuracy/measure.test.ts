@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setLocale } from '#lib/i18n.svelte.ts';
 import { edits } from '#lib/library/edits.svelte.ts';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
-import { FROM_FILES } from '#lib/library/versions.ts';
+import { FROM_FILES, originOf } from '#lib/library/versions.ts';
 import { add, say } from './fixtures.ts';
 import {
 	commonOf,
@@ -214,9 +214,24 @@ describe('the table for a spreadsheet', () => {
 
 	it('says against which ground truth, with both ways to count', () => {
 		expect(rows(FROM_FILES)).toEqual([
-			'page,side,name,reading,ground_truth,characters,words,wrong_characters,cer,wrong_words,wer,wrong_characters_in_order,cer_in_order,wrong_words_in_order,wer_in_order',
-			'2,,R1_00002.jpg,Swemotron-HTR,Imported transcriptions,100,100,5,5,5,5,8,8,8,8',
+			'page,side,name,reading,ground_truth,characters,words,wrong_characters,cer,wrong_words,wer,wrong_characters_in_order,cer_in_order,wrong_words_in_order,wer_in_order,prompt',
+			'2,,R1_00002.jpg,Swemotron-HTR,Imported transcriptions,100,100,5,5,5,5,8,8,8,8,',
 		]);
+	});
+
+	it('has all that a person had a model asked, and names that tell the readings apart', () => {
+		const alike = 'Läs sidan. Behåll långt s. Skriv av rad för rad, och lägg inget till. Skriv u ';
+		const both = ['med båge.', 'utan båge.'].map((how) =>
+			originOf({ models: [HTR], prompts: [{ words: alike + how }] }),
+		);
+		const [one, other] = both as [Source, Source];
+		const [, first, second] = tableOf(
+			[pageWith(2, { [one]: 5, [other]: 6 })],
+			both,
+			FROM_FILES,
+		).split('\r\n');
+		expect(first).toMatch(/· “… Skriv u med båge\.”,.*,"Läs sidan\. .* Skriv u med båge\."$/);
+		expect(second).toMatch(/· “… Skriv u utan båge\.”,.*,"Läs sidan\. .* Skriv u utan båge\."$/);
 	});
 
 	it('speaks of no errors where there is none', () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { partsOf, wholeOf } from '@ra-atr/document';
+import type { OwnPrompt } from '@ra-atr/reading';
 import type { Line } from '#lib/types.ts';
 import { linesInOrder, type Content } from './content.ts';
 import {
@@ -8,6 +9,7 @@ import {
 	isOn,
 	isSameAgain,
 	originOf,
+	readersOf,
 	textOn,
 	versionOf,
 } from './versions.ts';
@@ -57,6 +59,71 @@ it('what is known of a text is what has read it, how long it is, and what a pers
 		part: left,
 		made,
 		...known,
+	});
+});
+
+describe('what a person had a model asked for a text', () => {
+	const [words, more] = ['Läs sidan.', 'Läs marginalen.'];
+	const rect = { x: 0, y: 0, w: 2000, h: 1000 };
+	/** Reads of the two groups, and of one that is gone. */
+	const asked = (...prompts: (OwnPrompt | undefined)[]): Content => ({
+		...text({
+			reads: prompts.map((prompt, i) => {
+				const read = { id: `read-${i}`, rect, whole: false, status: 'done', groupIds: [] } as const;
+				return { ...read, groupIds: [], ...(prompt && { prompt }) };
+			}),
+		}),
+		groups: text().groups.map((group, i) => ({ ...group, readId: `read-${i}` })),
+	});
+
+	it('is known of it, each thing once, where it was not the usual', () => {
+		expect(aboutText(asked())).not.toHaveProperty('prompts');
+		expect(aboutText(asked({ words }, { words })).prompts).toEqual([{ words }]);
+		expect(aboutText(asked({ words }, { words, asRegions: true })).prompts).toHaveLength(2);
+		// Of the third nothing stands there any more.
+		expect(aboutText(asked({ words }, { words }, { words: more })).prompts).toEqual([{ words }]);
+		expect(aboutText(asked(undefined, undefined, { words }))).not.toHaveProperty('prompts');
+	});
+
+	it('is not all of it where a part was read as usual, whichever was read first', () => {
+		for (const both of [asked(undefined, { words }), asked({ words }, undefined)]) {
+			expect(aboutText(both).prompts).toEqual([{ words }, {}]);
+			expect(isSameAgain(both, asked({ words }, { words }))).toBe(false);
+		}
+		const [one, other] = [asked({ words }, { words: more }), asked({ words: more }, { words })];
+		expect(isSameAgain(one, other)).toBe(true);
+		expect(originOf(aboutText(one))).toBe(originOf(aboutText(other)));
+	});
+
+	it('is not told of a table, which is asked for in words that are made for one', () => {
+		const read = asked({ words }, undefined);
+		const reads = read.reads!.map((one, i) => ({ ...one, ...(i === 1 && { asTable: true }) }));
+		expect(aboutText({ ...read, reads }).prompts).toEqual([{ words }]);
+		expect(originOf(aboutText({ ...read, reads }))).toBe(originOf(aboutText(asked({ words }))));
+	});
+
+	it('makes it a text of its own, also where the model says the same', () => {
+		expect(isSameAgain(asked({ words }), asked({ words }))).toBe(true);
+		expect(isSameAgain(asked(), asked({ words }))).toBe(false);
+		expect(isSameAgain(asked({ words }), asked({ words: more }))).toBe(false);
+		expect(isSameAgain(asked(), asked({ asRegions: true }))).toBe(false);
+	});
+
+	it('is what texts of several pages have in common, or not', () => {
+		const models = ['Qwen', 'Tridis'];
+		const [plain, one, other] = [[], [{ words }, {}], [{ words: more, asRegions: true as const }]];
+		const origins = [plain, one, other].map((prompts) => originOf({ models, prompts }));
+		expect(new Set(origins).size).toBe(3);
+		expect(originOf({ models })).toBe(origins[0]);
+		expect(origins.map(readersOf)).toEqual([
+			{ models, prompts: plain },
+			{ models, prompts: one },
+			{ models, prompts: other },
+		]);
+		// Whatever is written in it, it takes no part in how origins are told apart.
+		const odd = { words: 'a\tb\nc\vd "e"' };
+		expect(readersOf(originOf({ models, prompts: [odd] }))).toEqual({ models, prompts: [odd] });
+		expect(originOf({ models, prompts: [odd] })).not.toContain('\t');
 	});
 });
 

@@ -398,8 +398,9 @@ Press on the small page to go to a line. ++arrow-right++ goes on to the next pag
 ### All texts of a page
 
 The button above the text names the model that has read it, and opens the list of the page's texts: which model read each
-of them and when, how many lines it has, and how many of these you have corrected or checked. There you can compare one
-with the text on the page, put it there, or remove it. The last two entries add another text.
+of them and when, how many lines it has, and how many of these you have corrected or checked. If you had given the model a
+prompt of your own, that stands there too. You can compare each text with the one on the page, put it there, or remove
+it. The last two entries add another text.
 
 ![The list says "Swedish Lion 2024, on the page", below it "Swemotron-HTR" with the buttons "Compare" and "Use" and a bin, and last "Read with another model" and "Import a transcription"](../images/compare-texts.webp){ width="456" height="252" loading=lazy }
 /// caption
@@ -462,7 +463,7 @@ it:
 - **None, compare with** one of the models. This shows how far the other readings differ from that one. It does not say
   which of them is wrong.
 
-![The window "Compare readings". On two pages Swedish Lion 2024 has 9.5 % wrong characters, Swemotron-HTR 5.9 %. Below, each page has a bar for each of the two](../images/readings.webp){ width="936" height="528" loading=lazy }
+![The window "Compare readings". On two pages Swedish Lion 2024 has 9.5 % wrong characters, Swemotron-HTR 5.9 %. Below, each page has a bar for each of the two](../images/readings.webp){ width="936" height="534" loading=lazy }
 /// caption
 Two letters that two models have read, measured against transcriptions typed from the scans. Two pages are too few to
 choose a model by
@@ -476,11 +477,12 @@ the whole word wrong.
   each column sorts the pages by that column.
 - If the models have read different pages, a second block shows the pages that all of them have read. Compare the models
   there.
-- If a model has read a page twice, each reading has a column of its own.
+- If a model has read a page twice, or with different prompts, each reading has a column of its own.
 - Lines that stand in another order than in the ground truth are not counted as wrong. If there are any, a switch below
   the table counts them, as the CER usually does.
 - Pages of which only a part was read are left out.
-- **Save as CSV** writes the figures of every page to a file for a spreadsheet, counted both ways.
+- **Save as CSV** writes the figures of every page to a file for a spreadsheet, counted both ways, and with them any prompt
+  of your own.
 
 ## Work on a whole volume
 
