@@ -498,6 +498,20 @@ The key was wrong. What to do about it stands where the text would be
 A browser that runs out of memory closes the app without a word. When you open ra-atr the next time, it says what it was
 doing then, and offers another model. What was read is kept.
 
+### Files that are gone
+
+ra-atr copies what you open, and that takes a while for a large folder. If files are moved or their disk is unplugged
+before that, a notice says how many could not be copied, and so does the top of the window from then on. The rest of the
+volume is there, and can be read.
+
+![The gallery of a volume with six scans. The top of the window says "2 files missing", and a notice says "2 files could not be copied" and has the button "Try again"](../images/lost-files.webp){ width="1080" height="680" loading=lazy }
+/// caption
+Two of the files were taken away while the volume was being copied
+///
+
+Connect the disk again, or put the files back, and press **Try again**. If you do not, their pages have no picture the
+next time that you open ra-atr.
+
 ### The log
 
 **Help**, the question mark at the top right, has the **Log**: what the app has done and what went wrong, in this visit

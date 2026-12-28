@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import io
 import math
+import shutil
 import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -121,6 +122,22 @@ SLOW_CARD = """globalThis.Worker = class extends Worker {
 		});
 	}
 }"""
+
+
+# The app copies what is opened one file after the other. None comes into its storage before `released` is set.
+HOLD_THE_COPYING = """() => new Promise((held, refused) => {
+	const asked = indexedDB.open('ra-atr');
+	asked.onerror = () => refused(asked.error);
+	asked.onsuccess = () => {
+		const pictures = asked.result.transaction('pictures', 'readwrite').objectStore('pictures');
+		const hold = () => {
+			if (globalThis.released) asked.result.close();
+			else pictures.count().onsuccess = hold;
+		};
+		hold();
+		held();
+	};
+})"""
 
 
 class Camera:
@@ -592,6 +609,26 @@ def trouble(camera: Camera) -> None:
     camera.page.get_by_text("does not let this app in").first.wait_for()
     camera.settle()
     camera.window()
+
+
+@shot()
+def lost_files(camera: Camera) -> None:
+    """Files that were taken away before the app had copied them, as when a disk is unplugged."""
+    camera.volumes()
+    camera.page.evaluate(HOLD_THE_COPYING)
+    with tempfile.TemporaryDirectory() as temporary:
+        folder = Path(
+            shutil.copytree(EXAMPLES, Path(temporary) / "Letters", ignore=shutil.ignore_patterns("*.json", "small"))
+        )
+        camera.page.locator("[data-start] input[webkitdirectory]").set_input_files(folder)
+        camera.page.locator("[data-action=read-volume]").first.wait_for()
+        camera.settle()
+        for name in ("norwegian-letter", "royal-letter"):
+            (folder / f"{name}.jpg").unlink()
+        camera.page.evaluate("globalThis.released = true")
+        camera.page.locator("header [data-action=lost-files]").wait_for()
+        camera.settle(2500)
+        camera.window()
 
 
 @shot()

@@ -56,7 +56,6 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 | RA-119 | keep what was printed bold or slanted | Markdown and TEI hold it for pages that Nemotron read, which writes it; today it is taken out | — | |
 | RA-120 | take the certainty of each word into other programs | ALTO's `WC` and PAGE's `conf` are filled for words | D-4 | |
 | RA-121 | see every page of a volume in the gallery | a small picture that is missing after a visit that broke off is made again; a page whose picture cannot be opened says so there, and is not offered for reading | — | |
-| RA-122 | open a folder in the desktop app that is larger than the computer's memory | its files are read one after the other as they are copied. Today all of them are read before the volume opens: 3,000 scans (2.1 GB) took 2.2 GB of memory for half a minute | — | |
 | RA-123 | open a volume of hundreds of pages at once | the window stands still for less than 0.1 s when a volume of 500 pages is opened (0.1 to 0.2 s on 23 December 2026) | — | |
 | RA-124 | put right what kind a region is, and the order in which regions are read | both can be changed by hand, and the exports follow | — | |
 | RA-131 | open pictures of any library that offers them over IIIF | the address of a manifest opens as a volume, with its title and what may be done with the pictures | — | |

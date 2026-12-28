@@ -59,8 +59,10 @@ WebKitGTK leaves out the memory that threads share, for the sake of pages that l
 compute on one core, and the page above took Swemotron-HTR 351 seconds. In this window there are only the app's own pages,
 so it turns that memory on (`JSC_useSharedArrayBuffer`, in `frontend/app/src-tauri/src/main.rs`).
 
-A volume may be large. A folder of 3,000 scans (2.1 GB) was open after 9 seconds and copied after 30, and whole when the
-app was killed then and started again. Until it is copied it takes as much of the computer's memory as it is large.
+A folder may be larger than the computer's memory: the app reads its files one after the other while it copies them.
+3,000 scans (2.1 GB) were open after 5 seconds and copied after 42, and the app took 1.8 GB of memory at most. 12,000
+scans (8.5 GB) went the same way with 4 GB of memory. What was copied is there when the app is started again, even if it
+was killed.
 
 While Swemotron-HTR reads, the app takes about 6 GB of memory.
 

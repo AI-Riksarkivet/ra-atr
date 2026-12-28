@@ -482,9 +482,9 @@ seen, and of 4,917 pages 7 were turned wrongly.
 
 ### Files with several pages
 
-A PDF or a TIFF is one file with many scans in it. `lib/paged-files/` has three functions for the rest of the app: how
-many pages a file has, one of them as a picture, and a small copy of one. A file that is a picture already goes through
-the same three, so nothing else asks what kind it is.
+A PDF or a TIFF is one file with many scans in it. `lib/paged-files/` has three functions for the rest of the app: what
+is in a file (its pages, or the size of its picture), one page as a picture, and a small copy of one. A file that is a
+picture already goes through the same three, so nothing else asks what kind it is.
 
 **The file stays as it is.** The volume knows which of its scans are pages of which file (`documents` in
 `library/shelf.ts`), and a page is drawn when it is looked at or read. A PDF of 500 scans is open after 0.4 seconds
@@ -506,6 +506,22 @@ the room.
 
 The fonts that pdf.js brings for PDFs without their own are copied into the site, but for the four that stand in for Arial
 and Helvetica: they are under the GNU General Public License. The computer's own sans serif is used instead.
+
+### Folders larger than the memory
+
+A browser gives a page files that it reads when somebody asks for them. The desktop app gets paths, and **`DiskFile`**
+(`lib/disk-file.ts`) does the same with those: it reads as much of a file as is asked for, at the time. A PDF, the list
+of pages in a TIFF and a saved volume are read in parts, a picture as a whole when it is copied. `DiskFile` has the
+methods of a `Blob` that the app uses, but it is none: where the browser itself takes a `Blob`, the compiler refuses it,
+and `asBlob` reads it whole there.
+
+- **The size of most pictures is known when the volume opens.** A JPEG has it in its first bytes
+  (`library/jpeg-size.ts`), and a PDF or TIFF is asked for it. So the gallery knows the shape of the scans, and its tiles
+  do not change under the person's eyes.
+- **What a person looks at comes first** (`library.hurry`). The small pictures of a volume wait for those in view, for
+  files that are being copied, and for a volume that is being saved.
+- **A file that cannot be read any more does not hold up the others.** The library notes it (`#lost`), and goes on with
+  the next. `shell/lost-files.ts` tells of all of them at once, and `library.copyAgain` tries them again.
 
 ## When something breaks
 
