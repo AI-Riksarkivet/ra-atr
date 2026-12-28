@@ -391,7 +391,7 @@ export interface ReadResult {
 	decodeSeconds: number;
 	/** Steps after the first: seconds inside `session.run`, summed; the rest of decodeSeconds is JavaScript. */
 	runSeconds: number;
-	/** New tokens a second after the first decoder call (which reads the whole page at once). */
+	/** New tokens a second after the first decoder step (which reads the whole page). */
 	tokensPerSecond: number;
 	/** Draft packs: reader and draft calls, tokens kept a reader call, time in each graph's session.run. */
 	draft?: DraftStats | undefined;

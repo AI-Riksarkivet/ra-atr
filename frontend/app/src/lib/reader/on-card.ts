@@ -1,8 +1,8 @@
 /**
  * ra-atr's own: work for the graphics card in steps, and a page's tensors that are cut and put together on it.
  *
- * Whatever is given to the card at once keeps the screen waiting until it is done. So on a slow card the encoder takes a
- * page in a piece after the other, and the next one is handed over when the one before it is done.
+ * Whatever is given to the card at once keeps the screen waiting until it is done. So on a slow card the encoder and the
+ * decoder take a page in a piece after the other, and the next one is handed over when the one before it is done.
  */
 import type { Tensor as OrtTensor, TensorConstructor } from 'onnxruntime-common';
 import type { FloatType } from './selfcheck';
@@ -45,6 +45,7 @@ export class OnCard {
 	readonly #held = new Set<OrtTensor>();
 	/** Buffers of what was put together and let go of, by their size: the next block needs the same. */
 	readonly #free = new Map<number, GPUBuffer[]>();
+	#isOver = false;
 	readonly #Tensor: TensorConstructor;
 	readonly #device: GPUDevice;
 
@@ -62,12 +63,18 @@ export class OnCard {
 		for (const tensor of tensors) if (this.#held.delete(tensor)) tensor.dispose();
 	}
 
-	/** One tensor in place of several. */
-	join(some: readonly OrtTensor[]): OrtTensor {
+	/** It is given away: whoever has it now lets go of it. */
+	give(tensor: OrtTensor): OrtTensor {
+		this.#held.delete(tensor);
+		return tensor;
+	}
+
+	/** One tensor in place of several. Of each but the last, the `over` last rows give way to those of the next one. */
+	join(some: readonly OrtTensor[], over = 0): OrtTensor {
 		if (some.length === 1) return some[0]!;
-		const rows = some.reduce((sum, { dims }) => sum + dims[1]!, 0);
+		const rows = some.reduce((sum, { dims }) => sum + dims[1]! - over, over);
 		const whole = this.#make(rows, some[0]!, { isNeededAgain: true });
-		this.#copy(some, whole, 'into');
+		this.#copy(some, whole, 'into', over);
 		this.drop(...some);
 		return whole;
 	}
@@ -83,10 +90,11 @@ export class OnCard {
 		return some;
 	}
 
-	/** Let go of everything. */
+	/** Let go of everything that was not given away. */
 	clear(): void {
 		this.drop(...this.#held);
 		for (const buffers of this.#free.values()) for (const buffer of buffers) buffer.destroy();
+		this.#isOver = true;
 	}
 
 	/** Room for so many rows like those of `like`. */
@@ -99,13 +107,13 @@ export class OnCard {
 			this.#Tensor.fromGpuBuffer(buffer, {
 				dataType: like.type as FloatType,
 				dims: [1, rows, like.dims[2]!],
-				dispose: () => void (isNeededAgain ? free.push(buffer) : buffer.destroy()),
+				dispose: () => void (isNeededAgain && !this.#isOver ? free.push(buffer) : buffer.destroy()),
 			}),
 		);
 	}
 
-	/** The rows of each part into the whole, or from it, one part's after the other's. */
-	#copy(parts: readonly OrtTensor[], whole: OrtTensor, way: 'into' | 'from'): void {
+	/** The rows of each part into the whole, or from it, one part's after the other's but for the `over` last. */
+	#copy(parts: readonly OrtTensor[], whole: OrtTensor, way: 'into' | 'from', over = 0): void {
 		const commands = this.#device.createCommandEncoder();
 		const all = whole.gpuBuffer as GPUBuffer;
 		let at = 0;
@@ -114,7 +122,7 @@ export class OnCard {
 			const some = part.gpuBuffer as GPUBuffer;
 			if (way === 'into') commands.copyBufferToBuffer(some, 0, all, at, size);
 			else commands.copyBufferToBuffer(all, at, some, 0, size);
-			at += size;
+			at += size - over * bytesOfRow(part);
 		}
 		this.#device.queue.submit([commands.finish()]);
 	}

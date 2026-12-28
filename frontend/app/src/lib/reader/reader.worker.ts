@@ -720,7 +720,7 @@ async function encoderInSteps(
 	published: Uint8Array<ArrayBuffer>,
 	weights: readonly (WeightsFile & Download)[],
 	onCard: OnCard,
-): Promise<{ encoder: EncoderInSteps; speed: SpeedReport } | undefined> {
+): Promise<{ encoder: EncoderInSteps; speed: SpeedReport; holds: boolean } | undefined> {
 	const { options, extras } = onCard;
 	const graphs = await encoderGraphs(authed, options.encodersBase!, published);
 	if (!graphs) return undefined;
@@ -748,7 +748,7 @@ async function encoderInSteps(
 		const hasRoom = () => hasRoomFor(WITH_ALL[graphs.weights.computes]);
 		await withoutDelay(() => found.goBy({ seconds: speed.estimate, holds, hasRoom }));
 		checkGpu();
-		return { encoder, speed };
+		return { encoder, speed, holds };
 	} catch (error) {
 		await encoder?.release().catch(() => undefined);
 		// A card that is full or lost does no better with the graph as one.
@@ -1044,6 +1044,8 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 		const sessions: Partial<Record<Graph, ort.InferenceSession>> = {};
 		let vision: Encoder | undefined;
 		let speed: SpeedReport | undefined;
+		/** ra-atr: pieces of a page come out of the card as the page does. */
+		let mayCut = false;
 		const reports: SessionReport[] = [];
 		/** Set while the decoder is the one with more outputs: puts the published decoder in its place. */
 		let publishedDecoder: ((runner: Runner) => Promise<void>) | undefined;
@@ -1095,7 +1097,7 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 				const began = performance.now();
 				const inSteps = await encoderInSteps(published, weights, onCard);
 				if (inSteps) {
-					({ encoder: vision, speed } = inSteps);
+					({ encoder: vision, speed, holds: mayCut } = inSteps);
 					reports.push(reportOf({ createSeconds: (performance.now() - began) / 1000 }));
 					continue;
 				}
@@ -1209,6 +1211,7 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 				k: draftK,
 				cacheMode: onGpu ? 'in-place' : 'cpu-slice',
 				makeCache: onGpu && gpuDevice ? (capacity) => makeCache(gpuDevice, capacity, float16) : undefined,
+				device: onGpu && mayCut ? gpuDevice : undefined,
 			};
 		};
 		if (storedTable) {
@@ -1418,7 +1421,7 @@ async function read(
 				cancelled: () => job.cancelled,
 				onVision: (share) => state('reading', 'Encoding the page', 100 * share, 'vision'),
 				onVisionDone: () =>
-					state('reading', 'First decoder step (the whole page at once)', undefined, 'prefill'),
+					state('reading', 'First decoder step (the whole page)', undefined, 'prefill'),
 				onLooks: (looks, tokens) => {
 					looked.since.push(...looks.filter((_, i) => !marks.has(tokens[i]!)));
 					const now = performance.now();

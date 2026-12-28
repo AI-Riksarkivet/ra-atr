@@ -9,6 +9,7 @@ import {
 	SLOW_AFTER,
 	autoSideFor,
 	estimateFull,
+	secondsToTakeIn,
 	speedReport,
 	visionWork,
 } from './speed';
@@ -23,6 +24,16 @@ test('the real GPU profile (13 Dec): the larger calibration predicts the full pa
 	const fromSmall = estimateFull(0.0359, 640);
 	expect(fromSmall).toBeGreaterThan(0.949);
 	expect(fromSmall).toBeLessThan(1.4);
+});
+
+test('ra-atr: the decoder takes a page in in about 3 % of the time in which the encoder looks at it', () => {
+	// Counted by hand for 2,560 rows: 7.25e11 operations of 2.15e13.
+	expect(secondsToTakeIn(1, FULL_PATCHES)).toBeCloseTo(0.0337, 3);
+	// The owner's laptop, with 52.6 s for the encoder, and the card of the profile above.
+	expect(secondsToTakeIn(52.6, FULL_PATCHES)).toBeCloseTo(1.77, 1);
+	expect(secondsToTakeIn(0.949, FULL_PATCHES)).toBeLessThan(0.06);
+	// The encoder's attention grows with the square of a page, so of a small page it is more.
+	expect(secondsToTakeIn(1, 640)).toBeGreaterThan(0.06);
 });
 
 test('the calibration page is 640 patches, the fastest run decides', () => {

@@ -244,7 +244,7 @@ export async function accept(
 /** The draft's statistics for one page, for Timings. */
 export interface DraftStats {
 	k: number;
-	/** Reader (verify) calls, the first one (the whole page at once) included. */
+	/** Reader (verify) calls, the one that ends the page included, but not its pieces before that. */
 	targetCalls: number;
 	draftCalls: number;
 	/** Tokens kept by each verify call after the first. */

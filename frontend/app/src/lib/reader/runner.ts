@@ -13,8 +13,10 @@ import { Chooser, MASK_TOKEN, accept, walk, type DraftStats } from './draft';
 import type { EncodeOptions, Encoder } from './encoder';
 import { fastDecoder } from './fast-decode';
 import { Highest, type Row } from './highest';
+import { FEWEST, OnCard, SHARE, Steps } from './on-card';
 import { PATCH, SOURCE_GRID, positionWeights, type Page } from '@ra-atr/reading/preprocess';
 import type { Marks } from './repetition-stop';
+import { secondsToTakeIn } from './speed';
 
 export const LAYERS = 10;
 export const KV_HEADS = 8;
@@ -265,6 +267,8 @@ export interface DraftConfig {
 	cacheMode: CacheMode;
 	/** For `in-place` / `gpu-copy`: 2 x LAYERS static cache tensors of `capacity` rows (GPU buffers). */
 	makeCache?: ((capacity: number) => OrtTensor[]) | undefined;
+	/** ra-atr: the card that both graphs run on, if pieces of a page come out of it as the page does. */
+	device?: GPUDevice | undefined;
 	/** Why the cache mode changed during this worker's life (the first refused binding), for Details. */
 	cacheNote?: string | undefined;
 }
@@ -284,6 +288,8 @@ export interface GreedyOptions {
 	draftK?: number;
 	/** The start-up's warm-up: on the draft path the end token does not stop it (a draft and a verify call run). */
 	warmup?: boolean;
+	/** ra-atr: how many seconds the card needed to look at the page: on the draft path a slow one takes it in in pieces. */
+	visionSeconds?: number;
 }
 
 export interface Decoded {
@@ -684,7 +690,7 @@ export class Runner {
 		try {
 			decoded =
 				this.#sessions.draft && this.#draft && k > 0
-					? await this.speculative(features, promptIds, { ...options, maxNewTokens }, k)
+					? await this.speculative(features, promptIds, { ...options, maxNewTokens, visionSeconds }, k)
 					: await this.greedy(features, promptIds, { ...options, maxNewTokens });
 		} finally {
 			dispose([features]);
@@ -731,6 +737,7 @@ export class Runner {
 			onLooks,
 			cancelled,
 			warmup = false,
+			visionSeconds = 0,
 		}: GreedyOptions,
 		k: number,
 	): Promise<Decoded> {
@@ -783,7 +790,15 @@ export class Runner {
 			return made;
 		};
 
-		const verify = async (embeds: OrtTensor, ids: readonly number[]) => {
+		/** What the decoder gives besides the cache. */
+		const all = [
+			'logits',
+			'aux_states',
+			...(cellCount ? ['row_shares'] : []),
+			...(this.#givesChoice ? ['row_choice'] : []),
+		];
+		/** The new rows into the cache, behind the first `valid`. `asked`: what is wanted besides. */
+		const call = async (embeds: OrtTensor, ids: readonly number[], asked: readonly string[]) => {
 			const total = valid + embeds.dims[1]! + ids.length;
 			if (this.#ones.length < total) this.#ones = new BigInt64Array(total + 4096).fill(1n);
 			const mask = new Tensor('int64', this.#ones.subarray(0, total), [1, total]);
@@ -796,13 +811,11 @@ export class Runner {
 			};
 			if (cellCount) feeds.cell_count = cellCount;
 			for (let i = 0; i < PAST.length; i++) feeds[PAST[i]!] = cache[i]!;
-			const runStarted = performance.now();
 			let outputs: Record<string, OrtTensor>;
 			try {
 				if (mode === 'in-place') {
-					const fetches: Record<string, OrtTensor | null> = { logits: null, aux_states: null };
-					if (cellCount) fetches.row_shares = null;
-					if (this.#givesChoice) fetches.row_choice = null;
+					const fetches: Record<string, OrtTensor | null> = {};
+					for (const name of asked) fetches[name] = null;
 					for (let i = 0; i < PRESENT.length; i++) fetches[PRESENT[i]!] = cache[i]!;
 					try {
 						outputs = (await decoder.run(feeds, fetches, this.#runOptions)) as Record<string, OrtTensor>;
@@ -819,8 +832,6 @@ export class Runner {
 			} finally {
 				dispose([idTensor]);
 			}
-			const seconds = (performance.now() - runStarted) / 1000;
-			stats.targetCalls++;
 			const present = PRESENT.map((name) => outputs[name]!);
 			if (mode === 'cpu-slice') {
 				dispose(cache);
@@ -836,6 +847,14 @@ export class Runner {
 					cache[i] = present[i]!;
 				}
 			}
+			return outputs;
+		};
+
+		const verify = async (embeds: OrtTensor, ids: readonly number[]) => {
+			const runStarted = performance.now();
+			const outputs = await call(embeds, ids, all);
+			const seconds = (performance.now() - runStarted) / 1000;
+			stats.targetCalls++;
 			return {
 				scores: await this.#scoresOf(outputs, warmup),
 				aux: outputs.aux_states!,
@@ -843,6 +862,36 @@ export class Runner {
 				shares: outputs.row_shares,
 				seconds,
 			};
+		};
+
+		/**
+		 * ra-atr: the page and the prompt, most of all that the decoder ever reads. A slow card takes some of the page's rows
+		 * at a time, so that the screen has its turn in between. The decoder wants a token with them, and with all pieces but
+		 * the last it stands for nothing: the next piece begins where its row lies, in the cache and among the draft's states.
+		 */
+		const takeIn = async (): ReturnType<typeof verify> => {
+			const { device } = config;
+			const isOnCard = mode === 'in-place' && features.location === 'gpu-buffer';
+			const took = 1000 * secondsToTakeIn(visionSeconds, 4 * (prefix - 1));
+			const pieces = Math.min(Math.floor(prefix / FEWEST), Math.ceil(took / SHARE));
+			if (pieces <= 1 || !isOnCard || !device) return verify(features, promptIds);
+			const page = new OnCard(Tensor, device);
+			const steps = new Steps(device.queue, cancelled);
+			try {
+				const some = page.cut(features, pieces);
+				const last = some.pop()!;
+				const states: OrtTensor[] = [];
+				for (const rows of some) {
+					const { aux_states } = await call(rows, promptIds.slice(0, 1), ['aux_states']);
+					states.push(page.hold(aux_states!));
+					valid += rows.dims[1]!;
+					await steps.wait();
+				}
+				const answer = await verify(last, promptIds);
+				return { ...answer, aux: page.give(page.join([...states, page.hold(answer.aux)], 1)) };
+			} finally {
+				page.clear();
+			}
 		};
 
 		const propose = async (aux: OrtTensor, n: number, anchor: number): Promise<number[]> => {
@@ -881,7 +930,7 @@ export class Runner {
 		let firstStepSeconds = 0;
 		let aux: OrtTensor | undefined;
 		try {
-			const first = await verify(features, promptIds);
+			const first = await takeIn();
 			valid = prefix + promptIds.length;
 			aux = first.aux;
 			let n = aux.dims[1]!;

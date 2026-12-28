@@ -243,15 +243,15 @@ when it is asked for.
 
 ### The page in steps
 
-Before the first word is written, the picture goes through the vision encoder: 27 blocks of one form, over up to 10,250
-tokens. As published it is one graph, and all of its work is given to the graphics card at once. A slow card is then busy
-for a minute, with single steps of more than a second, and hardly draws anything else meanwhile. So
+Before the first word is written, the picture goes through the vision encoder: 27 blocks of one form, over some 10,000
+tokens for a full page. As published it is one graph, and all of its work is given to the graphics card at once. A slow
+card is then busy for a minute, with single steps of more than a second, and hardly draws anything else meanwhile. So
 `tools/reader-encoder/cut.py` cuts the graph into four small ones (`frontend/app/static/encoders/`). Two of them serve all
 27 blocks, with a block's weights as their inputs, and `encoder.ts` decides how they are used:
 
 - **The card is tried once**, with a small blank page, and on a fast card with a larger one. From that the page knows about
   how long a picture will take (`speed.ts`). It also compares a page that was computed in pieces with the same one computed
-  whole. The browser keeps the outcome.
+  whole. If they differ, nothing is cut into pieces on this card. The browser keeps the outcome.
 - **On a slow card each block is computed in pieces**, in so many that the card has work for about 60 milliseconds at a
   time. The page waits until that is done before it sends more, and in between the card can draw. If the pieces take much
   longer or shorter than thought, the next block is cut anew. The result is the same to the last bit.
@@ -261,6 +261,12 @@ for a minute, with single steps of more than a second, and hardly draws anything
   one's are read meanwhile.
 - **The published graph is still there.** It is used if the steps cannot be fetched, belong to another revision of the
   model or fail on this card.
+
+The decoder's first step is by far its largest: it takes in what the encoder has made of the page, some 2,600 rows, and then
+the prompt. By arithmetic that is about 3 % of the encoder's work, so a card that looks at a page for a minute would be busy
+with it for two seconds. Such a card is given some of the rows at a time, never fewer than 64, and each piece is waited for
+(`takeIn` in `runner.ts`). A fast card gets them all at once, as every piece costs about ten milliseconds more. The text is
+the same: ten pages gave the same tokens both ways.
 
 Firefox tells only every tenth of a second that the card is done, unless it is given something to do. So while it waits, the
 page sends it empty work (`waiting.ts`).

@@ -45,6 +45,26 @@ export function visionWork(patches: number): number {
 	return LAYERS * (linear * tokens + attention) + EMBED * patches;
 }
 
+/** ra-atr: the decoder: 10 layers of width 1024, keys and values half as wide, MLP 4096. */
+const DECODER = { layers: 10, width: 1024, keys: 512, mlp: 4096 } as const;
+
+/** ra-atr: floating-point operations of the decoder for the rows of a page, a row for four patches. */
+function workToTakeIn(rows: number): number {
+	const { layers, width, keys, mlp } = DECODER;
+	// Per row and layer: the queries, the keys, the values, the projection, the MLP; two flops a multiply-add.
+	const linear = 2 * width * (width + 2 * keys + width + 2 * mlp);
+	// Per layer: Q K^T and A V, where a row looks at itself and at those before it.
+	return layers * (linear * rows + 2 * width * rows * rows);
+}
+
+/**
+ * ra-atr: how many seconds the decoder needs to take a page in, from those that the encoder needed to look at it: 3 % of
+ * them for a full page. On the card above it takes 7 %, where a good part is not the card's work.
+ */
+export function secondsToTakeIn(visionSeconds: number, patches: number): number {
+	return (visionSeconds * workToTakeIn(patches / 4)) / visionWork(patches);
+}
+
 /** The full page's encoder time, from `seconds` measured at `patches` patches. */
 export function estimateFull(seconds: number, patches: number, full = FULL_PATCHES): number {
 	return (seconds * visionWork(full)) / visionWork(patches);

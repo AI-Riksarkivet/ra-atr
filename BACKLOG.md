@@ -93,7 +93,6 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 
 | | Outcome | Closes when | Waits for | Taken by |
 |---|---|---|---|---|
-| RA-234 | A slow card also gets a little at a time when the writing begins | the decoder's first step, which takes in the whole page at once, is cut into pieces as the vision encoder is. On an Intel Iris Xe it is estimated to take 1.5 to 4 s, in which the screen stands still, once a page | — | |
 | RA-235 | The newest Swemotron-HTR reads in the browser | the app is moved to revision `d69f2d73` of its repository ([how](docs/architecture/frontend.md#models-and-licences)), of 26 December 2026, and the examples, the pictures and the figures in the docs are made anew with it. It was tried: the tools that make its graphs pass, and it is as fast | D-11 | |
 | RA-236 | A model of any maker knows how to answer | one JSON schema for a page's regions, with their kinds, places and lines, stands in the docs. It is sent with the prompt to servers that can hold a model to it, and what comes back is shown as regions and lines | — | |
 | RA-212 | The line models can be read with on a server | an application behind Ray Serve finds regions with RTMDet and lines with YOLO, reads them with TrOCR, and answers in the workbench's model protocol; ra-atr reads a page there and shows each line in its place | D-7 | |
