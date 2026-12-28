@@ -94,11 +94,16 @@
 		isRight ? 'col-start-2 -ml-px' : 'col-start-1',
 		last && 'border-muted-foreground z-1',
 		picked && 'border-primary z-1',
-		// The number and the name of the scan go over the fold: neither half draws a line there, also when it is picked.
-		isRight &&
-			'rounded-l-none border-l-transparent hover:border-l-transparent [clip-path:inset(-1px_-1px_-1px_0)]',
-		isLeft &&
-			'rounded-r-none border-r-transparent hover:border-r-transparent [clip-path:inset(-1px_0_-1px_-1px)]',
+		// The number and the name of the scan go over the fold: neither half draws a line there, also when it is picked or
+		// has the keyboard.
+		isRight && 'rounded-l-none border-l-transparent hover:border-l-transparent',
+		isLeft && 'rounded-r-none border-r-transparent hover:border-r-transparent',
+		picked &&
+			isRight &&
+			'shadow-[1px_0_var(--primary),0_-1px_var(--primary),0_1px_var(--primary)] ring-0',
+		picked &&
+			isLeft &&
+			'shadow-[-1px_0_var(--primary),0_-1px_var(--primary),0_1px_var(--primary)] ring-0',
 	)}
 	aria-label={t('page.number', { n: number })}
 	data-tile={page.id.slice(page.volumeId.length + 1)}
@@ -106,7 +111,11 @@
 >
 	<a
 		href={resolve(pagePath(page))}
-		class="after:ring-ring row-span-full grid min-w-0 grid-rows-subgrid rounded-[inherit] outline-none after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-inset focus-visible:after:ring-2"
+		class={[
+			'after:ring-ring row-span-full grid min-w-0 grid-rows-subgrid rounded-[inherit] outline-none after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-inset focus-visible:after:ring-2',
+			isLeft && 'after:-right-1',
+			isRight && 'after:-left-1',
+		]}
 		aria-describedby={nameId}
 		data-tip="none"
 		{tabindex}
