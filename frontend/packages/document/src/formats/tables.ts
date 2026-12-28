@@ -1,18 +1,11 @@
 /** The tables alone, each cell in a column of its own, as a spreadsheet takes them. */
-import { blockRows, isRead, writtenBlocks } from '../blocks.ts';
-import type { Line, Page } from '../page.ts';
+import { blockRows, isRead, isRow, writtenBlocks } from '../blocks.ts';
+import type { Page } from '../page.ts';
 import { csvOf, type Value } from './data.ts';
-
-/** Only a table's row has a tab in it. */
-const isRow = (line: Line): boolean => line.text.includes('\t');
-
-/** A row that is empty counts here: the rows after it have the numbers then that they have on the page. */
-const isOfTable = (line: Line | undefined): line is Line =>
-	line !== undefined && (isRow(line) || isRead(line));
 
 /** The tables of a page as they stand on it, every row of one as long as its longest. */
 export const tablesOf = (page: Page): string[][][] =>
-	writtenBlocks(page, isOfTable)
+	writtenBlocks(page)
 		.map(blockRows)
 		.filter((rows) => rows !== null);
 

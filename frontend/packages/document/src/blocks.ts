@@ -48,8 +48,19 @@ export const isHeading = ({ blockClass }: Pick<LineGroup, 'blockClass'>): boolea
 export const isPicture = (block: WrittenBlock): boolean => classKey(block.cls) === 'picture';
 
 /** Something was read there. A line that was cut off counts: a file has what the page shows. */
-export const isRead = (line: Line | undefined): line is Line =>
-	line !== undefined && line.text.trim() !== '';
+export const isRead = ({ text }: Pick<Line, 'text'>): boolean => text.trim() !== '';
+
+/** Only a row of a table has a tab in it. */
+export const isRow = ({ text }: Pick<Line, 'text'>): boolean => text.includes('\t');
+
+/**
+ * The lines of a block that a file has: those that were read. A table has its empty rows, too, or the rows after them
+ * would have other numbers, and other places, than on the page.
+ */
+export function keptLines<L extends Pick<Line, 'text'>>(lines: readonly L[]): L[] {
+	const isTable = lines.some((line) => isRead(line) && isRow(line));
+	return lines.filter((line) => isRead(line) || (isTable && isRow(line)));
+}
 
 /** `rect` in whole pixels and inside the image: a detector's box may reach over the edge. */
 function within(rect: Rect, size: Size | undefined): Rect {
@@ -66,7 +77,7 @@ function within(rect: Rect, size: Size | undefined): Rect {
 }
 
 const confidenceOf = (line: Line): number | null =>
-	line.confidence > 0 && !isSeen(line) ? line.confidence : null;
+	isRead(line) && line.confidence > 0 && !isSeen(line) ? line.confidence : null;
 
 function writtenLine(line: Line, size: Size | undefined): WrittenLine {
 	const polygon = line.bbox.polygon?.map(({ x, y }) => {
@@ -87,11 +98,11 @@ function writtenLine(line: Line, size: Size | undefined): WrittenLine {
 const byPosition = (a: Line, b: Line) => a.bbox.y - b.bbox.y || a.bbox.x - b.bbox.x;
 
 /** The page's blocks, in the page's own pixels, with the lines that are to be written. */
-export function writtenBlocks(page: Page, isWritten = isRead): WrittenBlock[] {
+export function writtenBlocks(page: Page): WrittenBlock[] {
 	const size = page.imageSize;
 	const byId = new Map(page.lines.map((line) => [line.id, line]));
 	const blockOf = (group: Omit<LineGroup, 'id' | 'collapsed'>): WrittenBlock => {
-		const lines = group.lineIds.map((id) => byId.get(id)).filter(isWritten);
+		const lines = keptLines(group.lineIds.flatMap((id) => byId.get(id) ?? []));
 		for (const id of group.lineIds) byId.delete(id);
 		return {
 			name: group.name,

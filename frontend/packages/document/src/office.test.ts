@@ -291,6 +291,16 @@ describe('a Word file', () => {
 		const kinds = body.children.map(({ name }) => name);
 		expect(kinds.filter((kind, i) => kind === 'tbl' && kinds[i + 1] !== 'p')).toEqual([]);
 	});
+	it('has the empty rows of a table, too', async () => {
+		const { shown } = await bodyOf([page('4', ['Table', 'Namn\tÅr', '\t', 'Olof\t1882'])]);
+		expect(shown).toEqual([
+			[
+				['Namn', 'År'],
+				['', ''],
+				['Olof', '1882'],
+			],
+		]);
+	});
 	it('gives a column the room that its longest text needs, and never more than the sheet has', async () => {
 		const long = Array.from({ length: 9 }, (_, i) => `En lång anteckning nummer ${i}`).join('\t');
 		const { body } = await bodyOf([
@@ -481,6 +491,14 @@ describe('an Excel file', () => {
 		expect(sheets[2]!.rows).toHaveLength(5);
 		const numbers = all(sheets[2]!.sheet, 'row').map(({ attributes }) => attributes.r);
 		expect(numbers).toEqual(['1', '2', '3', '4', '5']);
+	});
+	it('has a row under the same number among the tables and among the lines', async () => {
+		const own = ['Table', 'Namn\tÅr', '\t', 'Olof\t1882'] as [string, ...string[]];
+		const { sheets } = await sheetsOf([page('4', own), page('5', own)]);
+		const [tables, lines] = sheets.map(({ rows }) => rows);
+		expect(tables!.filter(({ F }) => F === 'Olof').map(({ E }) => E)).toEqual([3, 3]);
+		const read = lines!.filter(({ G }) => G === 'Olof\t1882');
+		expect(read.map(({ F }) => F)).toEqual([3, 3]);
 	});
 	it('takes a number for one in the first column too, but no name of a page', async () => {
 		const own = ['Table', '1882\tOlof'] as [string, ...string[]];

@@ -9,6 +9,7 @@
 import {
 	blockRect,
 	blockRows,
+	isRead,
 	writtenBlocks,
 	type WrittenBlock,
 	type WrittenLine,
@@ -166,7 +167,9 @@ export function hiddenText(page: Page, { width, height }: Size): LaidText[] {
 		const rect = blockRect(block);
 		if (rect) lay(lines, estimated(block, rect));
 	}
-	const lost = blocks.flatMap(({ lines }) => lines.filter(({ id }) => laid.get(id)?.length === 0));
+	const lost = blocks.flatMap(({ lines }) =>
+		lines.filter((line) => isRead(line) && laid.get(line.id)?.length === 0),
+	);
 	lay(lost, inRows(lost.map(textOf), { x: 0, y: 0, w: width, h: height }));
 	return blocks.flatMap(({ lines }) => lines.flatMap(({ id }) => laid.get(id) ?? []));
 }

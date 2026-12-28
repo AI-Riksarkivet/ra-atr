@@ -1,12 +1,19 @@
 /** The words alone: plain text and Markdown. A table's cells are a tab apart in plain text, as a spreadsheet takes them. */
-import { blockRows, blockText, classKey, writtenBlocks, type WrittenBlock } from '../blocks.ts';
+import {
+	blockRows,
+	blockText,
+	classKey,
+	isRead,
+	writtenBlocks,
+	type WrittenBlock,
+} from '../blocks.ts';
 import { pageName, type Page } from '../page.ts';
 
-/** The blocks in reading order, a blank line between two. */
+/** The blocks in reading order, a blank line between two: a table's empty rows would cut it in pieces here. */
 export function writeText(page: Page): string {
 	return writtenBlocks(page)
 		.filter((block) => block.lines.length > 0)
-		.map(blockText)
+		.map((block) => blockText({ ...block, lines: block.lines.filter(isRead) }))
 		.join('\n\n');
 }
 

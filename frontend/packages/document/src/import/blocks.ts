@@ -1,5 +1,5 @@
 /** From the blocks that a file has to a page: the other way round from `writtenBlocks`. */
-import { classKey, type WrittenBlock, type WrittenLine } from '../blocks.ts';
+import { classKey, isRead, keptLines, type WrittenBlock, type WrittenLine } from '../blocks.ts';
 import { boundsOf, type Line, type LineGroup, type Point, type Rect, type Size } from '../page.ts';
 import { numberIn, type XmlNode } from './xml.ts';
 
@@ -25,7 +25,8 @@ export type ReadBlock = Omit<WrittenBlock, 'name' | 'lines'> & { lines: ReadLine
 export function pageOf(blocks: readonly ReadBlock[]): Pick<Transcription, 'groups' | 'lines'> {
 	const lines: Line[] = [];
 	const groups = blocks.flatMap((block): LineGroup[] => {
-		const written = block.lines.filter(({ text }) => text.trim() !== '');
+		const isTable = classKey(block.cls) === 'table';
+		const written = isTable ? keptLines(block.lines) : block.lines.filter(isRead);
 		const isPicture = classKey(block.cls) === 'picture' && block.rect !== null;
 		if (written.length === 0 && !isPicture) return [];
 		// Where one of its lines has no place, the file says at most where the block is.
@@ -38,7 +39,7 @@ export function pageOf(blocks: readonly ReadBlock[]): Pick<Transcription, 'group
 			return {
 				id: lines.length + i,
 				bbox: { ...at, confidence: isWhole ? 0 : 1, ...(polygon && { polygon }) },
-				text: classKey(block.cls) === 'table' ? text.replace(/^ +| +$/g, '') : text.trim(),
+				text: isTable ? text.replace(/^ +| +$/g, '') : text.trim(),
 				confidence: confidence ?? 0,
 				complete: true,
 			};

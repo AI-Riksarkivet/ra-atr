@@ -19,8 +19,14 @@ const { imageSize: _, ...unsized } = linePage();
 const seen = linePage();
 seen.lines[0]!.edited = true;
 seen.lines[1]!.checked = true;
+const table = readerPage();
+table.groups[1]!.blockClass = 'Table';
+table.groups[1]!.lineIds.push(9);
+table.lines[1]!.text = 'Mjöl\t12';
+table.lines.push({ ...table.lines[2]!, id: 9, text: '\t' });
 const pages: Record<string, Page> = {
 	'a page of reader blocks': readerPage(),
+	'a page with a table that has an empty row': table,
 	'a page of measured lines': linePage(),
 	'a page whose lines a person has seen to': seen,
 	'a page whose size is not known': unsized,

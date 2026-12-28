@@ -26,12 +26,15 @@ const line = (text: string, { index = 0, points = '10,20 110,20 110,60 10,60' } 
 	`<TextLine id="l${index}" custom="readingOrder {index:${index};}"><Coords points="${points}"/>
 	<Baseline points="10,50 110,50"/><TextEquiv><Unicode>${text}</Unicode></TextEquiv></TextLine>`;
 
-/** A page whose block is a table of two rows. */
-const tablePage = (): Page => {
+/** A page whose block is a table: a row for flour, one for salt, and these between them. */
+const tablePage = (...between: string[]): Page => {
 	const page = readerPage();
 	page.groups[1]!.blockClass = 'Table';
 	page.lines[1]!.text = 'Mjöl\t\t12';
 	page.lines[2]!.text = 'Salt\t3\t';
+	const ids = between.map((_, i) => 10 + i);
+	page.groups[1]!.lineIds.splice(1, 0, ...ids);
+	page.lines.push(...between.map((text, i) => ({ ...page.lines[1]!, id: ids[i]!, text })));
 	return page;
 };
 
@@ -40,6 +43,7 @@ describe('what this app has written itself', () => {
 		'a page of a line model': linePage(),
 		'a page of a page reader': readerPage(),
 		'a table': tablePage(),
+		'a table with an empty row': tablePage('\t\t'),
 		'the right page of an opening': partPages().right,
 		'a page that lay on its side': partPages().turned,
 	};
@@ -116,6 +120,8 @@ describe('what this app has written itself', () => {
 	it('comes back from a text file, alone and with the volume’s other pages', async () => {
 		const table = tablePage();
 		const alone = one(previewPage(table, 'txt', NOW)!);
+		// There a line with nothing in it is the end of a block. The table stays in one piece without its empty rows.
+		expect(textsIn(one(previewPage(tablePage('\t\t'), 'txt', NOW)!))).toEqual(textsIn(alone));
 		expect(textsIn(alone)).toEqual(textsIn(table).filter((lines) => lines.length > 0));
 		expect(alone.groups.map(({ blockClass }) => blockClass)).toEqual([
 			undefined,

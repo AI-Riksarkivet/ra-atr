@@ -100,6 +100,16 @@ describe('the unseen text of a PDF', () => {
 		expect((sum?.box.x ?? 0) + (sum?.box.w ?? 0)).toBeLessThanOrEqual(900);
 		expect([name?.box.y, olof?.box.y]).toEqual([100, 130]);
 	});
+	it('has the rows of a table below an empty one where they stand on the page', () => {
+		const rect = { x: 0, y: 100, w: 600, h: 90 };
+		const table = laid([{ cls: 'Table', rect, lines: ['Namn\tÅr', '\t', 'Olof\t1882'] }]);
+		expect(table.map(({ text, box }) => [text, box.y])).toEqual([
+			['Namn', 100],
+			['År', 100],
+			['Olof', 160],
+			['1882', 160],
+		]);
+	});
 	it('has them where they belong in a table whose rows are not equally long', () => {
 		const rect = { x: 0, y: 0, w: 600, h: 60 };
 		const lines = ['Namn\tÅr\tSumma', 'Olof', 'Karin\t1882\t12\t½'];
