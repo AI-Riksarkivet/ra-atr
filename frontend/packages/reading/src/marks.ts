@@ -80,9 +80,12 @@ const STRONG = /(?<![\d*])\*\*(?=[^\s*])((?:(?!\*\*)[^])*?[^\s*])\*\*(?!\*)/g;
  */
 const HALF_STRONG =
 	/(?<![\d*])\*\*(?=[_\uFFFF]?(?:\p{L}{2}|\d|[(["'“”«»]\S))|(?=\*)(?<=\p{L}\p{N}*|[^\s\p{L}\p{N}*(["“«])\*\*(?=[\s),.;:\uFFFF]|$)|(?<!\*)\*{4}(?=[\p{L}\d])|^(?:[^\S\n]*(?<!\*)\*\*(?!\*))+[^\S\n]*$/gmu;
-/** Slanted text; a `_` that stands alone is a line to write on, and one inside a word belongs to it. */
-const SLANTED = /(?<![\p{L}\p{N}_])_(?=[^\s_])([^\n]*?[^\s_])_(?![\p{L}\p{N}_])/gu;
-const STRUCK = /~~(?=\S)([^\n]*?\S)~~/g;
+/**
+ * Slanted text; a `_` that stands alone is a line to write on, and one inside a word belongs to it. It is no longer than
+ * a long paragraph: else each `_` of a model that writes one after the other is looked for an end to the last.
+ */
+const SLANTED = /(?<![\p{L}\p{N}_])_(?=[^\s_])([^\n]{0,2000}?[^\s_])_(?![\p{L}\p{N}_])/gu;
+const STRUCK = /~~(?=\S)([^\n]{0,2000}?\S)~~/g;
 /** A hyphen that shows only at a line's end. */
 const SOFT_HYPHEN = /\u00ad(?=([^\S\n]*(?:\n|$))?)/g;
 

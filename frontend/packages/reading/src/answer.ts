@@ -76,11 +76,15 @@ function together(blocks: readonly Found[], asTable?: boolean): Found[] {
 	];
 }
 
+/** With `\n` for whatever ends a line, as `\r\n` does on Windows. It is as long as it was. */
+const withOneLineEnd = (answer: string): string =>
+	answer.replace(/[\r\u2028\u2029]/g, (_, at: number) => (answer[at + 1] === '\n' ? ' ' : '\n'));
+
 /** The blocks of an answer, and where in it their text stands. */
 export function blocksIn(answer: string, about: About = {}): Written[] {
 	const { finish, size, isRegion, asTable } = about;
 	const isOpen = finish !== 'stop';
-	const all = finish === 'length' ? answer.slice(0, keptOf(answer)) : answer;
+	const all = withOneLineEnd(finish === 'length' ? answer.slice(0, keptOf(answer)) : answer);
 	const from = THOUGHT.exec(all)?.[0].length ?? 0;
 	const kept = all.slice(from);
 	if (isOpen && THINKS.test(kept)) return [];

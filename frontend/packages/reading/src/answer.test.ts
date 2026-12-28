@@ -419,6 +419,11 @@ Slut.`;
 		]);
 	});
 
+	it.each(['\r\n', '\r', '\u2028'])('takes %j for the end of a line', (end) => {
+		const answer = ['# Brev', '', 'Käre broder', 'jag hafwer', '', '| a | b |', '| c | d |'];
+		expect(shown(read(answer.join(end)))).toEqual(shown(read(answer.join('\n'))));
+	});
+
 	it('keeps the first lines of a page that stand between two rules', () => {
 		const page = '---\nDatum: 12 maj 1882\nOrt: Falun\n---\nKäre broder';
 		const lines = splitBlocks(page).flatMap((block) => block.lines);
@@ -559,6 +564,17 @@ describe('an answer that did not end by itself', () => {
 			for (const answer of [written, `<x_0.1><y_0.1>${written}`, `${LISTED}"${written}`])
 				splitBlocks(answer);
 			// It takes some thousandths of a second. With one careless expression it took six seconds.
+			expect(performance.now() - began).toBeLessThan(1000);
+		},
+	);
+
+	// As long as an answer gets.
+	it.each(['\r', '_a ', '![', '![a](', '~~a ', '\\('])(
+		'holds nothing up with %j to its limit',
+		(sign) => {
+			const began = performance.now();
+			splitBlocks(sign.repeat(40_000 / sign.length));
+			// It took nine seconds with the first of them.
 			expect(performance.now() - began).toBeLessThan(1000);
 		},
 	);

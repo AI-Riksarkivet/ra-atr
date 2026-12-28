@@ -32,7 +32,7 @@ const FENCE = /^[^\S\n]*(?:`{3,}|~{3,})[\w+-]*[^\S\n]*$/gm;
 /** A line that only divides the text, or underlines a heading. */
 const DIVIDER = /^[^\S\n]*([-*=])(?:[^\S\n]*\1){2,}[^\S\n]*$/gm;
 /** A picture by a name for its file, with words about it: nothing that stands on the page. */
-const PICTURE = /!\[[^\]\n]*\]\([^()\n]*\)/g;
+const PICTURE = /!\[[^\]\n]{0,2000}\]\([^()\n]{0,2000}\)/g;
 const LINK = /\[([^\][\n]+)\]\((?:https?:|mailto:|[/#])[^()\s]*\)/g;
 
 const LIST = /<(\/?)(ol|ul)\b([^<>]*)>|<li\b[^<>]*>/gi;
