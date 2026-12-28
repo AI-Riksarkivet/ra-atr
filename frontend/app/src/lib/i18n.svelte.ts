@@ -1914,6 +1914,12 @@ const translations = {
 	'gallery.pick': { en: 'Pick page {n}', sv: 'Välj sida {n}' },
 	'gallery.picked.one': { en: '{n} picked', sv: '{n} vald' },
 	'gallery.picked.many': { en: '{n} picked', sv: '{n} valda' },
+	'gallery.hidden.one': { en: '{n} of them hidden', sv: '{n} av dem är dold' },
+	'gallery.hidden.many': { en: '{n} of them hidden', sv: '{n} av dem är dolda' },
+	'gallery.hidden.about': {
+		en: 'The search or the filter hides them, but they are still picked. Show all pages.',
+		sv: 'Sökningen eller filtret döljer dem, men de är fortfarande valda. Visa alla sidor.',
+	},
 	'gallery.unpick': { en: 'Clear', sv: 'Rensa' },
 	'gallery.readPicked': { en: 'Read {n}', sv: 'Läs {n}' },
 	'gallery.readAgain': { en: 'Read {n} again', sv: 'Läs {n} igen' },

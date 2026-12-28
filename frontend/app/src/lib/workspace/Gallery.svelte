@@ -93,7 +93,8 @@
 	const pages = $derived(shown.map(({ page }) => page));
 	/** The tiles, one a scan. */
 	const cells = $derived(byScan(shown));
-	const chosen = $derived(volume.pages.filter((page) => gallery.picked.has(page.id)));
+	const chosen = $derived(gallery.pickedOf(volume.pages));
+	const hidden = $derived(gallery.hidden(volume.pages, pages));
 	const unread = $derived(reading.unread(volume.pages).length);
 	/** Of the picked pages: those to read, and those that would be read again. */
 	const fresh = $derived(reading.unread(chosen, true));
@@ -297,6 +298,16 @@
 					/>
 					{#if chosen.length > 0}
 						<span class="text-sm tabular-nums">{amountOf('gallery.picked', chosen.length)}</span>
+						{#if hidden > 0}
+							<Button
+								variant="link"
+								size="sm"
+								class="px-0"
+								{...tip(t('gallery.hidden.about'))}
+								onclick={() => gallery.showAll()}
+								data-action="show-picked">{amountOf('gallery.hidden', hidden)}</Button
+							>
+						{/if}
 						<Button variant="ghost" size="sm" onclick={() => gallery.picked.clear()}
 							>{t('gallery.unpick')}</Button
 						>

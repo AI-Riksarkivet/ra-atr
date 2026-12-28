@@ -29,6 +29,16 @@ class GalleryState {
 		}
 	}
 
+	/** Those of the volume's pages that are picked. */
+	pickedOf<Page extends Pick<ImageDocument, 'id'>>(pages: readonly Page[]): Page[] {
+		return pages.filter(({ id }) => this.picked.has(id));
+	}
+
+	/** How many of them a search or a filter hides, which leaves only the `shown` ones. They stay picked. */
+	hidden(pages: readonly Pick<ImageDocument, 'id'>[], shown: typeof pages): number {
+		return this.pickedOf(pages).length - this.pickedOf(shown).length;
+	}
+
 	/** A scan was cut into these pages, at any time: where it was picked before, both of them are now. */
 	wasCut(first: Pick<ImageDocument, 'id'>, right: Pick<ImageDocument, 'id'>): void {
 		if (this.#whole.delete(first.id) && this.picked.has(first.id)) this.picked.add(right.id);

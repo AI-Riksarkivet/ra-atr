@@ -12,7 +12,8 @@ The gallery of the examples. Scans 2 and 5 are openings, and have a mark for eac
   ++0++ goes back to as many as fit. The regions can be switched off there.
 - **Search.** Type a page number, or a word [as on a page](look.md#search-the-text). It is looked for in everything that is
   read and marked on the pictures, and the lines that it stands in are shown beneath.
-- **Pick.** Tick pages, or click with ++shift++ for a range, to read or export only those.
+- **Pick.** Tick pages, or click with ++shift++ for a range, to read or export only those. Pages stay picked while a search
+  or a filter hides them, and the bar above the pages says how many of them are hidden.
 
 ![The gallery after a search for "Johansson": one scan is left, with the name marked on it and two lines of text beneath](../images/gallery-search.webp){ width="1080" height="480" loading=lazy }
 /// caption

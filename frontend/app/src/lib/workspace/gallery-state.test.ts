@@ -30,6 +30,18 @@ it('one page of an opening is picked alone, and a scan that was let go of not at
 	expect([...gallery.picked]).toEqual(['1']);
 });
 
+it('pages that are picked stay so while a search or a filter hides them, and it knows how many they are', () => {
+	const gallery = galleryOf(volume());
+	const pages = ['1', '2', '3', '4'].map((id) => ({ id }));
+	gallery.pick(pages.slice(0, 3));
+	expect(gallery.pickedOf(pages).map(({ id }) => id)).toEqual(['1', '2', '3']);
+	expect(gallery.hidden(pages, pages)).toBe(0);
+	expect(gallery.hidden(pages, pages.slice(2))).toBe(2);
+	expect(gallery.hidden(pages, [])).toBe(3);
+	// One that was picked and is not in the volume any more is nowhere.
+	expect(gallery.hidden(pages.slice(1), [])).toBe(2);
+});
+
 it('a volume’s gallery is as it was left, until all is shown again; one that is opened again is new', () => {
 	const mine = volume();
 	const gallery = galleryOf(mine);
