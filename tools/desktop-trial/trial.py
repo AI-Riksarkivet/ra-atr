@@ -29,11 +29,13 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import zipfile
 from collections.abc import Callable
 from difflib import SequenceMatcher
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from xml.etree import ElementTree
 
 from PIL import Image, ImageGrab
 
@@ -60,6 +62,10 @@ FROM_THE_SERVER = ["Read by the server of the trial", "åäö, and a second line
 
 class Failed(Exception):
     """A step did not come to what it should."""
+
+
+class NoAnswer(Failed):
+    """The driver had none. WebKitGTK now and then gives a script's result away while its window is asked to close."""
 
 
 class App:
@@ -96,7 +102,7 @@ class App:
             with urllib.request.urlopen(request, timeout=90) as answer:
                 return json.load(answer)["value"]
         except urllib.error.HTTPError as error:
-            raise Failed(f"{method} {path.rsplit('/', 1)[-1]}: {error.read().decode()[:400]}") from error
+            raise NoAnswer(f"{method} {path.rsplit('/', 1)[-1]}: {error.read().decode()[:400]}") from error
 
     def js(self, body: str, *given: object) -> Any:
         """What an async function with this body gives back in the page."""
@@ -199,10 +205,17 @@ def forget() -> None:
 
 
 def until(holds: Callable[[], object], seconds: float, what: str) -> None:
+    """Asks for as long, also where the driver had no answer the first time."""
     end = time.monotonic() + seconds
-    while not holds():
+    trouble = ""
+    while True:
+        try:
+            if holds():
+                return
+        except NoAnswer as error:
+            trouble = f", and {error}"
         if time.monotonic() > end:
-            raise Failed(f"not there after {seconds:.0f} seconds: {what}")
+            raise Failed(f"not there after {seconds:.0f} seconds: {what}{trouble}")
         time.sleep(0.25)
 
 
@@ -478,15 +491,23 @@ class Trial:
         )
 
     def saves_a_file(self) -> str:
-        saved = FOLDER / "Sparat åäö.txt"
-        self.app.answer({"save": str(saved)})
-        self.app.click("[data-action=export]")
-        self.app.click("[role=dialog] [data-action=save]")
-        until(saved.exists, 20, "the saved file")
-        text = saved.read_text(encoding="utf-8")
+        """As the export window offers it: a Word file."""
+        saved = self._save("Sparat åäö.docx")
+        with zipfile.ZipFile(saved) as parts:
+            text = "\n".join(ElementTree.fromstring(parts.read("word/document.xml")).itertext())
         if FROM_THE_SERVER[1] not in text:
             raise Failed(f"the file says {text[:200]!r}")
-        return f"{len(text)} characters, as they were read"
+        return f"a Word file of {saved.stat().st_size / 1000:.0f} kB, with the text as it was read"
+
+    def _save(self, name: str, kind: str = "docx") -> Path:
+        """The page that is open, by the export window."""
+        saved = FOLDER / name
+        self.app.answer({"save": str(saved)})
+        self.app.click("[data-action=export]")
+        self.app.click(f"[role=dialog] label:has([value={kind}])")
+        self.app.click("[role=dialog] [data-action=save]")
+        until(saved.exists, 20, "the saved file")
+        return saved
 
     def reads_here(self) -> str:
         self.app.click("header button[data-engine]")
@@ -512,12 +533,7 @@ class Trial:
             if time.monotonic() - begun > READ_WITHIN:
                 raise Failed(f"not read after {READ_WITHIN // 60} minutes")
             time.sleep(1)
-        saved = FOLDER / "Läst här.txt"
-        self.app.answer({"save": str(saved)})
-        self.app.click("[data-action=export]")
-        self.app.click("[role=dialog] [data-action=save]")
-        until(saved.exists, 20, "the saved text")
-        text = saved.read_text(encoding="utf-8").strip()
+        text = self._save("Läst här.txt", "txt").read_text(encoding="utf-8").strip()
         typed = "\n".join(TYPED.read_text(encoding="utf-8").splitlines()[:3])
         alike = SequenceMatcher(None, text, typed, autojunk=False).ratio()
         said = f"{time.monotonic() - begun:.0f} seconds with the download, {alike:.0%} as typed by hand: {text!r}"
