@@ -7,12 +7,13 @@ import {
 } from '#lib/model-config.ts';
 import { PAGE_MODELS } from '#lib/reader-config.ts';
 import { browserCaches, desktopFolder, PrivateFiles, PrivateFolder } from '#lib/stores.fixtures.ts';
-import { BROWSER_ENGINES } from './engines.ts';
+import { BROWSER_ENGINES, ENGINES_BY_KIND } from './engines.ts';
 
 describe('a model that runs in a browser', () => {
 	it.each(BROWSER_ENGINES)('$name.en says what it needs, in both languages', (engine) => {
-		const { name, reads, about, card, processor, megabytes } = engine;
-		for (const words of [name, reads, about]) expect(words.en && words.sv).toBeTruthy();
+		const { name, about, repo, card, processor, megabytes } = engine;
+		for (const words of [name, about]) expect(words.en && words.sv).toBeTruthy();
+		expect(repo).toMatch(/^[\w.-]+\/[\w.-]+$/);
 		expect(card ?? processor).toBeTruthy();
 		if (card) expect(card.most).toBeGreaterThanOrEqual(card.least);
 		if (processor) expect(processor.minutes).toBeGreaterThan(0);
@@ -26,6 +27,15 @@ describe('a model that runs in a browser', () => {
 		};
 		expect(runsOn('minicpm-ocr-htr')).toEqual({ card: true, processor: false });
 		expect(runsOn('swedish-lion')).toEqual({ card: false, processor: true });
+	});
+
+	it('stands with those for the same pages, of which one is advised where there are several', () => {
+		const kinds = ENGINES_BY_KIND;
+		expect(kinds.map(({ kind }) => kind)).toEqual(['handwriting', 'print', 'medieval']);
+		const idsOf = (models: typeof BROWSER_ENGINES) => models.map(({ id }) => id).toSorted();
+		expect(idsOf(kinds.flatMap(({ models }) => models))).toEqual(idsOf(BROWSER_ENGINES));
+		for (const { models } of kinds)
+			expect(models.filter(({ isAdvised }) => isAdvised)).toHaveLength(models.length > 1 ? 1 : 0);
 	});
 });
 

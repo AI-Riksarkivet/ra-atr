@@ -28,6 +28,27 @@
 		color: inherit;
 	}
 
+	/* As the kit draws its own. The browser's is bright white in the dark look; where a person has chosen the colours of
+	   everything themselves, it stays. */
+	@media not (forced-colors: active) {
+		input[type='radio'] {
+			appearance: none;
+			border: 1px solid var(--field-line);
+			border-radius: 50%;
+			background-color: var(--card);
+		}
+
+		input[type='radio']:checked {
+			border-color: var(--primary);
+			background-color: var(--primary);
+			box-shadow: inset 0 0 0 3px var(--card);
+		}
+
+		input[type='radio']:disabled {
+			opacity: 0.5;
+		}
+	}
+
 	/* A search field has a button of its own that clears it. WebKit on Linux draws its sign beside that one unless the
 	   sign is no box at all. */
 	[type='search']::-webkit-search-cancel-button {

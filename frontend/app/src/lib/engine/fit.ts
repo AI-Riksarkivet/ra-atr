@@ -48,32 +48,21 @@ export function fitOf(
 	return memory !== null && memory <= LITTLE ? { on, why: 'memory' } : { on };
 }
 
-/** What matters most of it: that the model may not run, or else on what it does. */
+/** What matters most of it: why the model does not run, or may not, or else on what it does. */
 export type Verdict = Place | Reason;
 
-/** The best first. */
-const VERDICTS: readonly Verdict[] = [
-	'card',
-	'builtIn',
-	'processor',
-	'memory',
-	'phone',
-	'insecure',
-	'noWebGpu',
-	'noCard',
-];
+/** The same of the computer, which has a processor in any case. */
+export type Trait = Exclude<Verdict, 'processor'>;
 
-/** The models by how well they go with the computer, each group in the order in which they are given. */
-export function byFit(
-	models: readonly BrowserEngine[],
-	computer: Computer,
-): { verdict: Verdict; models: BrowserEngine[] }[] {
-	const verdictOf = (model: BrowserEngine) => {
-		const { on, why } = fitOf(model, computer);
-		return why ?? on;
-	};
-	return VERDICTS.map((verdict) => ({
-		verdict,
-		models: models.filter((model) => verdictOf(model) === verdict),
-	})).filter(({ models }) => models.length > 0);
+export function verdictOn(...of: Parameters<typeof fitOf>): Verdict {
+	const { on, why } = fitOf(...of);
+	// Where it runs on nothing, there is always a reason.
+	return why ?? on!;
+}
+
+/** What there is to tell of the computer, whatever the model: its graphics, and what else may keep one from running. */
+export function aboutComputer({ graphics, memory, isPhone }: Computer): Trait[] {
+	const card = typeof graphics === 'string' ? graphics : graphics.isBuiltIn ? 'builtIn' : 'card';
+	if (isPhone) return [card, 'phone'];
+	return memory !== null && memory <= LITTLE ? [card, 'memory'] : [card];
 }

@@ -1,10 +1,10 @@
 /** What can read a page: the models that run in this browser, and the servers a person may connect. */
 import { PAGE_READERS } from '@ra-atr/reading';
 import {
-	FOR_HANDWRITING,
 	FORMER_FILES,
 	MODEL_PROFILES,
 	getModelUrls,
+	type Kind,
 	type ModelProfile,
 	type ModelProfileId,
 } from '#lib/model-config.ts';
@@ -23,9 +23,13 @@ export type EngineId = BrowserEngineId | 'server' | 'endpoint' | 'model-server';
 export interface BrowserEngine {
 	id: BrowserEngineId;
 	name: { en: string; sv: string };
-	/** What it is made to read, in words that go on after its name: `for print`. */
-	reads: { en: string; sv: string };
+	kind: Kind;
+	/** The one to take for such pages, for whoever has no reason to take another. */
+	isAdvised?: boolean;
+	/** How it reads, and in what it differs from the others for such pages. */
 	about: { en: string; sv: string };
+	/** Its repository on Hugging Face, whose page says who made it, how well it reads and what its licence is. */
+	repo: string;
 	/** `blocks`: the page's blocks in reading order with their class; `lines`: every line with its place. */
 	gives: 'blocks' | 'lines';
 	/**
@@ -45,8 +49,9 @@ export interface BrowserEngine {
 const profiles: readonly BrowserEngine[] = Object.values(MODEL_PROFILES).map((profile) => ({
 	id: profile.id,
 	name: profile.name,
-	reads: profile.reads,
+	kind: profile.kind,
 	about: profile.description,
+	repo: profile.repo,
 	gives: 'lines',
 	card: profile.reader === 'minicpm' ? profile.card : undefined,
 	processor: profile.reader === 'trocr' ? profile.processor : undefined,
@@ -54,19 +59,20 @@ const profiles: readonly BrowserEngine[] = Object.values(MODEL_PROFILES).map((pr
 }));
 
 /** It has the same name in every language. */
-const named = (id: PageModelId): BrowserEngine['name'] => {
-	const { name } = PAGE_READERS[id];
-	return { en: name, sv: name };
+const named = (id: PageModelId): Pick<BrowserEngine, 'name' | 'repo'> => {
+	const { name, repo } = PAGE_READERS[id];
+	return { name: { en: name, sv: name }, repo };
 };
 
 export const BROWSER_ENGINES: readonly BrowserEngine[] = [
 	{
 		id: 'page-reader',
-		name: named('page-reader'),
-		reads: FOR_HANDWRITING,
+		...named('page-reader'),
+		kind: 'handwriting',
+		isAdvised: true,
 		about: {
-			en: 'Swedish, 17th–19th century. Reads the whole page at once: text in reading order, headings, tables, and where each word is.',
-			sv: 'Svenska, 1600–1800-talet. Läser hela sidan på en gång: text i läsordning, rubriker, tabeller och var varje ord står.',
+			en: 'Reads the whole page: text in reading order, headings and tables.',
+			sv: 'Läser hela sidan: text i läsordning, rubriker och tabeller.',
 		},
 		gives: 'blocks',
 		card: { least: 2.5, most: 5.1 },
@@ -75,11 +81,11 @@ export const BROWSER_ENGINES: readonly BrowserEngine[] = [
 	},
 	{
 		id: 'print-reader',
-		name: named('print-reader'),
-		reads: { en: 'for print', sv: 'för tryck' },
+		...named('print-reader'),
+		kind: 'print',
 		about: {
-			en: 'Printed and typed pages in many languages, with tables and formulas. Reads the whole page at once, as Swemotron-HTR does.',
-			sv: 'Tryckta och maskinskrivna sidor på många språk, med tabeller och formler. Läser hela sidan på en gång, som Swemotron-HTR.',
+			en: 'Reads the whole page: text in reading order, headings, tables and formulas.',
+			sv: 'Läser hela sidan: text i läsordning, rubriker, tabeller och formler.',
 		},
 		gives: 'blocks',
 		card: { least: 2.8, most: 5.2 },
@@ -87,6 +93,12 @@ export const BROWSER_ENGINES: readonly BrowserEngine[] = [
 	},
 	...profiles,
 ];
+
+/** The choice among them: whoever comes to it knows what pages they have, and not yet what the models are. */
+export const ENGINES_BY_KIND = (['handwriting', 'print', 'medieval'] as const).map((kind) => ({
+	kind,
+	models: BROWSER_ENGINES.filter((model) => model.kind === kind),
+}));
 
 const pageModel = (id: BrowserEngineId): PageModel | undefined =>
 	id in PAGE_MODELS ? PAGE_MODELS[id as PageModelId] : undefined;

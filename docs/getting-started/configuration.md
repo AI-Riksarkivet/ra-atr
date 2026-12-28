@@ -38,7 +38,7 @@ These are the models that run in the browser. A person chooses one under "Read w
 | MiniCPM-OCR 2026 (diffu) | Handwriting, line by line | The graphics card | 2.5 GB |
 | Swedish Lion 2024 | Handwriting, line by line | The processor | 1.9 GB |
 | Swedish Lion 2026 (large) | Handwriting, line by line and character by character | The processor | 2.4 GB |
-| Tridis (Medieval) | Medieval manuscripts, line by line | The processor | 2.6 GB |
+| Tridis | Medieval manuscripts, line by line | The processor | 2.6 GB |
 
 A browser downloads a model from Hugging Face once and keeps it. The desktop app on Linux keeps models in
 [a folder](desktop.md#on-linux). What the site has to send so that they run, and run fast, is in
@@ -72,11 +72,14 @@ as they do [on an older computer](webgpu.md#on-an-older-computer), with a page o
 | MiniCPM-OCR 2026 (diffu) | [carpelan/diffu-minicpm-ocr-htr-onnx](https://huggingface.co/carpelan/diffu-minicpm-ocr-htr-onnx) | [Gabriel/diffu-minicpm-ocr-htr](https://huggingface.co/Gabriel/diffu-minicpm-ocr-htr), a fine-tune of [openbmb/MiniCPM-OCR-1.0](https://huggingface.co/openbmb/MiniCPM-OCR-1.0); decoder graph from [onnx-community/Qwen3.5-0.8B-ONNX](https://huggingface.co/onnx-community/Qwen3.5-0.8B-ONNX) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0), all three |
 | Swedish Lion 2024 | [Riksarkivet/trocr-base-handwritten-hist-swe-2-onnx](https://huggingface.co/Riksarkivet/trocr-base-handwritten-hist-swe-2-onnx) | [Riksarkivet/trocr-base-handwritten-hist-swe-2](https://huggingface.co/Riksarkivet/trocr-base-handwritten-hist-swe-2) (v0.2.0) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) |
 | Swedish Lion 2026 (large) | [Riksarkivet/swedish-lion-trocr-large-handwritten-char-onnx](https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char-onnx) | [Riksarkivet/swedish-lion-trocr-large-handwritten-char](https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char) (v1.0.0) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Tridis (Medieval) | [carpelan/tridis](https://huggingface.co/carpelan/tridis) | Not recorded | Not recorded |
+| Tridis | [carpelan/tridis](https://huggingface.co/carpelan/tridis) | [magistermilitum/tridis_v2_HTR_historical_manuscripts](https://huggingface.co/magistermilitum/tridis_v2_HTR_historical_manuscripts) | [MIT](https://opensource.org/license/mit) |
+
+The files of Tridis do not say where they come from. We compared 26 of its weights, from the part that looks at the
+picture and the part that writes, with those of the original named here: they are the same, byte for byte.
 
 The two models that find regions and lines for the line models are in
 [carpelan/htr-onnx-models](https://huggingface.co/carpelan/htr-onnx-models). Their original models and licences are not
-recorded either.
+recorded.
 
 ## Cutting Openings
 

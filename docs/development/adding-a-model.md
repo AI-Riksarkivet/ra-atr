@@ -89,27 +89,29 @@ Put the three files into `frontend/app/static/models/<name>/`, which git ignores
 multicentury: {
 	id: 'multicentury',
 	name: { en: 'Multicentury', sv: 'Multicentury' },
-	reads: FOR_HANDWRITING, // (1)!
+	kind: 'handwriting', // (1)!
 	description: {
-		en: 'Swedish and Finnish, 16th–20th century.',
-		sv: 'Svenska och finska, 1500–1900-talet.',
+		en: 'Reads line by line, also Finnish, from the 16th to the 20th century.',
+		sv: 'Läser rad för rad, även finska, från 1500- till 1900-talet.',
 	},
+	repo: 'Kansallisarkisto/multicentury-htr-model', // (2)!
 	reader: 'trocr',
-	baseUrl: 'http://localhost:5173/models/multicentury', // (2)!
-	detectionBaseUrl: FINDERS, // (3)!
-	lineImage: { width: 1024, height: 192 }, // (4)!
-	processor: { memory: 4, minutes: 5 }, // (5)!
-	modelSizes: { layout: 97, yolo: 229, encoder: 1256, decoder: 872, tokenizer: 3 }, // (6)!
+	baseUrl: 'http://localhost:5173/models/multicentury', // (3)!
+	detectionBaseUrl: FINDERS, // (4)!
+	lineImage: { width: 1024, height: 192 }, // (5)!
+	processor: { memory: 4, minutes: 5 }, // (6)!
+	modelSizes: { layout: 97, yolo: 229, encoder: 1256, decoder: 872, tokenizer: 3 }, // (7)!
 },
 ```
 
-1.  What it is for, in words that go on after its name: "for handwriting".
-2.  The folder with its files. Until they are published, the development server has them.
-3.  The folder with the two models that find regions and lines.
-4.  The size that the tool printed.
-5.  What it takes on the processor: gigabytes of memory, and minutes for a page of 32 lines on four cores. By this "Read
+1.  The pages that it is for: `handwriting`, `print` or `medieval`. "Read with" lists it with the other models for them.
+2.  The original model on Hugging Face. **About the model** leads there.
+3.  The folder with its files. Until they are published, the development server has them.
+4.  The folder with the two models that find regions and lines.
+5.  The size that the tool printed.
+6.  What it takes on the processor: gigabytes of memory, and minutes for a page of 32 lines on four cores. By this "Read
     with" tells people whether their computer can run it, so [measure it](#4-measure-what-it-needs).
-6.  What each file weighs, in megabytes as the tool prints them. The first two are the shared ones.
+7.  What each file weighs, in megabytes as the tool prints them. The first two are the shared ones.
 
 Every text is needed in English and in Swedish. That is all the code it takes.
 

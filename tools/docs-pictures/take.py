@@ -70,6 +70,10 @@ DRAWN_WITHOUT_CARD = """
 """What a graphics card draws is missing in many pictures. The viewer, which asks for one with limits of its own, gets none
 and draws the page on a canvas that never is. The models run in workers, where this does not reach."""
 
+NAMED_CARD = "navigator.gpu.requestAdapter = async () => ({ info: { vendor: 'nvidia' } });"
+"""The window "Read with" is the same on all computers with a graphics card but for the name of its maker. So the browser
+only has to name one."""
+
 
 @dataclass
 class Options:
@@ -214,6 +218,13 @@ class Camera:
         self.click(f'label:has([data-engine-choice="{model}"])')
         self.settle()
         self.done()
+
+    def read_with_lion(self) -> None:
+        """The first example, in whose comparison Swedish Lion 2024 is chosen as the model that reads it as well."""
+        self.example("1")
+        self.click("[data-text-as=compare]")
+        self.click("[data-compare-none] [data-action=read-otherwise]")
+        self.click('label:has([data-engine-choice="swedish-lion"])')
 
     def read(self, *files: Path | dict[str, object]) -> None:
         """Open pictures of one's own and read the first page. A model is downloaded if it is not there yet."""
@@ -468,20 +479,22 @@ def marks_lines(camera: Camera) -> None:
     camera.piece("lines")
 
 
+@shot()
+def compare_with(camera: Camera) -> None:
+    """The choice of the model that is to read the page as well."""
+    camera.page.add_init_script(NAMED_CARD)
+    # High enough for the whole list.
+    camera.page.set_viewport_size({**WINDOW, "height": 900})
+    camera.read_with_lion()
+    camera.settle()
+    camera.dialog()
+
+
 @shot(needs=("models", "card"))
 def compare(camera: Camera) -> None:
-    """The letter as two models have read it: the choice of the second, then both texts beside the page, on the full screen,
-    and in the list of its texts."""
-    camera.example("1")
-    camera.click("[data-text-as=compare]")
-    camera.click("[data-compare-none] [data-action=read-otherwise]")
-    camera.click('label:has([data-engine-choice="swedish-lion"])')
-    # High enough for the title too: the list has moved to the model that is chosen.
-    camera.page.set_viewport_size({**WINDOW, "height": 800})
-    camera.page.locator("[role=dialog] .overflow-y-auto").evaluate("list => list.scrollTo(0, 0)")
-    camera.settle()
-    camera.dialog(part="with")
-    camera.page.set_viewport_size(WINDOW)
+    """The letter as two models have read it: both texts beside the page, on the full screen, and in the list of its
+    texts."""
+    camera.read_with_lion()
     camera.click("[data-action=read-with]")
     camera.page.locator("[data-compare]").wait_for(timeout=600_000)
     # As much room for the text as there is: the two stand beside each other then.
@@ -694,25 +707,30 @@ def notice(camera: Camera) -> None:
 # What reads
 
 
+def show_models(camera: Camera, trait: str, height: int) -> None:
+    camera.page.set_viewport_size({**WINDOW, "height": height})
+    camera.volumes()
+    camera.click("header button[data-engine]")
+    camera.page.locator(f"[data-computer={trait}]").wait_for()
+    camera.settle()
+    camera.dialog()
+
+
 @shot()
 def without_card(camera: Camera) -> None:
-    camera.volumes()
-    camera.click("header button[data-engine]")
-    camera.settle()
-    camera.dialog()
+    show_models(camera, "noCard", 950)
 
 
-@shot(needs=("card",))
+@shot()
 def read_with(camera: Camera) -> None:
-    camera.volumes()
-    camera.click("header button[data-engine]")
-    camera.page.get_by_text("on the graphics card (").first.wait_for()
-    camera.settle()
-    camera.dialog()
+    camera.page.add_init_script(NAMED_CARD)
+    show_models(camera, "card", 900)
 
 
 @shot(needs=("server",))
 def server(camera: Camera) -> None:
+    # High enough for the message too: in a lower window the title goes out of sight.
+    camera.page.set_viewport_size({**WINDOW, "height": 820})
     camera.volumes()
     camera.connect(lambda: camera.dialog("key"))
     camera.dialog()

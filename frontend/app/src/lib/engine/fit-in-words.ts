@@ -2,14 +2,23 @@
 import { isTauri } from '@tauri-apps/api/core';
 import { getLocale, t } from '#lib/i18n.svelte.ts';
 import type { BrowserEngine } from './engines.ts';
-import { fitOf, type Computer, type Place, type Verdict } from './fit.ts';
+import { fitOf, type Computer, type Place, type Trait, type Verdict } from './fit.ts';
 import { paceOf } from './pace.ts';
 
-/** `Runs here, on the graphics card (NVIDIA)`. */
-export function verdictInWords(verdict: Verdict, { graphics, memory }: Computer): string {
+const about = ({ graphics, memory }: Computer) => {
 	const maker = typeof graphics === 'string' ? '' : graphics.maker;
-	return t(`fit.${verdict}`, { maker: maker && ` (${maker})`, n: memory ?? '' });
+	return { maker: maker && ` (${maker})`, n: memory ?? '' };
+};
+
+/** `Runs here, on the graphics card (NVIDIA)`. */
+export function verdictInWords(verdict: Verdict, computer: Computer): string {
+	const needsCard = verdict === 'insecure' || verdict === 'noWebGpu' || verdict === 'noCard';
+	return needsCard ? t('fit.needsCard') : t(`fit.${verdict}`, about(computer));
 }
+
+/** The same of the computer itself: `The browser has found no graphics card that it can use. …` */
+export const computerInWords = (trait: Trait, computer: Computer): string =>
+	t(`here.${trait}`, about(computer));
 
 /** What a person can do about it; null where that is nothing. */
 export function adviceOn(verdict: Verdict): string | null {
@@ -23,7 +32,7 @@ export function adviceOn(verdict: Verdict): string | null {
 /** The gigabytes that the page holds beside what lies on the card. */
 const BESIDE = 1.3;
 
-/** `Takes 3–5 GB of the graphics card’s memory`. */
+/** `While it reads, it takes 3–5 GB of the graphics card’s memory.` */
 export function memoryInWords({ card, processor }: BrowserEngine, on: Place): string {
 	if (on === 'processor') return t('engine.takes.processor', { n: processor!.memory });
 	// Graphics that are a part of the processor have the computer's memory, as the page has.
@@ -47,11 +56,22 @@ export function paceInWords(model: BrowserEngine, computer: Computer): string | 
 	return on === 'builtIn' && gives === 'blocks' ? t('pace.builtIn') : null;
 }
 
-/** `3 seconds`, `25 seconds`, `2 minutes`. */
-function roughly(ms: number): string {
+/** The same in a column of its own: `3 sec`, `2 min`, and where nobody knows it better `seconds` or `minutes`. */
+export function paceInShort(model: BrowserEngine, computer: Computer): string {
+	const { id, processor, gives } = model;
+	const { on } = fitOf(model, computer);
+	const here = on && paceOf(id, on);
+	if (here) return roughly(here, 'short');
+	if (on === 'card') return t('pace.seconds');
+	const minutes = on === 'builtIn' ? (gives === 'blocks' ? 1 : null) : processor?.minutes;
+	return minutes ? roughly(minutes * MINUTE, 'short') : t('pace.minutes');
+}
+
+/** `3 seconds`, `25 seconds`, `1.5 minutes`, `5 minutes`. */
+function roughly(ms: number, unitDisplay: 'long' | 'short' = 'long'): string {
 	const [unit, n] =
 		ms < 57.5 * SECOND ? (['second', ms / SECOND] as const) : (['minute', ms / MINUTE] as const);
-	const step = n < 10 ? 1 : 5;
+	const step = n >= 10 ? 5 : unit === 'minute' && n < 3 ? 0.5 : 1;
 	const amount = Math.max(1, Math.round(n / step) * step);
-	return amount.toLocaleString(getLocale(), { style: 'unit', unit, unitDisplay: 'long' });
+	return amount.toLocaleString(getLocale(), { style: 'unit', unit, unitDisplay });
 }

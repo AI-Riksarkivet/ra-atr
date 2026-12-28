@@ -2,7 +2,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setLocale } from '#lib/i18n.svelte.ts';
 import { browserEngine, type BrowserEngineId } from './engines.ts';
-import { adviceOn, memoryInWords, paceInWords, verdictInWords } from './fit-in-words.ts';
+import {
+	adviceOn,
+	computerInWords,
+	memoryInWords,
+	paceInShort,
+	paceInWords,
+	verdictInWords,
+} from './fit-in-words.ts';
 import type { Computer } from './fit.ts';
 
 const { isTauri, paceOf } = vi.hoisted(() => ({
@@ -41,11 +48,25 @@ describe('how well a model goes with the computer', () => {
 		expect(verdictInWords('memory', computer({ memory: 8 }))).toContain('about 8 GB');
 	});
 
-	it('is told where there is no card', () => {
+	it('is told where it runs on the processor, and where it cannot run', () => {
 		const without = computer({ graphics: 'noWebGpu', memory: null });
-		expect(verdictInWords('noWebGpu', without)).toContain('this browser cannot use');
 		expect(verdictInWords('processor', without)).toBe('Runs slowly here, on the processor');
+		expect(verdictInWords('noWebGpu', without)).toBe('Needs a graphics card');
 	});
+});
+
+describe('the computer itself', () => {
+	it('is told with what it has', () => {
+		expect(computerInWords('card', computer())).toContain('(NVIDIA)');
+		expect(computerInWords('memory', computer({ memory: 8 }))).toContain('about 8 GB');
+	});
+
+	it.each(['noCard', 'noWebGpu', 'insecure'] as const)(
+		'has the processor read where there is no card to use: %s',
+		(graphics) => {
+			expect(computerInWords(graphics, computer({ graphics }))).toContain('The processor reads');
+		},
+	);
 });
 
 describe('what to do about it', () => {
@@ -76,15 +97,15 @@ describe('the memory that a model takes', () => {
 	const [reader, lines] = [browserEngine('page-reader')!, browserEngine('minicpm-ocr-htr')!];
 
 	it('is that of the graphics card, from the least to the most', () => {
-		const ofCard = 'GB of the graphics card’s memory';
-		expect(memoryInWords(reader, 'card')).toBe(`Takes 3–5 ${ofCard}`);
+		const ofCard = 'GB of the graphics card’s memory.';
+		expect(memoryInWords(reader, 'card')).toBe(`While it reads, it takes 3–5 ${ofCard}`);
 		// As much on every card.
-		expect(memoryInWords(lines, 'card')).toBe(`Takes 4 ${ofCard}`);
+		expect(memoryInWords(lines, 'card')).toBe(`While it reads, it takes 4 ${ofCard}`);
 	});
 
 	it('is that of the computer where the graphics have none of their own', () => {
-		expect(memoryInWords(reader, 'builtIn')).toBe('Takes 4–6 GB of memory');
-		expect(memoryInWords(reader, 'processor')).toBe('Takes 5 GB of memory');
+		expect(memoryInWords(reader, 'builtIn')).toBe('While it reads, it takes 4–6 GB of memory.');
+		expect(memoryInWords(reader, 'processor')).toBe('While it reads, it takes 5 GB of memory.');
 	});
 });
 
@@ -119,13 +140,28 @@ describe('how long a page takes', () => {
 		[13_000, '15 seconds'],
 		[57_400, '55 seconds'],
 		[57_600, '1 minute'],
-		[89_000, '1 minute'],
-		[91_000, '2 minutes'],
+		[70_000, '1 minute'],
+		[89_000, '1.5 minutes'],
+		[110_000, '2 minutes'],
+		[2.4 * 60_000, '2.5 minutes'],
+		[3.4 * 60_000, '3 minutes'],
 		[9.4 * 60_000, '9 minutes'],
 		[13 * 60_000, '15 minutes'],
 	])('is rounded as nobody needs it better: %i ms', (ms, words) => {
 		paceOf.mockReturnValue(ms);
 		expect(said('page-reader')).toBe(`A page has taken about ${words} here.`);
+	});
+
+	it('is short in a column of its own, also where nobody has measured it', () => {
+		const short = (id: BrowserEngineId, its?: Partial<Computer>) =>
+			paceInShort(browserEngine(id)!, computer(its));
+		expect(short('page-reader')).toBe('seconds');
+		expect(short('swedish-lion')).toBe('1.5 min');
+		expect(short('page-reader', { graphics: 'noCard' })).toBe('2 min');
+		expect(short('page-reader', { graphics: INTEL })).toBe('1 min');
+		expect(short('minicpm-ocr-htr', { graphics: INTEL })).toBe('minutes');
+		paceOf.mockReturnValue(3400);
+		expect(short('page-reader')).toBe('3 sec');
 	});
 
 	it('is told in the language of the person', () => {

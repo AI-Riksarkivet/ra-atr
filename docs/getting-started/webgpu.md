@@ -5,11 +5,11 @@ leaves the computer. Browsers call what makes it possible *WebGPU*.
 
 ## See whether you have it
 
-Open ra-atr and press the button at the top right. Each model there says how it will do on this computer, before you
-download it. "Runs here, on the graphics card" is what you want to read. If it says something else, look it up
-[below](#when-it-says-something-else).
+Open ra-atr and press the button at the top right. The window says above the models whether the browser can use a graphics
+card. "This computer has a graphics card that the browser can use" is what you want to read. If it says something else,
+look it up [below](#when-it-says-something-else).
 
-![The window Read with: a list of models, each with what it is for, its size and whether it runs on this computer](../images/read-with.webp){ width="616" height="652" loading=lazy }
+![The window "Read with": a green mark and "This computer has a graphics card that the browser can use (NVIDIA)", and below it the models with the time for a page and the size of the download](../images/read-with.webp){ width="712" height="832" loading=lazy }
 /// caption
 On a computer with a graphics card that the browser can use
 ///
@@ -50,18 +50,18 @@ as of October 2026, which has the exceptions too.
 
 ## When it says something else
 
-![The same window on a computer without a graphics card: some models do not run there, others are slow](../images/without-card.webp){ width="616" height="652" loading=lazy }
+![The same window with an amber mark and "The browser has found no graphics card that it can use". Some models need minutes for a page, others say "Needs a graphics card"](../images/without-card.webp){ width="712" height="876" loading=lazy }
 /// caption
-The same list in a browser that has found no graphics card
+The same window in a browser that has found no graphics card
 ///
 
 | It says | What to do |
 |---|---|
-| "this browser cannot use the graphics card" | Update the browser, or take one from the table above. The [desktop app on Linux](desktop.md#on-linux) has no WebGPU |
-| "the browser has found no graphics card that it can use" | Turn on graphics acceleration and start the browser again. In Chrome it is under *Settings › System*, "Use graphics acceleration when available". On Linux, see [below](#linux) |
-| "the app was not opened over https" | Browsers allow this only over `https://`, or from `localhost`. Whoever runs the site has to [set it up](#if-you-run-the-site) |
-| "Runs slowly here, on the graphics built into the processor" | It works, but takes a minute or more a page. If the computer has a second, larger card, see [below](#a-laptop-with-two-graphics-cards) |
-| "Runs slowly here, on the processor" | This model does without a graphics card. A page takes minutes |
+| "This browser cannot use the graphics card" | Update the browser, or take one from the table above. The [desktop app on Linux](desktop.md#on-linux) has no WebGPU |
+| "The browser has found no graphics card that it can use" | Turn on graphics acceleration and start the browser again. In Chrome it is under *Settings › System*, "Use graphics acceleration when available". On Linux, see [below](#linux) |
+| "The app was not opened over https" | Browsers allow this only over `https://`, or from `localhost`. Whoever runs the site has to [set it up](#if-you-run-the-site) |
+| "The graphics of this computer are built into the processor" | It works, but takes a minute or more a page. If the computer has a second, larger card, see [below](#a-laptop-with-two-graphics-cards) |
+| "Needs a graphics card" beside a model | Take another one, or let a [server](server.md) read |
 | "The graphics card has too little free memory" | Close other tabs and programs that use the card |
 | "This graphics card does not compute the model correctly" | Update the card's driver. If that does not help, take another model |
 | "The model stopped working" | **Try again** starts it anew. If it happens again, update the card's driver |

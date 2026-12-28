@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BROWSER_ENGINES, type BrowserEngine } from './engines.ts';
-import { byFit, fitOf, thisComputer, type Computer } from './fit.ts';
+import { aboutComputer, fitOf, thisComputer, verdictOn, type Computer } from './fit.ts';
 
 const { graphics } = vi.hoisted(() => ({
 	graphics: vi.fn(async (): Promise<unknown> => 'noCard'),
@@ -56,43 +55,34 @@ describe('a model runs', () => {
 	});
 });
 
-describe('the models are told apart', () => {
-	const names = (its: Partial<Computer>) =>
-		byFit(BROWSER_ENGINES, computer(its)).map(({ verdict, models }) => [
-			verdict,
-			models.map(({ id }) => id),
-		]);
-	const those = (that: (engine: BrowserEngine) => boolean) =>
-		BROWSER_ENGINES.filter(that).map(({ id }) => id);
-	const onCard = those(({ card }) => !!card);
-	const onProcessor = those(({ processor }) => !!processor);
-	const onlyOnCard = those(({ processor }) => !processor);
-	const onlyOnProcessor = those(({ card }) => !card);
-
-	it('those that run best first', () => {
-		expect(names({})).toEqual([
-			['card', onCard],
-			['processor', onlyOnProcessor],
-		]);
-		expect(names({ graphics: INTEL })).toEqual([
-			['builtIn', onCard],
-			['processor', onlyOnProcessor],
-		]);
+describe('what matters most of a model here', () => {
+	it('is on what it runs, or else what may keep it from that', () => {
+		expect(verdictOn({ card, processor }, computer({}))).toBe('card');
+		expect(verdictOn({ processor }, computer({}))).toBe('processor');
+		expect(verdictOn({ card, processor }, computer({ graphics: INTEL }))).toBe('builtIn');
+		expect(verdictOn({ processor }, computer({ memory: 8 }))).toBe('memory');
+		expect(verdictOn({ card }, computer({ isPhone: true }))).toBe('phone');
+		expect(verdictOn({ card }, computer({ graphics: 'noCard', memory: 8 }))).toBe('noCard');
 	});
+});
 
-	it('and those that do not run last', () => {
-		expect(names({ graphics: 'noCard' })).toEqual([
-			['processor', onProcessor],
-			['noCard', onlyOnCard],
-		]);
-		expect(names({ graphics: 'noWebGpu', memory: 8 })).toEqual([
-			['memory', onProcessor],
-			['noWebGpu', onlyOnCard],
-		]);
-	});
-
-	it('but not where the same holds for all', () => {
-		expect(names({ isPhone: true })).toEqual([['phone', BROWSER_ENGINES.map(({ id }) => id)]]);
+describe('what is told of the computer, whatever the model', () => {
+	it.each([
+		['its graphics card', {}, ['card']],
+		['that this is a part of the processor', { graphics: INTEL }, ['builtIn']],
+		['why there is none', { graphics: 'noWebGpu' as const }, ['noWebGpu']],
+		[
+			'that its memory is small as well',
+			{ graphics: 'noCard' as const, memory: 8 },
+			['noCard', 'memory'],
+		],
+		[
+			'that it is a phone, which says more than its memory',
+			{ isPhone: true, memory: 4 },
+			['card', 'phone'],
+		],
+	])('is %s', (_, its, told) => {
+		expect(aboutComputer(computer(its))).toEqual(told);
 	});
 });
 

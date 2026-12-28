@@ -166,7 +166,7 @@
 					<label class="flex items-center gap-2 has-disabled:text-muted-foreground">
 						<input
 							type="radio"
-							class="accent-primary size-4"
+							class="size-4"
 							name="{group}-scope"
 							value={id}
 							disabled={own.length === 0}

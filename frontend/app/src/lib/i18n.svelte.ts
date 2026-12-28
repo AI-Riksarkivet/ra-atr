@@ -656,13 +656,14 @@ const translations = {
 		en: 'Pages are sent to a server with a graphics card that you name. Nothing is downloaded.',
 		sv: 'Sidorna skickas till en server med grafikkort som du anger. Inget laddas ner.',
 	},
-	'engine.gives.blocks': { en: 'Regions in reading order', sv: 'Regioner i läsordning' },
-	'engine.gives.lines': { en: 'The place of every line', sv: 'Varje rads plats' },
 	'engine.takes.card': {
-		en: 'Takes {n} GB of the graphics card’s memory',
-		sv: 'Tar {n} GB av grafikkortets minne',
+		en: 'While it reads, it takes {n} GB of the graphics card’s memory.',
+		sv: 'Medan den läser tar den {n} GB av grafikkortets minne.',
 	},
-	'engine.takes.processor': { en: 'Takes {n} GB of memory', sv: 'Tar {n} GB minne' },
+	'engine.takes.processor': {
+		en: 'While it reads, it takes {n} GB of memory.',
+		sv: 'Medan den läser tar den {n} GB minne.',
+	},
 	'fit.card': {
 		en: 'Runs here, on the graphics card{maker}',
 		sv: 'Går att köra här, på grafikkortet{maker}',
@@ -695,17 +696,10 @@ const translations = {
 		en: 'Read on a server instead, or on a computer.',
 		sv: 'Läs på en server i stället, eller på en dator.',
 	},
-	'fit.insecure': {
-		en: 'Does not run here: the app was not opened over https',
-		sv: 'Går inte att köra här: appen är inte öppnad över https',
-	},
+	'fit.needsCard': { en: 'Needs a graphics card', sv: 'Behöver ett grafikkort' },
 	'fit.insecure.do': {
 		en: 'Browsers let a page use the graphics card only over https, or from the computer itself (localhost).',
 		sv: 'Webbläsare låter en sida använda grafikkortet bara över https, eller från datorn själv (localhost).',
-	},
-	'fit.noWebGpu': {
-		en: 'Does not run here: this browser cannot use the graphics card',
-		sv: 'Går inte att köra här: webbläsaren kan inte använda grafikkortet',
 	},
 	'fit.noWebGpu.do': {
 		en: 'The newest Chrome, Edge, Firefox and Safari can, on most computers.',
@@ -715,13 +709,37 @@ const translations = {
 		en: 'On Linux the desktop app cannot. Open ra-atr in Chrome instead, or read on a server.',
 		sv: 'I Linux kan skrivbordsappen inte det. Öppna ra-atr i Chrome i stället, eller läs på en server.',
 	},
-	'fit.noCard': {
-		en: 'Does not run here: the browser has found no graphics card that it can use',
-		sv: 'Går inte att köra här: webbläsaren har inte hittat något grafikkort som den kan använda',
-	},
 	'fit.noCard.do': {
 		en: 'If the computer has one, turn on graphics acceleration in the browser’s settings and start the browser again.',
 		sv: 'Om datorn har ett: slå på grafikacceleration i webbläsarens inställningar och starta om webbläsaren.',
+	},
+	'here.card': {
+		en: 'This computer has a graphics card that the browser can use{maker}.',
+		sv: 'Datorn har ett grafikkort som webbläsaren kan använda{maker}.',
+	},
+	'here.builtIn': {
+		en: 'The graphics of this computer are built into the processor{maker}, and slow.',
+		sv: 'Datorns grafik är inbyggd i processorn{maker}, och långsam.',
+	},
+	'here.insecure': {
+		en: 'The app was not opened over https, so it cannot use a graphics card. The processor reads instead, which is slow.',
+		sv: 'Appen är inte öppnad över https och kan därför inte använda något grafikkort. Processorn läser i stället, och det går långsamt.',
+	},
+	'here.noWebGpu': {
+		en: 'This browser cannot use the graphics card. The processor reads instead, which is slow.',
+		sv: 'Webbläsaren kan inte använda grafikkortet. Processorn läser i stället, och det går långsamt.',
+	},
+	'here.noCard': {
+		en: 'The browser has found no graphics card that it can use. The processor reads instead, which is slow.',
+		sv: 'Webbläsaren har inte hittat något grafikkort som den kan använda. Processorn läser i stället, och det går långsamt.',
+	},
+	'here.memory': {
+		en: 'The computer has little memory (about {n} GB), so a model may not run here.',
+		sv: 'Datorn har lite minne (cirka {n} GB), så en modell går kanske inte att köra här.',
+	},
+	'here.phone': {
+		en: 'A phone or tablet gives a page little memory, so a model may not run here.',
+		sv: 'En telefon eller surfplatta ger en sida lite minne, så en modell går kanske inte att köra här.',
 	},
 	'pace.here': {
 		en: 'A page has taken about {time} here.',
@@ -732,6 +750,28 @@ const translations = {
 		sv: 'En sida tar cirka {time} på en vanlig bärbar dator.',
 	},
 	'pace.builtIn': { en: 'A page can take a minute.', sv: 'En sida kan ta en minut.' },
+	'pace.seconds': { en: 'seconds', sv: 'sekunder' },
+	'pace.minutes': { en: 'minutes', sv: 'minuter' },
+	'kind.handwriting': {
+		en: 'Swedish handwriting, 17th–19th century',
+		sv: 'Svensk handskrift, 1600–1800-talet',
+	},
+	'kind.print': {
+		en: 'Printed and typed pages, in many languages',
+		sv: 'Tryckta och maskinskrivna sidor, på många språk',
+	},
+	'kind.medieval': {
+		en: 'Medieval manuscripts in Latin, French, Spanish and German',
+		sv: 'Medeltida handskrifter på latin, franska, spanska och tyska',
+	},
+	'engine.advised': { en: 'Recommended', sv: 'Rekommenderas' },
+	'engine.time': { en: 'Time per page', sv: 'Tid per sida' },
+	'engine.size': { en: 'Download', sv: 'Nedladdning' },
+	'engine.more': { en: 'About the model', sv: 'Om modellen' },
+	'engine.more.about': {
+		en: 'Its page on Hugging Face: who made it, how well it reads, and its licence',
+		sv: 'Modellens sida på Hugging Face: vem som har gjort den, hur bra den läser och vilken licens den har',
+	},
 	'engine.kept': { en: 'Downloaded', sv: 'Nedladdad' },
 	'engine.former': { en: 'New version, {size}', sv: 'Ny version, {size}' },
 	'engine.server': { en: 'Server', sv: 'Server' },
@@ -739,8 +779,8 @@ const translations = {
 	'engine.connecting': { en: 'Connecting to the server', sv: 'Ansluter till servern' },
 	'engine.start': { en: 'Start', sv: 'Starta' },
 	'engine.isKept': {
-		en: 'It is downloaded already and starts in a few seconds.',
-		sv: 'Den är redan nedladdad och startar på några sekunder.',
+		en: 'It is downloaded already and only has to start.',
+		sv: 'Den är redan nedladdad och behöver bara starta.',
 	},
 	'engine.download': { en: 'Download ({size})', sv: 'Ladda ner ({size})' },
 	'engine.willKeep': {

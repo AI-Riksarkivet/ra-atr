@@ -113,7 +113,7 @@ Under "Read with", **Prompt** shows what the model is asked. You can write your 
 Face for what its makers recommend. If you leave it empty, the model gets the picture alone. ra-atr keeps your prompt in this
 browser, for this model.
 
-![The window Read with, connected to a server. Below the name of the model, the prompt it is asked with: grounding](../images/prompt.webp){ width="616" height="652" loading=lazy }
+![The window Read with, connected to a server. Below the name of the model, the prompt it is asked with: grounding](../images/prompt.webp){ width="712" height="640" loading=lazy }
 /// caption
 LightOnOCR-3 is asked with a single word
 ///
@@ -126,7 +126,7 @@ that was not the usual prompt. Press that line to see all of it.
 Your prompt is for pages and regions. If you have a region read [as a table](using.md#tables), ra-atr asks most models
 in words made for tables instead.
 
-![The window Read with another prompt. In the field, the usual prompt with a sentence added at its end: Leave out the page's number. Below it the button Use the usual prompt, the switch Ask for regions, and the button Read with Qwen3.5-9B](../images/ask-regions-prompt.webp){ width="616" height="524" loading=lazy }
+![The window Read with another prompt. In the field, the usual prompt with a sentence added at its end: Leave out the page's number. Below it the button Use the usual prompt, the switch Ask for regions, and the button Read with Qwen3.5-9B](../images/ask-regions-prompt.webp){ width="712" height="509" loading=lazy }
 /// caption
 The usual prompt, with one sentence more
 ///

@@ -8,14 +8,17 @@ export type ModelProfileId =
 	| 'minicpm-ocr-htr'
 	| 'tridis';
 
-/** What most models here are made to read. */
-export const FOR_HANDWRITING = { en: 'for handwriting', sv: 'för handskrift' };
+/** What the pages are that a model was made to read. */
+export type Kind = 'handwriting' | 'print' | 'medieval';
 
 interface ProfileBase {
 	id: ModelProfileId;
 	name: { en: string; sv: string };
-	reads: { en: string; sv: string };
+	kind: Kind;
+	/** How it reads, and in what it differs from the others for such pages. */
 	description: { en: string; sv: string };
+	/** The model that the files were made from: its repository on Hugging Face. */
+	repo: string;
 	/** Where the text model's files are. */
 	baseUrl: string;
 	/** Where the region and line detection models are, when not beside the text models. */
@@ -55,11 +58,15 @@ const FINDERS = 'https://huggingface.co/carpelan/htr-onnx-models/resolve/main';
 export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 	'swedish-lion': {
 		id: 'swedish-lion',
-		// The 2024-08 release (v0.2.0), exported from Riksarkivet/trocr-base-handwritten-hist-swe-2 by
-		// tools/export-trocr. The name carries the release year so that the releases can be told apart.
+		// The 2024-08 release (v0.2.0), exported by tools/export-trocr. The name carries the release year so that the
+		// releases can be told apart.
 		name: { en: 'Swedish Lion 2024', sv: 'Svenska Lejonet 2024' },
-		reads: FOR_HANDWRITING,
-		description: { en: 'Swedish, 17th–19th century.', sv: 'Svenska, 1600–1800-talet.' },
+		kind: 'handwriting',
+		description: {
+			en: 'Reads line by line. Quickest without a graphics card, but makes more mistakes.',
+			sv: 'Läser rad för rad. Snabbast utan grafikkort, men gör fler fel.',
+		},
+		repo: 'Riksarkivet/trocr-base-handwritten-hist-swe-2',
 		reader: 'trocr',
 		baseUrl:
 			'https://huggingface.co/Riksarkivet/trocr-base-handwritten-hist-swe-2-onnx/resolve/9b0d279b0595727ba7e437d6e7eff44d7e22fde7',
@@ -77,13 +84,13 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 	'swedish-lion-large-char': {
 		id: 'swedish-lion-large-char',
 		name: { en: 'Swedish Lion 2026 (large)', sv: 'Svenska Lejonet 2026 (stor)' },
-		reads: FOR_HANDWRITING,
+		kind: 'handwriting',
 		description: {
-			en: 'Swedish, 17th–19th century. Reads character by character.',
-			sv: 'Svenska, 1600–1800-talet. Läser tecken för tecken.',
+			en: 'Reads line by line. Fewer mistakes than Swedish Lion 2024, but slower.',
+			sv: 'Läser rad för rad. Färre fel än Svenska Lejonet 2024, men långsammare.',
 		},
-		// The 2026 release (v1.0.0), exported from Riksarkivet/swedish-lion-trocr-large-handwritten-char by
-		// tools/export-trocr.
+		repo: 'Riksarkivet/swedish-lion-trocr-large-handwritten-char',
+		// The 2026 release (v1.0.0), exported by tools/export-trocr.
 		baseUrl:
 			'https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char-onnx/resolve/cec2c40a3124cd05798ad3cb7eb35b4e0352942f',
 		reader: 'trocr',
@@ -101,13 +108,14 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 	'minicpm-ocr-htr': {
 		id: 'minicpm-ocr-htr',
 		name: { en: 'MiniCPM-OCR 2026 (diffu)', sv: 'MiniCPM-OCR 2026 (diffu)' },
-		reads: FOR_HANDWRITING,
+		kind: 'handwriting',
 		description: {
-			en: 'Swedish, 17th–19th century. A small language model that reads line by line.',
-			sv: 'Svenska, 1600–1800-talet. En liten språkmodell som läser rad för rad.',
+			en: 'Reads line by line, with a small language model.',
+			sv: 'Läser rad för rad, med en liten språkmodell.',
 		},
+		repo: 'Gabriel/diffu-minicpm-ocr-htr',
 		reader: 'minicpm',
-		// The browser pack of Gabriel/diffu-minicpm-ocr-htr, made by tools/export-minicpm.
+		// Its browser pack, made by tools/export-minicpm.
 		baseUrl:
 			'https://huggingface.co/carpelan/diffu-minicpm-ocr-htr-onnx/resolve/17d3b1425da6aabda67f80517cc13d63f8ed55d7',
 		detectionBaseUrl: FINDERS,
@@ -123,8 +131,12 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 	tridis: {
 		id: 'tridis',
 		name: { en: 'Tridis', sv: 'Tridis' },
-		reads: { en: 'for medieval manuscripts', sv: 'för medeltida handskrifter' },
-		description: { en: 'Latin and Scandinavian.', sv: 'Latin och skandinaviska språk.' },
+		kind: 'medieval',
+		description: {
+			en: 'Reads line by line, and writes abbreviations out in full.',
+			sv: 'Läser rad för rad, och skriver ut förkortningar.',
+		},
+		repo: 'magistermilitum/tridis_v2_HTR_historical_manuscripts',
 		reader: 'trocr',
 		baseUrl: 'https://huggingface.co/carpelan/tridis/resolve/main',
 		lineImage: { width: 384, height: 384 },

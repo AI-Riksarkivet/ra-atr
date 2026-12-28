@@ -14,7 +14,7 @@
 	import { engine } from './engine.svelte.ts';
 	import { keptOf } from './engines.ts';
 	import FailureNote from './FailureNote.svelte';
-	import { paceInWords } from './fit-in-words.ts';
+	import { memoryInWords, paceInWords } from './fit-in-words.ts';
 	import { reading } from './reading.svelte.ts';
 	import RemoveModel from './RemoveModel.svelte';
 
@@ -35,6 +35,9 @@
 	} = $props();
 
 	const kept = $derived(engine.model !== null && engine.kept.has(engine.model.id));
+	const takes = $derived(
+		engine.model && engine.fit?.on ? memoryInWords(engine.model, engine.fit.on) : '',
+	);
 	const progress = $derived(engine.progress);
 
 	/** The choice that this stands under has told how slow it is. */
@@ -124,9 +127,17 @@
 	{:else if engine.model}
 		{const begun = $derived(engine.begun.has(engine.model.id))}
 		{const former = $derived(engine.former.has(engine.model.id))}
-		{#if manages}
-			<div class="flex flex-wrap items-center justify-between gap-2">
-				<Button onclick={start}>
+		<!-- The choice of what reads says itself what is kept here and what is downloaded. -->
+		{const about = $derived(
+			begun
+				? 'engine.isBegun'
+				: former
+					? 'engine.isFormer'
+					: apart && (kept ? 'engine.isKept' : 'engine.willKeep'),
+		)}
+		<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+			{#if manages}
+				<Button size="sm" onclick={start}>
 					{#if kept}
 						<Play data-icon="inline-start" />{t('engine.start')}
 					{:else}
@@ -134,15 +145,15 @@
 						<Download data-icon="inline-start" />{t('engine.download', { size })}
 					{/if}
 				</Button>
-				{#if kept || begun || former}<RemoveModel model={engine.model} />{/if}
-			</div>
-		{/if}
-		<p class="text-muted-foreground text-xs">
-			{#if kept}{t('engine.isKept')}
-			{:else if begun}{t('engine.isBegun')}
-			{:else if former}{t('engine.isFormer')}
-			{:else}{t('engine.willKeep')}{/if}
-		</p>
+			{/if}
+			<p class="text-muted-foreground min-w-48 flex-1 text-xs text-pretty">
+				{about ? t(about) : ''}
+				{takes}
+			</p>
+			{#if manages && (kept || begun || former)}
+				<div class="ml-auto"><RemoveModel model={engine.model} /></div>
+			{/if}
+		</div>
 	{:else}
 		<Button class="self-start" onclick={() => engine.ready()}>{t('engine.connect')}</Button>
 	{/if}

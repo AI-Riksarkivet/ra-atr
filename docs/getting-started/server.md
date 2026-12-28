@@ -100,12 +100,12 @@ works.
 
 <div class="grid" markdown>
 
-![The window Read with, On a server: the address, a message that the server does not let the app in, and a field for its key](../images/server-key.webp){ width="616" height="652" loading=lazy }
+![The window Read with, On a server: the address, a message that the server does not let the app in, and a field for its key](../images/server-key.webp){ width="712" height="762" loading=lazy }
 /// caption
 The server wants its key
 ///
 
-![The same window with the name of the model, the address of the server and a green dot](../images/server.webp){ width="616" height="582" loading=lazy }
+![The same window with the name of the model, the address of the server and a green dot](../images/server.webp){ width="712" height="562" loading=lazy }
 /// caption
 Connected
 ///

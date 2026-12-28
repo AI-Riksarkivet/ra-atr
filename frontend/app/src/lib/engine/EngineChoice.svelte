@@ -1,18 +1,26 @@
 <script lang="ts">
-	// The choice of what reads: a model that runs in this browser, by how well it goes with this computer, each with what it
-	// gives and what it costs; or a server with a graphics card of the person's own.
-	import { StatusMark, type StatusMarkTone } from '@ui-kit/core/status-mark';
+	// The choice of what reads: a model that runs in this browser, by the pages that it was made for, each with what it
+	// takes on this computer; or a server with a graphics card of the person's own.
+	import { Badge } from '@ui-kit/core/badge';
+	import { StatusMark } from '@ui-kit/core/status-mark';
 	import * as ToggleGroup from '@ui-kit/core/toggle-group';
 	import { cn } from '@ui-kit/core/utils';
-	import { Check } from '@lucide/svelte';
+	import { Check, ExternalLink } from '@lucide/svelte';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { megabytes } from '#lib/amounts.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
+	import { tip } from '#lib/ui/tips/index.ts';
 	import { engine } from './engine.svelte.ts';
-	import { BROWSER_ENGINES, type BrowserEngine } from './engines.ts';
+	import { ENGINES_BY_KIND, type BrowserEngine } from './engines.ts';
 	import EngineState from './EngineState.svelte';
-	import { adviceOn, memoryInWords, paceInWords, verdictInWords } from './fit-in-words.ts';
-	import { byFit, fitOf, type Computer, type Verdict } from './fit.ts';
+	import {
+		adviceOn,
+		computerInWords,
+		paceInShort,
+		paceInWords,
+		verdictInWords,
+	} from './fit-in-words.ts';
+	import { aboutComputer, fitOf, verdictOn } from './fit.ts';
 	import OwnServer from './OwnServer.svelte';
 	import { reading } from './reading.svelte.ts';
 
@@ -23,16 +31,8 @@
 		manages?: boolean;
 	} = $props();
 
-	const TONES: Readonly<Record<Verdict, StatusMarkTone>> = {
-		card: 'success',
-		builtIn: 'warning',
-		processor: 'warning',
-		memory: 'warning',
-		phone: 'warning',
-		insecure: 'neutral',
-		noWebGpu: 'neutral',
-		noCard: 'neutral',
-	};
+	/** The mark of the choice, the model, how long it takes for a page, and how large it is to download. */
+	const COLUMNS = 'grid grid-cols-[1rem_minmax(0,1fr)_6rem_8rem] gap-x-3 px-3';
 
 	const name = $props.id();
 	const locale = $derived(getLocale());
@@ -65,92 +65,136 @@
 		<fieldset class="flex min-w-0 flex-col gap-4">
 			<legend class="sr-only">{t('engine.title')}</legend>
 			{#if computer}
-				{#each byFit(BROWSER_ENGINES, computer) as { verdict, models } (verdict)}
-					{const heading = $derived(`${name}-${verdict}`)}
-					{const advice = $derived(adviceOn(verdict))}
-					<div
-						class="flex flex-col gap-2"
-						role="group"
-						aria-labelledby={heading}
-						data-fit={verdict}
-					>
-						<div class="flex items-start gap-2 text-sm">
-							<StatusMark tone={TONES[verdict]} class="mt-1.5" />
+				<div class="flex flex-col gap-2 text-sm">
+					{#each aboutComputer(computer) as verdict (verdict)}
+						{const advice = $derived(adviceOn(verdict))}
+						<div class="flex items-start gap-2" data-computer={verdict}>
+							<StatusMark tone={verdict === 'card' ? 'success' : 'warning'} class="mt-1.5" />
 							<div class="flex min-w-0 flex-col gap-0.5 text-pretty">
-								<p id={heading}>{verdictInWords(verdict, computer)}</p>
+								<p>{computerInWords(verdict, computer)}</p>
 								{#if advice}<p class="text-muted-foreground text-xs">{advice}</p>{/if}
 							</div>
 						</div>
-						{@render choices(models, computer)}
-					</div>
-				{/each}
-			{:else}
-				{@render choices(BROWSER_ENGINES)}
+					{/each}
+				</div>
 			{/if}
+			{#each ENGINES_BY_KIND as { kind, models }, i (kind)}
+				{const heading = $derived(`${name}-${kind}`)}
+				<div class="flex flex-col gap-1.5" role="group" aria-labelledby={heading}>
+					<div class={cn(COLUMNS, 'items-baseline')}>
+						<h3
+							id={heading}
+							class={['text-sm font-medium', i === 0 ? 'col-span-2' : 'col-span-full']}
+						>
+							{t(`kind.${kind}`)}
+						</h3>
+						{#if i === 0}
+							<!-- Each figure says it for itself to whoever does not see the columns. -->
+							<span class="text-muted-foreground text-xs" aria-hidden="true"
+								>{t('engine.time')}</span
+							>
+							<span class="text-muted-foreground text-xs" aria-hidden="true"
+								>{t('engine.size')}</span
+							>
+						{/if}
+					</div>
+					<div class="divide-border flex flex-col divide-y overflow-hidden rounded-lg border">
+						{#each models as model (model.id)}{@render choice(model)}{/each}
+					</div>
+				</div>
+			{/each}
 		</fieldset>
 	{/if}
 </div>
 
-{#snippet choices(models: readonly BrowserEngine[], computer?: Computer)}
-	<div class="divide-border flex flex-col divide-y overflow-hidden rounded-lg border">
-		{#each models as model (model.id)}
-			{const isChosen = $derived(model.id === engine.id)}
-			{const on = $derived(computer && fitOf(model, computer).on)}
-			<!-- What there is to do about the chosen one stands in its place, and not in its label. -->
-			<div
-				class={cn(
-					'relative flex min-w-0 scroll-my-3 flex-col transition-[background-color,box-shadow] duration-(--duration-fast)',
-					'has-checked:bg-secondary/70 has-checked:shadow-[inset_2px_0_0_0_var(--primary)]',
-					'has-[input:focus-visible]:ring-ring has-[input:focus-visible]:z-10 has-[input:focus-visible]:ring-2',
-				)}
-				{@attach isChosen && bringIntoView}
+{#snippet choice(model: BrowserEngine)}
+	{const isChosen = $derived(model.id === engine.id)}
+	{const on = $derived(computer && fitOf(model, computer).on)}
+	{const id = $derived(`${name}-${model.id}`)}
+	<!-- What there is to do about the chosen one stands in its place, and not in its label. -->
+	<div
+		class={cn(
+			'relative flex min-w-0 scroll-my-3 flex-col transition-[background-color,box-shadow] duration-(--duration-fast)',
+			'has-checked:bg-secondary/70 has-checked:shadow-[inset_2px_0_0_0_var(--primary)]',
+			'has-[input:focus-visible]:ring-ring has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-inset',
+		)}
+		{@attach isChosen && bringIntoView}
+	>
+		<label
+			class={cn(
+				COLUMNS,
+				'not-has-checked:hover:bg-accent/70 cursor-pointer gap-y-0.5 py-2.5',
+				'has-disabled:text-muted-foreground has-disabled:cursor-default has-disabled:hover:bg-transparent',
+			)}
+		>
+			<input
+				type="radio"
+				class="mt-0.5 size-4 outline-none"
+				{name}
+				value={model.id}
+				disabled={on === null || !reading.mayChange}
+				checked={isChosen}
+				onchange={() => choose(model)}
+				aria-labelledby="{id}-name"
+				aria-describedby="{id}-costs {id}-about"
+				data-engine-choice={model.id}
+			/>
+			<span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+				<span id="{id}-name" class="font-medium">{model.name[locale]}</span>
+				{#if model.isAdvised && on}<Badge>{t('engine.advised')}</Badge>{/if}
+			</span>
+			<span
+				id="{id}-costs"
+				class="col-span-2 grid grid-cols-subgrid text-xs leading-5 tabular-nums"
 			>
-				<label
-					class={cn(
-						'not-has-checked:hover:bg-accent/70 flex cursor-pointer flex-col gap-0.5 px-3 py-2.5',
-						'has-disabled:text-muted-foreground has-disabled:cursor-default has-disabled:hover:bg-transparent',
-					)}
-				>
-					<input
-						type="radio"
-						class="sr-only"
-						{name}
-						value={model.id}
-						disabled={on === null || !reading.mayChange}
-						checked={isChosen}
-						onchange={() => choose(model)}
-						data-engine-choice={model.id}
-					/>
-					<span class="flex items-baseline justify-between gap-3">
-						<span class="min-w-0 text-sm"
-							>{model.name[locale]}
-							<span class="text-muted-foreground">{model.reads[locale]}</span></span
-						>
-						<span
-							class="text-muted-foreground flex shrink-0 items-center gap-1 text-xs tabular-nums"
-						>
-							{#if engine.kept.has(model.id)}
-								<Check class="size-3.5" />{t('engine.kept')}
-							{:else}
-								{const size = $derived(megabytes(model.megabytes, locale))}
-								{engine.former.has(model.id) ? t('engine.former', { size }) : size}
-							{/if}
-						</span>
+				{#if on === null}
+					<span class="text-muted-foreground col-span-2">{t('fit.needsCard')}</span>
+				{:else}
+					<span class="flex items-center gap-1.5">
+						{#if computer}
+							{const verdict = $derived(verdictOn(model, computer))}
+							<StatusMark size="sm" tone={verdict === 'card' ? 'success' : 'warning'} />
+							<span
+								{...tip(
+									[verdictInWords(verdict, computer), paceInWords(model, computer)]
+										.filter(Boolean)
+										.join('. '),
+								)}
+								><span class="sr-only">{t('engine.time')}: </span>{paceInShort(
+									model,
+									computer,
+								)}</span
+							>
+						{/if}
 					</span>
-					<span class="text-muted-foreground text-xs text-pretty"
-						>{model.about[locale]} {computer && on && paceInWords(model, computer)}</span
-					>
-					{#if isChosen && on}
-						<span class="text-muted-foreground flex flex-wrap gap-x-3 pt-1 text-xs">
-							<span>{t(`engine.gives.${model.gives}`)}</span>
-							<span>{memoryInWords(model, on)}</span>
-						</span>
-					{/if}
-				</label>
-				{#if isChosen && on !== null}
-					<div class="px-3 pb-3"><EngineState {manages} /></div>
+					<span class="flex items-center gap-1">
+						{#if engine.kept.has(model.id)}
+							<Check class="size-3.5" />{t('engine.kept')}
+						{:else}
+							{const size = $derived(megabytes(model.megabytes, locale))}
+							<span class="sr-only">{t('engine.size')}: </span>
+							{engine.former.has(model.id) ? t('engine.former', { size }) : size}
+						{/if}
+					</span>
 				{/if}
-			</div>
-		{/each}
+			</span>
+			<span class="text-muted-foreground col-span-3 col-start-2 text-xs text-pretty">
+				<span id="{id}-about">{model.about[locale]}</span>
+				<a
+					class="hover:text-foreground focus-visible:ring-ring inline-flex items-center gap-0.5 rounded-xs whitespace-nowrap underline underline-offset-4 outline-none focus-visible:ring-2"
+					href="https://huggingface.co/{model.repo}"
+					target="_blank"
+					rel="noreferrer"
+					{...tip(t('engine.more.about'))}
+					data-model-page
+					>{t('engine.more')}<ExternalLink class="size-3" aria-hidden="true" /><span class="sr-only"
+						>{` ${model.name[locale]}, ${t('opensNewTab')}`}</span
+					></a
+				>
+			</span>
+		</label>
+		{#if isChosen && on}
+			<div class="pr-3 pb-3 pl-10"><EngineState {manages} /></div>
+		{/if}
 	</div>
 {/snippet}
