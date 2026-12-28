@@ -11,6 +11,26 @@ const shown = (blocks: readonly Block[]) => blocks.map(({ cls, lines }) => [cls,
 const TITLE = [0.1, 0.05, 0.9, 0.1];
 const TEXT = [0.1, 0.2, 0.9, 0.4];
 
+/** The page as ra-atr asks a model of any maker for it (`regions.ts`). */
+const AS_ASKED = {
+	regions: [
+		{ kind: 'Title', box: [100, 50, 900, 100], lines: ['# Protokoll'] },
+		{
+			kind: 'Text',
+			box: [100, 200, 900, 400],
+			lines: ['Närvarande vid sammanträdet<sup>1</sup>', 'herr *Lind* och herr Ek.'],
+		},
+		{
+			kind: 'Table',
+			box: [100, 500, 900, 800],
+			rows: [
+				['År', 'Summa'],
+				['1734', '12'],
+			],
+		},
+	],
+};
+
 /** One page as each model writes it: a title, a text of two lines and a table. */
 const FORMS: Record<string, string> = {
 	'a page reader of this project': `<x_0.1><y_0.05>Protokoll<x_0.9><y_0.1><class_Title><x_0.1><y_0.2>Närvarande vid sammanträdet<sup>1</sup>
@@ -75,6 +95,8 @@ herr Lind och herr Ek.</text>
 		.replaceAll('":', '": ')
 		.replaceAll(',"', ', "')
 		.replaceAll(/,(?=\d)/g, ', '),
+	'a model that is asked for regions': JSON.stringify(AS_ASKED),
+	'a model that is asked for regions, on lines of their own,': `\`\`\`json\n${JSON.stringify(AS_ASKED, null, 2)}\n\`\`\``,
 };
 /** The size of the picture, in whose pixels one of them counts. */
 const SIZE = { width: 2000, height: 3000 };
@@ -467,6 +489,36 @@ describe('a region', () => {
 		);
 	});
 
+	it('has the rows of a table among other lines, where nothing says its place', () => {
+		const regions = [
+			{ kind: 'Text', lines: ['ett', 'två'] },
+			{
+				kind: 'Table',
+				rows: [
+					['a', 'b\nc'],
+					['d', 'e'],
+				],
+			},
+			{ kind: 'Text', lines: ['tre'] },
+		];
+		expect(read(JSON.stringify({ regions }), region)).toEqual([
+			{
+				cls: 'Text',
+				box: [0, 0, 1, 1],
+				isOpen: false,
+				lines: ['ett', 'två', 'a\tb c', 'd\te', 'tre'],
+			},
+		]);
+	});
+
+	it('has a block without a place on all of the picture, beside one that has its own', () => {
+		const blocks = read('Rubrik\n\n![text](0,0,1000,500) ett', region);
+		expect(blocks.map(({ box }) => box)).toEqual([
+			[0, 0, 1, 1],
+			[0, 0, 1, 0.5],
+		]);
+	});
+
 	it('has every character where the model wrote it', () => {
 		const answer = 'Ett.\n\nTvå **tre**.';
 		const [block] = blocksIn(answer, { finish: 'stop', ...region });
@@ -480,6 +532,8 @@ describe('a region', () => {
 });
 
 describe('an answer that did not end by itself', () => {
+	const LISTED = '{"kind": "Text", "box": [1, 1, 9, 9], "lines": [';
+
 	it('is without what it says again and again', () => {
 		const again = 'och de måtte, at de kunne, ';
 		const answer = `Först detta, ${again.repeat(200)}och de`;
@@ -495,11 +549,19 @@ describe('an answer that did not end by itself', () => {
 		(again) => {
 			const written = `Kyrkans räkning ${again.repeat(6000 / again.length)}`;
 			const began = performance.now();
-			for (const answer of [written, `<x_0.1><y_0.1>${written}`]) splitBlocks(answer);
+			for (const answer of [written, `<x_0.1><y_0.1>${written}`, `${LISTED}"${written}`])
+				splitBlocks(answer);
 			// It takes some thousandths of a second. With one careless expression it took six seconds.
 			expect(performance.now() - began).toBeLessThan(1000);
 		},
 	);
+
+	it('holds nothing up where it begins one region after the other without end', () => {
+		const began = performance.now();
+		splitBlocks(LISTED.repeat(2500));
+		// Some hundredths of a second. It took three seconds while each was looked through to the end of the answer.
+		expect(performance.now() - began).toBeLessThan(1000);
+	});
 
 	it('is open at its end', () => {
 		const answer =

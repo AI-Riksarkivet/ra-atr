@@ -3,9 +3,8 @@
  * that header in its own way. The ways that are known are those of answers that models gave to real pages, which are not
  * always those that their descriptions show.
  */
-import type { Size } from '@ra-atr/document';
-import { classOf } from './classes.ts';
-import type { Body, Box, Found } from './found.ts';
+import { asHeading, classOf } from './classes.ts';
+import { type Body, boxOf, type Found } from './found.ts';
 import { inOurMarks, left } from './markdown.ts';
 import { gone, only } from './marks.ts';
 import { plainBlocks } from './plain.ts';
@@ -27,8 +26,8 @@ type Ends = readonly [text: number, block: number];
 interface Way {
 	/** A header, with its `kind` and its `box`. */
 	header: RegExp;
-	/** How far its numbers count across a page; unset: they are pixels of the picture. */
-	across?: number;
+	/** How far its numbers count across a page. */
+	across: number;
 	/** A header that is only begun, at the end of an answer. */
 	begun?: RegExp;
 	/** Where a block with a mark at its end ends; undefined while that has not come. Unset: at the next header. */
@@ -39,8 +38,6 @@ interface Way {
 	isInText?: boolean;
 	/** The text without what only this way of writing has. As long as it was. */
 	bare?: (text: string, header?: Header) => string;
-	/** What stands between two blocks is no text. */
-	isTight?: boolean;
 	className?: (header: Header) => string | undefined;
 }
 
@@ -143,31 +140,6 @@ const HTML: Way = {
 	},
 };
 
-const ESCAPES: Readonly<Record<string, string>> = { n: '\n', t: '\t', r: ' ', b: ' ', f: ' ' };
-
-/** `{"bbox": [139, 144, 721, 171], "category": "Text", "text": "The text"}`: dots.ocr. */
-const JSON_LIST: Way = {
-	header: new RegExp(
-		String.raw`\{\s*"bbox"\s*:\s*\[\s*(?<box>${NUMBERS})\s*\]\s*,\s*"category"\s*:\s*"(?<kind>[^"\n]*)"\s*(?:,\s*"text"\s*:\s*"|\})`,
-		'g',
-	),
-	endOf(answer, { mark, end }) {
-		if (mark.endsWith('}')) return [end, end];
-		const text = /(?:[^"\\]|\\[\s\S])*"/y;
-		text.lastIndex = end;
-		return text.test(answer) ? [text.lastIndex - 1, text.lastIndex] : undefined;
-	},
-	bare: (text) =>
-		text
-			.replace(/\\(?:u([\da-f]{4})|([^u]))/gi, (all: string, code?: string, sign?: string) =>
-				(code ? String.fromCharCode(Number.parseInt(code, 16)) : (ESCAPES[sign!] ?? sign!)).concat(
-					gone(all.slice(1)),
-				),
-			)
-			.replace(/\\(?:u[\da-f]{0,3})?$/i, gone),
-	isTight: true,
-};
-
 const WAYS: readonly Way[] = [
 	LIKE_PICTURES,
 	BY_REFERENCE,
@@ -175,13 +147,11 @@ const WAYS: readonly Way[] = [
 	FORKED,
 	IN_TOKENS,
 	DOCTAGS,
-	JSON_LIST,
 	HTML,
 ];
 
 /** Pages with nothing on them. */
 const EMPTY = /^blank[-_ ]?page$/i;
-const HEADING = /^\s*(#{1,6})\s/;
 
 function headerOf({ 0: mark, index: at, groups }: RegExpExecArray): Header {
 	const { kind, box } = groups as { kind: string; box: string };
@@ -189,31 +159,11 @@ function headerOf({ 0: mark, index: at, groups }: RegExpExecArray): Header {
 	return { kind, mark, at, end: at + mark.length, numbers };
 }
 
-/** The box around all that the numbers say; null for too few of them, or for pixels of a picture that is not known. */
-function boxOf(numbers: readonly number[], across?: number, size?: Size): Box | null {
-	const of = across ? { width: across, height: across } : size;
-	if (numbers.length < 4 || !of) return null;
-	const [x, y] = [0, 1].map((side) => numbers.filter((_, i) => i % 2 === side)) as [
-		number[],
-		number[],
-	];
-	const share = (value: number, all: number) => Math.min(1, Math.max(0, value / all));
-	return [
-		share(Math.min(...x), of.width),
-		share(Math.min(...y), of.height),
-		share(Math.max(...x), of.width),
-		share(Math.max(...y), of.height),
-	];
-}
-
-/**
- * The blocks of an answer with headers; null for one that has none. `isOpen`: the model is still writing, or did not end.
- * `size`: that of the picture which it was given.
- */
-export function headedBlocks(answer: string, isOpen: boolean, size?: Size): Found[] | null {
+/** The blocks of an answer with headers; null for one that has none. `isOpen`: the model is still writing, or did not end. */
+export function headedBlocks(answer: string, isOpen: boolean): Found[] | null {
 	const way = WAYS.find(({ header }) => answer.search(header) >= 0);
 	if (!way) return null;
-	const { across, begun, endOf, isInside, isInText, bare = (text) => text, isTight } = way;
+	const { across, begun, endOf, isInside, isInText, bare = (text) => text } = way;
 	const headers = Array.from(answer.matchAll(way.header), headerOf);
 	const start = isOpen && begun ? answer.search(begun) : -1;
 	/** Where the last block ends as far as it is written: before a header that is only begun. */
@@ -229,7 +179,6 @@ export function headedBlocks(answer: string, isOpen: boolean, size?: Size): Foun
 		return { text, placeOf: (at) => own.placeOf(placeOf(at)) };
 	};
 	const addBeside = (to: number, goesOn: boolean): void => {
-		if (isTight) return;
 		const from = taken;
 		for (const block of plainBlocks(bare(answer.slice(from, to)), goesOn)) {
 			const { text, placeOf } = block.body;
@@ -246,15 +195,11 @@ export function headedBlocks(answer: string, isOpen: boolean, size?: Size): Foun
 		taken = blockEnd;
 		const goesOn = isOpen && !ends && !next;
 		const body = bodyOf(header, Math.max(textEnd, header.end), goesOn);
-		let cls = (way.className ?? (({ kind }) => classOf(kind)))(header) ?? header.kind;
+		const cls = (way.className ?? (({ kind }) => classOf(kind)))(header) ?? header.kind;
 		if (EMPTY.test(cls)) continue;
-		// Some call every heading a title, and others none: how large it is says its mark.
-		const heading = /^(?:Title|Section-header)$/.test(cls) && HEADING.exec(body.text)?.[1];
-		if (heading && heading !== '#') cls = 'Section-header';
-		else if (heading && !blocks.some((block) => block.cls === 'Title')) cls = 'Title';
 		blocks.push({
-			cls,
-			box: boxOf(header.numbers, across, size),
+			cls: asHeading(cls, body.text, blocks),
+			box: boxOf(header.numbers, across),
 			isOpen: goesOn,
 			body,
 		});

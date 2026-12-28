@@ -81,23 +81,79 @@ describe('hasRunAwayOnPage', () => {
 		OTSL: (...rows) => rows.map((cells) => `<fcel>${cells.join('<fcel>')}`).join('<nl>'),
 		Markdown: (...rows) => rows.map((cells) => `| ${cells.join(' | ')} |`).join('\n'),
 	};
+	/** A region in the form that we ask for, as far as it is written. */
+	const region = (value: object, space?: number): string =>
+		JSON.stringify(
+			{ regions: [{ kind: 'Text', box: [1, 2, 3, 4], ...value }] },
+			null,
+			space,
+		).replace(/[\s\]}]+$/, '');
 
-	it.each(Object.entries(ways))(
+	it.each([
+		...Object.entries(ways),
+		...Object.entries(ways).map(
+			([name, write]) =>
+				[
+					`${name}, in JSON`,
+					(...rows: string[][]) =>
+						JSON.stringify([{ bbox: [1, 2, 3, 4], category: 'Table', text: write(...rows) }]),
+				] as const,
+		),
+		['the form that we ask for', (...rows: string[][]) => region({ rows })] as const,
+		['that form, a line for each cell', (...rows: string[][]) => region({ rows }, 2)] as const,
+	])(
 		'tells one that writes a row of a table without end, though no two of its cells are alike: %s',
 		(_, write) => {
 			const names = ['Lucia', '3'];
-			for (const text of [
-				write,
-				(...rows: string[][]) => JSON.stringify({ text: write(...rows) }),
-			]) {
-				expect(hasRunAwayOnPage(text(names, written(MOST_CELLS)))).toBe(false);
-				expect(hasRunAwayOnPage(text(names, written(MOST_CELLS + 2)))).toBe(true);
-				// As many cells in rows that end.
-				const rows = Array.from({ length: 30 }, (_, row) => written(9, row));
-				expect(hasRunAwayOnPage(text(...rows))).toBe(false);
-			}
+			expect(hasRunAwayOnPage(write(names, written(MOST_CELLS)))).toBe(false);
+			expect(hasRunAwayOnPage(write(names, written(MOST_CELLS + 2)))).toBe(true);
+			// As many cells in rows that end.
+			const rows = Array.from({ length: 30 }, (_, row) => written(9, row));
+			expect(hasRunAwayOnPage(write(...rows))).toBe(false);
 		},
 	);
+
+	it.each([undefined, 2])(
+		'tells one that writes empty lines without end, as some do for a picture (space: %s)',
+		(space) => {
+			const empty = (count: number) => Array.from({ length: count }, () => '');
+			const lines = (count: number) => region({ lines: ['Hur sover du?', ...empty(count)] }, space);
+			expect(hasRunAwayOnPage(lines(MOST_CELLS))).toBe(false);
+			expect(hasRunAwayOnPage(lines(MOST_CELLS + 1))).toBe(true);
+			// A form that nobody filled in has as many empty cells.
+			const rows = Array.from({ length: 60 }, () => empty(5));
+			expect(hasRunAwayOnPage(region({ rows }, space))).toBe(false);
+		},
+	);
+
+	it.each([undefined, 2])(
+		'leaves a region all of its lines and rows, whatever is written in them (space: %s)',
+		(space) => {
+			const many = (write: (i: number) => string) =>
+				Array.from({ length: 300 }, (_, i) => write(i));
+			const list = ['Förteckning, [struket] 1889', ...many((i) => `${i}. Per Olsson nr ${7 * i}`)];
+			expect(hasRunAwayOnPage(region({ lines: list }, space))).toBe(false);
+			const bars = many((i) => `${i} | ${7 * i}`).map((cell) => ['Lars', cell]);
+			expect(hasRunAwayOnPage(region({ rows: bars }, space))).toBe(false);
+			// As often as in any other form: how far a line is moved in makes none longer.
+			const ditto = Array.from({ length: 40 }, () => ['dito', '', '', '', '', '', '', '', '', '']);
+			expect(hasRunAwayOnPage(region({ rows: ditto }, space))).toBe(false);
+		},
+	);
+
+	it.each(['\n', ' ', '\n\n', '  \n'])('tells one that writes nothing but blanks: %j', (blank) => {
+		// Between two regions a server that holds the model to the form lets it do that as long as it likes.
+		for (const text of ['Protokoll', `${region({ lines: ['Protokoll'] })}]},`]) {
+			expect(hasRunAwayOnPage(text + blank.repeat(60))).toBe(false);
+			expect(hasRunAwayOnPage(text + blank.repeat(600))).toBe(true);
+			expect(hasRunAwayOnPage(`${text}${blank.repeat(600)}x`)).toBe(false);
+		}
+	});
+
+	it('takes no names in quotation marks for a list', () => {
+		const names = Array.from({ length: 120 }, (_, i) => `"Lars ${i}","Nora ${7 * i}",`);
+		expect(hasRunAwayOnPage(`Namn, [oläsligt]\n${names.join('\n')}`)).toBe(false);
+	});
 
 	it('takes the signs of a table in a text for what they are there', () => {
 		const names = Array.from({ length: 300 }, (_, i) => `Item ${i} Lars`).join(' & ');

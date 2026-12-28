@@ -1,4 +1,5 @@
 /** What other models call the blocks of a page, by the names of the page readers' classes. */
+import type { Found } from './found.ts';
 
 const NAMES: Readonly<Record<string, string>> = {
 	Title: 'title doc-title document-title h1',
@@ -34,3 +35,17 @@ export const classOf = (kind: string): string | undefined =>
 			.replace(/[\s_]+/g, '-')
 			.replace(/\+$|-level-\d+$/, ''),
 	);
+
+const HEADING = /^\s*(#{1,6})\s/;
+
+/** The class of a block with a heading's mark. Some call every heading a title, and others none: the mark says how large. */
+export function asHeading(
+	cls: string,
+	text: string,
+	before: readonly Pick<Found, 'cls'>[],
+): string {
+	const mark = /^(?:Title|Section-header)$/.test(cls) && HEADING.exec(text)?.[1];
+	if (!mark) return cls;
+	if (mark !== '#') return 'Section-header';
+	return before.some((block) => block.cls === 'Title') ? cls : 'Title';
+}

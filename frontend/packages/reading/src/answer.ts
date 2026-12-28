@@ -3,13 +3,15 @@
  * itself shows which one it is: nobody has to say it, and a person may change what a model is asked.
  *
  * - The page readers of this project: a corner, the text, the other corner and the class (`dialect.ts`).
- * - Others that say where they read: a header for each block, and then its text (`headed.ts`).
+ * - Others that say where they read: a header for each block, and then its text (`headed.ts`), or an object in JSON
+ *   (`json.ts`). In that form any other model is asked for it (`regions.ts`).
  * - All others: only the text (`plain.ts`).
  */
 import type { Size } from '@ra-atr/document';
 import { dialectBlocks, isDialect } from './dialect.ts';
 import type { Box, Found } from './found.ts';
 import { headedBlocks } from './headed.ts';
+import { jsonBlocks } from './json.ts';
 import { keptOf } from './loops.ts';
 import type { Placed } from './marks.ts';
 import { plainBlocks } from './plain.ts';
@@ -43,10 +45,16 @@ export interface Written extends Omit<Found, 'body'> {
 
 const ALL: Box = [0, 0, 1, 1];
 
-/** Blocks without places as one, over the whole of the picture. */
+/** What the model thought before it answered, where the server does not keep that apart. */
+const THOUGHT = /^[\s\S]*?<\/think(?:ing)?>/;
+const THINKS = /^\s*<think/;
+
+/** The blocks of a region: those without a place as one, over the whole of the picture. */
 function together(blocks: readonly Found[], asTable?: boolean): Found[] {
 	const [first] = blocks;
-	if (!first || blocks.some(({ box, start }) => box || start)) return [...blocks];
+	if (!first) return [];
+	if (blocks.some(({ box, start }) => box || start))
+		return blocks.map((block) => (block.box || block.start ? block : { ...block, box: ALL }));
 	const starts: number[] = [];
 	let text = '';
 	for (const { body } of blocks) {
@@ -72,15 +80,18 @@ function together(blocks: readonly Found[], asTable?: boolean): Found[] {
 export function blocksIn(answer: string, about: About = {}): Written[] {
 	const { finish, size, isRegion, asTable } = about;
 	const isOpen = finish !== 'stop';
-	const kept = finish === 'length' ? answer.slice(0, keptOf(answer)) : answer;
+	const all = finish === 'length' ? answer.slice(0, keptOf(answer)) : answer;
+	const from = THOUGHT.exec(all)?.[0].length ?? 0;
+	const kept = all.slice(from);
+	if (isOpen && THINKS.test(kept)) return [];
 	const found = isDialect(kept)
 		? dialectBlocks(kept)
-		: (headedBlocks(kept, isOpen, size) ?? plainBlocks(kept, isOpen));
+		: (jsonBlocks(kept, isOpen, size) ?? headedBlocks(kept, isOpen) ?? plainBlocks(kept, isOpen));
 	return (isRegion ? together(found, asTable) : found).map(({ body, ...block }) => ({
 		...block,
 		lines: textLines(body.text, block.cls, block.isOpen).map(({ text, at }) => ({
 			text,
-			at: at.map((place) => (place < 0 ? place : body.placeOf(place))),
+			at: at.map((place) => (place < 0 ? place : from + body.placeOf(place))),
 		})),
 	}));
 }

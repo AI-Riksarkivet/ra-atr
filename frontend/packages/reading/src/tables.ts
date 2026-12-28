@@ -4,7 +4,8 @@
  * - LaTeX's `tabular`, which the page readers write: `&` between the cells of a row and `\\` at its end;
  * - HTML, with merged cells;
  * - OTSL, a token before every cell (`<fcel>`, `<ecel>`, …) and `<nl>` at a row's end;
- * - Markdown, `|` around every cell and a row of dashes under the first one.
+ * - Markdown, `|` around every cell and a row of dashes under the first one;
+ * - JSON, a list for each row (`json.ts`), with a sign of ours before each cell.
  *
  * A cell that is merged over several stands at the first of them, and the others are empty.
  */
@@ -23,6 +24,12 @@ export interface Tables {
 }
 
 type Read = (table: string) => { bare: string; rows: (Part | null)[][] };
+
+/** Before the first cell of a row and before each other one: signs that no model can write in JSON, and no page has. */
+export const NEW_ROW = '\u001E';
+export const NEW_CELL = '\u001F';
+/** Its rows are all in one line. */
+const SEPARATED = new RegExp(`(${NEW_ROW})([^\\n]*)`, 'g');
 
 const BRACES = String.raw`\{(?:[^{}]|\{[^{}]*\})*\}`;
 /** The mark at a table's end. Some name the columns behind it once more. */
@@ -207,6 +214,18 @@ const piped: Read = (table) => {
 	return { bare: table, rows };
 };
 
+const separated: Read = (table) => {
+	let from = 0;
+	const rows = table.split(NEW_ROW).map((row) =>
+		row.split(NEW_CELL).map((cell): Part => {
+			const part = [from, from + cell.length] as const;
+			from += cell.length + 1;
+			return part;
+		}),
+	);
+	return { bare: table, rows };
+};
+
 /**
  * The tables that `pattern` finds in a text, each behind the mark it begins with, and the lines around them. `goesOn`:
  * what shows that a table goes on behind its end.
@@ -245,6 +264,7 @@ function around(text: string, pattern: RegExp, read: Read, goesOn?: RegExp): Tab
 
 /** A text's tables and the lines around them. `known`: it is a table, whatever it is written in. */
 export function tablesIn(text: string, known: boolean): Tables {
+	if (text.includes(NEW_ROW)) return around(text, SEPARATED, separated);
 	if (text.search(TABULAR) >= 0) return around(text, TABULAR, tabular, GOES_ON);
 	if (text.search(HTML) >= 0) return around(text, HTML, html);
 	if (text.search(OTSL) >= 0) return around(text, /()([\s\S]+)/g, otsl);

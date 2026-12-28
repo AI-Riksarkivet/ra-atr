@@ -5,9 +5,6 @@
 import type { Body, Found } from './found.ts';
 import { inOurMarks } from './markdown.ts';
 
-/** What the model thought before it answered, where the server does not keep that apart. */
-const THOUGHT = /^[\s\S]*?<\/think(?:ing)?>/;
-const THINKS = /^\s*<think/;
 /** What some say of a page before its text, a line for each thing. */
 const FRONT = /^\s*---[^\S\n]*\n(?:[\w-]+[^\S\n]*:.*\n)+---[^\S\n]*(?:\n|$)/;
 const FRONT_BEGUN = /^\s*---[^\S\n]*\n(?:[\w-]+[^\S\n]*:.*\n)*(?:[\w-]*(?:[^\S\n]*:.*)?|-{1,3})$/;
@@ -16,12 +13,6 @@ const FRONT_BEGUN = /^\s*---[^\S\n]*\n(?:[\w-]+[^\S\n]*:.*\n)*(?:[\w-]*(?:[^\S\n
  * a lone word, as long as nothing else has followed.
  */
 const MAY_BE_MARK = /^\s*(?:`{3}\w*\s+)?(?:[<[{!`-][^\n]{0,100}|[a-z_]{1,20}(?:\[[\d\s,[\]]*)?)$/;
-
-/** Where the text of the page begins. */
-function startOf(answer: string): number {
-	const thought = THOUGHT.exec(answer)?.[0].length ?? 0;
-	return thought + (FRONT.exec(answer.slice(thought))?.[0].length ?? 0);
-}
 
 /** Tables and formulas with their marks, whatever lines are in them. */
 const WHOLE =
@@ -82,9 +73,9 @@ function partsOf(text: string): Part[] {
 
 /** `isOpen`: the model is still writing, or did not end. */
 export function plainBlocks(answer: string, isOpen: boolean): Found[] {
-	const start = startOf(answer);
+	const start = FRONT.exec(answer)?.[0].length ?? 0;
 	const written = answer.slice(start);
-	if (isOpen && [THINKS, FRONT_BEGUN, MAY_BE_MARK].some((begun) => begun.test(written))) return [];
+	if (isOpen && [FRONT_BEGUN, MAY_BE_MARK].some((begun) => begun.test(written))) return [];
 	const { text: all, placeOf } = inOurMarks(written, isOpen);
 	const text = isOpen ? all.replace(ITEM_BEGUN, '') : all;
 	const parts = partsOf(text);

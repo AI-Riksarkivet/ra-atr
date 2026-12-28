@@ -5,6 +5,7 @@
  *
  * Only a text that did not end by itself is to be cut: a clerk may well write "dito dito dito".
  */
+import { linesOf, type Region, regionsIn } from './json.ts';
 import { MOST_CELLS } from './tables.ts';
 
 /** The longest piece that is looked for, in characters, and the fewest that all its copies together have. */
@@ -21,6 +22,8 @@ const RUN_AWAY = 11;
 const PAGE_COPIES = 6;
 const PAGE_LETTERS = 3000;
 const PAGE_MARKS = 8000;
+/** More blanks than this follow one another nowhere, however far a line in JSON is moved in. */
+const MOST_BLANKS = 500;
 
 /** Where the first copy of what the text ends in begins and ends, or null: it does not end in so many copies. */
 function firstCopy(
@@ -46,10 +49,7 @@ function firstCopy(
 /** Whether the model that is writing this line has run away. */
 export const hasRunAway = (text: string): boolean => firstCopy(text, RUN_AWAY) !== null;
 
-/**
- * How many cells the row has that is being written, in whichever way the model writes tables. In JSON a line ends with the
- * two signs `\\n`.
- */
+/** How many cells the row has that is being written, in whichever way the model writes tables. */
 function cellsBegun(text: string): number {
 	const after = (marks: readonly string[], cell: RegExp): number => {
 		const from = Math.max(0, ...marks.map((mark) => text.lastIndexOf(mark)));
@@ -63,14 +63,26 @@ function cellsBegun(text: string): number {
 		after(['<tr'], /<t[dh]\b/g),
 		after(['<nl>'], /<(?:[felux]cel|[cr]hed)>/g),
 		// A bar stands before the first cell, too. Those of a mark such as `<|Text|>` are none.
-		after(['\n', '\\n'], /(?<!<)\|(?!>)/g) - 1,
+		after(['\n'], /(?<!<)\|(?!>)/g) - 1,
 	);
 }
 
+/** And in the list that a region in JSON has: of its lines only the empty ones count that nothing follows. */
+function begunIn(answer: string, region: Region): number {
+	if (region.isTable) return region.rows.at(-1)?.length ?? 0;
+	const lines = linesOf(answer, region).join('\n').split('\n');
+	const empty = lines.length - 1 - lines.findLastIndex((line) => line.trim() !== '');
+	return Math.max(empty, cellsBegun(lines.join('\n')));
+}
+
 /** Whether the model that is writing this page has. */
-export function hasRunAwayOnPage(text: string): boolean {
+export function hasRunAwayOnPage(answer: string): boolean {
+	if (answer.length - answer.trimEnd().length > MOST_BLANKS) return true;
+	const region = regionsIn(answer).at(-1);
 	// Its cells need not be alike: it has lost its place in the table.
-	if (cellsBegun(text) > MOST_CELLS) return true;
+	if ((region ? begunIn(answer, region) : cellsBegun(answer)) > MOST_CELLS) return true;
+	// How far a line is moved in makes nothing longer.
+	const text = answer.replace(/\n[^\S\n]+/g, '\n');
 	const copy = firstCopy(text, PAGE_COPIES, PAGE_LETTERS);
 	if (!copy) return false;
 	const says = text.slice(copy.from, copy.to).replace(/^[^<>]*>|<[^<>]*>?/g, '');
