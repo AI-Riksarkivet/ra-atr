@@ -43,7 +43,8 @@
 	const cells = $derived(cellsOf(piecesOf(line, [], marked), line.text.split('\t').length));
 </script>
 
-{#snippet divider()}<span class="text-muted-foreground/60 px-1.5">│</span>{/snippet}
+<!-- Between two cells the line may be broken, before it is in a word. -->
+{#snippet divider()}<span class="text-muted-foreground/60 px-1.5">│</span><wbr />{/snippet}
 
 <span class="wrap-anywhere whitespace-pre-wrap"
 	>{#each cells as pieces, i (i)}{#if i > 0}{@render divider()}{/if}{#each pieces as { text, apart, word, placed }, j (j)}{#if apart || placed}<svelte:element
