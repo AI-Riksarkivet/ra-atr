@@ -1,21 +1,14 @@
 # Getting Started
 
-ra-atr is two programs that you can use on their own:
-
-- **The app** opens scans, reads them and shows the text beside the picture. It reads with a model on your own computer, or
-  on a server that you connect.
-- **The [MCP server](mcp.md)** lets an assistant such as Claude read scans. It is not part of the app, and always needs a
-  model server.
+ra-atr opens scans, reads them and shows the text beside the picture. It reads with a model on your own computer, or on a
+server that you connect.
 
 ``` mermaid
 flowchart LR
   you([You]) --> app[The app]
-  assistant([An assistant]) --> mcp[The MCP server]
   app --> here[A model on<br>your computer]
   app --> server[A model server<br>such as vLLM]
-  mcp --> server
   app -.->|scans| archive[(Riksarkivet)]
-  mcp -.->|scans| archive
 ```
 
 The same app runs in three places. In all of them, volumes, text and models stay on the computer of whoever uses it.
@@ -72,10 +65,6 @@ what to do when yours does not.
 A server with a graphics card can read instead of the browser. [A Server That Reads](server.md) sets one up with vLLM.
 [Other Reading Models](other-models.md) tells what llama.cpp, Ollama and models of other makers can do.
 
-### In a Chat
-
-An assistant such as Claude can have scans read, and show them in the chat. See [In a Chat](mcp.md).
-
 ### Search Backend
 
 Searching the archive's catalogue, and saving text to a server, need a search backend at `localhost:8000`. Without one
@@ -114,7 +103,6 @@ The models and the pages stay in your browser there too.
 | `make setup` | Install the frontend's packages and, with prek, the git hooks |
 | `make dev` | Start frontend dev server |
 | `make build` | Production build |
-| `make mcp` | Build the [MCP server](mcp.md) as one file |
 | `make desktop` | Build the [desktop app](desktop.md) and its installer for this computer (needs Rust) |
 | `make desktop-dev` | Start the desktop app on the dev server (needs Rust) |
 | `make desktop-check` | Check the format of the desktop app's Rust code, lint it and test it (needs Rust) |

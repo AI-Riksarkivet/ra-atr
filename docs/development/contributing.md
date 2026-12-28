@@ -37,7 +37,7 @@ what `git diff --stat docs/images` names before you commit it. One picture is ta
 `uv run tools/docs-pictures/take.py gallery`; without a name it takes all.
 
 Some pictures need a graphics card, downloaded models or a model server. The script leaves them out and says what it needs:
-see its `--help`. Three were taken by hand: `chat`, `window` and `dashboard`.
+see its `--help`. Two were taken by hand: `window` and `dashboard`.
 
 Every picture shows the example pages that come with the app. Do not put other scans into the repository.
 

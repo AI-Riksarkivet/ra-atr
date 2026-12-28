@@ -14,9 +14,6 @@ flowchart LR
   app --> endpoint[Model server]
   app --> archive[(Riksarkivet's<br>pictures)]
   app -.-> backend[Search backend]
-  mcp[MCP server] --> endpoint
-  mcp --> archive
-  assistant([An assistant]) --> mcp
 ```
 
 The frontend alone is a complete app: it needs no server of ours, and keeps everything on the person's computer.
@@ -26,7 +23,6 @@ The frontend alone is a complete app: it needs no server of ours, and keeps ever
 | Service | Technology | Port | Purpose |
 |---------|-----------|------|---------|
 | Frontend | SvelteKit 3 + ONNX Runtime Web | 5173 | The app, and the models that run in the browser |
-| MCP server | TypeScript on Bun | 3001 | Reads scans for an assistant: see [MCP Server](mcp.md) (optional) |
 | Backend | FastAPI + LanceDB | 8000 | Catalog search, transcription storage (optional) |
 | Page reader's endpoint | Any server with OpenAI's API, such as vLLM, llama.cpp or Ollama | — | Models that read a whole page, on a server (optional) |
 | Model endpoint | Any server that speaks the [workbench's model protocol](https://github.com/AI-Riksarkivet/workbench/blob/main/docs/model-protocol.md) | — | Any other model on a server, the line models among them (optional) |

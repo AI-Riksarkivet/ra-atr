@@ -34,7 +34,7 @@ make dev     # Start frontend dev server at http://localhost:5173
 - [Using ra-atr](https://AI-Riksarkivet.github.io/ra-atr/getting-started/using/)
 - [On your graphics card](https://AI-Riksarkivet.github.io/ra-atr/getting-started/webgpu/) — which browsers can use it, and what to do when yours does not
 - [A server that reads](https://AI-Riksarkivet.github.io/ra-atr/getting-started/server/) — set one up with vLLM, or use [other reading models](https://AI-Riksarkivet.github.io/ra-atr/getting-started/other-models/) with llama.cpp or Ollama
-- [In a chat](https://AI-Riksarkivet.github.io/ra-atr/getting-started/mcp/) and [on the desktop](https://AI-Riksarkivet.github.io/ra-atr/getting-started/desktop/)
+- [On the desktop](https://AI-Riksarkivet.github.io/ra-atr/getting-started/desktop/)
 - [Adding a model](https://AI-Riksarkivet.github.io/ra-atr/development/adding-a-model/)
 - [Architecture](https://AI-Riksarkivet.github.io/ra-atr/architecture/)
 
@@ -53,7 +53,6 @@ make dev     # Start frontend dev server at http://localhost:5173
 - **Export** — Word, Excel, searchable PDF, plain text, Markdown, ALTO, PAGE, hOCR, TEI, CSV and JSON
 - **For everyone** — Swedish and English, light, dark and high contrast, everything by keyboard
 - **As a desktop app** — with Tauri, for Windows, macOS and Linux
-- **In a chat** — an [MCP server](https://AI-Riksarkivet.github.io/ra-atr/getting-started/mcp/) lets an assistant such as Claude read scans, and shows the page beside its text there
 
 ## HTR Pipeline
 

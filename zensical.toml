@@ -16,7 +16,6 @@ nav = [
     { "On Your Graphics Card (WebGPU)" = "getting-started/webgpu.md" },
     { "A Server That Reads (vLLM)" = "getting-started/server.md" },
     { "Other Reading Models" = "getting-started/other-models.md" },
-    { "In a Chat (MCP)" = "getting-started/mcp.md" },
     { "Desktop App" = "getting-started/desktop.md" },
     { "Configuration" = "getting-started/configuration.md" },
     { "Telemetry" = "getting-started/telemetry.md" },
@@ -24,7 +23,6 @@ nav = [
   { "Development" = [
     { "Architecture" = "architecture/index.md" },
     { "Frontend" = "architecture/frontend.md" },
-    { "MCP Server" = "architecture/mcp.md" },
     { "Adding a Model" = "development/adding-a-model.md" },
     { "Contributing" = "development/contributing.md" },
   ]},

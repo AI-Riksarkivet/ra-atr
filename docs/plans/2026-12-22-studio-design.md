@@ -57,7 +57,7 @@ What such a server would have given, a person gets in another way, or not here:
 | A volume is read while nobody looks | Each page is kept as soon as it is read, the computer is kept awake meanwhile, and what is left is read at the next visit. On a connected server a page takes a second or two |
 | The volume is there on every computer | It is saved as one file, with its pictures, text and corrections, and opened on the other computer |
 | Several people work on one volume | Not here. Projects, reviewers and agreement are the workbench's |
-| Other programs have pages read | An assistant asks the [MCP server](2026-12-25-mcp-design.md), which keeps nothing either. Others ask the model's server themselves, which speaks a public interface (see below). What was read here, they get as ALTO, PAGE XML, TEI or JSON |
+| Other programs have pages read | An assistant asks the [MCP server](../../frontend/packages/mcp/DESIGN.md), which keeps nothing either. Others ask the model's server themselves, which speaks a public interface (see below). What was read here, they get as ALTO, PAGE XML, TEI or JSON |
 
 Should this be taken up again, the places for it are there: `reading` would hand its wishes to the service, and `library`
 would get a second shelf beside IndexedDB. The pages, the gallery, the viewer and the exports know of neither.
@@ -99,7 +99,7 @@ macOS 26, and Windows' web view is Edge's engine; the app has not been tried on 
 
 - A place that trains or hosts models. It asks them.
 - An annotation tool. Correcting a line is here; projects, reviewers and agreement are the workbench's.
-- A chat about documents. An assistant has pages read through the [MCP server](2026-12-25-mcp-design.md), in the program
+- A chat about documents. An assistant has pages read through the [MCP server](../../frontend/packages/mcp/DESIGN.md), in the program
   the person already uses.
 
 ## What is not known

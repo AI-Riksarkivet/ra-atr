@@ -261,9 +261,6 @@ by the minute, and can switch it off while nobody uses it. A card with 24 GB (NV
 An endpoint that has switched itself off answers `502` until it runs again, which can take minutes. Until then ra-atr says
 that the server cannot read right now.
 
-[ra-atr's MCP server](mcp.md) is no browser. It could use an endpoint that asks for a Hugging Face token, with that token as
-`RA_ATR_MODEL_KEY`.
-
 ## Other kinds of server
 
 ra-atr asks what answers at an address, and takes any of three kinds:

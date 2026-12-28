@@ -1,8 +1,8 @@
 # MCP Server
 
 `frontend/packages/mcp` (`@ra-atr/mcp`) reads scans for an assistant, over the
-[Model Context Protocol](https://modelcontextprotocol.io). How it is used is in [In a Chat](../getting-started/mcp.md), and
-why it is as it is in [the design](https://github.com/AI-Riksarkivet/ra-atr/blob/main/docs/plans/2026-12-25-mcp-design.md).
+[Model Context Protocol](https://modelcontextprotocol.io). How it is used is in [the README](README.md), and
+why it is as it is in [the design](DESIGN.md).
 
 It runs on Bun, from its sources or as one executable, and is built on the official SDK (`@modelcontextprotocol/server`).
 It speaks over its input and output with a client that started it, or over HTTP. Between two calls it keeps only which
@@ -10,7 +10,7 @@ readers are open in chats, in memory.
 
 ## A call
 
-``` mermaid
+```mermaid
 sequenceDiagram
   participant A as Assistant
   participant S as MCP server
@@ -25,13 +25,13 @@ sequenceDiagram
   S-->>A: the text, with [?] behind doubtful words
 ```
 
-| File in `src/` | What it does in a call |
-|---|---|
-| `scans.ts` | Finds out whose scan it is: Riksarkivet's, or a picture in a folder |
-| `read.ts` | Leads through the steps. `finder.ts` says which pages a scan shows |
-| `model-server.ts` | Asks the model server |
-| `reading.ts` | Writes the text for the assistant |
-| `wire.ts` | Packs the reading itself, for the app |
+| File in `src/`    | What it does in a call                                              |
+| ----------------- | ------------------------------------------------------------------- |
+| `scans.ts`        | Finds out whose scan it is: Riksarkivet's, or a picture in a folder |
+| `read.ts`         | Leads through the steps. `finder.ts` says which pages a scan shows  |
+| `model-server.ts` | Asks the model server                                               |
+| `reading.ts`      | Writes the text for the assistant                                   |
+| `wire.ts`         | Packs the reading itself, for the app                               |
 
 The assistant gets the text alone (`content`). What only the app needs, such as the places of the words, goes beside it in
 `_meta`, and only to a client that shows apps or does not say. It is not in `structuredContent`, because some clients
@@ -43,15 +43,15 @@ Pictures from a folder and from a person's hands are worked on with `Bun.Image` 
 What can go wrong is said in words that an assistant can act on or pass on (`refusal.ts`). Only an error that nobody
 foresaw is logged; the assistant is told that there was one.
 
-| Tool | Who calls it | |
-|---|---|---|
-| `read_page` | the assistant, the app | Reads a scan, or one side of it |
-| `list_scans` | the assistant | Which scans a volume has, or which pictures the folders have |
-| `open_reader` | the assistant, the person | Opens the app with nothing in it |
-| `show_in_reader` | the assistant | Shows a place in a reader that is open, or changes what is drawn there |
-| `read_picture` | the app | Reads a picture that was dropped or pasted into it |
-| `page_picture` | the app | Hands over a page's picture in pieces, if the chat keeps the app from fetching it |
-| `what_to_show` | the app | Asks what the assistant wants shown |
+| Tool             | Who calls it              |                                                                                   |
+| ---------------- | ------------------------- | --------------------------------------------------------------------------------- |
+| `read_page`      | the assistant, the app    | Reads a scan, or one side of it                                                   |
+| `list_scans`     | the assistant             | Which scans a volume has, or which pictures the folders have                      |
+| `open_reader`    | the assistant, the person | Opens the app with nothing in it                                                  |
+| `show_in_reader` | the assistant             | Shows a place in a reader that is open, or changes what is drawn there            |
+| `read_picture`   | the app                   | Reads a picture that was dropped or pasted into it                                |
+| `page_picture`   | the app                   | Hands over a page's picture in pieces, if the chat keeps the app from fetching it |
+| `what_to_show`   | the app                   | Asks what the assistant wants shown                                               |
 
 A client that says what it can do, and does not name apps, gets the first two. So does every client if the server was built
 without its app.
@@ -76,14 +76,14 @@ A chat shows it in a closed frame, and that sets rules which the big app does no
 `view/chat.svelte.ts` is the only file that knows the chat; `view/session.svelte.ts` holds what is shown. What the person
 clicks or marks is told to the chat's model with their next message (`telling.ts`, `choice.ts`).
 
-`open_reader` takes no arguments and is declared as an *entry point*, so a chat can offer it to the person as a button. That
+`open_reader` takes no arguments and is declared as an _entry point_, so a chat can offer it to the person as a button. That
 is a draft of the Apps extension; the project's own test chat has it.
 
 ### Showing something in an open reader
 
 A chat passes no message from a server to an app. So the app asks:
 
-``` mermaid
+```mermaid
 sequenceDiagram
   participant A as Assistant
   participant S as MCP server
@@ -113,11 +113,11 @@ sequenceDiagram
   into a folder and nobody writes to it any more. It reads that off the files' times, so it needs no memory of what it has
   told.
 - `telemetry.ts` marks the parts of a call, and `exporting.ts` sends them, if whoever runs the server wants that: see
-  [Telemetry](../getting-started/telemetry.md#the-mcp-server).
+  [Telemetry](README.md#telemetry).
 
 ## Change it
 
-``` bash
+```bash
 cd frontend/packages/mcp
 bun run build                    # The app for the chat
 bun src/main.ts --help           # The server, from its sources
@@ -128,7 +128,7 @@ bun run compile                  # dist/ra-atr-mcp, the executable
 Look at a change in the [MCP Inspector](https://github.com/modelcontextprotocol/inspector), which shows the app as a chat
 does. These are its checks for a script:
 
-``` bash
+```bash
 npx @modelcontextprotocol/inspector --cli dist/ra-atr-mcp --method tools/list --strict
 npx @modelcontextprotocol/inspector --cli dist/ra-atr-mcp --method skills/list --verify --require-digests
 ```

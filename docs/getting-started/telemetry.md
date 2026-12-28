@@ -141,25 +141,6 @@ one says how many those were (`ra_atr.left_out`).
 
 A collector that browsers send to directly also sees their network addresses, as every web server does.
 
-## The MCP server
-
-[ra-atr's MCP server](mcp.md) takes the same variables, except `RA_ATR_OTEL_ASK_FIRST`: it has nobody to ask, since only
-whoever runs it can switch it on. It sends straight to the collector, as `ra-atr-mcp`.
-
-| Span | |
-|---|---|
-| `tools/call read_page` and so on | One for each call. If the client sends a trace context, the call belongs to the client's trace |
-| `find scan`, `connect model server`, `find pages`, `get picture`, `read page` | The parts of a call. `read page` has the attributes that the app's has, and the model's name in `gen_ai.request.model` |
-
-It also sends a metric of its own, `mcp.server.operation.duration`: how long calls take, by tool and by `error.type`. Leave
-the tool `what_to_show` out when you work with it. An open reader asks with it for up to 25 seconds, over and over, whether
-the assistant wants something shown, so a long call is no slow one.
-
-It sends no logs, and never which scan was asked for, what was read, or the text of an error. Errors that it cannot explain
-are in its own output. All others are told to the assistant.
-
-The collector below takes all of this. The dashboard shows the app only.
-
 ## Collect it
 
 `telemetry/` in the repository has what the other end needs:

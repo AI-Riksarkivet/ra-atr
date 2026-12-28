@@ -9,7 +9,7 @@ make dev      # Start dev server at http://localhost:5173
 make fmt      # Format the frontend in place
 make quality  # Types, lint, format, unused code
 make test     # Unit tests
-make mcp      # Build the MCP server as one file
+make mcp      # Build the MCP server as one file (on hold)
 make deploy   # Build and deploy to HF Space
 ```
 
@@ -103,7 +103,7 @@ In `frontend/packages/reading/src/`, which knows nothing of a browser window:
 - `finder.ts`: which pages a scan shows
 - `archive.ts`: volumes and pictures of Riksarkivet's
 
-The MCP server's modules are in [MCP Server](../docs/architecture/mcp.md).
+The MCP server's modules are in [its own page](../frontend/packages/mcp/ARCHITECTURE.md). It is on hold.
 
 ## Common Tasks
 

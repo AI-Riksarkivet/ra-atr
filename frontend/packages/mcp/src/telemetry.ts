@@ -2,8 +2,8 @@
  * What whoever runs the server can be told of a call: the parts of its work, how long each took and how it ended. The MCP
  * library tells of the calls themselves. All of it goes nowhere unless they ask for it (exporting.ts).
  *
- * What was asked for and what was read stay here, and so do names of files, codes of volumes and addresses:
- * docs/getting-started/telemetry.md says what is told.
+ * What was asked for and what was read stay here, and so do names of files, codes of volumes and addresses: README.md
+ * says what is told.
  */
 import { SpanStatusCode, trace, type Attributes } from '@opentelemetry/api';
 import { ArchiveError, EndpointError } from '@ra-atr/reading';

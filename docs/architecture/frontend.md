@@ -15,7 +15,7 @@ frontend/
 ├── app/                     # ra-atr, the app
 └── packages/
     ├── document/            # @ra-atr/document: a page with what was read on it, and the files it is written to and read from
-    ├── mcp/                 # @ra-atr/mcp: reads scans for an assistant, and shows them in its chat (see MCP Server)
+    ├── mcp/                 # @ra-atr/mcp: a trial beside the app, on hold: see its README
     ├── reading/             # @ra-atr/reading: asking a server, understanding its answer, which pages a scan shows
     └── page-viewer/         # @ra-atr/page-viewer: a page and what was read on it, drawn with WebGPU
 ```
@@ -442,11 +442,10 @@ interface can point at a word. No second model does this: the decoder's own atte
 ## Where a word is
 
 The interface can show any word on the page, whichever model read it. A model says at most about where it looked, and a
-line detector only where the line is, so the words are laid on the page's **ink**
-(`packages/reading/src/word-places/`): where the lines run, where the white between the words is, and then the cheapest way
-to cut a line's ink into the words that its text says there are. It is done when a page is read or opened, and again for a
-line that has been corrected. It takes 0.3 to 0.5 seconds for a page of text, and 2 for a dense ledger. A worker does it in
-the app; the [reader in a chat](mcp.md#the-app) has none, and does it in steps with the page drawn in between.
+line detector only where the line is, so the words are laid on the page's **ink** (`packages/reading/src/word-places/`):
+where the lines run, where the white between the words is, and then the cheapest way to cut a line's ink into the words
+that its text says there are. It is done when a page is read or opened, and again for a line that has been corrected. It
+takes 0.3 to 0.5 seconds for a page of text, and 2 for a dense ledger. A worker does it.
 
 Print needs more than that, as Nemotron writes a paragraph as one line, however many rows it has:
 
@@ -767,11 +766,10 @@ A printed page can have five hundred lines. The first sixty rows are drawn at on
 that (`firstRows`), and a row gets its tools when it is pointed at, chosen or has the keyboard: all at once would hold the
 window for the better part of a second each time such a page is turned to.
 
-**There is one search** (`packages/document/src/search.ts`) for a page, the gallery, the catalogue, the reader in the chat
-and the assistant's tools. It goes through the text itself and needs no index. In a volume of 888 read pages each letter
-that is typed holds the window for 20 to 70 milliseconds, and the first one, before which every page's text is made ready,
-for a quarter of a second. A region is searched as running text, so that a word is found over the end of its line, and a
-table row by row.
+**There is one search** (`packages/document/src/search.ts`) for a page, the gallery and the catalogue. It goes through
+the text itself and needs no index. In a volume of 888 read pages each letter that is typed holds the window for 20 to
+70 milliseconds, and the first one, before which every page's text is made ready, for a quarter of a second. A region is
+searched as running text, so that a word is found over the end of its line, and a table row by row.
 
 Old spellings are found by rules (`spelling.ts`). They bring a word down to what *kvarn*, *qwarn* and *quarn* have in
 common, and that is compared. Similar words (`alike.ts`) differ from it in one or two letters. Both were measured on 757
