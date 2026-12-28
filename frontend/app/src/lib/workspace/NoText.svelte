@@ -71,11 +71,7 @@
 			<!-- Its place is kept, so that nothing moves when it comes and goes. -->
 			<div class="mt-2 h-1.5 w-48">
 				{#if takenIn}
-					<Progress
-						value={100 * takenIn.share}
-						segments={24}
-						aria-label={t('reader.readStep.vision')}
-					/>
+					<Progress value={100 * takenIn.share} segments={24} aria-label={reading.stepOf(page)} />
 				{/if}
 			</div>
 		</Empty.Header>

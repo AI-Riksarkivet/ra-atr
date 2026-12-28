@@ -1156,6 +1156,7 @@ const translations = {
 	},
 	'reader.readStep.prepare': { en: 'Preparing the picture', sv: 'Förbereder bilden' },
 	'reader.readStep.vision': { en: 'Looking at the page', sv: 'Tittar på sidan' },
+	'reader.readStep.vision.region': { en: 'Looking at the region', sv: 'Tittar på regionen' },
 	'reader.readStep.write': { en: 'Writing', sv: 'Skriver' },
 	'download.title': { en: 'Download {name}?', sv: 'Ladda ner {name}?' },
 	'download.body': {

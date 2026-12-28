@@ -2402,6 +2402,24 @@ describe('what is told of a page while it is read', () => {
 		]);
 	});
 
+	it.each([
+		['page', () => reading.readPage(pages[0], true), 'Looking at the page'],
+		[
+			'region',
+			() => reading.readRegion(pages[0], { x: 0, y: 0, w: 100, h: 100 }),
+			'Looking at the region',
+		],
+	])('is that the model looks at the %s, where that is what it reads', async (_, ask, said) => {
+		Object.assign(engine.blocks.client, { state: { step: 'vision' } });
+		const look = async () => void told.push([reading.stepOf(pages[0])]);
+		vi.spyOn(engine.blocks, 'readDocument').mockImplementation(look);
+		vi.spyOn(engine.blocks, 'readRegion').mockImplementation(look);
+		ask();
+		await vi.waitUntil(() => !reading.busy);
+		Object.assign(engine.blocks.client, { state: {} });
+		expect(told).toEqual([[said]]);
+	});
+
 	it('is whether a server has begun to write it, whatever text it had before', async () => {
 		const [page] = pages;
 		engine.id = 'endpoint';

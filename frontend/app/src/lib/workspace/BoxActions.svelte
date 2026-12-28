@@ -7,6 +7,7 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
 	import type { ImageDocument } from '#lib/types.ts';
+	import { tip } from '#lib/ui/tips/index.ts';
 	import { canBeTable, readBlock, readLine } from './read.ts';
 
 	let {
@@ -26,6 +27,7 @@
 	const line = $derived(page.lines.find(({ id }) => id === target.line));
 	/** Its text is that of another box: the person may want to know what is in this one. */
 	const isBehind = $derived((line ?? group)?.reshaped);
+	const again = $derived(t(line ? 'line.again' : 'block.again'));
 
 	async function read(asTable?: boolean): Promise<void> {
 		if (line) await readLine(page, line);
@@ -38,7 +40,7 @@
 	<Button
 		variant={isBehind ? 'default' : 'ghost'}
 		size={isBehind ? 'xs' : 'icon-xs'}
-		aria-label={t(line ? 'line.again' : 'block.again')}
+		{...isBehind ? tip(again) : { 'aria-label': again }}
 		onclick={() => read()}
 		data-action="read-box"><ScanText />{isBehind ? t('read.again') : ''}</Button
 	>

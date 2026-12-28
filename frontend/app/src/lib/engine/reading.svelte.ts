@@ -262,8 +262,10 @@ class Reading {
 		}
 		const { step } = engine.blocks.client.state;
 		if (step === 'prepare') return t('reader.readStep.prepare');
-		// The model takes in the whole page at once before the first word.
-		return t(step === 'decode' ? 'reader.readStep.write' : 'reader.readStep.vision');
+		if (step === 'decode') return t('reader.readStep.write');
+		// The model takes in all that it is to read at once before the first word.
+		const isPart = this.#now.some((wish) => wish.page === page && wish.rect);
+		return t(isPart ? 'reader.readStep.vision.region' : 'reader.readStep.vision');
 	}
 
 	/**
