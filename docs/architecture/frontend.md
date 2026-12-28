@@ -363,19 +363,29 @@ A server may have [a model of other makers](../getting-started/other-models.md).
 
 **How it is asked** goes by its name (`manners.ts`): its makers' own words where the app knows them, else a general prompt.
 Many of these models write nonsense if they are asked in words that they were not trained with. The person sees the prompt
-under "Read with" and can write another (`engine/Prompt.svelte`), which `engine/remembered.ts` keeps for that model.
+under "Read with" and can write another (`engine/PromptField.svelte`), which `engine/remembered.ts` keeps for that model.
+What a person has chosen is one value from there to the text that comes of it (`OwnPrompt`): the reader says what it
+asked, the reading keeps it, and so two texts of the same model can be told apart (`promptInWords` in `text-names.ts`). A
+table that is read as one is asked for in words made for tables, so its reading keeps none.
 
 **How it answers** is recognised from the answer itself, never from the name:
 
 | The answer | Is taken apart by |
 |---|---|
 | Blocks between two corners with a class, as Swemotron-HTR and Nemotron write them | `dialect.ts` |
-| Blocks with a header that says what they are and where: special tokens, DocTags, HTML with `data-bbox`, a list in JSON | `headed.ts` |
+| Blocks with a header that says what they are and where: special tokens, DocTags, HTML with `data-bbox` | `headed.ts` |
+| An object in JSON for each region: what dots.ocr writes, and the app's own form | `json.ts` |
 | Text or Markdown, without places | `plain.ts` |
 
 All of them give the same blocks. `markdown.ts` brings what stands in them into the signs that `text.ts` reads, and
 `classes.ts` the names of their kinds to our 15 classes.
 
+- **The app's own form** is for models that it does not know (`regions.ts`). They give the text alone, unless a person
+  asks for regions. Then the words behind the prompt describe the form, and `response_format` has it as a JSON schema for
+  servers that can hold a model to it. Both are in [the guide](../getting-started/other-models.md#ask-for-regions). What a
+  region is and where it stands come before its text, so its box is drawn while the text is still being written. The
+  answer is therefore read as it comes, sign by sign (`json.ts`). One that breaks off keeps the regions that it had, and
+  it may have a fault that `JSON.parse` would stop at.
 - **A model of ours under a name that says nothing** is found out by asking: Swemotron-HTR and Nemotron answer an empty
   picture with a corner. That is done once, after a person has connected the server, because a server like Ollama loads
   the model for it.

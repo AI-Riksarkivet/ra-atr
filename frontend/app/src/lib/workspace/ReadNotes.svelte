@@ -9,8 +9,16 @@
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { ImageDocument, PageRead } from '#lib/types.ts';
+	import { tip } from '#lib/ui/tips/index.ts';
 	import type { Note } from './read-notes.ts';
-	import { readLine, readPage, readRegion, readSmaller } from './read.ts';
+	import {
+		canGiveRegions,
+		readByRegions,
+		readLine,
+		readPage,
+		readRegion,
+		readSmaller,
+	} from './read.ts';
 
 	let { page, notes }: { page: ImageDocument; notes: readonly Note[] } = $props();
 
@@ -67,9 +75,19 @@
 			{t('reader.status.scaled', { n: note.side })}
 		</p>
 	{:else if note.kind === 'placeless'}
-		<p class="text-muted-foreground text-xs text-pretty" data-read-status="placeless">
-			{t('reader.status.placeless')}
-		</p>
+		<div class="flex flex-col items-start gap-2" data-read-status="placeless">
+			<p class="text-muted-foreground text-xs text-pretty">{t('reader.status.placeless')}</p>
+			{#if !note.wasAsked && canGiveRegions()}
+				<Button
+					size="xs"
+					variant="secondary"
+					disabled={reading.busy}
+					{...tip(t('regions.about'))}
+					onclick={() => void readByRegions(page)}
+					data-action="read-regions">{t('read.regions')}</Button
+				>
+			{/if}
+		</div>
 	{:else}
 		<Alert.Root variant="warning" size="sm" data-read-status={note.kind}>
 			<Alert.Description>{t(`reader.status.${note.kind}`)}</Alert.Description>

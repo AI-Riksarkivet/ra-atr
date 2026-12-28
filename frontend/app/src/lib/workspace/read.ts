@@ -69,6 +69,18 @@ export async function readPage(page: ImageDocument, whole = false): Promise<void
 	if (await mayDownload()) reading.readPage(page, whole);
 }
 
+/**
+ * Whether the model that reads can be asked to say where on the page its text stands: a model on a person's server that
+ * the app does not know. One that it knows has a form of its own.
+ */
+export const canGiveRegions = (): boolean => !!engine.asked && !engine.asked.usual.isKnown;
+
+/** Read a page again with the regions of its text, which the model is asked for from now on. */
+export async function readByRegions(page: ImageDocument): Promise<void> {
+	engine.askForRegions(true);
+	await readPage(page);
+}
+
 /** Read a page, or the region of it, that was too large for the graphics card, at the size that fits. */
 export async function readSmaller(page: ImageDocument, read: PageRead): Promise<void> {
 	const lines = read.whole ? [] : givingWay(page, read.rect).lines;

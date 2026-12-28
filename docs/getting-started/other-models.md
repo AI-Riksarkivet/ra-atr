@@ -27,7 +27,7 @@ vLLM 0.34.0.
 | [`ibm-granite/granite-docling-258M`](https://huggingface.co/ibm-granite/granite-docling-258M) | 0.5 GB | Apache 2.0 | 99.4 % | Yes |
 | [`datalab-to/surya-ocr-2.5`](https://huggingface.co/datalab-to/surya-ocr-2.5) | 1.4 GB | OpenRAIL, limited | 99.6 % | Yes |
 | [`datalab-to/chandra-ocr-2`](https://huggingface.co/datalab-to/chandra-ocr-2) | 10.6 GB | OpenRAIL, limited | 99.4 % | Yes |
-| [`Qwen/Qwen3.5-4B`](https://huggingface.co/Qwen/Qwen3.5-4B) | 9.3 GB | Apache 2.0 | 99.6 % | No |
+| [`Qwen/Qwen3.5-4B`](https://huggingface.co/Qwen/Qwen3.5-4B) | 9.3 GB | Apache 2.0 | 99.6 % | [If asked](#ask-for-regions) |
 | [`lightonai/LightOnOCR-2-1B`](https://huggingface.co/lightonai/LightOnOCR-2-1B) | 2.0 GB | Apache 2.0 | 99.5 % | No |
 | [`zai-org/GLM-OCR`](https://huggingface.co/zai-org/GLM-OCR) | 2.7 GB | MIT | 94.9 % | No |
 | [`allenai/olmOCR-2-7B-1025-FP8`](https://huggingface.co/allenai/olmOCR-2-7B-1025-FP8) | 10.1 GB | Apache 2.0 | 94.8 % | No |
@@ -117,6 +117,151 @@ browser, for this model.
 /// caption
 LightOnOCR-3 is asked with a single word
 ///
+
+To try other words on a page that has been read, press the arrow beside **Read again** and choose **Read with another
+prompt**. The page gets another text and keeps the one it had, so you can
+[compare the two](using.md#compare-two-texts-of-a-page). In the list of its texts, each says what the model was asked, if
+that was not the usual prompt. Press that line to see all of it.
+
+Your prompt is for pages and regions. If you have a region read [as a table](using.md#tables), ra-atr asks most models
+in words made for tables instead.
+
+![The window Read with another prompt. In the field, the usual prompt with a sentence added at its end: Leave out the page's number. Below it the button Use the usual prompt, the switch Ask for regions, and the button Read with Qwen3.5-9B](../images/ask-regions-prompt.webp){ width="616" height="524" loading=lazy }
+/// caption
+The usual prompt, with one sentence more
+///
+
+## Ask for regions
+
+Of a model that ra-atr does not know, you get the text alone, beside a picture without boxes.
+
+Turn on **Ask for regions** below the model's name, or press **Read again with regions** beside a page that it has read.
+ra-atr then asks for every heading, paragraph and table with its place, and draws them on the page as it does for other
+models.
+
+![A printed page with four boxes drawn on it, a table, two paragraphs and a heading, and beside it the same four regions with their text](../images/ask-regions.webp){ width="1080" height="680" loading=lazy }
+/// caption
+Qwen3.5-9B, asked for regions. On this page every box sits where it should
+///
+
+How good the boxes are depends on the model. We had three general models read 33 printed pages from
+[olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench), for which it is known where each word stands. Nemotron
+is there to compare with:
+
+| Model | Download | Licence | Words right | Pages with the right boxes |
+|---|---|---|---|---|
+| [Nemotron](server.md#nemotron-for-print) | 2.7 GB | OpenMDW 1.1 | 99 % | All 33 |
+| [`Qwen/Qwen3.5-9B`](https://huggingface.co/Qwen/Qwen3.5-9B) | 19.3 GB | Apache 2.0 | 99 % | 22 to 24 |
+| [`meta-models/Muse-Glimmer-1.5-30B`](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B) | 59.6 GB | Apache 2.0 | 99 % | 21 |
+| [`Qwen/Qwen3.5-4B`](https://huggingface.co/Qwen/Qwen3.5-4B) | 9.3 GB | Apache 2.0 | 98 % | 12 to 13 |
+
+**Words right** is what a model got on the middle one of the pages. The boxes of a page count as right where at least nine
+words in ten stand inside the box that the model gave for them. The two Qwen models read all pages twice.
+
+- **Look at the boxes before you rely on them.** On the other pages some of them lie beside their text, and ra-atr does not
+  notice.
+- **It takes about twice as long** as the text alone, and on some pages more than five times.
+- **Some models think before they write**, and vLLM has to know how they mark it. Muse Glimmer needs
+  `--reasoning-parser muse_glimmer`, or its thoughts stand in the text.
+
+??? note "What ra-atr asks for"
+
+    These words follow the prompt:
+
+    ``` text
+    Answer with JSON and nothing else: an object with "regions", a list with one object for each part of the page that stands by itself, such as a heading, a paragraph, a table, or a note in the margin. Each object has, in this order:
+    - "kind": one of Title, Section-header, Text, List-item, Table, Caption, Footnote, Page-header, Page-footer, Formula, Picture
+    - "box": where it stands, as [left, top, right, bottom] in whole numbers from 0 to 1000, where 1000 is the whole width or height of the picture
+    - "lines": its text, a list with one string for each line on the page. A Table has "rows" instead: a list of its rows, each a list with one string for each cell
+    ```
+
+    A JSON schema goes with them, as `response_format` in OpenAI's API. vLLM 0.34.0 and llama.cpp hold the model to it:
+
+    ``` json
+    {
+      "type": "object",
+      "properties": {
+        "regions": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "Title",
+                      "Section-header",
+                      "Text",
+                      "List-item",
+                      "Caption",
+                      "Footnote",
+                      "Page-header",
+                      "Page-footer",
+                      "Formula",
+                      "Picture"
+                    ]
+                  },
+                  "box": {
+                    "type": "array",
+                    "items": { "type": "integer", "minimum": 0, "maximum": 1000 },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "lines": { "type": "array", "items": { "type": "string" } }
+                },
+                "required": ["kind", "box", "lines"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": { "type": "string", "enum": ["Table"] },
+                  "box": {
+                    "type": "array",
+                    "items": { "type": "integer", "minimum": 0, "maximum": 1000 },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "rows": {
+                    "type": "array",
+                    "items": { "type": "array", "items": { "type": "string" } }
+                  }
+                },
+                "required": ["kind", "box", "rows"],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      },
+      "required": ["regions"],
+      "additionalProperties": false
+    }
+    ```
+
+    If a server refuses the schema, ra-atr asks with the words alone. An answer looks like this:
+
+    ``` json
+    {
+      "regions": [
+        { "kind": "Section-header", "box": [118, 92, 431, 121], "lines": ["Income and costs"] },
+        {
+          "kind": "Text",
+          "box": [118, 140, 882, 187],
+          "lines": ["The year began with a debt that had stood since", "the harvest of 1733."]
+        },
+        {
+          "kind": "Table",
+          "box": [118, 210, 882, 402],
+          "rows": [["Year", "Income", "Costs"], ["1734", "128", "96"]]
+        }
+      ]
+    }
+    ```
+
+    The place of a region comes before its text. So ra-atr can draw the box while the text is still being written.
 
 ## What is different
 

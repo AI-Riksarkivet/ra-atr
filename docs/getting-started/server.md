@@ -276,11 +276,17 @@ ra-atr asks what answers at an address, and takes any of three kinds:
 
 ### OpenAI's API
 
-ra-atr asks `/v1/models` and then `/v1/chat/completions`, with the picture and a prompt that suits the model. It asks for
-`logprobs`, from which it works out how sure the model was, and for Swemotron-HTR and Nemotron it uses `skip_special_tokens`
-and `continue_final_message` as well. If a server refuses one of the fields that a model can do without, ra-atr leaves it out
-from then on. The requests are in `frontend/packages/reading/src/endpoint.ts`, and what each model is asked in `manners.ts`
-beside it.
+ra-atr asks `/v1/models` and then `/v1/chat/completions`, with the picture and a prompt that suits the model. Besides, it
+asks for:
+
+- `logprobs`, from which it works out how sure the model was.
+- `skip_special_tokens` and `continue_final_message`, with Swemotron-HTR and Nemotron.
+- `chat_template_kwargs` and `reasoning_effort`, with a model that it does not know. They ask it to write at once, or to
+  think little before.
+- `response_format`, where such a model is [asked for regions](other-models.md#ask-for-regions).
+
+If a server refuses one of the fields that a model can do without, ra-atr leaves it out from then on. The requests are in
+`frontend/packages/reading/src/endpoint.ts`, and what each model is asked in `manners.ts` beside it.
 
 ### The model protocol
 

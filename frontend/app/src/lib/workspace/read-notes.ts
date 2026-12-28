@@ -19,8 +19,8 @@ export type Note =
 	| { kind: 'stopped' | 'incomplete' }
 	/** It was read at this size, in pixels on its longer side: the page was too large for the graphics card. */
 	| { kind: 'scaled'; side: number }
-	/** The model that read the page has not said where anything stands. */
-	| { kind: 'placeless' };
+	/** The model that read the page has not said where anything stands. `wasAsked`: it had been asked for it. */
+	| { kind: 'placeless'; wasAsked: boolean };
 
 /** It is about what reads, or where the pictures come from, and not about the page alone. */
 export const isOfReading = ({ kind }: Note): boolean => kind === 'engine' || kind === 'pictures';
@@ -67,8 +67,9 @@ export function notesOn(
 		if (reads.some((read) => read.status === cut)) notes.push({ kind: cut });
 	const side = reads.find((read) => read.scaledTo)?.scaledTo;
 	if (side) notes.push({ kind: 'scaled', side });
-	const ofPage = reads.find(({ whole, status }) => whole && status === 'done')?.id;
-	const found = groups.filter(({ readId }) => readId !== undefined && readId === ofPage);
-	if (found.length > 0 && !found.some(({ rect }) => rect)) notes.push({ kind: 'placeless' });
+	const ofPage = reads.find(({ whole, status }) => whole && status === 'done');
+	const found = groups.filter(({ readId }) => readId !== undefined && readId === ofPage?.id);
+	if (found.length > 0 && !found.some(({ rect }) => rect))
+		notes.push({ kind: 'placeless', wasAsked: !!ofPage?.prompt?.asRegions });
 	return notes;
 }

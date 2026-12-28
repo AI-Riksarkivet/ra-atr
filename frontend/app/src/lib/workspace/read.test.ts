@@ -11,6 +11,8 @@ const { engine, keptOf, reading, ask } = vi.hoisted(() => ({
 		computer: null as object | null,
 		fit: null as object | null,
 		answer: vi.fn((_: boolean) => {}),
+		asked: null as object | null,
+		askForRegions: vi.fn((_: boolean) => {}),
 	},
 	keptOf: vi.fn(async (_: string) => 'none'),
 	reading: {
@@ -32,7 +34,9 @@ vi.mock('#lib/shell/question.svelte.ts', () => ({ ask }));
 const {
 	canBeTable,
 	downloadFirst,
+	canGiveRegions,
 	readBlock,
+	readByRegions,
 	readLine,
 	readPage,
 	readPages,
@@ -69,6 +73,32 @@ beforeEach(() => {
 	Object.assign(engine, { kept: new Set(), begun: new Set() });
 	ask.mockResolvedValue(true);
 	keptOf.mockResolvedValue('none');
+});
+
+describe('a page without places', () => {
+	it('can have them from a model that nobody knows, whatever it is asked now', () => {
+		for (const own of [undefined, { words: 'Läs.' }, { asRegions: true }] as const) {
+			engine.asked = { words: 'Read', usual: { isKnown: false }, own };
+			expect(canGiveRegions()).toBe(true);
+		}
+	});
+
+	it('cannot have them from one that is known, which has a form of its own, nor from this computer', () => {
+		engine.asked = { words: 'Read', usual: { isKnown: true }, own: undefined };
+		expect(canGiveRegions()).toBe(false);
+		// A page reader of the project, wherever it runs.
+		engine.asked = null;
+		expect(canGiveRegions()).toBe(false);
+	});
+
+	it('is read again by one that is asked for them from then on', async () => {
+		const page = pageOf([{}]);
+		await readByRegions(page);
+		expect(engine.askForRegions).toHaveBeenCalledExactlyOnceWith(true);
+		const [first] = engine.askForRegions.mock.invocationCallOrder;
+		expect(reading.readPage).toHaveBeenCalledExactlyOnceWith(page, false);
+		expect(first).toBeLessThan(reading.readPage.mock.invocationCallOrder[0]);
+	});
 });
 
 describe('before a page is read', () => {

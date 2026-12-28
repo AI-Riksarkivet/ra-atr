@@ -853,6 +853,23 @@ const translations = {
 		sv: 'Tomt: modellen får bara bilden.',
 	},
 	'prompt.reset': { en: 'Use the usual prompt', sv: 'Använd den vanliga prompten' },
+	'prompt.holds': {
+		en: 'Later pages are read with this prompt, too.',
+		sv: 'Även senare sidor läses med den här prompten.',
+	},
+	'prompt.repeat': {
+		en: 'The page has been read with this prompt already.',
+		sv: 'Sidan är redan läst med den här prompten.',
+	},
+	regions: { en: 'Ask for regions', sv: 'Be om regioner' },
+	'regions.about': {
+		en: 'The model says of each part of the text what it is and where on the page it stands. This takes about twice as long, sometimes more, and small models often get the places wrong.',
+		sv: 'Modellen säger för varje del av texten vad den är och var på sidan den står. Det tar ungefär dubbelt så lång tid, ibland mer, och små modeller anger ofta fel plats.',
+	},
+	'regions.adds': {
+		en: 'The app adds how the regions are to be written down.',
+		sv: 'Appen lägger till hur regionerna ska skrivas ner.',
+	},
 	// What a text was read with, behind the name of its model
 	'prompt.quote': { en: '“{words}”', sv: '”{words}”' },
 	'prompt.picture': { en: 'the picture alone', sv: 'bara bilden' },
@@ -976,6 +993,8 @@ const translations = {
 	'read.whole': { en: 'Read the whole page', sv: 'Läs hela sidan' },
 	'read.with': { en: 'Read with {name}', sv: 'Läs med {name}' },
 	'read.other': { en: 'Read with another model', sv: 'Läs med en annan modell' },
+	'read.prompt': { en: 'Read with another prompt', sv: 'Läs med en annan prompt' },
+	'read.regions': { en: 'Read again with regions', sv: 'Läs igen med regioner' },
 	'read.download': {
 		en: 'Download the model ({size}) and read',
 		sv: 'Ladda ner modellen ({size}) och läs',

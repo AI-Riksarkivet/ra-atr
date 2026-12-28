@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { OwnPrompt } from '@ra-atr/reading';
 import type { ImageDocument, PageRead } from '#lib/types.ts';
 import { notesOn } from './read-notes.ts';
 
@@ -77,6 +78,24 @@ describe('what there is to say of a page', () => {
 		const stopped = page({ groups: [ofPage], reads: [read({ status: 'stopped' })] });
 		expect(kinds(stopped)).toEqual(['stopped']);
 		expect(kinds(page({ groups: [block] }))).toEqual([]);
+	});
+
+	it('knows whether a model that did not say where the text stands had been asked for it', () => {
+		const block = {
+			id: 'group-1',
+			name: 'Text 1',
+			lineIds: [],
+			collapsed: false,
+			readId: 'read-1',
+		};
+		const noted = (prompt?: OwnPrompt) =>
+			notesOn(page({ groups: [block], reads: [read(prompt ? { prompt } : {})] }), {
+				status: 'read',
+				phase: 'ready',
+			});
+		expect(noted()).toEqual([{ kind: 'placeless', wasAsked: false }]);
+		expect(noted({ words: 'Läs.' })).toEqual([{ kind: 'placeless', wasAsked: false }]);
+		expect(noted({ asRegions: true })).toEqual([{ kind: 'placeless', wasAsked: true }]);
 	});
 
 	it('is what could not be read, and which part of the page that was', () => {

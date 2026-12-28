@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vitest';
 import { classOf } from './classes.ts';
@@ -43,5 +44,17 @@ describe('the form of an answer by regions', () => {
 		expect(kinds.filter((kind) => classOf(kind) !== kind)).toEqual([]);
 		const named = /"kind": one of (.*)/.exec(AS_REGIONS)![1]!.split(', ');
 		expect(named.toSorted()).toEqual(kinds.toSorted());
+	});
+
+	it('is shown in the guide as it is asked for', () => {
+		const guide = readFileSync('../../../docs/getting-started/other-models.md', 'utf8');
+		const unindented = guide.replace(/^ {4}/gm, '');
+		expect(unindented).toContain(AS_REGIONS);
+		const shown = [...unindented.matchAll(/^```\s*json[^\n]*\n([\s\S]*?)\n```/gm)].map(
+			([, json]) => JSON.parse(json!) as unknown,
+		);
+		expect(shown).toContainEqual(SCHEMA);
+		// And an answer that has this form.
+		expect(shown.some((one) => fits(one))).toBe(true);
 	});
 });

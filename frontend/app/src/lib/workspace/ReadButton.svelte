@@ -4,6 +4,7 @@
 	import { Button } from '@ui-kit/core/button';
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import { ChevronDown, ScanText, Square } from '@lucide/svelte';
+	import { engine } from '#lib/engine/engine.svelte.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
@@ -90,6 +91,11 @@
 			<DropdownMenu.Item onSelect={() => engineDialog.show(page)} data-action="read-otherwise"
 				>{t('read.other')}</DropdownMenu.Item
 			>
+			{#if engine.asked}
+				<DropdownMenu.Item onSelect={() => engineDialog.showPrompt(page)} data-action="read-prompt"
+					>{t('read.prompt')}</DropdownMenu.Item
+				>
+			{/if}
 		</DropdownMenu.Content>
 	</DropdownMenu.Root>
 </div>

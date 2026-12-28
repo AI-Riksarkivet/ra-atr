@@ -11,7 +11,8 @@
 They show the example pages, which come with the app and are read already. Some need more, and are left out without it:
 
 - `--server http://localhost:8000 --key choose-a-key`: a server with Swemotron-HTR, as docs/getting-started/server.md sets
-  it up. It has to let the address of `--app` in. `prompt` wants a server with one of the other models instead.
+  it up. It has to let the address of `--app` in. `prompt` wants a server with LightOnOCR-3 instead, and `ask-regions` one
+  with a model that the app does not know, such as Qwen3.5-9B: docs/getting-started/other-models.md.
 - `--models FOLDER`: where a browser keeps the models that it downloads for these pictures, some 5 GB.
 - `--card`: the computer has a graphics card that the browser can use.
 - `--telemetry http://localhost:8080`: the app as `make telemetry` starts it.
@@ -566,25 +567,33 @@ def export(camera: Camera) -> None:
     camera.dialog()
 
 
-def read_in_print(camera: Camera, page: str, change: str, **paper: str) -> None:
-    """Print a page of this very guide, once the script `change` has taken out what is not wanted, and read its table."""
+WITHOUT_PICTURES = "document.querySelectorAll('figure').forEach((figure) => figure.remove())"
+
+
+def in_print(camera: Camera, page: str, change: str, **paper: str) -> dict[str, object]:
+    """A page of this very guide as a PDF, once the script `change` has taken out what is not wanted."""
     guide = ROOT / f"site/getting-started/{page}/index.html"
     if not guide.exists():
-        raise FileNotFoundError("The table is one of the guide's own: run `make docs-build` first")
+        raise FileNotFoundError("The page is one of the guide's own: run `make docs-build` first")
     camera.page.goto(guide.as_uri())
     camera.page.evaluate(change)
     camera.page.wait_for_timeout(1500)
     pdf = camera.page.pdf(print_background=True, **paper)
+    return {"name": "guide.pdf", "mimeType": "application/pdf", "buffer": pdf}
+
+
+def read_in_print(camera: Camera, page: str, change: str, **paper: str) -> None:
+    """Read the table of a printed page of the guide."""
+    printed = in_print(camera, page, change, **paper)
     camera.choose("print-reader")
-    camera.read({"name": "guide.pdf", "mimeType": "application/pdf", "buffer": pdf})
+    camera.read(printed)
     camera.page.locator("[data-cell]").first.wait_for(timeout=600_000)
     camera.wait_until_read()
 
 
 @shot(needs=("models", "card"))
 def table(camera: Camera) -> None:
-    without_pictures = "document.querySelectorAll('figure').forEach((figure) => figure.remove())"
-    read_in_print(camera, "webgpu", without_pictures, page_ranges="2", format="A5")
+    read_in_print(camera, "webgpu", WITHOUT_PICTURES, page_ranges="2", format="A5")
     camera.click("[data-action=filter]")
     camera.page.locator("[data-cell]", has_text="5.2 GB").first.hover()
     camera.page.wait_for_timeout(1200)
@@ -716,6 +725,28 @@ def prompt(camera: Camera) -> None:
     camera.click("[data-prompt] summary, [data-prompt] button")
     camera.settle()
     camera.dialog()
+
+
+@shot(needs=("server",))
+def ask_regions(camera: Camera) -> None:
+    """A printed page as a general model reads it that was asked for regions, and where it can be asked something else."""
+    printed = in_print(camera, "webgpu", WITHOUT_PICTURES, page_ranges="2", format="A5")
+    camera.volumes()
+    camera.connect()
+    camera.click("[data-ask-regions] [role=switch]")
+    camera.done()
+    camera.read(printed)
+    camera.wait_until_read()
+    camera.click("[data-action=filter]")
+    camera.settle()
+    camera.window()
+    camera.click("[data-read-menu]")
+    camera.click("[data-action=read-prompt]")
+    words = camera.page.locator("[data-prompt-field] textarea")
+    words.press("Control+End")
+    words.press_sequentially(" Leave out the page's number.")
+    camera.settle()
+    camera.dialog(part="prompt")
 
 
 def open_volume(camera: Camera) -> None:
