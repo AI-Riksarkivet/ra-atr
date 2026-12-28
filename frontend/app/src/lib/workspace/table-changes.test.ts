@@ -1,0 +1,227 @@
+import { describe, expect, it } from 'vitest';
+import { cellsIn } from '#lib/library/table-rows.ts';
+import { withChange, type TableChange } from './table-changes.ts';
+
+/** Rows as they are written here: `a|b|` has three cells, and the last of them is empty. */
+const rowsOf = (...texts: string[]) =>
+	texts.map((text, i) => ({
+		line: i + 1,
+		cells: cellsIn({
+			text: text.replaceAll('|', '\t'),
+			words: text
+				.split(/[|\s]+/)
+				.flatMap((word) =>
+					word ? [{ text: word, bbox: { x: 0, y: 0, w: 0, h: 0 }, certainty: 0.5 }] : [],
+				),
+		}),
+	}));
+
+/** What becomes of a table: its rows, each with the line that it is, and the cell that is chosen then. */
+function made(texts: string[], [row, cell]: [number, number], change: TableChange, usual = 3) {
+	const next = withChange(rowsOf(...texts), { row, cell }, change, usual);
+	if (!next) return null;
+	// The words go wherever their cell goes.
+	for (const { cells } of next.rows)
+		for (const { text, words } of cells)
+			expect(words.map((word) => word.text)).toEqual(text.match(/\S+/g) ?? []);
+	return [
+		next.rows.map(
+			({ line, cells }) => `${line ?? 'new'}: ${cells.map(({ text }) => text).join('|')}`,
+		),
+		[next.at.row, next.at.cell],
+	];
+}
+
+describe('the cell that is chosen then', () => {
+	it('is one that the table has, also where it is narrower than it was', () => {
+		// The only row that had so many cells has one less, or is gone.
+		expect(made(['a|b|c', 'd|e|f|g'], [1, 3], 'removeCell')).toEqual([
+			['1: a|b|c', '2: d|e|f'],
+			[1, 2],
+		]);
+		expect(made(['a|b|c', 'd|e|f|g', 'h|i|j'], [1, 3], 'removeRow')).toEqual([
+			['1: a|b|c', '3: h|i|j'],
+			[1, 2],
+		]);
+		// A cell that its row did not have.
+		expect(made(['a|b|c|d|e', 'f|g', 'h|i|j'], [2, 4], 'joinRow', 5)).toEqual([
+			['1: a|b|c|d|e', '2: f|g|h|i|j'],
+			[1, 4],
+		]);
+	});
+});
+
+describe('the rest of a row', () => {
+	it('is moved to the right, with an empty cell where it began', () => {
+		expect(made(['a|b|c', 'd|e'], [1, 1], 'moveRight')).toEqual([
+			['1: a|b|c', '2: d||e'],
+			[1, 2],
+		]);
+	});
+
+	it('takes up the empty cell at its end, where it had as many as the others', () => {
+		expect(made(['a|b|'], [0, 0], 'moveRight')).toEqual([['1: |a|b'], [0, 1]]);
+		expect(made(['a|b|c'], [0, 0], 'moveRight')).toEqual([['1: |a|b|c'], [0, 1]]);
+		// It was too long, and is as long as it was.
+		expect(made(['a|b|c|'], [0, 1], 'moveRight')).toEqual([['1: a||b|c'], [0, 2]]);
+		// It was too short, and the empty cell is one that the others have, too.
+		expect(made(['a|', 'b|c|d'], [0, 0], 'moveRight')).toEqual([
+			['1: |a|', '2: b|c|d'],
+			[0, 1],
+		]);
+	});
+
+	it('is moved to the left over an empty cell, and leaves one at the end', () => {
+		expect(made(['a||b'], [0, 2], 'moveLeft')).toEqual([['1: a|b|'], [0, 1]]);
+		// It was too long by this one.
+		expect(made(['a||b|c'], [0, 2], 'moveLeft')).toEqual([['1: a|b|c'], [0, 1]]);
+	});
+
+	it('is moved over no text, nor out of the table, and where there is nothing it stays', () => {
+		expect(made(['a|b|c'], [0, 1], 'moveLeft')).toBeNull();
+		expect(made(['a|b|c'], [0, 0], 'moveLeft')).toBeNull();
+		expect(made(['a||'], [0, 1], 'moveRight')).toBeNull();
+		// There is nothing beside the first cell.
+		expect(made(['|b|c'], [0, 0], 'moveLeft')).toBeNull();
+	});
+
+	it('is nothing where the row has no such cell', () => {
+		// It has more cells than usual, and another one has more than that.
+		const rows = ['a|b|c|d|e|f', 'g|h|i|', 'k|l|m'];
+		for (const change of ['moveRight', 'moveLeft', 'cutRow', 'splitRow', 'removeCell'] as const)
+			for (const at of [4, 5]) expect(made(rows, [1, at], change), `${change} ${at}`).toBeNull();
+	});
+
+	it('is removed, from the chosen cell on, and leaves a row like the others', () => {
+		expect(made(['a|b|c', 'd|e|f|x|x|x'], [1, 3], 'cutRow')).toEqual([
+			['1: a|b|c', '2: d|e|f'],
+			[1, 2],
+		]);
+		expect(made(['a|b|c', 'd|x|x|x'], [1, 1], 'cutRow')).toEqual([
+			['1: a|b|c', '2: d||'],
+			[1, 1],
+		]);
+		expect(made(['a|b|c', 'd|x'], [1, 1], 'cutRow')).toEqual([
+			['1: a|b|c', '2: d|'],
+			[1, 1],
+		]);
+		// The person is in the last cell that is left, also where another row has the one that they were in.
+		expect(made(['a|b|c|d|e', 'f|g|h|i|j', 'k|l|m'], [0, 4], 'cutRow')).toEqual([
+			['1: a|b|c|d', '2: f|g|h|i|j', '3: k|l|m'],
+			[0, 3],
+		]);
+		// An empty cell is worth to be removed where it is one too many.
+		expect(made(['a|b|c|', 'd|e|f'], [0, 3], 'cutRow')).toEqual([
+			['1: a|b|c', '2: d|e|f'],
+			[0, 2],
+		]);
+		expect(made(['a|b|'], [0, 2], 'cutRow')).toBeNull();
+		expect(made(['a|b|c'], [0, 0], 'cutRow')).toBeNull();
+	});
+});
+
+describe('a cell', () => {
+	it('is removed with what is in it, and the rest of the row takes its place', () => {
+		expect(made(['a|x|b|c'], [0, 1], 'removeCell')).toEqual([['1: a|b|c'], [0, 1]]);
+		expect(made(['a|x|b'], [0, 1], 'removeCell')).toEqual([['1: a|b|'], [0, 1]]);
+		expect(made(['a|b|x'], [0, 2], 'removeCell')).toEqual([['1: a|b|'], [0, 2]]);
+		// Also an empty one, where it is one too many.
+		expect(made(['a|b|c|'], [0, 3], 'removeCell')).toEqual([['1: a|b|c'], [0, 2]]);
+	});
+
+	it('is not removed where that would change nothing', () => {
+		expect(made(['a|b|'], [0, 2], 'removeCell')).toBeNull();
+		expect(made(['a|b|c', 'd'], [1, 1], 'removeCell')).toBeNull();
+		expect(made(['a|b|c', 'd'], [1, 0], 'removeCell')).toBeNull();
+	});
+});
+
+describe('a row', () => {
+	it('comes above or below, with as many empty cells as the others have', () => {
+		expect(made(['a|b|c', 'd|e'], [1, 1], 'rowAbove')).toEqual([
+			['1: a|b|c', 'new: ||', '2: d|e'],
+			[1, 1],
+		]);
+		expect(made(['a|b|c', 'd|e|f|g'], [1, 3], 'rowBelow')).toEqual([
+			['1: a|b|c', '2: d|e|f|g', 'new: ||'],
+			[2, 2],
+		]);
+	});
+
+	it('is made into two, the second from the chosen cell on', () => {
+		expect(made(['a|b|c|d|e|f', 'g|h|i'], [0, 3], 'splitRow')).toEqual([
+			['1: a|b|c', 'new: d|e|f', '2: g|h|i'],
+			[1, 0],
+		]);
+		expect(made(['a|b|c'], [0, 0], 'splitRow')).toBeNull();
+		expect(made(['a|b|c', 'd'], [1, 1], 'splitRow')).toBeNull();
+	});
+
+	it('comes after the one above again where the two are the halves of one', () => {
+		const halves = ['a|b', 'c|d', 'e|f|g|h'];
+		expect(made(halves, [1, 1], 'joinRow', 4)).toEqual([
+			['1: a|b|c|d', '3: e|f|g|h'],
+			[0, 3],
+		]);
+		const [rows] = made(['a|b|c|d', 'e|f|g|h'], [0, 2], 'splitRow', 4)!;
+		expect(rows).toEqual(['1: a|b', 'new: c|d', '2: e|f|g|h']);
+	});
+
+	it('is joined with the one above, cell by cell, where it is a whole one', () => {
+		expect(made(['Svafvel|Zink|', 'gult||Bly', 'a|b|c'], [1, 0], 'joinRow')).toEqual([
+			['1: Svafvel gult|Zink|Bly', '3: a|b|c'],
+			[0, 0],
+		]);
+		expect(made(['a|b|c'], [0, 0], 'joinRow')).toBeNull();
+	});
+
+	it('says which one it took in, for what the model had read in that', () => {
+		for (const usual of [2, 4]) {
+			const next = withChange(rowsOf('a|b', 'c|d'), { row: 1, cell: 0 }, 'joinRow', usual);
+			expect(next?.rows.map(({ line, joins }) => [line, joins])).toEqual([[1, 2]]);
+		}
+	});
+
+	it('is removed, but for the last one of the table', () => {
+		expect(made(['a|b|c', 'd|e|f'], [0, 1], 'removeRow')).toEqual([['2: d|e|f'], [0, 1]]);
+		expect(made(['a|b|c', 'd|e|f'], [1, 1], 'removeRow')).toEqual([['1: a|b|c'], [0, 1]]);
+		expect(made(['a|b|c'], [0, 1], 'removeRow')).toBeNull();
+	});
+});
+
+describe('a column', () => {
+	const table = ['Räkning', 'a|b|c', 'd|e', 'f'];
+
+	it('comes before or after, and leaves a heading over the whole width alone', () => {
+		expect(made(table, [1, 1], 'columnBefore')).toEqual([
+			['1: Räkning', '2: a||b|c', '3: d||e', '4: f'],
+			[1, 1],
+		]);
+		expect(made(table, [1, 0], 'columnAfter')).toEqual([
+			['1: Räkning', '2: a||b|c', '3: d||e', '4: f'],
+			[1, 1],
+		]);
+		expect(made(table, [1, 2], 'columnAfter')).toEqual([
+			['1: Räkning', '2: a|b|c|', '3: d|e', '4: f'],
+			[1, 3],
+		]);
+	});
+
+	it('is removed from every row that has it', () => {
+		expect(made(table, [1, 1], 'removeColumn')).toEqual([
+			// A row that had columns still has.
+			['1: Räkning', '2: a|c', '3: d|', '4: f'],
+			[1, 1],
+		]);
+		expect(made(table, [1, 2], 'removeColumn')).toEqual([
+			['1: Räkning', '2: a|b', '3: d|e', '4: f'],
+			[1, 1],
+		]);
+		expect(made(table, [1, 0], 'removeColumn')).toEqual([
+			['1: Räkning', '2: b|c', '3: e|', '4: f'],
+			[1, 0],
+		]);
+		// One column makes no table.
+		expect(made(['a|b', 'c|d'], [0, 0], 'removeColumn', 2)).toBeNull();
+	});
+});

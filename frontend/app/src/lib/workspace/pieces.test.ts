@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cellTexts, leastWidth, lineText, rowText, tableOf, wordReadAt } from './pieces.ts';
+import { cellTexts, leastWidth, lineText, rowText, tableOf, wordReadAt, fitOf } from './pieces.ts';
 
 const at = (x: number) => ({ x, y: 0, w: 10, h: 10 });
 const NOWHERE = { x: 0, y: 0, w: 0, h: 0 };
@@ -112,5 +112,56 @@ describe("a table's columns", () => {
 		expect(tableOf(['Anders', 'Persson'])).toBeNull();
 		expect(tableOf([])).toBeNull();
 		expect(tableOf(['Anders\t12', 'Persson'])?.cells).toBe(2);
+	});
+});
+
+describe('how the rows of a table fit together', () => {
+	/** Rows with so many cells each; `seen`: by a person. */
+	const rows = (...cells: number[]) =>
+		cells.map((count, i) => ({ id: i + 1, text: Array<string>(count).fill('x').join('\t') }));
+	const said = (lines: Parameters<typeof fitOf>[0]) => {
+		const { usual, odd, isInDoubt } = fitOf(lines);
+		return [usual, [...odd], isInDoubt];
+	};
+
+	it('tells the rows that have more cells than most, or fewer', () => {
+		expect(said(rows(3, 3, 2, 3, 3, 4, 3, 3, 3, 3))).toEqual([3, [3, 6], false]);
+		expect(said(rows(5, 5, 5))).toEqual([5, [], false]);
+	});
+	it('has doubts about a table once more than one row in four is such a one', () => {
+		expect(said(rows(3, 3, 3, 2))).toEqual([3, [4], false]);
+		expect(said(rows(3, 3, 2))).toEqual([3, [3], true]);
+		expect(said(rows(32, 37, 33, 33, 31, 64))).toEqual([33, [1, 2, 5, 6], true]);
+	});
+	it('takes the number in the middle for the usual one where none is more frequent', () => {
+		expect(said(rows(24, 21, 30, 98))).toEqual([30, [1, 2, 4], true]);
+		expect(said(rows(3, 3, 12, 12, 4))).toEqual([3, [3, 4, 5], true]);
+		for (const widths of [
+			[98, 10, 9, 2],
+			[2, 98, 10, 9],
+			[10, 2, 9, 98],
+		])
+			expect(fitOf(rows(...widths)).usual).toBe(10);
+	});
+	it('knows whether most rows have the usual number', () => {
+		const isOfMost = (...cells: number[]) => fitOf(rows(...cells)).isOfMost;
+		expect([isOfMost(3, 3, 2), isOfMost(3, 3, 2, 4), isOfMost(24, 21, 30)]).toEqual([
+			true,
+			false,
+			false,
+		]);
+	});
+	it('has none about two rows, nor about a line over the whole width', () => {
+		expect(said(rows(2, 3))).toEqual([3, [1], false]);
+		expect(said(rows(1, 3, 3, 1))).toEqual([3, [], false]);
+	});
+	it('takes a row for right that a person has found right, and not one that they corrected a cell of', () => {
+		const [first, second, third] = rows(3, 3, 2);
+		expect(said([first, second, { ...third, checked: true }])).toEqual([3, [], false]);
+		const corrected = { ...third, edited: true };
+		expect(said([first, second, corrected])).toEqual([3, [3], true]);
+	});
+	it('says between which numbers they are', () => {
+		expect(fitOf(rows(3, 5, 2, 5))).toMatchObject({ least: 2, most: 5 });
 	});
 });

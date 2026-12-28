@@ -53,6 +53,47 @@ export function tableOf(texts: readonly string[]): Table | null {
 	return rows && { columns: columnsOf(rows), cells: rows[0].length };
 }
 
+/** How the rows of a table fit together, by their numbers of cells. */
+export interface Fit {
+	/** The most frequent number of them. */
+	usual: number;
+	/** More than half of the rows have so many. */
+	isOfMost: boolean;
+	least: number;
+	most: number;
+	/** The rows with more cells or fewer, by their ids; none that a person has found right. */
+	odd: ReadonlySet<number>;
+	/** There are too many of them for the table to be trusted: a model that has lost its place in one writes such rows. */
+	isInDoubt: boolean;
+}
+
+/** One odd row in so many may stand in a table that is read well. */
+const FEW = 4;
+
+/** `rows`: the lines of the table. One that is a single text, as a heading over the whole width, is no row of it. */
+export function fitOf(rows: readonly Pick<Line, 'id' | 'text' | 'checked'>[]): Fit {
+	const widths = rows
+		.map((line) => ({ line, cells: line.text.split('\t').length }))
+		.filter(({ cells }) => cells > 1);
+	const numbers = widths.map(({ cells }) => cells).toSorted((a, b) => a - b);
+	const middle = numbers[Math.floor(numbers.length / 2)] ?? 1;
+	const times = Map.groupBy(numbers, (cells) => cells);
+	// Of two that are as frequent the one nearer to the middle: a model that has lost its place writes a row without end.
+	const [usual, those] = [...times].toSorted(
+		([a, one], [b, other]) =>
+			other.length - one.length || Math.abs(a - middle) - Math.abs(b - middle),
+	)[0] ?? [1, []];
+	const odd = widths.filter(({ line, cells }) => cells !== usual && !line.checked);
+	return {
+		usual,
+		isOfMost: those.length * 2 > numbers.length,
+		least: numbers[0] ?? 1,
+		most: numbers.at(-1) ?? 1,
+		odd: new Set(odd.map(({ line }) => line.id)),
+		isInDoubt: widths.length > 2 && odd.length * FEW > widths.length,
+	};
+}
+
 /** The text of each of a row's `count` cells, to be corrected. */
 export const cellTexts = (text: string, count: number): string[] => {
 	const cells = text.split('\t');
