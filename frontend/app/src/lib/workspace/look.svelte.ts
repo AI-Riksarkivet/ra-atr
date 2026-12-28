@@ -2,9 +2,11 @@
 import type { MarkLook, StageWording, Tool } from '@ra-atr/page-viewer';
 import {
 	AS_IT_IS,
+	AT_FIRST,
 	blockColour,
 	perfEnabled,
 	showPerf,
+	turned,
 	type Adjust,
 	type Marks,
 } from '@ra-atr/page-viewer/light';
@@ -17,8 +19,8 @@ class Look {
 	adjust = $state<Adjust>({ ...AS_IT_IS });
 	#kept = $state.raw<KeptLook>(keptLook.read());
 	#measured = $state(perfEnabled());
-	/** Nothing is drawn over the page but what is pointed at, chosen or searched for. */
-	bare = $state(false);
+	/** The marks are hidden for a while. */
+	#bare = $state(false);
 	/** The text as blocks with their lines, or as running text. */
 	textAs = $state<'lines' | 'text'>('lines');
 	/** What of the text is shown. */
@@ -26,12 +28,24 @@ class Look {
 	/** What was searched for where a page was opened from: the page goes on with it. */
 	sought = $state.raw<{ page: string; words: string } | null>(null);
 
-	/** What is drawn over the page, where the page has it (`marks.ts` `shownOn`). */
-	get marks(): Marks {
-		return this.#kept.marks;
+	/**
+	 * What is drawn over the page, where the page has it (`shownOn`). Where that is nothing, only what is pointed at, chosen
+	 * or searched for is drawn.
+	 */
+	get marks(): readonly Marks[] {
+		return this.#bare ? [] : this.#kept.marks;
 	}
-	set marks(marks: Marks) {
-		this.#keep({ marks });
+
+	/** Draw this kind of marks too, or no longer. */
+	turn(one: Marks): void {
+		this.#keep({ marks: turned(this.marks, one) });
+		this.#bare = false;
+	}
+
+	/** Hide all marks for a while, or bring them back. */
+	hide(): void {
+		if (this.#kept.marks.length > 0) this.#bare = !this.#bare;
+		else this.#keep({ marks: AT_FIRST });
 	}
 
 	/** The colours of the marks, and how opaque they are. */

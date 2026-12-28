@@ -9,7 +9,7 @@ const show = (wanted: Wanted, more: Partial<Open> = {}, reading: Reading = openi
 		reading,
 		pages: pagesOf(reading),
 		page: 0,
-		marks: 'regions',
+		marks: ['regions'],
 		...more,
 	});
 	if (typeof next === 'string') throw new Error(next);
@@ -95,7 +95,7 @@ describe('what the model wants shown', () => {
 
 	it('is refused in words where there is none', () => {
 		const refusal = (wanted: Wanted, reading = opening) =>
-			showing(wanted, { reading, pages: pagesOf(reading), page: 0, marks: 'regions' });
+			showing(wanted, { reading, pages: pagesOf(reading), page: 0, marks: ['regions'] });
 		expect(refusal({ line: 4 })).toBe('There is no line 4 on the left page of scan 10: it has 3.');
 		expect(refusal({ region: 3 })).toMatch(/^There is no region 3 on .*: it has 2\.$/);
 		expect(refusal({ side: 'left' }, byLines)).toMatch(
@@ -105,11 +105,15 @@ describe('what the model wants shown', () => {
 });
 
 describe('what is drawn', () => {
-	it('is what this reading knows', () => {
-		expect(show({ draw: 'attention' })).toMatchObject({ marks: 'attention', at: null });
-		expect(show({ draw: 'words' }).marks).toBe('words');
+	it('is what this reading knows, over the regions', () => {
+		expect(show({ draw: 'attention' })).toMatchObject({
+			marks: ['regions', 'attention'],
+			at: null,
+		});
+		expect(show({ draw: 'words' }).marks).toEqual(['regions', 'words']);
+		expect(show({ draw: 'regions' }).marks).toEqual(['regions']);
 		expect(show({ draw: 'nothing' })).toMatchObject({
-			marks: 'nothing',
+			marks: [],
 			said: 'Nothing is drawn over it now.',
 		});
 		const lines = show({ draw: 'lines' });
@@ -119,8 +123,8 @@ describe('what is drawn', () => {
 		expect(show({ draw: 'attention', side: 'right' })).toMatchObject({ page: 1, at: 'page' });
 		expect(show({ draw: 'attention', side: 'right' }).marks).toBeUndefined();
 		expect(show({ draw: 'words', side: 'right' }).said).toMatch(/where its words are/);
-		expect(show({ draw: 'lines' }, {}, byLines).marks).toBe('lines');
-		expect(show({ draw: 'words' }, {}, byLines).marks).toBe('words');
+		expect(show({ draw: 'lines' }, {}, byLines).marks).toEqual(['regions', 'lines']);
+		expect(show({ draw: 'words' }, {}, byLines).marks).toEqual(['regions', 'words']);
 	});
 
 	it('has the colour that was asked for: what is marked, or else what is drawn', () => {
@@ -130,10 +134,10 @@ describe('what is drawn', () => {
 			colour: { of: 'areas', colour },
 			said: 'The colour of its regions and lines is #ff0000 now.',
 		});
-		expect(show({ colour }, { marks: 'lines' }).colour?.of).toBe('areas');
-		expect(show({ colour }, { marks: 'words' }).colour?.of).toBe('words');
+		expect(show({ colour }, { marks: ['regions', 'lines'] }).colour?.of).toBe('areas');
+		expect(show({ colour }, { marks: ['regions', 'words'] }).colour?.of).toBe('words');
 		expect(show({ colour, draw: 'attention' }).colour?.of).toBe('words');
-		expect(show({ colour, draw: 'regions' }, { marks: 'words' }).colour?.of).toBe('areas');
+		expect(show({ colour, draw: 'regions' }, { marks: ['words'] }).colour?.of).toBe('areas');
 		// A line or a region that is pointed out is marked too.
 		expect(show({ colour, line: 1 }).colour?.of).toBe('words');
 		expect(show({ colour, region: 1 }).colour?.of).toBe('words');

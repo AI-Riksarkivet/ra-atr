@@ -12,12 +12,20 @@ describe('how the marks look', () => {
 			setItem: (key: string, value: string) => held.set(key, value),
 		});
 		const look = new Look();
-		expect([look.marks, look.own, look.look.areas.colour]).toEqual(['lines', [], null]);
-		look.marks = 'attention';
+		expect([look.marks, look.own, look.look.areas.colour]).toEqual([
+			['regions', 'lines'],
+			[],
+			null,
+		]);
+		look.marks = ['words', 'attention'];
 		look.own = ['#123456'];
 		look.look = { ...look.look, areas: { ...look.look.areas, colour: '#abcdef' } };
 		const next = new Look();
-		expect([next.marks, next.own, next.look]).toEqual(['attention', ['#123456'], look.look]);
+		expect([next.marks, next.own, next.look]).toEqual([
+			['words', 'attention'],
+			['#123456'],
+			look.look,
+		]);
 		expect(next.look.areas.colour).toBe('#abcdef');
 	});
 
@@ -25,8 +33,8 @@ describe('how the marks look', () => {
 		const setItem = vi.fn<(key: string, value: string) => void>();
 		vi.stubGlobal('localStorage', { getItem: () => null, setItem });
 		const look = new Look();
-		look.lend({ marks: 'words' });
-		expect(look.marks).toBe('words');
+		look.lend({ marks: ['words'] });
+		expect(look.marks).toEqual(['words']);
 		expect(setItem).not.toHaveBeenCalled();
 	});
 
@@ -36,8 +44,8 @@ describe('how the marks look', () => {
 		};
 		vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse });
 		const look = new Look();
-		look.marks = 'words';
-		expect(look.marks).toBe('words');
-		expect(new Look().marks).toBe('lines');
+		look.marks = ['words'];
+		expect(look.marks).toEqual(['words']);
+		expect(new Look().marks).toEqual(['regions', 'lines']);
 	});
 });

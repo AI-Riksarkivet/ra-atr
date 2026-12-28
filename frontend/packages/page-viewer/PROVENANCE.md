@@ -47,8 +47,8 @@ as it is.
 ## This project's own
 
 In `media/image/`: `still.ts`, a picture as an `<img>` or as pixels, and `picture-decode.job.ts`, with their tests. In
-`look/`: the panel that says what is drawn over a page and in which colours; its colour picker comes from Baby UI
-(`THIRD_PARTY.md`).
+`look/`: the menu that says which layers are drawn over a page, in which colours and how opaque; its colour picker comes
+from Baby UI (`THIRD_PARTY.md`).
 
 | In `viewer/`                                                         | What it is                                                                                                     |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |

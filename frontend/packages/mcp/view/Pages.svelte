@@ -22,14 +22,13 @@
 		pointedOutOn,
 		type PageTarget,
 	} from '@ra-atr/page-viewer';
-	import { marksOf, nearest, shownOn } from '@ra-atr/page-viewer/light';
+	import { marksOf, MarksMenu, shownOn, turned } from '@ra-atr/page-viewer/light';
 	import type { Reading, Wanted } from '../src/wire.ts';
 	import type { Chat } from './chat.svelte.ts';
 	import { choiceOf, type Selected } from './choice.ts';
 	import { copy } from './copy.ts';
 	import Failure from './Failure.svelte';
 	import type { Look } from './look.svelte.ts';
-	import Marks from './Marks.svelte';
 	import Opening from './Opening.svelte';
 	import { PagePictures } from './page-pictures.svelte.ts';
 	import PageText from './PageText.svelte';
@@ -116,7 +115,6 @@
 	}
 
 	const has = $derived(marksOf(page));
-	const marks = $derived(nearest(look.marks, has));
 
 	/** What the chat's model points out: it is marked as if it had been searched for, until the person chooses something. */
 	let pointedOut = $state.raw<PageTarget | null>(null);
@@ -157,7 +155,12 @@
 
 	/** What the chat's model wants shown: it is marked and gone to. The person's own choice stays, and is told as theirs. */
 	function show(wanted: Wanted): Said {
-		const next = showing(wanted, { reading, pages: pictures.pages, page: open, marks });
+		const next = showing(wanted, {
+			reading,
+			pages: pictures.pages,
+			page: open,
+			marks: look.marks,
+		});
 		if (typeof next === 'string') return { text: next, isError: true };
 		const { page, query, at, marks: drawn, colour } = next;
 		if (page !== open) openPage(page);
@@ -166,11 +169,16 @@
 		// What it had marked before goes with the next thing that it shows. What the person searches for stays.
 		else if (isPlace && search.query === itsQuery) search.query = '';
 		if (isPlace || query === '') pointedOut = isPlace && !at.word ? at : null;
-		if (drawn) look.bare = drawn === 'nothing';
-		if (drawn && drawn !== 'nothing') look.lend({ marks: drawn });
+		if (drawn) look.lend({ marks: drawn });
 		if (colour) {
-			const { of } = colour;
-			look.lend({ look: { ...look.look, [of]: { ...look.look[of], colour: colour.colour } } });
+			const { of, ...its } = colour;
+			const { areas, words: boxes, attention } = look.look;
+			look.lend({
+				look:
+					of === 'areas'
+						? { ...look.look, areas: { ...areas, ...its } }
+						: { ...look.look, words: { ...boxes, ...its }, attention: { ...attention, ...its } },
+			});
 		}
 		if (at) ahead = at;
 		say(words.byAssistant);
@@ -290,7 +298,15 @@
 <div class="flex min-h-0 flex-1 max-sm:flex-col">
 	<div class="flex min-h-0 min-w-0 flex-1 flex-col">
 		<div class="border-border flex h-9 shrink-0 items-center border-b px-1">
-			<Marks {words} locale={chat.locale} {look} {has} {marks} kinds={kindsOn(page)} />
+			<MarksMenu
+				locale={chat.locale}
+				marks={look.marks}
+				{has}
+				found={kindsOn(page)}
+				bind:look={look.look}
+				bind:own={look.own}
+				onturn={(one) => (look.marks = turned(look.marks, one))}
+			/>
 		</div>
 		<div class="bg-background relative min-h-0 flex-1">
 			<PageStage
@@ -299,7 +315,7 @@
 				picture={pictures.address(open)}
 				error={pictures.hasFailed(open) ? words.noImage : null}
 				{focus}
-				shown={shownOn(marks, look.bare)}
+				shown={shownOn(look.marks, has)}
 				look={look.look}
 				{found}
 				wording={words.stage}

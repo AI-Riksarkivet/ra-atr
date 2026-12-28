@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { EXPORT_FORMATS } from '@ra-atr/document';
-import { MARKS } from '@ra-atr/page-viewer/light';
 import { describe, expect, it } from 'vitest';
 import { localeFor, WORDS } from './words.ts';
 
@@ -14,10 +13,6 @@ describe.each(['en', 'sv'] as const)('in %s', (locale) => {
 
 	it('has a name for every format', () => {
 		for (const { id } of EXPORT_FORMATS) expect(words.formats[id]).toBeTruthy();
-	});
-
-	it('has a name for everything that can be drawn over a page', () => {
-		for (const mark of MARKS) expect(words.mark[mark]).toBeTruthy();
 	});
 
 	it('says one line, several, and none that is doubted', () => {

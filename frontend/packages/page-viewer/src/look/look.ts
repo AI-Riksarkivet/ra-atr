@@ -1,7 +1,7 @@
 /** How the marks over a page look, as a value: changed, and brought back from where it was kept. */
 import { blockColour } from '#lib/viewer/block-colours.ts';
 import { AS_DESIGNED, type MarkLook } from '#lib/viewer/marks.ts';
-import { MARKS, type Marks } from './shown.ts';
+import { AT_FIRST, MARKS, type Marks } from './shown.ts';
 
 /** With a kind of block in a colour of its own; null: in that which it has among the others. */
 export function painted(look: MarkLook, kind: string, colour: string | null): MarkLook {
@@ -38,26 +38,38 @@ const restored = <T extends object>(designed: T, kept: unknown): T => {
 /** What a browser keeps of the marks between visits. */
 export interface KeptMarks {
 	/** What is drawn over the page. */
-	marks: Marks;
+	marks: readonly Marks[];
 	/** In what colours, and how opaque. */
 	look: MarkLook;
 	/** The colours that the person keeps among the swatches, as `#rrggbb`. */
 	own: string[];
 }
 
+/** When no more than one kind could be drawn over the regions, it was kept by its name alone. */
+const marksIn = (kept: unknown): readonly Marks[] => {
+	const named: unknown = typeof kept === 'string' ? ['regions', kept] : kept;
+	return Array.isArray(named) ? MARKS.filter((each) => named.includes(each)) : AT_FIRST;
+};
+
+/** The words' look as it was kept. In one look with where the model looked, both were designed in the colour of that. */
+const wordsIn = ({ words, attention }: Record<string, unknown>): unknown =>
+	attention === undefined && Object(words).colour === AS_DESIGNED.attention.colour ? null : words;
+
 /** From `{ marks, own, ...look }` as it was kept, with the design in the place of all that is missing or not known. */
 export function marksFrom(kept: unknown): KeptMarks {
 	const from: Record<string, unknown> = Object(kept);
 	const areas: Record<string, unknown> = Object(from.areas);
 	return {
-		marks: MARKS.find((each) => each === from.marks) ?? 'lines',
+		marks: marksIn(from.marks),
 		look: {
 			areas: {
 				...restored(AS_DESIGNED.areas, areas),
 				kinds: colours(areas.kinds),
 				hidden: strings(areas.hidden),
 			},
-			words: restored(AS_DESIGNED.words, from.words),
+			words: restored(AS_DESIGNED.words, wordsIn(from)),
+			// Before it had a look of its own it was kept with the words, in their colour.
+			attention: restored(AS_DESIGNED.attention, from.attention ?? from.words),
 		},
 		own: strings(from.own).filter(isColour),
 	};

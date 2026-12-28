@@ -18,13 +18,12 @@
 		type LucideProps,
 	} from '@lucide/svelte';
 	import type { Tool } from '@ra-atr/page-viewer';
-	import { AS_IT_IS, type Adjust, type Marks } from '@ra-atr/page-viewer/light';
-	import { t } from '#lib/i18n.svelte.ts';
+	import { AS_IT_IS, MarksMenu, type Adjust, type Marks } from '@ra-atr/page-viewer/light';
+	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
 	import type { Volume } from '#lib/library/library.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { look } from './look.svelte.ts';
-	import MarksSwitch from './MarksSwitch.svelte';
 	import ReadButton from './ReadButton.svelte';
 	import ToolButton from './ToolButton.svelte';
 	import ToolGroup from './ToolGroup.svelte';
@@ -34,8 +33,6 @@
 		page,
 		has,
 		kinds,
-		marks,
-		ondraw,
 		onarrange,
 		onexport,
 		onfullscreen,
@@ -47,9 +44,6 @@
 		has: ReadonlySet<Marks>;
 		/** The kinds of block that the page has, and how many of each. */
 		kinds: ReadonlyMap<string, number>;
-		/** What is drawn of it. */
-		marks: Marks;
-		ondraw: (marks: Marks) => void;
 		/** Cut and crop the page's scan; null while that cannot be done. */
 		onarrange: (() => void) | null;
 		onexport: () => void;
@@ -104,7 +98,23 @@
 			</ToggleGroup.Root>
 		{/if}
 	</ToolGroup>
-	<MarksSwitch {has} {kinds} {marks} {ondraw} />
+	<ToolGroup>
+		<MarksMenu
+			locale={getLocale()}
+			marks={look.marks}
+			{has}
+			found={kinds}
+			keys={{
+				regions: keyOf(PAGE_KEYS.regions),
+				lines: keyOf(PAGE_KEYS.lines),
+				words: keyOf(PAGE_KEYS.words),
+				attention: keyOf(PAGE_KEYS.attention),
+			}}
+			bind:look={() => look.markLook, (to) => (look.markLook = to)}
+			bind:own={() => look.ownColours, (own) => (look.ownColours = own)}
+			onturn={(one) => look.turn(one)}
+		/>
+	</ToolGroup>
 	<ToolGroup label={t('tools.picture')}>
 		<Popover.Root>
 			<Popover.Trigger>

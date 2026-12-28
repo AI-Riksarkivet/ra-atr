@@ -6,7 +6,7 @@ import { readLook } from './kept-look.ts';
 
 describe('readLook', () => {
 	const first = {
-		marks: 'lines',
+		marks: ['regions', 'lines'],
 		look: AS_DESIGNED,
 		own: [],
 		filter: null,
@@ -14,7 +14,7 @@ describe('readLook', () => {
 		sketch: true,
 	};
 
-	it('starts with the lines, as they were designed', () => {
+	it('starts with the regions and their lines, as they were designed', () => {
 		expect(readLook(null)).toEqual(first);
 	});
 
@@ -27,10 +27,11 @@ describe('readLook', () => {
 				outline: 0,
 				fill: 1,
 			},
-			words: { colour: HUES.magenta, outline: 0.25, fill: 0, glow: 0.5 },
+			words: { colour: HUES.magenta, outline: 0.25, fill: 0 },
+			attention: { colour: '#123456', glow: 0.5 },
 		};
 		const kept = {
-			marks: 'attention',
+			marks: ['regions', 'attention'],
 			own: ['#12ab9f'],
 			filter: false,
 			columns: 3,
@@ -49,7 +50,8 @@ describe('readLook', () => {
 				fill: 0.5,
 				more: 1,
 			},
-			words: { glow: '1' },
+			words: { fill: '1' },
+			attention: { glow: '1' },
 			own: ['red', '#00ff00', 7],
 		};
 		expect(readLook(kept)).toEqual({
@@ -62,6 +64,7 @@ describe('readLook', () => {
 					fill: 0.5,
 				},
 				words: AS_DESIGNED.words,
+				attention: AS_DESIGNED.attention,
 			},
 			own: ['#00ff00'],
 		});
@@ -71,7 +74,7 @@ describe('readLook', () => {
 		'no object',
 		7,
 		[],
-		{ marks: 'all', areas: 'red', words: 7, own: '#00ff00' },
+		{ marks: 7, areas: 'red', words: 7, own: '#00ff00' },
 		{ areas: { kinds: '#00ff00', hidden: 'table' } },
 		{ columns: 0 },
 		{ columns: 2.5, sketch: null },

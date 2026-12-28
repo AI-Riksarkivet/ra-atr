@@ -13,7 +13,7 @@
 		type MarkLook,
 		type PageTarget,
 	} from '@ra-atr/page-viewer';
-	import { marksOf, nearest, shownOn, type Marks } from '@ra-atr/page-viewer/light';
+	import { marksOf, shownOn, type Marks } from '@ra-atr/page-viewer/light';
 	import { volumePath, pagePath } from '#lib/addresses.ts';
 	import { blockName } from '#lib/block-names.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
@@ -69,13 +69,14 @@
 		new TextView(page, focus, look.sought?.page === page.id ? look.sought.words : ''),
 	);
 	const has = $derived(marksOf(page));
-	const marks = $derived(nearest(look.marks, has));
+	/** A large table has the window, and beside it the page shows nothing but the cell that the person is in. */
+	const marks = $derived(largeTable.isOn ? [] : look.marks);
 	/** A kind of block that is hidden is shown while it is asked for. */
 	const markLook = $derived.by((): MarkLook => {
-		const { areas, words } = look.markLook;
+		const { areas, ...others } = look.markLook;
 		const sought = view.pointedKind === null ? look.only.kinds : [view.pointedKind];
 		const hidden = areas.hidden.filter((kind) => !sought.includes(kind));
-		return { areas: { ...areas, hidden }, words };
+		return { ...others, areas: { ...areas, hidden } };
 	});
 
 	const at = $derived(volume.pages.findIndex(({ id }) => id === page.id));
@@ -206,11 +207,9 @@
 				},
 	);
 
-	/** Draw this over the page; once more by its key: nothing. */
-	function draw(wanted: Marks): void {
-		if (!has.has(wanted)) return;
-		look.bare = !look.bare && marks === wanted;
-		look.marks = wanted;
+	/** Draw these marks over the page too, or no longer. */
+	function draw(one: Marks): void {
+		if (has.has(one)) look.turn(one);
 	}
 
 	/** Without the app's header (AppShell.svelte). It is the document that fills the screen: menus and tips are in it. */
@@ -247,7 +246,7 @@
 		lines: () => draw('lines'),
 		words: () => draw('words'),
 		attention: () => draw('attention'),
-		bare: () => (look.bare = !look.bare),
+		bare: () => look.hide(),
 		lineBefore: () => follow(view.stepLine(-1)),
 		lineAfter: () => follow(view.stepLine(1)),
 		edit: () => view.edit(focus.chosenLine),
@@ -330,14 +329,14 @@
 				picture={page.imageUrl}
 				error={page.imageError}
 				{focus}
-				shown={shownOn(marks, look.bare || largeTable.isOn)}
+				shown={shownOn(marks, has)}
 				look={markLook}
 				wording={stageWording()}
 				nameOf={blockName}
 				marked={reading.pendingOn(page)}
-				only={look.bare || largeTable.isOn ? null : view.only}
+				only={marks.length > 0 ? view.only : null}
 				found={largeTable.isOn && view.isCompared ? [] : view.found}
-				looked={look.bare ? [] : reading.lookedOn(page)}
+				looked={look.marks.length > 0 ? reading.lookedOn(page) : []}
 				{tool}
 				{boxes}
 				adjust={look.adjust}
@@ -400,8 +399,6 @@
 			{page}
 			{has}
 			kinds={view.kinds}
-			{marks}
-			ondraw={draw}
 			onarrange={arrangeable ? () => (arranging = true) : null}
 			onexport={() => (exporting = true)}
 			onfullscreen={document.fullscreenEnabled ? fullscreen : null}

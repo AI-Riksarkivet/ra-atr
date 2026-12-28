@@ -15,8 +15,6 @@ function kept(): KeptMarks {
 
 export class Look {
 	#kept = $state.raw<KeptMarks>(kept());
-	/** Nothing at all is drawn over the page. */
-	bare = $state(false);
 
 	/** Holds until the app is closed: the chat's model asks for it, and it is not the person's own choice. */
 	lend(changed: Partial<KeptMarks>): void {
@@ -33,10 +31,10 @@ export class Look {
 		}
 	}
 
-	get marks(): Marks {
+	get marks(): readonly Marks[] {
 		return this.#kept.marks;
 	}
-	set marks(marks: Marks) {
+	set marks(marks: readonly Marks[]) {
 		this.#keep({ marks });
 	}
 

@@ -2,11 +2,14 @@
 import type { Page } from '@ra-atr/document';
 import type { Shown } from '#lib/viewer/marks.ts';
 
-/** The blocks alone, or with them their lines, their words, or where the model looked while it wrote these. */
+/** The blocks, their lines, their words, and where the model looked while it wrote these: each can be drawn by itself. */
 export type Marks = 'regions' | 'lines' | 'words' | 'attention';
 
 /** From the plainest to the one that asks the most of a model. */
 export const MARKS: readonly Marks[] = ['regions', 'lines', 'words', 'attention'];
+
+/** What is drawn until a person says something else. */
+export const AT_FIRST: readonly Marks[] = ['regions', 'lines'];
 
 /** What there is to draw on the page. */
 export function marksOf({ groups, lines }: Pick<Page, 'groups' | 'lines'>): Set<Marks> {
@@ -19,14 +22,17 @@ export function marksOf({ groups, lines }: Pick<Page, 'groups' | 'lines'>): Set<
 	return has;
 }
 
-/** What is drawn when `wanted` is asked for: it, or the plainer one that comes next to it. */
-export function nearest(wanted: Marks, has: ReadonlySet<Marks>): Marks {
-	return MARKS.slice(0, MARKS.indexOf(wanted) + 1).findLast((marks) => has.has(marks)) ?? 'regions';
-}
+/** With this kind of marks too, or without it where it is among them. */
+export const turned = (marks: readonly Marks[], one: Marks): readonly Marks[] =>
+	marks.includes(one) ? marks.filter((other) => other !== one) : [...marks, one];
 
-export const shownOn = (marks: Marks, bare: boolean): Shown => ({
-	regions: !bare,
-	lines: !bare && marks === 'lines',
-	words: !bare && marks === 'words',
-	attention: !bare && marks === 'attention',
-});
+/** What is drawn of the marks that are asked for: those that the page has. */
+export function shownOn(marks: readonly Marks[], has: ReadonlySet<Marks>): Shown {
+	const isShown = (one: Marks): boolean => marks.includes(one) && has.has(one);
+	return {
+		regions: isShown('regions'),
+		lines: isShown('lines'),
+		words: isShown('words'),
+		attention: isShown('attention'),
+	};
+}

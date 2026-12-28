@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Line, LineGroup } from '@ra-atr/document';
-import { marksOf, nearest, shownOn } from './shown.ts';
+import { marksOf, shownOn, turned } from './shown.ts';
 
 const box = { x: 0, y: 0, w: 10, h: 10 };
 const line = (more: Partial<Line> = {}): Line => ({
@@ -45,22 +45,32 @@ describe('marksOf', () => {
 	});
 });
 
-it('draws what is asked for, else the plainer one that comes next to it', () => {
-	const has = marksOf({ groups: [block()], lines: [line()] });
-	expect(nearest('lines', has)).toBe('lines');
-	expect(nearest('attention', has)).toBe('lines');
-	expect(nearest('regions', has)).toBe('regions');
-	expect(nearest('attention', new Set())).toBe('regions');
-});
+describe('what is drawn', () => {
+	const has = new Set(['regions', 'words', 'attention'] as const);
 
-it('draws one of them over the regions, and none over a bare page', () => {
-	expect(shownOn('words', false)).toEqual({
-		regions: true,
-		lines: false,
-		words: true,
-		attention: false,
+	it('is all that is asked for at once, each by itself', () => {
+		expect(shownOn(['regions', 'words', 'attention'], has)).toEqual({
+			regions: true,
+			lines: false,
+			words: true,
+			attention: true,
+		});
+		expect(shownOn(['words'], has)).toMatchObject({ regions: false, words: true });
+		expect(Object.values(shownOn([], has))).toEqual([false, false, false, false]);
 	});
-	expect(shownOn('regions', false)).toMatchObject({ regions: true, lines: false, words: false });
-	expect(shownOn('attention', false)).toMatchObject({ regions: true, attention: true });
-	expect(Object.values(shownOn('lines', true))).toEqual([false, false, false, false]);
+
+	it('is nothing that the page does not have', () => {
+		expect(shownOn(['regions', 'lines', 'attention'], new Set(['regions']))).toEqual({
+			regions: true,
+			lines: false,
+			words: false,
+			attention: false,
+		});
+	});
+
+	it('gets one kind more, or one less, and the others stay', () => {
+		expect(turned(['regions'], 'words')).toEqual(['regions', 'words']);
+		expect(turned(['regions', 'words'], 'regions')).toEqual(['words']);
+		expect(turned(['words'], 'words')).toEqual([]);
+	});
 });

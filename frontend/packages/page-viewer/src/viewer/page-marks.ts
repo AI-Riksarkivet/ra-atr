@@ -45,6 +45,7 @@ import { GlowLayer, type Glows } from './glow-layer.ts';
 import { Glow } from './glow.ts';
 import {
 	AS_DESIGNED,
+	FOUND,
 	foundWords,
 	inFocus,
 	isAskedFor,
@@ -110,11 +111,10 @@ const NOTHING_DRAWN: Drawing = {
 const AREA_PX = 1.5;
 const WORD_PX = 1;
 
-const lookOf = (strokePx: number, of: 'areas' | 'words', { look, shown }: Drawing): ShapeLook => ({
+const lookOf = (strokePx: number, of: 'areas' | 'words', { look }: Drawing): ShapeLook => ({
 	strokePx,
 	strokeAlpha: look[of].outline,
-	// Where the model looked is seen through nothing else.
-	fillAlpha: shown.attention ? 0 : look[of].fill,
+	fillAlpha: look[of].fill,
 	maskAlpha: 0,
 });
 
@@ -269,7 +269,7 @@ export class PageMarks {
 
 	show(asked: Drawing): void {
 		const { marks, placed, only, look } = asked;
-		const attention = asked.shown.attention && look.words.glow > 0;
+		const attention = asked.shown.attention && look.attention.glow > 0;
 		const focus = placed.onPage(asked.focus);
 		const drawing = { ...asked, focus, shown: { ...asked.shown, attention } };
 		if (marks !== this.#drawing.marks) {
@@ -313,12 +313,9 @@ export class PageMarks {
 
 	/** The rectangles that are drawn over every mark. */
 	#outlines(): { rect: Rect; style: typeof MARKED }[] {
-		const { found, shown, look } = this.#drawing;
-		const colour = rgbOf(look.words.colour);
-		// What is searched for is seen, however faint the words are drawn.
-		const fillOf = ({ isRegion }: Found): number =>
-			lookOf(AREA_PX, isRegion ? 'areas' : 'words', this.#drawing).fillAlpha;
-		const style = { stroke: colour, strokeAlpha: 1, width: AREA_PX, fill: colour };
+		const { found, shown } = this.#drawing;
+		const colour = rgbOf(FOUND.colour);
+		const style = { stroke: colour, strokeAlpha: FOUND.outline, width: AREA_PX, fill: colour };
 		// A find glows where that is what is shown, and else is boxed in.
 		const lit = new Set(shown.attention ? this.#glows?.words.map(({ key }) => key) : []);
 		const boxes = found.filter((find) => !find.word || !foundWords([find]).isSubsetOf(lit));
@@ -328,7 +325,7 @@ export class PageMarks {
 				style: {
 					...style,
 					stroke: find.isLit ? FOCUS_RGB : colour,
-					fillAlpha: fillOf(find),
+					fillAlpha: find.isRegion ? AS_DESIGNED.areas.fill : FOUND.fill,
 				},
 			})),
 			...this.#regions.map((rect) => ({ rect, style: MARKED })),
@@ -347,7 +344,7 @@ export class PageMarks {
 	/** Bring the glows from what is drawn to `next`. */
 	#glow(next: Drawing): void {
 		const { size, looked, shown, look } = next;
-		const strongest = look.words.glow;
+		const { colour, glow: strongest } = look.attention;
 		const read = looked.length > 0 && strongest > 0;
 		if (!read && !shown.attention) {
 			this.#glows = null;
@@ -367,7 +364,7 @@ export class PageMarks {
 			every: (read || standsOut ? GLOW.beside : GLOW.alone) * strongest,
 			lit: standsOut ? strongest : 0,
 		};
-		this.#glows = { every, lit, words, colour: rgbOf(look.words.colour), strength };
+		this.#glows = { every, lit, words, colour: rgbOf(colour), strength };
 		this.#glowing?.set(this.#glows);
 	}
 

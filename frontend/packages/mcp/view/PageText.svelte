@@ -22,13 +22,7 @@
 		type Page,
 		type Piece,
 	} from '@ra-atr/document';
-	import {
-		AS_DESIGNED,
-		targetOf,
-		type MarkLook,
-		type PageFocus,
-		type PageTarget,
-	} from '@ra-atr/page-viewer';
+	import { targetOf, type MarkLook, type PageFocus, type PageTarget } from '@ra-atr/page-viewer';
 	import { blockColour } from '@ra-atr/page-viewer/light';
 	import type { Selected } from './choice.ts';
 	import type { Search } from './search.svelte.ts';
@@ -287,7 +281,6 @@
 <div
 	bind:this={list}
 	class="relative min-h-0 flex-1 overflow-y-auto pb-3"
-	style:--highlight={look.words.colour === AS_DESIGNED.words.colour ? undefined : look.words.colour}
 	role="region"
 	aria-label={words.text}
 	data-text

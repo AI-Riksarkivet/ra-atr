@@ -40,10 +40,32 @@ describe('what was kept', () => {
 				outline: 0,
 				fill: 1,
 			},
-			words: { colour: HUES.magenta, outline: 0.25, fill: 0, glow: 0.5 },
+			words: { colour: HUES.magenta, outline: 0.25, fill: 0 },
+			attention: { colour: '#123456', glow: 0.5 },
 		};
-		const kept = { marks: 'attention', own: ['#12ab9f'] } as const;
+		const kept = { marks: ['words', 'attention'], own: ['#12ab9f'] };
 		expect(marksFrom(JSON.parse(JSON.stringify({ ...kept, ...look })))).toEqual({ ...kept, look });
+		expect(marksFrom({ marks: [] }).marks).toEqual([]);
+	});
+
+	it('is one kind of marks over the regions, from when no more could be drawn at once', () => {
+		expect(marksFrom({ marks: 'attention' }).marks).toEqual(['regions', 'attention']);
+		expect(marksFrom({ marks: 'regions' }).marks).toEqual(['regions']);
+	});
+
+	it('is for where the model looked what the words had, from when both had one colour', () => {
+		const { attention, words } = marksFrom({ words: { colour: '#abcdef', glow: 0.5 } }).look;
+		expect(attention).toEqual({ colour: '#abcdef', glow: 0.5 });
+		expect(words).toEqual({ ...AS_DESIGNED.words, colour: '#abcdef' });
+	});
+
+	it('is for the words the design, where they were in the colour that both were designed in', () => {
+		const words = { colour: AS_DESIGNED.attention.colour, outline: 0.9, fill: 0.3 };
+		expect(marksFrom({ words, areas: { fill: 0.5 } }).look).toEqual({
+			...AS_DESIGNED,
+			areas: { ...AS_DESIGNED.areas, fill: 0.5 },
+		});
+		expect(marksFrom({ words, attention: AS_DESIGNED.attention }).look.words).toEqual(words);
 	});
 
 	it('gives way to the design where it is missing or not right', () => {
@@ -56,15 +78,17 @@ describe('what was kept', () => {
 				fill: 0.5,
 				more: 1,
 			},
-			words: { glow: '1' },
-			marks: 'all',
+			words: { fill: '1' },
+			attention: { colour: 'red', glow: 2 },
+			marks: ['words', 'all', 7, 'words'],
 			own: ['red', '#00ff00', 7],
 		};
 		expect(marksFrom(kept)).toEqual({
-			marks: 'lines',
+			marks: ['words'],
 			look: {
 				areas: { ...AS_DESIGNED.areas, kinds: { text: '#00ff00' }, hidden: ['picture'], fill: 0.5 },
 				words: AS_DESIGNED.words,
+				attention: AS_DESIGNED.attention,
 			},
 			own: ['#00ff00'],
 		});
@@ -79,6 +103,6 @@ describe('what was kept', () => {
 		{ areas: 'red', words: 7, own: '#00ff00' },
 		{ areas: { hidden: 'table', kinds: '#00ff00' } },
 	])('takes nothing from %j', (kept) => {
-		expect(marksFrom(kept)).toEqual({ marks: 'lines', look: AS_DESIGNED, own: [] });
+		expect(marksFrom(kept)).toEqual({ marks: ['regions', 'lines'], look: AS_DESIGNED, own: [] });
 	});
 });

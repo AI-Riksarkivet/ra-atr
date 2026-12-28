@@ -20,7 +20,6 @@
 			name={t('accent')}
 			value={appearance.accent ?? ''}
 			onValueChange={(accent) => appearance.set({ accent })}
-			onreset={null}
 		/>
 		<Dialog.Description class="px-3 text-xs">{t('accent.about')}</Dialog.Description>
 		<div class="flex flex-wrap justify-end gap-2 px-3 pb-1">

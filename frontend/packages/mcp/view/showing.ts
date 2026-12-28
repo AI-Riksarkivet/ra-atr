@@ -4,7 +4,7 @@
  */
 import { classKey, findsIn, kindName, type Find, type Page } from '@ra-atr/document';
 import type { PageTarget } from '@ra-atr/page-viewer';
-import type { Marks } from '@ra-atr/page-viewer/light';
+import { MARKS, type Marks } from '@ra-atr/page-viewer/light';
 import { foundIn, marked, nameOf, queryOf } from '../src/reading.ts';
 import type { Reading, ReadPage, Wanted } from '../src/wire.ts';
 
@@ -15,7 +15,7 @@ export interface Showing {
 	query?: string;
 	/** What is brought into view: a place, or the page whole; null: what is in view stays. */
 	at: PageTarget | 'page' | null;
-	marks?: Marks | 'nothing';
+	marks?: readonly Marks[];
 	colour?: { of: 'areas' | 'words'; colour: string };
 	said: string;
 }
@@ -27,7 +27,7 @@ export interface Open {
 	/** Which of them. */
 	page: number;
 	/** What is drawn over it. */
-	marks: Marks;
+	marks: readonly Marks[];
 }
 
 /** What of a page can be drawn, however far its words are laid on its ink by now. */
@@ -111,14 +111,16 @@ export function showing(wanted: Wanted, open: Open): Showing | string {
 
 	if (draw) {
 		const can = draw === 'nothing' || drawable(reading.pages[page]!).has(draw);
-		if (can) next.marks = draw;
+		if (can)
+			next.marks =
+				draw === 'nothing' ? [] : MARKS.filter((each) => each === 'regions' || each === draw);
 		said.push(can ? DRAWN[draw] : NOT_DRAWN[draw as keyof typeof NOT_DRAWN]);
 	}
 	if (colour) {
 		const drawn = next.marks ?? open.marks;
 		// What is marked is meant, if anything is.
 		const isMarked = !!find || line !== undefined || region !== undefined;
-		const areas = !isMarked && (drawn === 'regions' || drawn === 'lines');
+		const areas = !isMarked && !drawn.includes('words') && !drawn.includes('attention');
 		next.colour = { of: areas ? 'areas' : 'words', colour };
 		said.push(
 			`The colour of ${areas ? 'its regions and lines' : 'words and what is marked'} is ${colour} now.`,

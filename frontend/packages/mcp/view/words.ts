@@ -1,7 +1,6 @@
 /** What the app in the chat says. */
 import type { FormatId, Locale } from '@ra-atr/document';
 import type { StageWording } from '@ra-atr/page-viewer';
-import type { Marks } from '@ra-atr/page-viewer/light';
 
 export interface Words {
 	title: string;
@@ -50,12 +49,6 @@ export interface Words {
 	/** Before the figure of a whole region. */
 	average: string;
 	sure(percent: number): string;
-	/** What is drawn over the page. */
-	marks: string;
-	mark: Readonly<Record<Marks, string>>;
-	/** Nothing is drawn over it, and all of it again. */
-	bare: string;
-	notBare: string;
 	search: string;
 	clear: string;
 	/** Which of the places where it stands the person is at. */
@@ -148,15 +141,6 @@ export const WORDS: Readonly<Record<Locale, Words>> = {
 			'How sure the model was of what it read. A line has the average of its words, a region the average of all its words. That is the model’s own opinion, not a measured error rate.',
 		average: 'average',
 		sure: (percent) => `The model was ${percent} % sure`,
-		marks: 'What is drawn over the page',
-		mark: {
-			regions: 'Regions',
-			lines: 'Lines',
-			words: 'Words',
-			attention: 'Attention: where the model looked while it wrote each word',
-		},
-		bare: 'Hide the marks',
-		notBare: 'Show the marks',
 		search: 'Search in the text',
 		clear: 'Clear the search',
 		place: (n, all) => `${n} of ${all}`,
@@ -256,15 +240,6 @@ export const WORDS: Readonly<Record<Locale, Words>> = {
 			'Hur säker modellen var på det den läste. En rad har genomsnittet av sina ord, en region genomsnittet av alla sina ord. Det är modellens egen uppfattning, inte en uppmätt felfrekvens.',
 		average: 'snitt',
 		sure: (percent) => `Modellen var ${percent} % säker`,
-		marks: 'Det som ritas över sidan',
-		mark: {
-			regions: 'Regioner',
-			lines: 'Rader',
-			words: 'Ord',
-			attention: 'Attention: var modellen tittade när den skrev varje ord',
-		},
-		bare: 'Dölj markeringarna',
-		notBare: 'Visa markeringarna',
 		search: 'Sök i texten',
 		clear: 'Rensa sökningen',
 		place: (n, all) => `${n} av ${all}`,

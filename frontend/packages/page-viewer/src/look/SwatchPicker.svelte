@@ -1,8 +1,6 @@
 <script lang="ts">
 	// A colour, of some of the marks over the page or of the app itself: chosen from the app's own, from those that the
 	// person keeps, or freely.
-	import type { Snippet } from 'svelte';
-	import { Button } from '@ui-kit/core/button';
 	import type { Locale } from '@ra-atr/document';
 	import { HUES } from '#lib/viewer/block-colours.ts';
 	import ColourPicker, { type Swatch } from './ColourPicker.svelte';
@@ -14,9 +12,8 @@
 		value,
 		onValueChange,
 		first,
-		onreset,
 		own = $bindable(),
-		children,
+		isInline = false,
 	}: {
 		locale: Locale;
 		/** Of what it is the colour. */
@@ -24,14 +21,12 @@
 		/** `#rrggbb`, or the value of `first`. */
 		value: string;
 		onValueChange: (value: string) => void;
-		/** A choice before the colours. */
+		/** What it is in as designed, before the colours. */
 		first?: Swatch;
-		/** Take back what was chosen; null: nothing was. */
-		onreset: (() => void) | null;
 		/** The colours that the person keeps among the swatches. */
 		own: string[];
-		/** What else there is to choose about it. */
-		children?: Snippet;
+		/** It has a line of a list for itself, below what it is for. */
+		isInline?: boolean;
 	} = $props();
 
 	/** Blue is left out: it marks what is chosen. */
@@ -50,34 +45,33 @@
 	};
 	const words = $derived(LOOK_WORDS[locale]);
 
-	const swatches = $derived<Swatch[]>([
-		...(first ? [first] : []),
-		...Object.entries(COLOURS).map(([colour, value]) => ({
+	const swatches = $derived<Swatch[]>(
+		Object.entries(COLOURS).map(([colour, value]) => ({
 			value,
 			label: words.colours[colour as ColourName],
 		})),
-	]);
+	);
 </script>
 
-<div class="flex min-w-0 flex-col">
-	<h3 class="px-3 py-2 font-medium">{name}</h3>
+{#snippet picker()}
 	<ColourPicker
 		label={name}
 		{value}
 		{onValueChange}
+		{first}
 		{swatches}
 		{own}
 		onOwnChange={(kept) => (own = kept)}
 		{words}
-		{children}
+		{isInline}
 	/>
-	{#if onreset}
-		<Button
-			variant="secondary"
-			size="sm"
-			class="mx-3 mb-3"
-			data-action="as-designed"
-			onclick={onreset}>{words.reset}</Button
-		>
-	{/if}
-</div>
+{/snippet}
+
+{#if isInline}
+	{@render picker()}
+{:else}
+	<div class="flex min-w-0 flex-col gap-2 p-3">
+		<h3 class="font-medium">{name}</h3>
+		{@render picker()}
+	</div>
+{/if}

@@ -91,7 +91,7 @@ export interface Shown {
 	readonly regions: boolean;
 	readonly lines: boolean;
 	readonly words: boolean;
-	/** Where the model looked, in place of the words' boxes. */
+	/** Where the model looked while it wrote the words. */
 	readonly attention: boolean;
 }
 
@@ -123,14 +123,20 @@ interface Opacity {
 export interface MarkLook {
 	/** Blocks and lines. `hidden`: the kinds of block that are drawn only where they are pointed at or chosen. */
 	readonly areas: Opacity & BlockColours & { readonly hidden: readonly string[] };
-	/** Words and what is searched for. `glow`: how strongly the places glow that the model looked at. */
-	readonly words: Opacity & { readonly colour: string; readonly glow: number };
+	readonly words: Opacity & { readonly colour: string };
+	/** Where the model looked while it wrote the words. `glow`: how strongly these places glow, 0 to 1. */
+	readonly attention: { readonly colour: string; readonly glow: number };
 }
 
 export const AS_DESIGNED: MarkLook = {
 	areas: { colour: null, kinds: {}, hidden: [], outline: 0.8, fill: 0.08 },
-	words: { colour: HUES.amber, outline: 0.9, fill: 0.3, glow: 0.9 },
+	// Both can be shown at once: in one colour they could not be told apart.
+	words: { colour: HUES.violet, outline: 0.9, fill: 0.12 },
+	attention: { colour: HUES.amber, glow: 0.9 },
 };
+
+/** What is searched for, as with a highlighter: in the text it is marked in this colour too. */
+export const FOUND = { colour: HUES.amber, outline: 1, fill: 0.3 };
 
 const drawable = (rect: Rect | undefined): rect is Rect =>
 	rect !== undefined && rect.w > 0 && rect.h > 0;
