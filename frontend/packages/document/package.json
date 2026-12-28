@@ -5,6 +5,7 @@
 	"description": "A page with what was read on it, and the files it can be written to.",
 	"license": "Apache-2.0",
 	"type": "module",
+	"sideEffects": false,
 	"exports": {
 		".": "./src/index.ts"
 	},
