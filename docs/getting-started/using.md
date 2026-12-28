@@ -113,7 +113,7 @@ your computer.
 **Read with another model** for this page. With a model of other makers on a server it also has
 [**Read with another prompt**](other-models.md#change-the-prompt). The text appears while it is written. If Swemotron-HTR
 or Nemotron runs on your graphics card, the page also lights up where the model is looking. **Stop** keeps what is written
-so far.
+so far. A page that had a text already gets that one back.
 
 ![A letter with a yellow light on three of its lines. Beside it stand the first lines of its text](../images/reading.webp){ width="1080" height="680" loading=lazy }
 /// caption
