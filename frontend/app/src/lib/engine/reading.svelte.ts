@@ -367,9 +367,14 @@ class Reading {
 		this.#ask([...this.#waiting, ...more.map((page) => wishFor(page, { unlessCover: !picked }))]);
 	}
 
-	/** Of a volume's pages, or of `picked` ones, those that would be read, but for those that wait for it already. */
+	/**
+	 * Of a volume's pages, or of `picked` ones, those that would be read, but for those that wait for it already, and those
+	 * whose pictures are not here.
+	 */
 	unread(pages: readonly ImageDocument[], picked = false): ImageDocument[] {
-		return pages.filter((page) => isLeft(page, picked) && !this.isAsked(page));
+		return pages.filter(
+			(page) => isLeft(page, picked) && !this.isAsked(page) && !library.isLost(page),
+		);
 	}
 
 	/** `asTable`: the person says that it is a table. One that is read again stays one without that. */

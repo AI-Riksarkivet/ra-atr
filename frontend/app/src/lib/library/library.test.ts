@@ -39,6 +39,11 @@ const { db, shelf } = vi.hoisted(() => {
 		thumbs: async () => new Map(),
 		thumb: async () => undefined,
 		picture: async (id: string, number: number) => db.pictures.get(keyOf(id, number)),
+		files: async (id: string) =>
+			[...db.pictures.keys()].flatMap((key) => {
+				const [volume, number] = key.split('/');
+				return volume === id ? Number(number) : [];
+			}),
 		keepVolume: async (volume: KeptVolume) =>
 			void db.volumes.set(volume.id, structuredClone(volume)),
 		keepScans: async (

@@ -25,7 +25,7 @@
 			return { tone: 'warning', words: t('kept.nowhere'), why };
 		}
 		if (library.isCopying) return { tone: 'accent', words: t('kept.saving') };
-		const lost = library.lostOf(volume).length;
+		const lost = library.lostOf(volume).length + library.missingOf(volume).length;
 		if (lost > 0) {
 			const words = amountOf('kept.without', lost);
 			return { tone: 'warning', words, onpress: () => tellLost(volume) };

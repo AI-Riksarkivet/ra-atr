@@ -119,6 +119,8 @@ interface InFile {
 const NONE: InFile = { page: 1 };
 
 const scanId = (volumeId: string, number: number): string => `${volumeId}/${number}`;
+/** Held by the window that copies the files of a volume, for as long as it does. */
+const copyingOf = (volumeId: string): string => `ra-atr-copies ${volumeId}`;
 /** Of the right page of an opening; the left one has the scan's own. */
 const rightId = (volumeId: string, number: number): string => `${scanId(volumeId, number)}-right`;
 
@@ -171,6 +173,8 @@ class Library {
 	#files = new SvelteMap<string, AnyFile>();
 	/** Those of them that could not be read when they were to be copied. */
 	#lost = new SvelteSet<string>();
+	/** Files of earlier visits that had not been copied yet when that visit ended, by their first scans. */
+	#missing = new SvelteSet<string>();
 	/** The volumes whose files are on their way to the shelf, and when that is done. */
 	#copying = new Map<Volume, Promise<void>>();
 	/** Those whose scans are being asked for, for a file of their own: each until it has the last one. */
@@ -235,10 +239,20 @@ class Library {
 		return volume.pages.flatMap(({ id }) => (this.#lost.has(id) && this.#files.get(id)) || []);
 	}
 
-	/** Whether the file that the scan is in is one of them. */
-	isLost({ volumeId, pageNumber: n }: Scan): boolean {
-		const volume = this.volume(volumeId);
-		return !!volume && this.#lost.has(scanId(volumeId, documentOf(volume, n)?.first ?? n));
+	/**
+	 * The volume's files that an earlier visit had not copied yet when it ended, each by its first page. Only a person can
+	 * bring them back (`bringBack`): this visit does not know where they are.
+	 */
+	missingOf(volume: Volume): ImageDocument[] {
+		if (this.#missing.size === 0) return [];
+		return volume.pages.filter(({ id }) => this.#missing.has(id));
+	}
+
+	/** Whether the file that the scan is in is one of either. */
+	isLost(scan: Scan): boolean {
+		if (this.#lost.size + this.#missing.size === 0) return false;
+		const id = this.#firstOfFile(scan);
+		return this.#lost.has(id) || this.#missing.has(id);
 	}
 
 	/** What was opened in this visit is still being copied: the next one finds only what is. */
@@ -299,7 +313,23 @@ class Library {
 			this.#shelf!.thumbs(kept.id),
 		]);
 		if (this.volume(kept.id)) return;
-		this.#add(kept, pagesOf(kept, scans, thumbs));
+		void this.#lookForFiles(this.#add(kept, pagesOf(kept, scans, thumbs)));
+	}
+
+	/** Find out which files of a volume from the shelf are not there. */
+	async #lookForFiles(volume: Volume): Promise<void> {
+		if (volume.kind !== 'files') return;
+		// Another window may be copying them now.
+		await navigator.locks?.request(copyingOf(volume.id), () => {});
+		const here = await this.#shelf?.files(volume.id).catch(() => null);
+		// Closed meanwhile; there may be another one with its id by now.
+		if (!here || this.volume(volume.id) !== volume) return;
+		const kept = new Set(here);
+		for (const [{ id, pageNumber: n }] of byScan(volume.pages)) {
+			const isFirst = (documentOf(volume, n)?.first ?? n) === n;
+			if (isFirst && !kept.has(n) && !this.#files.has(id)) this.#missing.add(id);
+		}
+		for (const page of volume.pages) if (this.isLost(page)) page.imageError = t('page.uncopied');
 	}
 
 	/** Another window has kept or removed something: have it here as it is there. */
@@ -349,6 +379,8 @@ class Library {
 			this.#make(theirs.map((content, i) => ({ page: page[i], content: contentOf(content) })));
 		}
 		const thumbUrl = thumb ? URL.createObjectURL(thumb) : first.thumbUrl;
+		// It was made of its file, which that window has copied.
+		if (thumb) this.#missing.delete(this.#firstOfFile(first));
 		for (const [i, page] of this.pagesBeside(first).entries()) {
 			const content = contentOf(theirs[i]);
 			content.imageSize ??= $state.snapshot(page.imageSize);
@@ -523,6 +555,7 @@ class Library {
 				this.#pages,
 				this.#files,
 				this.#lost,
+				this.#missing,
 				this.#documents,
 				this.#fetched,
 				this.#shown,
@@ -768,7 +801,7 @@ class Library {
 		const { part } = page;
 		try {
 			const picture = await (part ? this.#part(page, part) : this.#whole(page));
-			if (!picture) throw new Error(t('page.missing'));
+			if (!picture) throw new Error(t(this.isLost(page) ? 'page.uncopied' : 'page.missing'));
 			const size = part ? partSize(part) : await sizeOf(picture);
 			if (!size) throw new Error(t('page.unreadable'));
 			// Its scan was made into other pages meanwhile.
@@ -988,6 +1021,8 @@ class Library {
 		const before = this.#copying.get(volume);
 		const { promise: isDone, resolve: done } = Promise.withResolvers<void>();
 		this.#copying.set(volume, isDone);
+		// Those who hear of the volume now do not take the rest for missing (`#lookForFiles`).
+		void navigator.locks?.request(copyingOf(volume.id), () => isDone);
 		// Its pictures come after the volume itself, which would not have them else at the next visit.
 		await isKept;
 		await before;
@@ -1012,6 +1047,38 @@ class Library {
 		if (this.#copying.get(volume) === isDone) this.#copying.delete(volume);
 		done();
 		this.onlost?.(volume);
+	}
+
+	/**
+	 * Put files that a person has chosen once more where they are missing in the volume, and say how many those are. The
+	 * others are left alone: a whole folder may be chosen for the few that are missing in it.
+	 */
+	bringBack(volume: Volume, opened: readonly OpenedFile[]): number {
+		const first: number[] = [];
+		/** So many were there before it with its name, as in the folders of a folder. */
+		const before = new Map<string, number>();
+		for (const { file, pages, size } of opened) {
+			const name = nameIn(file, 1, pages);
+			const nth = before.get(name) ?? 0;
+			before.set(name, nth + 1);
+			const page = byScan(volume.pages)
+				.map(([page]) => page)
+				.filter((page) => page.name === name)[nth];
+			if (!page || !this.#missing.has(page.id)) continue;
+			const { pageNumber: n, part, imageSize } = page;
+			const was = part?.scan ?? imageSize;
+			const isIt =
+				(documentOf(volume, n)?.pages ?? 1) === pages && (!was || !size || isSize(size, was));
+			if (!isIt) continue;
+			this.#files.set(page.id, file);
+			this.#missing.delete(page.id);
+			first.push(n);
+		}
+		if (first.length === 0) return 0;
+		for (const page of volume.pages)
+			if (page.imageError && !this.isLost(page)) page.imageError = undefined;
+		void this.#copy(volume, first).then(() => this.#makeSmall(volume));
+		return first.length;
 	}
 
 	/** Try those files of the volume once more that could not be read. */
@@ -1179,6 +1246,12 @@ class Library {
 				scans: whole.map(({ volumeId, pageNumber }) => ({ volumeId, number: pageNumber })),
 			});
 		};
+	}
+
+	/** The scan that the file begins with which this one is in. */
+	#firstOfFile({ volumeId, pageNumber: n }: Scan): string {
+		const volume = this.volume(volumeId);
+		return scanId(volumeId, (volume && documentOf(volume, n)?.first) ?? n);
 	}
 
 	/** The page that stands for the scan which the one with that id is on. */

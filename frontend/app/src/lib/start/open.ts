@@ -4,6 +4,7 @@ import { resolve } from '$app/paths';
 import { toast } from '@ui-kit/core/toast';
 import { pagePath, volumePath } from '#lib/addresses.ts';
 import { amountOf, listOf } from '#lib/amounts.ts';
+import { askForFiles } from '#lib/computer.ts';
 import type { AnyFile } from '#lib/disk-file.ts';
 import { getLocale, t } from '#lib/i18n.svelte.ts';
 import { inLanes } from '#lib/lanes.ts';
@@ -24,13 +25,13 @@ import { TEXT_FILES, textsIn } from '#lib/transcriptions/take.ts';
 import { acceptsFile, WithheldError, type SortedOut } from '#lib/ui/drop-zone/index.ts';
 import { staysHere } from './still-here.ts';
 
-/**
- * What can be opened: pictures that a browser can show, files that hold pages, volumes that were saved as files, and
- * transcriptions.
- */
-export const OPENED =
+/** Pictures that a browser can show, and files that hold pages. */
+const PICTURES =
 	'.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.tif,.tiff,.pdf,' +
-	`image/jpeg,image/png,image/webp,image/avif,image/tiff,application/pdf,${VOLUME_FILE},${TEXT_FILES}`;
+	'image/jpeg,image/png,image/webp,image/avif,image/tiff,application/pdf';
+
+/** What can be opened: those, volumes that were saved as files, and transcriptions. */
+export const OPENED = `${PICTURES},${VOLUME_FILE},${TEXT_FILES}`;
 
 /** To the page with that number, or the only one there is; else to all of them. */
 const goTo = (volume: Volume, page?: number): Promise<void> => {
@@ -110,6 +111,16 @@ export async function openFiles({ files, folder, paths, refused }: SortedOut): P
 	tellOf(failures);
 	if (texts.files.length > 0 && volumes.length > 0) await importWith(found, made);
 	if (volumes.length > 0) await leadTo(volumes, isHere());
+}
+
+/** Have a person choose the files that a volume is missing once more, and put them back in their places. */
+export async function chooseMissing(volume: Volume): Promise<void> {
+	const chosen = await askForFiles(PICTURES, t('add.filter'));
+	if (!chosen) return;
+	const failures: unknown[] = [];
+	const files = await lookIntoAll(chosen.files, (why) => failures.push(why));
+	tellOf(failures);
+	if (library.bringBack(volume, files) === 0) toast.warning(t('kept.left.none'));
 }
 
 /** The files with what is in each, but for those that `onfailed` is told of. */

@@ -157,6 +157,12 @@ export class Shelf {
 		return answer(this.#store('pictures').get([volumeId, number]));
 	}
 
+	/** Which of the volume's files are here, by the first of their scans. */
+	async files(volumeId: string): Promise<number[]> {
+		const keys = await answer(this.#store('pictures').getAllKeys(everyPageOf(volumeId)));
+		return keys.map((key) => (key as [string, number])[1]);
+	}
+
 	thumb(volumeId: string, number: number): Promise<Blob | undefined> {
 		return answer(this.#store('thumbs').get([volumeId, number]));
 	}

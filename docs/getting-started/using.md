@@ -602,8 +602,12 @@ volume is there, and can be read.
 Two of the files were taken away while the volume was being copied
 ///
 
-Connect the disk again, or put the files back, and press **Try again**. If you do not, their pages have no picture the
-next time that you open ra-atr.
+Connect the disk again, or put the files back, and press **Try again**.
+
+If you do not, or if ra-atr was closed before every file was copied, the top of the window says the next time how many
+files are missing. Press that, and **Choose files** lets you pick them once more, also together with others: ra-atr finds
+those that are missing by their names, and puts each back in its place. Until then their pages are left out when the
+volume is read.
 
 ### The log
 

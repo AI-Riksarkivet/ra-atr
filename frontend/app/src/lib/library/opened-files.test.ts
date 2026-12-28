@@ -5,15 +5,34 @@ import type { Disk } from '#lib/disk-file.fixtures.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { jpeg } from '#lib/transcriptions/fixtures.ts';
 import type { Volume } from './library.svelte.ts';
+import type { KeptVolume } from './shelf.ts';
 import type { SavedVolume } from './volume-file.ts';
 
-const { pictures, shelf, visits, small, letGo } = vi.hoisted(() => {
+const { pictures, volumes, shelf, visits, small, letGo } = vi.hoisted(() => {
 	const pictures = new Map<string, Blob>();
+	/** Those of the visit before. */
+	const volumes: KeptVolume[] = [];
 	return {
 		pictures,
+		volumes,
 		visits: { now: 0 },
 		shelf: {
-			volumes: async () => [],
+			volumes: async () => volumes,
+			scans: async (id: string) =>
+				volumes
+					.find((volume) => volume.id === id)!
+					.pages.map(({ number, size }) => ({
+						pageNumber: number,
+						name: `${number}.jpg`,
+						imageSize: size,
+						groups: [],
+						lines: [],
+					})),
+			thumbs: async () => new Map(),
+			files: async (id: string) =>
+				[...pictures.keys()]
+					.filter((at) => at.startsWith(`${id}/`))
+					.map((at) => Number(at.split('/')[1])),
 			keepVolume: async () => {},
 			keepScans: vi.fn<(scans: unknown[]) => Promise<void>>(),
 			keepThumb: async () => {},
@@ -104,6 +123,7 @@ const keepPicture = async (id: string, number: number, picture: Blob): Promise<v
 
 beforeEach(() => {
 	pictures.clear();
+	volumes.length = 0;
 	shelf.keepPicture.mockImplementation(keepPicture);
 	shelf.keepScans.mockResolvedValue(undefined);
 	vi.stubGlobal('addEventListener', () => {});
@@ -691,5 +711,104 @@ describe('a file that is gone before it is on the shelf', () => {
 		shelf.keepPicture.mockImplementation(() => new Promise(() => {}));
 		add(library, [other]);
 		expect(library.isCopying).toBe(true);
+	});
+});
+
+describe('files that the visit before had not copied yet when it ended', () => {
+	const size = { width: 2000, height: 3000 };
+	/** That one had opened so many scans, and copied these of them. */
+	function before(scans: number, copied: number[], documents?: KeptVolume['documents']): void {
+		const pages = Array.from({ length: scans }, (_, i) => ({ number: i + 1, size }));
+		volumes.push({ id: 'files-1', title: 'Brev', kind: 'files', addedAt: 1, pages, documents });
+		for (const n of copied) pictures.set(`files-1/${n}`, new File([`${n}`], `${n}.jpg`));
+	}
+	/** This one, once it knows what is there. */
+	async function next() {
+		const { library, disksOf } = await visit();
+		await done();
+		const volume = library.volume('files-1')!;
+		const missing = () => library.missingOf(volume).map(({ name }) => name);
+		return { library, disksOf, volume, missing };
+	}
+	const opened = (disks: readonly Disk[], its = size) =>
+		disks.map(({ file }) => ({ file, pages: 1, size: its }));
+
+	it('are missing, which their pages say too', async () => {
+		before(4, [1, 3]);
+		const { library, volume, missing } = await next();
+		expect(missing()).toEqual(['2.jpg', '4.jpg']);
+		expect(volume.pages.map((page) => library.isLost(page))).toEqual([false, true, false, true]);
+		expect(volume.pages.map(({ imageError }) => imageError)).toEqual([
+			undefined,
+			t('page.uncopied'),
+			undefined,
+			t('page.uncopied'),
+		]);
+		expect(await library.picture(volume.pages[1])).toBeNull();
+		expect(volume.pages[1].imageError).toBe(t('page.uncopied'));
+		// Nothing of it is on its way.
+		expect([library.isCopying, library.lostOf(volume)]).toEqual([false, []]);
+	});
+
+	it('are missing with all of their pages', async () => {
+		before(5, [1], [{ first: 2, pages: 3 }]);
+		const { library, volume, missing } = await next();
+		expect(missing()).toEqual(['2.jpg', '5.jpg']);
+		expect(volume.pages.filter((page) => library.isLost(page))).toHaveLength(4);
+	});
+
+	it('are none of a volume that has them all, nor of an archive', async () => {
+		before(2, [1, 2]);
+		volumes.push({ ...volumes[0], id: 'R1', kind: 'archive' });
+		const { library, volume, missing } = await next();
+		expect([missing(), library.missingOf(library.volume('R1')!)]).toEqual([[], []]);
+		expect(volume.pages.some(({ imageError }) => imageError)).toBe(false);
+	});
+
+	it('take their places again when a person chooses them once more', async () => {
+		before(4, [1, 3]);
+		const { library, disksOf, volume, missing } = await next();
+		// All of the folder, as they opened it.
+		const disks = disksOf('1.jpg', '2.jpg', '3.jpg', '4.jpg', 'other.jpg');
+		expect(library.bringBack(volume, opened(disks))).toBe(2);
+		expect([missing(), library.isCopying]).toEqual([[], true]);
+		await done();
+		expect([...pictures.keys()].toSorted()).toEqual([1, 2, 3, 4].map((n) => `files-1/${n}`));
+		expect(await (await library.picture(volume.pages[3]))!.text()).toBe('All of 4.jpg');
+		expect(volume.pages.map(({ imageError, thumbUrl }) => [imageError, !!thumbUrl])).toEqual(
+			Array(4).fill([undefined, true]),
+		);
+		expect(library.isCopying).toBe(false);
+	});
+
+	it('are not taken for others of the same name', async () => {
+		before(2, [1]);
+		const { library, disksOf, volume, missing } = await next();
+		expect(library.bringBack(volume, opened(disksOf('2.jpg'), { width: 10, height: 10 }))).toBe(0);
+		expect(library.bringBack(volume, [{ ...opened(disksOf('2.jpg'))[0], pages: 2 }])).toBe(0);
+		expect(missing()).toEqual(['2.jpg']);
+	});
+
+	it('are forgotten with their volume', async () => {
+		before(2, [1]);
+		const { library, volume } = await next();
+		library.remove('files-1');
+		expect(library.missingOf(volume)).toEqual([]);
+	});
+
+	it('are waited for while another window is copying them', async () => {
+		const held = Promise.withResolvers<void>();
+		const request = vi.fn(async (_: string, then: () => unknown) => {
+			await held.promise;
+			await then();
+		});
+		vi.stubGlobal('navigator', { locks: { request } });
+		before(2, [1]);
+		const { missing } = await next();
+		expect(missing()).toEqual([]);
+		pictures.set('files-1/2', new File(['2'], '2.jpg'));
+		held.resolve();
+		await done();
+		expect(missing()).toEqual([]);
 	});
 });

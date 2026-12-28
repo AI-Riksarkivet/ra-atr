@@ -463,6 +463,10 @@ const translations = {
 		en: 'It is not a picture that can be shown here. Save it as JPEG or PNG and open it again.',
 		sv: 'Det är ingen bild som kan visas här. Spara den som JPEG eller PNG och öppna den igen.',
 	},
+	'page.uncopied': {
+		en: 'Its file was not copied before the app was closed.',
+		sv: 'Bildens fil hann inte kopieras innan appen stängdes.',
+	},
 	'page.gone': {
 		en: 'The file of the picture can no longer be read. Connect its disk and try again.',
 		sv: 'Bildens fil går inte längre att läsa. Anslut dess disk och försök igen.',
@@ -507,6 +511,21 @@ const translations = {
 	'kept.saving': { en: 'Saving', sv: 'Sparar' },
 	'kept.without.one': { en: '1 file missing', sv: '1 fil saknas' },
 	'kept.without.many': { en: '{n} files missing', sv: '{n} filer saknas' },
+	'kept.left.one': { en: '{name} is missing', sv: '{name} saknas' },
+	'kept.left.many': { en: '{n} files are missing', sv: '{n} filer saknas' },
+	'kept.left.why.one': {
+		en: 'The app was closed before it was copied. Choose it once more, and it is back in its place.',
+		sv: 'Appen stängdes innan den hade kopierats. Välj den en gång till, så är den tillbaka på sin plats.',
+	},
+	'kept.left.why.many': {
+		en: 'The app was closed before they were copied. Choose them once more, and each is back in its place.',
+		sv: 'Appen stängdes innan de hade kopierats. Välj dem en gång till, så är de tillbaka på sina platser.',
+	},
+	'kept.left.choose': { en: 'Choose files', sv: 'Välj filer' },
+	'kept.left.none': {
+		en: 'None of these files is missing here',
+		sv: 'Ingen av de filerna saknas här',
+	},
 	'kept.lost.one': { en: '{name} could not be copied', sv: '{name} gick inte att kopiera' },
 	'kept.lost.many': { en: '{n} files could not be copied', sv: '{n} filer gick inte att kopiera' },
 	'kept.lost.why.one': {

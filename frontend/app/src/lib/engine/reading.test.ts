@@ -1594,6 +1594,13 @@ describe('an engine that reads several pages at once', () => {
 	});
 });
 
+it('leaves out the pages whose pictures are not here', () => {
+	vi.spyOn(library, 'isLost').mockImplementation(({ pageNumber }) => pageNumber === 2);
+	const others = pages.filter(({ pageNumber }) => pageNumber !== 2);
+	expect(reading.unread(pages)).toEqual(others);
+	expect(reading.unread(pages, true)).toEqual(others);
+});
+
 describe('a cover or a card', () => {
 	/** The pages that were read, by their numbers. */
 	const readOnes = () => pages.filter(({ reads }) => reads).map(({ pageNumber }) => pageNumber);

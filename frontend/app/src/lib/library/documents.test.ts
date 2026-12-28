@@ -16,6 +16,7 @@ const { db, shelf, pictureOf, smallOf } = vi.hoisted(() => {
 		scans: async (id: string) => structuredClone(of(db.scans, id).map(([, scan]) => scan)),
 		thumbs: async (id: string) =>
 			new Map(of(db.thumbs, id).map(([key, thumb]) => [Number(key.split('/')[1]), thumb])),
+		files: async (id: string) => of(db.pictures, id).map(([key]) => Number(key.split('/')[1])),
 		// Another object each time, as a browser gives it.
 		picture: vi.fn(async (id: string, number: number) => {
 			const file = db.pictures.get(`${id}/${number}`) as File | undefined;

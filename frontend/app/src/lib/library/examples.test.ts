@@ -13,6 +13,7 @@ const { kept, shelf } = vi.hoisted(() => {
 			volumes: async () => kept.volumes,
 			scans: async () => [],
 			thumbs: async () => new Map(),
+			files: async () => [],
 			keepVolume: async () => {},
 			keepScans: async () => {},
 			remove: async () => {},

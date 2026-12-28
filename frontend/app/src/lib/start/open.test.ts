@@ -4,43 +4,56 @@ import type { OpenedFile, Volume } from '#lib/library/library.svelte.ts';
 import { hearNotes } from '#lib/log/note.fixtures.ts';
 import type { importFiles, importWith } from '#lib/transcriptions/import.ts';
 import type { ImageDocument } from '#lib/types.ts';
-import type { SortedOut } from '#lib/ui/drop-zone/index.ts';
+import type { Dropped, SortedOut } from '#lib/ui/drop-zone/index.ts';
 
-const { goto, here, imports, library, lookInto, opened, openVolume, told, warned, whileOpening } =
-	vi.hoisted(() => ({
-		goto: vi.fn(async (_: string) => {}),
-		/** Whether the person waits where they were. */
-		here: { isStill: true },
-		imports: { importFiles: vi.fn<typeof importFiles>(), importWith: vi.fn<typeof importWith>() },
-		opened: { volumeId: null as string | null },
-		library: {
-			addFiles: vi.fn((files: readonly OpenedFile[], title?: string) => ({
-				id: 'files-new',
-				title,
-				pages: files
-					.flatMap(({ pages }) => Array.from({ length: pages }))
-					.map((_, i) => ({
-						id: `files-new/${i + 1}`,
-						volumeId: 'files-new',
-						pageNumber: i + 1,
-					})),
-			})),
-			page: vi.fn((_: string): unknown => undefined),
-			addExamples: vi.fn(),
-		},
-		openVolume: vi.fn(),
-		/** As many pages as the number in its name, else one. */
-		lookInto: vi.fn(async ({ name }: File) => ({
-			pages: Number(/(\d+)\.pdf$/.exec(name)?.[1] ?? 1),
+const {
+	askForFiles,
+	goto,
+	here,
+	imports,
+	library,
+	lookInto,
+	opened,
+	openVolume,
+	told,
+	warned,
+	whileOpening,
+} = vi.hoisted(() => ({
+	askForFiles: vi.fn<(accept: string, name: string) => Promise<Dropped | null>>(),
+	goto: vi.fn(async (_: string) => {}),
+	/** Whether the person waits where they were. */
+	here: { isStill: true },
+	imports: { importFiles: vi.fn<typeof importFiles>(), importWith: vi.fn<typeof importWith>() },
+	opened: { volumeId: null as string | null },
+	library: {
+		addFiles: vi.fn((files: readonly OpenedFile[], title?: string) => ({
+			id: 'files-new',
+			title,
+			pages: files
+				.flatMap(({ pages }) => Array.from({ length: pages }))
+				.map((_, i) => ({
+					id: `files-new/${i + 1}`,
+					volumeId: 'files-new',
+					pageNumber: i + 1,
+				})),
 		})),
-		/** What was said that is no warning, with what its button does. */
-		told: [] as [text: string, press: () => void][],
-		warned: [] as string[],
-		whileOpening: vi.fn(
-			(_: string, work: (say: (how: string) => void) => Promise<unknown>): Promise<unknown> =>
-				work(() => {}),
-		),
-	}));
+		page: vi.fn((_: string): unknown => undefined),
+		addExamples: vi.fn(),
+		bringBack: vi.fn<(volume: Volume, files: readonly OpenedFile[]) => number>(),
+	},
+	openVolume: vi.fn(),
+	/** As many pages as the number in its name, else one. */
+	lookInto: vi.fn(async ({ name }: File) => ({
+		pages: Number(/(\d+)\.pdf$/.exec(name)?.[1] ?? 1),
+	})),
+	/** What was said that is no warning, with what its button does. */
+	told: [] as [text: string, press: () => void][],
+	warned: [] as string[],
+	whileOpening: vi.fn(
+		(_: string, work: (say: (how: string) => void) => Promise<unknown>): Promise<unknown> =>
+			work(() => {}),
+	),
+}));
 vi.mock('$app/navigation', () => ({ goto }));
 vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
 vi.mock('@ui-kit/core/toast', () => {
@@ -49,6 +62,7 @@ vi.mock('@ui-kit/core/toast', () => {
 	return { toast: Object.assign(tell, { warning: (text: string) => warned.push(text) }) };
 });
 vi.mock('./still-here.ts', () => ({ staysHere: () => () => here.isStill }));
+vi.mock('#lib/computer.ts', () => ({ askForFiles }));
 vi.mock('#lib/library/library.svelte.ts', () => ({
 	library,
 	titleOf: ({ title, id }: Volume) => title || id,
@@ -70,7 +84,7 @@ vi.mock('#lib/transcriptions/take.ts', () => ({
 }));
 vi.mock('#lib/ui/drop-zone/index.ts', () => import('#lib/ui/drop-zone/files.ts'));
 
-const { goToExamples, openFiles, whyFailed } = await import('./open.ts');
+const { chooseMissing, goToExamples, openFiles, whyFailed } = await import('./open.ts');
 const { VolumeFileError } = await import('#lib/library/volume-file.ts');
 const { PagesError } = await import('#lib/paged-files/index.ts');
 const { ImportError } = await import('#lib/transcriptions/import.ts');
@@ -285,6 +299,36 @@ describe('a person who has gone on with something else meanwhile', () => {
 		library.addExamples.mockResolvedValue(saved('Examples'));
 		await goToExamples();
 		expect([went(), told.map(([text]) => text)]).toEqual([[], ['Examples is open']]);
+	});
+});
+
+describe('files that are missing in a volume', () => {
+	const volume = saved('Brev') as unknown as Volume;
+
+	it('are looked into and brought back once they are chosen again', async () => {
+		askForFiles.mockResolvedValue({ files: given('1.jpg', 'brev 3.pdf').files });
+		library.bringBack.mockReturnValue(1);
+		await chooseMissing(volume);
+		const [[to, files]] = library.bringBack.mock.calls;
+		expect(to).toBe(volume);
+		expect(files.map(({ file, pages }) => [file.name, pages])).toEqual([
+			['1.jpg', 1],
+			['brev 3.pdf', 3],
+		]);
+		expect(warned).toEqual([]);
+	});
+
+	it('are none of those that were chosen, which is said', async () => {
+		askForFiles.mockResolvedValue({ files: given('other.jpg').files });
+		library.bringBack.mockReturnValue(0);
+		await chooseMissing(volume);
+		expect(warned).toEqual(['None of these files is missing here']);
+	});
+
+	it('stay missing where nothing is chosen', async () => {
+		askForFiles.mockResolvedValue(null);
+		await chooseMissing(volume);
+		expect([library.bringBack.mock.calls, warned]).toEqual([[], []]);
 	});
 });
 
