@@ -286,6 +286,11 @@ return notes.map(({ name, what, facts, took }) => ({ name, what, ...facts, secon
 TILES = """const tiles = [...document.querySelectorAll('[data-tile] img')];
 return [tiles.length, tiles.filter((it) => it.complete && it.naturalWidth > 0).length];"""
 
+# The rows of buttons that hold more than there is room for.
+TOO_WIDE = """return [...document.querySelectorAll('[role=toolbar]')]
+    .filter((row) => row.scrollWidth > row.clientWidth)
+    .map((row) => row.getAttribute('aria-label'));"""
+
 STOP = "header [data-action=stop-reading]"
 TEXT = "return [...document.querySelectorAll('[data-text-panel], aside, main')].map((it) => it.innerText).join('\\n');"
 
@@ -377,6 +382,9 @@ class Trial:
         self.app.wait("[data-testid=page-stage]")
         until(lambda: self._colours() > 500, 30, "the scan on its page")
         self._take_the_screen("screen-page.png")
+        # A scroll bar in a row of buttons lies over their lower half and takes the presses.
+        if wide := self.app.js(TOO_WIDE):
+            raise Failed(f"the buttons of {' and '.join(wide)} do not fit into their row")
         return f"{self._colours()} colours where the scan is"
 
     def _colours(self) -> int:

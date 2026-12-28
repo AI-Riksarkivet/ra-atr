@@ -47,7 +47,7 @@
 </script>
 
 <div
-	class="border-sidebar-border bg-sidebar @container/tools flex h-11 w-full shrink-0 items-center gap-1 overflow-x-auto border-b px-2 sm:gap-2"
+	class="border-sidebar-border bg-sidebar @container/tools flex h-11 w-full shrink-0 items-center gap-1 border-b px-2 sm:gap-2"
 	role="toolbar"
 	aria-label={t('tools.label')}
 	data-print="hide"
@@ -100,7 +100,7 @@
 	</ToolGroup>
 	<ToolGroup><PictureMenu {page} {onarrange} /></ToolGroup>
 
-	<div class="bg-sidebar sticky right-0 -mr-2 ml-auto flex h-full items-center gap-1 pr-2 sm:gap-2">
+	<div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
 		<ReadButton {volume} {page} />
 		<Button
 			variant="secondary"

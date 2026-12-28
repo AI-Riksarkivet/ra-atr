@@ -42,7 +42,7 @@
 	 * that is too narrow the box stands in the corner, as the app's notices do.
 	 */
 	const inText = $derived<Place>({ at: row, least: 650 });
-	/** Not under the button itself: it sticks to the edge, and Chrome paints what is placed by such a one beside its place. */
+	/** Under the whole bar, clear of the frame round the button. */
 	const underTools: Place = { at: '[role=toolbar]' };
 	const places = $derived<Record<StepName, Place>>({
 		point: inText,
