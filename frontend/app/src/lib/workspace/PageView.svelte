@@ -119,10 +119,10 @@
 		});
 	});
 
-	// Its picture may not have come while the archive was away.
+	// Its picture may not have come while the archive was away, or while its file could not be read.
 	let wasAway = false;
 	$effect(() => {
-		const isAway = reading.picturesAway !== null;
+		const isAway = reading.picturesAway !== null || library.isLost(page);
 		if (wasAway && !isAway) untrack(() => void show(page));
 		wasAway = isAway;
 	});

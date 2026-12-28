@@ -3,13 +3,15 @@ import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { toast } from '@ui-kit/core/toast';
 import { pagePath, volumePath } from '#lib/addresses.ts';
-import { amountOf } from '#lib/amounts.ts';
-import { t } from '#lib/i18n.svelte.ts';
+import { amountOf, listOf } from '#lib/amounts.ts';
+import type { AnyFile } from '#lib/disk-file.ts';
+import { getLocale, t } from '#lib/i18n.svelte.ts';
+import { inLanes } from '#lib/lanes.ts';
 import { library, type OpenedFile, type Volume } from '#lib/library/library.svelte.ts';
 import { VolumeFileError, VOLUME_FILE } from '#lib/library/volume-file.ts';
 import { note } from '#lib/log/note.ts';
 import { opened } from '#lib/opened.ts';
-import { PagesError, pagesIn } from '#lib/paged-files/index.ts';
+import { lookInto, PagesError } from '#lib/paged-files/index.ts';
 import { openVolume } from '#lib/shell/volume-files.svelte.ts';
 import { whileOpening } from '#lib/shell/while-opening.ts';
 import {
@@ -43,8 +45,8 @@ export const goTo = (volume: Volume, page?: number): Promise<void> => {
 export async function openFiles({ files, folder, paths, refused }: SortedOut): Promise<void> {
 	const [first] = refused;
 	if (first) toast.warning(amountOf('add.skipped', refused.length, { name: first.name }));
-	const isSaved = ({ name }: File) => name.toLowerCase().endsWith(VOLUME_FILE);
-	const isText = (file: File) => acceptsFile(file, TEXT_FILES);
+	const isSaved = ({ name }: AnyFile) => name.toLowerCase().endsWith(VOLUME_FILE);
+	const isText = (file: AnyFile) => acceptsFile(file, TEXT_FILES);
 	const texts = { files: files.filter(isText), paths };
 	if (texts.files.length === files.length) {
 		const { volume, page } = await importFiles(texts);
@@ -70,8 +72,8 @@ export async function openFiles({ files, folder, paths, refused }: SortedOut): P
 		}
 	}
 	const others = files.filter((file) => !isSaved(file) && !isText(file));
-	const counted = await countPages(others, fail);
-	for (const its of folder ? [counted] : volumesOf(counted))
+	const known = await lookIntoAll(others, fail);
+	for (const its of folder ? [known] : volumesOf(known))
 		if (its.length > 0) made.push({ volume: library.addFiles(its, folder), files: its, paths });
 	const volumes = made.map(({ volume }) => volume);
 	if (volumes.length > 0)
@@ -84,28 +86,44 @@ export async function openFiles({ files, folder, paths, refused }: SortedOut): P
 			took: performance.now() - began,
 		});
 	if (volumes.length === 0 && failures.length > 0) throw failures[0];
-	for (const why of failures) toast.warning(whyFailed(why));
+	tellOf(failures);
 	if (texts.files.length > 0 && volumes.length > 0) await importWith(found, made);
 	if (volumes.length === 1) await goTo(volumes[0]);
 	else if (volumes.length > 1) await goto(resolve('/'));
 }
 
-/** The files with how many pages each has, but for those that `onfailed` is told of. */
-function countPages(files: File[], onfailed: (why: unknown) => void): Promise<OpenedFile[]> {
+/** The files with what is in each, but for those that `onfailed` is told of. */
+function lookIntoAll(files: AnyFile[], onfailed: (why: unknown) => void): Promise<OpenedFile[]> {
 	const [first] = files;
 	const total = files.length;
 	return whileOpening(total === 1 ? first.name : amountOf('add.files', total), async (say) => {
-		const opened: OpenedFile[] = [];
-		for (const [i, file] of files.entries()) {
-			if (total > 1) say(t('n.of', { n: i + 1, total }));
+		const opened: (OpenedFile | null)[] = [];
+		let n = 0;
+		await inLanes(files, async (file, i) => {
 			try {
-				opened.push({ file, pages: await pagesIn(file) });
+				opened[i] = { file, ...(await lookInto(file)) };
 			} catch (why) {
+				opened[i] = null;
 				onfailed(why);
 			}
-		}
-		return opened;
+			if (total > 1) say(t('n.of', { n: ++n, total }));
+		});
+		return opened.filter((each) => each !== null);
 	});
+}
+
+/** So many files are told of one by one. */
+const TOLD = 3;
+
+/** Say which files could not be opened, beside those that were. */
+function tellOf(failures: readonly unknown[]): void {
+	if (failures.length <= TOLD) {
+		for (const why of failures) toast.warning(whyFailed(why));
+		return;
+	}
+	const names = failures.flatMap((why) => (why as Partial<PagesError>).file ?? []);
+	const n = failures.length.toLocaleString(getLocale());
+	toast.warning(t('add.several', { n, names: listOf(names) }));
 }
 
 /** Files that were opened together: one of several pages is a volume of its own, the others are one. */

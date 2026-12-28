@@ -107,6 +107,7 @@
 							<PagePicture
 								{page}
 								height={9}
+								high={near.isHere(scan[0].id) ? 144 : 0}
 								share={shares[i]}
 								plain
 								class={cn(

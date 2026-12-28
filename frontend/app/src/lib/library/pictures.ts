@@ -2,6 +2,7 @@
 import { partSize, type Part, type Size } from '@ra-atr/document';
 import { Halves } from '@ra-atr/page-viewer/halves';
 import { isUpright } from '@ra-atr/reading';
+import { asBlob, type AnyBlob } from '#lib/disk-file.ts';
 import { jpegSize } from './jpeg-size.ts';
 
 const TYPES: Readonly<Record<string, string>> = {
@@ -39,9 +40,9 @@ export function copyFor(high: number): number | null {
  * A picture's size as its first bytes give it, without drawing it; null for a file that this browser does not know. The
  * rest of the file may be damaged.
  */
-export const sizeAtStart = async (picture: Blob): Promise<Size | null> =>
+export const sizeAtStart = async (picture: AnyBlob): Promise<Size | null> =>
 	// Most scans are JPEGs, and the browser would load the whole of each.
-	(await jpegSize(picture)) ?? sizeAsImage(picture);
+	(await jpegSize(picture)) ?? sizeAsImage(await asBlob(picture));
 
 async function sizeAsImage(picture: Blob): Promise<Size | null> {
 	const image = new Image();

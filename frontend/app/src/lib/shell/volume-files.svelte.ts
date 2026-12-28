@@ -4,6 +4,7 @@ import { toast } from '@ui-kit/core/toast';
 import { SvelteSet } from 'svelte/reactivity';
 import { amountOf, listOf } from '#lib/amounts.ts';
 import { saveFile } from '#lib/computer.ts';
+import type { AnyFile } from '#lib/disk-file.ts';
 import { resultOf } from '#lib/engine/page-status.ts';
 import { reading } from '#lib/engine/reading.svelte.ts';
 import { getLocale, t } from '#lib/i18n.svelte.ts';
@@ -39,15 +40,18 @@ export async function saveVolume(volume: Volume): Promise<void> {
 	const without: string[] = [];
 	async function* scans(): AsyncGenerator<SavedScan> {
 		const total = byScan(volume.pages).length;
-		let [done, said] = [0, -1];
+		let [done, said] = [0, 0];
+		const say = (percent: number) =>
+			toast.loading(t('volume.saving', { name }), {
+				...notice,
+				description: `${percent} %`,
+				duration: Infinity,
+			});
+		// The first may keep it waiting: files that were opened just now are copied before.
+		say(0);
 		for await (const saved of library.scansOf(volume)) {
 			const percent = Math.floor((100 * done++) / total);
-			if (percent > said)
-				toast.loading(t('volume.saving', { name }), {
-					...notice,
-					description: `${percent} %`,
-					duration: Infinity,
-				});
+			if (percent > said) say(percent);
 			said = percent;
 			if (saved.isMissing) without.push(String(saved.scan.pageNumber));
 			yield saved;
@@ -96,7 +100,7 @@ export async function saveVolume(volume: Volume): Promise<void> {
  * Open the volume that was saved as this file; rejects with a `VolumeFileError` where there is none in it. Null when the
  * same volume is open here and the person has kept that one.
  */
-export async function openVolume(file: File): Promise<Volume | null> {
+export async function openVolume(file: AnyFile): Promise<Volume | null> {
 	const saved = await whileOpening(file.name, (say) =>
 		readVolume(file, (share) => say(`${Math.floor(100 * share)} %`)),
 	);

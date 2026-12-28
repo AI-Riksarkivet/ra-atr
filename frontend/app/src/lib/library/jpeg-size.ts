@@ -1,5 +1,6 @@
 /** The size of a JPEG by what stands before the picture itself: some hundred bytes, of a file of some megabytes. */
 import type { Size } from '@ra-atr/document';
+import type { AnyBlob } from '#lib/disk-file.ts';
 import { uprightSize } from '#lib/paged-files/tiff/orientation.ts';
 
 /** So much is read at a time, in bytes. What a scanner writes before the picture mostly fits into it. */
@@ -19,11 +20,14 @@ const ORIENTATION = 274;
 const isFrame = (marker: number): boolean =>
 	marker >= 0xffc0 && marker <= 0xffcf && ![0xffc4, 0xffc8, 0xffcc].includes(marker);
 
-/** The size that the picture is shown in; null for a file that is no JPEG, or that breaks off before it says it. */
-export async function jpegSize(file: Blob): Promise<Size | null> {
+/**
+ * The size that the picture is shown in; null for a file that is no JPEG, or that breaks off before it says it. `start` is
+ * what has been read of it already.
+ */
+export async function jpegSize(file: AnyBlob, start?: ArrayBuffer): Promise<Size | null> {
 	let orientation = 1;
 	let from = 0;
-	let piece = await pieceOf(file, 0);
+	let piece = start ? new DataView(start) : await pieceOf(file, 0);
 	if (piece.byteLength < 2 || piece.getUint16(0) !== BEGINNING) return null;
 	for (let at = 2; ;) {
 		if (at > from && at - from + neededAt(piece, at - from) > piece.byteLength) {
@@ -52,7 +56,7 @@ function neededAt(piece: DataView, at: number): number {
 	return Math.max(LOOKED_AT, ofNotes);
 }
 
-const pieceOf = async (file: Blob, from: number): Promise<DataView> =>
+const pieceOf = async (file: AnyBlob, from: number): Promise<DataView> =>
 	new DataView(await file.slice(from, from + PIECE).arrayBuffer());
 
 /** What the notes that begin there say of it, by the number that TIFF has for it. */

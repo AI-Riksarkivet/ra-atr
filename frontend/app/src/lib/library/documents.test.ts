@@ -326,7 +326,7 @@ describe('a file of several pages', () => {
 		expect(saved.some(({ isMissing }) => isMissing)).toBe(false);
 
 		const pictures = new Map(
-			saved.flatMap(({ scan, picture }) => (picture ? [[scan.pageNumber, picture]] : [])),
+			saved.flatMap(({ scan, picture }) => (picture ? [[scan.pageNumber, picture as File]] : [])),
 		);
 		const kept = library.keptVolume(volume);
 		for (const store of Object.values(db)) store.clear();

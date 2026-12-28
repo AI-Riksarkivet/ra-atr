@@ -1,5 +1,8 @@
 /** Which files hold pages, and which of them are held open. What draws them is a stand-in. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { onDisk } from '#lib/disk-file.fixtures.ts';
+import type { AnyBlob, AnyFile } from '#lib/disk-file.ts';
+import { jpeg } from '#lib/transcriptions/fixtures.ts';
 import type { Drawn, Pages, Wanted } from './index.ts';
 
 const { pdf, tiff, closed, full, size } = vi.hoisted(() => {
@@ -22,11 +25,12 @@ const { pdf, tiff, closed, full, size } = vi.hoisted(() => {
 vi.mock('./pdf.ts', () => ({ open: pdf }));
 vi.mock('./tiff.ts', () => ({ open: tiff }));
 
-const { PagesError, pagesIn, pictureOf, sizeIn, smallOf } = await import('./index.ts');
+const { letGo, lookInto, PagesError, pictureOf, sizeIn, smallOf } = await import('./index.ts');
 
 const PDF = '%PDF-1.7 and so on';
 const file = (start: string, name: string, type = '') => new File([start], name, { type });
-const drawn = async (from: Blob, page = 1) => (await pictureOf(from, page)).text();
+const pagesIn = async (from: AnyFile): Promise<number> => (await lookInto(from)).pages;
+const drawn = async (from: AnyBlob, page = 1) => (await pictureOf(from, page)).text();
 
 beforeEach(async () => {
 	// Whatever was open is closed by others that take its place.
@@ -65,6 +69,63 @@ describe('a file', () => {
 		}
 		expect(pdf).not.toHaveBeenCalled();
 		expect(tiff).not.toHaveBeenCalled();
+	});
+});
+
+describe('a file on the disk', () => {
+	it('is known by how it begins, and nothing else of it is read for that', async () => {
+		const bytes = await new Blob([jpeg(3000, 2000), new Uint8Array(1e6)]).bytes();
+		const [picture, pages] = [onDisk('1.jpg', bytes), onDisk('1.pdf', PDF.padEnd(1e6))];
+		expect(await lookInto(picture.file)).toEqual({ pages: 1, size: { width: 3000, height: 2000 } });
+		expect(await lookInto(pages.file)).toEqual({ pages: 2 });
+		expect([picture.reads, pages.reads]).toEqual([[[0, 16_384]], [[0, 16_384]]]);
+	});
+
+	it('says its size also behind long notes, and one page of a file of pages says it, too', async () => {
+		const notes = [0xff, 0xe2, 0xff, 0xff, ...new Uint8Array(0xffff - 2)];
+		const head = await new Blob([jpeg(3000, 2000)]).bytes();
+		const bytes = new Uint8Array([...head.slice(0, 2), ...notes, ...head.slice(2), 0, 0, 0]);
+		const { file: picture, reads } = onDisk('1.jpg', bytes);
+		expect(await lookInto(picture)).toEqual({ pages: 1, size: { width: 3000, height: 2000 } });
+		expect(reads).toHaveLength(2);
+
+		const draw = async () => ({ picture: new Blob(), full });
+		tiff.mockResolvedValueOnce({ count: 1, draw, size });
+		expect(await lookInto(file('II*\0', '1.tif'))).toEqual({ pages: 1, size: full });
+		// It has a page, whatever that is.
+		const broken = () => Promise.reject(new Error('no such page'));
+		pdf.mockResolvedValueOnce({ count: 1, draw, size: broken });
+		expect(await lookInto(file(PDF, '1.pdf'))).toEqual({ pages: 1 });
+	});
+
+	it('is a picture that a browser shows once it is asked for', async () => {
+		const { file } = onDisk('1.jpg', 'a picture', { type: 'image/jpeg' });
+		const picture = await pictureOf(file, 1);
+		expect(picture).toBeInstanceOf(File);
+		expect([picture.type, await picture.text()]).toEqual(['image/jpeg', 'a picture']);
+	});
+
+	it('is gone where it cannot be read, whatever is asked of it, and may be back later', async () => {
+		const disk = onDisk('brev.pdf', PDF);
+		disk.isGone = true;
+		const gone = { why: 'gone', file: 'brev.pdf', cause: expect.stringContaining('No such file') };
+		await expect(pagesIn(disk.file)).rejects.toMatchObject(gone);
+		await expect(pictureOf(disk.file, 1)).rejects.toMatchObject(gone);
+		await expect(smallOf(disk.file, 1, 440)).rejects.toMatchObject(gone);
+		disk.isGone = false;
+		expect(await drawn(disk.file)).toBe('pdf brev.pdf 1');
+	});
+
+	it('is gone, too, where it breaks off in the middle', async () => {
+		const disk = onDisk('1.jpg', 'a picture');
+		const { slice } = disk.file;
+		// Its first bytes can still be read.
+		disk.file.slice = (...range) => {
+			const part = slice.apply(disk.file, range);
+			const arrayBuffer = async () => ((disk.isGone = true), new ArrayBuffer(5));
+			return Object.assign(part, { arrayBuffer });
+		};
+		await expect(pictureOf(disk.file, 1)).rejects.toMatchObject({ why: 'gone', file: '1.jpg' });
 	});
 });
 
@@ -123,6 +184,7 @@ describe('a file of pages', () => {
 			close: () => void closed.push('at work'),
 		});
 		const picture = drawn(file(PDF, 'slow'));
+		await vi.waitFor(() => expect(pdf).toHaveBeenCalledTimes(1));
 		for (const name of ['a', 'b', 'c', 'd']) await pagesIn(file(PDF, name));
 		expect(closed).not.toContain('at work');
 		resolve({ picture: new Blob(['done']), full });
@@ -166,6 +228,28 @@ describe('a file of pages', () => {
 		expect(draw).toHaveBeenCalledTimes(4);
 	});
 
+	it('is closed when nobody is to ask for it any more, once those at work with it are done', async () => {
+		const [idle, busy] = [file(PDF, 'idle'), file(PDF, 'busy')];
+		await drawn(idle);
+		letGo(idle);
+		await vi.waitFor(() => expect(closed).toContain('pdf idle'));
+		// Nothing is open of this one by now, nor of what is not there.
+		letGo(idle);
+		letGo(undefined);
+
+		const { promise, resolve } = Promise.withResolvers<Drawn>();
+		const close = () => void closed.push('busy');
+		pdf.mockResolvedValueOnce({ count: 1, draw: () => promise, size, close });
+		const drawing = pictureOf(busy, 1);
+		await vi.waitFor(() => expect(pdf).toHaveBeenCalledTimes(2));
+		letGo(busy);
+		await Promise.resolve();
+		expect(closed).not.toContain('busy');
+		resolve({ picture: new Blob(['drawn']), full });
+		expect(await (await drawing).text()).toBe('drawn');
+		await vi.waitFor(() => expect(closed).toContain('busy'));
+	});
+
 	it('is opened anew after a page could not be drawn, and closed when nobody is at work with it', async () => {
 		const { promise: isDrawn, resolve } = Promise.withResolvers<Drawn>();
 		const draw = vi.fn().mockReturnValueOnce(isDrawn).mockRejectedValueOnce(new Error('gone'));
@@ -188,13 +272,13 @@ describe('a file of pages', () => {
 		vi.doMock('./pdf.ts', () => {
 			throw new Error('no network');
 		});
-		const { pagesIn } = await import('./index.ts');
-		await expect(pagesIn(file(PDF, 'brev'))).rejects.toMatchObject({
+		const { lookInto } = await import('./index.ts');
+		await expect(lookInto(file(PDF, 'brev'))).rejects.toMatchObject({
 			why: 'unreachable',
 			file: 'brev',
 		});
 		vi.doMock('./pdf.ts', () => ({ open: pdf }));
-		expect(await pagesIn(file(PDF, 'brev'))).toBe(2);
+		expect(await lookInto(file(PDF, 'brev'))).toEqual({ pages: 2 });
 	});
 
 	it('that could not be opened is tried again when it is asked for again', async () => {

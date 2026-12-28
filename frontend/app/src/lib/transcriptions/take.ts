@@ -1,5 +1,6 @@
 /** Takes the texts out of files and to the pages that they are of. */
 import { readTranscription, TRANSCRIPTIONS } from '@ra-atr/document';
+import { inLanes } from '#lib/lanes.ts';
 import { edits } from '#lib/library/edits.svelte.ts';
 import type { Content } from '#lib/library/content.ts';
 import { library, type OpenedFile, type Volume } from '#lib/library/library.svelte.ts';
@@ -23,20 +24,6 @@ export interface TextsFound {
 	texts: FoundText[];
 	/** The names of those that are damaged. */
 	damaged: string[];
-}
-
-/** So many files or scans are seen to at a time: most of it is waiting for the browser. */
-const LANES = 8;
-
-async function inLanes<T>(
-	all: readonly T[],
-	work: (each: T, i: number) => Promise<void>,
-): Promise<void> {
-	const waiting = all.entries();
-	const lane = async (): Promise<void> => {
-		for (const [i, each] of waiting) await work(each, i);
-	};
-	await Promise.all(Array.from({ length: LANES }, lane));
 }
 
 /** The texts in the files. One that says something else, as the description of a whole volume does, has none. */

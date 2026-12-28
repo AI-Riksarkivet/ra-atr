@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { onDisk } from '#lib/disk-file.fixtures.ts';
+import type { AnyBlob } from '#lib/disk-file.ts';
 import { unzip, zip, type Entry } from './zip.ts';
 
 const text = (n: number) => 'word '.repeat(n);
@@ -8,7 +10,7 @@ const entries: Entry[] = [
 	{ name: 'pictures/00001.jpg', data: new Blob([new Uint8Array([1, 2, 3])]) },
 	{ name: 'pictures/00002.jpg', data: new Blob([]) },
 ];
-const bytesOf = async (data: Blob) => [...new Uint8Array(await data.arrayBuffer())];
+const bytesOf = async (data: AnyBlob) => [...new Uint8Array(await data.arrayBuffer())];
 
 /** What Python's `zipfile` made of two files, with a note at the end. */
 const BY_ANOTHER = Uint8Array.from(
@@ -40,6 +42,18 @@ describe('a ZIP', () => {
 		expect(file.size).toBeLessThan(text(500).length / 2);
 		const picture = await (await unzip(file)).get('pictures/00001.jpg')!();
 		expect(await bytesOf(picture)).toEqual([1, 2, 3]);
+	});
+
+	it('on the disk is read only where its list is, and what is asked for', async () => {
+		const picture = { name: 'pictures/00002.jpg', data: new Blob([new Uint8Array(1_000_000)]) };
+		const content = await (await zip([...entries, picture])).arrayBuffer();
+		const { file, reads } = onDisk('Brev.ra-atr', new Uint8Array(content));
+		const files = await unzip(file);
+		expect(await (await files.get(entries[0].name)!()).text()).toBe(await entries[0].data.text());
+		const large = await files.get(picture.name)!();
+		expect(large.size).toBe(1_000_000);
+		const read = reads.reduce((sum, [from, to]) => sum + to - from, 0);
+		expect(read).toBeLessThan(80_000);
 	});
 
 	it('of another program is read as well', async () => {

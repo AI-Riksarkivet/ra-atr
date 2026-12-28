@@ -3,6 +3,8 @@
  * asked for, and what draws it is fetched with the first of its kind.
  */
 import type { Size } from '@ra-atr/document';
+import { asBlob, type AnyBlob, type AnyFile } from '#lib/disk-file.ts';
+import { jpegSize } from '#lib/library/jpeg-size.ts';
 import { sizeAtStart, smaller } from '#lib/library/pictures.ts';
 import { PagesError } from './error.ts';
 
@@ -32,17 +34,29 @@ export interface Pages {
 
 type Kind = 'pdf' | 'tiff';
 
-const OPENERS: Readonly<Record<Kind, () => Promise<{ open: (file: Blob) => Promise<Pages> }>>> = {
-	pdf: () => import('./pdf.ts'),
-	tiff: () => import('./tiff.ts'),
-};
+const OPENERS: Readonly<Record<Kind, () => Promise<{ open: (file: AnyBlob) => Promise<Pages> }>>> =
+	{
+		pdf: () => import('./pdf.ts'),
+		tiff: () => import('./tiff.ts'),
+	};
+
+/** What is read of the file; it may have been moved since it was opened, or its disk is not there any more. */
+const readOf = <T>(file: AnyBlob, reading: Promise<T>): Promise<T> =>
+	reading.catch((cause: unknown) => {
+		throw new PagesError('gone', file, { cause });
+	});
+
+const startOf = (file: AnyBlob, bytes: number): Promise<ArrayBuffer> =>
+	readOf(file, file.slice(0, bytes).arrayBuffer());
+
+const kindOf = async (file: AnyBlob): Promise<Kind | null> => kindBy(await startOf(file, 5), file);
 
 /** What it is, null for a picture. Its first bytes say so: its type goes by its name, which may be wrong. */
-async function kindOf(file: Blob): Promise<Kind | null> {
-	const start = await file.slice(0, 5).text();
-	if (/^(II[*+]\0|MM\0[*+])/.test(start)) return 'tiff';
+function kindBy(start: ArrayBuffer, { type }: AnyBlob): Kind | null {
+	const word = new TextDecoder().decode(start.slice(0, 5));
+	if (/^(II[*+]\0|MM\0[*+])/.test(word)) return 'tiff';
 	// Some PDFs have something else before these.
-	return start === '%PDF-' || file.type === 'application/pdf' ? 'pdf' : null;
+	return word === '%PDF-' || type === 'application/pdf' ? 'pdf' : null;
 }
 
 /** To be read from: what a JPEG leaves out of it, nobody misses. */
@@ -59,11 +73,11 @@ interface Opened {
 	last?: { page: number; drawn: Promise<Drawn> };
 }
 
-const held = new Map<Blob, Opened>();
+const held = new Map<AnyBlob, Opened>();
 
 /** Do something with the pages of the file, which stays open for whoever asks next. */
 async function using<T>(
-	file: Blob,
+	file: AnyBlob,
 	kind: Kind,
 	work: (pages: Pages, opened: Opened) => T,
 ): Promise<Awaited<T>> {
@@ -85,11 +99,19 @@ async function using<T>(
 	}
 }
 
-async function open(file: Blob, kind: Kind): Promise<Pages> {
+async function open(file: AnyBlob, kind: Kind): Promise<Pages> {
 	const opener = await OPENERS[kind]().catch((cause: unknown) => {
 		throw new PagesError('unreachable', file, { cause });
 	});
 	return opener.open(file);
+}
+
+/** Nobody asks for pages of this file any more. */
+export function letGo(file: AnyBlob | undefined): void {
+	const opened = file && held.get(file);
+	if (!opened) return;
+	held.delete(file);
+	if (opened.users === 0) close(opened);
 }
 
 function closeSome(): void {
@@ -107,22 +129,40 @@ const close = ({ pages }: Opened): void =>
 		() => {},
 	);
 
-/** How many pages the file has; one for a picture. Rejects with a `PagesError` where they cannot be had. */
-export async function pagesIn(file: File): Promise<number> {
-	const kind = await kindOf(file);
-	return kind ? using(file, kind, ({ count }) => count) : 1;
+/** What is known of a file without drawing anything of it. */
+export interface Contents {
+	/** One for a picture. */
+	pages: number;
+	/** How large its only page is, where that can be told at once. */
+	size?: Size;
+}
+
+/** So much of a picture that is read at once mostly tells its size, too. */
+const START = 2 ** 14;
+
+/** What is in the file. Rejects with a `PagesError` where its pages cannot be had. */
+export async function lookInto(file: AnyFile): Promise<Contents> {
+	const start = await startOf(file, START);
+	const kind = kindBy(start, file);
+	const [pages, size] = kind
+		? await using(file, kind, async ({ count, size }) => [
+				count,
+				count === 1 ? await size(1).catch(() => null) : null,
+			])
+		: [1, await readOf(file, jpegSize(file, start))];
+	return { pages, ...(size && { size }) };
 }
 
 /** The size of a page of the file in pixels, without drawing it; null for a file this browser cannot show. */
-export async function sizeIn(file: Blob, page: number): Promise<Size | null> {
+export async function sizeIn(file: AnyBlob, page: number): Promise<Size | null> {
 	const kind = await kindOf(file);
 	return kind ? using(file, kind, ({ size }) => size(page)) : sizeAtStart(file);
 }
 
 /** A page of the file as a picture that a browser shows; the file itself where it is one. */
-export async function pictureOf(file: Blob, page: number): Promise<Blob> {
+export async function pictureOf(file: AnyBlob, page: number): Promise<Blob> {
 	const kind = await kindOf(file);
-	if (!kind) return file;
+	if (!kind) return readOf(file, asBlob(file));
 	const { picture } = await using(file, kind, ({ draw }, opened) => {
 		if (opened.last?.page !== page) opened.last = { page, drawn: draw(page, WHOLE) };
 		return opened.last.drawn;
@@ -131,9 +171,9 @@ export async function pictureOf(file: Blob, page: number): Promise<Blob> {
 }
 
 /** A small copy of the page, at most so high. It is there much sooner than the whole one. */
-export async function smallOf(file: Blob, page: number, height: number): Promise<Drawn> {
+export async function smallOf(file: AnyBlob, page: number, height: number): Promise<Drawn> {
 	const kind = await kindOf(file);
 	return kind
 		? using(file, kind, ({ draw }) => draw(page, { height, quality: 0.8 }))
-		: smaller(file, height, { by: 'height' });
+		: smaller(await readOf(file, asBlob(file)), height, { by: 'height' });
 }

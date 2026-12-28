@@ -47,7 +47,7 @@ describe('chosenFolder', () => {
 		const { files, folder, paths } = chosenFolder(list as unknown as FileList);
 		expect(folder).toBe('Bok');
 		const sorted = ['Bok/sida 1.jpg', 'Bok/sida 2.jpg', 'Bok/sida 10.jpg'];
-		expect(files.map((each) => each.webkitRelativePath)).toEqual(sorted);
+		expect((files as File[]).map((each) => each.webkitRelativePath)).toEqual(sorted);
 		expect(files.map((each) => paths?.get(each))).toEqual(sorted);
 	});
 
@@ -56,7 +56,7 @@ describe('chosenFolder', () => {
 			webkitRelativePath,
 		}));
 		const { files } = chosenFolder(list as unknown as FileList);
-		expect(files.map((each) => each.webkitRelativePath)).toEqual(['.Bok/1.jpg']);
+		expect((files as File[]).map((each) => each.webkitRelativePath)).toEqual(['.Bok/1.jpg']);
 	});
 });
 

@@ -121,6 +121,19 @@ describe('saving a volume', () => {
 		expect(saveFile).toHaveBeenCalledExactlyOnceWith(expect.anything(), { quietly: true });
 	});
 
+	it('says so at once, also where the first scan is waited for', async () => {
+		let goOn = () => {};
+		library.scansOf.mockImplementation(async function* () {
+			await new Promise<void>((resolve) => (goOn = resolve));
+			yield { scan: { pageNumber: 1 }, picture: new Blob(['1']) };
+		});
+		const isSaved = saveVolume(volume);
+		await vi.waitFor(() => expect(notices()).toEqual([['loading', 'Saving Brev', '0 %']]));
+		goOn();
+		await isSaved;
+		expect(notices().map(([kind]) => kind)).toEqual(['success']);
+	});
+
 	it('says no more often how far it is than that changes', async () => {
 		await saveVolume(
 			volumeOf(

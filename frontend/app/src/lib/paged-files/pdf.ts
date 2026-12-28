@@ -9,6 +9,7 @@ import {
 	type PDFPageProxy,
 } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { Size } from '@ra-atr/document';
+import type { AnyBlob } from '#lib/disk-file.ts';
 import { overhear } from '#lib/log/note.ts';
 import { PagesError } from './error.ts';
 import type { Drawn, Pages, Wanted } from './index.ts';
@@ -56,11 +57,11 @@ function startReader(): Reader {
 
 /** Gives the parts of the file that are asked for: a large one is never in memory as a whole. */
 class PartsOf extends PDFDataRangeTransport {
-	readonly #file: Blob;
+	readonly #file: AnyBlob;
 	readonly #onlost: (why: unknown) => void;
 
 	/** `onlost`: it cannot be read any more, as when it was moved. pdf.js would wait for it for ever. */
-	constructor(file: Blob, onlost: (why: unknown) => void) {
+	constructor(file: AnyBlob, onlost: (why: unknown) => void) {
 		super(file.size, null);
 		this.#file = file;
 		this.#onlost = onlost;
@@ -74,7 +75,7 @@ class PartsOf extends PDFDataRangeTransport {
 	}
 }
 
-export async function open(file: Blob): Promise<Pages> {
+export async function open(file: AnyBlob): Promise<Pages> {
 	const { worker, gone } = (reader ??= startReader());
 	const { promise: lost, reject: onlost } = Promise.withResolvers<never>();
 	gone.catch((cause: unknown) => onlost(new PagesError('unreachable', file, { cause })));
@@ -82,7 +83,7 @@ export async function open(file: Blob): Promise<Pages> {
 	lost.catch(() => {});
 	const loading = getDocument({
 		worker,
-		range: new PartsOf(file, onlost),
+		range: new PartsOf(file, (cause) => onlost(new PagesError('gone', file, { cause }))),
 		disableAutoFetch: true,
 		disableStream: true,
 		...RESOURCES,

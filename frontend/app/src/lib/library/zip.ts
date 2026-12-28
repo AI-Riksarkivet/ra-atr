@@ -4,6 +4,7 @@
  *
  * The format is PKWARE's APPNOTE.TXT, with the 64-bit numbers of version 4.5 where a file is too large for the others.
  */
+import { asBlob, type AnyBlob } from '#lib/disk-file.ts';
 
 export interface Entry {
 	/** With the folders that it is in: `pictures/00001.jpg`. */
@@ -122,9 +123,9 @@ export async function zip(
 }
 
 /** Something in a ZIP, which is read when it is asked for. */
-export type Zipped = () => Promise<Blob>;
+export type Zipped = () => Promise<AnyBlob>;
 
-const viewOf = async (file: Blob, from: number, size: number): Promise<DataView> => {
+const viewOf = async (file: AnyBlob, from: number, size: number): Promise<DataView> => {
 	const part = await file.slice(from, from + size).arrayBuffer();
 	if (part.byteLength < size) throw new Error('The file ends too early.');
 	return new DataView(part);
@@ -132,7 +133,7 @@ const viewOf = async (file: Blob, from: number, size: number): Promise<DataView>
 const large = (view: DataView, at: number): number => Number(view.getBigUint64(at, true));
 
 /** Where the list of what is in the file stands, and how long it is. */
-async function directoryOf(file: Blob): Promise<{ from: number; size: number }> {
+async function directoryOf(file: AnyBlob): Promise<{ from: number; size: number }> {
 	// It ends with a note of any length up to 64 KB, which few have.
 	const tail = await viewOf(
 		file,
@@ -150,7 +151,7 @@ async function directoryOf(file: Blob): Promise<{ from: number; size: number }> 
 }
 
 /** What is in a ZIP, by its name. */
-export async function unzip(file: Blob): Promise<Map<string, Zipped>> {
+export async function unzip(file: AnyBlob): Promise<Map<string, Zipped>> {
 	const { from, size } = await directoryOf(file);
 	const list = await viewOf(file, from, size);
 	const files = new Map<string, Zipped>();
@@ -173,7 +174,7 @@ export async function unzip(file: Blob): Promise<Map<string, Zipped>> {
 			const part = file.slice(data, data + held);
 			if (method === STORED) return part;
 			if (method !== DEFLATED) throw new Error(`Packed in an unknown way: "${called}"`);
-			return through(part, new DecompressionStream('deflate-raw'));
+			return through(await asBlob(part), new DecompressionStream('deflate-raw'));
 		});
 		at += 46 + name + extra + note;
 	}

@@ -1,4 +1,5 @@
 /** What stands in a TIFF about its pages: for each a list of numbered fields (TIFF 6.0, and BigTIFF for the largest files). */
+import type { AnyBlob } from '#lib/disk-file.ts';
 
 /** The fields that are read, by the names that the format gives them. */
 const FIELDS = {
@@ -47,7 +48,7 @@ export interface Directory {
 const damaged = () => new Error('The file is damaged.');
 
 /** Throws when it is read beyond the file's end. */
-const viewOf = async (file: Blob, from: number, size: number): Promise<DataView> =>
+const viewOf = async (file: AnyBlob, from: number, size: number): Promise<DataView> =>
 	new DataView(await file.slice(from, from + size).arrayBuffer());
 
 interface Layout {
@@ -57,7 +58,7 @@ interface Layout {
 	first: number;
 }
 
-async function layoutOf(file: Blob): Promise<Layout> {
+async function layoutOf(file: AnyBlob): Promise<Layout> {
 	const head = await viewOf(file, 0, 8);
 	const order = head.getUint16(0);
 	const isLittle = order === 0x4949;
@@ -85,7 +86,7 @@ function numberAt(view: DataView, at: number, bytes: 1 | 2 | 4 | 8, isLittle: bo
 
 /** What stands at that place about a page; of the fields only those in `wanted`. */
 async function read(
-	file: Blob,
+	file: AnyBlob,
 	{ isLittle, isBig }: Layout,
 	at: number,
 	wanted: (name: Field) => boolean = () => true,
@@ -115,7 +116,7 @@ async function read(
 }
 
 /** Where what the file says of each of its pages stands; rejects where it is no TIFF. */
-export async function pagesOf(file: Blob): Promise<number[]> {
+export async function pagesOf(file: AnyBlob): Promise<number[]> {
 	const layout = await layoutOf(file);
 	const pages: number[] = [];
 	const seen = new Set<number>();
@@ -132,5 +133,5 @@ export async function pagesOf(file: Blob): Promise<number[]> {
 	return pages.length > 0 ? pages : [...seen];
 }
 
-export const directoryAt = async (file: Blob, at: number): Promise<Directory> =>
+export const directoryAt = async (file: AnyBlob, at: number): Promise<Directory> =>
 	read(file, await layoutOf(file), at);

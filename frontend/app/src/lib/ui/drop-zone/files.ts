@@ -1,4 +1,5 @@
 /** What a drop or a file dialog brings, sorted out. */
+import type { AnyFile } from '#lib/disk-file.ts';
 
 /** Whether the file is of a kind in `accept`, which is written as for a file input: `image/*,.pdf`. */
 // Adapted from Baby UI's `file-upload` (`core.ts`; Apache-2.0, see THIRD_PARTY.md).
@@ -17,16 +18,16 @@ export function acceptsFile({ name, type }: Pick<File, 'name' | 'type'>, accept:
 
 export interface Dropped {
 	/** Every file, also those in folders, in the order of their names: `page 2` before `page 10`. */
-	files: File[];
+	files: AnyFile[];
 	/** The folder's name, where one folder is all there is. */
 	folder?: string;
 	/** Where each file lies, of those that come from a folder: two in it can have the same name. */
-	paths?: ReadonlyMap<File, string>;
+	paths?: ReadonlyMap<AnyFile, string>;
 }
 
 export interface SortedOut extends Dropped {
 	/** Those of another kind, for the person to be told of. */
-	refused: File[];
+	refused: AnyFile[];
 }
 
 /** What a computer puts or hides in a folder of its own accord, files and folders. Nobody misses it. */
@@ -35,7 +36,7 @@ export const isLeftThere = (name: string): boolean =>
 
 /** The files of the kind in `accept`, and apart from them the others. */
 export function sortOut({ files, ...rest }: Dropped, accept: string): SortedOut {
-	const [wanted, refused]: File[][] = [[], []];
+	const [wanted, refused]: AnyFile[][] = [[], []];
 	for (const file of files)
 		if (acceptsFile(file, accept)) wanted.push(file);
 		else if (!isLeftThere(file.name)) refused.push(file);
@@ -85,7 +86,7 @@ export function chosenFolder(list: FileList): Dropped {
 }
 
 export interface Found {
-	file: File;
+	file: AnyFile;
 	path: string;
 }
 

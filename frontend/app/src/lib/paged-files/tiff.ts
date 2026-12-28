@@ -1,4 +1,5 @@
 /** The pages of a TIFF. A worker draws them. */
+import { asBlob, type AnyBlob } from '#lib/disk-file.ts';
 import { overhear } from '#lib/log/note.ts';
 import type { TiffAnswer, TiffAsk } from '../../worker-tiff.ts';
 import { PagesError } from './error.ts';
@@ -45,13 +46,16 @@ class Drawer {
 
 const drawer = new Drawer();
 
-export async function open(file: Blob): Promise<Pages> {
+export async function open(file: AnyBlob): Promise<Pages> {
 	const places = await pagesOf(file).catch((cause: unknown) => {
 		throw new PagesError('broken', file, { cause });
 	});
+	/** For the worker, which does not get at the disk of the computer by itself. */
+	let whole: Promise<Blob> | undefined;
 	return {
 		count: places.length,
-		draw: (page, wanted) => drawer.draw(file, places[page - 1], wanted),
+		draw: async (page, wanted) =>
+			drawer.draw(await (whole ??= asBlob(file)), places[page - 1], wanted),
 		size: async (page) => uprightSize(await pageAt(file, places[page - 1])),
 	};
 }

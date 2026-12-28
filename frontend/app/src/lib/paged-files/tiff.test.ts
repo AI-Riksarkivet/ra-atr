@@ -28,6 +28,9 @@ class StandIn extends EventTarget {
 	}
 }
 const workers: StandIn[] = [];
+/** Once so many pages were asked of the workers. */
+const asked = (pages: number) =>
+	vi.waitFor(() => expect(workers.flatMap((worker) => worker.asked)).toHaveLength(pages));
 const full = { width: 48, height: 40 };
 const wanted = { height: 440, quality: 0.8 };
 
@@ -47,6 +50,7 @@ describe('a TIFF', () => {
 		const { count, draw } = await open(file);
 		expect(count).toBe(3);
 		const drawn = [draw(1, wanted), draw(3, wanted)];
+		await asked(2);
 		const [worker] = workers;
 		const places = await pagesOf(file);
 		expect(worker.asked).toMatchObject([
@@ -64,6 +68,7 @@ describe('a TIFF', () => {
 	it('says why a page cannot be drawn', async () => {
 		const { draw } = await open(file);
 		const drawing = draw(2, wanted);
+		await asked(1);
 		const [worker] = workers;
 		worker.onmessage({ data: { id: worker.asked[0].id, error: 'compression 6' } });
 		await expect(drawing).rejects.toThrow('compression 6');
@@ -72,10 +77,12 @@ describe('a TIFF', () => {
 	it('keeps nobody waiting for a worker that broke down, and the next page gets another', async () => {
 		const { draw } = await open(file);
 		const drawing = [draw(1, wanted), draw(2, wanted)];
+		await asked(2);
 		workers[0].onerror({ message: 'out of memory' });
 		for (const each of drawing) await expect(each).rejects.toThrow('out of memory');
 		expect(workers[0].isOff).toBe(true);
 		const next = draw(1, wanted);
+		await asked(3);
 		expect(workers).toHaveLength(2);
 		workers[1].answer(0);
 		expect((await next).full).toEqual(full);
@@ -85,6 +92,23 @@ describe('a TIFF', () => {
 		const { size } = await open(file);
 		expect(await size(1)).toEqual(full);
 		expect(workers).toEqual([]);
+	});
+
+	it('on the disk is read once for the worker, and only when a page is drawn', async () => {
+		// Made of the same module as the one that `open` knows.
+		const { onDisk } = await import('#lib/disk-file.fixtures.ts');
+		const { file: onIt, reads } = onDisk('pages.tif', new Uint8Array(await file.arrayBuffer()));
+		const { count, draw, size } = await open(onIt);
+		expect([count, await size(1)]).toEqual([3, full]);
+		const isWhole = ([from, to]: [number, number]) => to - from === file.size;
+		expect(reads.filter(isWhole)).toEqual([]);
+		void draw(1, wanted);
+		void draw(3, wanted);
+		await asked(2);
+		expect(reads.filter(isWhole)).toHaveLength(1);
+		const [one, other] = workers[0].asked;
+		expect(one.file).toBeInstanceOf(Blob);
+		expect([other.file === one.file, one.file.size]).toEqual([true, file.size]);
 	});
 
 	it('is broken where it is something else', async () => {

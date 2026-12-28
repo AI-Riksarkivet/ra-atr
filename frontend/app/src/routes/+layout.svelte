@@ -12,6 +12,7 @@
 	import { library } from '#lib/library/library.svelte.ts';
 	import { serverCopy } from '#lib/library/server-copy.svelte.ts';
 	import AppShell from '#lib/shell/AppShell.svelte';
+	import { tellLost } from '#lib/shell/lost-files.ts';
 	import { noticeRoom } from '#lib/shell/notice-room.svelte.ts';
 
 	let { children }: { children: Snippet } = $props();
@@ -22,6 +23,7 @@
 	});
 
 	onMount(() => {
+		library.onlost = tellLost;
 		void library.restore().then(() => edits.takeUp());
 		void engine.start();
 		void probeBackend().then((found) => found && serverCopy.start());

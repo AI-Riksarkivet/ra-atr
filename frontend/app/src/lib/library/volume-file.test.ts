@@ -1,5 +1,7 @@
 /** A volume that is saved as a file is the same one where that is opened, whatever has happened to the file meanwhile. */
 import { describe, expect, it } from 'vitest';
+import { onDisk } from '#lib/disk-file.fixtures.ts';
+import type { AnyFile } from '#lib/disk-file.ts';
 import type { TextVersion } from '#lib/types.ts';
 import { contentOf } from './content.ts';
 import type { KeptPage, KeptScan, KeptVolume } from './shelf.ts';
@@ -99,7 +101,7 @@ const jsonOf = async (name: string, file?: File) => {
 	return JSON.parse(await (await files.get(name)!()).text());
 };
 const [region] = pageOf(2, ['a']).groups;
-const failureOf = (file: File) =>
+const failureOf = (file: AnyFile) =>
 	readVolume(file).then(
 		() => null,
 		(error: VolumeFileError) => [error.name, error.why, error.file],
@@ -136,6 +138,27 @@ describe('a volume that was saved', () => {
 			[1, 'sida 1.jpg', 'image/jpeg', 'one'],
 			[2, expect.stringMatching(/^[^/:]+\.PNG$/), 'image/png', 'two'],
 		]);
+	});
+
+	it('leaves its pictures on the disk until each is asked for', async () => {
+		const scans = all();
+		scans[0].picture = pictureOf('one '.repeat(20_000), 'sida 1.jpg');
+		scans[1].picture = pictureOf('two '.repeat(20_000), 'sida 2.jpg');
+		const content = new Uint8Array(await (await save(scans)).arrayBuffer());
+		const { file, reads } = onDisk('Brev.ra-atr', content);
+		const read = () => reads.reduce((sum, [from, to]) => sum + to - from, 0);
+		const saved = await readVolume(file);
+		expect(saved.scans).toHaveLength(3);
+		expect(read()).toBeLessThan(80_000);
+		const [[, picture]] = saved.pictures;
+		expect([picture.name, picture.type, picture.size]).toEqual([
+			'sida 1.jpg',
+			'image/jpeg',
+			80_000,
+		]);
+		const before = read();
+		expect(await picture.text()).toBe('one '.repeat(20_000));
+		expect(read() - before).toBe(80_000);
 	});
 
 	it('is a ZIP whose text gets smaller and whose pictures stay as they are', async () => {
@@ -239,6 +262,12 @@ describe('a file that something has happened to', () => {
 		],
 	])('is refused where it %s', async (_, make) => {
 		expect(await failureOf(await make())).toEqual(['VolumeFileError', 'other', 'Brev.ra-atr']);
+	});
+
+	it('says so when it is not there any more', async () => {
+		const disk = onDisk('Brev.ra-atr', 'a volume');
+		disk.isGone = true;
+		expect(await failureOf(disk.file)).toEqual(['VolumeFileError', 'gone', 'Brev.ra-atr']);
 	});
 
 	it('says so when a later version of the app has saved it', async () => {

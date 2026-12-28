@@ -56,6 +56,14 @@
 		if (measured) untrack(() => void scans.see(page));
 	});
 
+	// It is in view before its small picture is made, which takes long for all of a folder.
+	$effect(() => {
+		if (high === 0 || page.thumbUrl || page.imageError) return;
+		const given = new AbortController();
+		untrack(() => library.hurry(page, given.signal));
+		return () => given.abort();
+	});
+
 	/** How high a copy of the scan has to be to look sharp here; null: its small picture will do. */
 	const wanted = $derived.by(() => {
 		const { part } = page;

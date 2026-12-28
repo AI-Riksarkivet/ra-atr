@@ -2,6 +2,7 @@
  * A page of a TIFF in the pieces that it is written in: strips below each other, or tiles. Each is given as pixels, or as
  * a JPEG, which a browser reads itself.
  */
+import type { AnyBlob } from '#lib/disk-file.ts';
 import { directoryAt, type Directory } from './directory.ts';
 import { decodeFax, type Fax } from './fax.ts';
 import { inflate, sumUp, unpackBits, unpackLzw } from './unpack.ts';
@@ -54,7 +55,7 @@ const JPEG_IS_RGB = new Uint8Array([
 ]);
 
 /** The page that is described there in the file (directory.ts, `pagesOf`). */
-export async function pageAt(file: Blob, at: number): Promise<Page> {
+export async function pageAt(file: AnyBlob, at: number): Promise<Page> {
 	const directory = await directoryAt(file, at);
 	const one = numbersOf(directory);
 	const [width, height] = [one('width', 0), one('height', 0)];
@@ -67,7 +68,7 @@ const numbersOf =
 	(name: keyof Directory['fields'], otherwise: number): number =>
 		fields[name]?.[0] ?? otherwise;
 
-async function* piecesOf(file: Blob, directory: Directory): AsyncGenerator<Piece> {
+async function* piecesOf(file: AnyBlob, directory: Directory): AsyncGenerator<Piece> {
 	const { fields } = directory;
 	const one = numbersOf(directory);
 	const [width, height] = [one('width', 0), one('height', 0)];
@@ -100,7 +101,7 @@ type Bytes = Uint8Array<ArrayBuffer>;
 
 /** Gives the bytes of a piece. They are read all at once where they stand together: there may be one for each row. */
 async function readerOf(
-	file: Blob,
+	file: AnyBlob,
 	offsets: readonly number[],
 	counts: readonly number[],
 ): Promise<(piece: number) => Promise<Bytes>> {

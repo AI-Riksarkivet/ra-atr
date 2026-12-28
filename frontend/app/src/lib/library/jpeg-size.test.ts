@@ -1,5 +1,6 @@
 /** The size of a JPEG by its first bytes. The files are made here, as the format has them. */
 import { describe, expect, it } from 'vitest';
+import { onDisk } from '#lib/disk-file.fixtures.ts';
 import { jpegSize } from './jpeg-size.ts';
 
 const two = (n: number, isLittle = false): number[] =>
@@ -18,8 +19,8 @@ const segment = (marker: number, bytes: readonly number[]): number[] => [
 const frame = (width: number, height: number, marker = 0xc0): number[] =>
 	segment(marker, [8, ...two(height), ...two(width), 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1]);
 const jfif = segment(0xe0, [0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 1, 1, 0x2c, 1, 0x2c, 0, 0]);
-/** Notes with another field before the one that says how the picture is held. */
-const notes = (orientation: number, isLittle: boolean): number[] => {
+/** Notes with another field before the one that says how the picture is held, and so many bytes of something else. */
+const notes = (orientation: number, isLittle: boolean, more = 0): number[] => {
 	const field = (tag: number, value: number): number[] => [
 		...two(tag, isLittle),
 		...two(3, isLittle),
@@ -31,7 +32,7 @@ const notes = (orientation: number, isLittle: boolean): number[] => {
 	const order = isLittle ? 0x49 : 0x4d;
 	const list = [...two(2, isLittle), ...field(259, 6), ...field(274, orientation), ...four(0)];
 	const tiff = [order, order, ...two(42, isLittle), ...four(8, isLittle), ...list];
-	return segment(0xe1, [0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff]);
+	return segment(0xe1, [0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff, ...new Uint8Array(more)]);
 };
 const file = (...parts: readonly (readonly number[])[]): Blob =>
 	new Blob([new Uint8Array([0xff, 0xd8, ...parts.flat()])]);
@@ -78,6 +79,16 @@ describe('the size of a JPEG', () => {
 			const picture = file(colours, notes(6, true), frame(900, 1400), PICTURE);
 			expect(await jpegSize(picture)).toEqual({ width: 1400, height: 900 });
 		}
+	});
+
+	it('is read at once, however long the notes are', async () => {
+		const { file: picture, reads } = onDisk(
+			'1.jpg',
+			new Uint8Array([0xff, 0xd8, ...notes(6, true, 40_000), ...frame(900, 1400), ...PICTURE]),
+		);
+		expect(await jpegSize(picture)).toEqual({ width: 1400, height: 900 });
+		// Its beginning, and what comes after the notes.
+		expect(reads.map(([from]) => from)).toEqual([0, 40_000 + 2 + 4 + 6 + 8 + 2 + 24 + 4]);
 	});
 
 	it('is not made up where the notes are odd', async () => {

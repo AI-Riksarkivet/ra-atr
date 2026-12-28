@@ -123,7 +123,11 @@ describe('a PDF', () => {
 		getDocument.mockImplementation(() => answer(never()));
 		const opening = open(moved);
 		asked().range.requestDataRange(0, 5);
-		await expect(opening).rejects.toThrow('It was moved');
+		await expect(opening).rejects.toMatchObject({
+			why: 'gone',
+			file: 'brev.pdf',
+			cause: { message: 'It was moved' },
+		});
 	});
 
 	it('that waits for a worker that never comes is told so, and the next one gets another', async () => {

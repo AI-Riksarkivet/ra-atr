@@ -6,9 +6,12 @@ const computer = vi.hoisted(() => ({
 	isApp: true,
 	/** What the computer has: the names in a folder, or null for a file. */
 	disk: new Map<string, string[] | null>(),
+	/** What it was asked for of its files, one after the other. */
 	read: [] as string[],
 	/** What is in a file, where that is more than its name. */
 	large: new Map<string, Uint8Array>(),
+	/** The files that are not there any more. */
+	gone: new Set<string>(),
 	/** What was written, in its pieces. */
 	written: [] as { path: string; size: number; append?: boolean }[],
 	place: '/hem/ny.txt' as string | null,
@@ -25,6 +28,8 @@ const computer = vi.hoisted(() => ({
 	/** What it was told since: that the page has heard, and that it may go. */
 	answers: [] as string[],
 	stopped: 0,
+	/** Whose size was asked for. */
+	sized: [] as string[],
 }));
 const { disk } = computer;
 
@@ -39,40 +44,48 @@ vi.mock('@tauri-apps/api/core', () => ({
 	},
 }));
 vi.mock('@tauri-apps/api/path', () => ({
-	basename: async (path: string) => path.split('/').at(-1),
-	join: async (...parts: string[]) => parts.join('/'),
+	basename: async (path: string) => path.split('/').filter(Boolean).at(-1),
+	sep: () => '/',
 }));
 vi.mock('@tauri-apps/plugin-fs', () => {
 	const at = (path: string): string[] | null => {
 		if (/\/\./.test(path)) throw `forbidden path: ${path}`;
+		if (computer.gone.has(path)) throw `failed to open file at path: ${path} with error: gone`;
 		return disk.get(path)!;
 	};
+	const bytesOf = (path: string) => computer.large.get(path) ?? new TextEncoder().encode(path);
 	return {
-		stat: async (path: string) => ({
-			isDirectory: at(path) !== null,
-			size: computer.large.get(path)?.length ?? path.length,
-		}),
+		SeekMode: { Start: 0 },
+		stat: async (path: string) => {
+			computer.sized.push(path);
+			return { isDirectory: Array.isArray(at(path)), size: bytesOf(path).length };
+		},
 		readDir: async (path: string) =>
 			at(path)!.map((name) => {
 				const isDirectory = !!disk.get(`${path}/${name}`);
-				return { name, isDirectory, isFile: !isDirectory };
+				// A link that leads nowhere is neither.
+				return { name, isDirectory, isFile: !isDirectory && !name.startsWith('link') };
 			}),
 		readFile: async (path: string) => {
 			at(path);
-			computer.read.push(path);
-			return new TextEncoder().encode(path);
+			computer.read.push(`all of ${path}`);
+			return bytesOf(path);
 		},
 		open: async (path: string) => {
-			let rest = computer.large.get(path)!;
+			at(path);
+			computer.read.push(`open ${path}`);
+			let rest = bytesOf(path);
 			return {
+				seek: async (to: number) => void (rest = rest.subarray(to)),
 				read: async (into: Uint8Array) => {
 					// It may give less than was asked for.
 					const part = rest.subarray(0, Math.min(into.length, 10_000_000));
 					into.set(part);
 					rest = rest.subarray(part.length);
+					computer.read.push(`${part.length} of ${into.length}`);
 					return part.length === 0 ? null : part.length;
 				},
-				close: async () => void computer.read.push(path),
+				close: async () => void computer.read.push('close'),
 			};
 		},
 		writeFile: async (path: string, bytes: Uint8Array, options?: { append?: boolean }) =>
@@ -108,9 +121,12 @@ beforeEach(() => {
 	vi.resetModules();
 	Object.assign(computer, { isApp: true, read: [], written: [], stopped: 0, place: '/hem/ny.txt' });
 	Object.assign(computer, { said: [], asked: [], chosen: null, waits: false, answers: [] });
+	computer.sized = [];
 	computer.large.clear();
+	computer.gone.clear();
 	disk.clear();
 	disk.set('/hem/Brev', ['sida 10.jpg', 'sida 2.jpg', 'anteckning.txt', '.thumbnails', 'mapp 2']);
+	disk.get('/hem/Brev')!.push('link.jpg');
 	disk.set('/hem/Brev/mapp 2', ['sida 1.jpg']);
 	for (const file of ['Brev/anteckning.txt', 'Brev/mapp 2/sida 1.jpg', 'a.jpg', 'b.jpg'])
 		disk.set(`/hem/${file}`, null);
@@ -234,8 +250,33 @@ describe('in the desktop app', () => {
 			['anteckning.txt', 'sida 1.jpg', 'sida 2.jpg', 'sida 10.jpg'],
 			'Brev',
 		]);
-		// Of what is no picture nothing is read but the name.
-		expect(computer.read.filter((path) => !path.endsWith('.jpg'))).toEqual([]);
+		const paths = chosen.files.map((file) => chosen.paths!.get(file));
+		expect(paths.slice(0, 2)).toEqual(['/hem/Brev/anteckning.txt', '/hem/Brev/mapp 2/sida 1.jpg']);
+	});
+
+	it('reads nothing of a folder’s files before it is asked for what is in them', async () => {
+		const { pick } = await import('./computer.ts');
+		// So a person names the folder of a disk, which has a line at its end already.
+		disk.set('/hem/', disk.get('/hem/Brev')!);
+		computer.chosen = '/hem/';
+		const { files } = (await pick!('.jpg', true))!;
+		expect(computer.read).toEqual([]);
+		// Of one that is not wanted not even its size.
+		expect(computer.sized.filter((path) => !path.endsWith('.jpg'))).toEqual(['/hem/']);
+		const page = files.find(({ name }) => name === 'sida 2.jpg')!;
+		expect([page.type, page.size]).toEqual(['image/jpeg', '/hem/sida 2.jpg'.length]);
+		expect(await page.text()).toBe('/hem/sida 2.jpg');
+		expect(computer.read).toEqual(['all of /hem/sida 2.jpg']);
+	});
+
+	it('gives a file that is gone meanwhile, and says so to whoever reads it', async () => {
+		const { pick } = await import('./computer.ts');
+		computer.chosen = '/hem/Brev';
+		computer.gone.add('/hem/Brev/sida 2.jpg');
+		const { files } = (await pick!('.jpg', true))!;
+		const page = files.find(({ name }) => name === 'sida 2.jpg')!;
+		await expect(page.slice(0, 5).text()).rejects.toMatch('gone');
+		await expect(page.arrayBuffer()).rejects.toMatch('gone');
 	});
 
 	it('lets a person choose files of the kinds that can be opened, whatever case their names have', async () => {
@@ -291,6 +332,9 @@ describe('in the desktop app', () => {
 		tell('drop', '/hem/Brev');
 		expect(held).toEqual([true, false, true, false, false]);
 		expect((await dropped[1]).folder).toBe('Brev');
+		// It is not all in that folder.
+		tell('drop', '/hem/Brev', '/hem/a.jpg');
+		expect((await dropped[2]).folder).toBeUndefined();
 	});
 
 	it('does not take a link of the page for a file', async () => {
@@ -309,11 +353,44 @@ describe('in the desktop app', () => {
 		const [file] = (await dropped[0]).files;
 		expect([file.name, file.type, file.size]).toEqual(['a.jpg', 'image/jpeg', bytes.length]);
 		const given = new Uint8Array(await file.arrayBuffer());
+		expect(given).toHaveLength(bytes.length);
 		expect([9_999_999, 10_000_000, 2 ** 24 + 4].map((at) => given[at] - (at % 251))).toEqual([
 			0, 0, 0,
 		]);
-		// It was closed.
-		expect(computer.read).toEqual(['/hem/a.jpg']);
+		const piece = `of ${2 ** 24}`;
+		expect(computer.read).toEqual([
+			'open /hem/a.jpg',
+			`10000000 ${piece}`,
+			`${2 ** 24 + 5 - 10_000_000} ${piece}`,
+			`0 ${piece}`,
+			'close',
+		]);
+	});
+
+	it('reads only the part of a file that it is asked for', async () => {
+		const bytes = Uint8Array.from({ length: 1000 }, (_, i) => i % 251);
+		computer.large.set('/hem/a.jpg', bytes);
+		const { dropped, tell } = await watch();
+		tell('drop', '/hem/a.jpg');
+		const [file] = (await dropped[0]).files;
+		for (const from of [0, 600]) {
+			const part = new Uint8Array(await file.slice(from, from + 4).arrayBuffer());
+			expect(part).toEqual(bytes.slice(from, from + 4));
+		}
+		const once = ['open /hem/a.jpg', '4 of 4', 'close'];
+		expect(computer.read).toEqual([...once, ...once]);
+	});
+
+	it('does not give less of a file than it was asked for, where that has become shorter', async () => {
+		computer.large.set('/hem/a.jpg', new Uint8Array(1000));
+		const { dropped, tell } = await watch();
+		tell('drop', '/hem/a.jpg');
+		const [file] = (await dropped[0]).files;
+		computer.large.set('/hem/a.jpg', new Uint8Array(602));
+		await expect(file.slice(600, 604).arrayBuffer()).rejects.toThrow('byte 602');
+		expect(computer.read).toEqual(['open /hem/a.jpg', '2 of 4', '0 of 2', 'close']);
+		// All of it is what is there by now.
+		expect((await file.arrayBuffer()).byteLength).toBe(602);
 	});
 
 	it('writes a large file in pieces, one after the other', async () => {

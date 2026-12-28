@@ -6,7 +6,9 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { toast } from '@ui-kit/core/toast';
 import type { ExportedFile } from '@ra-atr/document';
+import { DiskFile } from '#lib/disk-file.ts';
 import { t } from '#lib/i18n.svelte.ts';
+import { inLanes } from '#lib/lanes.ts';
 import { typeOf } from '#lib/library/pictures.ts';
 import {
 	acceptsFile,
@@ -60,17 +62,31 @@ async function writeTo(path: string, file: Blob): Promise<void> {
 	}
 }
 
-async function readFrom(path: string): Promise<BlobPart[]> {
-	const { open, readFile, stat } = await files();
-	if ((await stat(path)).size <= PIECE) return [await readFile(path)];
+/** Reads the file that lies there and was so large, for a `DiskFile`. */
+async function* readFrom(
+	path: string,
+	size: number,
+	from = 0,
+	to = Infinity,
+): AsyncGenerator<Uint8Array<ArrayBuffer>> {
+	const { open, readFile, SeekMode } = await files();
+	if (from === 0 && to === Infinity && size <= PIECE) {
+		yield await readFile(path);
+		return;
+	}
 	const file = await open(path, { read: true });
-	const pieces: Blob[] = [];
 	try {
-		for (;;) {
-			const piece = new Uint8Array(PIECE);
-			const size = await file.read(piece);
-			if (size === null) return pieces;
-			pieces.push(new Blob([piece.subarray(0, size)]));
+		if (from > 0) await file.seek(from, SeekMode.Start);
+		for (let at = from; at < to;) {
+			const piece = new Uint8Array(Math.min(PIECE, to - at));
+			const read = await file.read(piece);
+			if (read === null) {
+				// As a browser does with a file that has changed: whoever asks for a part of it reckons with all of that.
+				if (to < Infinity) throw new Error(`The file ends at byte ${at}, not at ${to}.`);
+				return;
+			}
+			yield piece.subarray(0, read);
+			at += read;
 		}
 	} finally {
 		await file.close();
@@ -212,34 +228,44 @@ function dropsOnWindow(
 	return () => void watching.then((stop) => stop());
 }
 
-/** The files that lie there, and all that are in the folders. Of a file that is not wanted only the name. */
+/** The files that lie there, and all that are in the folders. Nothing of them is read yet. */
 async function filesAt(paths: readonly string[], accept: string): Promise<Dropped> {
-	const [{ readDir, stat }, { basename, join }] = await Promise.all([
+	const [{ readDir, stat }, { basename, sep }] = await Promise.all([
 		files(),
 		import('@tauri-apps/api/path'),
 	]);
 	const found: Found[] = [];
-	const addFile = async (path: string, name: string): Promise<void> => {
-		const wanted = acceptsFile({ name, type: '' }, accept);
-		const type = typeOf(name);
-		found.push({ path, file: new File(wanted ? await readFrom(path) : [], name, { type }) });
+	const addFile = (path: string, name: string, size: number): void => {
+		const file = new DiskFile({ name, type: typeOf(name), size }, (from, to) =>
+			readFrom(path, size, from, to),
+		);
+		found.push({ path, file });
 	};
+	const listed: { path: string; name: string }[] = [];
 	const addFolder = async (folder: string): Promise<void> => {
+		const within = folder.endsWith(sep()) ? folder : folder + sep();
 		for (const { name, isDirectory, isFile } of await readDir(folder)) {
 			// The app may not even look into a hidden folder.
 			if (isLeftThere(name)) continue;
-			const path = await join(folder, name);
-			if (isDirectory) await addFolder(path);
-			else if (isFile) await addFile(path, name);
+			if (isDirectory) await addFolder(within + name);
+			else if (isFile) listed.push({ path: within + name, name });
 		}
 	};
 	let folder: string | undefined;
 	for (const path of paths) {
-		const name = await basename(path);
-		if ((await stat(path)).isDirectory) {
-			await addFolder(path);
-			if (paths.length === 1) folder = name;
-		} else await addFile(path, name);
+		const [name, { isDirectory, size }] = await Promise.all([basename(path), stat(path)]);
+		if (isDirectory) await addFolder(path);
+		else addFile(path, name, size);
+		if (isDirectory && paths.length === 1) folder = name;
 	}
+	await inLanes(listed, async ({ path, name }) => {
+		// Of a file that is not wanted only the name is.
+		const isWanted = acceptsFile({ name, type: '' }, accept);
+		// Whoever reads one that is gone by now is told so.
+		const { size } = isWanted ? await stat(path).catch(() => GONE) : GONE;
+		addFile(path, name, size);
+	});
 	return { ...inOrder(found), folder };
 }
+
+const GONE = { size: 0 };

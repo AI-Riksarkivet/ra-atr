@@ -159,6 +159,14 @@ const translations = {
 		en: '{name} is of a kind that cannot be opened here. Save it as JPEG, PNG or PDF first.',
 		sv: '{name} är av en sort som inte kan öppnas här. Spara den som JPEG, PNG eller PDF först.',
 	},
+	'add.gone': {
+		en: '{name} could not be read. It was moved or deleted, its disk is not connected, or you may not open it.',
+		sv: '{name} gick inte att läsa. Filen har flyttats eller raderats, disken är inte ansluten, eller så får du inte öppna den.',
+	},
+	'add.several': {
+		en: '{n} files could not be opened: {names}. They are damaged, locked with a password, or cannot be read.',
+		sv: '{n} filer gick inte att öppna: {names}. De är skadade, låsta med ett lösenord eller går inte att läsa.',
+	},
 	'add.locked': {
 		en: '{name} is locked with a password. Save it without one, and open that.',
 		sv: '{name} är låst med ett lösenord. Spara den utan lösenord och öppna den i stället.',
@@ -419,6 +427,10 @@ const translations = {
 		en: 'It is not a picture that can be shown here. Save it as JPEG or PNG and open it again.',
 		sv: 'Det är ingen bild som kan visas här. Spara den som JPEG eller PNG och öppna den igen.',
 	},
+	'page.gone': {
+		en: 'The file of the picture can no longer be read. Connect its disk and try again.',
+		sv: 'Bildens fil går inte längre att läsa. Anslut dess disk och försök igen.',
+	},
 	'page.unreachable': {
 		en: 'The picture could not be fetched. Check the network and try again.',
 		sv: 'Bilden kunde inte hämtas. Kontrollera nätverket och försök igen.',
@@ -457,6 +469,18 @@ const translations = {
 	},
 	'kept.there': { en: 'Kept on the server', sv: 'Sparas på servern' },
 	'kept.saving': { en: 'Saving', sv: 'Sparar' },
+	'kept.without.one': { en: '1 file missing', sv: '1 fil saknas' },
+	'kept.without.many': { en: '{n} files missing', sv: '{n} filer saknas' },
+	'kept.lost.one': { en: '{name} could not be copied', sv: '{name} gick inte att kopiera' },
+	'kept.lost.many': { en: '{n} files could not be copied', sv: '{n} filer gick inte att kopiera' },
+	'kept.lost.why.one': {
+		en: 'It can no longer be read. Connect its disk again, or open the file from where it is now.',
+		sv: 'Filen går inte längre att läsa. Anslut dess disk igen, eller öppna filen där den ligger nu.',
+	},
+	'kept.lost.why.many': {
+		en: 'They can no longer be read, {name} among them. Connect their disk again, or open them from where they are now.',
+		sv: 'De går inte längre att läsa, bland dem {name}. Anslut disken igen, eller öppna dem där de ligger nu.',
+	},
 	'windows.waits': {
 		en: 'ra-atr is open in another window or tab, in an older version. Close it there, and this one goes on.',
 		sv: 'ra-atr är öppen i ett annat fönster eller en annan flik, i en äldre version. Stäng den där, så fortsätter den här.',

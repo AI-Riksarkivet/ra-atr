@@ -10,6 +10,8 @@
  * The pictures of an archive's volume are not in it: they are fetched from there again.
  */
 import { fileName } from '@ra-atr/document';
+import { asFile, isReadable, type AnyFile } from '#lib/disk-file.ts';
+import { inLanes } from '#lib/lanes.ts';
 import type { TextVersion } from '#lib/types.ts';
 import type { Content } from './content.ts';
 import { typeOf } from './pictures.ts';
@@ -59,7 +61,7 @@ export interface SavedVolume {
 	scans: KeptScan[];
 	texts: SavedText[];
 	/** By the numbers of the scans. */
-	pictures: Map<number, Blob>;
+	pictures: Map<number, AnyFile>;
 	/** The scans whose text cannot be read any more. */
 	damaged: number[];
 }
@@ -67,8 +69,8 @@ export interface SavedVolume {
 /** A file that no volume can be opened from. */
 export class VolumeFileError extends Error {
 	constructor(
-		/** It is none of ours, or damaged; or it was saved by a later version of the app. */
-		readonly why: 'other' | 'newer',
+		/** It cannot be read from the disk; it is none of ours, or damaged; or a later version of the app has saved it. */
+		readonly why: 'gone' | 'other' | 'newer',
 		/** What the file is called. */
 		readonly file: string,
 		options?: ErrorOptions,
@@ -127,9 +129,10 @@ const AT_A_TIME = 8;
  * how much of it has been read, from 0 to 1.
  */
 export async function readVolume(
-	file: File,
+	file: AnyFile,
 	onread: (share: number) => void = () => {},
 ): Promise<SavedVolume> {
+	if (!(await isReadable(file))) throw new VolumeFileError('gone', file.name);
 	let files: Map<string, Zipped>;
 	let saved: SavedVolume;
 	try {
@@ -170,11 +173,15 @@ export async function readVolume(
 			if (files.has(name)) saved.texts.push({ pageNumber, version, open });
 		}
 	}
-	for (const [path, open] of files) {
+	const listed = [...files].flatMap(([path, open]) => {
 		const [, number, name] = /^pictures\/(\d+) (.*)$/.exec(path) ?? [];
-		if (!number) continue;
-		saved.pictures.set(Number(number), new File([await open()], name, { type: typeOf(name) }));
-	}
+		return number ? [{ number: Number(number), name, open }] : [];
+	});
+	const pictures: AnyFile[] = [];
+	await inLanes(listed, async ({ name, open }, i) => {
+		pictures[i] = asFile(await open(), name, typeOf(name));
+	});
+	saved.pictures = new Map(listed.map(({ number }, i) => [number, pictures[i]]));
 	return saved;
 }
 

@@ -6,7 +6,7 @@ import type { importFiles, importWith } from '#lib/transcriptions/import.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import type { SortedOut } from '#lib/ui/drop-zone/index.ts';
 
-const { goto, imports, library, opened, openVolume, pagesIn, warned, whileOpening } = vi.hoisted(
+const { goto, imports, library, lookInto, opened, openVolume, warned, whileOpening } = vi.hoisted(
 	() => ({
 		goto: vi.fn(async (_: string) => {}),
 		imports: { importFiles: vi.fn<typeof importFiles>(), importWith: vi.fn<typeof importWith>() },
@@ -26,8 +26,10 @@ const { goto, imports, library, opened, openVolume, pagesIn, warned, whileOpenin
 			page: vi.fn((_: string): unknown => undefined),
 		},
 		openVolume: vi.fn(),
-		/** As many as the number in its name, else one. */
-		pagesIn: vi.fn(async ({ name }: File) => Number(/(\d+)\.pdf$/.exec(name)?.[1] ?? 1)),
+		/** As many pages as the number in its name, else one. */
+		lookInto: vi.fn(async ({ name }: File) => ({
+			pages: Number(/(\d+)\.pdf$/.exec(name)?.[1] ?? 1),
+		})),
 		warned: [] as string[],
 		whileOpening: vi.fn(
 			(_: string, work: (say: (how: string) => void) => Promise<unknown>): Promise<unknown> =>
@@ -42,7 +44,7 @@ vi.mock('#lib/library/library.svelte.ts', () => ({ library }));
 vi.mock('#lib/opened.ts', () => ({ opened }));
 vi.mock('#lib/paged-files/index.ts', async () => ({
 	...(await vi.importActual('#lib/paged-files/index.ts')),
-	pagesIn,
+	lookInto,
 }));
 vi.mock('#lib/shell/volume-files.svelte.ts', () => ({ openVolume }));
 vi.mock('#lib/shell/while-opening.ts', () => ({ whileOpening }));
@@ -72,7 +74,7 @@ const made = () =>
 	library.addFiles.mock.calls.map(([files, title]) => [files.map(({ file }) => file.name), title]);
 
 beforeEach(() => {
-	vi.clearAllMocks();
+	vi.resetAllMocks();
 	warned.length = 0;
 	opened.volumeId = null;
 	openVolume.mockImplementation(async ({ name }: File) => saved(name.split('.')[0]));
@@ -157,12 +159,44 @@ describe('opening', () => {
 
 	it('leaves out a file whose pages cannot be had, and says why', async () => {
 		const locked = new PagesError('locked', new File([], 'hemligt.pdf'));
-		pagesIn.mockRejectedValueOnce(locked);
+		lookInto.mockRejectedValueOnce(locked);
 		await expect(openFiles(given('hemligt.pdf'))).rejects.toBe(locked);
-		pagesIn.mockRejectedValueOnce(locked);
+		lookInto.mockRejectedValueOnce(locked);
 		await openFiles({ ...given('hemligt.pdf', '1.jpg'), folder: 'Arkiv' });
 		expect(warned).toEqual([expect.stringMatching(/^hemligt\.pdf is locked with a password/)]);
 		expect(made()).toEqual([[['1.jpg'], 'Arkiv']]);
+	});
+});
+
+describe('a folder of many files', () => {
+	const many = given(...Array.from({ length: 20 }, (_, i) => `${i + 1}.jpg`));
+
+	it('has its pages in their order, whichever file is looked at first', async () => {
+		lookInto.mockImplementation(async ({ name }) => {
+			// The later ones are done before the earlier ones.
+			await new Promise((resolve) => setTimeout(resolve, 20 - parseInt(name)));
+			return { pages: 1 };
+		});
+		await openFiles({ ...many, folder: 'Arkiv' });
+		expect(made()).toEqual([[many.files.map(({ name }) => name), 'Arkiv']]);
+	});
+
+	it('says in one word that several could not be opened, and opens the others', async () => {
+		let gone = 3;
+		lookInto.mockImplementation(async (file) => {
+			if (parseInt(file.name) > gone) return { pages: 1 };
+			throw new PagesError('gone', file);
+		});
+		await openFiles({ ...many, folder: 'Arkiv' });
+		expect(warned).toEqual([1, 2, 3].map((n) => expect.stringContaining(`${n}.jpg`)));
+		warned.length = 0;
+		library.addFiles.mockClear();
+		gone = 5;
+		await openFiles({ ...many, folder: 'Arkiv' });
+		expect(warned).toEqual([
+			expect.stringMatching(/^5 files could not be opened: 1\.jpg, 2\.jpg, .* and 5\.jpg\./),
+		]);
+		expect(library.addFiles.mock.calls[0][0]).toHaveLength(15);
 	});
 });
 
@@ -230,9 +264,9 @@ describe('what is noted of it', () => {
 	it('is why one could not be opened', async () => {
 		const notes = hearNotes();
 		vi.spyOn(console, 'warn').mockImplementation(() => {});
-		pagesIn.mockRejectedValueOnce(new PagesError('locked', new File([], 'Kalle.pdf')));
+		lookInto.mockRejectedValueOnce(new PagesError('locked', new File([], 'Kalle.pdf')));
 		openVolume.mockRejectedValueOnce(new VolumeFileError('newer', 'Kalle.ra-atr'));
-		pagesIn.mockRejectedValueOnce(new Error('no room'));
+		lookInto.mockRejectedValueOnce(new Error('no room'));
 		await expect(openFiles(given('Kalle.pdf', 'Kalle.ra-atr', 'Kalle.tif'))).rejects.toThrow();
 		expect(notes).toMatchObject([
 			{ level: 'warning', facts: { outcome: 'newer' }, fault: { message: 'newer' } },
@@ -247,5 +281,11 @@ it('says what is wrong with a file, by its name', () => {
 	expect(whyFailed(new VolumeFileError('other', 'a.ra-atr'))).toMatch(/^a\.ra-atr is not a volume/);
 	const broken = new PagesError('broken', new File([], 'a.pdf'));
 	expect(whyFailed(broken)).toMatch(/^a\.pdf could not be opened: it is damaged/);
+	const gone = [
+		new PagesError('gone', new File([], 'a.pdf')),
+		new VolumeFileError('gone', 'a.pdf'),
+	];
+	for (const why of gone)
+		expect(whyFailed(why)).toMatch(/^a\.pdf could not be read\. It was moved/);
 	expect(whyFailed(new Error('odd'))).toContain('odd');
 });

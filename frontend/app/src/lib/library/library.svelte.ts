@@ -23,10 +23,18 @@ import {
 	type ArchiveVolume,
 } from '@ra-atr/reading';
 import type { CatalogResult } from '#lib/api.ts';
+import { asBlob, isReadable, type AnyBlob, type AnyFile } from '#lib/disk-file.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { keep, recall } from '#lib/kept.ts';
 import { note } from '#lib/log/note.ts';
-import { PagesError, pictureOf, sizeIn, smallOf } from '#lib/paged-files/index.ts';
+import {
+	letGo,
+	PagesError,
+	pictureOf,
+	sizeIn,
+	smallOf,
+	type Contents,
+} from '#lib/paged-files/index.ts';
 import { moveText, type Reading } from '#lib/scans/move-text.ts';
 import { byScan } from '#lib/scans/pages.ts';
 import type { ImageDocument, TextVersion } from '#lib/types.ts';
@@ -52,10 +60,9 @@ export interface Volume extends Omit<KeptVolume, 'pages'> {
 	pages: ImageDocument[];
 }
 
-/** A file that a person opens, and how many pages it holds: one, but for some PDFs and TIFFs. */
-export interface OpenedFile {
-	file: File;
-	pages: number;
+/** A file that a person opens, and what it holds: one page, but for some PDFs and TIFFs. */
+export interface OpenedFile extends Contents {
+	file: AnyFile;
 }
 
 /** What a volume is called. */
@@ -104,7 +111,7 @@ type Scan = Pick<ImageDocument, 'volumeId' | 'pageNumber'>;
 
 /** The file that a scan is in, and which of its pages it is. */
 interface InFile {
-	file?: Blob | undefined;
+	file?: AnyBlob | undefined;
 	page: number;
 }
 
@@ -113,6 +120,10 @@ const NONE: InFile = { page: 1 };
 const scanId = (volumeId: string, number: number): string => `${volumeId}/${number}`;
 /** Of the right page of an opening; the left one has the scan's own. */
 const rightId = (volumeId: string, number: number): string => `${scanId(volumeId, number)}-right`;
+
+/** What an opened file is, by its first scan, among the things to be kept. */
+const fileAt = (id: string): string => `${id} file`;
+const isFile = (what: string): boolean => what.endsWith(' file');
 
 const versionId = (at: number): string => `v-${at.toString(36)}`;
 
@@ -155,8 +166,18 @@ class Library {
 	#shelf: Shelf | null = null;
 	/** The volumes whose files are still being copied. */
 	#taking = new SvelteSet<Volume>();
-	/** The files of this visit, by their first scans, until they are on the shelf (the browser holds them on disk). */
-	#files = new SvelteMap<string, Blob>();
+	/** The files of this visit, by their first scans, until they are on the shelf. They are where the person has them. */
+	#files = new SvelteMap<string, AnyFile>();
+	/** Those of them that could not be read when they were to be copied. */
+	#lost = new SvelteSet<string>();
+	/** The volumes whose files are on their way to the shelf, and when that is done. */
+	#copying = new Map<Volume, Promise<void>>();
+	/** Those whose scans are being asked for, for a file of their own: each until it has the last one. */
+	#asked = new Set<Promise<void>>();
+	/** The small pictures that are being made, by the first pages of their scans. */
+	#making = new Map<ImageDocument, Promise<void>>();
+	/** Done once those are made that a person waits for. */
+	#awaited: Promise<void> = Promise.resolve();
 	/** Those of several pages that were taken from the shelf: what is known of one goes by the object. */
 	#documents = new Map<string, Blob>();
 	/** Larger copies of these are made one after the other: each holds the window a little. */
@@ -187,6 +208,8 @@ class Library {
 	onchange: ((page: ImageDocument) => void) | null = null;
 	/** Called with a page that has the text of another window now, in place of its own. */
 	ontaken: ((page: ImageDocument) => void) | null = null;
+	/** Called with a volume when what `lostOf` says of it may be new. */
+	onlost: ((volume: Volume) => void) | null = null;
 
 	page(id: string): ImageDocument | undefined {
 		return this.#pages.get(id);
@@ -205,9 +228,21 @@ class Library {
 		return this.#taking.has(volume);
 	}
 
+	/** The volume's files that could not be read when they were to be copied. `copyAgain` tries them once more. */
+	lostOf(volume: Volume): AnyFile[] {
+		if (this.#lost.size === 0) return [];
+		return volume.pages.flatMap(({ id }) => (this.#lost.has(id) && this.#files.get(id)) || []);
+	}
+
+	/** Whether the file that the scan is in is one of them. */
+	isLost({ volumeId, pageNumber: n }: Scan): boolean {
+		const volume = this.volume(volumeId);
+		return !!volume && this.#lost.has(scanId(volumeId, documentOf(volume, n)?.first ?? n));
+	}
+
 	/** What was opened in this visit is still being copied: the next one finds only what is. */
 	get isCopying(): boolean {
-		return this.keeps && (this.#files.size > 0 || this.#textsLeft > 0);
+		return this.keeps && (this.#files.size > this.#lost.size || this.#textsLeft > 0);
 	}
 
 	/** The pages of the scan that this one is a page of, the first of them first; none when its volume was closed. */
@@ -328,15 +363,17 @@ class Library {
 	/** Open files from this computer as one volume. A picture that cannot be shown becomes a page that says so. */
 	addFiles(opened: readonly OpenedFile[], title = nameOf(opened)): Volume {
 		const id = this.#newId();
-		const files = new Map<number, File>();
+		const files = new Map<number, AnyFile>();
 		const documents: NonNullable<Volume['documents']> = [];
 		const scans: ImageDocument[] = [];
-		for (const { file, pages } of opened) {
+		for (const { file, pages, size } of opened) {
 			const first = scans.length + 1;
 			files.set(first, file);
 			if (pages > 1) documents.push({ first, pages });
-			for (let page = 1; page <= pages; page++)
-				scans.push(blankPage(id, scans.length + 1, nameIn(file, page, pages)));
+			for (let page = 1; page <= pages; page++) {
+				const scan = blankPage(id, scans.length + 1, nameIn(file, page, pages));
+				scans.push({ ...scan, imageSize: size });
+			}
 		}
 		const about = { id, title, kind: 'files', addedAt: Date.now() } as const;
 		const volume = this.#add({ ...about, ...(documents.length > 0 && { documents }) }, scans);
@@ -379,21 +416,34 @@ class Library {
 	 * that is the person's own.
 	 */
 	async *scansOf(volume: Volume): AsyncGenerator<SavedScan> {
-		for (const [first] of byScan(volume.pages)) {
-			const isOwn = volume.kind === 'files';
-			const { file = null, page } = isOwn ? await this.#fileOf(first).catch(() => NONE) : NONE;
-			const texts: SavedScan['texts'] = [];
-			for (const version of $state.snapshot(first.versions) ?? []) {
-				const text = await this.versionText(first, version);
-				if (text) texts.push({ version, text });
+		const { promise: isDone, resolve } = Promise.withResolvers<void>();
+		this.#asked.add(isDone);
+		try {
+			// From the shelf a picture is given without being in memory.
+			await this.#copying.get(volume);
+			let isThere = false;
+			for (const [first] of byScan(volume.pages)) {
+				const isOwn = volume.kind === 'files';
+				const { file, page } = isOwn ? await this.#fileOf(first).catch(() => NONE) : NONE;
+				const picture = page === 1 && file ? await asBlob(file).catch(() => null) : null;
+				// The other pages of a file come after its first one.
+				if (page === 1) isThere = !!picture;
+				const texts: SavedScan['texts'] = [];
+				for (const version of $state.snapshot(first.versions) ?? []) {
+					const text = await this.versionText(first, version);
+					if (text) texts.push({ version, text });
+				}
+				if (this.#pages.get(first.id) !== first) throw new Error(t('volume.notHere'));
+				yield {
+					scan: this.#keptScan(first),
+					picture,
+					isMissing: isOwn && !isThere,
+					texts,
+				};
 			}
-			if (this.#pages.get(first.id) !== first) throw new Error(t('volume.notHere'));
-			yield {
-				scan: this.#keptScan(first),
-				picture: page === 1 ? file : null,
-				isMissing: isOwn && !file,
-				texts,
-			};
+		} finally {
+			this.#asked.delete(isDone);
+			resolve();
 		}
 	}
 
@@ -467,9 +517,11 @@ class Library {
 		for (const page of volume.pages) {
 			if (page.imageUrl) URL.revokeObjectURL(page.imageUrl);
 			if (page.thumbUrl?.startsWith('blob:')) URL.revokeObjectURL(page.thumbUrl);
+			for (const files of [this.#files, this.#documents]) letGo(files.get(page.id));
 			for (const at of [
 				this.#pages,
 				this.#files,
+				this.#lost,
 				this.#documents,
 				this.#fetched,
 				this.#shown,
@@ -484,6 +536,7 @@ class Library {
 			if (what === volumeId || what.startsWith(`${volumeId}/`)) this.#unkept.delete(what);
 		this.#noteIfKept();
 		this.volumes = this.volumes.filter(({ id }) => id !== volumeId);
+		this.onlost?.(volume);
 	}
 
 	/** What is read on the page changed. */
@@ -769,23 +822,25 @@ class Library {
 				return fetchExample(pageNumber);
 			default: {
 				const { file, page } = await this.#fileOf({ volumeId, pageNumber });
-				return (
-					file &&
-					pictureOf(file, page).catch((cause: unknown) => {
-						throw whyNotDrawn(cause);
-					})
-				);
+				if (!file) return null;
+				const picture = await pictureOf(file, page).catch((cause: unknown) => {
+					throw whyNotDrawn(cause);
+				});
+				// It can be read again, and so can the others that lie beside it.
+				const volume = this.volume(volumeId);
+				if (volume && this.isLost({ volumeId, pageNumber })) void this.copyAgain(volume);
+				return picture;
 			}
 		}
 	}
 
 	/** Where the scan is among the files that the person opened. */
 	async #fileOf({ volumeId, pageNumber: n }: Scan): Promise<InFile> {
-		const documents = this.volume(volumeId)?.documents;
-		const its = documents?.find(({ first, pages }) => n >= first && n < first + pages);
+		const volume = this.volume(volumeId);
+		const its = volume && documentOf(volume, n);
 		const first = its?.first ?? n;
 		const id = scanId(volumeId, first);
-		let file = this.#files.get(id) ?? this.#documents.get(id);
+		let file: AnyBlob | undefined = this.#files.get(id) ?? this.#documents.get(id);
 		if (!file) {
 			file = await this.#shelf?.picture(volumeId, first);
 			if (its && file && this.#pages.has(id)) this.#documents.set(id, file);
@@ -892,7 +947,7 @@ class Library {
 	 */
 	#takeIn(
 		volume: Volume,
-		files: ReadonlyMap<number, Blob> = new Map(),
+		files: ReadonlyMap<number, AnyFile> = new Map(),
 		texts: readonly SavedText[] = [],
 	): Promise<void> {
 		this.#taking.add(volume);
@@ -900,7 +955,7 @@ class Library {
 		return this.#keepAll(volume, [...files.keys()], texts);
 	}
 
-	/** `first`: the scans that its files begin with. The files themselves would all stay in memory until this is done. */
+	/** `first`: the scans that its files begin with. */
 	async #keepAll(
 		volume: Volume,
 		first: readonly number[],
@@ -908,28 +963,58 @@ class Library {
 	): Promise<void> {
 		const isKept = this.#keepVolume(volume);
 		for (const [page] of byScan(volume.pages)) this.keep(page);
-		await isKept;
-		await this.#copy(volume, first);
+		await this.#copy(volume, first, isKept);
 		await this.#takeTexts(volume, texts);
 		await this.#makeSmall(volume);
 	}
 
 	/**
 	 * Have the files on the shelf before anything is made of them: whatever is not there is gone if the visit breaks off,
-	 * and the small pictures of a thousand scans take a minute, their files two seconds.
+	 * and the small pictures of a thousand scans take minutes, their files a few seconds. One after the other: each is in
+	 * memory until it is there. Those that are tried again come after the ones that are being copied already.
 	 */
-	async #copy(volume: Volume, first: readonly number[]): Promise<void> {
+	async #copy(volume: Volume, first: readonly number[], isKept?: Promise<void>): Promise<void> {
+		const before = this.#copying.get(volume);
+		const { promise: isDone, resolve: done } = Promise.withResolvers<void>();
+		this.#copying.set(volume, isDone);
+		// Its pictures come after the volume itself, which would not have them else at the next visit.
+		await isKept;
+		await before;
 		for (const number of first) {
 			const id = scanId(volume.id, number);
 			const file = this.#files.get(id);
 			// Closed meanwhile; there may be another one with its id by now.
 			if (!file || this.volume(volume.id) !== volume) break;
-			await this.#put(`${id} file`, async (shelf) => {
-				await shelf.keepPicture(volume.id, number, file);
-				// It is had from the shelf from now on, so that a volume's pictures do not all stay in memory.
-				if (this.#files.get(id) === file) this.#files.delete(id);
+			const isWanted = () => this.#files.get(id) === file;
+			await this.#put(fileAt(id), async (shelf) => {
+				const isThere = await copyTo(shelf, volume.id, number, file, isWanted);
+				if (!isWanted()) return;
+				if (isThere) {
+					// It is had from the shelf from now on.
+					this.#files.delete(id);
+					letGo(file);
+				} else this.#lost.add(id);
+				// There was no room for it before, and it is tried again by itself.
+				if (!this.#copying.has(volume)) this.onlost?.(volume);
 			});
 		}
+		if (this.#copying.get(volume) === isDone) this.#copying.delete(volume);
+		done();
+		this.onlost?.(volume);
+	}
+
+	/** Try those files of the volume once more that could not be read. */
+	async copyAgain(volume: Volume): Promise<void> {
+		const lost = volume.pages.filter(({ id }) => this.#lost.has(id));
+		// Wherever a person looks at one of them, its picture is asked for anew.
+		for (const page of volume.pages) if (this.isLost(page)) page.imageError = undefined;
+		for (const { id } of lost) this.#lost.delete(id);
+		this.onlost?.(volume);
+		await this.#copy(
+			volume,
+			lost.map(({ pageNumber }) => pageNumber),
+		);
+		await this.#makeSmall(volume);
 	}
 
 	/**
@@ -970,26 +1055,54 @@ class Library {
 		// Some are made into two pages while this goes on.
 		for (const [scan] of byScan(volume.pages)) {
 			if (scan.thumbUrl) continue;
-			const { file, page } = await this.#fileOf(scan).catch(() => NONE);
-			if (!file) continue;
-			const small = await smallOf(file, page, THUMB_HEIGHT).catch(whyNotDrawn);
-			// Closed meanwhile; there may be another one with its id by now.
+			// Files that were opened just now go first, of whichever volume: they can be lost. Then what a person waits for,
+			// which would take many times as long beside this.
+			await Promise.all([...this.#copying.values(), ...this.#asked, this.#awaited]);
 			if (this.#pages.get(scan.id) !== scan) break;
-			if (small instanceof Error) {
-				noPicture(small);
-				scan.imageError = small.message;
-			} else {
-				const { full, picture } = small;
-				scan.imageSize ??= full;
-				const thumbUrl = URL.createObjectURL(picture);
-				for (const each of this.pagesBeside(scan)) each.thumbUrl = thumbUrl;
-				await this.#put(`${scan.id} small`, (shelf) =>
-					shelf.keepThumb(volume.id, scan.pageNumber, picture),
-				);
-			}
-			this.keepFound(scan);
+			await this.#makeSmallOf(scan);
 		}
 		this.#taking.delete(volume);
+	}
+
+	/**
+	 * A person looks at the place of the page's small picture, which is still to come: make it before the others, also
+	 * while files are being copied. `signal`: they look elsewhere.
+	 */
+	hurry(page: ImageDocument, signal: AbortSignal): void {
+		this.#awaited = this.#awaited.then(() => {
+			const [scan] = this.pagesBeside(page);
+			if (scan && !signal.aborted) return this.#makeSmallOf(scan);
+		});
+	}
+
+	#makeSmallOf(scan: ImageDocument): Promise<void> {
+		const making = this.#making.get(scan) ?? this.#small(scan);
+		this.#making.set(scan, making);
+		return making.finally(() => this.#making.delete(scan));
+	}
+
+	/** `scan`: the first of its pages. */
+	async #small(scan: ImageDocument): Promise<void> {
+		if (scan.thumbUrl) return;
+		const { file, page } = await this.#fileOf(scan).catch(() => NONE);
+		if (!file) return;
+		const small = await smallOf(file, page, THUMB_HEIGHT).catch(whyNotDrawn);
+		// Closed meanwhile; there may be another one with its id by now.
+		if (this.#pages.get(scan.id) !== scan) return;
+		if (small instanceof Error) {
+			noPicture(small);
+			scan.imageError = small.message;
+		} else {
+			const { full, picture } = small;
+			scan.imageSize ??= full;
+			const thumbUrl = URL.createObjectURL(picture);
+			for (const each of this.pagesBeside(scan))
+				Object.assign(each, { thumbUrl, imageError: undefined });
+			await this.#put(`${scan.id} small`, (shelf) =>
+				shelf.keepThumb(scan.volumeId, scan.pageNumber, picture),
+			);
+		}
+		this.keepFound(scan);
 	}
 
 	async #keepVolume(volume: Volume): Promise<void> {
@@ -1095,9 +1208,25 @@ class Library {
 		return !this.#unkept.has(what);
 	}
 
+	/** Try once more what the browser did not take, one after the other. */
 	async #putAgain(): Promise<void> {
-		this.#again = undefined;
-		for (const [what, put] of this.#unkept) await this.#put(what, put);
+		const all = [...this.#unkept];
+		let hasRoom = true;
+		for (const [what, put] of all) {
+			// What is newer was kept meanwhile, or its volume was closed.
+			if (this.#unkept.get(what) !== put) continue;
+			// Each file is read from the disk for it. Where there is no room for one, there is none for the next.
+			if (isFile(what) && !hasRoom) continue;
+			const isKept = await this.#put(what, put);
+			if (isKept || !isFile(what)) continue;
+			hasRoom = false;
+			// Another one is the first next time: this one may be larger than the others.
+			this.#unkept.delete(what);
+			this.#unkept.set(what, put);
+		}
+		// Only now: with many files it takes longer than the wait.
+		this.#again =
+			this.#unkept.size > 0 ? setTimeout(() => void this.#putAgain(), AGAIN_AFTER) : undefined;
 	}
 
 	#noteIfKept(): void {
@@ -1109,8 +1238,12 @@ class Library {
 const nameOf = ([{ file }, ...others]: readonly OpenedFile[]): string =>
 	others.length === 0 ? file.name : `${file.name} + ${others.length}`;
 
+/** The file of several pages that this scan is one of. */
+const documentOf = ({ documents }: Volume, n: number) =>
+	documents?.find(({ first, pages }) => n >= first && n < first + pages);
+
 /** What a page of the file is called: `brev-07.jpg`, as programs name them that make pictures of a PDF. */
-const nameIn = ({ name }: File, page: number, pages: number): string =>
+const nameIn = ({ name }: AnyFile, page: number, pages: number): string =>
 	pages > 1 ? `${plainName(name)}-${String(page).padStart(String(pages).length, '0')}.jpg` : name;
 
 const isSize = (is: Size | null, wanted: Size): boolean =>
@@ -1160,8 +1293,32 @@ function whyNotFetched(error: unknown): string {
 
 /** Why the page of a file is not shown, as the person is told it. */
 function whyNotDrawn(cause: unknown): Error {
-	const isAway = cause instanceof PagesError && cause.why === 'unreachable';
-	return new Error(t(isAway ? 'page.unreachable' : 'page.unreadable'), { cause });
+	const why = cause instanceof PagesError ? cause.why : 'broken';
+	const isTold = why === 'gone' || why === 'unreachable';
+	return new Error(t(isTold ? `page.${why}` : 'page.unreadable'), { cause });
+}
+
+/**
+ * Copy a file that a person has opened to the shelf; false where the file itself cannot be read, or where it is not wanted
+ * any more by the time it was.
+ */
+async function copyTo(
+	shelf: Shelf,
+	volumeId: string,
+	number: number,
+	file: AnyFile,
+	isWanted: () => boolean,
+): Promise<boolean> {
+	const whole = await asBlob(file).catch(() => null);
+	if (!whole || !isWanted()) return false;
+	try {
+		await shelf.keepPicture(volumeId, number, whole);
+		return true;
+	} catch (error) {
+		// A browser reads its own files only now.
+		if (await isReadable(file)) throw error;
+		return false;
+	}
 }
 
 /** A page with nothing on it, as the volume's kind has them. */
