@@ -159,8 +159,9 @@
 			await image.load(next);
 			if (wanted !== next) return;
 			loading = false;
-			onshown?.(next);
+			// In this order: who is told that the first picture is there may want it moved at once.
 			handOver();
+			onshown?.(next);
 		} catch (err) {
 			if (wanted !== next) return;
 			loading = false;
