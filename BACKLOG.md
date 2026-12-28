@@ -168,7 +168,7 @@ a search over all of them.
 - **Accounts, storage on a server of ours, and several people in one volume at the same time.** Decided on 23 December
   2026: ra-atr keeps nothing outside the person's own computer, and no server of its own holds volumes or a queue. So it
   stays light enough to be a static site, a desktop app and a Hugging Face Space.
-  [The design](docs/plans/2026-12-22-studio-design.md) says how a person gets along without such a server.
+  [The architecture](docs/architecture/index.md#no-server-of-its-own) says how a person gets along without such a server.
 - **More for assistants' chats (MCP).** Decided on 26 December 2026: nothing more is built for them until ra-atr runs as
   a hosted app or API that an assistant can reach. The [MCP server](frontend/packages/mcp/README.md) that is there stays
   as it is, beside the app, and the guide does not speak of it. What was left to do, RA-401 to RA-414, stands in

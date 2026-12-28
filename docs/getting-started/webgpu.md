@@ -14,17 +14,10 @@ look it up [below](#when-it-says-something-else).
 On a computer with a graphics card that the browser can use
 ///
 
-A model is a download of 1.4 to 2.6 GB, once. While it reads, it takes at most this much of the graphics card's memory:
-
-| Model | On a slow card | On a fast one |
-|---|---|---|
-| Swemotron-HTR | 2.5 GB | 5.1 GB |
-| Nemotron | 2.8 GB | 5.2 GB |
-| MiniCPM-OCR | 3.9 GB | 3.9 GB |
-
-Graphics that are built into the processor have no memory of their own and take it from the computer's.
-[On an older computer](#on-an-older-computer) says how the page readers get by with less on a slow card. The Swedish
-Lions and Tridis run on the processor and use no graphics card.
+A model is a download of 1.4 to 2.6 GB, once. While it reads, it takes up to 5.2 GB of the graphics card's memory, and up to
+3.9 GB on [a slow card](#on-an-older-computer) ([each model's numbers](configuration.md#what-a-model-needs)). Graphics that
+are built into the processor have no memory of their own and take it from the computer's. The Swedish Lions and Tridis run
+on the processor and use no graphics card.
 
 ## Which browser
 
@@ -142,7 +135,7 @@ the screen stood still.
 Some graphics drivers compute parts of these models wrongly, and the text would only look a little odd. So ra-atr first has
 the card compute small samples with known results. Swemotron-HTR is published in several variants, and ra-atr takes the
 fastest one that comes out right. A model that has none does not read with that card, and ra-atr says so. How this works is
-in [Packs and the self-check](../architecture/frontend.md#packs-and-the-self-check).
+in [Packs and the self-check](../architecture/readers.md#packs-and-the-self-check).
 
 ## If you run the site
 

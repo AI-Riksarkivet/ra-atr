@@ -225,14 +225,29 @@ compute it wrongly, which the app has to notice. These are the pieces that the t
 | Small graphs with known results, by which a graphics card is checked | `frontend/app/static/selfcheck` |
 | What "Read with" says of it | `frontend/app/src/lib/engine/engines.ts` |
 
-How they work together is in [The page readers](../architecture/frontend.md#the-page-readers), and where the code comes from
+How they work together is in [The page readers](../architecture/readers.md#the-page-readers), and where the code comes from
 in `frontend/app/src/lib/reader/PROVENANCE.md`.
 
-All of this belongs to one revision of the model's repository. After a new one:
+### When the model gets a new version
+
+The page downloads the weights from the model's own repository, at a pinned revision. To move to a newer one:
+
+1. Name it in `frontend/app/src/lib/reader-config.ts` and in the three tools below.
+2. Run the tools, and commit what they write. They make this site's small graphs out of the published ones.
+3. Name it in `THIRD_PARTY.md`.
+4. Read a few pages of which you know the text, and compare.
 
 | New revision of | Run |
 |---|---|
 | Swemotron-HTR | `uv run tools/reader-decoder/add_outputs.py frontend/app/static/decoders --check`, then the next two |
 | Swemotron-HTR or Nemotron | `uv run tools/original-reader/graphs.py frontend/app/static/nemotron-parse --check`, then the next one |
 | The same | `uv run tools/reader-encoder/cut.py frontend/app/static/encoders --check` |
-| The networks that cut openings and turn pages (`frontend/packages/reading/src/finder.ts`) | `uv run tools/page-prep/graphs.py` with a copy of their repository |
+
+!!! warning "A step that is left out fails without a word"
+
+    A graph is found by the hash of the published one. If that has changed and the tools were not run, the page takes the
+    published graph and says nothing. It then cannot tell where a word stands, and a slow graphics card stops for a whole
+    page's picture.
+
+For the networks that cut openings and turn pages, the revision is in `frontend/packages/reading/src/finder.ts`, and
+`uv run tools/page-prep/graphs.py` with a copy of their repository writes the graphs.

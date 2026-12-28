@@ -301,5 +301,4 @@ workbench can use the server too.
 It is known by its `/health`, which names the graphics card: `{"gpu": {"name": …}}`. After that ra-atr asks `/upload-image`,
 `/detect-layout`, `/detect-lines` and `/transcribe`.
 
-ra-atr looks for one at `localhost:8080` when nothing was chosen before. `VITE_GPU_SERVER` gives every visitor one from the
-start ([Configuration](configuration.md#environment-variables)).
+When nothing was chosen before, the desktop app, and the app at `localhost`, look for one at `localhost:8080`.

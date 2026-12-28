@@ -1,8 +1,16 @@
 # Contributing
 
-See [CONTRIBUTING.md](https://github.com/AI-Riksarkivet/ra-atr/blob/main/.github/CONTRIBUTING.md) for guidelines.
+How to work on ra-atr. [Architecture](../architecture/index.md) tells how it is built, and
+[the backlog](https://github.com/AI-Riksarkivet/ra-atr/blob/main/BACKLOG.md) what is planned, in which order and why.
 
-## Development Workflow
+## Begin
+
+1. Fork the repository and clone your fork.
+2. Fetch the tools with `mise install`, and the packages and git hooks with `make setup`.
+3. Work on a branch: `git checkout -b feat/my-feature`.
+4. When `make quality test` passes, open a pull request against `main`.
+
+## The Commands
 
 ```bash
 mise install          # Fetch the tools, at the versions in mise.toml
@@ -11,6 +19,7 @@ make dev              # Start the dev server
 make fmt              # Format in place
 make quality          # Types, lint, format, unused code
 make test             # Run the unit tests
+make docs-dev         # Show this documentation, and every change to it at once
 make telemetry-check  # Send a visit through collector and dashboard (needs Docker)
 ```
 
@@ -27,19 +36,31 @@ mise exec -- dagger call checks --source=.
 Bun's version stands in `frontend/package.json`, `mise.toml`, both dockerfiles and `.dagger/main.go`, and Dagger's in
 `mise.toml` and `dagger.json`. A test fails while they differ.
 
-The app's tests run with Svelte as the browser has it, so that effects run, but without a DOM: see
-`frontend/app/src/test-environment.ts`. What needs a browser is looked at in one.
+## Code
 
-## Pictures in the Documentation
+- **Svelte 5 with runes and strict TypeScript**, linted by oxlint (`frontend/.oxlintrc.json`) and formatted by rsvelte-fmt
+  (`frontend/.oxfmtrc.json`).
+- **Every text of the interface in English and Swedish**, in `frontend/app/src/lib/i18n.svelte.ts`. One that lacks either does
+  not compile.
+- **Copied source** is named in `THIRD_PARTY.md`, or in a `PROVENANCE.md` beside it, with its licence.
+- **Tests** run with Svelte as the browser has it, so that effects run, but without a DOM: see
+  `frontend/app/src/test-environment.ts`. What needs a browser is looked at in one.
 
-`make docs-pictures` takes them from the app that `make dev` has started. Run it when the app looks different, and look at
-what `git diff --stat docs/images` names before you commit it. One picture is taken with
+## Documentation
+
+A change that people see comes with its words and its picture in the guide, in the same pull request. The pages under
+[Start Here](../start/index.md) are for people who are not technical: one step at a time, in plain words, with a picture of
+what they have to find.
+
+`make docs-pictures` takes the pictures from the app that `make dev` has started. Run it when the app looks different, and
+look at what `git diff --stat docs/images` names before you commit it. One picture is taken with
 `uv run tools/docs-pictures/take.py gallery`; without a name it takes all.
 
 Some pictures need a graphics card, downloaded models or a model server. The script leaves them out and says what it needs:
 see its `--help`. Two were taken by hand: `window` and `dashboard`.
 
-Every picture shows the example pages that come with the app. Do not put other scans into the repository.
+The pictures show the example pages that come with the app, or pages of this documentation in print. Do not put other scans
+into the repository. How an example page gets in is in `tools/sample-reading/README.md`.
 
 ## Commit Messages
 

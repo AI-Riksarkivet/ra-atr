@@ -7,22 +7,21 @@ built into the site: a site that is already built does not see a change.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `VITE_GPU_SERVER` | _(looked for on this computer)_ | Address of this project's GPU server |
+| `VITE_GPU_SERVER` | _(none)_ | Address of a server that reads, which stands ready under "Read with" |
 | `VITE_API_URL` | _(the app's own address)_ | Address of the search backend |
-| `VITE_DISABLE_BACKEND` | `false` | Leave out what needs the search backend: the catalogue, and saving to the server |
+| `VITE_DISABLE_BACKEND` | `false` | Leave out what needs the [search backend](#search-backend): the catalogue, and saving to the server. The image, the desktop app and `make deploy` are built with `true` |
 | `VCS_REF` | _(asked of git)_ | The commit that the app names beside its version. A build without the repository, such as the image's, has to be told: `--build-arg VCS_REF=$(git describe --always --dirty=+)` |
 
 `GPU_SERVER_URL` is for the development server alone, and is read from the shell: where `/gpu` is passed on to
 (`http://localhost:8080`).
 
-To give every visitor a server to read with, build the site with its address:
+To save your visitors from typing the address of [your server](server.md), build the site with it:
 
 ``` bash
 VITE_GPU_SERVER=https://my-gpu-server.example.com make build
 ```
 
-That has to be a [GPU server of this project's own kind](server.md#this-projects-gpu-server). A person connects any other
-under "Read with".
+The address then stands under "Read with", **On a server**, and they press **Connect**.
 
 The container also reads variables when it starts. They switch on [telemetry](telemetry.md), which is off by default.
 
@@ -46,9 +45,10 @@ A browser downloads a model from Hugging Face once and keeps it. The desktop app
 
 ### What a Model Needs
 
-"Read with" says of each model how well it goes with the computer, before it is downloaded. It goes by these numbers
-(`card` and `processor` in `frontend/app/src/lib/model-config.ts` and `engine/engines.ts`). Measure them again when a
-model changes:
+Before a download, "Read with" says how well a model goes with the computer. It says how long a page takes on a processor,
+tries whether the graphics card has the least room that the model gets by with, and warns on a computer with 8 GB of memory
+or less. The numbers behind that are `card` and `processor` in `frontend/app/src/lib/model-config.ts` and
+`engine/engines.ts`. Measure them again when a model changes:
 
 | Model | Memory of the graphics card, on a slow one and on a fast one | On the processor: memory of the tab | On the processor: a page of 32 lines |
 |---|---|---|---|
@@ -74,8 +74,7 @@ as they do [on an older computer](webgpu.md#on-an-older-computer), with a page o
 | Swedish Lion 2026 (large) | [Riksarkivet/swedish-lion-trocr-large-handwritten-char-onnx](https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char-onnx) | [Riksarkivet/swedish-lion-trocr-large-handwritten-char](https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char) (v1.0.0) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Tridis | [carpelan/tridis](https://huggingface.co/carpelan/tridis) | [magistermilitum/tridis_v2_HTR_historical_manuscripts](https://huggingface.co/magistermilitum/tridis_v2_HTR_historical_manuscripts) | [MIT](https://opensource.org/license/mit) |
 
-The files of Tridis do not say where they come from. We compared 26 of its weights, from the part that looks at the
-picture and the part that writes, with those of the original named here: they are the same, byte for byte.
+The files of Tridis do not say where they come from: we found the original by comparing 26 of their weights with it.
 
 The two models that find regions and lines for the line models are in
 [carpelan/htr-onnx-models](https://huggingface.co/carpelan/htr-onnx-models). Their original models and licences are not
@@ -84,7 +83,7 @@ recorded.
 ## Cutting Openings
 
 Two small networks look at every scan before it is read, cut openings and turn pages (see
-[From a scan to its pages](../architecture/frontend.md#from-a-scan-to-its-pages)). Their weights (7 MB) come from
+[From a scan to its pages](../architecture/readers.md#from-a-scan-to-its-pages)). Their weights (7 MB) come from
 [Gabriel/diffu-htr-page-prep](https://huggingface.co/Gabriel/diffu-htr-page-prep), under
 [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0). A person switches either step off in the gallery, or in the view
 for cutting and cropping (++c++).
@@ -101,8 +100,9 @@ line is saved to it as well as in the browser. What the app asks it for:
 | `GET /transcriptions/<volume>`, `POST /transcriptions/<volume>` | The lines kept of a volume; lines to keep |
 
 The fields are the types in `frontend/app/src/lib/api.ts`. The development server passes these paths on to
-`localhost:8000`; a built site asks its own address, or the one in `VITE_API_URL`.
+`localhost:8000`; a built site asks its own address, or the one in `VITE_API_URL`. An image that is to ask for one has to be
+built for it:
 
-```bash
-VITE_DISABLE_BACKEND=true make dev  # Never ask for one
+``` bash
+docker build --build-arg VITE_DISABLE_BACKEND=false -f .docker/frontend.dockerfile -t ra-atr .
 ```

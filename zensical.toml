@@ -45,16 +45,12 @@ nav = [
   ]},
   { "Development" = [
     { "Architecture" = "architecture/index.md" },
-    { "Frontend" = "architecture/frontend.md" },
+    { "The App" = "architecture/frontend.md" },
+    { "The Models That Read" = "architecture/readers.md" },
     { "Adding a Model" = "development/adding-a-model.md" },
     { "Contributing" = "development/contributing.md" },
   ]},
 ]
-
-# Working papers: they are read in the repository, and say what was thought at the time.
-exclude_docs = """
-/plans/
-"""
 
 extra_css = ["stylesheets/extra.css"]
 

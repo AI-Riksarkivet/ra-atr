@@ -62,7 +62,8 @@ ra-atr/
 
 `library` holds the volumes and pages, `reading` is the queue, and `engine` is what reads: a model in the browser, or a
 server that the person connected. An engine gives lines (regions, then lines, then their text) or blocks (the page
-reader: the whole page at once). [Frontend Architecture](../docs/architecture/frontend.md) explains all of it.
+reader: the whole page at once). [The App](../docs/architecture/frontend.md) and
+[The Models That Read](../docs/architecture/readers.md) explain it.
 
 ## Coding Guidelines
 

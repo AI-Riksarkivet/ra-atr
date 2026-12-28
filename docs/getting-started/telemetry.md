@@ -95,10 +95,12 @@ Each of these is a trace of one span, from when the work began until it was done
 | Both, on a graphics card | `ra_atr.screen.still_time`: the longest time in seconds for which the screen stood still, if it was half a second or more |
 | `open archive volume` | `ra_atr.outcome`: `opened`, `none` (there is no such volume), or why the archive gave none |
 | `open files` | `ra_atr.file_count`, `ra_atr.page_count` |
-| `save volume`, `export pages` | `ra_atr.outcome`, `ra_atr.page_count`, `ra_atr.missing_page_count`. `ra_atr.export.format` |
+| `save volume`, `export pages` | `ra_atr.outcome`, `ra_atr.page_count`, `ra_atr.missing_page_count`, `ra_atr.export.format`. `ra_atr.volume.kind`: `files`, `archive` or `examples` |
 
-Reading and starting also say which model (`ra_atr.engine`) and on what it ran (`ra_atr.device`: `card`, `processor` or
-`server`). A server of the person's own is called `endpoint` or `server`, whatever its name.
+Reading and starting also say which model (`ra_atr.engine`) and on what it ran (`ra_atr.device`: `card`, `builtIn` for
+graphics that are built into the processor, `processor` or `server`). A server of the person's own is called `endpoint`,
+`model-server` or `server` after its kind, never by its name. What was read is in `ra_atr.read.of` as well: `page`,
+`region` or `line`.
 
 Work that failed has the status `ERROR` and says why in `error.type`, in the app's own words where it knows the reason:
 `memory`, `graphics`, `network`, `unreachable`, `busy`, `key` and so on. Otherwise that is the kind of the error.
@@ -110,16 +112,17 @@ Work that failed has the status `ERROR` and says why in `error.type`, in the app
 | `ra_atr.app.open` | info | The app was opened: one for each visit |
 | `ra_atr.app.fault` | error | Something went wrong that the app was not prepared for |
 | `ra_atr.app.part`, `ra_atr.app.page` | error | A part of the app could not be fetched, or a page of it not be shown |
-| `ra_atr.app.break` | warning | The visit before was cut off while a model started or read. Mostly the browser had run out of memory |
+| `ra_atr.app.break` | warning | The visit before was cut off while a model started or read (`ra_atr.busy_with`). Mostly the browser had run out of memory |
+| `ra_atr.engine.start` | info or warning | A server was connected. As a warning: this graphics card cannot take a page in by steps |
 | `ra_atr.engine.fail` | error or warning | What reads broke down. A warning if the cause was a server or the network |
 | `ra_atr.engine.rest` | info | A model left the memory, as nothing had been read for ten minutes |
-| `ra_atr.page.read` | warning | A page was not read, or only in part |
+| `ra_atr.page.read` | warning | A page, a region or a line could not be read |
 | `ra_atr.page.picture`, `ra_atr.page.words`, `ra_atr.scan.look` | warning | A page had no picture, the places of its words were not found, or a scan was not searched for pages |
 | `ra_atr.archive.open`, `ra_atr.files.open` | info or warning | A volume or a file could not be opened. Info if there is no such volume, or, with the outcome `imported`, that transcriptions were put on pages |
 | `ra_atr.volume.save`, `ra_atr.volume.export` | error | A volume could not be saved or exported |
 | `ra_atr.shelf.read`, `ra_atr.shelf.keep`, `ra_atr.model.keep` | error or warning | The browser could not read or keep something |
 | `ra_atr.copy.send` | warning | The search server did not take what was read |
-| `ra_atr.worker.fault` | error | A part that works in the background ended |
+| `ra_atr.worker.fault` | error | A part that works in the background ended (`ra_atr.worker` says which) |
 
 An event that tells of an error has `exception.type`, `exception.message` and `exception.stacktrace`. Programs like to put
 names into their messages. So everything from the first double quote on is cut off, and so is what a server written in

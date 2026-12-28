@@ -30,7 +30,7 @@ WebGPU, which a program on the command line does not have. On four processor cor
 minutes, and 5 GB of memory. A person who has a card can run vLLM on it, and an archive has one server for all.
 
 **It stores nothing.** No session, no queue of work: a call holds all it needs, and what was read is in the answer. So it
-fits what was decided for the app ([no server of its own](../../../docs/plans/2026-12-22-studio-design.md#no-server-of-its-own)): it can run
+fits what was decided for the app ([no server of its own](../../../docs/architecture/index.md#no-server-of-its-own)): it can run
 beside a chat on one's own computer, and nobody has to look after what people hand in. It rules out two things that MCP
 offers: _tasks_, which a client asks about later, and a tool that reads a whole volume. An assistant that wants ten scans
 calls ten times, and sees after each whether it still needs the next.
