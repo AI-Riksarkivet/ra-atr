@@ -2,12 +2,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OpenedFile, Volume } from '#lib/library/library.svelte.ts';
 import { hearNotes } from '#lib/log/note.fixtures.ts';
+import type { Contents } from '#lib/paged-files/index.ts';
 import type { importFiles, importWith } from '#lib/transcriptions/import.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import type { Dropped, SortedOut } from '#lib/ui/drop-zone/index.ts';
 
 const {
 	askForFiles,
+	canBeShown,
 	goto,
 	here,
 	imports,
@@ -20,6 +22,8 @@ const {
 	whileOpening,
 } = vi.hoisted(() => ({
 	askForFiles: vi.fn<(accept: string, name: string) => Promise<Dropped | null>>(),
+	/** It says so in its name when it cannot be. */
+	canBeShown: vi.fn(async ({ name }: File) => !name.startsWith('damaged')),
 	goto: vi.fn(async (_: string) => {}),
 	/** Whether the person waits where they were. */
 	here: { isStill: true },
@@ -43,7 +47,7 @@ const {
 	},
 	openVolume: vi.fn(),
 	/** As many pages as the number in its name, else one. */
-	lookInto: vi.fn(async ({ name }: File) => ({
+	lookInto: vi.fn(async ({ name }: File): Promise<Contents> => ({
 		pages: Number(/(\d+)\.pdf$/.exec(name)?.[1] ?? 1),
 	})),
 	/** What was said that is no warning, with what its button does. */
@@ -70,6 +74,7 @@ vi.mock('#lib/library/library.svelte.ts', () => ({
 vi.mock('#lib/opened.ts', () => ({ opened }));
 vi.mock('#lib/paged-files/index.ts', async () => ({
 	...(await vi.importActual('#lib/paged-files/index.ts')),
+	canBeShown,
 	lookInto,
 }));
 vi.mock('#lib/shell/volume-files.svelte.ts', () => ({ openVolume }));
@@ -193,6 +198,35 @@ describe('opening', () => {
 		await openFiles({ ...given('hemligt.pdf', '1.jpg'), folder: 'Arkiv' });
 		expect(warned).toEqual([expect.stringMatching(/^hemligt\.pdf is locked with a password/)]);
 		expect(made()).toEqual([[['1.jpg'], 'Arkiv']]);
+	});
+});
+
+describe('pictures that cannot be shown', () => {
+	it('are refused where there is nothing else', async () => {
+		await expect(openFiles(given('damaged.jpg'))).rejects.toMatchObject({
+			why: 'noPicture',
+			file: 'damaged.jpg',
+		});
+		const folder = { ...given('damaged 1.jpg', 'damaged 2.jpg'), folder: 'Arkiv' };
+		await expect(openFiles(folder)).rejects.toMatchObject({ file: 'damaged 1.jpg' });
+		expect([library.addFiles, goto].map(({ mock }) => mock.calls.length)).toEqual([0, 0]);
+		// What was opened with them is there all the same.
+		await openFiles(given('damaged.jpg', 'a.ra-atr'));
+		expect(warned).toEqual([expect.stringMatching(/^damaged\.jpg could not be opened/)]);
+		expect(went()).toEqual(['/viewer?volume=a']);
+	});
+
+	it('keep their place among others, which say it themselves where their size was read', async () => {
+		const names = ['damaged 1.jpg', '2.jpg', '3.jpg'];
+		await openFiles({ ...given(...names), folder: 'Arkiv' });
+		expect(made()).toEqual([[names, 'Arkiv']]);
+		expect(canBeShown.mock.calls.map(([{ name }]) => name)).toEqual(names.slice(0, 2));
+		canBeShown.mockClear();
+		lookInto.mockResolvedValue({ pages: 1, size: { width: 3000, height: 2000 } });
+		await openFiles(given(...names));
+		expect(canBeShown).not.toHaveBeenCalled();
+		await openFiles(given('1.jpg'));
+		expect(canBeShown).toHaveBeenCalledTimes(1);
 	});
 });
 

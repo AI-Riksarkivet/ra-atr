@@ -5,7 +5,7 @@
 import type { Size } from '@ra-atr/document';
 import { asBlob, type AnyBlob, type AnyFile } from '#lib/disk-file.ts';
 import { jpegSize } from '#lib/library/jpeg-size.ts';
-import { sizeAtStart, smaller } from '#lib/library/pictures.ts';
+import { sizeAtStart, sizeOf, smaller } from '#lib/library/pictures.ts';
 import { PagesError } from './error.ts';
 
 export { PagesError };
@@ -151,6 +151,11 @@ export async function lookInto(file: AnyFile): Promise<Contents> {
 			])
 		: [1, await readOf(file, jpegSize(file, start))];
 	return { pages, ...(size && { size }) };
+}
+
+/** Whether there is something to see in the file. A picture is drawn for that, as a damaged one may begin well. */
+export async function canBeShown(file: AnyFile): Promise<boolean> {
+	return !!(await kindOf(file)) || !!(await sizeOf(await readOf(file, asBlob(file))));
 }
 
 /** The size of a page of the file in pixels, without drawing it; null for a file this browser cannot show. */

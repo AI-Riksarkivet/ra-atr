@@ -25,7 +25,8 @@ const { pdf, tiff, closed, full, size } = vi.hoisted(() => {
 vi.mock('./pdf.ts', () => ({ open: pdf }));
 vi.mock('./tiff.ts', () => ({ open: tiff }));
 
-const { letGo, lookInto, PagesError, pictureOf, sizeIn, smallOf } = await import('./index.ts');
+const { canBeShown, letGo, lookInto, PagesError, pictureOf, sizeIn, smallOf } =
+	await import('./index.ts');
 
 const PDF = '%PDF-1.7 and so on';
 const file = (start: string, name: string, type = '') => new File([start], name, { type });
@@ -69,6 +70,18 @@ describe('a file', () => {
 		}
 		expect(pdf).not.toHaveBeenCalled();
 		expect(tiff).not.toHaveBeenCalled();
+	});
+
+	it('can be shown where it holds pages, or is a picture that the browser draws', async () => {
+		vi.stubGlobal('createImageBitmap', async (picture: Blob) => {
+			if ((await picture.text()) !== 'a picture') throw new Error('It is damaged');
+			return { width: 30, height: 20, close: () => {} };
+		});
+		expect(await canBeShown(file('a picture', 'a.jpg'))).toBe(true);
+		expect(await canBeShown(file(PDF, 'a.pdf'))).toBe(true);
+		expect(await canBeShown(file('a pic', 'cut short.jpg'))).toBe(false);
+		expect(await canBeShown(file('', 'empty.jpg'))).toBe(false);
+		vi.unstubAllGlobals();
 	});
 });
 

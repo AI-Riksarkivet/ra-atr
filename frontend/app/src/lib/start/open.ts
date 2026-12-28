@@ -12,7 +12,7 @@ import { library, titleOf, type OpenedFile, type Volume } from '#lib/library/lib
 import { VolumeFileError, VOLUME_FILE } from '#lib/library/volume-file.ts';
 import { note } from '#lib/log/note.ts';
 import { opened } from '#lib/opened.ts';
-import { lookInto, PagesError } from '#lib/paged-files/index.ts';
+import { canBeShown, lookInto, PagesError } from '#lib/paged-files/index.ts';
 import { openVolume } from '#lib/shell/volume-files.svelte.ts';
 import { whileOpening } from '#lib/shell/while-opening.ts';
 import {
@@ -94,7 +94,9 @@ export async function openFiles({ files, folder, paths, refused }: SortedOut): P
 		}
 	}
 	const others = files.filter((file) => !isSaved(file) && !isText(file));
-	const known = await lookIntoAll(others, fail);
+	const inFiles = await lookIntoAll(others, fail);
+	const known = (await isAnyShown(inFiles)) ? inFiles : [];
+	if (known.length === 0) for (const { file } of inFiles) fail(new PagesError('noPicture', file));
 	for (const its of folder ? [known] : volumesOf(known))
 		if (its.length > 0) made.push({ volume: library.addFiles(its, folder), files: its, paths });
 	const volumes = made.map(({ volume }) => volume);
@@ -141,6 +143,16 @@ function lookIntoAll(files: AnyFile[], onfailed: (why: unknown) => void): Promis
 		});
 		return opened.filter((each) => each !== null);
 	});
+}
+
+/**
+ * Whether any of them can be shown. A damaged picture among others is a page that says so, and keeps its number; with
+ * nothing else there is nothing to open. Of several, one whose size could be read will do.
+ */
+async function isAnyShown(files: readonly OpenedFile[]): Promise<boolean> {
+	if (files.length > 1 && files.some(({ size }) => size)) return true;
+	for (const { file } of files) if (await canBeShown(file)) return true;
+	return false;
 }
 
 /** So many files are told of one by one. */

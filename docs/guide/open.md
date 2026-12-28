@@ -18,7 +18,8 @@ The start page. What you open is added to the volumes
 ///
 
 What you open together is a *volume*, and a PDF or TIFF of several pages is one by itself. The start page shows all
-volumes, and the path at the top leads back there from any page.
+volumes, and the path at the top leads back there from any page. A damaged picture among the others keeps its place and
+its number, and its page says that it cannot be shown.
 
 ## How long a volume is kept
 

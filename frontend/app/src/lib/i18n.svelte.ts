@@ -211,6 +211,10 @@ const translations = {
 		en: '{name} could not be opened: it is damaged, or not what its name says.',
 		sv: '{name} gick inte att öppna: filen är skadad, eller något annat än namnet säger.',
 	},
+	'add.noPicture': {
+		en: '{name} could not be opened: it is damaged, or not a picture that can be shown here. If another program can open it, save it there as JPEG or PNG.',
+		sv: '{name} gick inte att öppna: filen är skadad, eller ingen bild som kan visas här. Om ett annat program kan öppna den, spara den där som JPEG eller PNG.',
+	},
 	'add.unreachable': {
 		en: 'To open {name}, a part of ra-atr has to be fetched first. Check the network and try again.',
 		sv: 'För att öppna {name} måste en del av ra-atr hämtas först. Kontrollera nätverket och försök igen.',
