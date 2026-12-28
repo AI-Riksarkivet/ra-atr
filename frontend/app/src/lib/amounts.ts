@@ -25,12 +25,12 @@ export const amountOf = (
 ): string =>
 	t(`${what}.${n === 1 ? 'one' : 'many'}`, { ...values, n: n.toLocaleString(getLocale()) });
 
-/** So many of a list are named. */
+/** So many of a list are named, where there is room for them. */
 const NAMED = 5;
 
 /** `1, 2, 3, 4, 5 and 7 more`. */
-export function listOf(names: readonly string[]): string {
-	const named = names.slice(0, NAMED);
+export function listOf(names: readonly string[], most = NAMED): string {
+	const named = names.slice(0, most);
 	const rest = names.length - named.length;
 	if (rest > 0) named.push(t('named.more', { n: rest.toLocaleString(getLocale()) }));
 	return new Intl.ListFormat(getLocale()).format(named);

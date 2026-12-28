@@ -103,10 +103,10 @@ export async function importFiles(files: Files, page?: ImageDocument): Promise<I
 	if (askedFor()) volumeActions.done();
 	noteTaken(files, all);
 	const [first, ...more] = new Set([...all, ...taken.same]);
+	const left = leftOut(others, found.damaged);
 	if (all.length === 0)
-		toast(amountOf('imported.same', more.length + 1, { page: numberOf(first) }));
-	else tellTaken(taken, found.texts);
-	tellOthers(others, found.damaged);
+		tell(amountOf('imported.same', more.length + 1, { page: numberOf(first) }), left, toast);
+	else tellTaken(taken, left);
 	return { volume: volume!, page: more.length === 0 ? first : undefined };
 }
 
@@ -127,8 +127,9 @@ export async function importWith(found: TextsFound, volumes: readonly NewVolume[
 	);
 	const all = new Set([...texts, ...versions]);
 	const total = volumes.reduce((sum, { volume }) => sum + volume.pages.length, 0);
-	if (all.size > 0) toast.success(t('imported.pages', { pages: partOf('pages', all.size, total) }));
-	tellOthers(others, found.damaged);
+	const left = leftOut(others, found.damaged);
+	if (all.size > 0) tell(t('imported.pages', { pages: partOf('pages', all.size, total) }), left);
+	else if (left) toast.warning(left);
 }
 
 const count =
@@ -143,14 +144,33 @@ function noteTaken({ files }: Files, pages: readonly ImageDocument[]): void {
 	});
 }
 
+type About = NonNullable<Parameters<typeof toast.success>[1]>;
+
+/**
+ * Say what was done, and in the same notice what was not (`left`), as one that comes after another lies on top of it.
+ * That makes a warning of it, whatever it is else.
+ */
+function tell(
+	title: string,
+	left: string | undefined,
+	kind: (title: string, about: About) => unknown = toast.success,
+	{ description, ...rest }: Pick<About, 'description' | 'action' | 'cancel'> = {},
+): void {
+	const about = [description, left].filter(Boolean).join(' ') || undefined;
+	if (left) toast.warning(title, { ...rest, description: about, duration: 10_000 });
+	else kind(title, { ...rest, description: about });
+}
+
 /** What was done, with the way back. A text beside that of the page that is open is shown so. */
-function tellTaken({ texts, versions, same, undo }: Taken, [{ file }]: readonly FoundText[]): void {
+function tellTaken({ texts, versions, same, undo }: Taken, left: string | undefined): void {
 	const all = [...texts, ...versions];
 	const [page] = all;
 	if (all.length === 1 && page === opened.page) {
-		if (texts.length > 0) return tellChange(page, t('imported.text', { file }));
-		comparing.with(page, library.versionsOf(page)[0]);
-		return tellChange(page, t('imported.version', { file }));
+		const [version] = library.versionsOf(page);
+		const isBeside = texts.length === 0;
+		if (isBeside) comparing.with(page, version);
+		const file = (isBeside ? version : page).made?.file ?? '';
+		return tellChange(page, t(isBeside ? 'imported.version' : 'imported.text', { file }), left);
 	}
 	const pages = new Set(all).size;
 	const beside = new Set(versions).size;
@@ -164,8 +184,8 @@ function tellTaken({ texts, versions, same, undo }: Taken, [{ file }]: readonly 
 	];
 	const back = { label: t('undo'), onClick: undo };
 	const volume = library.volumeOf(page);
-	toast.success(title, {
-		description: how.filter(Boolean).join(' ') || undefined,
+	tell(title, left, toast.success, {
+		description: how.filter(Boolean).join(' '),
 		// Beside what a model has read, they can tell how much of that is wrong.
 		...(beside > 0 && volume
 			? {
@@ -176,12 +196,19 @@ function tellTaken({ texts, versions, same, undo }: Taken, [{ file }]: readonly 
 	});
 }
 
-function tellOthers(others: readonly FoundText[], damaged: readonly string[]): void {
+/** So many names there is room for beside what was done. */
+const NAMED = 3;
+
+/** Which files were of no use, beside others that were. */
+function leftOut(others: readonly FoundText[], damaged: readonly string[]): string | undefined {
 	const names = namesOf(others);
-	if (names.length > 0)
-		toast.warning(amountOf('import.others', names.length, { names: listOf(names) }));
-	if (damaged.length > 0)
-		toast.warning(amountOf('import.damaged', damaged.length, { names: listOf(damaged) }));
+	const why = [
+		names.length > 0 &&
+			amountOf('import.left.others', names.length, { names: listOf(names, NAMED) }),
+		damaged.length > 0 &&
+			amountOf('import.left.damaged', damaged.length, { names: listOf(damaged, NAMED) }),
+	];
+	return why.filter(Boolean).join(' ') || undefined;
 }
 
 function whyNone(files: Files, { damaged }: TextsFound, others: readonly FoundText[]): string {

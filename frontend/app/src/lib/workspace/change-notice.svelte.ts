@@ -8,13 +8,15 @@ import type { ImageDocument } from '#lib/types.ts';
 const NOTICE = 'change';
 let stop: (() => void) | undefined;
 
-/** Say what the last change of the page was. */
-export function tellChange(page: ImageDocument, what: string): void {
+/** Say what the last change of the page was, and what came of it that the person would not expect (`but`). */
+export function tellChange(page: ImageDocument, what: string, but?: string): void {
 	const change = edits.last(page);
 	/** Neither taken back nor followed by another one. */
 	const isLast = (): boolean => edits.last(page) === change;
-	toast(what, {
+	(but ? toast.warning : toast)(what, {
 		id: NOTICE,
+		description: but,
+		duration: but ? 10_000 : undefined,
 		action: { label: t('undo'), onClick: () => void (isLast() && edits.undo(page)) },
 	});
 	stop?.();

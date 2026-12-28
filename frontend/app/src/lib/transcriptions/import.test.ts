@@ -137,18 +137,42 @@ describe('several transcriptions', () => {
 		expect(library.versionsOf(volume.pages[1])).toEqual([]);
 	});
 
-	it('that fit no page or are damaged are named', async () => {
+	it('that fit no page or are damaged are named with what was done, which another notice would hide', async () => {
 		vi.spyOn(console, 'warn').mockImplementation(() => {});
 		open(volume.pages[0]);
-		const files = [
-			...given('R1_00001.txt', 'omslag.txt').files,
-			fileOf('R1_00002.xml', '<PcGts><Page>'),
-		];
-		await importFiles({ files });
+		const damaged = fileOf('R1_00002.xml', '<PcGts><Page>');
+		await importFiles({ files: [...given('omslag.txt', 'R1_00001.txt').files, damaged] });
+		const left = 'omslag.txt fits no page. R1_00002.xml is damaged.';
+		expect(notices()).toEqual([['The text from R1_00001.txt is on the page', left]]);
+		said.length = 0;
+		// All that could be taken is there already.
+		await importFiles({ files: [...given('omslag.txt', 'R1_00001.txt').files, damaged] });
+		expect(notices()).toEqual([['Page 1 has this text already', left]]);
+		said.length = 0;
+		await importFiles({
+			files: [
+				...given('a.txt', 'b.txt', 'c.txt', 'd.txt', 'R1_00002.txt', 'R1_00003.txt').files,
+				damaged,
+			],
+		});
+		expect(notices()).toEqual([
+			[
+				'Text imported for 2 pages',
+				'4 files fit no page: a.txt, b.txt, c.txt, and 1 more. R1_00002.xml is damaged.',
+			],
+		]);
+	});
+
+	it('are told by the name of the one that was taken, whichever was chosen first', async () => {
+		const [page] = volume.pages;
+		open(page);
+		await importFiles(given('omslag.txt', 'R1_00001.txt'));
+		await importFiles({
+			files: [...given('omslag.txt').files, fileOf('R1_00001.xml', pageXml([['ett', 0]]))],
+		});
 		expect(said.map(([text]) => text)).toEqual([
 			'The text from R1_00001.txt is on the page',
-			expect.stringMatching(/^omslag\.txt fits no page\. A file goes to the page whose picture/),
-			'R1_00002.xml could not be read: the file is damaged.',
+			'R1_00001.xml is imported, beside the text on the page',
 		]);
 	});
 });
@@ -185,10 +209,7 @@ describe('transcriptions that are opened with their pictures', () => {
 		];
 		await importWith(await textsIn({ files }), [{ volume }, { volume: other }]);
 		expect(written()).toEqual(['R1/1: ett', 'R2/2: två']);
-		expect(said).toEqual([
-			['Text imported for 2 of 5 pages', undefined],
-			[expect.stringMatching(/^omslag\.txt fits no page\./), undefined],
-		]);
+		expect(notices()).toEqual([['Text imported for 2 of 5 pages', 'omslag.txt fits no page.']]);
 	});
 });
 

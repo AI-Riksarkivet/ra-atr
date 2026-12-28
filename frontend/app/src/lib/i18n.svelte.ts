@@ -270,6 +270,19 @@ const translations = {
 		en: '{n} files could not be read, as they are damaged: {names}.',
 		sv: '{n} filer gick inte att läsa eftersom de är skadade: {names}.',
 	},
+	'import.left.others.one': {
+		en: '{names} fits no page.',
+		sv: '{names} hör inte till någon sida.',
+	},
+	'import.left.others.many': {
+		en: '{n} files fit no page: {names}.',
+		sv: '{n} filer hör inte till någon sida: {names}.',
+	},
+	'import.left.damaged.one': { en: '{names} is damaged.', sv: '{names} är skadad.' },
+	'import.left.damaged.many': {
+		en: '{n} files are damaged: {names}.',
+		sv: '{n} filer är skadade: {names}.',
+	},
 	'import.blank.one': {
 		en: 'There is no text of a page in {name}.',
 		sv: 'Det finns ingen text från en sida i {name}.',
