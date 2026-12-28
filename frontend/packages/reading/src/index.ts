@@ -39,6 +39,7 @@ export {
 	type ServedModel,
 } from './model-protocol.ts';
 export { hasRunAway, keptOf } from './loops.ts';
+export { MOST_CELLS } from './tables.ts';
 export { readerAmong, wordsFor, type Named, type Words } from './manners.ts';
 export { isUpright } from './orientation.ts';
 export { askLeave, asksFirst, barTo, besides } from './own-network.ts';

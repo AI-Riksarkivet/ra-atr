@@ -16,8 +16,10 @@ export interface Marks {
 	classes: ReadonlySet<number>;
 	/** `\begin{tabular`: what a table begins with. */
 	table: readonly number[];
-	/** Those with a `&` in them: a cell of a table has ended. */
-	cells: ReadonlySet<number>;
+	/** Those with a `&` in them: so many cells of a table have ended. */
+	cells: ReadonlyMap<number, number>;
+	/** Those with a `\\` in them: a row of a table has. */
+	rows: ReadonlySet<number>;
 }
 
 const LONGEST_PHRASE = 5;

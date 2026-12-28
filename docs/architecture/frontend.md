@@ -280,6 +280,12 @@ second or more (`engine/standstill.ts`). So a report from a slow computer tells 
   handwritten pages with 244 tables it brought the score for cells beside their right neighbour (F1) from 57 to 60 %, and
   left the words as they were. Where the model loses count of a table's columns it stays at ten, as such a table would
   come out worse (`Chooser` in `draft.ts`).
+- **A row of a table ends at 100 cells** (`MOST_CELLS` in `@ra-atr/reading`). The first rule forbids a long row of empty
+  cells. So in a wide and sparse table the model puts stray signs into some of them, loses count, and would go on until
+  its limit. `Chooser` closes the table there, and the model goes on with the page. At the second such row the reading
+  ends, or at the first if it was asked for one table only. The answer of a server is broken off at the first
+  (`hasRunAwayOnPage` in `loops.ts`). Swemotron-HTR gets lost in a certain ledger from the 18th century: it stopped
+  after 10 seconds that way, and after 64 without (on an RTX PRO 6000).
 - **A drafter**, a small second model, proposes 16 tokens at a time, and the reader checks them in one step. The text is
   the same as without it, and is written 1.4 to 4.3 times as fast (four pages with each reader; more than 16 were no
   faster). Where a card computes the reader right but not the drafter, the page is read without.

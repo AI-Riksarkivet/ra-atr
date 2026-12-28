@@ -12,7 +12,7 @@
  *
  * No runtime here, so that `bun test` can run it (test/draft.test.ts).
  */
-import { logSumExp } from '@ra-atr/reading';
+import { logSumExp, MOST_CELLS } from '@ra-atr/reading';
 import type { Highest, Row } from './highest';
 import { RepetitionStop, type Marks } from './repetition-stop';
 import { EOS, applyRule, argmax, penalised, type Rule } from './runner';
@@ -83,6 +83,14 @@ export class Chooser {
 	readonly #stop: RepetitionStop | undefined;
 	/** ra-atr: how far a table has come in the block that is being written. */
 	#table: 'none' | 'begun' | 'rows' = 'none';
+	/** ra-atr: a table has begun in it, whatever its columns are. */
+	#isTable = false;
+	/** ra-atr: how many cells the row that is being written has so far. */
+	#cells = 0;
+	/** ra-atr: how many tables had to be closed in a row that went on and on. */
+	#closed = 0;
+	/** ra-atr: the model has lost its place, and the answer is ended before its end. */
+	isLost = false;
 
 	/**
 	 * `ignoreEos`: the end token does not end the page (the warm-up, so that a draft and a verify call run).
@@ -124,11 +132,14 @@ export class Chooser {
 	/** ra-atr: the rows of a table are open from the end of its first cell to the end of its block. */
 	#follow(id: number): void {
 		if (!this.marks) return;
-		const { classes, cells, table } = this.marks;
+		const { classes, cells, rows, table } = this.marks;
 		const start = this.ids.length - table.length;
+		const isBegun = table.every((token, i) => token === this.ids[start + i]);
 		if (classes.has(id)) this.#table = 'none';
-		else if (table.every((token, i) => token === this.ids[start + i])) this.#table = 'begun';
+		else if (isBegun) this.#table = 'begun';
 		else if (this.#table === 'begun' && cells.has(id)) this.#table = 'rows';
+		this.#isTable = !classes.has(id) && (isBegun || this.#isTable);
+		this.#cells = this.#isTable && !rows.has(id) ? this.#cells + (cells.get(id) ?? 0) : 0;
 	}
 
 	/** The choice for the next token from its row of scores (all of them: changed in place by the rule). */
@@ -151,9 +162,17 @@ export class Chooser {
 		// A table names how many columns it has before its rows. Where the rule has to end that, the model cannot count them,
 		// and would write rows without an end.
 		if (this.#table === 'begun' && this.#banned(noRepeatNgram)) this.#table = 'none';
+		// In a row that goes on and on the model has lost its place, and up to the most that it may write it does not find it
+		// again. What follows on the page may be another matter; the rest of the same table is not.
+		const isEndless = this.#cells >= MOST_CELLS;
+		if (isEndless) {
+			this.#cells = 0;
+			this.isLost = this.asTable || this.#closed++ > 0;
+			if (this.isLost) return { given: EOS };
+		}
 		return {
 			banned: this.#banned(this.#table === 'rows' ? tableNgram : noRepeatNgram),
-			among: this.#stop?.due(this.ids) ? this.#stop.marks.corners : undefined,
+			among: this.#stop?.due(this.ids) || isEndless ? this.#stop?.marks.corners : undefined,
 		};
 	}
 

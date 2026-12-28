@@ -47,7 +47,8 @@ describe('A choice from the highest scores', () => {
 		corners: [50, 51, 52, 53],
 		classes: new Set([55]),
 		table: [30, 31],
-		cells: new Set([33]),
+		cells: new Map([[33, 1]]),
+		rows: new Set<number>(),
 	};
 	/** Numbers that look like chance and are the same every time. */
 	function chance(seed: number): () => number {

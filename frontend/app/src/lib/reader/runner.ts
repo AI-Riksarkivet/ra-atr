@@ -296,6 +296,8 @@ export interface Decoded {
 	/** Steps after the first: seconds inside `session.run` (decoder and token table), summed. */
 	runSeconds: number;
 	stopped: boolean;
+	/** ra-atr: ended before its end, in a table that the model lost its place in (draft.ts Chooser). */
+	isLost: boolean;
 	/** The draft path's statistics. */
 	draft?: DraftStats | undefined;
 	/** ra-atr: the logarithm of the probability the model gave each generated token (draft.ts Chooser). */
@@ -437,14 +439,18 @@ export class Runner {
 	/** ra-atr: the tokens that a block's marks are written with, for a rule that stops repetition. */
 	#marksFor({ repetitionStop }: Rule): Marks | undefined {
 		if (!repetitionStop) return undefined;
-		const those = (is: (token: string) => boolean) =>
-			[...this.#tokenizer.get_vocab(true)].flatMap(([token, id]) => (is(token) ? [id] : []));
+		if (this.#marks) return this.#marks;
+		const vocabulary = [...this.#tokenizer.get_vocab(true)];
+		const those = (is: (token: string) => boolean) => vocabulary.flatMap(([token, id]) => (is(token) ? [id] : []));
 		const named = (start: string) => those((token) => token.startsWith(start) && token.endsWith('>'));
-		return (this.#marks ??= {
+		return (this.#marks = {
 			corners: named('<x_'),
 			classes: new Set(named('<class_')),
 			table: this.promptIds('\\begin{tabular'),
-			cells: new Set(those((token) => token.includes('&'))),
+			cells: new Map(
+				vocabulary.filter(([token]) => token.includes('&')).map(([token, id]) => [id, token.split('&').length - 1]),
+			),
+			rows: new Set(those((token) => token.includes('\\\\'))),
 		});
 	}
 
@@ -645,6 +651,7 @@ export class Runner {
 			decodeSeconds: (performance.now() - started) / 1000,
 			runSeconds,
 			stopped,
+			isLost: chooser.isLost,
 			logProbs: chooser.logProbs,
 			looks: this.givesLooks ? await looks.all() : undefined,
 		};
@@ -690,7 +697,7 @@ export class Runner {
 			newIds,
 			raw,
 			tokens: newIds.length,
-			finish: decoded.stopped ? 'stopped' : capped ? 'length' : 'stop',
+			finish: decoded.stopped ? 'stopped' : capped || decoded.isLost ? 'length' : 'stop',
 			ended: newIds[newIds.length - 1] === EOS && !capped,
 			prefixLength,
 			visionSeconds,
@@ -938,6 +945,7 @@ export class Runner {
 			decodeSeconds: (performance.now() - started) / 1000,
 			runSeconds: stats.verifySeconds + stats.draftSeconds,
 			stopped,
+			isLost: chooser.isLost,
 			draft: stats,
 			logProbs: chooser.logProbs,
 			looks: cellCount ? await looks.all() : undefined,

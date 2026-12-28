@@ -3,6 +3,7 @@
 //
 //   bunx vitest run src/lib/reader/draft.test.ts
 import { describe, expect, test } from 'vitest';
+import { MOST_CELLS } from '@ra-atr/reading';
 import { Chooser, TOP_K, accept, walk } from './draft';
 import { EOS, PLAIN, PUBLISHED } from './runner';
 
@@ -103,7 +104,11 @@ describe('accept', () => {
 		corners: [40, 41, 42],
 		classes: new Set([45]),
 		table: [30, 31],
-		cells: new Set([33]),
+		cells: new Map([
+			[33, 1],
+			[34, 4],
+		]),
+		rows: new Set([35]),
 	};
 	test('a block that repeats itself is closed with the best corner', async () => {
 		const c = new Chooser([0], { ...PLAIN, repetitionStop: 3 }, 100, false, marks);
@@ -134,6 +139,41 @@ describe('accept', () => {
 		// One 5 for each column, until the rule says no.
 		expect(await write(30, 31, 5, 5, 5, 5)).toEqual([30, 31, 5, 5, 5, 20]);
 		expect(await write(33, 21, 22, 23, 21, 22, 23)).toEqual([33, 21, 22, 23, 21, 22, 20]);
+	});
+	/** So many cells of a row, no few of which are alike. */
+	const cells = (count: number) => Array.from({ length: count }, (_, i) => [i % 7, 33, 8 + (i % 5)]).flat();
+	const lost = [...cells(MOST_CELLS - 4), 34];
+	/** What is written when the model wants these, one after another, and else 41. */
+	const writes = async (c: Chooser, wanted: readonly number[]) => {
+		for (const token of wanted) c.keep(await c.choose(row(token, 41)));
+		return c.ids.slice(-wanted.length);
+	};
+	test('a table is closed in a row that goes on and on, and the page ended at the next such row', async () => {
+		const c = new Chooser([0], { ...PLAIN, repetitionStop: 10 }, 1000, false, marks);
+		const fits = [30, 31, ...cells(MOST_CELLS - 1), 35, ...cells(MOST_CELLS - 1), 35];
+		expect(await writes(c, fits)).toEqual(fits);
+		expect(await writes(c, [...lost, 5])).toEqual([...lost, 41]);
+		// What ends the block, and the next one, are the model's own.
+		const next = [12, 45, 30, 31, ...cells(MOST_CELLS - 1), 35];
+		expect(await writes(c, next)).toEqual(next);
+		expect(c.isLost).toBe(false);
+		await writes(c, lost);
+		const last = await c.choose(row(5, 41));
+		expect([last, c.keep(last), c.isLost]).toEqual([EOS, true, true]);
+	});
+	test('a text that has many of the signs that a table has between its cells is no table', async () => {
+		const c = new Chooser([0], { ...PLAIN, repetitionStop: 10 }, 5000, false, marks);
+		const text = [5, ...cells(2 * MOST_CELLS), 45, 12, ...cells(2 * MOST_CELLS)];
+		expect(await writes(c, text)).toEqual(text);
+		// Nor is what comes after one, in a block of its own.
+		const after = [45, 30, 31, ...cells(3), 35, 45, ...cells(2 * MOST_CELLS)];
+		expect(await writes(c, after)).toEqual(after);
+		expect(c.isLost).toBe(false);
+	});
+	test('one table that was asked for has ended with the first such row', async () => {
+		const c = new Chooser([0], { ...PLAIN, repetitionStop: 10 }, 1000, false, marks, true);
+		await writes(c, [40, 41, 30, 31, ...lost]);
+		expect([await c.choose(row(5, 41)), c.isLost]).toEqual([EOS, true]);
 	});
 	test('a table that is asked for begins after the corner, whatever the draft proposes', async () => {
 		const c = new Chooser([0], { ...PLAIN, repetitionStop: 3 }, 100, false, marks, true);

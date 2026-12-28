@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hasRunAway, hasRunAwayOnPage, keptOf } from './loops.ts';
+import { MOST_CELLS } from './tables.ts';
 
 const kept = (text: string) => text.slice(0, keptOf(text)).trimEnd();
 
@@ -64,6 +65,44 @@ describe('hasRunAwayOnPage', () => {
 		expect(hasRunAwayOnPage(row.repeat(80))).toBe(true);
 		expect(hasRunAwayOnPage(empty.repeat(100))).toBe(false);
 		expect(hasRunAwayOnPage(empty.repeat(200))).toBe(true);
+	});
+
+	/** So many cells, no two of which are alike. */
+	const written = (count: number, row = 0) =>
+		Array.from({ length: count }, (_, i) => `${7 * i + 1000 * row}`);
+	/** The ways to write a table with these rows, the last of which has not ended. */
+	const ways: Record<string, (...rows: string[][]) => string> = {
+		LaTeX: (...rows) =>
+			`\\begin{tabular}{cc} ${rows.map((cells) => cells.join(' & ')).join(' \\\\ ')}`,
+		HTML: (...rows) =>
+			`<table>${rows.map((cells) => `<tr><td>${cells.join('</td><td>')}`).join('</td></tr>')}`,
+		'HTML with a line for each cell': (...rows) =>
+			`<table>\n${rows.map((cells) => `<tr>\n<td>${cells.join('</td>\n<td>')}`).join('</td>\n</tr>\n')}`,
+		OTSL: (...rows) => rows.map((cells) => `<fcel>${cells.join('<fcel>')}`).join('<nl>'),
+		Markdown: (...rows) => rows.map((cells) => `| ${cells.join(' | ')} |`).join('\n'),
+	};
+
+	it.each(Object.entries(ways))(
+		'tells one that writes a row of a table without end, though no two of its cells are alike: %s',
+		(_, write) => {
+			const names = ['Lucia', '3'];
+			for (const text of [
+				write,
+				(...rows: string[][]) => JSON.stringify({ text: write(...rows) }),
+			]) {
+				expect(hasRunAwayOnPage(text(names, written(MOST_CELLS)))).toBe(false);
+				expect(hasRunAwayOnPage(text(names, written(MOST_CELLS + 2)))).toBe(true);
+				// As many cells in rows that end.
+				const rows = Array.from({ length: 30 }, (_, row) => written(9, row));
+				expect(hasRunAwayOnPage(text(...rows))).toBe(false);
+			}
+		},
+	);
+
+	it('takes the signs of a table in a text for what they are there', () => {
+		const names = Array.from({ length: 300 }, (_, i) => `Item ${i} Lars`).join(' & ');
+		expect(hasRunAwayOnPage(names)).toBe(false);
+		expect(hasRunAwayOnPage(`${ways['LaTeX']!(['a', 'b'])} \\end{tabular} ${names}`)).toBe(false);
 	});
 
 	it('takes no text for one that goes on differently', () => {

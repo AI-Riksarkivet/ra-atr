@@ -5,6 +5,7 @@
  *
  * Only a text that did not end by itself is to be cut: a clerk may well write "dito dito dito".
  */
+import { MOST_CELLS } from './tables.ts';
 
 /** The longest piece that is looked for, in characters, and the fewest that all its copies together have. */
 const LONGEST = 1000;
@@ -45,8 +46,31 @@ function firstCopy(
 /** Whether the model that is writing this line has run away. */
 export const hasRunAway = (text: string): boolean => firstCopy(text, RUN_AWAY) !== null;
 
+/**
+ * How many cells the row has that is being written, in whichever way the model writes tables. In JSON a line ends with the
+ * two signs `\\n`.
+ */
+function cellsBegun(text: string): number {
+	const after = (marks: readonly string[], cell: RegExp): number => {
+		const from = Math.max(0, ...marks.map((mark) => text.lastIndexOf(mark)));
+		return text.slice(from).match(cell)?.length ?? 0;
+	};
+	const table = text.lastIndexOf('\\begin{tabular');
+	// Anywhere else `&` is a word.
+	const isInTable = table >= 0 && !text.includes('\\end{tabular', table);
+	return Math.max(
+		isInTable ? after(['\\begin{tabular', '\\\\'], /&/g) : 0,
+		after(['<tr'], /<t[dh]\b/g),
+		after(['<nl>'], /<(?:[felux]cel|[cr]hed)>/g),
+		// A bar stands before the first cell, too.
+		after(['\n', '\\n'], /\|/g) - 1,
+	);
+}
+
 /** Whether the model that is writing this page has. */
 export function hasRunAwayOnPage(text: string): boolean {
+	// Its cells need not be alike: it has lost its place in the table.
+	if (cellsBegun(text) > MOST_CELLS) return true;
 	const copy = firstCopy(text, PAGE_COPIES, PAGE_LETTERS);
 	if (!copy) return false;
 	const says = text.slice(copy.from, copy.to).replace(/^[^<>]*>|<[^<>]*>?/g, '');
