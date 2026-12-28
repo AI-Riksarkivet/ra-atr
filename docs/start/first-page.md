@@ -9,7 +9,7 @@ a browser: the page is a letter from 1882 that comes with ra-atr and has been re
 
 It opens in your browser, and shows some pages to try. Click on the first one, **Letter, 1882** (1).
 
-![The start page. It asks "What do you want to read?", and has pages to try. The number 1 stands on "Letter, 1882"](../images/first-open.webp){ width="760" height="620" }
+![The start page. It asks "What do you want to read?", and has pages to try. The number 1 stands on "Letter, 1882"](../images/first-open.webp){ width="760" height="680" }
 
 Once you have opened something of your own, the start page shows your volumes instead. The letter is then the first page of
 the volume **Examples**.

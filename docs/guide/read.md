@@ -32,9 +32,19 @@ A server reads a volume. The pages that are done show their regions, and a wheel
 
 ## A part of a page
 
-To read only a part, press ++r++ and draw a frame round it. On a page that has text already, what is read in the frame
-takes the place of the lines in it, and the other lines stay. A server that reads whole pages may not say where each line
-stands: there the whole region that the frame lies in is replaced, and ra-atr asks first.
+To read only a part, choose the region tool :lucide-square-dashed-mouse-pointer: above the picture, or press ++r++, and
+draw a frame round it. The part is read as soon as you let go of the mouse.
+
+![The upper half of a letter. The tool beside the hand is on, and a blue frame lies round the first three lines](../images/read-part.webp){ width="640" height="480" loading=lazy }
+/// caption
+With the region tool (**1**) a frame is drawn round the first three lines, and only they are read
+///
+
+Several lines together are read better than one alone, since the models have learnt from whole pages.
+
+On a page that has text already, what is read in the frame takes the place of the lines in it, and the other lines stay. A
+server that reads whole pages may not say where each line stands: there the whole region that the frame lies in is
+replaced, and ra-atr asks first.
 
 ## Read again
 

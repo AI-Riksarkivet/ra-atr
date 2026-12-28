@@ -75,9 +75,13 @@ DRAWN_WITHOUT_CARD = """
 """What a graphics card draws is missing in many pictures. The viewer, which asks for one with limits of its own, gets none
 and draws the page on a canvas that never is. The models run in workers, where this does not reach."""
 
-NAMED_CARD = "navigator.gpu.requestAdapter = async () => ({ info: { vendor: 'nvidia' } });"
+NAMED_CARD = """
+    const features = new Set(['shader-f16', 'subgroups']);
+    navigator.gpu.requestAdapter = async () =>
+        ({ info: { vendor: 'nvidia' }, features, limits: { maxBufferSize: 2 ** 32 } });
+"""
 """As long as nothing is read, the app looks the same on all computers with a graphics card, but for the name of its maker.
-So the browser only has to name one."""
+So the browser only has to name one, with what a report tells of it."""
 
 
 @dataclass
@@ -259,6 +263,8 @@ class Camera:
         download = self.page.get_by_role("button", name="Download and read")
         if download.is_visible():
             download.click()
+            # The button lay over the text that comes now, where the pointer would point out a line.
+            self.page.mouse.move(0, 0)
 
     def wait_until_read(self) -> None:
         self.page.locator("[data-line]").first.wait_for(timeout=600_000)
@@ -354,6 +360,7 @@ class Camera:
             below = (left + box["width"] / 2, top + box["height"] + 11)
             at = {
                 "left": (left - 15, middle),
+                "before": (left - 13, middle),
                 "right": (left + box["width"] + 17, middle),
                 "edge": (left + box["width"] - 4, top + 3),
                 "start": (left - 2, top + 3),
@@ -421,11 +428,11 @@ def shot(needs: tuple[str, ...] = (), has_card: bool = True) -> Callable[[Take],
 
 @shot()
 def first_open(camera: Camera) -> None:
-    camera.page.set_viewport_size({"width": 760, "height": 620})
+    camera.page.set_viewport_size({"width": 760, "height": 680})
     camera.volumes()
     camera.settle()
     camera.number(("[data-example=letter-1882]", "corner"))
-    camera.part(0, 0, 760, 620)
+    camera.part(0, 0, 760, 680)
 
 
 @shot()
@@ -699,7 +706,7 @@ def words(camera: Camera) -> None:
     camera.page.locator(line).first.hover()
     camera.page.wait_for_timeout(600)
     camera.number(
-        ("[data-trail] a >> nth=1", "below"),
+        ("[data-trail] a >> nth=1", "before"),
         ("[data-scan='examples/2'] img", "start"),
         ("[data-testid=block-chips] button >> nth=1", "right"),
         (f"{line} [data-number]", "left"),
@@ -858,6 +865,21 @@ def region(camera: Camera) -> None:
 
 
 @shot()
+def read_part(camera: Camera) -> None:
+    """The region tool, and a frame that is being drawn with it round the first lines of a letter."""
+    camera.example("1")
+    camera.zoom_in(2, 0.3, 0.05)
+    camera.page.keyboard.press("r")
+    stage, mouse = camera.page.locator("[data-testid=page-stage]").bounding_box() or {}, camera.page.mouse
+    mouse.move(stage["x"] + 60, stage["y"] + 64)
+    mouse.down()
+    mouse.move(stage["x"] + 392, stage["y"] + 224, steps=12)
+    camera.page.wait_for_timeout(800)
+    camera.number(("[data-tool=region]", "below"))
+    camera.corner(640, 480)
+
+
+@shot()
 def export(camera: Camera) -> None:
     camera.example("2")
     camera.click("[data-action=export]")
@@ -865,24 +887,31 @@ def export(camera: Camera) -> None:
     camera.dialog()
 
 
-WITHOUT_PICTURES = "document.querySelectorAll('figure').forEach((figure) => figure.remove())"
+ONE_SECTION = """([id, wanted]) => {
+	const heading = document.getElementById(id);
+	const below = [];
+	for (let next = heading.nextElementSibling; next && !/^H\\d$/.test(next.tagName); next = next.nextElementSibling)
+		if (next.matches(wanted) || next.querySelector(wanted)) below.push(next);
+	heading.closest('article').replaceChildren(heading, ...below);
+	document.querySelector('.md-path')?.remove();
+}"""
 
 
-def in_print(camera: Camera, page: str, change: str, **paper: str) -> dict[str, object]:
-    """A page of this very guide as a PDF, once the script `change` has taken out what is not wanted."""
-    guide = ROOT / f"site/getting-started/{page}/index.html"
+def in_print(camera: Camera, address: str, section: str, wanted: str = "*", **paper: str) -> dict[str, object]:
+    """One section of a page of this very guide as a PDF: its heading, and what is wanted of what stands below it."""
+    guide = ROOT / f"site/{address}/index.html"
     if not guide.exists():
         raise FileNotFoundError("The page is one of the guide's own: run `make docs-build` first")
     camera.page.goto(guide.as_uri())
-    camera.page.evaluate(change)
+    camera.page.evaluate(ONE_SECTION, [section, wanted])
     camera.page.wait_for_timeout(1500)
-    pdf = camera.page.pdf(print_background=True, **paper)
+    pdf = camera.page.pdf(print_background=True, page_ranges="1", **paper)
     return {"name": "guide.pdf", "mimeType": "application/pdf", "buffer": pdf}
 
 
-def read_in_print(camera: Camera, page: str, change: str, **paper: str) -> None:
+def read_in_print(camera: Camera, *section: str, **paper: str) -> None:
     """Read the table of a printed page of the guide."""
-    printed = in_print(camera, page, change, **paper)
+    printed = in_print(camera, *section, **paper)
     camera.choose("print-reader")
     camera.read(printed)
     camera.page.locator("[data-cell]").first.wait_for(timeout=600_000)
@@ -891,22 +920,16 @@ def read_in_print(camera: Camera, page: str, change: str, **paper: str) -> None:
 
 @shot(needs=("models", "card"))
 def table(camera: Camera) -> None:
-    read_in_print(camera, "webgpu", WITHOUT_PICTURES, page_ranges="2", format="A5")
-    camera.page.locator("[data-cell]", has_text="5.2 GB").first.hover()
+    read_in_print(camera, "start/own-pages", "5-watch-it-read", format="A5")
+    camera.page.locator("[data-cell]", has_text="1 to 2 minutes").hover()
     camera.page.wait_for_timeout(1200)
     camera.window()
-
-
-ONLY_ITS_TABLE = """() => {
-	const table = document.querySelector('article table');
-	table.closest('article').replaceChildren(document.getElementById('which-one'), table);
-}"""
 
 
 @shot(needs=("models", "card"))
 def table_large(camera: Camera) -> None:
     """A longer table. One of its rows is broken in two first, as a model may do it."""
-    read_in_print(camera, "other-models", ONLY_ITS_TABLE, page_ranges="1", width="230mm", height="330mm")
+    read_in_print(camera, "getting-started/other-models", "which-one", "table", width="230mm", height="330mm")
     camera.page.keyboard.press("Shift+T")
     camera.page.locator("[data-table-list] td", has_text="Apache 2.0").nth(1).click(button="right")
     camera.page.get_by_role("menuitem", name="Start a new row here").click()
@@ -1031,7 +1054,7 @@ def prompt(camera: Camera) -> None:
 @shot(needs=("server",))
 def ask_regions(camera: Camera) -> None:
     """A printed page as a general model reads it that was asked for regions, and where it can be asked something else."""
-    printed = in_print(camera, "webgpu", WITHOUT_PICTURES, page_ranges="2", format="A5")
+    printed = in_print(camera, "start/own-pages", "5-watch-it-read", format="A5")
     camera.volumes()
     camera.connect()
     camera.click("[data-ask-regions] [role=switch]")

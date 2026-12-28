@@ -22,9 +22,9 @@ The gallery of the examples. Scans 2 and 5 are openings, and have a mark for eac
 A search in the gallery leaves the pages that have the word
 ///
 
-On an open page the other pages stand at the left, and below them the number of the one that you see. To jump to another,
-click on the number or press ++p++, and type the one you want: `212`, or `7 right` for the right half of an opening. An
-opening that is still one page is cut when you ask for one of its halves.
+On an open page the other pages stand at the left. The arrows below them turn to the next page and to the one before. To
+jump to another, click on the number between the arrows, or press ++p++, and type the one you want: `212`, or `7 right` for
+the right half of an opening. An opening that is still one page is cut when you ask for one of its halves.
 
 ## Take a volume along
 

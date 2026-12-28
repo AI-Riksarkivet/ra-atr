@@ -47,7 +47,7 @@ goes on.
 
 ## 4. Wait for the model, once
 
-![A bar that is filled to a fifth. Above it stands "Downloading the model, 292 MB of 1.4 GB"](../images/own-read-wait.webp){ width="496" height="142" loading=lazy }
+![A bar that is filled to a sixth. Above it stands "Downloading the model", and "245 MB of 1.4 GB"](../images/own-read-wait.webp){ width="496" height="142" loading=lazy }
 
 The first time, the model is downloaded. How long that takes depends on your connection:
 
