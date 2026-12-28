@@ -2,7 +2,7 @@
 import { afterEach, expect, it } from 'vitest';
 import { setLocale } from '#lib/i18n.svelte.ts';
 import type { ImageDocument, Line } from '#lib/types.ts';
-import { readInPart, withoutPicture } from './export-in-words.ts';
+import { readInPart, whatIsShown, withoutPicture } from './export-in-words.ts';
 
 afterEach(() => setLocale('en'));
 
@@ -17,6 +17,18 @@ it('the pages without a picture are named, and of many the first ones', () => {
 	);
 	setLocale('sv');
 	expect(withoutPicture(numbered(7))).toMatch(/ 7 sidor .*: 1, 2, 3, 4, 5 och 2 till\./);
+});
+
+it('one page is shown, and it is said how many there are and whether they become one file', () => {
+	const pages = numbered(1205);
+	expect(whatIsShown(pages[3]!, pages, true)).toBe('Page 4 is shown. The file has 1,205 pages.');
+	expect(whatIsShown(pages[0]!, pages.slice(0, 2), false)).toMatch(
+		/^Page 1 is shown\. Each of the 2 pages gets a file of its own/,
+	);
+	setLocale('sv');
+	expect(whatIsShown(pages[3]!, pages.slice(0, 12), true)).toMatch(/^Sidan 4 visas\. .* 12 sidor/);
+	// Where there is no other, nothing has to be said.
+	expect(whatIsShown(pages[0]!, pages.slice(0, 1), true)).toBeNull();
 });
 
 it('the pages that were read only in part are named, but not those that a person has found right', () => {

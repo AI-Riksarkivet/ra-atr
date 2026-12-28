@@ -1969,6 +1969,14 @@ const translations = {
 		en: 'The page’s picture with its text laid over it unseen, so that it can be searched and copied.',
 		sv: 'Sidans bild med texten osynligt ovanpå, så att den går att söka i och kopiera.',
 	},
+	'export.shown.together': {
+		en: 'Page {page} is shown. The file has {n} pages.',
+		sv: 'Sidan {page} visas. Filen får {n} sidor.',
+	},
+	'export.shown.apart': {
+		en: 'Page {page} is shown. Each of the {n} pages gets a file of its own, together in a ZIP file.',
+		sv: 'Sidan {page} visas. Var och en av de {n} sidorna får en egen fil, tillsammans i en ZIP-fil.',
+	},
 	'export.without.one': {
 		en: 'The file is saved, but page {pages} has no picture in it: the picture could not be fetched. Its text is there, and can be searched. Save the file again to try once more.',
 		sv: 'Filen är sparad, men sidan {pages} saknar bild: bilden gick inte att hämta. Texten finns med och går att söka i. Spara filen igen för att försöka en gång till.',

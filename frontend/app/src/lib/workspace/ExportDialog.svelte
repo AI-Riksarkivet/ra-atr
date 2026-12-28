@@ -18,7 +18,7 @@
 	import { saveFile } from '#lib/computer.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
-	import { readInPart, withoutPicture } from './export-in-words.ts';
+	import { readInPart, whatIsShown, withoutPicture } from './export-in-words.ts';
 	import ExportPreview from './ExportPreview.svelte';
 	import { pdfPicture, pdfWords } from './pdf-pages.ts';
 
@@ -67,6 +67,10 @@
 	const choosesJoin = $derived(pages.length > 1 && joins && !alwaysJoined);
 	/** What the pages are called together, where they go into one file. */
 	const together = $derived(choosesJoin && joined ? nameOfFile(volume) : undefined);
+	/** A PDF is not shown, only told of. */
+	const shownOf = $derived(
+		shown && format !== 'pdf' ? whatIsShown(shown, pages, together !== undefined) : null,
+	);
 
 	let done = $state<number | null>(null);
 	let error = $state<string | null>(null);
@@ -218,6 +222,9 @@
 					</p>
 					{#if shown}
 						<ExportPreview page={shown} {format} {together} />
+						{#if shownOf}
+							<p class="text-muted-foreground text-xs" data-export-shown>{shownOf}</p>
+						{/if}
 					{:else}
 						<p class="text-muted-foreground m-auto max-w-sm p-6 text-center text-sm">
 							{t(inScope.length === 0 ? 'export.nothing' : 'export.tables.none')}

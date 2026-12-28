@@ -1,12 +1,15 @@
 # Export
 
 **Export** writes the page, the picked pages or the whole volume, with your corrections. You see what the file will hold
-before you save it.
+before you save it. Of several pages you see the first.
 
 ![The window "Export": at the left the twelve formats, at the right the page as it will be in Word](../images/export.webp){ width="936" height="664" loading=lazy }
 /// caption
 The formats stand in three groups: to read and write on, for a spreadsheet, and for other programs
 ///
+
+Several pages come in one file. If you switch off **All pages in one file**, or take ALTO or PAGE XML, each page gets a
+file of its own, and all of them are saved together in a ZIP file.
 
 If a page was only read in part, because its reading was stopped or broke off, the file has what was read of it. The window
 says which pages those are.

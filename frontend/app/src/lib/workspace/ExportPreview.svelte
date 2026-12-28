@@ -73,7 +73,7 @@
 							{#each part.rows as row, r (r)}
 								<tr>
 									{#each row as cell, c (c)}
-										<td class="border-border-strong border px-1.5 py-0.5 align-top">{cell}</td>
+										<td class="border-border-strong h-5 border px-1.5 py-0.5 align-top">{cell}</td>
 									{/each}
 								</tr>
 							{/each}
