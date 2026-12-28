@@ -156,6 +156,8 @@ const translations = {
 		sv: 'Släpp bilder eller en PDF här, eller klicka för att välja',
 	},
 	'add.opening': { en: 'Opening {name}', sv: 'Öppnar {name}' },
+	'add.opened.one': { en: '{names} is open', sv: '{names} är öppnad' },
+	'add.opened.many': { en: '{names} are open', sv: '{names} är öppnade' },
 	'add.files.one': { en: '{n} file', sv: '{n} fil' },
 	'add.files.many': { en: '{n} files', sv: '{n} filer' },
 	'add.dropping': { en: 'Let go to open them', sv: 'Släpp för att öppna dem' },

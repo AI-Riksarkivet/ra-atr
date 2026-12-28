@@ -8,6 +8,10 @@ import type { ImageDocument } from '#lib/types.ts';
 const last = new SvelteMap<string, string>();
 
 export const opened = {
+	/** What a person looks at, whatever they search for in it: another one once they have gone elsewhere. */
+	get place(): string {
+		return [visited.url.pathname, this.volumeId, this.pageName].join(' ');
+	},
 	/** The id in the address, also of a volume that is not open yet. */
 	get volumeId(): string | null {
 		return visited.url.searchParams.get('volume');

@@ -7,7 +7,7 @@ import { amountOf, listOf } from '#lib/amounts.ts';
 import type { AnyFile } from '#lib/disk-file.ts';
 import { getLocale, t } from '#lib/i18n.svelte.ts';
 import { inLanes } from '#lib/lanes.ts';
-import { library, type OpenedFile, type Volume } from '#lib/library/library.svelte.ts';
+import { library, titleOf, type OpenedFile, type Volume } from '#lib/library/library.svelte.ts';
 import { VolumeFileError, VOLUME_FILE } from '#lib/library/volume-file.ts';
 import { note } from '#lib/log/note.ts';
 import { opened } from '#lib/opened.ts';
@@ -22,6 +22,7 @@ import {
 } from '#lib/transcriptions/import.ts';
 import { TEXT_FILES, textsIn } from '#lib/transcriptions/take.ts';
 import { acceptsFile, WithheldError, type SortedOut } from '#lib/ui/drop-zone/index.ts';
+import { staysHere } from './still-here.ts';
 
 /**
  * What can be opened: pictures that a browser can show, files that hold pages, volumes that were saved as files, and
@@ -32,17 +33,37 @@ export const OPENED =
 	`image/jpeg,image/png,image/webp,image/avif,image/tiff,application/pdf,${VOLUME_FILE},${TEXT_FILES}`;
 
 /** To the page with that number, or the only one there is; else to all of them. */
-export const goTo = (volume: Volume, page?: number): Promise<void> => {
+const goTo = (volume: Volume, page?: number): Promise<void> => {
 	const asked = library.page(`${volume.id}/${page}`);
 	const shown = asked ?? (volume.pages.length === 1 ? volume.pages[0] : undefined);
 	return goto(resolve(shown ? pagePath(shown) : volumePath(volume.id)));
 };
 
 /**
+ * Lead to volumes that were just opened. A person who has gone on with something else meanwhile stays with that
+ * (`isHere`), and is told that they are open.
+ */
+export async function leadTo(
+	volumes: readonly Volume[],
+	isHere: boolean,
+	page?: number,
+): Promise<void> {
+	const go = (): Promise<void> =>
+		volumes.length === 1 ? goTo(volumes[0], page) : goto(resolve('/'));
+	if (isHere) return go();
+	const names = listOf(volumes.map(titleOf));
+	toast(amountOf('add.opened', volumes.length, { names }), {
+		duration: 10_000,
+		action: { label: t('show'), onClick: () => void go() },
+	});
+}
+
+/**
  * Open the files, each volume that was saved as the one that it was. Transcriptions go to their pages, of those that are
  * opened with them or else of those that are here. Leads to what was opened, and rejects where nothing could be.
  */
 export async function openFiles({ files, folder, paths, refused }: SortedOut): Promise<void> {
+	const isHere = staysHere();
 	const [first] = refused;
 	if (first) toast.warning(amountOf('add.skipped', refused.length, { name: first.name }));
 	const isSaved = ({ name }: AnyFile) => name.toLowerCase().endsWith(VOLUME_FILE);
@@ -50,7 +71,7 @@ export async function openFiles({ files, folder, paths, refused }: SortedOut): P
 	const texts = { files: files.filter(isText), paths };
 	if (texts.files.length === files.length) {
 		const { volume, page } = await importFiles(texts);
-		if (volume.id !== opened.volumeId) await goTo(volume, page?.pageNumber);
+		if (volume.id !== opened.volumeId && isHere()) await goTo(volume, page?.pageNumber);
 		return;
 	}
 	const began = performance.now();
@@ -88,8 +109,7 @@ export async function openFiles({ files, folder, paths, refused }: SortedOut): P
 	if (volumes.length === 0 && failures.length > 0) throw failures[0];
 	tellOf(failures);
 	if (texts.files.length > 0 && volumes.length > 0) await importWith(found, made);
-	if (volumes.length === 1) await goTo(volumes[0]);
-	else if (volumes.length > 1) await goto(resolve('/'));
+	if (volumes.length > 0) await leadTo(volumes, isHere());
 }
 
 /** The files with what is in each, but for those that `onfailed` is told of. */
@@ -147,4 +167,7 @@ export function whyFailed(why: unknown): string {
 }
 
 /** To the app's own examples, which the person had removed. */
-export const goToExamples = async (): Promise<void> => goTo(await library.addExamples());
+export async function goToExamples(): Promise<void> {
+	const isHere = staysHere();
+	await leadTo([await library.addExamples()], isHere());
+}

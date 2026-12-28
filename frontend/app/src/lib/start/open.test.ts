@@ -6,9 +6,11 @@ import type { importFiles, importWith } from '#lib/transcriptions/import.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import type { SortedOut } from '#lib/ui/drop-zone/index.ts';
 
-const { goto, imports, library, lookInto, opened, openVolume, warned, whileOpening } = vi.hoisted(
-	() => ({
+const { goto, here, imports, library, lookInto, opened, openVolume, told, warned, whileOpening } =
+	vi.hoisted(() => ({
 		goto: vi.fn(async (_: string) => {}),
+		/** Whether the person waits where they were. */
+		here: { isStill: true },
 		imports: { importFiles: vi.fn<typeof importFiles>(), importWith: vi.fn<typeof importWith>() },
 		opened: { volumeId: null as string | null },
 		library: {
@@ -24,23 +26,33 @@ const { goto, imports, library, lookInto, opened, openVolume, warned, whileOpeni
 					})),
 			})),
 			page: vi.fn((_: string): unknown => undefined),
+			addExamples: vi.fn(),
 		},
 		openVolume: vi.fn(),
 		/** As many pages as the number in its name, else one. */
 		lookInto: vi.fn(async ({ name }: File) => ({
 			pages: Number(/(\d+)\.pdf$/.exec(name)?.[1] ?? 1),
 		})),
+		/** What was said that is no warning, with what its button does. */
+		told: [] as [text: string, press: () => void][],
 		warned: [] as string[],
 		whileOpening: vi.fn(
 			(_: string, work: (say: (how: string) => void) => Promise<unknown>): Promise<unknown> =>
 				work(() => {}),
 		),
-	}),
-);
+	}));
 vi.mock('$app/navigation', () => ({ goto }));
 vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
-vi.mock('@ui-kit/core/toast', () => ({ toast: { warning: (text: string) => warned.push(text) } }));
-vi.mock('#lib/library/library.svelte.ts', () => ({ library }));
+vi.mock('@ui-kit/core/toast', () => {
+	const tell = (text: string, { action }: { action: { onClick: () => void } }) =>
+		told.push([text, action.onClick]);
+	return { toast: Object.assign(tell, { warning: (text: string) => warned.push(text) }) };
+});
+vi.mock('./still-here.ts', () => ({ staysHere: () => () => here.isStill }));
+vi.mock('#lib/library/library.svelte.ts', () => ({
+	library,
+	titleOf: ({ title, id }: Volume) => title || id,
+}));
 vi.mock('#lib/opened.ts', () => ({ opened }));
 vi.mock('#lib/paged-files/index.ts', async () => ({
 	...(await vi.importActual('#lib/paged-files/index.ts')),
@@ -58,7 +70,7 @@ vi.mock('#lib/transcriptions/take.ts', () => ({
 }));
 vi.mock('#lib/ui/drop-zone/index.ts', () => import('#lib/ui/drop-zone/files.ts'));
 
-const { openFiles, whyFailed } = await import('./open.ts');
+const { goToExamples, openFiles, whyFailed } = await import('./open.ts');
 const { VolumeFileError } = await import('#lib/library/volume-file.ts');
 const { PagesError } = await import('#lib/paged-files/index.ts');
 const { ImportError } = await import('#lib/transcriptions/import.ts');
@@ -76,6 +88,8 @@ const made = () =>
 beforeEach(() => {
 	vi.resetAllMocks();
 	warned.length = 0;
+	told.length = 0;
+	here.isStill = true;
 	opened.volumeId = null;
 	openVolume.mockImplementation(async ({ name }: File) => saved(name.split('.')[0]));
 });
@@ -242,6 +256,35 @@ describe('a transcription', () => {
 
 	it('says why nothing came of it', () => {
 		expect(whyFailed(new ImportError('No page is called so.'))).toBe('No page is called so.');
+	});
+});
+
+describe('a person who has gone on with something else meanwhile', () => {
+	beforeEach(() => {
+		here.isStill = false;
+	});
+
+	it('stays there, and is told of what is open, with the way to it', async () => {
+		await openFiles({ ...given('1.jpg', '2.jpg'), folder: 'Brev' });
+		expect([went(), told.map(([text]) => text)]).toEqual([[], ['Brev is open']]);
+		told[0][1]();
+		expect(went()).toEqual(['/viewer?volume=files-new']);
+	});
+
+	it('is told of several at once', async () => {
+		await openFiles(given('a.ra-atr', 'b.ra-atr'));
+		expect([went(), told.map(([text]) => text)]).toEqual([[], ['a and b are open']]);
+		told[0][1]();
+		expect(went()).toEqual(['/']);
+	});
+
+	it('is so also with transcriptions and with the examples', async () => {
+		// What became of these is told by whoever imports them.
+		imports.importFiles.mockResolvedValue({ volume: saved('R1') as unknown as Volume });
+		await openFiles(given('2.xml'));
+		library.addExamples.mockResolvedValue(saved('Examples'));
+		await goToExamples();
+		expect([went(), told.map(([text]) => text)]).toEqual([[], ['Examples is open']]);
 	});
 });
 

@@ -1,3 +1,4 @@
+// @vitest-environment node
 /** What a person is told who chooses the transcription of a page. */
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { ImageDocument } from '#lib/types.ts';
