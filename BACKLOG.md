@@ -3,7 +3,7 @@
 What we intend to add to ra-atr, and why.
 
 - **[Status](#status):** what is being done now, what was finished lately, and what comes after it.
-- **[Next](#next):** eleven things, in the order in which they are to be done.
+- **[Next](#next):** thirteen things, in the order in which they are to be done.
 - **[Not planned](#not-planned):** what has been decided against, and why.
 - **[Decisions](#decisions)** that are the owner's. What waits for one names it (`D-…`).
 - **[Later](#later):** everything else, by subject. Within each, what helps most comes first.
@@ -11,34 +11,49 @@ What we intend to add to ra-atr, and why.
 
 To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
 finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
-entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-179, RA-239, RA-313 and
+entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-181, RA-241, RA-314 and
 RA-415.
 
 ## Status
 
 As of 28 December 2026.
 
-**Being done now: a test that uses the app in a browser at every change.** It comes before the next features because it
-guards them all: today nothing but a person who looks notices when two parts of the app stop working together.
+**Being done now: [a short tour of the app](#1-a-short-tour-of-the-app-ra-179).** The guide for people who are not
+technical is written. The tour brings its first page into the app, where they are.
+
+**After it:** what testing has found, worst first, and then the test that keeps it from coming back.
 
 | | What | Status |
 |---|---|---|
-| 1 | [A test that uses the app at every change](#1-a-test-that-uses-the-app-at-every-change-ra-301) | **In progress** since 28 December |
-| 2 | [Lines that can be written, split and joined](#2-lines-that-can-be-written-split-and-joined-ra-130) | Next |
-| 3 | [The kind of a region, and the order of reading](#3-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Not begun |
-| 4 | [The next unsure line in the whole volume](#4-the-next-unsure-line-in-the-whole-volume-ra-103) | Not begun |
-| 5 | [Claude as a reader](#5-claude-as-a-reader-ra-164) | Not begun |
-| 6 | [A table filled in from the text](#6-a-table-filled-in-from-the-text-ra-171) | Not begun |
-| 7 | [Tags](#7-tags-ra-172) | Not begun |
-| 8 | [A word replaced in the whole volume](#8-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
-| 9 | [A search through all volumes](#9-a-search-through-all-volumes-ra-139) | Not begun |
-| 10 | [Pictures of other libraries](#10-pictures-of-other-libraries-ra-131) | Not begun |
-| 11 | [A volume as a website](#11-a-volume-as-a-website-ra-173) | Not begun |
+| 1 | [A short tour of the app](#1-a-short-tour-of-the-app-ra-179) | **In progress** since 28 December |
+| 2 | [What testing has found](#2-what-testing-has-found-ra-313) | Next: the worst are mended, twelve are left |
+| 3 | [A test that uses the app at every change](#3-a-test-that-uses-the-app-at-every-change-ra-301) | Prepared: some fifty walks through the app are written, and have to become tests that run on GitHub |
+| 4 | [Lines that can be written, split and joined](#4-lines-that-can-be-written-split-and-joined-ra-130) | Not begun |
+| 5 | [The kind of a region, and the order of reading](#5-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Not begun |
+| 6 | [The next unsure line in the whole volume](#6-the-next-unsure-line-in-the-whole-volume-ra-103) | Not begun |
+| 7 | [Claude as a reader](#7-claude-as-a-reader-ra-164) | Not begun |
+| 8 | [A table filled in from the text](#8-a-table-filled-in-from-the-text-ra-171) | Not begun |
+| 9 | [Tags](#9-tags-ra-172) | Not begun |
+| 10 | [A word replaced in the whole volume](#10-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
+| 11 | [A search through all volumes](#11-a-search-through-all-volumes-ra-139) | Not begun |
+| 12 | [Pictures of other libraries](#12-pictures-of-other-libraries-ra-131) | Not begun |
+| 13 | [A volume as a website](#13-a-volume-as-a-website-ra-173) | Not begun |
 
-Nothing under [Later](#later) has been begun. None of the eleven waits for a [decision](#decisions).
+Nothing under [Later](#later) has been begun. None of the thirteen waits for a [decision](#decisions).
 
 **Finished lately** (26 to 28 December):
 
+- The guide begins for people who are not technical, with a page to try and a picture at each step. Every task has a
+  page of its own. What was no longer true is gone, and the technical pages are half as long.
+- Each example page says what it is, what to try on it and where it comes from.
+- The list of models goes by the pages that they read. It says how long a page takes on this computer, and leads to each
+  model's own page.
+- ra-atr leaves the computer room for other work: a model gives its memory back when nothing was read for ten minutes,
+  and a processor core or two stay free. The desktop app takes 5 GB while it reads. Before, it took twice that at
+  times, and could crash.
+- What two rounds of testing found, the worst of it: pictures that were still being copied when the window closed are
+  asked for again. Who is typing is no longer taken to another page. A page whose server broke off is marked as
+  incomplete. The first click after a correction counts.
 - A page or a volume is saved as a Word or an Excel file, with real headings and tables. Microsoft's own checker finds
   no error in them. Nobody has opened one in Word or Excel itself yet.
 - The start page needs a quarter less of scripts, although the app can do more.
@@ -46,7 +61,7 @@ Nothing under [Later](#later) has been begun. None of the eleven waits for a [de
   before a volume is removed.
 - A page is read again with a prompt of one's own, and a model of any maker is asked for the regions of a page.
 - A large table gets the whole window, says which rows do not fit, and is put right there. Tables are saved as CSV with
-  their own rows and columns.
+  their own rows and columns. A line that the model wrote beside a table's cells is kept.
 - Two texts of a page are compared side by side, and the readings of a whole volume by their mistakes. A page is read
   with another model from there.
 - Transcriptions are imported from PAGE XML, ALTO and plain text.
@@ -55,10 +70,48 @@ Nothing under [Later](#later) has been begun. None of the eleven waits for a [de
 
 ## Next
 
-First what everybody needs who works through a volume (1 to 4), then new uses for what is read (5 to 7), then what saves
-time or reaches more pictures and people (8 to 11).
+First what makes the app easy to begin with and safe to rely on (1 to 3), then what everybody needs who works through a
+volume (4 to 6), then new uses for what is read (7 to 9), and what saves time or reaches more pictures and people (10 to
+13).
 
-### 1. A test that uses the app at every change (RA-301)
+### 1. A short tour of the app (RA-179)
+
+A button "Show me round", on the start page and in the help menu, leads through the example letter in five steps: point
+at a line, correct a word, go on to the unsure ones, search, export. Nobody is shown a film: a small box says what to
+do, waits until the person has done it, and goes on.
+
+**Why:** Whoever opens the app has not read the guide. They see pages and buttons, and not what is good about them: that
+the text and the picture point at each other, and that the model says itself where it may be wrong.
+
+**Done when:** it runs in both languages, with the keyboard as well as with a mouse. It begins only when it is asked
+for, Esc ends it at any step, and the start page loads nothing for it.
+
+### 2. What testing has found (RA-313)
+
+On 28 December 2026 the whole app was gone through twice in a browser, as people use it and as they should not. The
+worst of what came up is mended. What is left, worst first:
+
+- **A volume is replaced by a damaged file.** "Replace" says that the file is damaged when the good volume is gone, and
+  says nothing of one that lacks its pictures or its other texts.
+- **A line that was cut off half-way is in no exported file**, and nothing says so.
+- **Cells pasted from a spreadsheet end up in one cell**, and Ctrl+X does nothing.
+- **Pages that were picked and then hidden by a search are read all the same**, without a word.
+- **The gallery is hard work without a mouse:** three presses of Tab for each page, no arrow keys, and Ctrl+A marks the
+  words of the window.
+- **A damaged picture becomes a volume.** A damaged PDF is refused.
+- **"A part of the app could not be fetched"** stays when the network is back.
+- **In a Word file** empty rows of a table are missing, a column with long text stays narrow, and text that runs from
+  right to left is not marked as such.
+- **The preview of an export** shows the first of several pages, and does not say that more follow.
+- **Two files in a ZIP** whose names differ only in capitals become one on Windows and on a Mac.
+- **The whole address of a server's API** (`…/v1/chat/completions`) is not understood.
+- **A server that is busy** is said to be reading, and a volume whose pages all failed does not say why.
+
+**Why:** Each is small, but the first two can cost somebody their work.
+
+**Done when:** each is put right, with a test that failed before.
+
+### 3. A test that uses the app at every change (RA-301)
 
 GitHub opens the app in a browser whenever something is changed, and goes through it as a person would.
 
@@ -70,7 +123,7 @@ lay hidden behind the windows that they belong to.
 a drawn region, a prompt changed and the page read with it on a stand-in for a server, the tip in front of each window,
 an export and the gallery, with WebGPU in software and without.
 
-### 2. Lines that can be written, split and joined (RA-130)
+### 4. Lines that can be written, split and joined (RA-130)
 
 A person can put right where a line begins and ends, not only its letters.
 
@@ -80,7 +133,7 @@ two lines that the model ran together stay one.
 **Done when:** a missing line is written, one that holds two is split, and two halves are joined, each with Undo, and
 the exports follow.
 
-### 3. The kind of a region, and the order of reading (RA-124)
+### 5. The kind of a region, and the order of reading (RA-124)
 
 A person can say that a region is a heading, and which region is read first.
 
@@ -89,7 +142,7 @@ not put that right, and every exported file has it.
 
 **Done when:** both can be changed by hand, and the exports follow.
 
-### 4. The next unsure line in the whole volume (RA-103)
+### 6. The next unsure line in the whole volume (RA-103)
 
 One key leads through everything that is left to check.
 
@@ -98,7 +151,7 @@ opened to see whether there is anything to check on it.
 
 **Done when:** `K` goes on to the next page that has an unsure line, and says so when the volume has none left.
 
-### 5. Claude as a reader (RA-164)
+### 7. Claude as a reader (RA-164)
 
 A page can be read by Claude, with an API key of the person's own.
 
@@ -108,7 +161,7 @@ Swemotron-HTR and Nemotron only read. How well Claude reads old handwriting has 
 **Done when:** it reads with a key that is kept for the visit only. Before the first page it is said that the picture
 goes to Anthropic, and about what a page costs.
 
-### 6. A table filled in from the text (RA-171)
+### 8. A table filled in from the text (RA-171)
 
 A person names columns, such as name, date and parish, and fills in one row as an example. A book of deaths then becomes
 a table with a row for each person.
@@ -124,7 +177,7 @@ as they are written, so it does not find "Kerstin" where the page has "Kierstin"
 place on the page where it was found. A value that is not in the text is marked, for the model may have made it up. The
 table is saved as a spreadsheet. The guide says how often such a cell is right, which nobody has measured yet.
 
-### 7. Tags (RA-172)
+### 9. Tags (RA-172)
 
 A person can mark a word as a person, a place or a date, or as a kind of their own, such as *ship*.
 
@@ -134,7 +187,7 @@ an index or a scholarly edition needs.
 **Done when:** each kind has a name and a colour, a list shows all of a kind in the volume and leads to each, and TEI,
 PAGE and CSV hold them.
 
-### 8. A word replaced in the whole volume (RA-128)
+### 10. A word replaced in the whole volume (RA-128)
 
 **Why:** A model often makes the same mistake on many pages, in a name for example. Today each place has to be corrected
 by itself.
@@ -142,20 +195,20 @@ by itself.
 **Done when:** what the search finds is replaced in all places or in those that a person picks, and one Undo takes it
 back.
 
-### 9. A search through all volumes (RA-139)
+### 11. A search through all volumes (RA-139)
 
 **Why:** The search goes through one volume. Whoever looks for a name in twenty has to open each of them.
 
 **Done when:** a search on the start page names the volumes and pages that a word is on, and leads to each.
 
-### 10. Pictures of other libraries (RA-131)
+### 12. Pictures of other libraries (RA-131)
 
 **Why:** ra-atr opens files, and volumes of Riksarkivet. Pictures of another library have to be downloaded first. Many
 libraries offer theirs in a common form, [IIIF](https://iiif.io/).
 
 **Done when:** the address of an IIIF manifest opens as a volume, with its title and what may be done with the pictures.
 
-### 11. A volume as a website (RA-173)
+### 13. A volume as a website (RA-173)
 
 **Why:** Only ra-atr shows a page beside its text. Whoever does not have it gets the text alone, or a PDF in which the
 text lies unseen over the picture.
@@ -178,9 +231,9 @@ a search over all of them.
 
 | | Question | Proposal, and why | Waits for it |
 |---|---|---|---|
-| D-12 | May the version that the documentation describes go to Riksarkivet's public Space? | Yes, and the README's link with it. [The Space](https://huggingface.co/spaces/Riksarkivet/ra-atr) has the version of 15 December 2026, and the README leads to [another one](https://huggingface.co/spaces/carpelan/lejonet) of March. Until then nobody can use the new version without building it. `make deploy` fills the Space | — |
+| D-12 | May the version that the documentation describes go to Riksarkivet's public Space? | Yes, together with the guide, whose first page leads there. [The Space](https://huggingface.co/spaces/Riksarkivet/ra-atr) has the version of 15 December 2026, which looks different. Until then nobody can use the new version without building it. `make deploy` fills the Space | — |
 | D-11 | May the app read with the Swemotron-HTR of 26 December 2026? | Yes, and RA-169 with it. It is as fast, and [its authors measured](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr/blob/d69f2d73dcf1a79c286910c00cc9df56a6e428d0/README.md#this-revision-26-dec-2026) 3.62 % wrong characters on running text against 3.77 % before, and far fewer in Danish, German and Norwegian hands. But it writes fewer tables as tables: each cell comes as a line, until a person has the region read as a table, which works about as well as before | RA-235 |
-| D-8 | In whose name is the desktop app published? | `se.riksarkivet.ra-atr`, signed with Riksarkivet's certificates for Apple and Windows if there are any; without them each person has to allow the app by hand | RA-150 |
+| D-8 | In whose name is the desktop app published? | `se.riksarkivet.ra-atr`, signed with Riksarkivet's certificates for Apple and Windows if there are any; without them each person has to allow the app by hand. It has to be settled before the first download: under another name the app no longer finds the volumes and models that a person has | RA-150 |
 | D-7 | Who builds and runs the server that offers the line models? vLLM cannot run them, and the repository that the documentation used to name for it cannot be found | A folder `serving/` in this repository with a Ray Serve application that speaks the workbench's model protocol, so that one server serves both apps | RA-212 |
 | D-9 | Should the app offer the line model of the National Archives of Finland, too? | Yes: on 757 Swedish lines from 1654 to 1899 it got 6.0 % of the characters wrong, against 5.7 % for the newer Swedish Lion and 11.4 % for the older. Nobody knows whether it was trained on some of these lines | RA-230 |
 | D-4 | May ALTO and PAGE hold the places of words, as a PDF does for its search? They are worked out from where the model looked and from the ink. In print, 97 of 100 are in the right word; in handwriting only 482 words on four pages have been measured (94 of 100) | No, until their quality is measured on more handwritten pages: these formats state places as facts | RA-120 |
@@ -194,7 +247,7 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-235 | The newest Swemotron-HTR reads in the browser | It makes fewer mistakes than the version that the app has, above all in Danish, German and Norwegian hands, and is as fast ([D-11](#decisions) has the figures) | The app is moved to revision `d69f2d73` of its repository ([how](docs/architecture/frontend.md#models-and-licences)), and the examples, the pictures and the figures in the docs are made anew with it. A reading says from then on which version of the model it is from. **Waits for D-11** |
+| RA-235 | The newest Swemotron-HTR reads in the browser | It makes fewer mistakes than the version that the app has, above all in Danish, German and Norwegian hands, and is as fast ([D-11](#decisions) has the figures) | The app is moved to revision `d69f2d73` of its repository ([how](docs/development/adding-a-model.md#when-the-model-gets-a-new-version)), and the examples, the pictures and the figures in the docs are made anew with it. A reading says from then on which version of the model it is from. **Waits for D-11** |
 | RA-169 | A table that came back as lines is offered as a table | The newest Swemotron-HTR writes fewer tables as tables. A person has to notice, and to choose "Read it as a table" for each | The app sees by the places of a region's words that they stand in columns, and offers it beside the region's name. For running text it does not. Ruled columns stand closer than the model says where it looked: they need the words' places on the ink. **Waits for D-11** |
 | RA-214 | A person is told when a reading passed over a part of the page | It is rare, but the page is shown as read and nothing tells. Of 233 handwritten pages with tables, four had five lines or more left out. On page 6 right of volume `A0065848`, a server left out 32 of 37 | A page with writing that no block covers says so beside its text, and offers to read that part |
 | RA-238 | A person is told when a general model's boxes are wrong | Its regions can lie beside the writing, and the text then leads to the wrong place. On 33 printed pages, Qwen3.5-9B put at least nine words in ten into the right region on 22, and Qwen3.5-4B on 12 | The app sees by the ink that is under the regions, or is not, and says so on the page |
@@ -223,6 +276,7 @@ None of these has been begun.
 | RA-127 | See what ra-atr keeps on the computer, and remove it all | Volumes and models stay there until somebody removes them one by one, also on a computer that others use. A model alone takes 1.4 GB or more | The settings name every volume and model with the space it takes, and one button leaves nothing behind |
 | RA-167 | Go on with a reading that was broken off | A reading of many pages ends when ra-atr is closed or crashes. Opened again, it does not say so, nor which pages had been picked | It says which pages were still to be read, and one press goes on with them |
 | RA-165 | Go on with a model's download that was cut off | A file that has not come whole begins anew, and the largest has 880 MB. On a slow connection that can take many tries | What has come of a file is kept, and only the rest of it is fetched |
+| RA-180 | Say what the pictures of a folder are, in a file beside them | Whoever has scans often has a list of them, with titles, dates and reference codes. It stays outside the app today, and so do these words in every file that is exported | A CSV or JSON file in the folder gives each picture its title, date and reference code. The app shows them, and writes them into ALTO, PAGE XML and TEI |
 | RA-155 | Open a volume from Transkribus without unpacking it | What comes from there as a ZIP file has to be unpacked first | A ZIP file opens as the folder would that it holds, pictures with their transcriptions |
 | RA-156 | See where on the page a line of an imported text stands | Plain text has no places, so its lines lead nowhere on the page | Its lines get the places of those that they are like, where a model has read the page. Not tried: giving the text to the page reader, which then looks at the place of each word as if it wrote it. That would need no reading before, and would serve texts from servers that tell no places, too |
 | RA-109 | See the text that the archive already has for a page, and search in it | Riksarkivet has transcribed some of its volumes. ra-atr does not show that, and people read such pages once more | A volume with transcriptions in the archive opens with them, marked as the archive's |
@@ -253,7 +307,7 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-150 | Get the desktop app without building it or signing in | There is no download. One has to build the app, or to sign in to GitHub and find the files of a run | A tag makes a release on GitHub with the installers for the three systems, and the documentation leads there. **Waits for D-8** |
+| RA-150 | Get the desktop app without building it or signing in | There is no download. One has to build the app, or to sign in to GitHub and find the files of a run | A tag makes a release on GitHub: an installer for each system, with the version and the system in its name, and the checksums. The guide leads there, and has each warning of Windows and macOS word for word with the button to press. **Waits for D-8** |
 | RA-111 | Read with the graphics card in the desktop app | On the processor a page takes minutes, on a graphics card seconds. On Mac and Windows nobody has tried it with one, for GitHub's computers have none | On a Mac with macOS 26 and on Windows, Swemotron-HTR and Nemotron read a page with WebGPU in the installed app. It takes somebody with a Mac and somebody with Windows: `tools/desktop-trial` has tried the rest |
 | RA-160 | Read on a Mac with a server that takes its time | In Safari and in the desktop app, a request ends after 60 seconds without an answer: WebKit leaves the limit to macOS ([its source](https://github.com/WebKit/WebKit/blob/webkitgtk-2.50.6/Source/WebCore/platform/network/ResourceRequestBase.cpp#L45)). This is known from the source only, nobody has tried it on a Mac | A page is read there whose server says nothing for two minutes first. `fetch` cannot ask for more, `XMLHttpRequest` can |
 | RA-161 | Trust that a picture from the archive is whole, in the desktop app on Linux, too | When a connection breaks off between two pieces of a picture, WebKitGTK takes what has come for all of it | Such a scan is asked for again. A JPEG says itself where it ends |
@@ -266,6 +320,8 @@ None of these has been begun.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-229 | A page takes less than a minute on the graphics of a laptop | On an Intel Iris Xe, measured by the model's author, it takes 76 to 101 s, 53 to 75 of them before the first word: the picture's encoder, and most of that its attention | It is measured at less than that. Tried by the author and given up: strips, 8 bits, windows without training, the processor. Not tried: the attention for Intel's graphics that the coming ONNX Runtime has ([#32702](https://github.com/microsoft/onnxruntime/pull/32702)) |
+| RA-239 | Know whether a reader inside the desktop program is worth it | The web views of Linux, and of Macs before macOS 26, have no WebGPU: a page takes minutes there, although the computer may have a graphics card. A runtime in the program itself (ONNX Runtime, or MLX on a Mac) could use the card. It would make the program larger, and be a second way of reading that has to give the same text | One page is read with it on one system, and it is known how long that takes, how much larger the program gets, and whether the text is the same. Then it is decided |
+| RA-240 | A page is read faster on the processor | It takes minutes, and that is all that a computer without a graphics card has. Two things have not been tried: the drafter, which on a graphics card makes the writing 1.4 to 4.3 times as fast, and a cache that stays in the runtime. Today about 100 MB are copied in and out for every token | Both are measured on four cores, and what helps is in the app |
 | RA-222 | A page takes no more of the graphics card's memory than it needs | The page reader's cache is laid out for the longest answer, also for a page of three lines | It grows with the text |
 | RA-219 | The page readers run on graphics cards with little memory | They need 2.5 GB of it or more, which older cards do not have | A smaller pack (4 or 8 bits) passes the self-check, and is taken where the usual one does not fit |
 | RA-227 | Swemotron-HTR and Nemotron write about 15 % faster in the browser | Of the 25 ms of a round, their drafter takes 15. Its graph hands the graphics card 323 pieces of work, at 0.03 ms each | It hands over fewer, with the same text. Counted by hand, 126 of them would go if attention, the turning of positions and the grouped convolutions were one operation each, where ONNX Runtime has them for WebGPU |
@@ -275,10 +331,10 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-205 | Every model in the app has a known origin, a licence and a fixed version | The finders of regions and of lines, and Tridis, are the only ones without: [nobody has recorded](docs/getting-started/configuration.md#source-models-and-licences) where they come from. So nobody can say whether they may be used, and they can change from one day to the next, for their addresses name `main` | Each names all three. Riksarkivet has finders with a licence, `rtmdet_regions` (MIT) and `yolo26s-handwritten-lines-2` (CC BY 4.0), which could take their place once they are tried on the same pages |
+| RA-205 | Every model in the app has a known origin, a licence and a fixed version | The finders of regions and of lines are the only ones without: [nobody has recorded](docs/getting-started/configuration.md#source-models-and-licences) where they come from, so nobody can say whether they may be used. They and Tridis can also change from one day to the next, for their addresses name `main` | Each names all three. Riksarkivet has finders with a licence, `rtmdet_regions` (MIT) and `yolo26s-handwritten-lines-2` (CC BY 4.0), which could take their place once they are tried on the same pages |
 | RA-303 | The built site and the MCP server carry the licence texts of what is bundled into them | Most of these licences ask for it | The site's build writes them to a file beside `licences/OpenMDW-1.1.txt`, and the settings menu links to it. `ra-atr-mcp --licences` prints those of the executable |
 | RA-145 | Whoever chooses a model sees under which licence it may be used | Swedish Lion 2026 asks for a credit (CC BY 4.0), and the app does not say so | Each model in the dialog names its licence, and the one that asks for a credit says how to give it. **Waits for RA-205** |
-| RA-312 | Small faults that were seen on the way are put right | None is worth an entry of its own, but each is in somebody's way | Swedish Lion 2024 has one name in the Swedish interface instead of two. A text whose model gives no confidence has the whole width of its panel, not the empty column beside it. Ctrl+A picks all pages in the gallery instead of marking its words. The note that ra-atr is open in another window moves nothing. A page's fault is told in the language that is chosen now. The desktop app says that it passes over links in a folder. A mouse reaches the tip of a line's percentage |
+| RA-312 | Small faults that were seen on the way are put right | None is worth an entry of its own, but each is in somebody's way | Swedish Lion 2024 has one name in the Swedish interface instead of two. A text whose model gives no confidence has the whole width of its panel, not the empty column beside it. The note that ra-atr is open in another window moves nothing. A page's fault is told in the language that is chosen now. The desktop app says that it passes over links in a folder. A mouse reaches the tip of a line's percentage |
 | RA-305 | The updates that wait are in, or are turned down | Three pull requests of Dependabot are open, and none can go in as it is | #32 (bun 1.5.0), #33 (TruffleHog 3.101.0) and #35 (the frontend's packages) are settled. A step of bun is made in five files at once, as `tool-versions.test.ts` says. #35 brings TypeScript 7, with which `svelte-check` finds none of the page viewer's components |
 | RA-310 | The image runs without root by itself | With `docker run`, its server starts as root. Only the chart sees to it that it does not | `docker run` of the site's image runs as a user of its own on a read-only file system |
 | RA-309 | The site says what may run on it | Nothing holds back a script that has got into the page. The desktop app has such a rule already | The web server sends a content security policy, and the page readers still load and compute under it |
