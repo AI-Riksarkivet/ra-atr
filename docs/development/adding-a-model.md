@@ -100,7 +100,7 @@ multicentury: {
 	detectionBaseUrl: FINDERS, // (4)!
 	lineImage: { width: 1024, height: 192 }, // (5)!
 	processor: { memory: 4, minutes: 5 }, // (6)!
-	modelSizes: { layout: 97, yolo: 229, encoder: 1256, decoder: 872, tokenizer: 3 }, // (7)!
+	modelSizes: { layout: 102, yolo: 239, encoder: 1317, decoder: 914, tokenizer: 3 }, // (7)!
 },
 ```
 
@@ -189,10 +189,10 @@ Its `baseUrl` holds a *pack* instead of the three files above:
 | File | What it is |
 |---|---|
 | `config.json` | The prompt around the picture, the tokens that end a reading, the names of the files, and which steps stay on the processor |
-| `vision_encoder.onnx`, `.onnx_data` | From the picture of a line to the rows that stand for it in the prompt (848 MB) |
-| `decoder_model_merged.onnx`, `.onnx_data` | The language model, with weights in 8 bits (811 MB) |
-| `embed_tokens.bin` | The table of tokens in half precision, in which the worker looks up rows by itself (485 MB) |
-| `tokenizer.json` | The model's own tokenizer (19 MB) |
+| `vision_encoder.onnx`, `.onnx_data` | From the picture of a line to the rows that stand for it in the prompt (889 MB) |
+| `decoder_model_merged.onnx`, `.onnx_data` | The language model, with weights in 8 bits (850 MB) |
+| `embed_tokens.bin` | The table of tokens in half precision, in which the worker looks up rows by itself (508 MB) |
+| `tokenizer.json` | The model's own tokenizer (20 MB) |
 
 `tools/export-minicpm/export_minicpm.py` makes the pack:
 

@@ -263,7 +263,7 @@ def export(model, out: Path, probe, start_id: int, eos_id: int) -> None:
         onnx.save(graph, str(target))
         for piece in out.glob(f"{name}.tmp.onnx*"):
             piece.unlink()
-        print(f"wrote {target} ({target.stat().st_size / 2**20:.0f} MB)")
+        print(f"wrote {target} ({target.stat().st_size / 1e6:.0f} MB)")
 
 
 def check(model, processor, out: Path, images: list[Path], rules: Rules) -> list[dict]:

@@ -123,9 +123,9 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 		modelSizes: {
 			layout: 102,
 			yolo: 239,
-			encoder: 848,
-			decoder: 1300,
-			tokenizer: 19,
+			encoder: 889,
+			decoder: 1358,
+			tokenizer: 20,
 		},
 	},
 	tridis: {

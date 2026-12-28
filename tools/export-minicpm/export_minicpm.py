@@ -148,7 +148,7 @@ def save(model: onnx.ModelProto, folder: Path, name: str) -> None:
         size_threshold=1024,
     )
     size = sum(p.stat().st_size for p in folder.glob(name + "*"))
-    print(f"  wrote {folder / name}: {size / 2**20:.0f} MB", flush=True)
+    print(f"  wrote {folder / name}: {size / 1e6:.0f} MB", flush=True)
 
 
 def transplant(reference: Path, qwen_weights: Path, mini_weights: Path, out: Path) -> np.ndarray:
