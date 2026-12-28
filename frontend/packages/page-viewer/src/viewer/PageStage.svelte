@@ -310,6 +310,8 @@
 		const { signal } = gone;
 		/** Where a press began, on screen and on the page; `drag`: it marks a region. */
 		let press: { x: number; y: number; at: Point; drag: boolean } | null = null;
+		/** Escape has let go of the press. The button is still down, and its end is no click on what lies there. */
+		let isLetGo = false;
 
 		const far = (e: MouseEvent): boolean =>
 			press !== null && Math.hypot(e.clientX - press.x, e.clientY - press.y) >= SMALLEST_DRAG;
@@ -319,6 +321,7 @@
 			(e) => {
 				if (e.button !== 0 || !e.isPrimary) return;
 				const drag = tool === 'region';
+				isLetGo = false;
 				press = { x: e.clientX, y: e.clientY, at: pointAt(e), drag };
 				if (drag) target.setPointerCapture(e.pointerId);
 			},
@@ -359,7 +362,8 @@
 		target.addEventListener(
 			'click',
 			(e) => {
-				const moved = far(e);
+				const moved = far(e) || isLetGo;
+				isLetGo = false;
 				press = null;
 				if (!moved && !view.hasCaught) focus.choose(hitAt(view, e));
 			},
@@ -382,6 +386,7 @@
 				if (e.key !== 'Escape' || !press?.drag) return;
 				marking = null;
 				press = null;
+				isLetGo = true;
 				e.preventDefault();
 			},
 			{ signal },
