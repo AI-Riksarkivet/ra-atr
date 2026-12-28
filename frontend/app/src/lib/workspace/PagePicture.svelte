@@ -5,14 +5,14 @@
 	import type { ClassValue } from 'svelte/elements';
 	import { BlockSketch } from '@ra-atr/page-viewer/light';
 	import { cn } from '@ui-kit/core/utils';
-	import { partSize, wholeOf, type Part } from '@ra-atr/document';
+	import { wholeOf, type Part } from '@ra-atr/document';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { library } from '#lib/library/library.svelte.ts';
-	import { copyFor } from '#lib/library/pictures.ts';
 	import { shapeOf } from '#lib/scans/pages.ts';
 	import NoPicture from '#lib/scans/NoPicture.svelte';
 	import PartPicture from '#lib/scans/PartPicture.svelte';
 	import { scans } from '#lib/scans/scans.svelte.ts';
+	import { sharperCopy } from '#lib/scans/sharper.svelte.ts';
 	import type { ImageDocument, Rect } from '#lib/types.ts';
 	import { look } from './look.svelte.ts';
 
@@ -64,38 +64,7 @@
 		return () => given.abort();
 	});
 
-	/** How high a copy of the scan has to be to look sharp here; null: its small picture will do. */
-	const wanted = $derived.by(() => {
-		const { part } = page;
-		return copyFor(high * devicePixelRatio * (part ? part.scan.height / partSize(part).height : 1));
-	});
-	let sharper = $state<string | null>(null);
-	$effect(() => {
-		if (wanted === null) {
-			sharper = null;
-			return;
-		}
-		const given = new AbortController();
-		const copy = untrack(() => library.largerPicture(page, wanted, given.signal));
-		void copy.then(async (its) => {
-			if (its && (await isDrawable(its.src)) && !given.signal.aborted) sharper = its.src;
-		});
-		return () => {
-			given.abort();
-			void copy.then((its) => its?.free());
-		};
-	});
-
-	/** Have it here before it takes the place of the small one, which would go away until then. */
-	async function isDrawable(src: string): Promise<boolean> {
-		const picture = new Image();
-		picture.crossOrigin = 'anonymous';
-		picture.src = src;
-		return picture.decode().then(
-			() => true,
-			() => false,
-		);
-	}
+	const sharper = sharperCopy(() => ({ page, high }));
 </script>
 
 <span
@@ -105,7 +74,7 @@
 >
 	{#if page.thumbUrl}
 		<PartPicture
-			src={sharper ?? page.thumbUrl}
+			src={sharper.src ?? page.thumbUrl}
 			part={page.part ?? WHOLE}
 			again={reading.picturesAway}
 			onload={({ width, height }) => (measured = width / height)}
