@@ -107,8 +107,11 @@ export class TextView {
 	editing = $state<number | null>(null);
 	/** The columns of the table that is being written in, once what is written there asks for others than it has. */
 	#room = $state.raw<{ block: string; columns: string } | null>(null);
-	/** The line corrected last stays where it is, though it may no longer be one of those that are shown. */
-	#edited = $state<number | null>(null);
+	/**
+	 * The line corrected last. It stays where it is, though it may be none of those any more that were asked for then
+	 * (`by`), until something else is asked for.
+	 */
+	#edited = $state.raw<{ line: number; by: string } | null>(null);
 	#current = $state.raw<Find | null>(null);
 	/** The row whose editor a press outside of it closes keeps the height that it had until that press is over. */
 	held = $state.raw<{ line: number; height: number } | null>(null);
@@ -164,12 +167,15 @@ export class TextView {
 			: '';
 	});
 	readonly narrowed: boolean = $derived(this.#part !== '' || this.#asked.kinds.length > 0);
+	/** Names what is asked for, of the lines and of the blocks. */
+	readonly #asking: string = $derived.by(() => JSON.stringify([this.wanted, this.#asked]));
 
 	readonly blocks: ShownBlock[] = $derived.by(() => {
 		const only = this.#asked;
 		const { chosenLine, chosenGroup } = this.focus;
+		const edited = this.#edited?.by === this.#asking ? this.#edited.line : null;
 		/** What the person has before them stays there. */
-		const held = new Set([this.editing, this.#edited, chosenLine]);
+		const held = new Set([this.editing, edited, chosenLine]);
 		const isWanted = (line: Line): boolean =>
 			(!this.wanted || this.#soughtIn.has(line.id)) && passes(line, only);
 		return this.page.groups.flatMap((group, i) => {
@@ -408,7 +414,7 @@ export class TextView {
 			version &&
 			text &&
 			new ComparedPage(this.page, version, textOn(text, this.page), (line) =>
-				[this.editing, this.#edited, this.focus.chosenLine].includes(line),
+				[this.editing, this.#edited?.line, this.focus.chosenLine].includes(line),
 			);
 		return !version || text !== null;
 	}
@@ -797,6 +803,6 @@ export class TextView {
 	#write(line: Line, text: string, takenFrom?: string): void {
 		const isRow = this.tables.has(this.groupOf(line.id)?.id ?? '');
 		edits.write(this.page, line, isRow ? text : lineText(text), takenFrom);
-		this.#edited = line.id;
+		this.#edited = { line: line.id, by: this.#asking };
 	}
 }

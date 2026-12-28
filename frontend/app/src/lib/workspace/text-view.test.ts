@@ -171,6 +171,16 @@ describe('a part of the text', () => {
 		expect(shown()).toEqual([[2, [3]]]);
 	});
 
+	it('does not keep it once something else is asked for', () => {
+		view.edit(1);
+		view.save(1, 'Protokollet', 0);
+		view.query = 'hustru';
+		expect(shown()).toEqual([[2, [3]]]);
+		view.query = '';
+		asked({ kinds: ['page-footer'] });
+		expect(shown()).toEqual([[3, [4]]]);
+	});
+
 	it('is all of it while the page is read', () => {
 		asked({ kinds: ['title'] });
 		expect(shown()).toEqual([[1, [1]]]);
