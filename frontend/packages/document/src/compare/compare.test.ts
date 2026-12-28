@@ -126,6 +126,52 @@ describe('two texts of a page', () => {
 		expect(apart.words).toBe(2 + 4);
 	});
 
+	it('are the same once each line of the other is taken over, wherever that has cut its lines', () => {
+		/** The text after a person has gone from line to line and taken over what the other text has. */
+		const taken = (text: readonly string[], other: readonly string[]): string[] => {
+			const now = [...text];
+			for (let left = 20; left > 0; left--) {
+				const { lines } = compareTexts(now, other);
+				const at = lines.findIndex(({ isSame }) => !isSame);
+				if (at < 0) return now;
+				const { line, other: its } = lines[at]!;
+				if (line !== null) now[line] = its.text;
+				else {
+					const before = lines.slice(0, at).findLast(({ line }) => line !== null)?.line ?? -1;
+					now.splice(before + 1, 0, its.text);
+				}
+			}
+			throw new Error(`There is no end to it: ${JSON.stringify(now)}`);
+		};
+		const text = ['20', 'Slecht: 1,4', '7,8'];
+		const other = ['20', '10', '0', '1,4', '7,8'];
+		// The other has it in the middle of the line: put in after that, it would be in another place still.
+		expect(compare(text, other).shown).toEqual(['20', '[Slecht:] 1,4', '  > [10] [0] 1,4', '7,8']);
+		expect(taken(text, other)).toEqual(['20', '10 0 1,4', '7,8']);
+		expect(
+			taken(['Anno 1712 blef begrafwen Oluf'], ['Anno 1712 blef', 'den 3', 'begrafwen Oluf']),
+		).toEqual(['Anno 1712 blef den 3 begrafwen Oluf']);
+		// Also around a line that stands elsewhere.
+		const moved = 'Hustrun Kierstin Larsdotter i Backa';
+		const rest = ['af hetsig feber och brännsiuka', 'gammal 63 åhr och 4 månader'];
+		expect(
+			taken(
+				['Anno 1712 blef begrafwen Oluf Pehrsson', ...rest, moved],
+				['Anno 1712 blef', moved, '3', 'begrafwen Oluf Pehrsson', ...rest],
+			),
+		).toEqual(['Anno 1712 blef 3 begrafwen Oluf Pehrsson', ...rest, moved]);
+	});
+
+	it('have lines of their own between two halves of a line that is shorter than these', () => {
+		const text = ['Oluf Pehrsson'];
+		const other = ['Oluf', 'Anno 1712 den 3 Martij blef begrafwen', 'af hetsig feber', 'Pehrsson'];
+		expect(compare(text, other).shown).toEqual([
+			'Oluf Pehrsson',
+			'  > [Anno] [1712] [den] [3] [Martij] [blef] [begrafwen]',
+			'  > [af] [hetsig] [feber]',
+		]);
+	});
+
 	it('have a line twice that the other has once', () => {
 		const text = ['och hans hustru', 'och hans son', 'och hans dotter'];
 		const { shown } = compare(text, ['och hans hustru', 'och hans dotter']);

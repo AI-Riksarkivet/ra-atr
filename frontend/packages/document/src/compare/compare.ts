@@ -206,11 +206,15 @@ function marksOf(steps: readonly Step[], a: readonly Word[], b: readonly Word[])
 
 const shifted = ([from, to]: Range, by: number): Range => [from + by, to + by];
 
-/** By word of the other text: the line that it stands for. Null for the words of a line that only the other text has. */
+/**
+ * By word of the other text: the line that it stands for. Null for the words of a line that only the other text has.
+ * `moved`: the lines that it has in another place.
+ */
 function linesFor(
 	steps: readonly Step[],
 	a: readonly Word[],
 	b: readonly Word[],
+	moved: ReadonlySet<number>,
 ): (number | null)[] {
 	const lines: (number | null)[] = b.map(() => null);
 	for (const { a: ofA, b: ofB } of steps) if (ofA[0] < ofA[1]) lines.fill(a[ofA[0]]!.line, ...ofB);
@@ -220,6 +224,20 @@ function linesFor(
 	};
 	for (let at = 1; at < b.length; at++) goWith(at, at - 1);
 	for (let at = b.length - 2; at >= 0; at--) goWith(at, at + 1);
+	// What stands between two words of a line belongs to that: put on the page after it, it would be in another place
+	// still. Where it is longer than the line, it is the line that is torn apart.
+	let [before, between]: [number | null, number[]] = [null, []];
+	for (const [at, line] of lines.entries()) {
+		if (line === null) between.push(at);
+		else if (!moved.has(line)) {
+			if (line === before && between.length > 0) {
+				const own = a.filter((word) => word.line === line);
+				const isShorter = joined(between.map((at) => b[at]!)).length <= joined(own).length;
+				if (isShorter) for (const each of between) lines[each] = line;
+			}
+			[before, between] = [line, []];
+		}
+	}
 	return lines;
 }
 
@@ -299,7 +317,7 @@ export function compareTexts(text: readonly string[], other: readonly string[]):
 	const [a, b] = [wordsOf(text), wordsOf(other)];
 	const { steps, parts, moved } = between(a, b);
 	const [marks, itsMarks] = marksOf(steps, a, b);
-	const lines = linesFor(steps, a, b);
+	const lines = linesFor(steps, a, b, moved);
 
 	const byLine = Map.groupBy(a.keys(), (at) => a[at]!.line);
 	const itsByLine = Map.groupBy(b.keys(), (at) => lines[at] ?? null);
