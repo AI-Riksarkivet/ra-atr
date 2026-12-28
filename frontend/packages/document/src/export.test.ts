@@ -296,6 +296,12 @@ describe('several pages', () => {
 		expect(Object.keys(files)).toEqual(['A&B.alto.xml', 'page.alto.xml', 'page-2.alto.xml']);
 		expect(text(files['A&B.alto.xml'] ?? new Uint8Array())).toBe(written(readerPage(), 'alto'));
 	});
+	it('are saved also on a computer whose clock has stopped, or is ahead of its time', async () => {
+		for (const now of [new Date(0), new Date('2107-12-31T12:00:00Z'), new Date('2400-01-01')]) {
+			const { bytes } = await exportPages(pages, { format: 'alto', name: 'Volym', now });
+			expect(Object.keys(unzipSync(bytes))).toHaveLength(3);
+		}
+	});
 	it('are one file when they are joined and the format can hold them', async () => {
 		const options = { name: 'Volym', joined: true, now: NOW };
 		const one = async (format: FormatId) =>

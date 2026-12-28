@@ -1,5 +1,5 @@
 /** Pages as a file to save: `exportPages` for the file, `previewPage` for a look at it. */
-import { zipSync, type Zippable } from 'fflate';
+import type { Zippable } from 'fflate';
 import { pageName, plainName, type Page } from './page.ts';
 import { writeAlto } from './formats/alto.ts';
 import { joinCsv, joinJson, writeCsv, writeJson } from './formats/data.ts';
@@ -9,6 +9,7 @@ import { writePdf, type PageImage } from './formats/pdf.ts';
 import { joinTei } from './formats/tei.ts';
 import { hasTables, joinTables, writeTables } from './formats/tables.ts';
 import { joinMarkdown, joinText, writeMarkdown, writeText } from './formats/text.ts';
+import { zipped } from './formats/zip.ts';
 
 export type FormatId =
 	| 'txt'
@@ -156,7 +157,7 @@ export async function exportPages(
 		for (let n = 2; `${unique}${extension}` in files; n++) unique = `${base}-${n}`;
 		files[`${unique}${extension}`] = encoder.encode(write(page, now));
 	}
-	return { name: `${whole}.zip`, type: 'application/zip', bytes: zipSync(files, { mtime: now }) };
+	return { name: `${whole}.zip`, type: 'application/zip', bytes: zipped(files, now) };
 }
 
 /**
