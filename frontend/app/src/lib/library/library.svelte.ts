@@ -750,11 +750,14 @@ class Library {
 
 	/**
 	 * The size of the scan that the page is on, by its file and sooner than its picture; null where that is not here or
-	 * cannot be read.
+	 * cannot be read. The page has it from then on (`imageSize`).
 	 */
 	async sizeOfScan(page: ImageDocument): Promise<Size | null> {
 		const { file, page: number } = await this.#fileOf(page);
-		return file ? sizeIn(file, number).catch(() => null) : null;
+		const size = file ? await sizeIn(file, number).catch(() => null) : null;
+		// The page may be a part of its scan by now, and no longer as large.
+		if (size && !page.part) page.imageSize ??= size;
+		return size;
 	}
 
 	/** The scan's picture as its owner has it. */

@@ -3,6 +3,7 @@ import { partsOf } from '@ra-atr/document';
 import type { Finding } from '@ra-atr/reading';
 import { edits } from '#lib/library/edits.svelte.ts';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
+import { jpeg } from '#lib/transcriptions/fixtures.ts';
 import type { ImageDocument, Size } from '#lib/types.ts';
 import { pageFinder } from './page-finder.ts';
 import { scans } from './scans.svelte.ts';
@@ -184,6 +185,19 @@ it('what was found out is kept for the next visit', async () => {
 	const keep = vi.spyOn(library, 'keepFound');
 	await scans.look(page(1));
 	expect(keep).toHaveBeenCalledExactlyOnceWith(page(1));
+});
+
+it('a scan is cut also where it is opened before anything is known of its file', async () => {
+	const opened = library.addFiles([{ file: new File([jpeg(2000, 1000)], 'a.jpg'), pages: 1 }]);
+	const [scan] = opened.pages;
+	found.set(scan.id, opening);
+	expect(scan.imageSize).toBeUndefined();
+	await scans.see(scan, 'awaited');
+	expect(opened.pages.map(({ part, imageSize }) => [part?.side, imageSize])).toEqual([
+		['left', { width: 1000, height: 1000 }],
+		['right', { width: 1000, height: 1000 }],
+	]);
+	library.remove(opened.id);
 });
 
 describe('a volume that is on this computer', () => {
