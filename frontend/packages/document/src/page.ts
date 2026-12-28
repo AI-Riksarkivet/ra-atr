@@ -90,6 +90,12 @@ export const isSeen = ({
 	(!!edited &&
 		!(isOfRow({ text, read }) && words.some(({ certainty }) => certainty !== undefined)));
 
+/** They have seen to all that is written in these lines. */
+export function areSeen(lines: readonly Line[]): boolean {
+	const written = lines.filter(({ text }) => text.trim() !== '');
+	return written.length > 0 && written.every(isSeen);
+}
+
 /** What the model read there, before a person changed it: '' for a line that only a person has seen. */
 export const asRead = ({ text, read, edited }: Pick<Line, 'text' | 'read' | 'edited'>): string =>
 	edited ? (read ?? '') : text;

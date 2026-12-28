@@ -3,6 +3,7 @@
  * step from one find to the next, on the page and in the text at once.
  */
 import {
+	areSeen,
 	cellOfWords,
 	certaintyOf,
 	certaintyOver,
@@ -69,8 +70,10 @@ export interface ShownBlock {
 	lines: Line[];
 	/** How many lines it has. */
 	all: number;
-	/** How sure the model was of all its words, in percent; null where it does not say, and while the page is read. */
+	/** How sure the model was of its words (`certaintyOver`); null where it does not say, and while the page is read. */
 	certainty: number | null;
+	/** A person has seen to all of its lines. */
+	isSeen: boolean;
 }
 
 /** What each cell of a row says, and which of its words nobody has seen to: by these a change is found in it. */
@@ -175,7 +178,14 @@ export class TextView {
 			const isShown = lines.length > 0 || group.id === chosenGroup || (ofKind && !this.#part);
 			if (!isShown) return [];
 			const certainty = this.isWritten ? null : certaintyOver(all);
-			return { group, number: i + 1, lines, all: all.length, certainty };
+			return {
+				group,
+				number: i + 1,
+				lines,
+				all: all.length,
+				certainty,
+				isSeen: !this.isWritten && areSeen(all),
+			};
 		});
 	});
 

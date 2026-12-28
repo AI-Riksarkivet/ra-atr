@@ -10,7 +10,7 @@
  *
  * Both tell good words from bad ones equally well, so one limit serves for both.
  */
-import { isSeen, type Line } from './page.ts';
+import { areSeen, isSeen, type Line } from './page.ts';
 
 /** A word below this is more likely wrong than right, and six in ten of the wrong words are below it. */
 export const UNSURE_WORD = 0.7;
@@ -24,12 +24,16 @@ export function certaintyOf(line: Line): number | null {
 	return line.confidence > 0 ? 100 * line.confidence : null;
 }
 
-/** Of all the words in some lines: a region's, or a page's; null where the model does not say so of each line. */
+/**
+ * Of the words in some lines, a region's or a page's, that nobody but the model has seen; 100 where a person has seen to
+ * all of them. Null where the model does not say so of each line.
+ */
 export function certaintyOver(lines: readonly Line[]): number | null {
+	if (areSeen(lines)) return 100;
 	let sure = 0;
 	let words = 0;
 	for (const line of lines) {
-		if (!line.complete || line.text.trim() === '') continue;
+		if (!line.complete || line.text.trim() === '' || isSeen(line)) continue;
 		const certainty = certaintyOf(line);
 		if (certainty === null) return null;
 		const own = line.text.trim().split(/\s+/).length;

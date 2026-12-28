@@ -15,8 +15,8 @@
 			line.text.split('\t').filter(Boolean).join('; ') || instead(line),
 			sure !== null && t('line.is.sure', { n: sure }),
 			stateOf(line) === 'unsure' && t('line.is.unsure'),
-			line.edited && t('line.is.corrected'),
-			line.checked && !line.edited && t('line.is.checked'),
+			line.edited && t('is.corrected'),
+			line.checked && !line.edited && t('is.checked'),
 			t('line.is.number', { n: place }),
 		]
 			.filter(Boolean)

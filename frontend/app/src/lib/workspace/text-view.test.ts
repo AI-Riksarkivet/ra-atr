@@ -102,12 +102,27 @@ describe('how sure the model was of a block', () => {
 		expect(sure()).toEqual([75]);
 	});
 
+	it('is that of the lines which a person has not seen to, while there are any', () => {
+		const seen = () => view.blocks.map(({ isSeen }) => isSeen);
+		const [, second, third] = page.lines;
+		third.checked = true;
+		expect([sure(), seen()]).toEqual([
+			[95, 95, 95],
+			[false, false, false],
+		]);
+		second.edited = true;
+		expect([sure()[1], seen()]).toEqual([100, [false, true, false]]);
+	});
+
 	it('is not said while the page is read, nor where the model does not say', () => {
 		page.lines[0].confidence = 0;
 		expect(sure()[0]).toBeNull();
+		page.lines[3].checked = true;
+		expect(view.blocks[2].isSeen).toBe(true);
 		state.result = null;
 		view = new TextView(page, focus);
 		expect(sure()[1]).toBeNull();
+		expect(view.blocks[2].isSeen).toBe(false);
 	});
 });
 

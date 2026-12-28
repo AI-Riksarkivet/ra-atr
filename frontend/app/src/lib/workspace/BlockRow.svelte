@@ -1,8 +1,16 @@
 <script lang="ts" module>
 	/** What a screen reader says of the row: what is seen of it. */
-	export function nameOfBlock({ group, number, lines, all, certainty }: ShownBlock): string {
+	export function nameOfBlock({
+		group,
+		number,
+		lines,
+		all,
+		certainty,
+		isSeen,
+	}: ShownBlock): string {
 		const said = [`${number} ${blockName(group)}`, partOf('lines', lines.length, all)];
-		if (certainty !== null) said.push(t('block.confidence', { n: Math.round(certainty) }));
+		if (isSeen) said.push(t('is.checked'));
+		else if (certainty !== null) said.push(t('block.confidence', { n: Math.round(certainty) }));
 		return said.join(', ');
 	}
 </script>
@@ -58,7 +66,7 @@
 		onacted: () => void;
 	} = $props();
 
-	const { group, number, lines, all, certainty } = $derived(block);
+	const { group, number, lines, all, certainty, isSeen } = $derived(block);
 	const page = $derived(view.page);
 	const hovered = $derived(view.focus.hoveredGroup === group.id);
 	const name = $derived(blockName(group));
@@ -142,9 +150,10 @@
 		<!-- The last of it says what the figures of the lines below are, and ends where they do. The count is a new element
 		     each time: WebKit goes on showing the former words of one that stays, when a search moves the row at once. -->
 		<span class="text-muted-foreground ml-auto shrink-0 text-xs tabular-nums"
-			>{#key counted}<span>{counted}</span>{/key}{#if certainty !== null}<span
-					data-block-certainty
-					{...tip(t('block.certainty'))}
+			>{#key counted}<span>{counted}</span>{/key}{#if isSeen}<span
+					data-block-seen
+					{...tip(t('block.checked'))}>{` · ${t('is.checked')}`}</span
+				>{:else if certainty !== null}<span data-block-certainty {...tip(t('block.certainty'))}
 					>{` · ${t('block.confidence', { n: Math.round(certainty) })}`}</span
 				>{/if}</span
 		>

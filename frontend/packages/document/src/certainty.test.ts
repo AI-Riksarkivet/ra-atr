@@ -65,4 +65,13 @@ describe('how sure several lines are', () => {
 	it('is not known while it is not known for one of them', () => {
 		expect(certaintyOver([line({ edited: true }), line({ confidence: 0 })])).toBeNull();
 	});
+
+	it('leaves out what a person has seen to, which says nothing of the model', () => {
+		const unsure = line({ text: 'A.', confidence: 0.5 });
+		const corrected = line({ text: 'Adolph Månsson Kest', confidence: 0, edited: true });
+		const checked = line({ text: 'Adolph Månsson', confidence: 0.9, checked: true });
+		expect(certaintyOver([corrected, unsure, checked])).toBeCloseTo(50);
+		// Nothing of it is in doubt where they have seen to all.
+		expect(certaintyOver([corrected, checked, line({ text: '', confidence: 0 })])).toBe(100);
+	});
 });

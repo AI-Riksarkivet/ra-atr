@@ -42,6 +42,7 @@ export {
 	asRead,
 	boundsOf,
 	centredIn,
+	areSeen,
 	isSeen,
 	isWorkedOn,
 	pageName,
