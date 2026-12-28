@@ -9,11 +9,11 @@ vi.mock('#lib/scans/scans.svelte.ts', () => ({
 const lookedAt: object[] = [];
 vi.mock('./page-status.ts', async (original) => {
 	const real = await original<typeof import('./page-status.ts')>();
-	const resultOf: typeof real.resultOf = (page) => {
+	const standingOf: typeof real.standingOf = (page) => {
 		lookedAt.push(page);
-		return real.resultOf(page);
+		return real.standingOf(page);
 	};
-	return { ...real, resultOf };
+	return { ...real, standingOf };
 });
 
 const { library } = await import('#lib/library/library.svelte.ts');

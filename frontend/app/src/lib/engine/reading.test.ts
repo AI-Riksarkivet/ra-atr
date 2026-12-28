@@ -489,6 +489,42 @@ describe('what a page said before it was read again', () => {
 		expect([textOf(page), await former(page)]).toEqual(['one', undefined]);
 		expect(library.versionsOf(page)).toEqual([]);
 	});
+
+	it('is what the volume has until the new text is whole, and half of a first one is nothing', async () => {
+		const [page] = pages;
+		answers.set(page.id, ['one', 'two', 'a region']);
+		/** What the volume has of the page while it is read: what is new stands on it, and more may come. */
+		const midway = async (ask: () => void) => {
+			const rest = Promise.withResolvers<void>();
+			const { readDocument, readRegion } = engine.blocks;
+			vi.spyOn(engine.blocks, 'readDocument').mockImplementation(async (...asked) => {
+				await readDocument(...asked);
+				await rest.promise;
+			});
+			vi.spyOn(engine.blocks, 'readRegion').mockImplementation(async (...asked) => {
+				await readRegion(...asked);
+				await rest.promise;
+			});
+			const before = textOf(page);
+			ask();
+			try {
+				await vi.waitUntil(() => textOf(page) !== before);
+				const finished = library.finished(page);
+				return [finished && textOf(finished), reading.tallyOf([page])];
+			} finally {
+				rest.resolve();
+				await vi.waitUntil(() => !reading.busy);
+				Object.assign(engine.blocks, { readDocument, readRegion });
+			}
+		};
+		const nothing = { read: 0, partly: 0, isAll: false };
+		const all = { read: 1, partly: 0, isAll: true };
+		expect(await midway(() => reading.readPages([page]))).toEqual([null, nothing]);
+		expect(await midway(() => reading.readPages([page]))).toEqual(['one', all]);
+		const corner = { x: 0, y: 0, w: 10, h: 10 };
+		expect(await midway(() => reading.readRegion(page, corner))).toEqual(['two', all]);
+		expect(library.finished(page)).toBe(page);
+	});
 });
 
 describe('a region of a page that was read', () => {

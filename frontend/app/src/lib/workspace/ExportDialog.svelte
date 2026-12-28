@@ -18,7 +18,7 @@
 	import { copy } from '#lib/clipboard.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keep, recall } from '#lib/kept.ts';
-	import { nameOfFile, type Volume } from '#lib/library/library.svelte.ts';
+	import { library, nameOfFile, type Volume } from '#lib/library/library.svelte.ts';
 	import { note } from '#lib/log/note.ts';
 	import { atWork } from '#lib/shell/at-work.svelte.ts';
 	import { saveVolume } from '#lib/shell/volume-files.svelte.ts';
@@ -46,13 +46,12 @@
 	const FORMAT = 'ra-atr-export-format';
 	const PREVIEW = 4000;
 
-	const read = $derived(volume.pages.filter((each) => each.groups.length > 0));
 	const scopes = $derived([
-		...(page ? [{ id: 'page' as const, pages: page.groups.length > 0 ? [page] : [] }] : []),
-		...(chosen.length > 0
-			? [{ id: 'chosen' as const, pages: chosen.filter((each) => each.groups.length > 0) }]
+		...(page ? [{ id: 'page' as const, pages: withText([page]) }] : []),
+		...(chosen.length > 0 ? [{ id: 'chosen' as const, pages: withText(chosen) }] : []),
+		...(volume.pages.length > 1 || !page
+			? [{ id: 'volume' as const, pages: withText(volume.pages) }]
 			: []),
-		...(volume.pages.length > 1 || !page ? [{ id: 'volume' as const, pages: read }] : []),
 	]);
 
 	let picked = $state<Scope | null>(null);
@@ -76,6 +75,14 @@
 		void open;
 		return [];
 	});
+
+	/** Those that there is a text of: a page that is read again goes into the file with its former one. */
+	function withText(some: readonly ImageDocument[]): ImageDocument[] {
+		return some.flatMap((each) => {
+			const finished = library.finished(each);
+			return finished && finished.groups.length > 0 ? finished : [];
+		});
+	}
 
 	function rememberedFormat(): FormatId {
 		const kept = recall(FORMAT);

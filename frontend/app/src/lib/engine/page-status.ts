@@ -32,6 +32,10 @@ export const canBeChecked = (page: Pick<Read, 'lines' | 'reads'>): boolean =>
 export const isChecked = (page: Pick<Read, 'lines' | 'reads'>): boolean =>
 	canBeChecked(page) && page.lines.every(isSeen);
 
+/** What has come of its reading, and `checked` where a person has gone through that. */
+export const standingOf = (page: Read): PageResult | 'checked' =>
+	isChecked(page) ? 'checked' : resultOf(page);
+
 /** The page was read, and there is no text on it. */
 export const foundNothing = ({ groups, nothingFound, reads = [] }: Read): boolean =>
 	groups.length === 0 && (!!nothingFound || reads.some(({ status }) => status === 'done'));

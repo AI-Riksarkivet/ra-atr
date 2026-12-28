@@ -12,6 +12,7 @@
  * The app may be open in more than one window. Each has the volumes in its own memory: what one has kept, the others take
  * from the shelf at once.
  */
+import { untrack } from 'svelte';
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { isSamePart, partSize, plainName, wholeOf, type Part, type Size } from '@ra-atr/document';
 import {
@@ -189,7 +190,7 @@ class Library {
 	/** Pages with a picture address, the last shown at the end. */
 	#shown = new Set<string>();
 	/** What stood on the pages that are being read, before that; nothing where one is read for the first time. */
-	#former = new Map<string, Content>();
+	#former = new SvelteMap<string, Content>();
 	/** By their scans, what stands in the versions that the shelf has not got yet; null for one that it is to let go of. */
 	#texts = new Map<string, Map<string, Content | null>>();
 	/** So many versions of opened volumes have yet to be taken from their files. */
@@ -566,10 +567,20 @@ class Library {
 		return this.pagesBeside(page).some(({ id }) => this.#former.has(id));
 	}
 
-	/** The page as it is kept: with its former text while it is read again. */
-	settled(page: ImageDocument): ImageDocument {
+	/**
+	 * The page with the text that there is of it: while it is read again that is its former one, until the new one is whole.
+	 * Null while it is read for the first time.
+	 */
+	finished(page: ImageDocument): ImageDocument | null {
 		const former = this.#former.get(page.id);
-		return former && former.groups.length > 0 ? { ...page, ...former } : page;
+		if (!former) return page;
+		// Who asks is not told of each word that is written on it meanwhile.
+		return former.groups.length > 0 ? untrack(() => ({ ...page, ...former })) : null;
+	}
+
+	/** The page as it is kept: also what there is so far of its first text. */
+	settled(page: ImageDocument): ImageDocument {
+		return this.finished(page) ?? page;
 	}
 
 	/** The other texts of the page, the last one first. */

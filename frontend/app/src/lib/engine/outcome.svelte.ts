@@ -1,7 +1,7 @@
 /** What the reading of a page has come to, as a volume's views show it. */
 import { scans } from '#lib/scans/scans.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
-import { isChecked, resultOf, wantsReading, type PageResult } from './page-status.ts';
+import { standingOf, wantsReading, type PageResult } from './page-status.ts';
 
 /**
  * `cover`: it is not read, nor will it be with its volume: it is a cover or a card. `checked`: it was read, and a person
@@ -15,7 +15,7 @@ export type Outcome = PageResult | 'cover' | 'checked';
  */
 class Known {
 	readonly #page: ImageDocument;
-	readonly result = $derived.by(() => (isChecked(this.#page) ? 'checked' : resultOf(this.#page)));
+	readonly result = $derived.by(() => standingOf(this.#page));
 	readonly isWanted = $derived.by(() => wantsReading(this.#page));
 
 	constructor(page: ImageDocument) {

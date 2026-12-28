@@ -97,7 +97,9 @@
 	const unread = $derived(reading.unread(volume.pages).length);
 	/** Of the picked pages: those to read, and those that would be read again. */
 	const fresh = $derived(reading.unread(chosen, true));
-	const again = $derived(chosen.filter((page) => reading.readIn([page]) > 0));
+	const again = $derived(
+		chosen.filter((page) => !reading.isAsked(page) && reading.readIn([page]) > 0),
+	);
 	const download = $derived.by(() => {
 		const size = downloadFirst();
 		return size ? tip(t('read.loads', { size })) : {};

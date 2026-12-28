@@ -39,6 +39,7 @@ import { engine } from './engine.svelte.ts';
 import { failureOf, type Failure } from './failure.ts';
 import { isLeft, outcomeOf, type Outcome } from './outcome.svelte.ts';
 import { notePace } from './pace.ts';
+import { standingOf } from './page-status.ts';
 import { givingWay, makeRoom } from './regions.ts';
 import { watchScreen } from './standstill.ts';
 import { leftInWords, timeLeft } from './time-left.ts';
@@ -319,9 +320,15 @@ class Reading {
 		return this.#now.some((wish) => wish.page === page && !wish.rect) ? null : outcomeOf(page);
 	}
 
-	/** How many of the pages have been read, how many of those only in part, and whether reading them all leaves none. */
+	/**
+	 * How many of the pages have been read, how many of those only in part, and whether reading them all leaves none. One
+	 * that is read again counts as what it was, and one that is read for the first time not yet.
+	 */
 	tallyOf(pages: readonly ImageDocument[]): { read: number; partly: number; isAll: boolean } {
-		const results = pages.map((page) => this.resultOf(page));
+		const results = pages.map((page) => {
+			const finished = library.finished(page);
+			return finished && (finished === page ? outcomeOf(page) : standingOf(finished));
+		});
 		const count = (...wanted: Outcome[]) =>
 			results.filter((result) => result && wanted.includes(result)).length;
 		return {
