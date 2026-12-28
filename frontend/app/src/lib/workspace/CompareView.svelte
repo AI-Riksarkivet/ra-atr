@@ -19,6 +19,7 @@
 	import { promptInFull, promptInWords, textDate, textName } from '#lib/text-names.ts';
 	import { askForText } from '#lib/transcriptions/ask.ts';
 	import type { Rect, TextVersion } from '#lib/types.ts';
+	import { beginAtTop } from '#lib/ui/from-top.svelte.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import type { Pair } from './compared-page.svelte.ts';
@@ -57,6 +58,10 @@
 	});
 
 	let list = $state<HTMLElement>();
+	beginAtTop(
+		() => page,
+		() => [list],
+	);
 	/** The line that was pressed in the list: it is where the person looks. */
 	let pressed: string | null = null;
 	$effect(() => {

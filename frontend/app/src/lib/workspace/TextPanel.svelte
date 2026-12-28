@@ -33,6 +33,7 @@
 	import { hasPlaces } from '#lib/transcriptions/content.ts';
 	import type { Line, Rect } from '#lib/types.ts';
 	import { Along } from '#lib/ui/along.ts';
+	import { beginAtTop } from '#lib/ui/from-top.svelte.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { showTip, tip } from '#lib/ui/tips/index.ts';
 	import { firstRows, Tree } from '#lib/ui/tree/index.ts';
@@ -202,6 +203,11 @@
 	let list = $state<HTMLElement>();
 	/** The whole panel, which is scrolled in place of the list where it is low. */
 	let panel: HTMLElement;
+
+	beginAtTop(
+		() => page,
+		() => [panel, list],
+	);
 
 	/** What had the keyboard is gone with what it did: this row or element has it now, or the row that is chosen. */
 	async function giveBack(to?: string | HTMLElement): Promise<void> {
