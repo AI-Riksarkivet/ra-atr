@@ -1,5 +1,4 @@
 /** How a person left a volume's gallery, so that they find it the same when they come back from a page. */
-import { SvelteSet } from 'svelte/reactivity';
 import type { Outcome } from '#lib/engine/outcome.svelte.ts';
 import type { Volume } from '#lib/library/library.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
@@ -15,18 +14,26 @@ class GalleryState {
 	/** And by the kinds of block that are on them, any of these. */
 	kinds = $state.raw<readonly string[]>([]);
 	filterOpen = $state(false);
-	/** Pages picked to be read or exported together, by their ids. */
-	readonly picked = new SvelteSet<string>();
+	#picked = $state.raw<ReadonlySet<string>>(new Set());
 	/** Of these the ones that were the whole of their scan when they were picked. */
 	readonly #whole = new Set<string>();
 	/** The last one picked, from which Shift picks a row of them. */
 	from: string | null = null;
 
+	/** Pages picked to be read or exported together, by their ids. It is another set after each change. */
+	get picked(): ReadonlySet<string> {
+		return this.#picked;
+	}
+
 	pick(pages: readonly Pick<ImageDocument, 'id' | 'part'>[]): void {
-		for (const { id, part } of pages) {
-			this.picked.add(id);
-			if (!part?.side) this.#whole.add(id);
-		}
+		this.#picked = new Set([...this.#picked, ...pages.map(({ id }) => id)]);
+		for (const { id, part } of pages) if (!part?.side) this.#whole.add(id);
+	}
+
+	/** Those pages are not picked any more; none is where no page is named. */
+	letGo(pages?: readonly Pick<ImageDocument, 'id'>[]): void {
+		const gone = new Set(pages?.map(({ id }) => id));
+		this.#picked = new Set(pages && [...this.#picked].filter((id) => !gone.has(id)));
 	}
 
 	/** Those of the volume's pages that are picked. */
@@ -40,8 +47,8 @@ class GalleryState {
 	}
 
 	/** A scan was cut into these pages, at any time: where it was picked before, both of them are now. */
-	wasCut(first: Pick<ImageDocument, 'id'>, right: Pick<ImageDocument, 'id'>): void {
-		if (this.#whole.delete(first.id) && this.picked.has(first.id)) this.picked.add(right.id);
+	wasCut(first: Pick<ImageDocument, 'id'>, right: Pick<ImageDocument, 'id' | 'part'>): void {
+		if (this.#whole.delete(first.id) && this.#picked.has(first.id)) this.pick([right]);
 	}
 
 	/** Takes back what the filter asks for. */

@@ -3,11 +3,13 @@
  * a volume can have a thousand pages, and who comes back to page 900 should not wait for all the ones before it.
  */
 import type { Attachment } from 'svelte/attachments';
-import { SvelteSet } from 'svelte/reactivity';
+
+/** By the rows' ids. In an object each hears of itself alone; in a set, all that are not in it hear of each new one. */
+type Rows = Record<string, boolean | undefined>;
 
 export class Near {
-	readonly #come = new SvelteSet<string>();
-	readonly #here = new SvelteSet<string>();
+	readonly #come = $state<Rows>({});
+	readonly #here = $state<Rows>({});
 	#watcher: IntersectionObserver | undefined;
 	/** How many rows it watches. */
 	#rows = 0;
@@ -17,12 +19,12 @@ export class Near {
 
 	/** Whether the row has been within a screen of the view, or is. */
 	has(id: string): boolean {
-		return this.#come.has(id);
+		return this.#come[id] ?? false;
 	}
 
 	/** Whether it is within a screen of the view now. */
 	isHere(id: string): boolean {
-		return this.#here.has(id);
+		return this.#here[id] ?? false;
 	}
 
 	/** Goes on every row. Its `data-scan` is its id. */
@@ -32,8 +34,8 @@ export class Near {
 			(seen) => {
 				for (const { target, isIntersecting } of seen) {
 					const id = (target as HTMLElement).dataset.scan!;
-					if (isIntersecting) this.#come.add(id);
-					this.#here[isIntersecting ? 'add' : 'delete'](id);
+					if (isIntersecting) this.#come[id] = true;
+					this.#here[id] = isIntersecting;
 				}
 			},
 			{ root: row.closest(this.list)!.parentElement, rootMargin: '100% 0px' },
@@ -44,8 +46,7 @@ export class Near {
 			this.#watcher?.unobserve(row);
 			// It watches in what scrolled them. When they are all gone, that may be gone, too.
 			if (--this.#rows === 0) this.#watcher = undefined;
-			this.#come.delete(id);
-			this.#here.delete(id);
+			this.#come[id] = this.#here[id] = false;
 		};
 	};
 }

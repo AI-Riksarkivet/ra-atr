@@ -1,6 +1,6 @@
-// @vitest-environment node
+import { flushSync } from 'svelte';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Near } from './near.ts';
+import { Near } from './near.svelte.ts';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -49,6 +49,30 @@ test('a row is near once the browser has seen it, and stays so until it goes', (
 	gone?.();
 	expect([near.has('V/1'), near.isHere('V/1')]).toEqual([false, false]);
 	expect(watcher.watched).toEqual(new Set([b.row]));
+});
+
+test('of a row that comes near, only that row hears: a list may have thousands', () => {
+	Watcher.made = [];
+	vi.stubGlobal('IntersectionObserver', Watcher);
+	const near = new Near();
+	const rows = ['V/1', 'V/2', 'V/3'].map(rowOf);
+	const heard: string[] = [];
+	const stop = $effect.root(() => {
+		for (const { row } of rows) {
+			const id = row.dataset.scan!;
+			const isNear = $derived(near.has(id));
+			$effect(() => {
+				heard.push(`${id} ${isNear} ${near.isHere(id)}`);
+			});
+			near.row(row);
+		}
+	});
+	flushSync();
+	heard.length = 0;
+	Watcher.made[0].tell([{ target: rows[1].row, isIntersecting: true }]);
+	flushSync();
+	expect(heard).toEqual(['V/2 true true']);
+	stop();
 });
 
 test('a list that takes the place of another one is watched in what scrolls it', () => {

@@ -17,15 +17,17 @@ it('a scan that is cut after it was picked is picked with both of its pages', ()
 	gallery.wasCut({ id: '2' }, { id: '2-right' });
 	expect([...gallery.picked]).toEqual(['1', '2', '2-right']);
 	// Once: afterwards each of them is picked by itself.
-	gallery.picked.delete('2-right');
+	gallery.letGo([{ id: '2-right' }]);
 	gallery.wasCut({ id: '2' }, { id: '2-right' });
 	expect([...gallery.picked]).toEqual(['1', '2']);
+	gallery.letGo();
+	expect([...gallery.picked]).toEqual([]);
 });
 
 it('one page of an opening is picked alone, and a scan that was let go of not at all', () => {
 	const gallery = galleryOf(volume());
 	gallery.pick([{ id: '1', part: half('left') }, { id: '2' }]);
-	gallery.picked.delete('2');
+	gallery.letGo([{ id: '2' }]);
 	for (const id of ['1', '2']) gallery.wasCut({ id }, { id: `${id}-right` });
 	expect([...gallery.picked]).toEqual(['1']);
 });

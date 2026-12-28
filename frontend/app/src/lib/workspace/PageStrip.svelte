@@ -11,7 +11,7 @@
 	import { byScan, numberOf, sharesOf } from '#lib/scans/pages.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
-	import { Near } from '#lib/ui/near.ts';
+	import { Near } from '#lib/ui/near.svelte.ts';
 	import PageMark from './PageMark.svelte';
 	import PagePicture from './PagePicture.svelte';
 

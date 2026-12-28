@@ -26,7 +26,7 @@
 	import { numberOf } from '#lib/scans/pages.ts';
 	import { volumeActions } from '#lib/shell/volume-actions.svelte.ts';
 	import { promptInFull } from '#lib/text-names.ts';
-	import { Near } from '#lib/ui/near.ts';
+	import { Near } from '#lib/ui/near.svelte.ts';
 	import { showTip, tip } from '#lib/ui/tips/index.ts';
 	import { comparing } from '#lib/workspace/comparing.svelte.ts';
 	import PagePicture from '#lib/workspace/PagePicture.svelte';

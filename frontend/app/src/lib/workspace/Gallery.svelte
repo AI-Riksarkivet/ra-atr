@@ -18,7 +18,7 @@
 	import { scans } from '#lib/scans/scans.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
-	import { Near } from '#lib/ui/near.ts';
+	import { Near } from '#lib/ui/near.svelte.ts';
 	import { holds, isOpen } from '#lib/ui/range-filter/index.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import ExportDialog from './ExportDialog.svelte';
@@ -123,7 +123,7 @@
 	}
 
 	async function readPicked(pages: readonly ImageDocument[]): Promise<void> {
-		if (await readPages(pages, true)) gallery.picked.clear();
+		if (await readPages(pages, true)) gallery.letGo();
 	}
 
 	/** The page that a person comes back from. */
@@ -222,7 +222,8 @@
 		const { picked, from } = gallery;
 		const [a, b] = [from, page.id].map((id) => pages.findIndex((each) => each.id === id));
 		if (row && a >= 0) gallery.pick(pages.slice(Math.min(a, b), Math.max(a, b) + 1));
-		else if (!picked.delete(page.id)) gallery.pick([page]);
+		else if (picked.has(page.id)) gallery.letGo([page]);
+		else gallery.pick([page]);
 		gallery.from = page.id;
 	}
 </script>
@@ -308,7 +309,7 @@
 								data-action="show-picked">{amountOf('gallery.hidden', hidden)}</Button
 							>
 						{/if}
-						<Button variant="ghost" size="sm" onclick={() => gallery.picked.clear()}
+						<Button variant="ghost" size="sm" onclick={() => gallery.letGo()}
 							>{t('gallery.unpick')}</Button
 						>
 						{#if again.length > 0}
