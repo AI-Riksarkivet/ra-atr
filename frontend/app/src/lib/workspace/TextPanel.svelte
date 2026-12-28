@@ -220,11 +220,13 @@
 	/** What had the keyboard when the person last pressed something; null: a row of the list, or a button in one. */
 	let holder: HTMLElement | null = document.body;
 
-	function onpress({ type }: Event): void {
+	function onpress(e: Event): void {
 		const element = document.activeElement as HTMLElement;
 		const isOfList = !!list?.contains(element) && !element.matches('input, textarea');
 		holder = isOfList ? null : element;
-		if (isOfList && type !== 'click') void giveBack();
+		// Tab takes the keyboard out of the page after its last button: it is not to be brought back then.
+		const isTab = e instanceof KeyboardEvent && e.key === 'Tab';
+		if (isOfList && e.type !== 'click' && !isTab) void giveBack();
 	}
 
 	/** Pressed in the panel, beside the line that is being corrected: what is pressed on stays where it is. */
