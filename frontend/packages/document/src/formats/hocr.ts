@@ -17,9 +17,11 @@ function pageBody(page: Page, p: number): string {
 		if (block.lines.length === 0 && isPicture(block))
 			return `      <div${attributes({ class: 'ocr_photo', id: `block_${id}`, ...place })}></div>`;
 		const lines = block.lines.map((line, l) => {
-			const confidence =
-				line.confidence === null ? '' : `; x_wconf ${Math.round(line.confidence * 100)}`;
-			const title = line.place ? `${bbox(line.place.rect)}${angle}${confidence}` : null;
+			const about = [
+				line.place && `${bbox(line.place.rect)}${angle}`,
+				line.confidence !== null && `x_wconf ${Math.round(line.confidence * 100)}`,
+			];
+			const title = about.filter(Boolean).join('; ') || null;
 			return `          <span${attributes({ class: 'ocr_line', id: `line_${id}_${l + 1}`, title })}>${escapeXml(line.text)}</span>`;
 		});
 		return `      <div${attributes({ class: 'ocr_carea', id: `block_${id}`, ...place })}>

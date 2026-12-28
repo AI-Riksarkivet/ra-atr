@@ -14,15 +14,16 @@ const tagId = (cls: string) => `class_${cls.replace(/[^A-Za-z0-9_.-]/g, '_')}`;
 function textLine(line: WrittenLine, id: string): string {
 	const { text, place, confidence } = line;
 	// A line's place is known, a word's is not: the line is one string, so that no word gets a box nobody measured.
-	// Without a place there is nothing to keep apart, and the words are written as the strings they are. Those of a table
-	// stay in one, with the tabs between its cells.
+	// Without a place there is nothing to keep apart, and the words are written as the strings they are, each as sure as
+	// its line. Those of a table stay in one, with the tabs between its cells.
 	const isOne = place || text.includes('\t');
+	const sure = attributes({ WC: confidence?.toFixed(3) });
 	const strings = isOne
-		? `<String${attributes({ CONTENT: text })}${position(place?.rect)}${attributes({ WC: confidence?.toFixed(3) })}/>`
+		? `<String${attributes({ CONTENT: text })}${position(place?.rect)}${sure}/>`
 		: text
 				.split(/\s+/)
 				.filter(Boolean)
-				.map((word) => `<String${attributes({ CONTENT: word })}/>`)
+				.map((word) => `<String${attributes({ CONTENT: word })}${sure}/>`)
 				.join('<SP/>');
 	const shape = place?.polygon
 		? `<Shape><Polygon POINTS="${place.polygon.map((p) => `${p.x},${p.y}`).join(' ')}"/></Shape>`

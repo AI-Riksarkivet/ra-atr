@@ -538,7 +538,8 @@ searchable PDF, ALTO, PAGE XML, hOCR, TEI, CSV or JSON. The beginning of the fil
 
 There are two kinds of CSV, both for a spreadsheet. **Tables** has only the tables, row by row and column by column. If
 you put several pages into one file, its first columns say which page and which table a row is from. **Lines** has a row
-for each line of the text, with its place on the page.
+for each line of the text, with its page, its region and how sure the model was. From a model that reads line by line it
+has the line's place on the page as well.
 
 If the picture of a page could not be fetched for a PDF, the page has its text only, and the dialog says which pages those
 are.

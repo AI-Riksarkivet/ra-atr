@@ -87,10 +87,16 @@ describe('what every format keeps to', () => {
 			expect(written(page, format)).not.toMatch(/77|conf(idence)?["=]|WC=|x_wconf/);
 		},
 	);
-	it('a block of the page reader has no confidence: the model gives none', () => {
-		for (const format of ['alto', 'page', 'json'] as const)
-			expect(written(readerPage(), format)).not.toMatch(/WC=|TextEquiv conf=|confidence/);
-	});
+	// In PAGE such lines are one text, their region's: a line of its own has to have an outline there.
+	it.each(['alto', 'hocr', 'csv', 'json'] as const)(
+		'%s: how sure a page reader was of a line, where it says so',
+		(format) => {
+			const page = readerPage();
+			expect(written(page, format)).not.toMatch(/WC=|x_wconf|"confidence"/);
+			page.lines[1]!.confidence = 0.587;
+			expect(written(page, format)).toMatch(/\b0\.587\b|x_wconf 59\b/);
+		},
+	);
 });
 
 describe('a page that is a part of its scan', () => {

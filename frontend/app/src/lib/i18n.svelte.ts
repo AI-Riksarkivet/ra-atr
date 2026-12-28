@@ -1882,8 +1882,8 @@ const translations = {
 	},
 	'format.csv': { en: 'Lines (CSV)', sv: 'Rader (CSV)' },
 	'format.csv.about': {
-		en: 'One row for each line, with its place',
-		sv: 'En post för varje rad, med dess plats',
+		en: 'One row for each line, with its page, region and confidence',
+		sv: 'En post för varje rad, med sida, region och konfidens',
 	},
 	'format.json': { en: 'JSON', sv: 'JSON' },
 	'format.json.about': {

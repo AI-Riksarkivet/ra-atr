@@ -65,6 +65,9 @@ function within(rect: Rect, size: Size | undefined): Rect {
 	};
 }
 
+const confidenceOf = (line: Line): number | null =>
+	line.confidence > 0 && !isSeen(line) ? line.confidence : null;
+
 function writtenLine(line: Line, size: Size | undefined): WrittenLine {
 	const polygon = line.bbox.polygon?.map(({ x, y }) => {
 		const point = within({ x, y, w: 0, h: 0 }, size);
@@ -77,7 +80,7 @@ function writtenLine(line: Line, size: Size | undefined): WrittenLine {
 			rect: within(line.bbox, size),
 			polygon: polygon && polygon.length > 2 ? polygon : null,
 		},
-		confidence: line.confidence > 0 && !isSeen(line) ? line.confidence : null,
+		confidence: confidenceOf(line),
 	};
 }
 
@@ -96,7 +99,12 @@ export function writtenBlocks(page: Page, isWritten = isRead): WrittenBlock[] {
 			rect: group.rect ? within(group.rect, size) : null,
 			model: group.model ?? null,
 			lines: group.reader
-				? lines.map(({ id, text }) => ({ id, text, place: null, confidence: null }))
+				? lines.map((line) => ({
+						id: line.id,
+						text: line.text,
+						place: null,
+						confidence: confidenceOf(line),
+					}))
 				: lines.map((line) => writtenLine(line, size)),
 		};
 	};
