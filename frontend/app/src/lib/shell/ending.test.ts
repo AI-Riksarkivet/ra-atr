@@ -16,6 +16,30 @@ describe('the end of a reading', () => {
 		});
 	});
 
+	it('says why pages could not be read, where that is one reason for all of them', () => {
+		const failed = page({ result: 'failed', why: 'Internal Server Error' });
+		expect(endingOf([failed])).toEqual({
+			kind: 'error',
+			title: 'Page 3 could not be read',
+			description: 'Internal Server Error',
+		});
+		expect(endingOf([failed, failed])).toEqual({
+			kind: 'error',
+			title: '2 pages could not be read',
+			description: 'Internal Server Error',
+		});
+		expect(endingOf([page(), failed])).toMatchObject({
+			title: '1 page is read',
+			description: '1 page could not be read: Internal Server Error',
+		});
+		// Each page says its own.
+		const other = page({ result: 'failed', why: 'Not enough memory' });
+		expect(endingOf([failed, other])).toEqual({
+			kind: 'error',
+			title: '2 pages could not be read',
+		});
+	});
+
 	it('of one page that has its former text still says so, and why', () => {
 		const { kind, title, description } = endingOf([page({ setback: 'corrected' })]);
 		expect([kind, title]).toEqual(['warning', 'Page 3 was not read again']);

@@ -18,6 +18,7 @@
 	import { Spinner } from '@ui-kit/core/spinner';
 	import { StatusMark } from '@ui-kit/core/status-mark';
 	import { Check } from '@lucide/svelte';
+	import { failureInWords } from '#lib/engine/failure-in-words.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
@@ -36,12 +37,14 @@
 
 	const status = $derived(reading.statusOf(page));
 	const word = $derived(t(`page.status.${status}`));
+	/** While it waits, or is read again, what came in the way before is of the past. */
+	const why = $derived(status === 'failed' || status === 'partly' ? failureInWords(page) : '');
 	const isSaid = $derived(named && SAID.includes(status));
 </script>
 
 <span class="inline-flex min-w-0 items-center gap-1.5" data-page-status={status}>
 	<!-- It is small to point at. -->
-	<span class="-m-1.5 inline-flex p-1.5" {...tip(word)}>
+	<span class="-m-1.5 inline-flex p-1.5" {...tip(why ? `${word}: ${why}` : word)}>
 		{#if status === 'reading'}
 			<Spinner size="sm" label={word} />
 		{:else if status === 'checked'}

@@ -9,6 +9,8 @@ export interface EndedPage {
 	result: PageResult;
 	/** It was to be read again, and has its former text still. */
 	setback?: Setback['why'];
+	/** What came in the way, where it could not be read. */
+	why?: string;
 }
 
 export interface Ending {
@@ -18,8 +20,15 @@ export interface Ending {
 	description?: string;
 }
 
+/** What came in the way of all that failed; undefined where that was not the same for each. */
+function whyOf(pages: readonly EndedPage[]): string | undefined {
+	const whys = new Set(pages.flatMap(({ result, why }) => (result === 'failed' ? [why] : [])));
+	return whys.size === 1 ? [...whys][0] : undefined;
+}
+
 export function endingOf(pages: readonly EndedPage[]): Ending {
 	const [{ number: n, result, setback }] = pages;
+	const why = whyOf(pages);
 	if (pages.length === 1) {
 		if (setback)
 			return {
@@ -27,7 +36,12 @@ export function endingOf(pages: readonly EndedPage[]): Ending {
 				title: t('ended.page.kept', { n }),
 				description: t(`setback.${setback}`),
 			};
-		if (result === 'failed') return { kind: 'error', title: t('ended.page.failed', { n }) };
+		if (result === 'failed')
+			return {
+				kind: 'error',
+				title: t('ended.page.failed', { n }),
+				...(why && { description: why }),
+			};
 		if (result === 'partly') return { kind: 'warning', title: t('ended.page.partly', { n }) };
 		return { kind: 'success', title: t('ended.page', { n }) };
 	}
@@ -36,12 +50,14 @@ export function endingOf(pages: readonly EndedPage[]): Ending {
 		pages.filter(({ result, setback }) => !setback && result === wanted).length;
 	const [failed, partly] = [count('failed'), count('partly')];
 	const read = pages.length - kept - failed;
+	const lost = failed > 0 ? [amountOf('ended.failed', failed), why].filter((text) => !!text) : [];
 	const [title, ...others] = [
 		read > 0 && amountOf('ended', read),
 		partly > 0 && amountOf('ended.partly', partly),
-		failed > 0 && amountOf('ended.failed', failed),
+		// Where nothing was read this comes first, and why stands below it.
+		...(read > 0 ? [lost.join(': ')] : lost),
 		kept > 0 && amountOf('ended.kept', kept),
-	].filter((text) => text !== false);
+	].filter((text): text is string => !!text);
 	return {
 		kind:
 			read === 0 && kept === 0 ? 'error' : others.length > 0 || read === 0 ? 'warning' : 'success',

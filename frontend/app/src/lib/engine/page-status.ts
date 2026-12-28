@@ -1,7 +1,8 @@
 /** What the reading of a page has come to, from what is on the page. */
 import { isSeen, isWorkedOn } from '@ra-atr/document';
 import { titleOf, type OwnPrompt } from '@ra-atr/reading';
-import type { ImageDocument } from '#lib/types.ts';
+import type { ImageDocument, PageRead } from '#lib/types.ts';
+import type { Failure } from './failure.ts';
 
 /** `partly`: a part of it was not read: the reading was stopped or cut off, or a line failed. */
 export type PageResult = 'unread' | 'read' | 'partly' | 'failed';
@@ -16,6 +17,14 @@ export function resultOf(page: Read): PageResult {
 	const cut = reads.some(({ status }) => status === 'incomplete' || status === 'stopped');
 	return failed || cut || lines.some(({ complete }) => !complete) ? 'partly' : 'read';
 }
+
+/** The reading of it, or of a part of it, that has failed. */
+export const failedRead = ({ reads }: Pick<ImageDocument, 'reads'>): PageRead | undefined =>
+	reads?.find(({ status }) => status === 'error');
+
+/** What came in the way of reading it; undefined where nothing did. */
+export const failureOn = (page: Pick<ImageDocument, 'failure' | 'reads'>): Failure | undefined =>
+	page.failure ?? failedRead(page)?.failure;
 
 /**
  * Whether a person stopped its reading, or the server was gone before its end. A model that has not come to the end is

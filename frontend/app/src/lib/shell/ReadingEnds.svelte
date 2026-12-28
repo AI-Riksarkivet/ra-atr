@@ -9,6 +9,7 @@
 	import { pagePath, volumePath } from '#lib/addresses.ts';
 	import { amountOf } from '#lib/amounts.ts';
 	import { engine } from '#lib/engine/engine.svelte.ts';
+	import { failureInWords } from '#lib/engine/failure-in-words.ts';
 	import { foundNothing, resultOf } from '#lib/engine/page-status.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -98,6 +99,7 @@
 				number: numberOf(page),
 				result: resultOf(page),
 				setback: reading.setbackOf(page)?.why,
+				why: failureInWords(page) || undefined,
 			})),
 		);
 		const go = wayTo(done);

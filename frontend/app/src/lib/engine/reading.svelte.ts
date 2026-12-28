@@ -39,7 +39,7 @@ import { engine } from './engine.svelte.ts';
 import { failureOf, type Failure } from './failure.ts';
 import { isLeft, outcomeOf, type Outcome } from './outcome.svelte.ts';
 import { notePace } from './pace.ts';
-import { standingOf } from './page-status.ts';
+import { failedRead, failureOn, standingOf } from './page-status.ts';
 import { givingWay, makeRoom } from './regions.ts';
 import { watchScreen } from './standstill.ts';
 import { leftInWords, timeLeft } from './time-left.ts';
@@ -1011,11 +1011,6 @@ const UNREAD = {
 /** The regions of the page, where all its text was read in lines: they are read again as they are, with their names. */
 const regionsOf = ({ groups }: ImageDocument): LineGroup[] =>
 	groups.every(({ rect, reader }) => rect && !reader) ? [...groups] : [];
-
-const failedRead = ({ reads }: ImageDocument): PageRead | undefined =>
-	reads?.find(({ status }) => status === 'error');
-const failureOn = (page: ImageDocument): Failure | undefined =>
-	page.failure ?? failedRead(page)?.failure;
 
 /** Its reading broke off, and a person has stopped it before it was tried again: that is no failure of the page. */
 function endStopped(page: ImageDocument): void {
