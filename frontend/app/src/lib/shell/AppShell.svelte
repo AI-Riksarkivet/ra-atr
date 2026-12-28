@@ -17,6 +17,7 @@
 	import { Tips } from '#lib/ui/tips/index.ts';
 	import AtWork from './AtWork.svelte';
 	import EngineButton from './EngineButton.svelte';
+	import EngineDialog from './EngineDialog.svelte';
 	import EngineNotice from './EngineNotice.svelte';
 	import HelpMenu from './HelpMenu.svelte';
 	import KeySheet from './KeySheet.svelte';
@@ -89,6 +90,7 @@
 		</main>
 	</div>
 
+	<EngineDialog />
 	<VolumeDialogs />
 	<Question />
 	<DropAnywhere />

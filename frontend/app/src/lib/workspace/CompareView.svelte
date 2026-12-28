@@ -7,13 +7,15 @@
 	import * as Empty from '@ui-kit/core/empty';
 	import { StatusMark } from '@ui-kit/core/status-mark';
 	import { cn } from '@ui-kit/core/utils';
-	import { ChevronDown, FileInput, UnfoldVertical } from '@lucide/svelte';
+	import { ChevronDown, FileInput, ScanText, UnfoldVertical } from '@lucide/svelte';
 	import { targetOf, type PageTarget } from '@ra-atr/page-viewer';
 	import { amountOf } from '#lib/amounts.ts';
 	import { blockName } from '#lib/block-names.ts';
+	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { library } from '#lib/library/library.svelte.ts';
 	import { aboutText } from '#lib/library/versions.ts';
+	import { engineDialog } from '#lib/shell/engine-dialog.svelte.ts';
 	import { textDate, textName } from '#lib/text-names.ts';
 	import { askForText } from '#lib/transcriptions/ask.ts';
 	import type { Rect, TextVersion } from '#lib/types.ts';
@@ -111,19 +113,27 @@
 {/snippet}
 
 {#if !other}
-	<Empty.Root size="sm" class="min-h-0 flex-1" data-compare-none>
+	{const isComing = $derived(reading.isAsked(page))}
+	<Empty.Root size="sm" class="min-h-0 flex-1" data-compare-none={isComing ? 'coming' : ''}>
 		<Empty.Header>
-			<Empty.Title>{t('compare.none')}</Empty.Title>
-			<Empty.Description>{t('compare.how')}</Empty.Description>
+			<Empty.Title>{t(isComing ? 'text.waiting' : 'compare.none')}</Empty.Title>
+			<Empty.Description>{t(isComing ? 'compare.coming' : 'compare.how')}</Empty.Description>
 		</Empty.Header>
-		<Empty.Content>
-			<Button
-				variant="secondary"
-				size="sm"
-				onclick={() => void askForText(page)}
-				data-action="import"><FileInput data-icon="inline-start" />{t('import.page')}</Button
-			>
-		</Empty.Content>
+		{#if !isComing}
+			<Empty.Content>
+				{#if !page.imageError}
+					<Button size="sm" onclick={() => engineDialog.show(page)} data-action="read-otherwise"
+						><ScanText data-icon="inline-start" />{t('read.other')}</Button
+					>
+				{/if}
+				<Button
+					variant="secondary"
+					size="sm"
+					onclick={() => void askForText(page)}
+					data-action="import"><FileInput data-icon="inline-start" />{t('import.page')}</Button
+				>
+			</Empty.Content>
+		{/if}
 	</Empty.Root>
 {:else}
 	<!-- What is pointed at is lit on the page, and what is pressed is brought into view there. The keys that go from line

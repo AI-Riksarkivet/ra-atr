@@ -16,6 +16,13 @@
 	import OwnServer from './OwnServer.svelte';
 	import { reading } from './reading.svelte.ts';
 
+	let {
+		manages = true,
+	}: {
+		/** What is chosen can be started and removed here. False: what the person does next starts it. */
+		manages?: boolean;
+	} = $props();
+
 	const TONES: Readonly<Record<Verdict, StatusMarkTone>> = {
 		card: 'success',
 		builtIn: 'warning',
@@ -138,7 +145,7 @@
 					{/if}
 				</label>
 				{#if isChosen && on !== null}
-					<div class="px-3 pb-3"><EngineState /></div>
+					<div class="px-3 pb-3"><EngineState {manages} /></div>
 				{/if}
 			</div>
 		{/each}

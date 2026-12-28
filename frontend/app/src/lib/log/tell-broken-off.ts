@@ -16,6 +16,6 @@ export async function tellBrokenOff(): Promise<void> {
 		id: 'broke-off',
 		description: t(`broke.${what}`, { engine }),
 		duration: 30_000,
-		action: { label: t('engine.other'), onClick: () => (engineDialog.open = true) },
+		action: { label: t('engine.other'), onClick: () => engineDialog.show() },
 	});
 }

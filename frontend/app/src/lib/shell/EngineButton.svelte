@@ -1,15 +1,12 @@
 <script lang="ts">
-	// What reads, on every page: where it runs, its name, and how far it is with what it does; and the choice of another
-	// behind it. Joined to it are the way to stop a reading, which goes on whatever page is open, and for a longer one the
+	// What reads, on every page: where it runs, its name, and how far it is with what it does. It opens the choice of
+	// another. Joined to it are the way to stop a reading, which goes on whatever page is open, and for a longer one the
 	// wish to be told when it is done.
 	import { Button } from '@ui-kit/core/button';
-	import { Dialog } from '@ui-kit/core/dialog';
 	import { Spinner } from '@ui-kit/core/spinner';
 	import { StatusMark, type StatusMarkTone } from '@ui-kit/core/status-mark';
 	import { toast } from '@ui-kit/core/toast';
 	import { Bell, BellRing, ChevronDown, Monitor, Server, Square } from '@lucide/svelte';
-	import AwayNote from '#lib/engine/AwayNote.svelte';
-	import EngineChoice from '#lib/engine/EngineChoice.svelte';
 	import { engine, type EnginePhase } from '#lib/engine/engine.svelte.ts';
 	import { phaseInWords } from '#lib/engine/phase-in-words.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
@@ -19,7 +16,6 @@
 	import { awake } from './awake.svelte.ts';
 	import { bell } from './bell.svelte.ts';
 	import { engineDialog } from './engine-dialog.svelte.ts';
-	import Meanwhile from './Meanwhile.svelte';
 
 	const TONES: Readonly<Record<EnginePhase, StatusMarkTone>> = {
 		off: 'neutral',
@@ -67,7 +63,7 @@
 >
 	<Button
 		variant="secondary"
-		onclick={() => (engineDialog.open = true)}
+		onclick={() => engineDialog.show()}
 		aria-label={said}
 		aria-haspopup="dialog"
 		{...tip(awake.isOn ? t('awake.now') : '')}
@@ -120,20 +116,3 @@
 		>
 	{/if}
 </div>
-
-<Dialog.Root bind:open={engineDialog.open}>
-	<Dialog.Content class="flex max-h-[90svh] max-w-xl flex-col gap-0 overflow-hidden p-0">
-		<div class="flex min-h-0 flex-col gap-5 overflow-y-auto p-7">
-			<div class="flex flex-col gap-1.5">
-				<Dialog.Title>{t('engine.title')}</Dialog.Title>
-				<Dialog.Description>{t('engine.about')}</Dialog.Description>
-			</div>
-			{#if reading.picturesAway}<AwayNote pictures />{/if}
-			<EngineChoice />
-			<Meanwhile />
-		</div>
-		<div class="border-border flex justify-end border-t px-7 py-4">
-			<Button variant="secondary" onclick={() => (engineDialog.open = false)}>{t('done')}</Button>
-		</div>
-	</Dialog.Content>
-</Dialog.Root>

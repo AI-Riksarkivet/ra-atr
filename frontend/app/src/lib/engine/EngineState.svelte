@@ -19,11 +19,14 @@
 
 	let {
 		apart = false,
+		manages = true,
 		stops = true,
 		onretry = () => void engine.ready(),
 	}: {
 		/** It stands apart from the choice of what reads, and offers that where this one cannot be started. */
 		apart?: boolean;
+		/** It can be started and removed here. False: what the person does next starts it. */
+		manages?: boolean;
 		/** It can be told to give up a start. False: the way to stop is beside it. */
 		stops?: boolean;
 		/** What to do where it is tried again and has nothing to go on with. */
@@ -96,7 +99,7 @@
 			<p class="text-muted-foreground text-sm">
 				{engine.model ? t('engine.readyHere') : t('engine.readyThere', { name: engine.name })}
 			</p>
-			{#if engine.model && kept}<RemoveModel model={engine.model} />{/if}
+			{#if engine.model && kept && manages}<RemoveModel model={engine.model} />{/if}
 		</div>
 		{#if engine.model && !kept}
 			<svelte:boundary>
@@ -108,17 +111,19 @@
 		{/if}
 	{:else if engine.model}
 		{const begun = $derived(engine.begun.has(engine.model.id))}
-		<div class="flex flex-wrap items-center justify-between gap-2">
-			<Button onclick={start}>
-				{#if kept}
-					<Play data-icon="inline-start" />{t('engine.start')}
-				{:else}
-					{const size = $derived(megabytes(engine.model.megabytes, getLocale()))}
-					<Download data-icon="inline-start" />{t('engine.download', { size })}
-				{/if}
-			</Button>
-			{#if kept || begun}<RemoveModel model={engine.model} />{/if}
-		</div>
+		{#if manages}
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<Button onclick={start}>
+					{#if kept}
+						<Play data-icon="inline-start" />{t('engine.start')}
+					{:else}
+						{const size = $derived(megabytes(engine.model.megabytes, getLocale()))}
+						<Download data-icon="inline-start" />{t('engine.download', { size })}
+					{/if}
+				</Button>
+				{#if kept || begun}<RemoveModel model={engine.model} />{/if}
+			</div>
+		{/if}
 		<p class="text-muted-foreground text-xs">
 			{t(kept ? 'engine.isKept' : begun ? 'engine.isBegun' : 'engine.willKeep')}
 		</p>

@@ -526,6 +526,19 @@ const translations = {
 		en: 'The model that turns the picture into text, and where it runs.',
 		sv: 'Modellen som gör bilden till text, och var den körs.',
 	},
+	'engine.later': {
+		en: 'Another model can be chosen when this reading is done.',
+		sv: 'En annan modell kan väljas när läsningen är klar.',
+	},
+	'engine.page': { en: 'Read this page with', sv: 'Läs den här sidan med' },
+	'engine.page.about': {
+		en: 'The text that the page has now is kept, and you can compare the two.',
+		sv: 'Texten som sidan har nu sparas, och du kan jämföra de två.',
+	},
+	'engine.page.repeat': {
+		en: 'This model has read the page already. Choose another one.',
+		sv: 'Den här modellen har redan läst sidan. Välj en annan.',
+	},
 	'engine.where': { en: 'Where pages are read', sv: 'Var sidorna läses' },
 	awake: {
 		en: 'Keep the computer awake while the app works',
@@ -951,6 +964,8 @@ const translations = {
 	'read.page': { en: 'Read the page', sv: 'Läs sidan' },
 	'read.again': { en: 'Read again', sv: 'Läs igen' },
 	'read.whole': { en: 'Read the whole page', sv: 'Läs hela sidan' },
+	'read.with': { en: 'Read with {name}', sv: 'Läs med {name}' },
+	'read.other': { en: 'Read with another model', sv: 'Läs med en annan modell' },
 	'read.download': {
 		en: 'Download the model ({size}) and read',
 		sv: 'Ladda ner modellen ({size}) och läs',
@@ -1339,8 +1354,12 @@ const translations = {
 		sv: 'Det finns ingen annan text av den här sidan att jämföra med',
 	},
 	'compare.how': {
-		en: 'Read the page again, with another model for example, or import a transcription. Then you can compare the two texts.',
-		sv: 'Läs sidan igen, till exempel med en annan modell, eller importera en transkription. Sedan kan du jämföra de två texterna.',
+		en: 'Let another model read the page as well, or import a transcription. The two texts stand beside each other here then.',
+		sv: 'Låt en annan modell läsa sidan också, eller importera en transkription. Sedan står de två texterna bredvid varandra här.',
+	},
+	'compare.coming': {
+		en: 'The two texts stand beside each other here when it is read.',
+		sv: 'De två texterna står bredvid varandra här när den är läst.',
 	},
 	'compare.share': { en: '{share} of the characters', sv: '{share} av tecknen' },
 	'compare.share.about': {

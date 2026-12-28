@@ -87,8 +87,8 @@
 				>
 			{/if}
 			{#if hasRegions || hasMore}<DropdownMenu.Separator />{/if}
-			<DropdownMenu.Item onSelect={() => (engineDialog.open = true)}
-				>{t('engine.other')}</DropdownMenu.Item
+			<DropdownMenu.Item onSelect={() => engineDialog.show(page)} data-action="read-otherwise"
+				>{t('read.other')}</DropdownMenu.Item
 			>
 		</DropdownMenu.Content>
 	</DropdownMenu.Root>

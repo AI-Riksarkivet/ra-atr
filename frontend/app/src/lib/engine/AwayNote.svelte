@@ -46,7 +46,7 @@
 				<Button
 					size="xs"
 					variant="secondary"
-					onclick={() => (engineDialog.open = true)}
+					onclick={() => engineDialog.show()}
 					data-action="read-elsewhere">{t('engine.other')}</Button
 				>
 			{/if}

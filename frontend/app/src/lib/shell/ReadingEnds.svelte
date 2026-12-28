@@ -81,7 +81,7 @@
 			const { trouble } = engine.failure ?? {};
 			const why = t(trouble ? `trouble.${trouble}` : 'engine.failed');
 			// An open volume says so itself, with what can be done about it.
-			const show = opened.volume ? undefined : () => void (engineDialog.open = true);
+			const show = opened.volume ? undefined : () => engineDialog.show();
 			bell.ring({ title: t('ended.broken'), body: why, onpress: show });
 			if (show) toast.error(why, { ...notice, action: { label: t('show'), onClick: show } });
 			return;
@@ -105,10 +105,14 @@
 		bell.ring({ title, body: about, onpress: go });
 		if (done.length === 1 && first === opened.page) {
 			const former = reading.formerOf(first);
-			if (former)
+			if (!former) return;
+			const compare = () => comparing.with(first, former);
+			// Who compares has the new text beside another one already, which is to be the former.
+			if (comparing.isOn) compare();
+			else
 				toast(t('version.kept'), {
 					...notice,
-					action: { label: t('version.compare'), onClick: () => comparing.with(first, former) },
+					action: { label: t('version.compare'), onClick: compare },
 				});
 			return;
 		}

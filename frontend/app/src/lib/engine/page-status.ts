@@ -1,5 +1,6 @@
 /** What the reading of a page has come to, from what is on the page. */
-import { isSeen } from '@ra-atr/document';
+import { isSeen, isWorkedOn } from '@ra-atr/document';
+import { titleOf } from '@ra-atr/reading';
 import type { ImageDocument } from '#lib/types.ts';
 
 /** `partly`: a part of it was not read: the reading was stopped or cut off, or a line failed. */
@@ -34,6 +35,17 @@ export const isChecked = (page: Pick<Read, 'lines' | 'reads'>): boolean =>
 /** The page was read, and there is no text on it. */
 export const foundNothing = ({ groups, nothingFound, reads = [] }: Read): boolean =>
 	groups.length === 0 && (!!nothingFound || reads.some(({ status }) => status === 'done'));
+
+/**
+ * Whether the page is as this model alone has read it, to the end: it would only say the same of it again. `model`: its
+ * name on the record.
+ */
+export function isAsReadBy(page: Read & Pick<ImageDocument, 'made'>, model: string): boolean {
+	const { groups, lines, reads = [], made } = page;
+	if (resultOf(page) !== 'read' || made?.file !== undefined || lines.some(isWorkedOn)) return false;
+	const readers = (groups.length > 0 ? groups : reads).flatMap(({ model }) => model ?? []);
+	return readers.length > 0 && readers.every((name) => titleOf(name) === titleOf(model));
+}
 
 /** Whether reading the volume reads this page: not where that would only repeat it, or undo a person's work. */
 export function wantsReading(page: ImageDocument): boolean {

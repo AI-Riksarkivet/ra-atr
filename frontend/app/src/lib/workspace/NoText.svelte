@@ -44,8 +44,8 @@
 </script>
 
 {#snippet elsewhere()}
-	<Button variant="secondary" size="sm" onclick={() => (engineDialog.open = true)}
-		>{t('engine.other')}</Button
+	<Button variant="secondary" size="sm" onclick={() => engineDialog.show(page)}
+		>{t('read.other')}</Button
 	>
 {/snippet}
 
@@ -136,7 +136,7 @@
 				>
 					{t('reads.with')}
 					<span class="text-foreground">{engine.name}</span>
-					<Button variant="link" size="xs" class="px-1" onclick={() => (engineDialog.open = true)}
+					<Button variant="link" size="xs" class="px-1" onclick={() => engineDialog.show()}
 						>{t('reads.change')}</Button
 					>
 				</p>
