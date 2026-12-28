@@ -49,10 +49,10 @@ What can be done with the chosen cell, its row and its column. Here **Join with 
 
 Undo takes each step back. ++alt+k++ marks the row as right, and goes on to the next one in doubt.
 
-If most of a table is wrong, **Read the table again** (:lucide-scan-text:) has the model read that part of the page alone.
+If most of a table is wrong, **Read again** above the table has the model read that part of the page alone.
 What comes out can be better or worse, and Undo brings back the table that was there.
 
 ## Save it
 
-**Save the table as CSV** (:lucide-download:) writes a file for a spreadsheet. [Export](export.md) does it for all tables of
-a volume.
+**Export** above an enlarged table copies it, to be pasted into Excel or another spreadsheet, or saves it as a CSV file.
+[Export](export.md) on the page or in the gallery does it for all tables of a page or of a volume.

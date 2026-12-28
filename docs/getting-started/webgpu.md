@@ -5,9 +5,11 @@ leaves the computer. Browsers call what makes it possible *WebGPU*.
 
 ## See whether you have it
 
-Open ra-atr and press the button at the top right. The window says above the models whether the browser can use a graphics
-card. "This computer has a graphics card that the browser can use" is what you want to read. If it says something else,
-look it up [below](#when-it-says-something-else).
+Open ra-atr and look at the button at the top right. Beside the model's name it says **WebGPU** if the graphics card reads,
+and **Processor** if it does not. **Server** means that the pages are read elsewhere.
+
+Press the button, and the window says more. "This computer has a graphics card that the browser can use" is what you want
+to read. If it says something else, look it up [below](#when-it-says-something-else).
 
 ![The window "Read with": a green mark and "This computer has a graphics card that the browser can use (NVIDIA)", and below it the models with the time for a page and the size of the download](../images/read-with.webp){ width="712" height="832" loading=lazy }
 /// caption

@@ -7,20 +7,23 @@ See where on the page a word of the text stands, and find words.
 Point at a line, a word or a cell of a table in the text, and it is shown in the picture. Point in the picture, and it is
 shown in the text.
 
-The wheel zooms at the pointer, dragging moves the page, and two fingers on a trackpad do both. **1:1** shows the picture in
-its own size, and the button beside it the whole page.
+The wheel zooms at the pointer, dragging moves the page, and two fingers on a trackpad do both. Below the picture **Fit**
+shows the whole page again, and **1:1** the picture in its own size. The four arrows (:lucide-expand:) beside them, or
+++f++, give ra-atr the whole screen.
 
 ## What is drawn on the page
 
-The buttons above the picture choose what is drawn all the time:
+**Layers** above the picture lists what can be drawn on the page. Each layer has a switch, and several can be on at the
+same time:
 
-| | Key | |
+| Layer | Key | What you see |
 |---|---|---|
 | **Regions** | ++b++ | The parts of the page |
 | **Lines** | ++l++ | Every line, where the model gives them |
 | **Words** | ++w++ | A box round every word |
 | **Attention** | ++a++ | Where the model looked while it read |
-| The eye | ++m++ | Hides all of it |
+
+++m++ hides them all, and brings them back.
 
 <div class="grid" markdown>
 
@@ -34,7 +37,7 @@ The buttons above the picture choose what is drawn all the time:
 **Lines**, read by Swedish Lion 2024
 ///
 
-![The same corner, with a yellow box round every word](../images/marks-words.webp){ width="340" height="250" loading=lazy }
+![The same corner, with a violet box round every word](../images/marks-words.webp){ width="340" height="250" loading=lazy }
 /// caption
 **Words**
 ///
@@ -46,12 +49,25 @@ The buttons above the picture choose what is drawn all the time:
 
 </div>
 
-The palette beside them sets the colours, and how strong outlines and fills are. The icons under **Filter** beside the
-text show the kinds of region on the page, and hide or show each.
+The coloured square of a layer opens a row of colours to choose from. The sliders beside it make its outlines and its fill
+stronger or weaker. ra-atr remembers what you choose, and **Reset** brings back the look that it came with.
 
-![The palette is open: a list of what is drawn, a field of colours, two sliders for outline and fill, and swatches](../images/colours.webp){ width="1080" height="680" loading=lazy }
+If a page has several kinds of region, such as text, headings and tables, the menu lists them too. There you can hide a
+kind, or give it a colour of its own.
+
+![The menu "Layers" over a letter. It has a row each for regions, words and attention, with a switch, a coloured square and sliders for outline and fill](../images/layers.webp){ width="1080" height="680" loading=lazy }
 /// caption
-The colours of regions and lines. Each kind of region can have one of its own
+Three layers at once: a green frame round the text, violet boxes round its words, and a yellow light where the model looked
+///
+
+## A picture that is hard to see
+
+**Picture**, beside **Layers**, makes a pale or dark page easier to see. Pull **Brightness** and **Contrast**, or take the
+**Colour** out. This changes only what you see: the model reads the picture as it is.
+
+![The menu "Picture" over a page. Above are three sliders, below "Cut at the gutter", "Crop" and "Turn", each with a sentence that says what it does](../images/picture.webp){ width="1080" height="680" loading=lazy }
+/// caption
+The lower half of the menu is for [cutting, cropping and turning a scan](open.md#openings-covers-and-pages-on-their-side)
 ///
 
 ## Search the text

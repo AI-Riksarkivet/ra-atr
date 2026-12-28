@@ -16,11 +16,14 @@ A page that has been read. This is page 2 of the examples that come with the app
 
 1. **The way back.** *Volumes* leads to everything that you have opened, and the volume's name to its
    [gallery](../guide/volumes.md).
-2. **The model** that reads, on this computer or on a server. Press it to [choose another](../guide/models.md).
-3. **What is drawn on the page**, and [in which colours](../guide/look.md).
+2. **The model** that reads, and what it runs on: your graphics card (*WebGPU*), the computer without one (*Processor*) or
+   a *Server*. Press it to [choose another](../guide/models.md).
+3. **Layers** is what is drawn on the page, and [in which colours](../guide/look.md). **Picture** beside it makes the page
+   easier to see, and [cuts, crops or turns](../guide/open.md#openings-covers-and-pages-on-their-side) its scan.
 4. **[Read](../guide/read.md)** this page, or all of them.
 5. **[Export](../guide/export.md)** the text.
-6. **The other pages** of the volume. A green dot stands for a page that has been read.
+6. **The other pages** of the volume. A green dot stands for a page that has been read. Type a number below them to go to
+   that page.
 7. **The page.** What you point at in the text lights up on it.
 8. **The text**, under the name of the model that has read it, with [how sure it was](../guide/correct.md) of each line.
    You can [search](../guide/look.md#search-the-text) and filter it, and [compare it](../guide/compare.md) with other

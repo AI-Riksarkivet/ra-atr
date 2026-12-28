@@ -53,6 +53,8 @@ WINDOW = {"width": 1080, "height": 680}
 STEP = (460, 288)
 """Smaller still: four of these stand beside and below each other on the first page of the guide."""
 DENSITY = 2
+TIMEOUT = 15_000
+"""How many milliseconds a thing may be waited for that comes at once."""
 
 CARD = ["--enable-unsafe-webgpu", "--enable-features=Vulkan", "--use-angle=vulkan"]
 """How a browser without a window gets to the graphics card on Linux."""
@@ -73,14 +75,9 @@ DRAWN_WITHOUT_CARD = """
 """What a graphics card draws is missing in many pictures. The viewer, which asks for one with limits of its own, gets none
 and draws the page on a canvas that never is. The models run in workers, where this does not reach."""
 
-WITHOUT_ABOUT = "localStorage.setItem('ra-atr-example-shut', 'shut')"
-"""What an example is stands folded away below its text, which has more room then."""
-WITH_ABOUT = "localStorage.removeItem('ra-atr-example-shut')"
-"""And open, as it is until somebody folds it away."""
-
 NAMED_CARD = "navigator.gpu.requestAdapter = async () => ({ info: { vendor: 'nvidia' } });"
-"""The window "Read with" is the same on all computers with a graphics card but for the name of its maker. So the browser
-only has to name one."""
+"""As long as nothing is read, the app looks the same on all computers with a graphics card, but for the name of its maker.
+So the browser only has to name one."""
 
 
 @dataclass
@@ -193,7 +190,7 @@ class Camera:
 
     def menu(self, entry: str) -> None:
         """Choose something in the menu of the volume that is open."""
-        self.click("[data-trail] button")
+        self.click("[data-volume-menu]")
         self.page.get_by_role("menuitem", name=entry).click()
 
     def line(self, text: str) -> Locator:
@@ -225,6 +222,17 @@ class Camera:
             self.page.mouse.wheel(0, -100)
             self.page.wait_for_timeout(120)
         self.settle()
+
+    def name_a_card(self) -> None:
+        """From the next page on the browser has a graphics card by name. Nothing can be read with it."""
+        self.page.add_init_script(NAMED_CARD)
+
+    def another_window(self) -> None:
+        """Go on in a window of its own, for which no card is named."""
+        former, self.page = self.page, self.page.context.new_page()
+        self.page.set_viewport_size(former.viewport_size or WINDOW)
+        self.page.set_default_timeout(TIMEOUT)
+        former.close()
 
     def choose(self, model: str) -> None:
         """Choose a model on this computer."""
@@ -393,14 +401,16 @@ type Take = Callable[[Camera], None]
 class Shot:
     take: Take
     needs: tuple[str, ...]
+    has_card: bool
+    """Whether it shows the app as it is on a computer with a graphics card."""
 
 
 SHOTS: dict[str, Shot] = {}
 
 
-def shot(needs: tuple[str, ...] = ()) -> Callable[[Take], Take]:
+def shot(needs: tuple[str, ...] = (), has_card: bool = True) -> Callable[[Take], Take]:
     def add(take: Take) -> Take:
-        SHOTS[take.__name__.replace("_", "-")] = Shot(take, needs)
+        SHOTS[take.__name__.replace("_", "-")] = Shot(take, needs, has_card)
         return take
 
     return add
@@ -443,7 +453,6 @@ def first_choose(camera: Camera) -> None:
 
 @shot()
 def first_look(camera: Camera) -> None:
-    camera.page.add_init_script(WITH_ABOUT)
     camera.example("1")
     camera.line("att sända eder bref").hover()
     camera.page.wait_for_timeout(600)
@@ -557,13 +566,15 @@ def own_read(camera: Camera) -> None:
     camera.page.set_viewport_size({**WINDOW, "height": 560})
     camera.volumes()
     camera.page.locator("[data-start] input[type=file]").first.set_input_files(EXAMPLES / "royal-letter.jpg")
-    begin = camera.page.get_by_role("button", name="Download the model")
-    begin.wait_for()
+    download = "main button:has-text('Download the model')"
+    camera.page.locator(download).wait_for()
     camera.settle(3000)
-    camera.number(("main button:has-text('Change')", "right"), ("main button:has-text('Download the model')", "start"))
+    camera.number(("main button:has-text('Change')", "right"), (download, "start"))
     camera.part(0, 0, 1080, 560)
-    camera.number()
-    begin.click()
+    address = camera.page.url
+    camera.another_window()
+    camera.page.goto(address)
+    camera.click(download)
     camera.click("button:has-text('Continue anyway')")
     camera.page.mouse.move(2, 2)
     camera.page.get_by_text(re.compile(r"[2-9]\d\d MB of 1\.4 GB")).wait_for(timeout=120_000)
@@ -573,7 +584,6 @@ def own_read(camera: Camera) -> None:
 @shot()
 def own_volume(camera: Camera) -> None:
     """Several scans that nobody has read."""
-    camera.page.add_init_script(NAMED_CARD)
     camera.page.set_viewport_size({"width": 760, "height": 440})
     camera.volumes()
     names = ("royal-letter", "letter-1882", "moving-certificate-1773", "norwegian-letter", "police-reports-1874")
@@ -631,9 +641,9 @@ def gallery_search(camera: Camera) -> None:
 @shot()
 def volume_menu(camera: Camera) -> None:
     camera.gallery()
-    camera.click("[data-trail] button")
+    camera.click("[data-volume-menu]")
     camera.settle()
-    camera.corner(560, 340)
+    camera.corner(620, 460)
 
 
 @shot()
@@ -664,7 +674,7 @@ def overview(camera: Camera) -> None:
     camera.number(
         ("[data-trail] a", "left"),
         ("header button[data-engine]", "left"),
-        ("[data-tool=words]", "below"),
+        ("[data-tool=layers]", "below"),
         ("[role=toolbar] [data-action=transcribe]", "below"),
         ("[data-action=export]", "below"),
         ("nav:has([data-scan])", "corner"),
@@ -709,13 +719,13 @@ def correct(camera: Camera) -> None:
 
 @shot()
 def marks(camera: Camera) -> None:
-    """A piece of a page, once with each kind of mark that a page reader's text can have."""
+    """A piece of a page, once with each layer that a page reader's text can have."""
     camera.example("1")
     camera.zoom_in(3, 0.2, 0.11)
-    for kind in ("regions", "words", "attention"):
-        button = camera.page.locator(f"[data-tool={kind}]")
-        if button.get_attribute("aria-pressed") != "true" and button.get_attribute("aria-checked") != "true":
-            button.click()
+    # The keys that turn on the one and off what was there before.
+    for kind, keys in (("regions", ""), ("words", "bw"), ("attention", "wa")):
+        for key in keys:
+            camera.page.keyboard.press(key)
         camera.settle()
         camera.piece(kind)
 
@@ -733,7 +743,6 @@ def marks_lines(camera: Camera) -> None:
 @shot()
 def compare_with(camera: Camera) -> None:
     """The choice of the model that is to read the page as well."""
-    camera.page.add_init_script(NAMED_CARD)
     # High enough for the whole list.
     camera.page.set_viewport_size({**WINDOW, "height": 900})
     camera.read_with_lion()
@@ -741,13 +750,19 @@ def compare_with(camera: Camera) -> None:
     camera.dialog()
 
 
-@shot(needs=("models", "card"))
+@shot(needs=("models",))
 def compare(camera: Camera) -> None:
     """The letter as two models have read it: both texts beside the page, on the full screen, and in the list of its
     texts."""
     camera.read_with_lion()
     camera.click("[data-action=read-with]")
     camera.page.locator("[data-compare]").wait_for(timeout=600_000)
+    camera.wait_until_read()
+    # Swedish Lion reads on the processor. The other text is of a model for the graphics card, which is chosen again.
+    camera.name_a_card()
+    camera.choose("page-reader")
+    camera.example("1")
+    camera.click("[data-text-as=compare]")
     # As much room for the text as there is: the two stand beside each other then.
     camera.page.locator("[data-divider=after]").press("End")
     camera.click("[data-pair]:has-text('erhållit')")
@@ -800,9 +815,20 @@ def readings(camera: Camera) -> None:
 
 
 @shot()
-def colours(camera: Camera) -> None:
-    camera.example("2-right")
-    camera.click("[data-tool=colours]")
+def layers(camera: Camera) -> None:
+    """All that can be drawn on a page, at once, and the menu that it is chosen in."""
+    camera.example("1")
+    camera.page.keyboard.press("w")
+    camera.page.keyboard.press("a")
+    camera.click("[data-tool=layers]")
+    camera.settle()
+    camera.window()
+
+
+@shot()
+def picture(camera: Camera) -> None:
+    camera.example("2")
+    camera.click("[data-tool=picture]")
     camera.settle()
     camera.window()
 
@@ -810,6 +836,7 @@ def colours(camera: Camera) -> None:
 @shot()
 def filter(camera: Camera) -> None:
     camera.example("1")
+    camera.click("[data-action=filter]")
     camera.page.get_by_role("button", name="Unsure").first.click()
     camera.settle()
     camera.window()
@@ -858,7 +885,6 @@ def read_in_print(camera: Camera, page: str, change: str, **paper: str) -> None:
 @shot(needs=("models", "card"))
 def table(camera: Camera) -> None:
     read_in_print(camera, "webgpu", WITHOUT_PICTURES, page_ranges="2", format="A5")
-    camera.click("[data-action=filter]")
     camera.page.locator("[data-cell]", has_text="5.2 GB").first.hover()
     camera.page.wait_for_timeout(1200)
     camera.window()
@@ -967,14 +993,13 @@ def show_models(camera: Camera, trait: str, height: int) -> None:
     camera.dialog()
 
 
-@shot()
+@shot(has_card=False)
 def without_card(camera: Camera) -> None:
     show_models(camera, "noCard", 950)
 
 
 @shot()
 def read_with(camera: Camera) -> None:
-    camera.page.add_init_script(NAMED_CARD)
     show_models(camera, "card", 900)
 
 
@@ -1006,8 +1031,6 @@ def ask_regions(camera: Camera) -> None:
     camera.done()
     camera.read(printed)
     camera.wait_until_read()
-    camera.click("[data-action=filter]")
-    camera.settle()
     camera.window()
     camera.click("[data-read-menu]")
     camera.click("[data-action=read-prompt]")
@@ -1110,7 +1133,6 @@ def context_for(playwright: Playwright, needs: tuple[str, ...], options: Options
         device_scale_factor=DENSITY,
         locale="en-US",
     )
-    context.add_init_script(WITHOUT_ABOUT)
     if "card" in needs:
         context.add_init_script(DRAWN_WITHOUT_CARD)
     return context
@@ -1131,7 +1153,8 @@ def main() -> None:
     options = Options(**given)
     with sync_playwright() as playwright:
         for name in names:
-            take, needs = SHOTS[name].take, SHOTS[name].needs
+            wanted = SHOTS[name]
+            take, needs = wanted.take, wanted.needs
             missing = [f"--{need}" for need in needs if not getattr(options, need)]
             if missing:
                 print(f"{name:20} left out: it needs {' and '.join(missing)}")
@@ -1140,10 +1163,12 @@ def main() -> None:
                 context = context_for(playwright, needs, options, temporary)
                 try:
                     page = context.pages[0]
-                    page.set_default_timeout(15_000)
+                    page.set_default_timeout(TIMEOUT)
                     camera = Camera(page, options, name)
                     if "models" in needs:
                         camera.anew()
+                    elif wanted.has_card:
+                        camera.name_a_card()
                     take(camera)
                 finally:
                     context.close()

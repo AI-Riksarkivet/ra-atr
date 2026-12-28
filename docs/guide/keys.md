@@ -12,9 +12,11 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++ctrl+enter++ | Read the page, or read it again |
 | ++r++ | Draw a frame round what is to be read |
 | ++h++ | The hand: drag moves the page |
-| ++c++ | Cut and crop |
+| ++c++ | Cut, crop and turn |
 | ++f++ | Full screen |
-| ++b++ ++l++ ++w++ ++a++ ++m++ | Regions, lines, words, attention, none |
+| ++b++ ++l++ ++w++ ++a++ | Draw a layer on the page, or no longer: regions, lines, words, attention |
+| ++m++ | Hide all layers, or bring them back |
+| ++ctrl+p++ | Print the page and its text |
 | ++arrow-up++ ++arrow-down++ | The line before, the next one |
 | ++e++ | Correct the chosen line |
 | ++k++ | On to the next unsure line; the one you leave is right |

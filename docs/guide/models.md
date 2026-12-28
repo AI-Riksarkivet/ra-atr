@@ -1,8 +1,9 @@
 # Choose What Reads
 
 Each model has learnt to read one kind of page, so take the one that fits yours. The button at the top right names the
-model that reads, shows whether it runs on this computer or on a server, and opens the choice. While a page is being
-read, no other model can be chosen: wait until it is done, or press **Stop the reading** there.
+model that reads and what it runs on, **WebGPU** (your graphics card), **Processor** or **Server**, and opens the
+choice. While a page is being read, no other model can be chosen: wait until it is done, or press **Stop the reading**
+there.
 
 ![The window "Read with". Under "Swedish handwriting", "Printed and typed pages" and "Medieval manuscripts" stand the models, each with the time for a page, the size of the download, and a link](../images/read-with.webp){ width="712" height="832" loading=lazy }
 /// caption

@@ -14,6 +14,12 @@ file of its own, and all of them are saved together in a ZIP file.
 If a page was only read in part, because its reading was stopped or broke off, the file has what was read of it. The window
 says which pages those are.
 
+## Print
+
+**Print**, at the foot of the window, prints the page that is open: its picture on one sheet, and its text on the next. So
+does ++ctrl+p++, without the window. To print several pages at once, save them first, as PDF for the pictures or as Word for
+the text.
+
 ## Word
 
 You can go on writing in the Word file: its headings and tables are Word's own. The lines of a paragraph end where they

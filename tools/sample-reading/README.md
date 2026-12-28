@@ -12,7 +12,7 @@ any model is downloaded. All of it is in `frontend/app/static/examples/`:
 
 ## Changing what is told of a page
 
-Edit `examples.json`. The app shows it below the text of the page, under "About this page". Every text stands there in
+Edit `examples.json`. The app shows it at the ⓘ beside the page's number, at the top. Every text stands there in
 English (`en`) and in Swedish (`sv`).
 
 ## Adding a page

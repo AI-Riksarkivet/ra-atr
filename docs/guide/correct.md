@@ -19,8 +19,8 @@ takes the next line, ++esc++ leaves it as it was.
 ++k++ goes from one unsure line to the next, and marks the one that you leave as right. The check mark beside a line does
 the same for that line alone.
 
-**Filter** narrows the text down to unsure lines, corrected ones, or kinds of region. It can also go by the confidence
-and the length of each line.
+**Filter**, beside the search above the text, narrows the text down to unsure lines, corrected ones, or kinds of region.
+It can also go by the confidence and the length of each line.
 
 ![The filter is set to unsure lines. Eight of 17 are left, and their doubtful words are marked on the page](../images/filter.webp){ width="1080" height="680" loading=lazy }
 /// caption

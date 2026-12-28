@@ -1,7 +1,7 @@
 # The Examples
 
 ra-atr comes with six scans that have been read already. Each shows something else that you can do, and needs nothing but
-a click. What a page is, and what to try on it, stands below its text too, under **About this page**.
+a click. In the app the ⓘ beside the page's number, at the top, tells what the page is and what to try on it.
 
 ## 1. Letter, 1882
 

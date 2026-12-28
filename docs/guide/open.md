@@ -24,8 +24,9 @@ its number, and its page says that it cannot be shown.
 ## How long a volume is kept
 
 A volume stays in this browser with its text and your corrections until you remove it, and is the same in every window
-that you have ra-atr open in. A browser can also clear it by itself: when the disk is full, and Safari after a week without
-a visit. [Save a volume as a file](volumes.md#take-a-volume-along) if it has to last.
+that you have ra-atr open in. The menu beside its name says where it is kept. A browser can also clear it by itself:
+when the disk is full, and Safari after a week without a visit. [Save a volume as a
+file](volumes.md#take-a-volume-along) if it has to last.
 
 ## PDF and TIFF
 
@@ -45,8 +46,14 @@ Every scan is looked at first. An opening is cut into its two pages, a page that
 or a film card is marked as one and left out when the volume is read. The gallery says how many scans were cut and turned.
 Click there to switch any of this off.
 
-To do it by hand, press ++c++ on a page, or the button on a scan in the gallery: move the cut, turn the scan, or keep only
-a part of it. Your files stay as they are.
+To do it by hand, open **Picture** above a page, or press the button on a scan in the gallery:
+
+- **Cut at the gutter** is for a scan of an open book. The gutter is the fold in the middle. Cut there, the scan becomes
+  two pages, and each is read by itself.
+- **Crop** keeps what is inside a frame. The rest is not shown and not read.
+- **Turn** is for a page that lies on its side or is upside down.
+
+++c++ opens the same window. Your files stay as they are.
 
 ![A scan of an open book with a blue line along the fold. At the right the two pages that come of it](../images/cut.webp){ width="1080" height="680" loading=lazy }
 /// caption
