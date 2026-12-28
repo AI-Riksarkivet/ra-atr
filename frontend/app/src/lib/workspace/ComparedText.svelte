@@ -1,16 +1,24 @@
 <script lang="ts">
 	// What one of two texts has for a line, with the words marked that the other one has otherwise, and in them the letters.
+	// After it stands the mark of a line that a person has written, as in the list of lines.
+	import { StatusMark } from '@ui-kit/core/status-mark';
 	import { cellsOf, piecesOf, type Apart } from '@ra-atr/document';
+	import { t } from '#lib/i18n.svelte.ts';
 	import type { Line } from '#lib/types.ts';
+	import { tip } from '#lib/ui/tips/index.ts';
+	import { correctedInWords } from './line-in-words.ts';
 
 	let {
 		line,
 		apart,
+		written,
 		chosenWord,
 	}: {
 		/** With its words, where they are to be lit on the page. */
 		line: Pick<Line, 'text'> & Partial<Pick<Line, 'words' | 'placed'>>;
 		apart: readonly Apart[];
+		/** The line, where a person has written it or a part of it. */
+		written: Line | undefined;
 		/** The word that is chosen, by its place in the line's `words`. */
 		chosenWord?: number;
 	} = $props();
@@ -46,4 +54,9 @@
 					]}
 					data-word={placed ? word : undefined}>{text}</svelte:element
 				>{:else}{text}{/if}{/each}{/each}</span
->
+>{#if written}<span
+		role="img"
+		class="ml-2 inline-flex align-middle"
+		aria-label={t('is.corrected')}
+		{...tip(correctedInWords(written))}
+	><StatusMark size="sm" tone="accent" /></span>{/if}

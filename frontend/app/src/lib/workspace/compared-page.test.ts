@@ -151,6 +151,34 @@ describe('a line that is the same by now', () => {
 	});
 });
 
+describe('what a person has written in the two texts', () => {
+	it('is counted for each of them, and not what they only found right', () => {
+		const corrected = content(LETTER);
+		corrected.lines[0].edited = corrected.lines[2].edited = true;
+		corrected.lines[3].checked = true;
+		compare(content(LETTER), corrected);
+		expect(compared.corrected).toEqual({ own: 0, other: 2 });
+		page.lines[1].edited = true;
+		expect(compared.corrected).toEqual({ own: 1, other: 2 });
+	});
+
+	it('is known of a line of the other text, also where that has one of the page’s in two', () => {
+		const other = content(LETTER.toSpliced(1, 1, 'jag mår', 'väl'));
+		other.lines[2].edited = true;
+		compare(content(LETTER), other);
+		expect(written('jag mår väl')).toMatchObject({ isSame: true });
+		expect(written('jag mår väl').written?.text).toBe('väl');
+		expect(written('detsamma').written).toBeUndefined();
+	});
+
+	it('is known of a line that only the other text has', () => {
+		const other = content(LETTER.toSpliced(2, 0, 'Gud ske lof'));
+		other.lines[2].edited = true;
+		compare(content(LETTER), other);
+		expect(compared.pair('other-2')).toMatchObject({ line: null, written: other.lines[2] });
+	});
+});
+
 describe('the next line that differs', () => {
 	const step = (from: string | null, by: 1 | -1) => compared.next(from, by)?.id;
 

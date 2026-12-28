@@ -113,6 +113,30 @@ describe('a correction', () => {
 	});
 });
 
+describe('a line that is taken over from another text', () => {
+	const [taken, corrected] = ['the other text', 'my own'];
+	const from = () => page.lines[1].takenFrom;
+
+	it('says where it is from, until a person writes something else', async () => {
+		await edits.write(page, page.lines[1], taken, 'Nemotron');
+		expect(page.lines[1]).toMatchObject({ text: taken, edited: true, read: 'line 1' });
+		expect(from()).toBe('Nemotron');
+		await edits.write(page, page.lines[1], corrected);
+		expect([page.lines[1].text, from()]).toEqual([corrected, undefined]);
+		edits.undo(page);
+		expect([page.lines[1].text, from()]).toEqual([taken, 'Nemotron']);
+		edits.undo(page);
+		expect([page.lines[1].text, from()]).toEqual(['line 1', undefined]);
+	});
+
+	it('is as it was read again where the other text has just that', async () => {
+		await edits.write(page, page.lines[1], corrected);
+		await edits.write(page, page.lines[1], 'line 1', 'Nemotron');
+		expect(page.lines[1]).toMatchObject({ text: 'line 1', checked: true });
+		expect([page.lines[1].edited, from()]).toEqual([undefined, undefined]);
+	});
+});
+
 describe('a cell of a table that is corrected', () => {
 	/** The second line is a row: 12 | 12 Olof | daler. The model doubted all of it. */
 	beforeEach(() => {
@@ -566,6 +590,13 @@ describe('a correction that the window closes on', () => {
 		expect(page.lines[1]).toMatchObject({ text: 'corrected', edited: true, read: 'line 1' });
 		edits.undo(page);
 		expect(texts(page)).toEqual(['line 0', 'line 1', 'line 2']);
+	});
+
+	it('is known to be from another text by the next visit too', () => {
+		vi.spyOn(library, 'keepNow').mockReturnValue(new Promise(() => {}));
+		edits.write(page, page.lines[1], 'the other text', 'Nemotron');
+		nextVisit([line(0, 100), line(1, 200)]);
+		expect(page.lines[1]).toMatchObject({ text: 'the other text', takenFrom: 'Nemotron' });
 	});
 
 	it('leaves nothing to take up once it is kept', async () => {

@@ -33,6 +33,7 @@ import { edits, type Changed } from '#lib/library/edits.svelte.ts';
 import { library } from '#lib/library/library.svelte.ts';
 import { cellsIn, rowIn, type Row } from '#lib/library/table-rows.ts';
 import { textOn } from '#lib/library/versions.ts';
+import { textName } from '#lib/text-names.ts';
 import type { ImageDocument, Line, LineGroup, Rect, TextVersion } from '#lib/types.ts';
 import { InView } from '#lib/ui/in-view.svelte.ts';
 import { ComparedPage, type Pair } from './compared-page.svelte.ts';
@@ -441,16 +442,18 @@ export class TextView {
 
 	/** Have on the page what the other text has for a line: in place of what the page has, or as a line more. */
 	takeOther(pair: Pair | undefined): void {
-		if (!pair || !this.canTake(pair)) return;
+		const { compared } = this;
+		if (!pair || !compared || !this.canTake(pair)) return;
+		const takenFrom = textName(compared.version);
 		if (pair.line) {
-			this.keep(pair.line.id, pair.other.text);
+			this.#write(pair.line, pair.other.text, takenFrom);
 			return;
 		}
-		const own = this.compared?.asOwn(pair);
+		const own = compared.asOwn(pair);
 		if (!own) return;
 		const { after, line } = own;
 		const text = this.tables.has(after.group) ? line.text : lineText(line.text);
-		const added = edits.addLine(this.page, after, { ...line, text });
+		const added = edits.addLine(this.page, after, { ...line, text, takenFrom });
 		if (added && this.#extra === pair.id) this.#chooseWhere(added);
 	}
 
@@ -786,9 +789,14 @@ export class TextView {
 	keep(id: number, text: string, left = false): boolean {
 		const line = this.#lines.get(id);
 		if (!line || (left && text === line.text)) return false;
-		const isRow = this.tables.has(this.groupOf(id)?.id ?? '');
-		edits.write(this.page, line, isRow ? text : lineText(text));
-		this.#edited = id;
+		this.#write(line, text);
 		return true;
+	}
+
+	/** `takenFrom`: the name of the page's other text that it is from. */
+	#write(line: Line, text: string, takenFrom?: string): void {
+		const isRow = this.tables.has(this.groupOf(line.id)?.id ?? '');
+		edits.write(this.page, line, isRow ? text : lineText(text), takenFrom);
+		this.#edited = line.id;
 	}
 }

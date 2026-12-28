@@ -1357,6 +1357,8 @@ const translations = {
 	},
 	'compare.few.one': { en: '{n} differs', sv: '{n} olik' },
 	'compare.few.many': { en: '{n} differ', sv: '{n} olika' },
+	'compare.corrected.one': { en: '{n} corrected', sv: '{n} rättad' },
+	'compare.corrected.many': { en: '{n} corrected', sv: '{n} rättade' },
 	'compare.same': { en: 'The two texts are the same', sv: 'De två texterna är lika' },
 	'compare.moved': { en: 'The same lines in another order', sv: 'Samma rader i en annan ordning' },
 	'compare.all': { en: 'Show all lines', sv: 'Visa alla rader' },
@@ -1557,6 +1559,10 @@ const translations = {
 		sv: 'Tillbaka till det som lästes: {text}',
 	},
 	'line.corrected': { en: 'You corrected this line', sv: 'Du har rättat raden' },
+	'line.taken': {
+		en: 'You took this line from another text: {name}',
+		sv: 'Du har tagit raden från en annan text: {name}',
+	},
 	'line.checked': { en: 'You found this line right', sv: 'Du har sett att raden stämmer' },
 	'row.partly': {
 		en: 'You corrected a part of this row. Other cells of it are still in doubt.',

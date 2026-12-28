@@ -47,6 +47,8 @@ export interface Line {
 	 * a line of its own; in one that they began in the middle of another it is '', for that one has all of it.
 	 */
 	read?: string | undefined;
+	/** Another text of the page that a person has taken this one from: the name of what has read it, or of its file. */
+	takenFrom?: string | undefined;
 	/** A person has looked at what the model read and left it as it is; of a table's row what they have not corrected. */
 	checked?: boolean | undefined;
 	/** A person changed its box since it was read: its text is that of the box before. */

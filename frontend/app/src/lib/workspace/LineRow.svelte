@@ -42,6 +42,7 @@
 	import type { Line, LineGroup } from '#lib/types.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import { checkOn } from './check-on.ts';
+	import { correctedInWords } from './line-in-words.ts';
 	import LineEditor from './LineEditor.svelte';
 	import LineText from './LineText.svelte';
 	import { stateOf } from './text-filter.ts';
@@ -99,7 +100,7 @@
 	label: string,
 	Icon: typeof Copy,
 	act: (byKey: boolean) => void,
-	key?: Key,
+	{ key, about }: { key?: Key; about?: string } = {},
 )}
 	<Button
 		variant="ghost"
@@ -107,6 +108,7 @@
 		{tabindex}
 		aria-label={label}
 		aria-keyshortcuts={selected && key ? keyOf(key) : undefined}
+		{...tip(about)}
 		data-line-action={action}
 		onclick={({ detail }: MouseEvent) => {
 			// A press of a key is no click of the pointer's.
@@ -177,7 +179,7 @@
 				{#if line.failed}
 					<span {...tip(line.failed)}><TriangleAlert class="text-destructive-ink size-3.5" /></span>
 				{:else if line.edited && lineState === 'corrected'}
-					<span {...tip(t('line.corrected'))} class="p-1"><StatusMark tone="accent" /></span>
+					<span {...tip(correctedInWords(line))} class="p-1"><StatusMark tone="accent" /></span>
 				{:else if line.checked}
 					<span {...tip(t('line.checked'))} class="p-1"><StatusMark tone="success" /></span>
 				{:else if percent !== null}
@@ -214,15 +216,19 @@
 								view.choose({ group: group.id, line: line.id });
 								onfollow(checkOn(view));
 							},
-							PAGE_KEYS.check,
+							{ key: PAGE_KEYS.check },
 						)}
 					{:else if before !== null}
-						{@render tool('revert', t('line.revert', { text: before }), RotateCcw, () =>
-							edits.write(view.page, line, before),
-						)}
+						{const back = $derived(t('line.revert', { text: before }))}
+						<!-- It stands where the line's mark did, and says what that stood for. -->
+						{@render tool('revert', back, RotateCcw, () => edits.write(view.page, line, before), {
+							about: `${correctedInWords(line)}. ${back}`,
+						})}
 					{/if}
 					{@render tool('copy', t('line.copy'), Copy, () => copy({ text: line.text }))}
-					{@render tool('edit', t('line.edit'), Pencil, () => view.edit(line.id), PAGE_KEYS.edit)}
+					{@render tool('edit', t('line.edit'), Pencil, () => view.edit(line.id), {
+						key: PAGE_KEYS.edit,
+					})}
 				</span>
 			{/if}
 		</span>

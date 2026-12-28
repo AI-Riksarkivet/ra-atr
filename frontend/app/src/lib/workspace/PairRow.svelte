@@ -31,7 +31,7 @@
 		onfollow: (target: PageTarget | null) => void;
 	} = $props();
 
-	const { line, group, apart, other, extra, isSame } = $derived(pair);
+	const { line, group, apart, other, extra, isSame, written } = $derived(pair);
 	const isChosen = $derived(view.chosenPair === pair.id);
 	const { isFull } = $derived(comparing);
 	/** With the window to themselves there is room to show for each line that differs what is written there. */
@@ -118,6 +118,7 @@
 				<ComparedText
 					{line}
 					{apart}
+					written={line.edited ? line : undefined}
 					chosenWord={isChosen ? view.focus.chosenWord?.word : undefined}
 				/>
 			{:else}
@@ -146,7 +147,7 @@
 			role="cell"
 		>
 			{#if other.text !== ''}
-				<ComparedText line={{ text: other.text }} apart={other.apart} />
+				<ComparedText line={{ text: other.text }} apart={other.apart} {written} />
 			{:else}
 				{@render nothing()}
 			{/if}

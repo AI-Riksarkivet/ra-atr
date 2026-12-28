@@ -65,7 +65,8 @@ function opening(): KeptScan {
 			},
 		],
 	});
-	Object.assign(first.lines[1], { edited: true, read: 'Elskade Systir' });
+	const taken = { edited: true, read: 'Elskade Systir', takenFrom: 'Nemotron' };
+	Object.assign(first.lines[1], taken);
 	const right: KeptPage = { ...pageOf(1, ['samt Swåger']), ...halfOf('right', 1000) };
 	right.lines[0].checked = true;
 	return { ...first, right };

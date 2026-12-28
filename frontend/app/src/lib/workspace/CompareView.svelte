@@ -5,6 +5,7 @@
 	import { Button } from '@ui-kit/core/button';
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import * as Empty from '@ui-kit/core/empty';
+	import { StatusMark } from '@ui-kit/core/status-mark';
 	import { cn } from '@ui-kit/core/utils';
 	import { ChevronDown, FileInput, UnfoldVertical } from '@lucide/svelte';
 	import { targetOf, type PageTarget } from '@ra-atr/page-viewer';
@@ -37,6 +38,17 @@
 	const own = $derived(aboutText(page));
 	const other = $derived(comparing.otherOf(page));
 	const compared = $derived(view.compared);
+
+	const otherInWords = $derived.by(() => {
+		const corrected = compared?.corrected.other ?? 0;
+		return [
+			other && textName(other),
+			other && textDate(other),
+			corrected > 0 && amountOf('compare.corrected', corrected),
+		]
+			.filter(Boolean)
+			.join(', ');
+	});
 
 	let list = $state<HTMLElement>();
 	/** The line that was pressed in the list: it is where the person looks. */
@@ -83,10 +95,18 @@
 		'grid grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] @lg/text:grid-cols-[2.25rem_minmax(0,1fr)_2.25rem_minmax(0,1fr)]';
 </script>
 
-{#snippet name(text: Omit<TextVersion, 'id'>, about: string)}
+<!-- `corrected`: so many of its lines are a person's, and not of what its name says. -->
+{#snippet name(text: Omit<TextVersion, 'id'>, about: string, corrected = 0)}
 	<span class="flex min-w-0 flex-col">
 		<span class="truncate text-sm font-semibold">{textName(text)}</span>
-		<span class="text-muted-foreground truncate text-xs font-normal">{about}</span>
+		<span class="text-muted-foreground flex min-w-0 flex-wrap gap-x-2 text-xs font-normal">
+			{#if about}<span class="truncate">{about}</span>{/if}
+			{#if corrected > 0}
+				<span class="flex items-center gap-1 whitespace-nowrap" data-corrected
+					><StatusMark size="sm" tone="accent" />{amountOf('compare.corrected', corrected)}</span
+				>
+			{/if}
+		</span>
 	</span>
 {/snippet}
 
@@ -125,7 +145,7 @@
 			>
 				<span role="columnheader" class="sr-only">{t('compare.line')}</span>
 				<div class="col-start-2 flex min-w-0 flex-col px-3 py-2" role="columnheader">
-					{@render name(own, t('version.current'))}
+					{@render name(own, t('version.current'), compared?.corrected.own)}
 				</div>
 				<div
 					class="bg-muted/60 col-span-2 col-start-2 row-start-2 flex min-w-0 items-center gap-2 py-2 pr-2 pl-3 @lg/text:col-span-1 @lg/text:col-start-4 @lg/text:row-start-1"
@@ -140,10 +160,10 @@
 											{...props}
 											variant="outline"
 											class="-my-1 -ml-2 h-auto min-w-0 shrink justify-start gap-2 px-2 py-1 text-left"
-											aria-label="{t('compare.with')}: {textName(other)}, {textDate(other)}"
+											aria-label="{t('compare.with')}: {otherInWords}"
 											data-action="compare-with"
 										>
-											{@render name(other, textDate(other))}
+											{@render name(other, textDate(other), compared?.corrected.other)}
 											<ChevronDown class="text-muted-foreground" />
 										</Button>
 									{/snippet}
@@ -165,7 +185,7 @@
 								</DropdownMenu.Content>
 							</DropdownMenu.Root>
 						{:else}
-							{@render name(other, textDate(other))}
+							{@render name(other, textDate(other), compared?.corrected.other)}
 						{/if}
 					</div>
 					<Button

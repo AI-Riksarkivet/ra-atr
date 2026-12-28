@@ -67,6 +67,7 @@ interface Note {
 	/** The text that it takes the place of. */
 	was: string;
 	text: string;
+	takenFrom?: string | undefined;
 }
 const NOTE = 'ra-atr-correction';
 
@@ -84,6 +85,7 @@ const FIELDS = [
 	'failed',
 	'edited',
 	'read',
+	'takenFrom',
 	'checked',
 	'words',
 	'placed',
@@ -136,13 +138,17 @@ function readInBoth(above: Line, below: Line): string | undefined {
 const readFor = (read: string | undefined, text: string): Pick<Line, 'read' | 'edited'> =>
 	text === read ? { read: undefined, edited: undefined } : { read, edited: true };
 
-/** What changes in a line when a person has written this for it; null where that says nothing new. */
-function writtenFor(line: Line, text: string): Partial<Line> | null {
+/**
+ * What changes in a line when a person has written this for it, or has taken it from another text; null where that says
+ * nothing new.
+ */
+function writtenFor(line: Line, text: string, takenFrom?: string): Partial<Line> | null {
 	if (text === line.text) return canBeRight(line) ? { checked: true } : null;
 	const { read, edited } = readFor(readIn(line), text);
 	return {
 		read,
 		edited,
+		takenFrom: edited ? takenFrom : undefined,
 		// A line that could not be read is done when a person has written it.
 		complete: true,
 		failed: undefined,
@@ -162,7 +168,7 @@ function builtWith(line: Line, cells: readonly Cell[], taken?: Line): Line {
 	const { words } = line;
 	// Whoever moves cells, and back again, has not said that they are right.
 	const right = { words, checked: areRight(cells) };
-	return { ...line, ...readFor(read, text), ...rowOf(right, cells, false) };
+	return { ...line, ...readFor(read, text), takenFrom: undefined, ...rowOf(right, cells, false) };
 }
 
 /** A row that a table did not have, beside that one. A page reader says only where their block is. */
@@ -280,11 +286,15 @@ class Edits {
 		return isLast ? { step, of: first } : null;
 	}
 
-	/** Take what a person wrote for a line. The same text again says that the line is right as it was read. */
-	write(page: ImageDocument, { id, text: was }: Line, text: string): void {
-		const isKept = this.#change(page, id, (line) => writtenFor(line, text));
+	/**
+	 * Take what a person wrote for a line. The same text again says that the line is right as it was read. `takenFrom`: the
+	 * name of the page's other text that they have it from.
+	 */
+	write(page: ImageDocument, { id, text: was }: Line, text: string, takenFrom?: string): void {
+		const isKept = this.#change(page, id, (line) => writtenFor(line, text, takenFrom));
 		if (!isKept) return;
-		const noted = JSON.stringify({ page: page.id, line: id, was, text } satisfies Note);
+		const note: Note = { page: page.id, line: id, was, text, takenFrom };
+		const noted = JSON.stringify(note);
 		keep(NOTE, noted);
 		void isKept.then((isThere) => isThere && recall(NOTE) === noted && keep(NOTE, undefined));
 	}
@@ -371,7 +381,7 @@ class Edits {
 		keep(NOTE, undefined);
 		const page = note && library.page(note.page);
 		const line = page?.lines.find(({ id }) => id === note?.line);
-		if (note && page && line?.text === note.was) this.write(page, line, note.text);
+		if (note && page && line?.text === note.was) this.write(page, line, note.text, note.takenFrom);
 	}
 
 	rename(page: ImageDocument, { id }: LineGroup, name: string): void {

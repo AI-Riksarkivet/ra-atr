@@ -13,6 +13,7 @@
 	import { tip } from '#lib/ui/tips/index.ts';
 	import CellField from './CellField.svelte';
 	import { oddInWords } from './fit-in-words.ts';
+	import { correctedInWords } from './line-in-words.ts';
 	import LineText from './LineText.svelte';
 	import { cellTexts } from './pieces.ts';
 	import { stepIn, type Spot, type Way } from './table-steps.ts';
@@ -222,7 +223,7 @@
 				tone: 'warning',
 				about: line.edited ? doubt : `${doubt} ${t('line.sure.check')}`,
 			};
-		if (line.edited) return { tone: 'accent', about: t('line.corrected') };
+		if (line.edited) return { tone: 'accent', about: correctedInWords(line) };
 		return line.checked ? { tone: 'success', about: t('line.checked') } : null;
 	}
 

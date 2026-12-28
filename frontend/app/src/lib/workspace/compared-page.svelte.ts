@@ -27,6 +27,8 @@ export interface Pair extends Omit<ComparedLine, 'line'> {
 	group: LineGroup | null;
 	/** The line that only the other text has, and where that has it on the page: null where it does not say. */
 	extra: { line: Line; place: Rect | null } | null;
+	/** The first line that a person has written among those which the other text has for it. */
+	written: Line | undefined;
 }
 
 /** A line as it stands on the page, to be cut out of that. */
@@ -116,13 +118,14 @@ export class ComparedPage {
 		);
 		let group: LineGroup | null = null;
 		return this.#comparison.lines.map((of): Pair => {
+			const written = of.other.lines.map((at) => this.#others[at]).find(({ edited }) => edited);
 			if (of.line === null) {
 				const [at] = of.other.lines;
-				return { ...of, id: `other-${at}`, line: null, group, extra: this.#extra(at) };
+				return { ...of, id: `other-${at}`, line: null, group, extra: this.#extra(at), written };
 			}
 			const line = this.#lines[of.line];
 			group = groups.get(line.id) ?? null;
-			return { ...of, id: idOf(line.id), line, group, extra: null };
+			return { ...of, id: idOf(line.id), line, group, extra: null, written };
 		});
 	});
 
@@ -143,6 +146,11 @@ export class ComparedPage {
 			letters: apart.letters / Math.max(1, other.letters),
 			words: apart.words / Math.max(1, other.words),
 		};
+	});
+	/** How many lines a person has written in each of the two, or taken over into it. */
+	readonly corrected: { own: number; other: number } = $derived.by(() => {
+		const countIn = (lines: readonly Line[]) => lines.filter(({ edited }) => edited).length;
+		return { own: countIn(this.#lines), other: countIn(this.#others) };
 	});
 	/** The two have some of the lines in different places. */
 	readonly isMoved: boolean = $derived(this.#pairs.some(({ isMoved }) => isMoved));

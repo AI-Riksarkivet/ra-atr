@@ -55,6 +55,7 @@ const line = shape<Line>({
 	failed: maybe(text),
 	edited: maybe(flag),
 	read: maybe(text),
+	takenFrom: maybe(text),
 	checked: maybe(flag),
 	reshaped: maybe(flag),
 	words: maybe(list(word)),

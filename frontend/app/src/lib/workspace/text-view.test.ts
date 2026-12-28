@@ -845,12 +845,17 @@ describe('beside another one of the page’s texts', () => {
 
 	describe('what that has can be taken', () => {
 		const take = (id: string) => view.takeOther(view.compared!.pair(id));
+		const fromFile = (text: Content): void => {
+			usual(text);
+			text.made = { at: 1, file: 'facit.xml' };
+		};
 
 		it('for a line of the page, which is there still', async () => {
-			await compare(usual);
+			await compare(fromFile);
 			expect(view.compared!.count).toBe(2);
 			take('line-3');
 			expect(page.lines[2]).toMatchObject({ text: 'den hustrun som den', edited: true });
+			expect(page.lines[2].takenFrom).toBe('facit.xml');
 			expect(rows()).toEqual(['fold', 'other-2', 'line-3', 'line-4']);
 			expect(view.compared!.count).toBe(1);
 			view.goBack('undo');
@@ -859,10 +864,11 @@ describe('beside another one of the page’s texts', () => {
 		});
 
 		it('for a line that the page has not, which is chosen then if it was before', async () => {
-			await compare(usual);
+			await compare(fromFile);
 			view.stepApart(1);
 			take('other-2');
 			expect(page.groups[1].lineIds).toEqual([2, 6, 3]);
+			expect(page.lines.find(({ id }) => id === 6)?.takenFrom).toBe('facit.xml');
 			expect([view.chosenPair, focus.chosenLine]).toEqual(['line-6', 6]);
 			expect(rows()).toEqual(['fold', 'line-6', 'line-3', 'line-4']);
 			expect(view.goBack('undo')).toBeNull();
