@@ -101,39 +101,52 @@ function widthOf(text: string): number {
 const TABLE_TEXT = 20;
 const SIDE = 100;
 const PADDING = 2 * SIDE + 30;
-/** A column is at most so wide if others need room too, and a word counts at most as so wide. */
+/** A column is at most so wide while others need room too, and a word counts at most as so wide. */
 const MOST_WIDE = 2_800;
 const MOST_WORD = 1_700;
 
-/** How wide a table's columns are if each text has one line, and how narrow they can be without breaking a word. */
-function needsOf(rows: readonly (readonly string[])[]): { wide: number; least: number }[] {
+/** How wide each column of a table would be. */
+interface Needs {
+	/** With each of its texts in one line. */
+	whole: number[];
+	/** The same, within what is fair to the others. */
+	fair: number[];
+	/** Without breaking a word. */
+	least: number[];
+}
+
+function needsOf(rows: readonly (readonly string[])[]): Needs {
 	const widest = (texts: readonly string[]) =>
 		texts.reduce((most, text) => Math.max(most, widthOf(text)), 100);
-	return rows[0]!.map((_, c) => {
+	const columns = rows[0]!.map((_, c) => {
 		const texts = rows.map((row) => row[c]!);
-		const words = texts.flatMap((text) => text.split(/\s+/));
-		return {
-			wide: Math.min(widest(texts), MOST_WIDE) + PADDING,
-			least: Math.min(widest(words), MOST_WORD) + PADDING,
-		};
+		return { text: widest(texts), word: widest(texts.flatMap((text) => text.split(/\s+/))) };
 	});
+	return {
+		whole: columns.map(({ text }) => text + PADDING),
+		fair: columns.map(({ text }) => Math.min(text, MOST_WIDE) + PADDING),
+		least: columns.map(({ word }) => Math.min(word, MOST_WORD) + PADDING),
+	};
 }
 
 const sum = (all: readonly number[]): number => all.reduce((whole, part) => whole + part, 0);
 
-/** The widths of a table's columns in `room`: what is missing is taken from those that have more than a word. */
+/** The widths of a table's columns in `room`. Those with long texts give what is missing, and get what is left. */
 function widthsOf(rows: readonly (readonly string[])[], room: number): number[] {
-	const needs = needsOf(rows);
-	const [wide, least] = [sum(needs.map((need) => need.wide)), sum(needs.map((need) => need.least))];
-	if (wide <= room) return needs.map((need) => need.wide);
-	if (least >= room) return needs.map((need) => Math.floor((need.least * room) / least));
-	const share = (room - least) / (wide - least);
-	return needs.map((need) => Math.floor(need.least + (need.wide - need.least) * share));
+	const { whole, fair, least } = needsOf(rows);
+	const between = (narrow: readonly number[], wide: readonly number[]) => {
+		const share = (room - sum(narrow)) / (sum(wide) - sum(narrow));
+		return narrow.map((width, c) => Math.floor(width + (wide[c]! - width) * share));
+	};
+	if (sum(whole) <= room) return whole;
+	if (sum(fair) <= room) return between(fair, whole);
+	if (sum(least) < room) return between(least, fair);
+	return least.map((width) => Math.floor((width * room) / sum(least)));
 }
 
 /** On an upright sheet hardly any of its columns could have more than a word in a line. */
 const isWide = (part: DocumentPart): boolean =>
-	part.kind === 'table' && sum(needsOf(part.rows).map(({ least }) => least)) > 0.75 * roomOn(false);
+	part.kind === 'table' && sum(needsOf(part.rows).least) > 0.75 * roomOn(false);
 
 const textOf = (line: string): string =>
 	line

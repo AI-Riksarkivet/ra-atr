@@ -355,6 +355,25 @@ describe('a Word file', () => {
 		expect(widths[0]).toBeGreaterThan(811);
 		expect(widths[0]).toBeLessThan(1100);
 	});
+	it('gives the room that is left to the columns with long texts, the longer the more', async () => {
+		const long = 'En lång anteckning om hvad som sades vid tinget den dagen, och af hvem. ';
+		const widthsOf = async (...row: string[]) => {
+			const { body } = await bodyOf([page('4', ['Table', row.join('\t')])]);
+			return all(body, 'gridCol').map(({ attributes }) => Number(attributes.w));
+		};
+		const [nr, note] = await widthsOf('12', long.repeat(4));
+		// An upright sheet with its margins has 9638, and nobody else needs it.
+		expect(nr).toBeLessThan(500);
+		expect(nr! + note!).toBeGreaterThan(0.99 * 9638);
+		expect(nr! + note!).toBeLessThanOrEqual(9638);
+		const [, more, less] = await widthsOf('12', long.repeat(6), long.repeat(3));
+		expect(more! / less!).toBeGreaterThan(1.2);
+		expect(less).toBeGreaterThan(3000);
+		// A text that has one line in less room than that keeps it.
+		const [, one] = await widthsOf('12', long);
+		expect(one).toBeLessThan(0.75 * 9638);
+		expect(one).toBeGreaterThan(0.4 * 9638);
+	});
 	it('makes all columns narrower where not even their words have room', async () => {
 		const row = [...Array.from({ length: 62 }, () => 'Summa'), 'En lång anteckning om tinget'];
 		const { body } = await bodyOf([page('4', ['Table', row.join('\t')])]);

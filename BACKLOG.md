@@ -11,7 +11,7 @@ What we intend to add to ra-atr, and why.
 
 To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
 finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
-entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-181, RA-241, RA-314 and
+entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-182, RA-241, RA-314 and
 RA-415.
 
 ## Status
@@ -24,7 +24,7 @@ As of 28 December 2026.
 
 | | What | Status |
 |---|---|---|
-| 1 | [What testing has found](#1-what-testing-has-found-ra-313) | **In progress** since 28 December: the worst are mended, five are left |
+| 1 | [What testing has found](#1-what-testing-has-found-ra-313) | **In progress** since 28 December: the worst are mended, four are left |
 | 2 | [A test that uses the app at every change](#2-a-test-that-uses-the-app-at-every-change-ra-301) | Prepared: some fifty walks through the app are written, and have to become tests that run on GitHub |
 | 3 | [Lines that can be written, split and joined](#3-lines-that-can-be-written-split-and-joined-ra-130) | Not begun |
 | 4 | [The kind of a region, and the order of reading](#4-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Not begun |
@@ -78,8 +78,6 @@ new uses for what is read (6 to 8), and what saves time or reaches more pictures
 On 28 December 2026 the whole app was gone through twice in a browser, as people use it and as they should not. The
 worst of what came up is mended. What is left, worst first:
 
-- **In a Word file** empty rows of a table are missing, a column with long text stays narrow, and text that runs from
-  right to left is not marked as such.
 - **The preview of an export** shows the first of several pages, and does not say that more follow.
 - **Two files in a ZIP** whose names differ only in capitals become one on Windows and on a Mac.
 - **The whole address of a server's API** (`…/v1/chat/completions`) is not understood.
@@ -328,6 +326,7 @@ None of these has been begun.
 | RA-174 | Personal data can be blacked out before a page is passed on | A volume can hold what not everybody may see | Words that a person picks are covered in the picture and left out of the text of an export, and the volume keeps both |
 | RA-175 | A person can leave a note at a line or a page | A doubt or a find cannot be written down where it belongs | The note is in the saved volume and in TEI, and the gallery shows which pages have one |
 | RA-176 | Letters that no keyboard has can be written | `ſ`, `ꝑ` and `ā` have to be copied from somewhere else | The field for a line offers such letters, and those that a person adds |
+| RA-181 | Text that runs from right to left is shown and written so | The model for print reads Hebrew and Arabic, but here their lines begin at the left, and a full stop stands at the wrong end | The lines, the field for one, the tables and the comparison run as the text does, and a Word file says of such a text that it does |
 | RA-177 | ra-atr finds where a new document begins in a volume | A volume often holds many letters or cases, and the gallery shows nothing but pages | The gallery shows the pages of each together, and a person can move where one begins |
 | RA-134 | ra-atr can be used where huggingface.co cannot be reached | The models come from there, and without them the app needs a server to read | They are taken from an address that the site's operator names, or from files that a person chooses |
 | RA-212 | The line models can be read with on a server | On the processor a page takes them minutes, and vLLM cannot run them | An application behind Ray Serve finds regions with RTMDet and lines with YOLO, reads them with TrOCR, and answers in the workbench's model protocol. ra-atr reads a page there and shows each line in its place. **Waits for D-7** |
