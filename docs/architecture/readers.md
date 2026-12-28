@@ -151,6 +151,8 @@ comes of it.
 
 - Every reading is recorded on the page (`reads`): the whole page, or a region that a person drew, which is cut out and read as
   a page of its own.
+- **A small region is laid on a blank sheet** of a page's shape (`sheetRound` in `reader-size.ts`). The page readers know whole
+  pages only, and often write a line twice that fills their picture. Other models, and tables, get the region alone.
 - **A region that a person drew has two rectangles**: the frame, and the box that the model drew round the text in it. The page
   shows the box. Read again it is in the frame, because a box can leave out what the model passed over.
 - **A region replaces the lines that stand in it** (`engine/regions.ts`). Where no word has a place, as from some servers, the

@@ -38,6 +38,8 @@ export interface BlockReader {
 	 * words of their own. What a server has under a name that tells nothing is known once it has read.
 	 */
 	ownPrompt?(): OwnPrompt | undefined;
+	/** Whether it is a page reader of this project, which knows whole pages only. Unset: it is none. */
+	isOurs?(signal: AbortSignal): Promise<boolean>;
 	read(
 		image: Blob,
 		options: {
@@ -68,10 +70,7 @@ export interface BlockAnswer {
 
 /** A model on a server. */
 export interface EndpointReader extends BlockReader {
-	/**
-	 * Whether it is a page reader of this project. Where its name does not say so, the server is asked, unless a page has
-	 * been read by then.
-	 */
+	/** Where its name does not say so, the server is asked, unless a page has been read by then. */
 	isOurs(signal: AbortSignal): Promise<boolean>;
 }
 

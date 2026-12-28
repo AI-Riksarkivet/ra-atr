@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { gridOf } from '@ra-atr/reading/preprocess';
-import { CPU_MAX_PATCHES, sideWithin } from './reader-size';
+import { gridOf, resizeTarget } from '@ra-atr/reading/preprocess';
+import { CPU_MAX_PATCHES, sheetRound, sideWithin } from './reader-size';
+import type { Rect } from './types.ts';
 
 const patchesAt = (width: number, height: number, side: number) => {
 	const longer = Math.max(width, height);
@@ -34,5 +35,49 @@ describe('sideWithin', () => {
 		const side = sideWithin(1511, 2413, CPU_MAX_PATCHES);
 		expect(side).toBeLessThanOrEqual(1280);
 		expect(side).toBeGreaterThanOrEqual(1024);
+	});
+});
+
+describe('the sheet round a part of a page', () => {
+	const patches = ({ w, h }: Rect) => patchesAt(w, h, 0);
+
+	it.each<[string, Rect]>([
+		['a word', { x: 300, y: 500, w: 90, h: 60 }],
+		['a line', { x: 140, y: 223, w: 1361, h: 140 }],
+		['a column', { x: 20, y: 100, w: 200, h: 1900 }],
+		['a line of a large scan', { x: 700, y: 900, w: 3900, h: 260 }],
+		['a column of one', { x: 700, y: 900, w: 500, h: 5000 }],
+	])('is as large as the processor takes, with %s in its middle', (_, part) => {
+		const sheet = sheetRound(part);
+		expect(sheet.x + sheet.w / 2).toBeCloseTo(part.x + part.w / 2, -1);
+		expect(sheet.y + sheet.h / 2).toBeCloseTo(part.y + part.h / 2, -1);
+		expect(sheet.w).toBeGreaterThanOrEqual(part.w);
+		expect(sheet.h).toBeGreaterThanOrEqual(part.h);
+		expect(patches(sheet)).toBeLessThanOrEqual(CPU_MAX_PATCHES);
+		expect(patches(sheet)).toBeGreaterThan(0.9 * CPU_MAX_PATCHES);
+		expect(Object.values(sheet).every(Number.isInteger)).toBe(true);
+	});
+
+	it('is higher than wide, as a page is, where the part leaves room for that', () => {
+		const { w, h } = sheetRound({ x: 300, y: 500, w: 400, h: 60 });
+		expect(h / w).toBeGreaterThan(1.1);
+		expect(h / w).toBeLessThan(1.4);
+	});
+
+	it('does not have the part read any smaller than without it', () => {
+		for (const part of [
+			{ x: 0, y: 0, w: 1361, h: 140 },
+			{ x: 0, y: 0, w: 4000, h: 300 },
+			{ x: 0, y: 0, w: 300, h: 4000 },
+		]) {
+			const [without] = [resizeTarget(part.h, part.w)[1] / part.w];
+			const sheet = sheetRound(part);
+			expect(resizeTarget(sheet.h, sheet.w)[1] / sheet.w).toBeCloseTo(without, 2);
+		}
+	});
+
+	it('is nothing but the part where that is as large already', () => {
+		const half = { x: 0, y: 0, w: 1511, h: 1200 };
+		expect(sheetRound(half)).toEqual(half);
 	});
 });

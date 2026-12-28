@@ -27,7 +27,6 @@ const doc = (): ImageDocument => ({
 	groupCounter: 0,
 });
 
-const SIZE = { width: 1000, height: 2000 };
 const WHOLE = { x: 0, y: 0, w: 1000, h: 2000 };
 
 const block = (x1: number, y1: number, text: string, x2: number, y2: number, cls: string) =>
@@ -38,7 +37,7 @@ describe('applyBlocks', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
 		const raw = block(0.1, 0.2, 'Kära Syster\noch Svåger', 0.6, 0.3, 'Text');
-		applyBlocks(d, read.id, writtenIn(raw), SIZE);
+		applyBlocks(d, read.id, writtenIn(raw));
 
 		expect(d.groups).toHaveLength(1);
 		const [group] = d.groups;
@@ -58,19 +57,19 @@ describe('applyBlocks', () => {
 	it('keeps line ids while a block streams, and names it only once it has closed', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
-		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.2>Kära'), SIZE);
+		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.2>Kära'));
 		expect(d.groups[0].name).toBe(OPEN_BLOCK_NAME);
 		expect(d.groups[0].rect).toBeUndefined();
 		expect(d.lines).toHaveLength(1);
 		expect(d.lines[0].complete).toBe(false);
 		const firstId = d.lines[0].id;
 
-		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.2>Kära Syster\noch'), SIZE);
+		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.2>Kära Syster\noch'));
 		expect(d.lines.map((l) => l.text)).toEqual(['Kära Syster', 'och']);
 		expect(d.lines[0].id).toBe(firstId);
 
 		const closed = block(0.1, 0.2, 'Kära Syster\noch Svåger', 0.6, 0.3, 'Title');
-		applyBlocks(d, read.id, writtenIn(closed), SIZE);
+		applyBlocks(d, read.id, writtenIn(closed));
 		expect(d.groups).toHaveLength(1);
 		expect(d.groups[0].name).toBe('Title 1');
 		expect(d.lines[0].id).toBe(firstId);
@@ -81,9 +80,9 @@ describe('applyBlocks', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
 		const first = block(0.1, 0.1, 'forsta', 0.5, 0.2, 'Text');
-		applyBlocks(d, read.id, writtenIn(first), SIZE);
+		applyBlocks(d, read.id, writtenIn(first));
 		d.lines[0].text = 'första';
-		applyBlocks(d, read.id, writtenIn(`${first}<x_0.1><y_0.5>andra`), SIZE);
+		applyBlocks(d, read.id, writtenIn(`${first}<x_0.1><y_0.5>andra`));
 		expect(d.lines.map((l) => l.text)).toEqual(['första', 'andra']);
 		expect(d.groups).toHaveLength(2);
 	});
@@ -92,17 +91,17 @@ describe('applyBlocks', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
 		const open: Block = { cls: 'Title', box: [0.1, 0.2, 0.6, 0.3], isOpen: true, lines: ['Kära'] };
-		applyBlocks(d, read.id, [open], SIZE);
+		applyBlocks(d, read.id, [open]);
 		const rect = { x: 100, y: 400, w: 500, h: 200 };
 		expect(d.groups).toMatchObject([{ name: 'Title 1', blockClass: 'Title', rect }]);
 		expect(d.lines).toMatchObject([{ text: 'Kära', complete: false, bbox: rect }]);
 		const before = d.groups[0].rect;
 		d.groups[0].name = 'Adress';
-		applyBlocks(d, read.id, [{ ...open, lines: ['Kära Syster', 'och'] }], SIZE);
+		applyBlocks(d, read.id, [{ ...open, lines: ['Kära Syster', 'och'] }]);
 		expect(d.lines.map(({ text }) => text)).toEqual(['Kära Syster', 'och']);
 		expect(d.groups[0].rect).toBe(before);
 		// The name that a person gives it meanwhile stays.
-		applyBlocks(d, read.id, [{ ...open, isOpen: false, lines: ['Kära Syster', 'och'] }], SIZE);
+		applyBlocks(d, read.id, [{ ...open, isOpen: false, lines: ['Kära Syster', 'och'] }]);
 		expect(d.groups[0].name).toBe('Adress');
 		expect(d.lines.every(({ complete }) => complete)).toBe(true);
 	});
@@ -110,7 +109,7 @@ describe('applyBlocks', () => {
 	it('writes the blocks of a model that never says where they are, and closes them alike', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
-		applyBlocks(d, read.id, writtenIn('# Protokoll\n\nNärvar'), SIZE);
+		applyBlocks(d, read.id, writtenIn('# Protokoll\n\nNärvar'));
 		expect(d.groups).toMatchObject([
 			{ name: 'Title 1', blockClass: 'Title' },
 			{ name: 'Text 2', blockClass: 'Text' },
@@ -118,7 +117,7 @@ describe('applyBlocks', () => {
 		expect(d.lines.map(({ complete }) => complete)).toEqual([true, false]);
 		d.lines[0].text = 'Protocoll';
 		const all = writtenIn('# Protokoll\n\nNärvarande', { finish: 'stop' });
-		applyBlocks(d, read.id, all, SIZE);
+		applyBlocks(d, read.id, all);
 		finishRead(d, read.id, { status: 'done' });
 		expect(d.lines).toMatchObject([
 			{ text: 'Protocoll', complete: true },
@@ -131,9 +130,9 @@ describe('applyBlocks', () => {
 	it('calls a block what it turns out to be', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
-		applyBlocks(d, read.id, writtenIn('1. Ett'), SIZE);
+		applyBlocks(d, read.id, writtenIn('1. Ett'));
 		expect(d.groups).toMatchObject([{ name: 'Text 1', blockClass: 'Text' }]);
-		applyBlocks(d, read.id, writtenIn('1. Ett\n2. Två'), SIZE);
+		applyBlocks(d, read.id, writtenIn('1. Ett\n2. Två'));
 		expect(d.groups).toMatchObject([{ name: 'List-item 1', blockClass: 'List-item' }]);
 	});
 
@@ -141,7 +140,7 @@ describe('applyBlocks', () => {
 		const d = doc();
 		const read = beginRead(d, { x: 200, y: 1000, w: 400, h: 600 }, false);
 		const raw = block(0.25, 0.5, 'rad', 0.75, 1, 'Text');
-		applyBlocks(d, read.id, writtenIn(raw), { width: 400, height: 600 });
+		applyBlocks(d, read.id, writtenIn(raw));
 		expect(d.groups[0].rect).toEqual({ x: 300, y: 1300, w: 200, h: 300 });
 	});
 
@@ -155,7 +154,7 @@ describe('applyBlocks', () => {
 		const two = [0.1, 0.5].map((y) => block(0.1, y, 'rad', 0.5, y + 0.1, 'Text')).join('');
 		for (const gap of ['above', 'below', undefined, 'gone']) {
 			Object.assign(d, { gap });
-			applyBlocks(d, beginRead(d, WHOLE, false).id, writtenIn(two), SIZE);
+			applyBlocks(d, beginRead(d, WHOLE, false).id, writtenIn(two));
 		}
 		const [first, second, third, fourth] = [1, 3, 5, 7].map((n) =>
 			[n, n + 1].map((n) => `group-${n}`),
@@ -168,12 +167,12 @@ describe('applyBlocks', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
 		const first = block(0.1, 0.1, 'ett', 0.5, 0.2, 'Text');
-		applyBlocks(d, read.id, writtenIn(`${first}<x_0.1><y_0.1>ett`), SIZE);
+		applyBlocks(d, read.id, writtenIn(`${first}<x_0.1><y_0.1>ett`));
 		expect(d.groups).toHaveLength(2);
 		// It was the same block once more.
-		applyBlocks(d, read.id, writtenIn(first), SIZE);
+		applyBlocks(d, read.id, writtenIn(first));
 		expect(d.groups).toHaveLength(1);
-		applyBlocks(d, read.id, writtenIn(`${first}<x_0.1><y_0.5>två`), SIZE);
+		applyBlocks(d, read.id, writtenIn(`${first}<x_0.1><y_0.5>två`));
 		expect(d.lines.map(({ text }) => text)).toEqual(['ett', 'två']);
 	});
 
@@ -181,20 +180,20 @@ describe('applyBlocks', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
 		const first = block(0.1, 0.1, 'ett', 0.5, 0.2, 'Text');
-		applyBlocks(d, read.id, writtenIn(first), SIZE);
+		applyBlocks(d, read.id, writtenIn(first));
 		removeGroups(d, [d.groups[0].id]);
-		applyBlocks(d, read.id, writtenIn(`${first}<x_0.1><y_0.5>två`), SIZE);
+		applyBlocks(d, read.id, writtenIn(`${first}<x_0.1><y_0.5>två`));
 		expect(d.lines.map((l) => l.text)).toEqual(['två']);
 		// Also one that is still being written.
 		removeGroups(d, [d.groups[0].id]);
-		applyBlocks(d, read.id, writtenIn(`${first}<x_0.1><y_0.5>två tre`), SIZE);
+		applyBlocks(d, read.id, writtenIn(`${first}<x_0.1><y_0.5>två tre`));
 		expect(d.lines).toEqual([]);
 	});
 
 	it('writes only what is new', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
-		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.2>ett\ntv'), SIZE);
+		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.2>ett\ntv'));
 		const before = {
 			bbox: d.lines[0].bbox,
 			lineIds: d.groups[0].lineIds,
@@ -202,7 +201,7 @@ describe('applyBlocks', () => {
 			lines: d.lines,
 			groups: d.groups,
 		};
-		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.2>ett\ntvå'), SIZE);
+		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.2>ett\ntvå'));
 		expect(d.lines[1].text).toBe('två');
 		expect(d.lines[0].bbox).toBe(before.bbox);
 		expect(d.groups[0].lineIds).toBe(before.lineIds);
@@ -214,8 +213,8 @@ describe('applyBlocks', () => {
 	it('removes a line that the text no longer has', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
-		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.2>a\nb'), SIZE);
-		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.2>a'), SIZE);
+		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.2>a\nb'));
+		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.2>a'));
 		expect(d.lines.map((l) => l.text)).toEqual(['a']);
 		expect(d.groups[0].lineIds).toEqual([d.lines[0].id]);
 	});
@@ -278,9 +277,45 @@ describe('the first letters of an answer', () => {
 		] as const) {
 			const read = beginRead(d, WHOLE, true);
 			for (let n = step; n < lettersIn(written) + step; n += step)
-				applyBlocks(d, read.id, firstOf(written, n), SIZE);
+				applyBlocks(d, read.id, firstOf(written, n));
 		}
 		expect(slowly).toEqual(atOnce);
+	});
+});
+
+describe('a part of a page that the model was shown on a larger sheet', () => {
+	const part = { x: 200, y: 1000, w: 400, h: 100 };
+	/** It lies 50 pixels from the sheet's left edge and 200 from its upper one. */
+	const sheet = { x: 150, y: 800, w: 500, h: 1000 };
+	const read = (d: ImageDocument) => beginRead(d, part, false).id;
+
+	it('has its text where that stands on the page', () => {
+		const d = doc();
+		applyBlocks(d, read(d), writtenIn(block(0.2, 0.22, 'Kära', 0.8, 0.28, 'Text')), sheet);
+		expect(d.groups[0].rect).toEqual({ x: 250, y: 1020, w: 300, h: 60 });
+	});
+
+	it('has nothing of it where the sheet is blank', () => {
+		const d = doc();
+		const id = read(d);
+		const all = block(0, 0, 'Kära', 1, 1, 'Text') + block(0.5, 0.6, 'Syster', 0.9, 0.7, 'Text');
+		applyBlocks(d, id, writtenIn(all), sheet);
+		// The second is told to stand below the part: all that can be said is that it is no higher than its lower edge.
+		expect(d.groups.map(({ rect }) => rect)).toEqual([part, { x: 400, y: 1100, w: 200, h: 1 }]);
+		const word = { block: 0, line: 0, certainty: 1 };
+		const looked = {
+			spot: [64, 16] as [number, number],
+			at: Float32Array.of(10, 210, 1, 60, 190, 1, 60, 210, 0.5, 449, 299, 0.25),
+		};
+		applyWords(d, id, [{ ...word, text: 'Kära', box: [40, 190, 100, 230], looked }], sheet);
+		expect(d.lines[0].words).toEqual([
+			{
+				text: 'Kära',
+				bbox: { x: 200, y: 1000, w: 50, h: 30 },
+				certainty: 1,
+				looked: { spot: [64, 16], at: Float32Array.of(210, 1010, 0.5, 599, 1099, 0.25) },
+			},
+		]);
 	});
 });
 
@@ -306,7 +341,7 @@ describe('applyWords', () => {
 	it('puts the words of a whole page on the lines they are in', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
-		applyBlocks(d, read.id, writtenIn(raw), SIZE);
+		applyBlocks(d, read.id, writtenIn(raw));
 		applyWords(d, read.id, words);
 		expect(d.lines.map((l) => l.words?.map((w) => w.text))).toEqual([
 			['Titel'],
@@ -323,7 +358,7 @@ describe('applyWords', () => {
 	it('says how sure the model was of a line and its words, whether or not it says where they are', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
-		applyBlocks(d, read.id, writtenIn(raw), SIZE);
+		applyBlocks(d, read.id, writtenIn(raw));
 		const placeless = words.map((w, i) => ({ ...w, box: undefined, certainty: 1 - i / 10 }));
 		applyWords(d, read.id, placeless);
 		expect(d.lines[1].words).toEqual([
@@ -336,7 +371,7 @@ describe('applyWords', () => {
 	it('moves the words of a region read to where the region lies', () => {
 		const d = doc();
 		const read = beginRead(d, { x: 200, y: 1000, w: 400, h: 600 }, false);
-		applyBlocks(d, read.id, writtenIn(raw), { width: 400, height: 600 });
+		applyBlocks(d, read.id, writtenIn(raw));
 		applyWords(d, read.id, words);
 		expect(d.lines[1].words![1].bbox).toEqual({ x: 260, y: 1100, w: 70, h: 32 });
 	});
@@ -344,9 +379,9 @@ describe('applyWords', () => {
 	it('leaves out the words that were corrected or deleted meanwhile, and touches no other read', () => {
 		const d = doc();
 		const other = beginRead(d, { x: 0, y: 1500, w: 100, h: 100 }, false);
-		applyBlocks(d, other.id, writtenIn(raw), { width: 100, height: 100 });
+		applyBlocks(d, other.id, writtenIn(raw));
 		const read = beginRead(d, WHOLE, true);
-		applyBlocks(d, read.id, writtenIn(raw), SIZE);
+		applyBlocks(d, read.id, writtenIn(raw));
 		removeGroups(d, [d.groups[2].id]);
 		d.lines.find((l) => l.id === d.groups[2].lineIds[0])!.text = 'Käre Broder';
 		applyWords(d, read.id, words);
@@ -365,7 +400,7 @@ describe('finishRead', () => {
 	it('keeps the text of a block that never closed, as finished lines', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
-		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.2>halv'), SIZE);
+		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.2>halv'));
 		finishRead(d, read.id, { status: 'stopped' });
 		expect(d.reads?.[0].status).toBe('stopped');
 		expect(d.lines[0]).toMatchObject({ text: 'halv', complete: true });
@@ -377,15 +412,15 @@ describe('finishRead', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
 		const table = '<x_0.1><y_0.1>\\begin{tabular}{cc}\nett & två';
-		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.1>\\begin{tabular}'), SIZE);
+		applyBlocks(d, read.id, writtenIn('<x_0.1><y_0.1>\\begin{tabular}'));
 		expect(d.groups[0].blockClass).toBeUndefined();
-		applyBlocks(d, read.id, writtenIn(table), SIZE);
+		applyBlocks(d, read.id, writtenIn(table));
 		expect(d.groups[0].blockClass).toBe('Table');
 		const closed = doc();
-		applyBlocks(d, read.id, writtenIn(`${table}<x_0.5><y_0.5><class_Table>`), SIZE);
+		applyBlocks(d, read.id, writtenIn(`${table}<x_0.5><y_0.5><class_Table>`));
 		expect(d.groups[0]).toMatchObject({ name: 'Table 1', blockClass: 'Table' });
 		const other = beginRead(closed, WHOLE, true);
-		applyBlocks(closed, other.id, writtenIn(table), SIZE);
+		applyBlocks(closed, other.id, writtenIn(table));
 		finishRead(closed, other.id, { status: 'incomplete' });
 		expect(closed.groups[0]).toMatchObject({ name: 'Table 1', blockClass: 'Table' });
 	});
@@ -394,21 +429,21 @@ describe('finishRead', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, false, [], { asTable: true });
 		const table = '<x_0.1><y_0.1>\\begin{tabular}{cc}\nett & två\\\\\ntre & fyra';
-		applyBlocks(d, read.id, writtenIn(table), SIZE);
+		applyBlocks(d, read.id, writtenIn(table));
 		finishRead(d, read.id, { status: 'incomplete' });
 		expect(d.groups[0]).toMatchObject({ name: 'Table 1', blockClass: 'Table' });
 		expect(d.lines.map(({ text }) => text)).toEqual(['ett\ttvå', 'tre\tfyra']);
 		// Its first cell alone does not look like one.
 		const begun = doc();
 		const first = beginRead(begun, WHOLE, false, [], { asTable: true });
-		applyBlocks(begun, first.id, writtenIn('<x_0.1><y_0.1>\\begin{tabular}{cc}\nett'), SIZE);
+		applyBlocks(begun, first.id, writtenIn('<x_0.1><y_0.1>\\begin{tabular}{cc}\nett'));
 		finishRead(begun, first.id, { status: 'incomplete' });
 		expect(begun.groups[0]).toMatchObject({ name: 'Table 1', blockClass: 'Table' });
 		// What comes after it may be anything.
 		const other = doc();
 		const more = beginRead(other, WHOLE, false, [], { asTable: true });
 		const below = `${block(0, 0, 'ett', 1, 0.5, 'Table')}<x_0.1><y_0.6>Summa`;
-		applyBlocks(other, more.id, writtenIn(below), SIZE);
+		applyBlocks(other, more.id, writtenIn(below));
 		finishRead(other, more.id, { status: 'incomplete' });
 		expect(other.groups.map(({ blockClass }) => blockClass)).toEqual(['Table', 'Text']);
 	});
@@ -417,7 +452,7 @@ describe('finishRead', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
 		const raw = `${block(0.1, 0.1, 'hel', 0.5, 0.2, 'Title')}<x_0.1><y_0.2>halv`;
-		applyBlocks(d, read.id, writtenIn(raw), SIZE);
+		applyBlocks(d, read.id, writtenIn(raw));
 		finishRead(d, read.id, { status: 'done' });
 		expect(d.reads?.[0].status).toBe('incomplete');
 		expect(d.groups.map(({ name }) => name)).toEqual(['Title 1', 'Text 2']);
@@ -428,12 +463,12 @@ describe('finishRead', () => {
 		const read = beginRead(d, WHOLE, true);
 		const box: Block['box'] = [0.1, 0.2, 0.6, 0.3];
 		const open: Block = { cls: 'Footnote', box, isOpen: true, lines: ['halv'] };
-		applyBlocks(d, read.id, [open], SIZE);
+		applyBlocks(d, read.id, [open]);
 		finishRead(d, read.id, { status: 'stopped' });
 		expect(d.groups).toMatchObject([{ name: 'Footnote 1', rect: { x: 100, w: 500 } }]);
 		expect(d.lines).toMatchObject([{ text: 'halv', complete: true }]);
 		// It is written no more, whatever comes late.
-		applyBlocks(d, read.id, [{ ...open, lines: ['halva'] }], SIZE);
+		applyBlocks(d, read.id, [{ ...open, lines: ['halva'] }]);
 		expect(d.lines[0].text).toBe('halv');
 		expect(d.reads![0]).not.toHaveProperty('open');
 	});
@@ -442,7 +477,7 @@ describe('finishRead', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
 		const raw = `${block(0.1, 0.1, 'hel', 0.5, 0.2, 'Title')}<x_0.1><y_0.2>`;
-		applyBlocks(d, read.id, writtenIn(raw), SIZE);
+		applyBlocks(d, read.id, writtenIn(raw));
 		expect(d.groups).toHaveLength(2);
 		finishRead(d, read.id, { status: 'done' });
 		expect(d.reads?.[0].status).toBe('incomplete');
@@ -454,7 +489,7 @@ describe('removeGroups', () => {
 	it('forgets a read whose last group is removed', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
-		applyBlocks(d, read.id, writtenIn(block(0, 0, 'x', 1, 1, 'Text')), SIZE);
+		applyBlocks(d, read.id, writtenIn(block(0, 0, 'x', 1, 1, 'Text')));
 		finishRead(d, read.id, { status: 'done' });
 		removeGroups(d, [d.groups[0].id]);
 		expect(d.reads).toEqual([]);
@@ -466,7 +501,7 @@ describe('a read that failed', () => {
 	it('stays when another block is deleted, and goes when the user starts something new', () => {
 		const d = doc();
 		const ok = beginRead(d, WHOLE, true);
-		applyBlocks(d, ok.id, writtenIn(block(0, 0, 'x', 1, 1, 'Text')), SIZE);
+		applyBlocks(d, ok.id, writtenIn(block(0, 0, 'x', 1, 1, 'Text')));
 		finishRead(d, ok.id, { status: 'done' });
 		const rect = { x: 0, y: 0, w: 10, h: 10 };
 		const failed = beginRead(d, rect, false);
@@ -482,7 +517,7 @@ describe('a read that failed', () => {
 	it('is repeated at the size the user asked for', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true, [], { requestedSide: 1280 });
-		applyBlocks(d, read.id, writtenIn(block(0, 0, 'x', 1, 1, 'Text')), SIZE);
+		applyBlocks(d, read.id, writtenIn(block(0, 0, 'x', 1, 1, 'Text')));
 		finishRead(d, read.id, { status: 'done', scaledTo: 1280 });
 		expect(rereadPlan(d, { width: 1000, height: 2000 })[0].maxSide).toBe(1280);
 	});
@@ -494,7 +529,7 @@ describe('rereadPlan', () => {
 	it('reads the whole page again when the page has no region reads', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
-		applyBlocks(d, read.id, writtenIn(block(0, 0, 'x', 1, 1, 'Text')), SIZE);
+		applyBlocks(d, read.id, writtenIn(block(0, 0, 'x', 1, 1, 'Text')));
 		finishRead(d, read.id, { status: 'done' });
 		expect(rereadPlan(d, image)).toEqual([
 			{ rect: WHOLE, whole: true, replaces: [d.groups[0].id], maxSide: undefined },
@@ -505,8 +540,7 @@ describe('rereadPlan', () => {
 	function drawn(d: ImageDocument, at: number[]): PageRead[] {
 		return at.map((y) => {
 			const read = beginRead(d, { x: 0, y, w: 500, h: 500 }, false, [], { requestedSide: 400 + y });
-			const size = { width: 500, height: 500 };
-			applyBlocks(d, read.id, writtenIn(block(0, 0, 'y', 1, 1, 'Text')), size);
+			applyBlocks(d, read.id, writtenIn(block(0, 0, 'y', 1, 1, 'Text')));
 			finishRead(d, read.id, { status: 'done' });
 			return read;
 		});
@@ -530,7 +564,7 @@ describe('rereadPlan', () => {
 			const raw = classes
 				.map((cls, i) => block(0, i / 2, `${y} ${i}`, 1, (i + 1) / 2, cls))
 				.join('');
-			applyBlocks(d, read.id, writtenIn(raw), { width: 500, height: 500 });
+			applyBlocks(d, read.id, writtenIn(raw));
 			finishRead(d, read.id, { status: 'done' });
 		};
 		readAs(0, ['Text']);
@@ -545,7 +579,7 @@ describe('rereadPlan', () => {
 	it('reads the whole page again where a region was read in one that was read so', () => {
 		const d = doc();
 		const whole = beginRead(d, WHOLE, true);
-		applyBlocks(d, whole.id, writtenIn(block(0, 0, 'x', 1, 0.1, 'Text')), SIZE);
+		applyBlocks(d, whole.id, writtenIn(block(0, 0, 'x', 1, 0.1, 'Text')));
 		finishRead(d, whole.id, { status: 'done' });
 		drawn(d, [1000]);
 		const replaces = d.groups.map(({ id }) => id);
@@ -558,7 +592,7 @@ describe('rereadPlan', () => {
 		const d = doc();
 		const read = beginRead(d, { x: 0, y: 0, w: 500, h: 1000 }, false);
 		const raw = block(0, 0, 'x', 1, 0.1, 'Text') + block(0, 0.5, 'y', 1, 1, 'Text');
-		applyBlocks(d, read.id, writtenIn(raw), { width: 500, height: 1000 });
+		applyBlocks(d, read.id, writtenIn(raw));
 		finishRead(d, read.id, { status: 'done' });
 		expect(rereadPlan(d, image)).toMatchObject([{ rect: read.rect }]);
 		const [first, second] = d.groups;
@@ -573,7 +607,7 @@ describe('rereadPlan', () => {
 		const d = doc();
 		const read = beginRead(d, WHOLE, true);
 		const raw = block(0, 0, 'x', 1, 0.1, 'Text') + block(0, 0.5, 'y', 1, 1, 'Text');
-		applyBlocks(d, read.id, writtenIn(raw), SIZE);
+		applyBlocks(d, read.id, writtenIn(raw));
 		finishRead(d, read.id, { status: 'done' });
 		d.groups[0].reshaped = true;
 		expect(rereadPlan(d, image)).toMatchObject([{ whole: true }]);

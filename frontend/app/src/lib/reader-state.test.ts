@@ -4,6 +4,7 @@ import { PAGE_MODELS } from './reader-config.ts';
 import { applyBlocks, beginRead, finishRead } from './reader-document.ts';
 import type { ReaderClient } from './reader/reader.svelte';
 import { PAGE_TOO_LARGE } from './reader/types.ts';
+import { sheetRound } from './reader-size.ts';
 import type { ImageDocument, Rect } from './types.ts';
 
 type Client = Pick<ReaderClient, 'initialize' | 'prepare' | 'read' | 'loaded'>;
@@ -23,7 +24,7 @@ vi.mock('./reader/reader.svelte', () => ({
 	},
 }));
 const { cutOut } = vi.hoisted(() => ({
-	cutOut: vi.fn(async (_: Blob, _at: Rect) => new Blob(['cut'])),
+	cutOut: vi.fn(async (_: Blob, _part: Rect, _sheet: Rect) => new Blob(['cut'])),
 }));
 vi.mock('./library/pictures', () => ({ cutOut }));
 const { PageReaderState } = await import('./reader-state.svelte.ts');
@@ -71,7 +72,7 @@ function pageThere({ regions = [] as Rect[] } = {}) {
 	for (const region of regions) {
 		const { id } = beginRead(rest.page, region, false, [], { model: 'model' });
 		const { blocks } = answer('former');
-		applyBlocks(rest.page, id, blocks, { width: region.w, height: region.h });
+		applyBlocks(rest.page, id, blocks);
 		finishRead(rest.page, id, { status: 'done' });
 	}
 	return rest;
@@ -185,12 +186,8 @@ describe('a region', () => {
 		const { reader, page, read } = pageThere();
 		read.mockResolvedValue(answer('of the region'));
 		await reader.readRegion('page', region, signal, true);
-		expect(cutOut).toHaveBeenCalledExactlyOnceWith(expect.any(Blob), {
-			x: 20,
-			y: 30,
-			w: 40,
-			h: 50,
-		});
+		const alone = { x: 20, y: 30, w: 40, h: 50 };
+		expect(cutOut).toHaveBeenCalledExactlyOnceWith(expect.any(Blob), alone, alone);
 		const [picture, { isRegion, asTable, maxSide }] = read.mock.lastCall!;
 		expect(await picture.text()).toBe('cut');
 		expect({ isRegion, asTable, maxSide }).toEqual({ isRegion: true, asTable: true });
@@ -199,6 +196,64 @@ describe('a region', () => {
 		expect(page.reads).toMatchObject([
 			{ status: 'done', whole: false, asTable: true, model: 'model' },
 		]);
+	});
+
+	it('is shown on a blank sheet to a model that knows only whole pages', async () => {
+		const { reader, page, read } = pageThere();
+		page.imageSize = { width: 1500, height: 2400 };
+		const line = { x: 140, y: 220, w: 1300, h: 140 };
+		const seen: unknown[] = [];
+		read.mockImplementation(async (_, { onWritten, onLooked }) => {
+			const [, , sheet] = cutOut.mock.lastCall!;
+			const [x, y] = [line.x - sheet.x, line.y - sheet.y];
+			const box = [x / sheet.w, y / sheet.h, (x + line.w) / sheet.w, (y + line.h) / sheet.h];
+			const blocks = [{ ...answer('one line').blocks[0], box: box as Block['box'] }];
+			onWritten(blocks);
+			onLooked!({ spot: [64, 16], at: Float32Array.of(x + 30, y + 20, 1) });
+			seen.push(reader.underWay('page')!.looked);
+			return {
+				blocks,
+				finish: 'stop',
+				words: [{ text: 'one', block: 0, line: 0, certainty: 1, box: [x, y, x + 90, y + 50] }],
+			};
+		});
+		const ours: BlockReader = { model: 'model', isOurs: async () => true, read };
+		reader.remote = ours;
+		await reader.readRegion('page', line, signal);
+		const [, part, sheet] = cutOut.mock.lastCall!;
+		expect(part).toEqual(line);
+		expect(sheet).toEqual(sheetRound(line));
+		expect(sheet.h).toBeGreaterThan(4 * line.h);
+		expect(page.reads![0]).toMatchObject({ rect: line, status: 'done' });
+		expect(page.groups[0].rect).toEqual(line);
+		expect(page.lines[0].words![0].bbox).toEqual({ x: 140, y: 220, w: 90, h: 50 });
+		expect(seen).toEqual([[{ spot: [64, 16], at: Float32Array.of(170, 240, 1) }]]);
+
+		// The model in this browser is one of those.
+		reader.remote = null;
+		client.read.mockResolvedValue({ raw: '', finish: 'stop' } as never);
+		await reader.readRegion('page', line, signal);
+		expect(cutOut.mock.lastCall![2]).toEqual(sheet);
+
+		// A table fills what it is read from: its answer is begun for the model at the corner.
+		reader.remote = ours;
+		await reader.readRegion('page', line, signal, true);
+		expect(cutOut.mock.lastCall![2]).toEqual(line);
+		// Any other model is shown the region alone.
+		reader.remote = { ...ours, isOurs: async () => false };
+		await reader.readRegion('page', line, signal);
+		expect(cutOut.mock.lastCall![2]).toEqual(line);
+	});
+
+	it('is not read where the server cannot say what it has', async () => {
+		const { reader, page, read } = pageThere();
+		const isOurs = async () => {
+			throw new EndpointError('unreachable', 'http://localhost');
+		};
+		reader.remote = { model: 'model', isOurs, read };
+		await reader.readRegion('page', region, signal);
+		expect(read).not.toHaveBeenCalled();
+		expect(page.reads).toMatchObject([{ status: 'error' }]);
 	});
 
 	it('is read as far as it lies on the page', async () => {

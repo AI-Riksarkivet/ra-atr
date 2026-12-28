@@ -1,5 +1,6 @@
 /**
- * The page size the reader can take on the CPU.
+ * The size of the picture that a page reader is shown: no larger than the CPU can take, and for a small part of a page
+ * no smaller than the model needs.
  *
  * Without WebGPU the reader runs in WebAssembly, whose memory ends at 4 GB. The CPU pack's vision encoder
  * holds an attention matrix that grows with the square of the page's patches (the fourth power of its
@@ -11,7 +12,8 @@
  * The WebGPU packs have no such limit of their own; the worker checks a page against the GPU's buffers
  * where a pack needs it (`PageTooLarge`).
  */
-import { gridOf } from '@ra-atr/reading/preprocess';
+import { gridOf, PATCH, TARGET_HEIGHT, TARGET_WIDTH } from '@ra-atr/reading/preprocess';
+import type { Rect } from './types';
 
 export const CPU_MAX_PATCHES = 3600;
 
@@ -32,4 +34,39 @@ export function sideWithin(width: number, height: number, maxPatches: number): n
 		if (patches(w, h) <= maxPatches) return side;
 	}
 	return 16;
+}
+
+/** The patches of a row come in fours. */
+const FOUR = 4 * PATCH;
+/** How wide a sheet of so many patches is that has a page's shape, in fours: 896 pixels. */
+const PAGE_WIDE = 14;
+
+/**
+ * The blank sheet that a part of a page is shown on, in the page's pixels; the part itself where that is large enough.
+ *
+ * The page readers know whole pages only, and place all that they see by its share of the picture. Shown a line alone,
+ * they take it for a page that the line fills from top to bottom, and often write it twice. Measured with Swemotron-HTR
+ * on the letter of 1882 among the examples: of its 17 lines, each shown alone, 47 % of the characters came out wrong, and
+ * six lines twice. On such a sheet it was 8 %, and none twice. Halves of ten lines went from 80 to 15 %.
+ *
+ * The smaller the sheet, the less it helps, and the larger, the longer the model looks at it: so it is as large as a page
+ * may be for the CPU. It has the shape of a page, unless the part is wider or higher than that.
+ */
+export function sheetRound(part: Rect): Rect {
+	const { x, y, w, h } = part;
+	/** The part as the model sees it, which is no larger than a page. */
+	const scale = Math.min(1, TARGET_WIDTH / w, TARGET_HEIGHT / h);
+	const [fours, rows] = [Math.ceil((w * scale) / FOUR), Math.ceil((h * scale) / PATCH)];
+	const most = CPU_MAX_PATCHES / 4;
+	if (fours * rows >= most) return part;
+	const wide = Math.max(fours, Math.min(PAGE_WIDE, Math.floor(most / rows)));
+	const high = Math.max(rows, Math.floor(most / wide));
+	const width = Math.max(w, Math.floor((wide * FOUR) / scale));
+	const height = Math.max(h, Math.floor((high * PATCH) / scale));
+	return {
+		x: x - Math.round((width - w) / 2),
+		y: y - Math.round((height - h) / 2),
+		w: width,
+		h: height,
+	};
 }

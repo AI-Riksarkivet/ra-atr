@@ -1,5 +1,5 @@
 /** Pictures as the browser takes them in: their size, small copies, and parts of them. */
-import { partSize, type Part, type Size } from '@ra-atr/document';
+import { partSize, type Part, type Rect, type Size } from '@ra-atr/document';
 import { Halves } from '@ra-atr/page-viewer/halves';
 import { isUpright } from '@ra-atr/reading';
 import { asBlob, type AnyBlob } from '#lib/disk-file.ts';
@@ -147,15 +147,20 @@ export async function partOf(picture: Blob, part: Part): Promise<Blob> {
 	}
 }
 
-/** A cut-out of the picture, as a PNG. */
-export async function cutOut(
-	picture: Blob,
-	{ x, y, w, h }: { x: number; y: number; w: number; h: number },
-): Promise<Blob> {
+/** A cut-out of the picture, as a PNG: alone, or in its place on a larger sheet that is blank round it. */
+export async function cutOut(picture: Blob, part: Rect, sheet: Rect = part): Promise<Blob> {
 	const full = await createImageBitmap(picture);
 	try {
-		const canvas = new OffscreenCanvas(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
-		canvas.getContext('2d')!.drawImage(full, -Math.round(x), -Math.round(y));
+		const [x, y, w, h] = [sheet.x, sheet.y, sheet.w, sheet.h].map(Math.round);
+		const canvas = new OffscreenCanvas(Math.max(1, w), Math.max(1, h));
+		const context = canvas.getContext('2d')!;
+		if (sheet !== part) {
+			context.fillStyle = 'white';
+			context.fillRect(0, 0, w, h);
+			context.rect(part.x - x, part.y - y, part.w, part.h);
+			context.clip();
+		}
+		context.drawImage(full, -x, -y);
 		return await canvas.convertToBlob({ type: 'image/png' });
 	} finally {
 		full.close();

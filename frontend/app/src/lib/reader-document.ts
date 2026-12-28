@@ -134,9 +134,22 @@ export function firstOf(blocks: readonly Block[], letters: number): Block[] {
 export const isSameRect = (a: Rect, b: Rect): boolean =>
 	a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 
+/** As much of a box as lies in a part of the page, in whole pixels; on its edge where that is nothing. */
+function heldIn(part: Rect, [x1, y1, x2, y2]: readonly [number, number, number, number]): Rect {
+	const across = (x: number) => Math.min(Math.max(x, part.x), part.x + part.w);
+	const down = (y: number) => Math.min(Math.max(y, part.y), part.y + part.h);
+	const [left, top] = [across(x1), down(y1)];
+	return {
+		x: Math.round(left),
+		y: Math.round(top),
+		w: Math.max(1, Math.round(across(x2) - left)),
+		h: Math.max(1, Math.round(down(y2) - top)),
+	};
+}
+
 /**
- * Put the answer so far into the document. `size` is the size in pixels of what was read (the image, or
- * the region); boxes are fractions of it. Line ids stay the same from one call to the next, and a block
+ * Put the answer so far into the document. Its boxes are fractions of what the model was `shown` of the page: what is to
+ * be read, or a larger sheet round it that is blank. Line ids stay the same from one call to the next, and a block
  * that has closed is not written again, so an edit made in it while a later block streams is kept. Of the open one only
  * what is new is written: this is done for every picture on the screen while the text flows.
  */
@@ -144,10 +157,11 @@ export function applyBlocks(
 	doc: ImageDocument,
 	readId: string,
 	blocks: readonly Block[],
-	size: { width: number; height: number },
+	shown?: Rect,
 ): void {
 	const read = doc.reads?.find((r) => r.id === readId);
 	if (!read) return;
+	const { x, y, w, h } = shown ?? read.rect;
 	const groups = new Map(doc.groups.map((g) => [g.id, g]));
 	const lines = new Map(doc.lines.map((l) => [l.id, l]));
 
@@ -173,14 +187,10 @@ export function applyBlocks(
 		}
 		read.open = isOpen ? group.id : undefined;
 
+		const [x1, y1, x2, y2] = boxToPixels(box ?? [...start, ...start], w, h);
+		const bbox = heldIn(read.rect, [x + x1, y + y1, x + x2, y + y2]);
 		// Without a box, only the corner that the model has written so far; nothing draws it.
-		const [x1, y1, x2, y2] = boxToPixels(box ?? [...start, ...start], size.width, size.height);
-		const bbox: Rect = {
-			x: Math.round(read.rect.x + x1),
-			y: Math.round(read.rect.y + y1),
-			w: box ? Math.max(1, Math.round(x2 - x1)) : 0,
-			h: box ? Math.max(1, Math.round(y2 - y1)) : 0,
-		};
+		if (!box) bbox.w = bbox.h = 0;
 		if (box && !(group.rect && isSameRect(group.rect, bbox))) group.rect = bbox;
 		if (cls === null) {
 			// Nobody knows yet what it is. Rows stand in columns from the first one on.
@@ -227,20 +237,35 @@ export function applyBlocks(
 	}
 }
 
-/** Where the model looked in a part of the page, on the page. */
-export function lookedFrom({ spot, at }: Looked, { x, y }: Rect): Looked {
-	const start = [x, y, 0];
-	return { spot, at: at.map((v, i) => v + start[i % 3]) };
+/** Where on the page the model looked, of what it was `shown` of it: what lies in the `part` that was to be read. */
+export function lookedFrom({ spot, at }: Looked, shown: Rect, part: Rect): Looked {
+	const start = [shown.x, shown.y, 0];
+	const onPage = at.map((v, i) => v + start[i % 3]);
+	if (isSameRect(shown, part)) return { spot, at: onPage };
+	const isIn = (i: number) => {
+		const [x, y] = [onPage[i] - part.x, onPage[i + 1] - part.y];
+		return x >= 0 && x <= part.w && y >= 0 && y <= part.h;
+	};
+	return { spot, at: onPage.filter((_, i) => isIn(i - (i % 3))) };
 }
 
 /**
  * Give the lines of a read whose blocks are in the document their words: how sure the model was of them, and about where
- * it looked for them, if it says. That is in pixels of the image that was read, the region at its own size, so a
- * region's words only move to where it lies.
+ * it looked for them, if it says. That is in pixels of what it was `shown` (`applyBlocks`), which has the page's own size:
+ * the words only move to where that lies.
  */
-export function applyWords(doc: ImageDocument, readId: string, words: readonly ReaderWord[]): void {
+export function applyWords(
+	doc: ImageDocument,
+	readId: string,
+	words: readonly ReaderWord[],
+	shown?: Rect,
+): void {
 	const read = doc.reads?.find((r) => r.id === readId);
 	if (!read) return;
+	const { rect: part } = read;
+	const from = shown ?? part;
+	const placed = ([x1, y1, x2, y2]: NonNullable<ReaderWord['box']>) =>
+		heldIn(part, [from.x + x1, from.y + y1, from.x + x2, from.y + y2]);
 	const groups = new Map(doc.groups.map((g) => [g.id, g]));
 	const lines = new Map(doc.lines.map((l) => [l.id, l]));
 	for (const [index, inBlock] of Map.groupBy(words, ({ block }) => block)) {
@@ -250,9 +275,9 @@ export function applyWords(doc: ImageDocument, readId: string, words: readonly R
 			if (!line) continue;
 			const known = inLine.map(({ text, box, certainty, looked }): LineWord => ({
 				text,
-				bbox: box ? placedAt(box, read.rect) : { ...NO_PLACE },
+				bbox: box ? placed(box) : { ...NO_PLACE },
 				certainty,
-				looked: looked && lookedFrom(looked, read.rect),
+				looked: looked && lookedFrom(looked, from, part),
 			}));
 			// A person may have corrected the line meanwhile.
 			line.words = carry(line.text, known);
@@ -261,13 +286,6 @@ export function applyWords(doc: ImageDocument, readId: string, words: readonly R
 		}
 	}
 }
-
-const placedAt = ([x0, y0, x1, y1]: [number, number, number, number], { x, y }: Rect): Rect => ({
-	x: Math.round(x + x0),
-	y: Math.round(y + y0),
-	w: Math.max(1, Math.round(x1 - x0)),
-	h: Math.max(1, Math.round(y1 - y0)),
-});
 
 /**
  * End a read. The text of a block that never closed is kept. Where it stands may never have been said, and then it has no

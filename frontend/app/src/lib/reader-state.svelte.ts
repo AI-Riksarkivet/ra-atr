@@ -27,7 +27,7 @@ import {
 	type PlannedRead,
 } from './reader-document';
 import { PAGE_MODELS, type PageModel } from './reader-config';
-import { CPU_MAX_PATCHES, sideWithin } from './reader-size';
+import { CPU_MAX_PATCHES, sheetRound, sideWithin } from './reader-size';
 import { CUT_OFF, named } from './trouble';
 import type { ImageDocument, PageRead, Rect, Size } from './types';
 
@@ -203,9 +203,10 @@ export class PageReaderState {
 		this.#host.changed(docId);
 
 		let written: readonly Block[] = [];
-		const size = { width: plan.rect.w, height: plan.rect.h };
+		/** What the model is shown of the page. */
+		let shown = plan.rect;
 		const flow = new Flow((letters) =>
-			this.#change(docId, (target) => applyBlocks(target, readId, firstOf(written, letters), size)),
+			this.#change(docId, (doc) => applyBlocks(doc, readId, firstOf(written, letters), shown)),
 		);
 		const onWritten = (blocks: readonly Block[]) => {
 			written = blocks;
@@ -214,15 +215,18 @@ export class PageReaderState {
 		const finish = (outcome: Pick<PageRead, 'status' | 'failure' | 'fitSide' | 'scaledTo'>) =>
 			this.#change(docId, (target) => finishRead(target, readId, { ...outcome, prompt: prompt() }));
 		try {
-			// A region is read as a page of its own.
-			const picture = plan.whole ? image : await cutOut(image, plan.rect);
 			const { asTable } = plan;
+			// A region is read as a page of its own. Tables fill what they are read from: the answer is begun for the model
+			// at its corner.
+			if (!plan.whole && !asTable && (await reader.isOurs?.(signal))) shown = sheetRound(shown);
+			const picture = plan.whole ? image : await cutOut(image, plan.rect, shown);
 			const onLooked = (piece: Looked) => {
 				const { looked } = this.#underWay.get(docId)!;
-				this.#underWay.set(docId, { readId, looked: [...looked, lookedFrom(piece, plan.rect)] });
+				const more = lookedFrom(piece, shown, plan.rect);
+				this.#underWay.set(docId, { readId, looked: [...looked, more] });
 			};
 			const { blocks, words, scaledTo, ...result } = await reader.read(picture, {
-				maxSide: reader.isHere ? this.#sideFor(plan) : plan.maxSide,
+				maxSide: reader.isHere ? this.#sideFor({ ...plan, rect: shown }) : plan.maxSide,
 				isRegion: !plan.whole,
 				asTable,
 				signal,
@@ -233,7 +237,7 @@ export class PageReaderState {
 			flow.end();
 			// `finish` tells the host of the change.
 			const target = this.#host.document(docId);
-			if (target && words) applyWords(target, readId, words);
+			if (target && words) applyWords(target, readId, words, shown);
 			finish({
 				status: ENDED[result.finish],
 				scaledTo,
@@ -266,7 +270,9 @@ export class PageReaderState {
 
 	/** What reads now: the server, or the model in this browser. */
 	get #reader(): BlockReader {
-		return this.remote ?? { model: this.#model.repo, isHere: true, read: this.#readHere };
+		if (this.remote) return this.remote;
+		const isOurs = () => Promise.resolve(true);
+		return { model: this.#model.repo, isHere: true, isOurs, read: this.#readHere };
 	}
 
 	#readHere: BlockReader['read'] = async (

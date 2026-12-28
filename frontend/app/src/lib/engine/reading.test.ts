@@ -152,9 +152,8 @@ function answerFor(id: string, { rect, whole, replaces }: PlannedRead): void {
 	const answer = answers.get(id)?.shift();
 	const read = beginRead(page, rect, whole, replaces, { model: 'model' });
 	const text = typeof answer === 'string' ? answer : 'half of';
-	const within = { width: rect.w, height: rect.h };
 	const lines = text.split('\n').filter(Boolean);
-	applyBlocks(page, read.id, [{ ...BLOCK, lines }], within);
+	applyBlocks(page, read.id, [{ ...BLOCK, lines }]);
 	const failure = typeof answer === 'string' ? undefined : (answer as typeof full);
 	finishRead(page, read.id, { status: failure ? 'error' : 'done', failure });
 }
@@ -411,7 +410,7 @@ describe('what is noted of a reading', () => {
 		const write = (id: string, status: 'incomplete' | 'stopped') => {
 			const page = library.page(id)!;
 			const { id: made } = beginRead(page, { x: 0, y: 0, w: 1000, h: 1000 }, true);
-			applyBlocks(page, made, [{ ...BLOCK, lines: ['one'] }], size);
+			applyBlocks(page, made, [{ ...BLOCK, lines: ['one'] }]);
 			finishRead(page, made, { status });
 		};
 		vi.spyOn(engine.blocks, 'readDocument')
@@ -2387,7 +2386,7 @@ describe('what is told of a page while it is read', () => {
 			});
 			told.push([reading.stepOf(page), reading.howFar]);
 			// It is too busy for another page then.
-			applyBlocks(page, now, [{ ...BLOCK, lines: [id] }], size);
+			applyBlocks(page, now, [{ ...BLOCK, lines: [id] }]);
 			told.push([reading.stepOf(page), reading.howFar]);
 			finishRead(page, now, { status: 'done' });
 		});
@@ -2429,7 +2428,7 @@ describe('what is told of a page while it is read', () => {
 				model: 'model',
 			});
 			note(step);
-			applyBlocks(page, now, [{ ...BLOCK, lines: [id] }], size);
+			applyBlocks(page, now, [{ ...BLOCK, lines: [id] }]);
 			note(step);
 			note((of) => reading.lookedOn(of));
 			finishRead(page, now, { status: 'done' });
