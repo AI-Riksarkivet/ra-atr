@@ -14,6 +14,7 @@
 	import type { TableChange } from './table-changes.ts';
 	import type { TextView } from './text-view.svelte.ts';
 	import ToolButton from './ToolButton.svelte';
+	import ToolGroup from './ToolGroup.svelte';
 
 	let {
 		view,
@@ -102,7 +103,7 @@
 	{@render item(NAMES[what], () => make(what), { key, isOff: !view.canChangeTable(what) })}
 {/snippet}
 
-<span class="flex shrink-0 items-center">
+<ToolGroup>
 	<ToolButton
 		label={t('table.row.right')}
 		about={t('table.row.right.about')}
@@ -191,4 +192,4 @@
 			{@render change('removeColumn')}
 		</DropdownMenu.Content>
 	</DropdownMenu.Root>
-</span>
+</ToolGroup>

@@ -3,6 +3,7 @@
 	// whole width.
 	import { tick, untrack, type Snippet } from 'svelte';
 	import { Button } from '@ui-kit/core/button';
+	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import * as Empty from '@ui-kit/core/empty';
 	import {
 		ChevronDown,
@@ -103,6 +104,9 @@
 		});
 	});
 
+	/** Something was chosen from a menu of the toolbar: the table has the keyboard again. */
+	let hasActed = false;
+
 	function step(by: 1 | -1): void {
 		const next = tables[at + by];
 		if (next !== undefined) onfollow(view.choose({ group: next, line: null }));
@@ -173,51 +177,85 @@
 	{#if block !== null}
 		<TableTools bind:this={tools} {view} {onfollow} onacted={() => grid?.takeKeys()} />
 	{/if}
-	<span class="ml-auto flex shrink-0 items-center">
+	<span class="ml-auto flex shrink-0 items-center gap-2">
 		{#if edits.canUndo(page) || edits.canRedo(page)}
-			<ToolButton
-				label={t('undo')}
-				icon={Undo2}
-				key={PAGE_KEYS.undo}
-				isOff={!edits.canUndo(page)}
-				onclick={() => onfollow(view.goBack('undo'))}
-				data-action="undo"
-			/>
-			<ToolButton
-				label={t('redo')}
-				icon={Redo2}
-				key={PAGE_KEYS.redo}
-				isOff={!edits.canRedo(page)}
-				onclick={() => onfollow(view.goBack('redo'))}
-				data-action="redo"
-			/>
+			<span class="flex items-center">
+				<ToolButton
+					label={t('undo')}
+					icon={Undo2}
+					key={PAGE_KEYS.undo}
+					isOff={!edits.canUndo(page)}
+					onclick={() => onfollow(view.goBack('undo'))}
+					data-action="undo"
+				/>
+				<ToolButton
+					label={t('redo')}
+					icon={Redo2}
+					key={PAGE_KEYS.redo}
+					isOff={!edits.canRedo(page)}
+					onclick={() => onfollow(view.goBack('redo'))}
+					data-action="redo"
+				/>
+			</span>
 		{/if}
 		{#if group?.rect}
-			<ToolButton
-				label={t('table.again')}
-				about={t('table.again.about')}
-				icon={ScanText}
-				isOff={isAsked}
-				onclick={() => readBlock(page, group)}
+			<Button
+				variant="secondary"
+				size="sm"
+				class="max-xl:px-1.5"
+				aria-label={t('table.again')}
+				aria-disabled={isAsked || undefined}
+				{...tip(t('table.again.about'))}
+				onclick={() => !isAsked && void readBlock(page, group)}
 				data-action="read-table"
-			/>
+				><ScanText data-icon="inline-start" /><span class="max-xl:hidden">{t('read.again')}</span
+				></Button
+			>
 		{/if}
 		{#if block !== null}
 			{const rows = () => view.rowsOf(block).map(({ text }) => text)}
 			{const own = $derived(tables.length > 1 ? `${name} ${at + 1}` : name)}
-			<ToolButton
-				label={t('table.copy')}
-				icon={Copy}
-				onclick={() => copy({ text: rows().join('\n') })}
-				data-action="copy-table"
-			/>
-			<ToolButton
-				label={t('table.save')}
-				icon={Download}
-				onclick={() =>
-					saveCsv(`${plainName(pageName(page))} ${own}`, csvOf(tableRows(rows()) ?? []))}
-				data-action="save-table"
-			/>
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger>
+					{#snippet child({ props })}
+						<Button
+							{...props}
+							variant="secondary"
+							size="sm"
+							class="max-xl:px-1.5"
+							aria-label={t('table.export')}
+							data-table-export
+							><Download data-icon="inline-start" /><span class="max-xl:hidden">{t('export')}</span
+							><ChevronDown data-icon="inline-end" /></Button
+						>
+					{/snippet}
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content
+					align="end"
+					onCloseAutoFocus={(e: Event) => {
+						if (hasActed) {
+							e.preventDefault();
+							grid?.takeKeys();
+						}
+						hasActed = false;
+					}}
+				>
+					<DropdownMenu.Item
+						onSelect={() => {
+							hasActed = true;
+							void copy({ text: rows().join('\n') });
+						}}
+						data-action="copy-table"><Copy />{t('table.copy')}</DropdownMenu.Item
+					>
+					<DropdownMenu.Item
+						onSelect={() => {
+							hasActed = true;
+							void saveCsv(`${plainName(pageName(page))} ${own}`, csvOf(tableRows(rows()) ?? []));
+						}}
+						data-action="save-table"><Download />{t('table.save')}</DropdownMenu.Item
+					>
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
 		{/if}
 		<FullScreenButton />
 	</span>

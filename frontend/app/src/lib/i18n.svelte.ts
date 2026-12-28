@@ -1863,6 +1863,7 @@ const translations = {
 	'table.column.removed': { en: 'Column {n} was removed', sv: 'Kolumn {n} togs bort' },
 	'table.before': { en: 'The table before', sv: 'Föregående tabell' },
 	'table.next': { en: 'The next table', sv: 'Nästa tabell' },
+	'table.export': { en: 'Export the table', sv: 'Exportera tabellen' },
 	'table.copy': { en: 'Copy the table', sv: 'Kopiera tabellen' },
 	'table.save': { en: 'Save the table as CSV', sv: 'Spara tabellen som CSV' },
 	'table.again': { en: 'Read the table again', sv: 'Läs tabellen igen' },

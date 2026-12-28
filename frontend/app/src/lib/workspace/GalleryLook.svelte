@@ -5,6 +5,7 @@
 	import { Switch } from '@ui-kit/core/switch';
 	import * as ToggleGroup from '@ui-kit/core/toggle-group';
 	import { ChevronDown, LayoutGrid } from '@lucide/svelte';
+	import { amountOf } from '#lib/amounts.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import { look } from './look.svelte.ts';
@@ -32,11 +33,15 @@
 				{...props}
 				variant="ghost"
 				size="sm"
-				aria-label="{t('gallery.columns')}: {now}"
 				{...tip(t('gallery.look'))}
 				data-action="columns"
 			>
-				<LayoutGrid data-icon="inline-start" /><span class="tabular-nums">{now}</span>
+				<LayoutGrid data-icon="inline-start" /><span class="tabular-nums"
+					><span class="max-lg:sr-only">{amountOf('table.columns', now)}</span><span
+						class="lg:hidden"
+						aria-hidden="true">{now}</span
+					></span
+				>
 				<ChevronDown class="text-muted-foreground -mx-0.5" />
 			</Button>
 		{/snippet}
