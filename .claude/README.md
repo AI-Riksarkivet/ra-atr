@@ -19,7 +19,7 @@ make deploy   # Build and deploy to HF Space
 The toolchain is bun (the version in `frontend/package.json`), oxlint, rsvelte-fmt (oxfmt for everything that is
 not `.svelte`), svelte-check, vitest and knip. `frontend/bun.lock` is the only lock file.
 
-What is planned, in progress and undecided is in [`BACKLOG.md`](../BACKLOG.md).
+What is to be added, and why, is in [`BACKLOG.md`](../BACKLOG.md).
 
 ## Skills
 
@@ -29,7 +29,7 @@ in `skills-lock.json`. For browser tests use the `playwright-cli` skill.
 
 How to work comes from `agent-skills`: before each piece of work, load the skill that fits it, such as
 `agent-skills:test-driven-development`. Where a skill and this guide differ, this guide counts. Tasks go into
-`BACKLOG.md`, not into a `tasks/` folder or a `SPEC.md`.
+`BACKLOG.md`, each with its reason, not into a `tasks/` folder or a `SPEC.md`.
 
 ## Architecture
 

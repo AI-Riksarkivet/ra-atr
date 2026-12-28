@@ -75,7 +75,7 @@ positions. See
 
 ## Planned
 
-What is planned, in progress and undecided is in [BACKLOG.md](https://github.com/AI-Riksarkivet/ra-atr/blob/main/BACKLOG.md).
+What we intend to add, and why, is in [BACKLOG.md](https://github.com/AI-Riksarkivet/ra-atr/blob/main/BACKLOG.md).
 
 ## License
 
