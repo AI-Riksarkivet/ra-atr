@@ -173,6 +173,40 @@ describe('textLines', () => {
 			'Berga\t1',
 		]);
 	});
+	it.each([
+		['with a bar round every cell', '| Namn | Kr |\n| Olof | 12 |\nSumma 12 kronor'],
+		['before its first row', '| Räkning |\nför året\n| Namn | Kr |'],
+		['with a row of dashes', '| Namn | Kr |\n| --- | --- |\n| Olof | 12 |\nSumma 12 kronor'],
+		[
+			'behind the last row of one in HTML',
+			'<table><tr><td>Namn</td><td>Kr</td></tr>Summa 12 kronor</table>',
+		],
+		[
+			'between two of its rows',
+			'<table><tr><td>Namn</td></tr>\nSumma <b>12</b> kronor\n<tr><td>Kr</td></tr></table>',
+		],
+		['behind one that was not ended', '<table><tr><td>Namn</td><td>Kr</td></tr>\nSumma 12 kronor'],
+	])('keeps a line without cells that stands in a table: %s', (_, table) => {
+		const lines = texts(table, 'Table');
+		const beside = table.includes('Summa') ? 'Summa 12 kronor' : 'för året';
+		expect(lines).toContain(beside);
+		// In its place among the rows.
+		const [before] = lines;
+		expect(before).toMatch(/^(Namn|Räkning)/);
+	});
+	it('gives the words of a table inside a cell to that cell', () => {
+		const inner = '<table><tr><td>12</td><td>öre</td></tr></table>';
+		expect(
+			texts(
+				`<table><tr><td>Olof ${inner}</td><td>3</td></tr><tr><td>Per</td><td>4</td></tr></table> Slut`,
+				'Table',
+			),
+		).toEqual(['Olof 12 öre\t3', 'Per\t4', 'Slut']);
+		// One that is still being written, too.
+		expect(texts('<table><tr><td>Olof <table><tr><td>12</td><td>ör', 'Table')).toEqual([
+			'Olof 12 ör',
+		]);
+	});
 	it('reads the heads of a table, its merged cells and its line ends, however they are named', () => {
 		const head = '\\multirow{2}{*}{\\thead{Namn}} & \\multicolumn{2}{c}{\\thead{År \\& dag}} \\\\';
 		const rows = [

@@ -137,11 +137,32 @@ const tabular: Read = (table) => {
 	};
 };
 
+const blank = (mark: string): string => ' '.repeat(mark.length);
+
 /** Without its tags, one that is only begun included; raised and lowered letters keep theirs. */
 const withoutTags = (markup: string): string =>
 	markup
-		.replace(/<br\s*\/?>/gi, (all) => ' '.repeat(all.length))
-		.replace(/<\/?(?!su[bp]\b)[a-z][^<>]*>|<\/?[a-z]*$/gi, gone);
+		.replace(/<br\s*\/?>/gi, blank)
+		.replace(/<\/?(?!su[bp]\b)[a-z][^<>]*>|<\/?(?:[a-z]+(?:\s[^<>]*)?)?$/gi, gone);
+
+/** Without the marks of tables that stand in a cell of another one: the cell has their words. */
+function withoutInner(text: string): string {
+	let isInCell = false;
+	/** How many of them are open, one in the other. */
+	let inner = 0;
+	return text.replace(
+		/<(\/?)(table|caption|t(?:head|body|foot|r|d|h))\b[^<>]*>/gi,
+		(mark, end: string, tag: string) => {
+			const name = tag.toLowerCase();
+			if (inner > 0 || (isInCell && name === 'table' && !end)) {
+				if (name === 'table') inner += end ? -1 : 1;
+				return blank(mark);
+			}
+			isInCell = !end && (name === 'td' || name === 'th');
+			return mark;
+		},
+	);
+}
 
 const CELL = /<t[dh]\b([^<>]*)>([\s\S]*?)(?=<\/t[dh]\s*>|<t[dh]\b|<\/tr\s*>|$)/gi;
 const span = (marks: string, name: string): number =>
@@ -149,13 +170,18 @@ const span = (marks: string, name: string): number =>
 /** Over how many columns: only as many as a row may have. */
 const columnsOf = (marks: string): number => Math.min(MOST_CELLS, span(marks, 'colspan'));
 
-/** The cells of each row where a browser would place them: past those that a cell of an earlier row reaches down to. */
+/**
+ * The cells of each row where a browser would place them: past those that a cell of an earlier row reaches down to. What
+ * stands beside the cells is a line of its own, after their row.
+ */
 const html: Read = (table) => {
 	/** For each column, how many more rows the cell above it reaches down. */
 	const reach: number[] = [];
 	const starts = Array.from(table.matchAll(/<tr\b[^<>]*>/gi), ({ index }) => index);
-	const rows = starts.map((start, i) => {
+	const rows = starts.flatMap((start, i) => {
 		const cells: (Part | null)[] = [];
+		const beside: Part[] = [];
+		let last = start;
 		const passCovered = () => {
 			for (; reach[cells.length]! > 0; cells.push(null)) reach[cells.length]!--;
 		};
@@ -165,13 +191,16 @@ const html: Read = (table) => {
 			passCovered();
 			const down = span(marks!, 'rowspan') - 1;
 			const end = start + index + all.length;
+			beside.push([last, start + index]);
+			last = end;
 			for (let i = 0; i < columnsOf(marks!); i++) {
 				reach[cells.length] = down;
 				cells.push(i === 0 ? [end - inside!.length, end] : null);
 			}
 		}
 		passCovered();
-		return cells;
+		beside.push([last, starts[i + 1] ?? table.length]);
+		return [cells, ...beside.map((part) => [part])];
 	});
 	return { bare: withoutTags(table), rows: [[[0, starts[0] ?? table.length]], ...rows] };
 };
@@ -207,8 +236,9 @@ const piped: Read = (table) => {
 		const cells = bars.map((bar, k): Part => [bar + 1, bars[k + 1] ?? from + line.length]);
 		// Nothing stands behind the last bar, but where the row is still being written.
 		if (cells.length > 1 && isBlank(table.slice(...cells.at(-1)!))) cells.pop();
-		if (cells.length > 0 && !DASHES.test(line) && !(i === 1 && /^[ \t:|-]*$/.test(line)))
-			rows.push(cells);
+		const isRule = DASHES.test(line) || (i === 1 && /^[ \t:|-]*$/.test(line));
+		// A line without a bar stands there by itself.
+		if (!isRule) rows.push(cells.length > 0 ? cells : [[from, from + line.length]]);
 		from += line.length + 1;
 	}
 	return { bare: table, rows };
@@ -266,7 +296,7 @@ function around(text: string, pattern: RegExp, read: Read, goesOn?: RegExp): Tab
 export function tablesIn(text: string, known: boolean): Tables {
 	if (text.includes(NEW_ROW)) return around(text, SEPARATED, separated);
 	if (text.search(TABULAR) >= 0) return around(text, TABULAR, tabular, GOES_ON);
-	if (text.search(HTML) >= 0) return around(text, HTML, html);
+	if (text.search(HTML) >= 0) return around(withoutInner(text), HTML, html);
 	if (text.search(OTSL) >= 0) return around(text, /()([\s\S]+)/g, otsl);
 	if (text.search(PIPED) >= 0) return around(text, PIPED, piped);
 	if (known) return around(text, /()([\s\S]+)/g, /^\s*\|/.test(text) ? piped : tabular);

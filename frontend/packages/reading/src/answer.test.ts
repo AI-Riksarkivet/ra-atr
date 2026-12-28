@@ -419,6 +419,13 @@ Slut.`;
 		]);
 	});
 
+	it('keeps the first lines of a page that stand between two rules', () => {
+		const page = '---\nDatum: 12 maj 1882\nOrt: Falun\n---\nKäre broder';
+		const lines = splitBlocks(page).flatMap((block) => block.lines);
+		for (const line of ['Datum: 12 maj 1882', 'Ort: Falun', 'Käre broder'])
+			expect(lines).toContain(line);
+	});
+
 	it('takes a number that stands alone for no list', () => {
 		expect(shown(read('21. Om någon'))).toEqual([['Text', '21. Om någon']]);
 		expect(shown(read('1. Om någon\n\n2. Om ingen'))).toEqual([

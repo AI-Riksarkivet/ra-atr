@@ -5,9 +5,16 @@
 import type { Body, Found } from './found.ts';
 import { inOurMarks } from './markdown.ts';
 
-/** What some say of a page before its text, a line for each thing. */
-const FRONT = /^\s*---[^\S\n]*\n(?:[\w-]+[^\S\n]*:.*\n)+---[^\S\n]*(?:\n|$)/;
-const FRONT_BEGUN = /^\s*---[^\S\n]*\n(?:[\w-]+[^\S\n]*:.*\n)*(?:[\w-]*(?:[^\S\n]*:.*)?|-{1,3})$/;
+/**
+ * What olmOCR says of a page before its text, a line for each thing, by the names that it has for them: any other line
+ * between two rules stands on the page.
+ */
+const NOTE = '(?:primary_language|is_rotation_valid|rotation_correction|is_table|is_diagram):.*';
+const FRONT = new RegExp(String.raw`^\s*---[^\S\n]*\n(?:${NOTE}\n)+---[^\S\n]*(?:\n|$)`);
+/** Its last line is still being written. */
+const FRONT_BEGUN = new RegExp(
+	String.raw`^\s*---[^\S\n]*\n(?:${NOTE}\n)*(?:${NOTE}|[a-z_]*|-{1,3})$`,
+);
 /**
  * A beginning that may turn out to be a mark, or the header of a block (`headed.ts`): one that starts with a sign or is
  * a lone word, as long as nothing else has followed.
