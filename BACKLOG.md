@@ -16,7 +16,7 @@ RA-415.
 
 ## Status
 
-As of 28 December 2026.
+As of 29 December 2026.
 
 **Being done now: [a test that uses the app at every change](#1-a-test-that-uses-the-app-at-every-change-ra-301).**
 
@@ -38,8 +38,19 @@ As of 28 December 2026.
 
 Nothing under [Later](#later) has been begun. None of the eleven waits for a [decision](#decisions).
 
-**Finished lately** (26 to 28 December):
+**Finished lately** (26 to 29 December):
 
+- A frame drawn round a line or two is read far better. The models know whole pages only and often wrote such a line
+  twice, so now they are shown it on a blank page.
+- The start page asks what to read. One field takes files, a folder or a page of the archive, and below it a person goes
+  on with the page where they were last.
+- The tools over a page say what they are for. One menu has all that is drawn on the page: several layers at once, each
+  with its colour and strength. Another has what is done with the picture, and explains how to cut, crop and turn it.
+- What there is to know about a page opens beside its name. The page numbers stand under the small pictures, also in a
+  volume of thousands, and the model's button says whether it runs on the graphics card, on the processor or on a
+  server.
+- The numbers of regions stand in the margin where they would cover words. The keys for the zoom work wherever the
+  keyboard is.
 - "Show me round" leads through the example letter in the app itself, in five steps. It begins only when it is asked
   for.
 - The guide begins for people who are not technical, with a page to try and a picture at each step. Every task has a
@@ -56,7 +67,7 @@ Nothing under [Later](#later) has been begun. None of the eleven waits for a [de
 - The gallery can be used with the keyboard alone. Cells that are copied in a spreadsheet land in cells of their own.
 - A page or a volume is saved as a Word or an Excel file, with real headings and tables. Microsoft's own checker finds
   no error in them. Nobody has opened one in Word or Excel itself yet.
-- The start page needs a quarter less of scripts, although the app can do more.
+- The start page needs a fifth less of scripts, although the app can do more.
 - While a page is read again, its former text counts until the new one is whole: in an export, and in the question
   before a volume is removed.
 - A page is read again with a prompt of one's own, and a model of any maker is asked for the regions of a page.
@@ -99,8 +110,8 @@ the exports follow.
 
 A person can say that a region is a heading, and which region is read first.
 
-**Why:** A model takes a heading for plain text, or reads the right column before the left one. Correcting letters does
-not put that right, and every exported file has it.
+**Why:** A model takes a heading for plain text, reads the right column before the left one, or writes a table after
+the paragraph that stands below it. Correcting letters does not put that right, and every exported file has it.
 
 **Done when:** both can be changed by hand, and the exports follow.
 
@@ -193,7 +204,7 @@ a search over all of them.
 
 | | Question | Proposal, and why | Waits for it |
 |---|---|---|---|
-| D-13 | Which look does the app get? Eight were tried on the running app on 28 December 2026 | For light, the tone of paper with dark ink in place of the blue, quiet trays in place of the boxes round the tools, and a reading face for what was read. For dark, a neutral black. The page grows out of its picture in the gallery and lights up as it is read, and the start page begins where one left off. Colour is left then for what has a meaning: the regions and the doubts | RA-182 |
+| D-13 | Does ra-atr keep the look that it shares with Riksarkivet's other apps, or does it get another? | The shared look stays until this is decided. Another was built and tried on the running app on 28 December 2026, and is kept aside: thin lines, square corners, black buttons, and one strong colour in few places. If it is chosen, it should become a theme of [the design system](https://github.com/AI-Riksarkivet/ui), so that the other apps can take it, too, and all go on looking alike | RA-182 |
 | D-12 | May the version that the documentation describes go to Riksarkivet's public Space? | Yes, together with the guide, whose first page leads there. [The Space](https://huggingface.co/spaces/Riksarkivet/ra-atr) has the version of 15 December 2026, which looks different. Until then nobody can use the new version without building it. `make deploy` fills the Space | — |
 | D-11 | May the app read with the Swemotron-HTR of 26 December 2026? | Yes, and RA-169 with it. It is as fast, and [its authors measured](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr/blob/d69f2d73dcf1a79c286910c00cc9df56a6e428d0/README.md#this-revision-26-dec-2026) 3.62 % wrong characters on running text against 3.77 % before, and far fewer in Danish, German and Norwegian hands. But it writes fewer tables as tables: each cell comes as a line, until a person has the region read as a table, which works about as well as before | RA-235 |
 | D-8 | In whose name is the desktop app published? | `se.riksarkivet.ra-atr`, signed with Riksarkivet's certificates for Apple and Windows if there are any; without them each person has to allow the app by hand. It has to be settled before the first download: under another name the app no longer finds the volumes and models that a person has | RA-150 |
@@ -210,7 +221,7 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-182 | The app has a look of its own | It looks like many web apps of 2025: cold greys, one standard blue, and a box with a line round every group of tools. The blue competes with the colours of the regions, and nothing moves between one view and the next | The look that is chosen ([D-13](#decisions)) holds in light and dark, in every window, table and comparison. Text is as easy to read as before, the app starts as fast, and the guide has new pictures |
+| RA-182 | The app looks less like every other web app | Cold greys, one standard blue, and a box with a line round every group of tools: so do many apps of 2025 look. The blue also competes with the colours of the regions | The look that is chosen ([D-13](#decisions)) is a theme of the design system. It holds in light and dark, in every window, table and comparison. Text is as easy to read as before, the app starts as fast, and the guide has new pictures. **Waits for D-13** |
 
 ### Reading a page
 
@@ -249,7 +260,7 @@ None of these has been begun.
 | RA-155 | Open a volume from Transkribus without unpacking it | What comes from there as a ZIP file has to be unpacked first | A ZIP file opens as the folder would that it holds, pictures with their transcriptions |
 | RA-156 | See where on the page a line of an imported text stands | Plain text has no places, so its lines lead nowhere on the page | Its lines get the places of those that they are like, where a model has read the page. Not tried: giving the text to the page reader, which then looks at the place of each word as if it wrote it. That would need no reading before, and would serve texts from servers that tell no places, too |
 | RA-109 | See the text that the archive already has for a page, and search in it | Riksarkivet has transcribed some of its volumes. ra-atr does not show that, and people read such pages once more | A volume with transcriptions in the archive opens with them, marked as the archive's |
-| RA-146 | Find a volume of the archive by its title | One has to know its reference code, and to look that up elsewhere | Words in the start page's search find volumes in the archive's catalogue, those with pictures first, without a search server of our own |
+| RA-146 | Find a volume of the archive by its title | One has to know its reference code, and to look that up elsewhere | Words in the start page's field for the archive find volumes in its catalogue, those with pictures first, without a search server of our own |
 | RA-137 | Go on with the text that a PDF holds already | A PDF that another program has made searchable opens as pictures alone, and has to be read anew | It opens with that text at its places. One with none is read as now |
 | RA-116 | Cut a whole volume the way one page was cut, along a slanted gutter, and around a loose leaf | A book that was photographed at a slant has the same fault on every page, but each is cut by itself, and only with an upright line and a rectangle | The cut of one page can be given to all that look like it, its line can be tilted, and a crop can have more than four corners |
 | RA-121 | See in the gallery which pages cannot be read | A page whose picture cannot be opened looks there like one that is still to be read, and every reading of the volume tries it again | Such a page, or one whose file is gone, is marked there and is not offered for reading |
