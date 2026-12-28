@@ -11,7 +11,7 @@ import {
 import { forget, howMuchIsKept, keptText } from '#lib/model-cache.ts';
 import type { PackConfig } from '#lib/minicpm/pack.ts';
 import { PAGE_MODELS, type PageModel, type PageModelId } from '#lib/reader-config.ts';
-import { forgetPack, howMuchOfPack } from '#lib/reader/pack-files.ts';
+import { forgetPack, howMuchOfPack, type HowMuch } from '#lib/reader/pack-files.ts';
 
 /**
  * `server`: this project's GPU server; `endpoint`: any server with the page reader's model behind the OpenAI API;
@@ -115,10 +115,10 @@ async function filesOf(profile: ModelProfile): Promise<string[] | null> {
  * How much of the engine is in this browser: all of it, so that it starts without a download, or what is left of a
  * download that broke off. A file that another whole engine here needs too does not count as something left.
  */
-export async function keptOf(id: BrowserEngineId): Promise<'all' | 'some' | 'none'> {
+export async function keptOf(id: BrowserEngineId): Promise<HowMuch> {
 	try {
 		const reader = pageModel(id);
-		if (reader) return await howMuchOfPack(reader.store, reader.megabytes * 1e6);
+		if (reader) return await howMuchOfPack(reader.store, reader.megabytes * 1e6, reader.files);
 		const files = await filesOf(MODEL_PROFILES[id as ModelProfileId]);
 		if (files === null) return 'none';
 		if ((await howMuchIsKept(files)) === 'all') return 'all';

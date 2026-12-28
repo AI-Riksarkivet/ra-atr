@@ -117,6 +117,17 @@ const nameOf = (file: Head) =>
 	`${baseName(file)}__${file.size}__${versionTag(file.version)}__${versionTag(file.url)}`;
 
 /**
+ * ra-atr: whether what is kept under a name came from one of these folders; undefined where the name does not say it, as
+ * upstream's does not.
+ */
+export function cameFrom(name: string, folders: ReadonlySet<string>): boolean | undefined {
+	const parts = name.replace(/\.part$/, '').split('__');
+	if (parts.length !== 5) return undefined;
+	const [, file, , , address] = parts;
+	return [...folders].some((folder) => versionTag(`${folder}${file}`) === address);
+}
+
+/**
  * ra-atr: the whole copy that is kept of the file at an address, whatever the server says of it. None of a file of this
  * site: its address stays the same when the file changes.
  */
@@ -308,6 +319,8 @@ export interface DownloadOptions {
 	allocate: (size: number) => ArrayBuffer;
 	onBytes: (n: number) => void;
 	chunk?: number;
+	/** ra-atr: how the browser's own cache is asked for what is not kept here; unset: as usual. */
+	cache?: RequestCache;
 }
 
 /** ra-atr: the chunks of a file to where they belong; how many there were, or null where the server gives no ranges. */
@@ -414,7 +427,7 @@ export async function download(file: Head, options: DownloadOptions): Promise<Do
 	}
 
 	// What is kept here is not kept in the browser's own cache as well, where it would push out what other pages keep.
-	const cache = store ? 'no-store' : 'default';
+	const cache = store ? 'no-store' : (options.cache ?? 'default');
 	let keepError: string | undefined;
 	if (file.ranges && file.size > chunk) {
 		const ways = [() => inMemory(file.size, allocate)] as (() => Target | Promise<Target>)[];

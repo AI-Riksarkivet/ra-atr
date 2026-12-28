@@ -170,6 +170,12 @@ which `lib/reader-config.ts` names (`PAGE_MODELS`).
 | Swemotron-HTR | [Gabriel/diffu-nemotron-parse-htr](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr), revision `894043daec2b2d27270f0777138d9c083208149f`: the ONNX packs made by the model's author | [OpenMDW-1.1](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr/blob/894043daec2b2d27270f0777138d9c083208149f/LICENSE); its tokenizer is under MIT, as that file says |
 | Nemotron | [nvidia/Nemotron-3.5-Parse](https://huggingface.co/nvidia/Nemotron-3.5-Parse), revision `c06ae3d0360b0c7ad02dd2c8ca678eb8d379f423`, of which the page takes the drafter; the rest from its conversion [XDcobra/Nemotron-3.5-Parse-ONNX](https://huggingface.co/XDcobra/Nemotron-3.5-Parse-ONNX), revision `eea0b570d3536f8097c244fd25f7fadbd34ed0c5` | OpenMDW-1.1, both |
 
+To move a reader to another revision, name it in `lib/reader-config.ts` and in the three tools that make this site's
+graphs of the published ones (`tools/reader-decoder/add_outputs.py`, `tools/reader-encoder/cut.py`,
+`tools/original-reader/graphs.py`), run the tools with `--check`, and commit what they write. A graph is found by the hash
+of the published one. Where that has changed and the tools were not run, the page takes the published graph without a
+word: it then cannot say where on the page a word stands, and a slow graphics card stops for a whole page's picture.
+
 The conversion of Nemotron has no graphs that are fast in a browser and no drafter. `tools/original-reader/graphs.py`
 takes the graphs of Swemotron-HTR and points each weight in them at the original's; the results, without weights, are in
 `frontend/app/static/nemotron-parse/`.
@@ -221,7 +227,8 @@ system (folders `htr-packs` and `nemotron-parse`), not in Cache Storage. The des
 keeps the line models', in parts as those (`reader/pack-files.ts`). A download cut off by the network is tried again;
 the files that arrived whole are not fetched twice. A reader that is here in full, its tokenizer with it, also starts
 when Hugging Face does not answer: its addresses are pinned to a revision, so what is kept of them cannot be out of
-date.
+date. Files of another revision do not count as here. The name of a kept file holds a hash of its address, by which they
+are told apart. The app asks before it downloads the new revision, and removes the other when that starts.
 
 The large files are never in memory as a whole, unless the disk has no room for them. What arrives is written to its place
 on the disk at once (`download.ts`, and `downloadToFolder` in `model-cache.ts` for the desktop app on Linux). The runtime is

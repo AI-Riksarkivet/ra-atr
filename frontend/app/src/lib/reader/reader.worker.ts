@@ -832,7 +832,8 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 		const started = performance.now();
 		authQuery = options.authQuery ?? '';
 		// ra-atr: opened first, for the tokenizer's files are kept with the pack's: it starts without a network then.
-		const repository = await packFiles(options.store, { keeps: options.cache ?? false, allocate });
+		const keeps = options.cache ?? false;
+		const repository = await packFiles(options.store, { keeps, allocate, from: options });
 		const tokenizerFiles = ['tokenizer.json', 'tokenizer_config.json'].map((name) =>
 			authed(`${options.tokenizerBase}${name}`),
 		);

@@ -689,6 +689,7 @@ const translations = {
 	},
 	'pace.builtIn': { en: 'A page can take a minute.', sv: 'En sida kan ta en minut.' },
 	'engine.kept': { en: 'Downloaded', sv: 'Nedladdad' },
+	'engine.former': { en: 'New version, {size}', sv: 'Ny version, {size}' },
 	'engine.server': { en: 'Server', sv: 'Server' },
 	'engine.connect': { en: 'Connect', sv: 'Anslut' },
 	'engine.connecting': { en: 'Connecting to the server', sv: 'Ansluter till servern' },
@@ -705,6 +706,10 @@ const translations = {
 	'engine.isBegun': {
 		en: 'Part of it is here already and is not downloaded again.',
 		sv: 'En del av den finns redan här och laddas inte ner igen.',
+	},
+	'engine.isFormer': {
+		en: 'There is a new version. It takes the place of the one on this computer.',
+		sv: 'Det finns en ny version. Den ersätter den som finns på datorn.',
 	},
 	'engine.remove': { en: 'Remove from this computer', sv: 'Ta bort från datorn' },
 	'engine.remove.title': { en: 'Remove {name}?', sv: 'Ta bort {name}?' },
@@ -1004,6 +1009,14 @@ const translations = {
 	'download.body': {
 		en: 'It is {size}. It is downloaded once, kept on this computer and runs here, so no page leaves it.',
 		sv: 'Den är på {size}. Den laddas ner en gång, sparas på den här datorn och körs här, så ingen sida lämnar den.',
+	},
+	'download.new.title': {
+		en: 'Download the new version of {name}?',
+		sv: 'Ladda ner den nya versionen av {name}?',
+	},
+	'download.new.body': {
+		en: 'The app reads with a new version of this model now. It is {size}, is downloaded once, and takes the place of the one on this computer.',
+		sv: 'Appen läser nu med en ny version av modellen. Den är på {size}, laddas ner en gång och ersätter den som finns på datorn.',
 	},
 	'download.yes': { en: 'Download and read', sv: 'Ladda ner och läs' },
 	'ended.broken': { en: 'The reading has stopped', sv: 'Läsningen har avbrutits' },

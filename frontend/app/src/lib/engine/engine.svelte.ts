@@ -28,6 +28,7 @@ import { timeSteps } from '#lib/log/steps.svelte.ts';
 import { MODEL_PROFILES, type ModelProfileId } from '#lib/model-config.ts';
 import { PageReaderState } from '#lib/reader-state.svelte.ts';
 import { PAGE_MODELS, type PageModelId } from '#lib/reader-config.ts';
+import type { HowMuch } from '#lib/reader/pack-files.ts';
 import { hasRoomFor } from '#lib/webgpu.ts';
 import { HTRWorkerState } from '#lib/worker-state.svelte.ts';
 import { Absence } from './absence.svelte.ts';
@@ -133,6 +134,8 @@ class Engine {
 	kept = $state.raw<ReadonlySet<BrowserEngineId>>(new Set());
 	/** Those that some of is here, left from a download that broke off. */
 	begun = $state.raw<ReadonlySet<BrowserEngineId>>(new Set());
+	/** Those that were downloaded in a version that the app no longer reads with. */
+	former = $state.raw<ReadonlySet<BrowserEngineId>>(new Set());
 	/** The server that reads, or the one that read last. */
 	connection = $state.raw<Connection | null>(remembered.connection);
 	/** The browser may be asking the person whether the app may reach the server that is being connected. */
@@ -549,10 +552,11 @@ class Engine {
 		const found = await Promise.all(
 			BROWSER_ENGINES.map(async ({ id }) => ({ id, much: await keptOf(id) })),
 		);
-		const those = (much: string) =>
+		const those = (much: HowMuch) =>
 			new Set(found.filter((one) => one.much === much).map(({ id }) => id));
 		this.kept = those('all');
 		this.begun = those('some');
+		this.former = those('former');
 	}
 
 	/** Remove a model's files from this browser. */

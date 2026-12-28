@@ -103,7 +103,9 @@ many mistakes. If you have a card and the browser does not use it, see [On Your 
 computer read, see [A Server That Reads](server.md).
 
 A model is downloaded once, 1.4 to 2.6 GB. Use an ordinary window for that: a private one forgets the model when it is
-closed, and Chrome's already after some ten minutes without use.
+closed, and Chrome's already after some ten minutes without use. When the app has moved to a new version of a model that
+you have, **New version** stands beside it. You are asked before that is downloaded, and it takes the place of the one on
+your computer.
 
 ## Read
 

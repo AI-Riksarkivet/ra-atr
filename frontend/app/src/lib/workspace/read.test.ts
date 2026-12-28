@@ -90,7 +90,27 @@ describe('before a page is read', () => {
 		Object.assign(engine, { phase: 'off', model });
 		ask.mockResolvedValue(false);
 		await readPage(pageOf([]));
-		expect(ask.mock.calls[0][0].body).toContain('1.4 GB');
+		const [{ title, body }] = ask.mock.calls[0];
+		expect([title, body.includes('1.4 GB')]).toEqual([`Download ${model.name.en}?`, true]);
+		expect(reading.readPage).not.toHaveBeenCalled();
+	});
+
+	it('nothing is asked where a server reads that is not connected yet', async () => {
+		engine.phase = 'off';
+		await readPage(pageOf([]));
+		expect(ask).not.toHaveBeenCalled();
+		expect(reading.readPage).toHaveBeenCalledOnce();
+	});
+
+	it('is asked about the new version of a model that is here, and told what it replaces', async () => {
+		Object.assign(engine, { phase: 'off', model });
+		keptOf.mockResolvedValue('former');
+		ask.mockResolvedValue(false);
+		await readPage(pageOf([]));
+		const [{ title, body }] = ask.mock.calls[0];
+		expect(title).toMatch(/^Download the new version of /);
+		expect(body).toContain('1.4 GB');
+		expect(body).toContain('takes the place of the one on this computer');
 		expect(reading.readPage).not.toHaveBeenCalled();
 	});
 

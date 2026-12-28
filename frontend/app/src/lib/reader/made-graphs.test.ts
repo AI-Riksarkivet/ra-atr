@@ -1,6 +1,7 @@
 // ra-atr's own.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { PAGE_MODELS } from '../reader-config';
 import type { EncoderWeights } from './encoder';
 import { decoderGraph, encoderGraphs } from './made-graphs';
 
@@ -63,6 +64,17 @@ describe('a graph of this site', () => {
 		expect(await decoderGraph(signed, BASE, PUBLISHED)).toBeUndefined();
 	});
 });
+
+// Else the page takes the published graphs instead of them, and says nothing of it.
+it.each(['reader-decoder/add_outputs.py', 'reader-encoder/cut.py', 'original-reader/graphs.py'])(
+	'the graphs of this site are made of the versions that the app reads with: %s',
+	(tool) => {
+		const revisions = /\b[\da-f]{40}\b/g;
+		const read = JSON.stringify(PAGE_MODELS).match(revisions);
+		const taken = readFileSync(`../../tools/${tool}`, 'utf8').match(revisions);
+		expect(taken?.filter((revision) => !read?.includes(revision))).toEqual([]);
+	},
+);
 
 describe('the folders of this site', () => {
 	const jsonAt = <T>(path: string) => JSON.parse(readFileSync(`static/${path}`, 'utf8')) as T;

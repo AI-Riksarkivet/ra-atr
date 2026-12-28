@@ -26,7 +26,9 @@ export function downloadFirst(): string | null {
  */
 async function mayDownload(): Promise<boolean> {
 	const { model, phase } = engine;
-	if (phase !== 'off' || !model || (await keptOf(model.id)) !== 'none') return true;
+	if (phase !== 'off' || !model) return true;
+	const kept = await keptOf(model.id);
+	if (kept === 'all' || kept === 'some') return true;
 	const { fit, computer } = engine;
 	// That it does not run at all is told in place of the text.
 	if (fit?.on === null) return true;
@@ -35,9 +37,10 @@ async function mayDownload(): Promise<boolean> {
 		computer && verdict && verdict !== 'card'
 			? `${verdictInWords(verdict, computer)}. ${paceInWords(model, computer) ?? ''}`.trim()
 			: '';
+	const what = kept === 'former' ? 'download.new' : 'download';
 	const yes = await ask({
-		title: t('download.title', { name: model.name[getLocale()] }),
-		body: [t('download.body', { size: megabytes(model.megabytes, getLocale()) }), warning]
+		title: t(`${what}.title`, { name: model.name[getLocale()] }),
+		body: [t(`${what}.body`, { size: megabytes(model.megabytes, getLocale()) }), warning]
 			.filter(Boolean)
 			.join('\n\n'),
 		yes: t('download.yes'),

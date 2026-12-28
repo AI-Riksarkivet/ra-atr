@@ -131,7 +131,10 @@
 						>
 							{#if engine.kept.has(model.id)}
 								<Check class="size-3.5" />{t('engine.kept')}
-							{:else}{megabytes(model.megabytes, locale)}{/if}
+							{:else}
+								{const size = $derived(megabytes(model.megabytes, locale))}
+								{engine.former.has(model.id) ? t('engine.former', { size }) : size}
+							{/if}
 						</span>
 					</span>
 					<span class="text-muted-foreground text-xs text-pretty"

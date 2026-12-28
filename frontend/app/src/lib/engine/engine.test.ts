@@ -587,6 +587,21 @@ describe('a model is looked at against this computer before it is downloaded', (
 		expect(blocks.load).toHaveBeenCalledOnce();
 	});
 
+	it('what is here of each is known, also where that is of a former version', async () => {
+		const much: Record<string, string> = {
+			'page-reader': 'former',
+			'print-reader': 'all',
+			'swedish-lion': 'some',
+		};
+		keptOf.mockImplementation(async (id) => much[id] ?? 'none');
+		const { kept, begun, former } = await app('page-reader');
+		expect([kept, begun, former].map((ids) => [...ids])).toEqual([
+			['print-reader'],
+			['swedish-lion'],
+			['page-reader'],
+		]);
+	});
+
 	it('one that is here already finds out by itself whether there is room', async () => {
 		keptOf.mockResolvedValue('all');
 		hasRoomFor.mockResolvedValue(false);

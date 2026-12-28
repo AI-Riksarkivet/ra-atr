@@ -111,6 +111,7 @@
 		{/if}
 	{:else if engine.model}
 		{const begun = $derived(engine.begun.has(engine.model.id))}
+		{const former = $derived(engine.former.has(engine.model.id))}
 		{#if manages}
 			<div class="flex flex-wrap items-center justify-between gap-2">
 				<Button onclick={start}>
@@ -121,11 +122,14 @@
 						<Download data-icon="inline-start" />{t('engine.download', { size })}
 					{/if}
 				</Button>
-				{#if kept || begun}<RemoveModel model={engine.model} />{/if}
+				{#if kept || begun || former}<RemoveModel model={engine.model} />{/if}
 			</div>
 		{/if}
 		<p class="text-muted-foreground text-xs">
-			{t(kept ? 'engine.isKept' : begun ? 'engine.isBegun' : 'engine.willKeep')}
+			{#if kept}{t('engine.isKept')}
+			{:else if begun}{t('engine.isBegun')}
+			{:else if former}{t('engine.isFormer')}
+			{:else}{t('engine.willKeep')}{/if}
 		</p>
 	{:else}
 		<Button class="self-start" onclick={() => engine.ready()}>{t('engine.connect')}</Button>

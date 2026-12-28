@@ -148,10 +148,15 @@ describe('what is kept of a model', () => {
 		const { own, finders } = filesOf('swedish-lion');
 		for (const url of [...own, ...finders]) await keepText(url, 'x');
 		const { packFiles } = await import('#lib/reader/pack-files.ts');
-		const how = { keeps: true, allocate: (size: number) => new ArrayBuffer(size) };
-		await (await packFiles(PAGE_MODELS['page-reader'].store, how)).expect(['https://a/b']);
-		await keepText('https://a/b', 'x');
-		expect(await keptOf('page-reader')).toBe('all');
+		const { store, files: from } = PAGE_MODELS['page-reader'];
+		const allocate = (size: number) => new ArrayBuffer(size);
+		const words = `${from.tokenizerBase}tokenizer.json`;
+		// First what another version of it had.
+		for (const url of ['https://a/tokenizer.json', words]) {
+			await (await packFiles(store, { keeps: true, allocate, from })).expect([url]);
+			await keepText(url, 'x');
+			expect(await keptOf('page-reader')).toBe(url === words ? 'all' : 'former');
+		}
 		await forgetFiles('page-reader');
 		expect(await keptOf('page-reader')).toBe('none');
 		expect(await keptOf('swedish-lion')).toBe('all');
