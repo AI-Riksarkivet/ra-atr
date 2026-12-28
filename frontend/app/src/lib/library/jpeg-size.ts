@@ -5,6 +5,10 @@ import { uprightSize } from '#lib/paged-files/tiff/orientation.ts';
 /** So much is read at a time, in bytes. What a scanner writes before the picture mostly fits into it. */
 const PIECE = 2 ** 14;
 
+/** Of a segment so much is looked at, or all of it, and more of the notes: what is wanted stands among their first. */
+const LOOKED_AT = 9;
+const OF_NOTES = 2 ** 10;
+
 const BEGINNING = 0xffd8;
 /** Where a camera or a scanner notes how it was held, in the form of a TIFF after six bytes. */
 const NOTES = 0xffe1;
@@ -22,12 +26,12 @@ export async function jpegSize(file: Blob): Promise<Size | null> {
 	let piece = await pieceOf(file, 0);
 	if (piece.byteLength < 2 || piece.getUint16(0) !== BEGINNING) return null;
 	for (let at = 2; ;) {
-		if (at + 9 > from + piece.byteLength) {
+		if (at > from && at - from + neededAt(piece, at - from) > piece.byteLength) {
 			from = at;
 			piece = await pieceOf(file, from);
-			if (piece.byteLength < 9) return null;
 		}
 		const here = at - from;
+		if (here + LOOKED_AT > piece.byteLength) return null;
 		const marker = piece.getUint16(here);
 		if (isFrame(marker)) {
 			const [height, width] = [piece.getUint16(here + 5), piece.getUint16(here + 7)];
@@ -39,6 +43,13 @@ export async function jpegSize(file: Blob): Promise<Size | null> {
 		else if (marker > 0xff00) at += 2 + piece.getUint16(here + 2);
 		else return null;
 	}
+}
+
+/** So much is to be there of the segment that begins at that place. */
+function neededAt(piece: DataView, at: number): number {
+	const isNotes = at + 4 <= piece.byteLength && piece.getUint16(at) === NOTES;
+	const ofNotes = isNotes ? Math.min(OF_NOTES, 2 + piece.getUint16(at + 2)) : 0;
+	return Math.max(LOOKED_AT, ofNotes);
 }
 
 const pieceOf = async (file: Blob, from: number): Promise<DataView> =>

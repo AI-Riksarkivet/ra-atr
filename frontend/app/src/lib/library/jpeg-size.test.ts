@@ -71,6 +71,15 @@ describe('the size of a JPEG', () => {
 		});
 	});
 
+	it('goes by the notes wherever what is read at once of the file ends', async () => {
+		// What is read first ends before them, within them, and after them.
+		for (const before of [16_300, 16_340, 16_360, 16_380, 16_390]) {
+			const colours = segment(0xe2, Array<number>(before).fill(7));
+			const picture = file(colours, notes(6, true), frame(900, 1400), PICTURE);
+			expect(await jpegSize(picture)).toEqual({ width: 1400, height: 900 });
+		}
+	});
+
 	it('is not made up where the notes are odd', async () => {
 		const odd = notes(6, true);
 		// Their list is said to begin far behind their end.
