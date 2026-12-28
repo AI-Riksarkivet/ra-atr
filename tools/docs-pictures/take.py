@@ -559,24 +559,49 @@ def export(camera: Camera) -> None:
     camera.dialog()
 
 
-@shot(needs=("models", "card"))
-def table(camera: Camera) -> None:
-    """A table of this very guide, printed without its pictures and read."""
-    guide = ROOT / "site/getting-started/webgpu/index.html"
+def read_in_print(camera: Camera, page: str, change: str, **paper: str) -> None:
+    """Print a page of this very guide, once the script `change` has taken out what is not wanted, and read its table."""
+    guide = ROOT / f"site/getting-started/{page}/index.html"
     if not guide.exists():
         raise FileNotFoundError("The table is one of the guide's own: run `make docs-build` first")
     camera.page.goto(guide.as_uri())
-    camera.page.evaluate("document.querySelectorAll('figure').forEach((figure) => figure.remove())")
+    camera.page.evaluate(change)
     camera.page.wait_for_timeout(1500)
-    pdf = camera.page.pdf(page_ranges="2", format="A5", print_background=True)
+    pdf = camera.page.pdf(print_background=True, **paper)
     camera.choose("print-reader")
     camera.read({"name": "guide.pdf", "mimeType": "application/pdf", "buffer": pdf})
     camera.page.locator("[data-cell]").first.wait_for(timeout=600_000)
     camera.wait_until_read()
+
+
+@shot(needs=("models", "card"))
+def table(camera: Camera) -> None:
+    without_pictures = "document.querySelectorAll('figure').forEach((figure) => figure.remove())"
+    read_in_print(camera, "webgpu", without_pictures, page_ranges="2", format="A5")
     camera.click("[data-action=filter]")
     camera.page.locator("[data-cell]", has_text="5.2 GB").first.hover()
     camera.page.wait_for_timeout(1200)
     camera.window()
+
+
+ONLY_ITS_TABLE = """() => {
+	const table = document.querySelector('article table');
+	table.closest('article').replaceChildren(document.getElementById('which-one'), table);
+}"""
+
+
+@shot(needs=("models", "card"))
+def table_large(camera: Camera) -> None:
+    """A longer table. One of its rows is broken in two first, as a model may do it."""
+    read_in_print(camera, "other-models", ONLY_ITS_TABLE, page_ranges="1", width="230mm", height="330mm")
+    camera.page.keyboard.press("Shift+T")
+    camera.page.locator("[data-table-list] td", has_text="Apache 2.0").nth(1).click(button="right")
+    camera.page.get_by_role("menuitem", name="Start a new row here").click()
+    camera.settle()
+    camera.window()
+    camera.page.locator("[data-table-list] [role=gridcell][aria-selected=true]").click(button="right")
+    camera.settle()
+    camera.over("[role=menu]", part="menu")
 
 
 # Help
