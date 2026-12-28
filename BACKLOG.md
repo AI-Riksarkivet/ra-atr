@@ -6,7 +6,7 @@ done, and how one sees that it is.
 - **Take a row** by writing your branch into its last column. **Finish it** by removing the row in the pull request that
   closes it: what was done is in the git history.
 - **Add a row** when something is left out or found on the way. The numbers of removed rows are not used again: the next
-  ones are RA-169, RA-238, RA-312 and RA-415.
+  ones are RA-170, RA-238, RA-312 and RA-415.
 - A row that waits for a decision names it (`D-…`). The decisions are the owner's.
 
 ## Decisions
@@ -20,6 +20,7 @@ done, and how one sees that it is.
 | D-8 | In whose name is the desktop app published? | `se.riksarkivet.ra-atr`, signed with Riksarkivet's certificates for Apple and Windows if there are any; without them each person has to allow the app by hand | RA-150 |
 | D-9 | Should the app offer the line model of the National Archives of Finland, too? | Yes: on 757 Swedish lines from 1654 to 1899 it got 6.0 % of the characters wrong, against 5.7 % for the newer Swedish Lion and 11.4 % for the older. Nobody knows whether it was trained on some of these lines | RA-230 |
 | D-10 | Where can people get the MCP server without building it, and in whose name? | As files for each system and as an image, from this repository's releases | RA-402 |
+| D-11 | May the app read with the Swemotron-HTR of 26 December 2026? | Yes, and RA-169 with it. It is as fast, and [its authors measured](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr/blob/d69f2d73dcf1a79c286910c00cc9df56a6e428d0/README.md#this-revision-26-dec-2026) 3.62 % wrong characters on running text against 3.77 % before, and far fewer in Danish, German and Norwegian hands. But it writes fewer tables as tables: each cell comes as a line, until a person has the region read as a table, which works about as well as before | RA-235 |
 
 **Settled on 25 December 2026** (it was D-1): what is ported from newer upstream code than the owner's word of 15 December
 covers is public by now, in the model's own repository and under its licence, OpenMDW-1.1. `PROVENANCE.md` beside the
@@ -42,6 +43,7 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 | RA-103 | go from one unsure line to the next, on whichever page it is, and correct each beside its place in the picture | in a volume that is read, one key goes to the next unsure line, that line of the picture is shown above its text, and a corrected line does not come back. Within a page the filter "Unsure" lists them already | — | |
 | RA-166 | work in an enlarged table as in a spreadsheet | several cells are chosen at once, copied, pasted and emptied, also to and from a spreadsheet. Empty columns go in one step, and a word is found without leaving the table | — | |
 | RA-167 | go on with a reading that was broken off | when ra-atr is opened after a crash, or after it was closed during a reading, it says which pages were still to be read, and one press goes on with them | — | |
+| RA-169 | be told that a table came back as lines, and have it read as one | the app sees by the places of a region's words that they stand in columns, and offers "Read it as a table" beside its name. Of running text it does not say so. Ruled columns stand closer than the model says where it looked: they need the words' places on the ink | — | |
 | RA-168 | keep the text in view that a page had while it waits to be read again | with the model server away, a page that is to be read again shows its former text until the new one begins | — | |
 | RA-130 | put right where a line begins and ends | a line that the model passed over is written by hand, one that holds two is split, and two halves are joined | — | |
 | RA-138 | export a word in one piece that is written over two lines | an export can write `under` where one line ends in `un¬` or `un-` and the next begins with `der`, as the search reads it already | — | |
@@ -92,7 +94,7 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 | | Outcome | Closes when | Waits for | Taken by |
 |---|---|---|---|---|
 | RA-234 | A slow card also gets a little at a time when the writing begins | the decoder's first step, which takes in the whole page at once, is cut into pieces as the vision encoder is. On an Intel Iris Xe it is estimated to take 1.5 to 4 s, in which the screen stands still, once a page | — | |
-| RA-235 | The newest Swemotron-HTR reads in the browser | revision `d69f2d73` of its repository, of 26 December 2026, reads the example pages as well and as fast as the one in use, and the tools that make its graphs pass with it | — | |
+| RA-235 | The newest Swemotron-HTR reads in the browser | the app is moved to revision `d69f2d73` of its repository ([how](docs/architecture/frontend.md#models-and-licences)), of 26 December 2026, and the examples, the pictures and the figures in the docs are made anew with it. It was tried: the tools that make its graphs pass, and it is as fast | D-11 | |
 | RA-236 | A model of any maker knows how to answer | one JSON schema for a page's regions, with their kinds, places and lines, stands in the docs. It is sent with the prompt to servers that can hold a model to it, and what comes back is shown as regions and lines | — | |
 | RA-212 | The line models can be read with on a server | an application behind Ray Serve finds regions with RTMDet and lines with YOLO, reads them with TrOCR, and answers in the workbench's model protocol; ra-atr reads a page there and shows each line in its place | D-7 | |
 | RA-206 | The line models run on the graphics card where it computes right | regions, lines and TrOCR run on WebGPU after a self-check as the page readers', and on the processor where that fails | — | |
