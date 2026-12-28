@@ -8,6 +8,7 @@
 	import { Separator } from '@ui-kit/core/separator';
 	import * as Tooltip from '@ui-kit/core/tooltip';
 	import { Library } from '@lucide/svelte';
+	import { holdBack } from '#lib/held-key.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { serverCopy } from '#lib/library/server-copy.svelte.ts';
 	import LogSheet from '#lib/log/LogSheet.svelte';
@@ -34,6 +35,8 @@
 	const at = (path: '/' | '/catalogue') =>
 		visited.url.pathname === resolve(path) ? 'page' : undefined;
 </script>
+
+<svelte:window onkeydowncapture={holdBack} />
 
 <Tooltip.Provider>
 	<a
