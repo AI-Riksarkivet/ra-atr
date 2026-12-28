@@ -317,10 +317,13 @@ describe('placeChips', () => {
 		short: key,
 		box: { x, y, w, h },
 	});
+	const WIDE = 1000;
 	const said = (names: Parameters<typeof placeChips>[0], zoom = 1) =>
-		placeChips(names, zoom, width).map(({ text }) => text);
+		placeChips(names, zoom, width, WIDE).map(({ text }) => text);
+	const placed = (names: Parameters<typeof placeChips>[0], zoom = 1) =>
+		placeChips(names, zoom, width, WIDE).map(({ text, at, x, y }) => [text, at, x, y]);
 
-	it('gives a block its name where there is room above it, and only its number over the text of another', () => {
+	it('gives a block its name where there is room above it, and only its number elsewhere', () => {
 		const names = [
 			block('1', 0, 100),
 			block('2', 0, 205),
@@ -330,19 +333,43 @@ describe('placeChips', () => {
 		expect(said(names)).toEqual(['1 · Text', '2', '3 · Text', '4 · Text']);
 	});
 
+	it('puts the number beside the block, in the margin, where it would lie on the text above', () => {
+		expect(placed([block('1', 50, 100), block('2', 50, 205)])).toEqual([
+			['1 · Text', 'above', 50, 100],
+			['2', 'left', 50, 205],
+		]);
+	});
+
+	it('puts it at the right where a column or the edge of the page is at the left', () => {
+		const columns = [
+			block('1', 50, 100),
+			block('2', 50, 205),
+			block('3', 455, 100),
+			block('4', 455, 205),
+		];
+		expect(placed(columns).slice(2)).toEqual([
+			['3 · Text', 'above', 455, 100],
+			['4', 'right', 855, 205],
+		]);
+		expect(placed([block('1', 5, 100), block('2', 5, 205)])[1]).toEqual(['2', 'right', 405, 205]);
+	});
+
+	it('covers the text above where there is room on neither side, and more room as the page is zoomed in', () => {
+		const names = [block('1', 8, 100, 984), block('2', 8, 205, 984)];
+		expect(placed(names)[1]).toEqual(['2', 'above', 8, 205]);
+		expect(placed(names, 2)[1]).toEqual(['2', 'left', 8, 205]);
+	});
+
 	it('does not count what a block lies on: a picture and the caption in it both cover each other', () => {
 		const names = [block('1', 0, 100, 400, 400), block('2', 50, 300, 200, 40)];
 		expect(said(names)).toEqual(['1 · Text', '2']);
 	});
 
 	it('shortens a name that would lie on another, and leaves it out where its number would too', () => {
-		const names = [
-			block('1', 0, 100, 30, 10),
-			block('2', 50, 100, 30, 10),
-			block('3', 52, 104, 30, 4),
-		];
-		expect(said(names)).toEqual(['1 · Text']);
-		expect(said(names, 2)).toEqual(['1 · Text', '2 · Text']);
+		// Side by side, with hardly anything between them.
+		const names = [0, 34, 68].map((x, i) => block(`${i + 1}`, x, 100, 30, 10));
+		expect(said(names)).toEqual(['1 · Text', '3']);
+		expect(said(names, 3)).toEqual(['1 · Text', '2 · Text', '3 · Text']);
 	});
 
 	it('leaves out the name of a box that is hardly seen, until the page is zoomed in', () => {

@@ -250,12 +250,16 @@ export interface Name {
 	box: Rect;
 }
 
-/** A block's name over its box, in page pixels: its bottom left stands on the box's top left. */
+/** Where a block's name stands: on the top edge of its box, or in the margin, beside the box's upper corner. */
+type ChipPlace = 'above' | 'left' | 'right';
+
 export interface Chip {
 	key: string;
 	/** The name, or its short form where that is all there is room for. */
 	text: string;
 	name: string;
+	at: ChipPlace;
+	/** The corner of the box that it stands at, in page pixels. */
 	x: number;
 	y: number;
 }
@@ -276,14 +280,24 @@ interface Area {
 const overlap = (a: Area, b: Area): boolean =>
 	a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
+/** How a name can stand where it covers nothing, the best first. */
+const ways = (name: string, short: string): readonly Pick<Chip, 'text' | 'at'>[] => [
+	{ text: name, at: 'above' },
+	{ text: short, at: 'above' },
+	{ text: short, at: 'left' },
+	{ text: short, at: 'right' },
+];
+
 /**
- * The names that fit at `zoom`, none over another; the first of `names` win. A name stands whole where it covers no
- * other block's text, and in short elsewhere.
+ * The names that fit at `zoom`, none over another; the first of `names` win. A name stands whole above its box where it
+ * covers no other block's text, and in short elsewhere: above the box, beside it on a page `pageWidth` wide, and over the
+ * text of another only where there is room nowhere else.
  */
 export function placeChips(
 	names: readonly Name[],
 	zoom: number,
 	widthOf: (text: string) => number,
+	pageWidth: number,
 ): Chip[] {
 	const boxes = names.map(({ box: { x, y, w, h } }): Area => ({
 		left: x * zoom,
@@ -296,20 +310,32 @@ export function placeChips(
 	for (const [i, { key, name, short, box }] of names.entries()) {
 		if (chips.length >= MOST_CHIPS) break;
 		if (box.w * zoom < MIN_BOX_PX) continue;
-		const { left, top } = boxes[i]!;
-		const areaOf = (text: string): Area => ({
-			left,
-			top: top - CHIP_GAP_PX - CHIP_HEIGHT_PX,
-			right: left + widthOf(text),
-			bottom: top - CHIP_GAP_PX,
-		});
+		const { left, top, right } = boxes[i]!;
+		const areaOf = (text: string, at: ChipPlace): Area => {
+			const width = widthOf(text);
+			const from = { above: left, left: left - CHIP_GAP_PX - width, right: right + CHIP_GAP_PX };
+			const bottom = at === 'above' ? top - CHIP_GAP_PX : top + CHIP_HEIGHT_PX;
+			return { left: from[at], top: bottom - CHIP_HEIGHT_PX, right: from[at] + width, bottom };
+		};
 		const isFree = (area: Area): boolean => !taken.some((other) => overlap(area, other));
-		const whole = areaOf(name);
-		const coversText = boxes.some((other, j) => j !== i && overlap(whole, other));
-		const text = !coversText && isFree(whole) ? name : isFree(areaOf(short)) ? short : null;
-		if (text === null) continue;
-		taken.push(areaOf(text));
-		chips.push({ key, text, name, x: box.x, y: box.y });
+		const coversNone = (area: Area): boolean =>
+			isFree(area) && !boxes.some((other, j) => j !== i && overlap(area, other));
+		const isOnPage = (area: Area): boolean => area.left >= 0 && area.right <= pageWidth * zoom;
+
+		const stands =
+			ways(name, short).find(
+				({ text, at }) =>
+					coversNone(areaOf(text, at)) && (at === 'above' || isOnPage(areaOf(text, at))),
+			) ?? (isFree(areaOf(short, 'above')) ? { text: short, at: 'above' as const } : null);
+		if (stands === null) continue;
+		taken.push(areaOf(stands.text, stands.at));
+		chips.push({
+			key,
+			name,
+			...stands,
+			x: stands.at === 'right' ? box.x + box.w : box.x,
+			y: box.y,
+		});
 	}
 	return chips;
 }

@@ -27,8 +27,9 @@
 <script lang="ts">
 	// A page: its picture drawn on the app's GPU device, its blocks, lines and words drawn over it in the same pass
 	// (`page-marks.ts`), and the person's pointer on them. No text is written over the page: a block's name stands in a
-	// chip above its box, only its number where the chip would cover the text of another, and what was read is in the text
-	// beside the stage, which lights what is pointed at here and is lit from here through `focus`.
+	// chip above its box, or only its number, there or in the margin, where the name would cover the text of another, and
+	// what was read is in the text beside the stage, which lights what is pointed at here and is lit from here through
+	// `focus`.
 	//
 	// A click chooses what is under it, a double click zooms to it, or fits the page where there is nothing. The box that
 	// is chosen can be pulled at, by its edges and corners, and moved by the bar that stands over it in place of its chip.
@@ -65,7 +66,15 @@
 		type Shown,
 	} from './marks.ts';
 	import { PageMarks, type PageHit } from './page-marks.ts';
-	import { CHIP_GAP_PX, CHIP_HEIGHT_PX, followTo, placeChips, settled, viewOf } from './view.ts';
+	import {
+		CHIP_GAP_PX,
+		CHIP_HEIGHT_PX,
+		followTo,
+		placeChips,
+		settled,
+		viewOf,
+		type Chip,
+	} from './view.ts';
 
 	let {
 		page,
@@ -161,13 +170,29 @@
 				: [];
 		}),
 	);
-	const chips = $derived(shown.regions ? placeChips(names, zoom, chipWidth) : []);
 
 	/** The page's own pixels; null until its picture is there. */
 	const room = $derived.by(() => {
 		void shownUrl;
 		return image && pixelsOf({ width: image.imageWidth, height: image.imageHeight });
 	});
+	const chips = $derived(
+		shown.regions && room ? placeChips(names, zoom, chipWidth, room.width) : [],
+	);
+	const AWAY = `-100% - ${CHIP_GAP_PX}px`;
+	/** How far from the corner of its box a chip stands. */
+	const FROM_CORNER = {
+		above: { x: '0px', y: AWAY },
+		left: { x: AWAY, y: '0px' },
+		right: { x: `${CHIP_GAP_PX}px`, y: '0px' },
+	};
+	/** Where a chip goes. The whole name of the one that is pointed at can need more room than the margin has. */
+	function chipAt({ at, x, y }: Chip, isPointedAt: boolean): string {
+		const from = FROM_CORNER[at];
+		const across = `calc(var(--px) + ${x}px * var(--z) + ${from.x})`;
+		const within = isPointedAt && at !== 'above' ? `clamp(0px, ${across}, 100cqw - 100%)` : across;
+		return `translate(${within}, calc(var(--py) + ${y}px * var(--z) + ${from.y}))`;
+	}
 	/** The mark whose box can be pulled at. */
 	const held = $derived.by((): Mark | null => {
 		if (!boxes || !room || tool !== 'hand') return null;
@@ -516,7 +541,7 @@
 				}}
 			>
 				<div
-					class="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+					class="pointer-events-none absolute inset-0 z-10 overflow-hidden [container-type:size]"
 					style:--z={zoom}
 					style:--px="{panX}px"
 					style:--py="{panY}px"
@@ -528,6 +553,7 @@
 						{const pointedAt = $derived(
 							focus.chosenGroup === chip.key || focus.hoveredGroup === chip.key,
 						)}
+						{const transform = $derived(chipAt(chip, pointedAt))}
 						<ChipButton
 							label={pointedAt ? chip.name : chip.text}
 							aria-label={chip.name}
@@ -539,7 +565,7 @@
 								tool === 'hand' && 'pointer-events-auto',
 								only && !only.groups.has(chip.key) && 'opacity-40',
 							]}
-							style="height: {CHIP_HEIGHT_PX}px; font-size: {CHIP_FONT_PX}px; transform: translate(calc(var(--px) + {chip.x}px * var(--z)), calc(var(--py) + {chip.y}px * var(--z) - 100% - {CHIP_GAP_PX}px))"
+							style="height: {CHIP_HEIGHT_PX}px; font-size: {CHIP_FONT_PX}px; transform: {transform}"
 							data-block={chip.key}
 							onpointerenter={() => focus.point({ group: chip.key, line: null })}
 							onpointerleave={() => focus.point(null)}
