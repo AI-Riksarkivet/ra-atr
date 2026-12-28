@@ -6,7 +6,7 @@ done, and how one sees that it is.
 - **Take a row** by writing your branch into its last column. **Finish it** by removing the row in the pull request that
   closes it: what was done is in the git history.
 - **Add a row** when something is left out or found on the way. The numbers of removed rows are not used again: the next
-  ones are RA-166, RA-238, RA-312 and RA-415.
+  ones are RA-169, RA-238, RA-312 and RA-415.
 - A row that waits for a decision names it (`D-…`). The decisions are the owner's.
 
 ## Decisions
@@ -40,6 +40,9 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 | RA-127 | see what ra-atr keeps on the computer, and remove it all | the settings name every volume and model with the space it takes, and one button leaves nothing behind, for a computer that others use too | — | |
 | RA-128 | correct the same word in a whole volume | what is found in the volume is replaced in all places or in those one picks, and one Undo takes it back | — | |
 | RA-103 | go from one unsure line to the next, on whichever page it is, and correct each beside its place in the picture | in a volume that is read, one key goes to the next unsure line, that line of the picture is shown above its text, and a corrected line does not come back. Within a page the filter "Unsure" lists them already | — | |
+| RA-166 | work in an enlarged table as in a spreadsheet | several cells are chosen at once, copied, pasted and emptied, also to and from a spreadsheet. Empty columns go in one step, and a word is found without leaving the table | — | |
+| RA-167 | go on with a reading that was broken off | when ra-atr is opened after a crash, or after it was closed during a reading, it says which pages were still to be read, and one press goes on with them | — | |
+| RA-168 | keep the text in view that a page had while it waits to be read again | with the model server away, a page that is to be read again shows its former text until the new one begins | — | |
 | RA-130 | put right where a line begins and ends | a line that the model passed over is written by hand, one that holds two is split, and two halves are joined | — | |
 | RA-138 | export a word in one piece that is written over two lines | an export can write `under` where one line ends in `un¬` or `un-` and the next begins with `der`, as the search reads it already | — | |
 | RA-139 | find a word in all volumes at once | a search on the start page names the volumes and pages that it is on, and leads to each | — | |
@@ -47,7 +50,7 @@ which came two days later, holds to it: it reads for an assistant and keeps noth
 | RA-111 | read with the graphics card in the desktop app | on a Mac with macOS 26 and on Windows, Swemotron-HTR and Nemotron read a page with WebGPU in the installed app. `tools/desktop-trial` tries everything else on the three systems, but GitHub's computers have no graphics card: it takes somebody with a Mac and somebody with Windows | — | |
 | RA-112 | keep the settings of work that is repeated, and have a folder read as files arrive | a saved setting reads and exports a volume in one step; in the desktop app a picture put into a watched folder is read | — | |
 | RA-105 | reach any volume or command by typing | Ctrl+K or Cmd+K opens a search over both | — | |
-| RA-115 | start with the pages that need it most | the gallery shows how many unsure lines a page has, and sorts by it | — | |
+| RA-115 | start with the pages that need it most | the gallery shows how many unsure lines a page has, and whether the rows of a table on it do not fit together, and sorts by that | — | |
 | RA-116 | cut a whole volume the way one page was cut, along a slanted gutter, and around a loose leaf | the cut of one page can be given to all that look like it, its line can be tilted, and a crop can have more than four corners | — | |
 | RA-117 | get a table that runs over both pages of an opening as one table | an account book's opening, cut into two pages, leaves in Markdown, CSV and TEI with its rows joined. Which openings these are is known (`across` in the reading package's `finding.ts`) | — | |
 | RA-109 | see the text that the archive already has for a page, and search in it | a volume with transcriptions in the archive opens with them, marked as the archive's | — | |
