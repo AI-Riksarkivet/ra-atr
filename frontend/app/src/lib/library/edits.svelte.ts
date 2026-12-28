@@ -7,8 +7,7 @@
  * While a page is read again its former text is there still (`library.formerOf`), and is what stands on the page if the
  * reading comes to nothing. A change of something that both have is made in both.
  */
-import { isSamePart, isSeen, type Part, type Rect } from '@ra-atr/document';
-import { carry } from '@ra-atr/reading';
+import { isSamePart, isSeen, isWorkedOn, type Part, type Rect } from '@ra-atr/document';
 import { resize } from '#lib/engine/regions.ts';
 import { keep, recall, recallJson } from '#lib/kept.ts';
 import { removeGroups } from '#lib/reader-document.ts';
@@ -17,12 +16,26 @@ import { contentOf, putBack, type Content } from './content.ts';
 import { library } from './library.svelte.ts';
 import { OfPages } from './of-pages.svelte.ts';
 import { plain } from './plain.ts';
+import {
+	areRight,
+	cellsFor,
+	cellsIn,
+	foundRight,
+	hasText,
+	isRow,
+	rowIn,
+	rowOf,
+	type Cell,
+	type Row,
+} from './table-rows.ts';
 import { isSameAgain, textOn } from './versions.ts';
 
 /** Where a change was made. */
 export interface Changed {
 	group: string;
 	line: number | null;
+	/** Of a table that was built otherwise: the column that the person was in, or came to. */
+	cell?: number;
 }
 
 interface Step {
@@ -105,23 +118,65 @@ function dropLine(on: Content, group: string, id: number): null {
 	return null;
 }
 
+/** Whether it says something new that a line is right: also of a table's row that a person has corrected a cell of. */
+const canBeRight = (line: Line): boolean =>
+	line.complete && !line.checked && (isRow(line.text) || !isSeen(line));
+
+/** What the model had read in the line; undefined where only a person has seen it. */
+const readIn = ({ text, read, edited }: Line): string | undefined =>
+	edited ? read : text || undefined;
+
+/** The same of two rows that are one now, each in a line of its own. */
+function readInBoth(above: Line, below: Line): string | undefined {
+	const reads = [above, below].map(readIn).filter((read) => read !== undefined);
+	return reads.filter(Boolean).join('\n') || reads[0];
+}
+
+/** What the model had read where a person has another text now; that one again is no correction. */
+const readFor = (read: string | undefined, text: string): Pick<Line, 'read' | 'edited'> =>
+	text === read ? { read: undefined, edited: undefined } : { read, edited: true };
+
 /** What changes in a line when a person has written this for it; null where that says nothing new. */
 function writtenFor(line: Line, text: string): Partial<Line> | null {
-	if (text === line.text) return isSeen(line) || !line.complete ? null : { checked: true };
-	const read = line.edited ? line.read : line.text || undefined;
-	const again = text === read;
+	if (text === line.text) return canBeRight(line) ? { checked: true } : null;
+	const { read, edited } = readFor(readIn(line), text);
 	return {
-		text,
-		read: again ? undefined : read,
-		edited: again ? undefined : true,
-		checked: again ? true : undefined,
+		read,
+		edited,
 		// A line that could not be read is done when a person has written it.
 		complete: true,
 		failed: undefined,
 		stale: true,
-		...(line.words && { words: carry(text, line.words) }),
+		...rowOf(line, cellsFor(line, text), !edited),
 	};
 }
+
+/**
+ * The row with these cells: what was read in them is as it was read, in other columns. `taken`: the row that some of them
+ * are from, and that is there no longer.
+ */
+function builtWith(line: Line, cells: readonly Cell[], taken?: Line): Line {
+	const text = cells.map(({ text }) => text).join('\t');
+	const read = taken ? readInBoth(line, taken) : readIn(line);
+	if (text === line.text && read === readIn(line)) return line;
+	const { words } = line;
+	// Whoever moves cells, and back again, has not said that they are right.
+	const right = { words, checked: areRight(cells) };
+	return { ...line, ...readFor(read, text), ...rowOf(right, cells, false) };
+}
+
+/** A row that a table did not have, beside that one. A page reader says only where their block is. */
+const newRow = (id: number, cells: readonly Cell[], { bbox, words, placed }: Line): Line => ({
+	id,
+	bbox,
+	confidence: 0,
+	complete: true,
+	edited: true,
+	// The row that its cells are from has it.
+	...(cells.some(hasText) && { read: '' }),
+	placed,
+	...rowOf({ words, checked: areRight(cells) }, cells, false),
+});
 
 /** The changes since the scan was last made into other pages. */
 const sinceArranged = (steps: readonly Step[]): readonly Step[] =>
@@ -227,33 +282,78 @@ class Edits {
 
 	/** Take what a person wrote for a line. The same text again says that the line is right as it was read. */
 	write(page: ImageDocument, { id, text: was }: Line, text: string): void {
-		const isKept = this.#make(page, (on) => {
-			const line = plain(lineOn(on, id));
-			const written = line && writtenFor(line, text);
-			if (!written) return null;
-			const before = Object.fromEntries(FIELDS.map((field) => [field, line[field]]));
-			const put =
-				(state: Partial<Line>) =>
-				(on: Content): Changed | null => {
-					const line = lineOn(on, id);
-					const group = on.groups.find(({ lineIds }) => lineIds.includes(id));
-					if (line) Object.assign(line, structuredClone(state));
-					return line && group ? { group: group.id, line: id } : null;
-				};
-			return { undo: put(before), redo: put({ ...before, ...written }) };
-		});
+		const isKept = this.#change(page, id, (line) => writtenFor(line, text));
 		if (!isKept) return;
 		const noted = JSON.stringify({ page: page.id, line: id, was, text } satisfies Note);
 		keep(NOTE, noted);
 		void isKept.then((isThere) => isThere && recall(NOTE) === noted && keep(NOTE, undefined));
 	}
 
+	/** Take a cell of a table's row as right that a person has left as it was read. Says whether that is new. */
+	checkCell(page: ImageDocument, { id }: Line, cell: number): boolean {
+		const isKept = this.#change(page, id, (line) => {
+			const cells = cellsIn(line);
+			const right = !line.checked && cells[cell] && foundRight(cells[cell]);
+			return right ? rowOf(line, cells.with(cell, right), !line.edited) : null;
+		});
+		return isKept !== undefined;
+	}
+
+	/**
+	 * Have a table built otherwise, in one step: `changeOf` its rows are those that it is to have, and the cell that the
+	 * person is in then. `from`: the one that they were in. Says where they are; null where nothing changes.
+	 */
+	changeTable(
+		page: ImageDocument,
+		group: string,
+		from: { line: number; cell: number },
+		changeOf: (
+			rows: readonly Row[],
+		) => { rows: readonly Row[]; at: { row: number; cell: number } } | null,
+	): Changed | null {
+		const { lineCounter } = page;
+		let where: Changed | null = null;
+		void this.#make(page, (on) => {
+			const before = groupOn(on, group)?.lineIds.flatMap((id) => plain(lineOn(on, id)) ?? []);
+			const next = before && changeOf(before.map(rowIn));
+			if (!next) return null;
+			let id = lineCounter;
+			const after: Line[] = [];
+			for (const { line, cells, joins } of next.rows) {
+				const [own, taken] = [line, joins].map((id) => before.find((line) => line.id === id));
+				after.push(
+					own ? builtWith(own, cells, taken) : newRow(id++, cells, after.at(-1) ?? before[0]!),
+				);
+			}
+			const to: Changed = { group, line: after[next.at.row]!.id, cell: next.at.cell };
+			if (on === page) where = to;
+			const put =
+				(now: readonly Line[], was: readonly Line[], where: Changed) =>
+				(on: Content): Changed | null => {
+					const block = groupOn(on, group);
+					if (!block) return null;
+					const [old, next] = [was, now].map((of) => new Map(of.map((line) => [line.id, line])));
+					on.lines = [
+						...on.lines.flatMap((line) => {
+							const to = next!.get(line.id);
+							// Also a line that is in no row of the table. The rows that stay as they are need not be drawn anew.
+							return to === old!.get(line.id) ? line : to ? plain(to) : [];
+						}),
+						...now.filter(({ id }) => !old!.has(id)).map(plain),
+					];
+					block.lineIds = now.map(({ id }) => id);
+					on.lineCounter = Math.max(on.lineCounter, id);
+					return where;
+				};
+			return { undo: put(before, after, { group, ...from }), redo: put(after, before, to) };
+		});
+		return where;
+	}
+
 	/** Take every line as right that nobody has seen to: a person has gone through the page. */
 	check(page: ImageDocument): void {
 		void this.#make(page, (on) => {
-			const unseen = new Set(
-				on.lines.filter((line) => line.complete && !isSeen(line)).map(({ id }) => id),
-			);
+			const unseen = new Set(on.lines.filter(canBeRight).map(({ id }) => id));
 			if (unseen.size === 0) return null;
 			const put =
 				(checked: true | undefined) =>
@@ -501,7 +601,7 @@ class Edits {
 		const again = undone.some(({ former }) => former) ? [] : undone;
 		if (former.groups.length > 0) {
 			// A person's work is never the same again.
-			const isOther = former.lines.some(isSeen) || !isSameAgain(former, page);
+			const isOther = former.lines.some(isWorkedOn) || !isSameAgain(former, page);
 			const isKept = isWhole && isOther;
 			const version = isKept ? library.putVersion(page, former) : undefined;
 			const step = exchange(page, { text: former, isKept, ...(version && { version }) }, isKept);
@@ -540,6 +640,29 @@ class Edits {
 		const former = library.formerOf(page);
 		if (former) step.former?.[way](former);
 		return step[way](page);
+	}
+
+	/** Have something of a line otherwise: `changeOf` says what, or null for nothing. */
+	#change(
+		page: ImageDocument,
+		id: number,
+		changeOf: (line: Line) => Partial<Line> | null,
+	): Promise<boolean> | undefined {
+		return this.#make(page, (on) => {
+			const line = plain(lineOn(on, id));
+			const after = line && changeOf(line);
+			if (!after) return null;
+			const before = Object.fromEntries(FIELDS.map((field) => [field, line[field]]));
+			const put =
+				(state: Partial<Line>) =>
+				(on: Content): Changed | null => {
+					const line = lineOn(on, id);
+					const group = on.groups.find(({ lineIds }) => lineIds.includes(id));
+					if (line) Object.assign(line, structuredClone(state));
+					return line && group ? { group: group.id, line: id } : null;
+				};
+			return { undo: put(before), redo: put({ ...before, ...after }) };
+		});
 	}
 
 	/** Make a change that is `changeOf` a page, where it is one. Resolves when it is kept, or cannot be. */

@@ -27,15 +27,16 @@ import {
 import { sureOfLine } from '@ra-atr/reading';
 import { reading } from '#lib/engine/reading.svelte.ts';
 import { t } from '#lib/i18n.svelte.ts';
-import { edits } from '#lib/library/edits.svelte.ts';
+import { edits, type Changed } from '#lib/library/edits.svelte.ts';
 import { library } from '#lib/library/library.svelte.ts';
+import { cellsIn } from '#lib/library/table-rows.ts';
 import { textOn } from '#lib/library/versions.ts';
 import type { ImageDocument, Line, LineGroup, Rect, TextVersion } from '#lib/types.ts';
 import { InView } from '#lib/ui/in-view.svelte.ts';
 import { ComparedPage, type Pair } from './compared-page.svelte.ts';
 import { comparing } from './comparing.svelte.ts';
 import { look } from './look.svelte.ts';
-import { cellTexts, lineText, rowText, tableOf, type Table } from './pieces.ts';
+import { cellText, cellTexts, lineText, rowText, tableOf, type Table } from './pieces.ts';
 import { canChangeLines } from './remove.ts';
 import {
 	ALL_TEXT,
@@ -59,6 +60,12 @@ export interface ShownBlock {
 	/** How sure the model was of all its words, in percent; null where it does not say, and while the page is read. */
 	certainty: number | null;
 }
+
+/** What each cell of a row says, and which of its words nobody has seen to: by these a change is found in it. */
+const saidInCells = (line: Line): string[] =>
+	cellsIn(line).map(({ text, words }) =>
+		[text, ...words.map(({ certainty }) => certainty)].join('\t'),
+	);
 
 /** The most milliseconds between the clicks of a double click: browsers go by the system, and do not say. */
 const DOUBLE_CLICK = 500;
@@ -402,7 +409,7 @@ export class TextView {
 		const { after, line } = own;
 		const text = this.tables.has(after.group) ? line.text : lineText(line.text);
 		const added = edits.addLine(this.page, after, { ...line, text });
-		if (added && this.#extra === pair.id) this.choose(added);
+		if (added && this.#extra === pair.id) this.#chooseWhere(added);
 	}
 
 	/** Where on the page what is chosen is to be brought into view. */
@@ -546,11 +553,29 @@ export class TextView {
 		look.only = ALL_TEXT;
 	}
 
-	/** Take the person's last change back, or make it again, and choose what it changed. */
+	/** Take the person's last change back, or make it again, and choose what it changed; of a table's row the cell. */
 	goBack(by: 'undo' | 'redo'): PageTarget | null {
 		this.edit(null);
+		const before = new Map(this.page.lines.map((line) => [line.id, saidInCells(line)]));
 		const where = edits[by](this.page);
-		return where && this.choose(where);
+		const now = this.#lines.get(where?.line ?? -1);
+		if (!where || where.cell !== undefined || !now || !this.tables.has(where.group))
+			return where && this.#chooseWhere(where);
+		const had = before.get(now.id) ?? [];
+		const cell = saidInCells(now).findIndex((said, i) => said !== had[i]);
+		// None of them, where the whole row was found right: the person stays in the column that they were in.
+		return cell < 0
+			? this.goTo({ group: where.group, line: now.id })
+			: this.#chooseWhere({ ...where, cell });
+	}
+
+	/** Choose what was changed. */
+	#chooseWhere({ group, line, cell }: Changed): PageTarget {
+		return this.choose({
+			group,
+			line,
+			cell: line === null || cell === undefined ? null : { line, cell },
+		});
 	}
 
 	/** Correct a line, or none. Running text has no field for it, and a list only where the line's block is open. */
@@ -623,17 +648,25 @@ export class TextView {
 		return this.choose({ ...next, cell: table ? { line: next.line, cell } : null });
 	}
 
+	/**
+	 * Take what was written in a cell of a table, and say whether that is new. The same text says that the cell is right,
+	 * unless the person `left` it. Of the row's other cells it says nothing.
+	 */
+	writeCell({ line: id, cell }: CellRef, written: string, left = false): boolean {
+		const line = this.#lines.get(id);
+		const cells = this.tables.get(this.groupOf(id)?.id ?? '')?.cells;
+		if (!line || !cells || cell >= cells) return false;
+		const texts = cellTexts(line.text, cells);
+		if (cellText(written) === cellText(texts[cell]))
+			return !left && edits.checkCell(this.page, line, cell);
+		return this.keep(id, rowText(texts.with(cell, written), line.text.split('\t').length));
+	}
+
 	/** Take the text out of the chosen cell. */
 	emptyCell(): void {
-		const { chosenCell } = this.focus;
-		const line = this.#lines.get(chosenCell?.line ?? -1);
-		const cells = this.#table?.cells;
-		if (!line || !cells) return;
-		const texts = cellTexts(line.text, cells);
-		if (!texts[chosenCell!.cell]) return;
-		const text = rowText(texts.with(chosenCell!.cell, ''), line.text.split('\t').length);
-		this.keep(line.id, text);
-		this.focus.choose({ group: this.groupOf(line.id)!.id, line: line.id, cell: chosenCell });
+		const { chosenCell: cell } = this.focus;
+		if (!cell || !this.writeCell(cell, '')) return;
+		this.focus.choose({ group: this.groupOf(cell.line)!.id, line: cell.line, cell });
 	}
 
 	/**

@@ -21,6 +21,31 @@ describe('how sure a line is', () => {
 		expect(certaintyOf(line({ confidence: 0.2, checked: true }))).toBe(100);
 	});
 
+	it('is that of the other cells where a person has corrected one of a table’s row', () => {
+		const bbox = { x: 0, y: 0, w: 0, h: 0 };
+		const words = [
+			{ text: 'Olof', bbox, certainty: 0.6 },
+			{ text: '1684', bbox },
+		];
+		const row = line({ text: 'Olof\t1684', confidence: 0.8, words, edited: true });
+		expect(certaintyOf(row)).toBeCloseTo(80);
+		expect(certaintyOf({ ...row, checked: true })).toBe(100);
+		// They have written in each, or nobody knows of any cell how sure the model was.
+		expect(certaintyOf({ ...row, words: words.map(({ text }) => ({ text, bbox })) })).toBe(100);
+		expect(certaintyOf({ ...row, words: undefined })).toBe(100);
+		// A line that is no row is corrected as a whole.
+		expect(certaintyOf({ ...row, text: 'Olof 1684' })).toBe(100);
+	});
+
+	it('is that of its words, too, where a single cell is left of a row, or was made a row of its own', () => {
+		const bbox = { x: 0, y: 0, w: 0, h: 0 };
+		const words = [{ text: 'Olof', bbox, certainty: 0.4 }];
+		const cell = line({ text: 'Olof', confidence: 0.4, words, edited: true });
+		for (const read of ['Olof\t1684', 'Olof\n1684', ''])
+			expect(certaintyOf({ ...cell, read })).toBeCloseTo(40);
+		for (const read of ['Olov', undefined]) expect(certaintyOf({ ...cell, read })).toBe(100);
+	});
+
 	it('is not known where the model does not say, or has not read', () => {
 		expect(certaintyOf(line({ confidence: 0 }))).toBeNull();
 		expect(certaintyOf(line({ complete: false }))).toBeNull();

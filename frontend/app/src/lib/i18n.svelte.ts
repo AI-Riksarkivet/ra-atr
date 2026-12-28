@@ -1537,6 +1537,10 @@ const translations = {
 	},
 	'line.corrected': { en: 'You corrected this line', sv: 'Du har rättat raden' },
 	'line.checked': { en: 'You found this line right', sv: 'Du har sett att raden stämmer' },
+	'row.partly': {
+		en: 'You corrected a part of this row. Other cells of it are still in doubt.',
+		sv: 'Du har rättat en del av raden. Andra celler i den är fortfarande osäkra.',
+	},
 	'line.empty': { en: 'Empty', sv: 'Tom' },
 	'line.unread': { en: 'Not read', sv: 'Inte läst' },
 	'line.failed': { en: 'This line could not be read', sv: 'Raden kunde inte läsas' },

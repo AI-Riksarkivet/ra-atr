@@ -7,7 +7,7 @@ import { SvelteSet } from 'svelte/reactivity';
 import {
 	centredIn,
 	isSamePart,
-	isSeen,
+	isWorkedOn,
 	isTable,
 	pageRect,
 	readingOrder,
@@ -978,7 +978,7 @@ function correctedOn(on: Content, { rect, line }: Pick<Wish, 'rect' | 'line'>): 
 			: rect
 				? givingWay(on, rect).lines
 				: on.lines;
-	return lines.filter(isSeen).length;
+	return lines.filter(isWorkedOn).length;
 }
 
 /** What a line is before it is read, but for its place on the page. */

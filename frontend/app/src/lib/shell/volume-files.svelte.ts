@@ -1,5 +1,5 @@
 /** A volume as a file of its own (library/volume-file.ts): saving it, and opening it here or on another computer. */
-import { fileName, isSeen } from '@ra-atr/document';
+import { fileName, isWorkedOn } from '@ra-atr/document';
 import { toast } from '@ui-kit/core/toast';
 import { SvelteSet } from 'svelte/reactivity';
 import { amountOf, listOf } from '#lib/amounts.ts';
@@ -145,7 +145,7 @@ interface Work {
 
 const workOn = (pages: readonly KeptPage[]): Work => ({
 	read: pages.filter((page) => ['read', 'partly'].includes(resultOf(page))).length,
-	seen: pages.flatMap(({ lines }) => lines).filter(isSeen).length,
+	seen: pages.flatMap(({ lines }) => lines).filter(isWorkedOn).length,
 });
 
 const inWords = ({ read, seen }: Work): string =>

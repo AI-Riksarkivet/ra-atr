@@ -9,6 +9,7 @@ import {
 	lengthOf,
 	passes,
 	stateOf,
+	type LineState,
 } from './text-filter.ts';
 
 const nowhere = { x: 0, y: 0, w: 0, h: 0 };
@@ -37,6 +38,23 @@ describe('what a line asks for', () => {
 		expect(doubtsIn(doubted)).toEqual([[5, 9]]);
 		expect(stateOf({ ...doubted, checked: true })).toBeNull();
 		expect(stateOf({ ...doubted, edited: true })).toBe('corrected');
+	});
+
+	it('is a look at the other cells, where a person has corrected one of a table’s row', () => {
+		const [name, year] = words(0.99, 0.4);
+		const row = line({ text: 'Anno\t1684', words: [name, year], edited: true });
+		expect(doubtsIn(row)).toEqual([[5, 9]]);
+		expect(stateOf(row)).toBe('unsure');
+		const having = (state: LineState) => passes(row, { ...ALL_TEXT, states: [state] });
+		expect([having('unsure'), having('corrected'), having('unread')]).toEqual([true, true, false]);
+		expect(stateOf({ ...row, words: [name, { ...year, certainty: undefined }] })).toBe('corrected');
+		expect(stateOf({ ...row, checked: true })).toBe('corrected');
+	});
+
+	it('is to be read, before anything else', () => {
+		const failed = line({ complete: false, text: '', confidence: 0.2, words: words(0.4) });
+		expect(stateOf(failed)).toBe('unread');
+		expect(passes(failed, { ...ALL_TEXT, states: ['unsure'] })).toBe(false);
 	});
 
 	it('is a look at all of it, where nothing is known of its words', () => {

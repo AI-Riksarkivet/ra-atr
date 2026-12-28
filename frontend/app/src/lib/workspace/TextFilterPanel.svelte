@@ -8,7 +8,7 @@
 	import { tip } from '#lib/ui/tips/index.ts';
 	import KindChips from './KindChips.svelte';
 	import { look } from './look.svelte.ts';
-	import { stateOf, type LineState } from './text-filter.ts';
+	import { isIn, type LineState } from './text-filter.ts';
 	import type { TextView } from './text-view.svelte.ts';
 	import TextRanges from './TextRanges.svelte';
 
@@ -30,7 +30,7 @@
 
 	const states = $derived.by(() => {
 		const { lines } = view.page;
-		const inState = (state: LineState) => lines.filter((line) => stateOf(line) === state).length;
+		const inState = (state: LineState) => lines.filter((line) => isIn(line, state)).length;
 		const counts = {
 			unsure: inState('unsure'),
 			corrected: inState('corrected'),

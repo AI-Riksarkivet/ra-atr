@@ -121,6 +121,11 @@ describe('a similar word', () => {
 		expect(found(read('en Zirk', [0.9, 0.2], { edited: true }), 'zink~')).toEqual([]);
 	});
 
+	it('is none that a person has written in a row whose other cells are as they were read', () => {
+		const row = read('Zirk Zing', [undefined, 0.4], { text: 'Zirk\tZing', edited: true });
+		expect(found(row, 'zink~')).toEqual(['Zing']);
+	});
+
 	it('is each of a passage’s words', () => {
 		const line = read('Carl Zirk och Karl den Zink', [0.99, 0.3, 0.99, 0.4, 0.99, 0.99]);
 		expect(found(line, 'carl zink~')).toEqual(['Carl Zirk']);

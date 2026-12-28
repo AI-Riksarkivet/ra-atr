@@ -59,12 +59,12 @@ export const cellTexts = (text: string, count: number): string[] => {
 	return [...cells, ...Array<string>(Math.max(0, count - cells.length)).fill('')];
 };
 
-/**
- * The text of the row that these are the cells of. A cell is one stretch of text, whatever was pasted into it; and empty
- * cells are not written behind a row that had only `had` of them.
- */
+/** What was written in a cell: one stretch of text, whatever was pasted into it. */
+export const cellText = (written: string): string => written.trim().replace(/\s+/g, ' ');
+
+/** The text of the row that these are the cells of. Empty ones are not written behind a row that had only `had` cells. */
 export function rowText(cells: readonly string[], had: number): string {
-	const texts = cells.map((cell) => cell.trim().replace(/\s+/g, ' '));
+	const texts = cells.map(cellText);
 	const last = texts.findLastIndex((text) => text !== '');
 	return texts.slice(0, Math.max(had, last + 1)).join('\t');
 }

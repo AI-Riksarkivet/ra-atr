@@ -42,6 +42,7 @@ export {
 	boundsOf,
 	centredIn,
 	isSeen,
+	isWorkedOn,
 	pageName,
 	placeOfLine,
 	plainName,

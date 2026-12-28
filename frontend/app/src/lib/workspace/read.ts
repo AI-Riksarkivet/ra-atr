@@ -2,7 +2,7 @@
  * Every way for the person to have something read, with what is asked before it: where more of the text would give way
  * than they expect, and where a model has to be downloaded first.
  */
-import { isSeen, isTable } from '@ra-atr/document';
+import { isWorkedOn, isTable } from '@ra-atr/document';
 import { amountOf, megabytes } from '#lib/amounts.ts';
 import { engine } from '#lib/engine/engine.svelte.ts';
 import { keptOf } from '#lib/engine/engines.ts';
@@ -51,7 +51,7 @@ async function mayReplace(
 	lines: readonly Line[],
 	body: 'again.body' | 'again.pages.body' = 'again.body',
 ): Promise<boolean> {
-	const { length: n } = lines.filter(isSeen);
+	const { length: n } = lines.filter(isWorkedOn);
 	return (
 		n === 0 ||
 		(await ask({ title: t('again.title'), body: amountOf(body, n), yes: t('read.again') }))

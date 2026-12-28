@@ -2,7 +2,7 @@
  * The other texts of a page (`TextVersion`), by the text that stands in each: which of a scan's are a page's, and how one
  * stands on it, since the scan may have been made into other pages after it was read.
  */
-import { isSamePart, isSeen, partSize, wholeOf, type Part } from '@ra-atr/document';
+import { isSamePart, isWorkedOn, partSize, wholeOf, type Part } from '@ra-atr/document';
 import { titleOf } from '@ra-atr/reading';
 import { moveText } from '#lib/scans/move-text.ts';
 import type { ImageDocument, TextVersion } from '#lib/types.ts';
@@ -19,7 +19,7 @@ export const aboutText = (text: Content): Omit<TextVersion, 'id'> => ({
 	...(text.made && { made: text.made }),
 	models: modelsIn(text),
 	lines: text.lines.length,
-	seen: text.lines.filter(isSeen).length,
+	seen: text.lines.filter(isWorkedOn).length,
 });
 export const versionOf = (text: Content, id: string): TextVersion => ({ id, ...aboutText(text) });
 

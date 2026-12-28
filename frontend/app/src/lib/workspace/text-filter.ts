@@ -36,11 +36,17 @@ export function doubtsIn(line: Line): Range[] {
 	return confidence > 0 && confidence < UNSURE_LINE ? [[0, line.text.length]] : [];
 }
 
-export function stateOf(line: Line): LineState | null {
-	if (!line.complete) return 'unread';
-	if (line.edited) return 'corrected';
-	return doubtsIn(line).length > 0 ? 'unsure' : null;
+/** All that is so of a line: in a table's row a person may have corrected one cell, and the model doubted another. */
+function statesOf(line: Line): LineState[] {
+	if (!line.complete) return ['unread'];
+	const isUnsure = doubtsIn(line).length > 0;
+	return [...(isUnsure ? ['unsure' as const] : []), ...(line.edited ? ['corrected' as const] : [])];
 }
+
+/** The state that a person is told first. */
+export const stateOf = (line: Line): LineState | null => statesOf(line)[0] ?? null;
+
+export const isIn = (line: Line, state: LineState): boolean => statesOf(line).includes(state);
 
 /** A line's length in characters; null for one that is not read. */
 export const lengthOf = ({ complete, text }: Line): number | null =>
@@ -65,6 +71,6 @@ export const passes = (
 	{ states, certainty, length }: TextFilter,
 	but?: 'certainty' | 'length',
 ): boolean =>
-	(states.length === 0 || states.some((state) => state === stateOf(line))) &&
+	(states.length === 0 || states.some((state) => isIn(line, state))) &&
 	(but === 'certainty' || holds(certainty, certaintyOf(line))) &&
 	(but === 'length' || holds(length, lengthOf(line)));

@@ -462,6 +462,10 @@ all its tokens together, and a line's the mean of its words'. A word below 70 % 
 unsure. How far to trust it was measured, and the numbers are in that file: Swemotron-HTR is right about as often as it
 says, Swedish Lion 2024 less often.
 
+What a person has corrected or found right has no certainty any more. In a table that goes cell by cell: the words of a
+corrected cell lose theirs, the other cells of the row keep their doubts, and the row counts as seen to once none is left
+(`isSeen` in `@ra-atr/document`, `library/table-rows.ts`).
+
 ## From a scan to its pages
 
 The page readers were trained on single upright pages, and an opening read whole comes out worse than its two pages read

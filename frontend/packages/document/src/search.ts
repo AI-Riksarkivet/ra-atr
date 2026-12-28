@@ -322,9 +322,14 @@ export class PageText {
 const SURE = 0.95;
 
 /** Nobody has seen to the line yet, and the model was not sure of a word in it, or does not say. */
-const mayBeMisread = ({ line, words }: { line: Line; words: readonly number[] }): boolean =>
-	!isSeen(line) &&
-	(words.length === 0 || words.some((word) => (line.words![word]!.certainty ?? 0) < SURE));
+function mayBeMisread({ line, words }: { line: Line; words: readonly number[] }): boolean {
+	if (isSeen(line)) return false;
+	// In a table's row that a person has corrected a cell of, nothing is said of the words that are theirs.
+	const unsaid = line.edited ? 1 : 0;
+	return (
+		words.length === 0 || words.some((word) => (line.words![word]!.certainty ?? unsaid) < SURE)
+	);
+}
 
 /** Every place of `query` on a page that is searched for this once. */
 export const findsIn = (page: Pick<Page, 'lines' | 'groups'>, query: string): Find[] =>

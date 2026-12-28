@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { partsOf } from '@ra-atr/document';
+import { asRead, isSeen, partsOf } from '@ra-atr/document';
 import type { ImageDocument, Line, TextVersion } from '#lib/types.ts';
 import { contentOf, putBack } from './content.ts';
 import { edits } from './edits.svelte.ts';
 import { library, type Volume } from './library.svelte.ts';
+import { readBefore, type Cell, type Row } from './table-rows.ts';
 
 const size = { width: 2000, height: 1000 };
 const halves = partsOf({ as: 'pages', turn: 0, at: 0.5 }, size);
@@ -109,6 +110,421 @@ describe('a correction', () => {
 		edits.write(page, page.lines[0], 'line 0');
 		expect(page.lines[0]).toMatchObject({ text: 'line 0', checked: true });
 		expect([page.lines[0].edited, page.lines[0].read]).toEqual([undefined, undefined]);
+	});
+});
+
+describe('a cell of a table that is corrected', () => {
+	/** The second line is a row: 12 | 12 Olof | daler. The model doubted all of it. */
+	beforeEach(() => {
+		const words = ['12', '12', 'Olof', 'daler'].map((text, i) => ({
+			text,
+			bbox: { x: 100 * i, y: 100, w: 90, h: 40 },
+			certainty: [0.5, 0.6, 0.4, 0.3][i],
+		}));
+		const row = { text: '12\t12 Olof\tdaler', words, placed: true, confidence: 0.45 };
+		Object.assign(page.lines[1], row);
+	});
+	const row = () => page.lines[1];
+	/** Of each word: what it is, how sure the model was of it, and where it stands. */
+	const words = () => row().words!.map(({ text, certainty, bbox }) => [text, certainty, bbox.x]);
+
+	it('leaves the others in the doubt that they were in', () => {
+		edits.write(page, row(), '13\t12 Olof\tdaler');
+		expect(words()).toEqual([
+			['13', undefined, 0],
+			// And not the word that was the same in the cell before.
+			['12', 0.6, 100],
+			['Olof', 0.4, 200],
+			['daler', 0.3, 300],
+		]);
+		expect(row()).toMatchObject({ edited: true, read: '12\t12 Olof\tdaler' });
+		expect(row().checked).toBeUndefined();
+		expect(row().confidence).toBeCloseTo((1 + 0.6 + 0.4 + 0.3) / 4);
+		edits.undo(page);
+		expect(row()).toMatchObject({ text: '12\t12 Olof\tdaler', confidence: 0.45 });
+		expect(words()[0]).toEqual(['12', 0.5, 0]);
+	});
+
+	it('is right as a whole, whichever of its words was wrong', () => {
+		edits.write(page, row(), '12\t12 Olsson\tdaler');
+		expect(words().map(([, certainty]) => certainty)).toEqual([0.5, undefined, undefined, 0.3]);
+	});
+
+	it('has nothing said of the others where a row gets more cells than it had', () => {
+		edits.write(page, row(), '12\t12 Olof\tdaler\t\tmark');
+		expect(words().map(([, certainty]) => certainty)).toEqual([0.5, 0.6, 0.4, 0.3, undefined]);
+		// A tab was pasted into the second one.
+		edits.write(page, row(), '12\t12\tOlof\tdaler\t\tmark');
+		expect(words().map(([, certainty]) => certainty)).toEqual([
+			0.5,
+			undefined,
+			undefined,
+			0.3,
+			undefined,
+		]);
+	});
+
+	it('is no correction once it is written as it was read, and in no doubt then', () => {
+		edits.write(page, row(), '13\t12 Olof\tdaler');
+		edits.write(page, row(), '12\t12 Olof\tdaler');
+		expect(row().edited).toBeUndefined();
+		expect(words().map(([, certainty]) => certainty)).toEqual([undefined, 0.6, 0.4, 0.3]);
+	});
+
+	it('takes nothing back from a row that was found right', () => {
+		edits.write(page, row(), row().text);
+		expect(row().checked).toBe(true);
+		edits.write(page, row(), '13\t12 Olof\tdaler');
+		expect(row()).toMatchObject({ checked: true, edited: true });
+	});
+
+	it('leaves its row to be found right, also where no doubt is left in it', () => {
+		for (const text of ['13\t12 Olof\tdaler', '13\t14 Olsson\tmark']) {
+			edits.write(page, row(), text);
+			edits.write(page, row(), text);
+			expect(row()).toMatchObject({ checked: true, edited: true });
+			// That it is so once more is nothing new.
+			const last = edits.last(page);
+			edits.write(page, row(), text);
+			expect(edits.last(page)).toBe(last);
+			edits.undo(page);
+			expect(row().checked).toBeUndefined();
+			edits.check(page);
+			expect(row()).toMatchObject({ checked: true, edited: true });
+			edits.undo(page);
+			edits.undo(page);
+		}
+	});
+
+	it('leaves the one between two that are written in one go as it was', () => {
+		edits.write(page, row(), '13\t12 Olof\tmark');
+		expect(words().map(([, certainty]) => certainty)).toEqual([undefined, 0.6, 0.4, undefined]);
+	});
+
+	it('has as many cells as were written, also where two of them are alike', () => {
+		const name = row().words![2]!;
+		Object.assign(row(), { text: 'Olof\tOlof', words: [name, name] });
+		for (const text of ['Olof', 'Olof\tmark\tOlof', 'Olof\tOlof', 'mark']) {
+			edits.write(page, row(), text);
+			expect([row().text, row().words!.map(({ text }) => text)]).toEqual([text, text.split('\t')]);
+		}
+	});
+
+	it('says nothing of a row whose words nobody knows', () => {
+		Object.assign(row(), { words: undefined, confidence: 0 });
+		edits.write(page, row(), '13\t12 Olof\tdaler');
+		expect(row()).toMatchObject({ edited: true, confidence: 0 });
+		expect(row().words).toBeUndefined();
+	});
+});
+
+describe('a table that is built otherwise', () => {
+	/** The first block is a table of two rows: Olof | 12 | 1 and Lars | 13 | 2. */
+	beforeEach(() => {
+		page.lines.slice(0, 2).forEach((line, row) => {
+			const texts = row === 0 ? ['Olof', '12', '1'] : ['Lars', '13', '2'];
+			const words = texts.map((text, i) => ({
+				text,
+				bbox: { x: 100 * i, y: 100 * row, w: 90, h: 40 },
+				certainty: 0.5,
+			}));
+			Object.assign(line, { text: texts.join('\t'), words, placed: true, confidence: 0.5 });
+		});
+	});
+	const rows = () => {
+		const [table] = page.groups;
+		return table!.lineIds.map((id) => page.lines.find((line) => line.id === id)!);
+	};
+	const written = () => rows().map(({ id, text }) => `${id}: ${text.replaceAll('\t', '|')}`);
+	const EMPTY = { text: '', words: [] };
+	/** What is on the page. Its lines are found by their ids, wherever they are among each other. */
+	const content = () => {
+		const { lines, ...rest } = contentOf(page);
+		return { ...rest, lines: lines.toSorted((a, b) => a.id - b.id) };
+	};
+	/** Each row with other cells, and the person in that one then. */
+	const each =
+		(cells: (row: Row) => readonly Cell[], at = { row: 0, cell: 0 }) =>
+		(rows: readonly Row[]) => ({ rows: rows.map((row) => ({ ...row, cells: cells(row) })), at });
+
+	it('has its cells in other columns, each with its words, and goes back', () => {
+		const before = content();
+		const [from, to] = [
+			{ line: 1, cell: 0 },
+			{ line: 1, cell: 1 },
+		];
+		const shift = (rows: readonly Row[]) => ({
+			rows: rows.with(1, { ...rows[1]!, cells: [EMPTY, ...rows[1]!.cells] }),
+			at: { row: 1, cell: 1 },
+		});
+		expect(edits.changeTable(page, 'group-1', from, shift)).toEqual({ group: 'group-1', ...to });
+		expect(written()).toEqual(['0: Olof|12|1', '1: |Lars|13|2']);
+		// They were read, and are in the doubt that they were in.
+		expect(rows()[1]).toMatchObject({ edited: true, read: 'Lars\t13\t2', confidence: 0.5 });
+		expect(rows()[1]!.words).toEqual(before.lines[1]!.words);
+		expect(rows()[0]!.edited).toBeUndefined();
+		const after = content();
+		expect(edits.undo(page)).toEqual({ group: 'group-1', ...from });
+		expect(content()).toEqual(before);
+		expect(edits.redo(page)).toEqual({ group: 'group-1', ...to });
+		expect(content()).toEqual(after);
+	});
+
+	it('is as it was read again once a row has its cells back where they were', () => {
+		const from = { line: 0, cell: 0 };
+		edits.changeTable(
+			page,
+			'group-1',
+			from,
+			each(({ cells }) => [EMPTY, ...cells]),
+		);
+		expect(rows().map(({ edited }) => edited)).toEqual([true, true]);
+		edits.changeTable(
+			page,
+			'group-1',
+			from,
+			each(({ cells }) => cells.slice(1)),
+		);
+		expect(rows().map(({ edited, read, checked }) => [edited, read, checked])).toEqual([
+			[undefined, undefined, undefined],
+			[undefined, undefined, undefined],
+		]);
+	});
+
+	it('says nothing of a row whose cells are moved and moved back, also where nobody knows its words', () => {
+		page.lines.forEach((line) => Object.assign(line, { words: undefined, confidence: 0 }));
+		change(each(({ cells }) => [EMPTY, ...cells]));
+		change(each(({ cells }) => cells.slice(1)));
+		expect(rows().map(({ edited, checked }) => [edited, checked])).toEqual([
+			[undefined, undefined],
+			[undefined, undefined],
+		]);
+	});
+
+	it('gets rows that it did not have, and loses others, in one step', () => {
+		const before = contentOf(page);
+		const from = { line: 0, cell: 2 };
+		page.lines.forEach(
+			(line, i) => (line.bbox = { x: 0, y: 100 * i, w: 400, h: 40, confidence: 1 }),
+		);
+		const where = edits.changeTable(page, 'group-1', from, ([first]) => ({
+			rows: [
+				{ ...first!, cells: first!.cells.slice(0, 2) },
+				{ line: null, cells: first!.cells.slice(2) },
+				{ line: null, cells: [EMPTY, EMPTY] },
+			],
+			at: { row: 1, cell: 0 },
+		}));
+		expect(where).toEqual({ group: 'group-1', line: 3, cell: 0 });
+		expect(written()).toEqual(['0: Olof|12', '3: 1', '4: |']);
+		expect(rows()[1]).toMatchObject({ edited: true, placed: true, complete: true });
+		expect(rows()[1]!.words).toEqual([before.lines[0]!.words![2]]);
+		expect(page.lines.map(({ id }) => id).toSorted()).toEqual([0, 2, 3, 4]);
+		expect(page.lineCounter).toBe(5);
+		expect(edits.undo(page)).toEqual({ group: 'group-1', ...from });
+		expect(written()).toEqual(['0: Olof|12|1', '1: Lars|13|2']);
+		expect(edits.redo(page)).toEqual({ group: 'group-1', line: 3, cell: 0 });
+		expect(written()).toEqual(['0: Olof|12', '3: 1', '4: |']);
+	});
+
+	/** The row is joined to the one above it, end to end. */
+	const join = ([above, below]: readonly Row[]) => ({
+		rows: [{ ...above!, cells: [...above!.cells, ...below!.cells], joins: below!.line }],
+		at: { row: 0, cell: 3 },
+	});
+	/** The first row goes on in one of its own from that cell. */
+	const splitAt =
+		(cell: number) =>
+		([first, ...others]: readonly Row[]) => ({
+			rows: [
+				{ ...first!, cells: first!.cells.slice(0, cell) },
+				{ line: null, cells: first!.cells.slice(cell) },
+				...others,
+			],
+			at: { row: 1, cell: 0 },
+		});
+	const change = (changeOf: Parameters<typeof edits.changeTable>[3]) =>
+		edits.changeTable(page, 'group-1', { line: 0, cell: 0 }, changeOf);
+	const sure = () => rows().map(({ words }) => words!.map(({ certainty }) => certainty));
+
+	it('keeps the doubts of a row that nobody has looked at when it is joined with one that was right', () => {
+		for (const right of [0, 1]) {
+			const line = rows()[right]!;
+			edits.write(page, line, line.text);
+			change(join);
+			expect(written()).toEqual(['0: Olof|12|1|Lars|13|2']);
+			expect(rows()[0]).toMatchObject({ edited: true, checked: undefined, confidence: 0.75 });
+			const [seen, unseen] = [Array(3).fill(undefined), Array(3).fill(0.5)];
+			expect(sure()).toEqual([right === 0 ? [...seen, ...unseen] : [...unseen, ...seen]]);
+			edits.undo(page);
+			edits.undo(page);
+		}
+	});
+
+	it('is right in every part of a row that was, and in one that was made of two', () => {
+		for (const line of page.lines.slice(0, 2)) edits.write(page, line, line.text);
+		change(splitAt(1));
+		expect(written()).toEqual(['0: Olof', '3: 12|1', '1: Lars|13|2']);
+		expect(rows().map(({ checked }) => checked)).toEqual([true, true, true]);
+		// What the model said of a row that stays as it is stays with it.
+		expect(sure()[2]).toEqual([0.5, 0.5, 0.5]);
+		edits.undo(page);
+		change(join);
+		expect(rows().map(({ checked }) => checked)).toEqual([true]);
+		// An empty cell is neither right nor wrong, and a new row has nothing else.
+		change(([row]) => ({
+			rows: [
+				{ ...row!, cells: [EMPTY, ...row!.cells] },
+				{ line: null, cells: [EMPTY, EMPTY] },
+			],
+			at: { row: 0, cell: 1 },
+		}));
+		expect(rows().map(({ checked }) => checked)).toEqual([true, undefined]);
+	});
+
+	it('leaves a single cell of a row in its doubt, until a person has seen to it', () => {
+		change(splitAt(2));
+		expect(written()).toEqual(['0: Olof|12', '3: 1', '1: Lars|13|2']);
+		expect(rows().map(isSeen)).toEqual([false, false, false]);
+		edits.undo(page);
+		change(splitAt(1));
+		expect(rows().map(isSeen)).toEqual([false, false, false]);
+		edits.write(page, rows()[0]!, 'Olof');
+		expect(rows().map(isSeen)).toEqual([true, false, false]);
+		edits.undo(page);
+		edits.write(page, rows()[0]!, 'Olov');
+		expect(rows().map(isSeen)).toEqual([true, false, false]);
+	});
+
+	it('has the model’s own words as they were, wherever its rows end', () => {
+		const read = () => rows().map(asRead);
+		change(join);
+		expect(read()).toEqual(['Olof\t12\t1\nLars\t13\t2']);
+		expect(rows()[0]!.edited).toBe(true);
+		change(splitAt(3));
+		expect(written()).toEqual(['0: Olof|12|1', '3: Lars|13|2']);
+		expect(read()).toEqual(['Olof\t12\t1\nLars\t13\t2', '']);
+		// The two halves of one that the model wrote as one are that again.
+		edits.undo(page);
+		edits.undo(page);
+		change(splitAt(2));
+		change(([first, second, ...others]) => {
+			const { rows, at } = join([first!, second!]);
+			return { rows: [...rows, ...others], at };
+		});
+		expect(rows().map(({ id, edited, read }) => [id, edited, read])).toEqual([
+			[0, undefined, undefined],
+			[1, undefined, undefined],
+		]);
+	});
+
+	it('has the model’s words of a row that a person had emptied, too, once that is joined', () => {
+		edits.write(page, rows()[1]!, '\t\t');
+		change(([above, below]) => ({
+			rows: [{ ...above!, joins: below!.line }],
+			at: { row: 0, cell: 0 },
+		}));
+		expect(written()).toEqual(['0: Olof|12|1']);
+		expect(rows().map(asRead)).toEqual(['Olof\t12\t1\nLars\t13\t2']);
+	});
+
+	it('gives back what was read only for a row that is a row of its own still', () => {
+		const back = () => rows().map((line) => readBefore(line));
+		edits.write(page, rows()[1]!, 'Lars\t14\t2');
+		expect(back()).toEqual([null, 'Lars\t13\t2']);
+		change(splitAt(2));
+		expect(back()).toEqual([null, null, 'Lars\t13\t2']);
+		edits.undo(page);
+		change(join);
+		expect(back()).toEqual([null]);
+		edits.undo(page);
+		// A heading and the row under it have as many cells together as that row alone.
+		Object.assign(rows()[0]!, { text: 'Olof', words: undefined, edited: undefined });
+		change(([above, below]) => ({
+			rows: [{ ...above!, cells: below!.cells, joins: below!.line }],
+			at: { row: 0, cell: 0 },
+		}));
+		expect(rows()[0]!.read).toBe('Olof\nLars\t13\t2');
+		expect(back()).toEqual([null]);
+	});
+
+	it('gives a new row the place of the one above it', () => {
+		page.lines.forEach(
+			(line, i) => (line.bbox = { x: 0, y: 100 * i, w: 400, h: 40, confidence: 1 }),
+		);
+		change((rows) => ({
+			rows: [{ line: null, cells: [EMPTY, EMPTY] }, ...rows, { line: null, cells: [EMPTY, EMPTY] }],
+			at: { row: 0, cell: 0 },
+		}));
+		expect(rows().map(({ bbox }) => bbox.y)).toEqual([0, 0, 100, 100]);
+		// Nobody has read anything in them, and two of them are no more.
+		change(([first, , , last]) => ({
+			rows: [{ ...first!, joins: last!.line }],
+			at: { row: 0, cell: 0 },
+		}));
+		expect(rows().map(({ text, read }) => [text, read])).toEqual([['\t', undefined]]);
+	});
+
+	it('is no change where nothing comes of it, or its block is gone', () => {
+		const last = edits.last(page);
+		const from = { line: 0, cell: 0 };
+		expect(edits.changeTable(page, 'group-1', from, () => null)).toBeNull();
+		expect(
+			edits.changeTable(
+				page,
+				'none',
+				from,
+				each(({ cells }) => cells),
+			),
+		).toBeNull();
+		expect(edits.last(page)).toBe(last);
+	});
+});
+
+describe('a cell of a table that is right as it was read', () => {
+	const row = () => page.lines[1];
+	const sure = () => row().words!.map(({ certainty }) => certainty);
+
+	beforeEach(() => {
+		const bbox = { x: 0, y: 0, w: 0, h: 0 };
+		const words = ['Olof', '1684'].map((text, i) => ({ text, bbox, certainty: [0.5, 0.9][i] }));
+		Object.assign(row(), { text: 'Olof\t1684\t', words, confidence: 0.7 });
+	});
+
+	it('is in no doubt any more, and its row is right once all of its cells are', () => {
+		expect(edits.checkCell(page, row(), 0)).toBe(true);
+		expect(sure()).toEqual([undefined, 0.9]);
+		expect(row().confidence).toBeCloseTo(0.95);
+		expect(row().checked).toBeUndefined();
+		// It was said already, and an empty cell has no word to be doubted.
+		expect(edits.checkCell(page, row(), 0)).toBe(false);
+		expect(edits.checkCell(page, row(), 2)).toBe(false);
+		// Another row of the table may have such a cell.
+		expect(edits.checkCell(page, row(), 3)).toBe(false);
+		expect(edits.checkCell(page, row(), 1)).toBe(true);
+		expect(row()).toMatchObject({ checked: true, text: 'Olof\t1684\t' });
+		expect(edits.checkCell(page, row(), 1)).toBe(false);
+	});
+
+	it('is nothing new in a row that was found right as a whole', () => {
+		edits.write(page, row(), row().text);
+		expect(sure()).toEqual([0.5, 0.9]);
+		expect(edits.checkCell(page, row(), 0)).toBe(false);
+	});
+
+	it('is as it was after Undo', () => {
+		const before = contentOf(page);
+		edits.checkCell(page, row(), 0);
+		expect(edits.undo(page)).toEqual({ group: 'group-1', line: 1 });
+		expect(contentOf(page)).toEqual(before);
+	});
+
+	it('leaves a row corrected that was', () => {
+		edits.write(page, row(), 'Olof\t1685\t');
+		edits.checkCell(page, row(), 0);
+		expect(sure()).toEqual([undefined, undefined]);
+		expect(row().edited).toBe(true);
+		expect(row().checked).toBeUndefined();
 	});
 });
 

@@ -38,6 +38,7 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyOf, PAGE_KEYS, type Key } from '#lib/keys.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
+	import { readBefore } from '#lib/library/table-rows.ts';
 	import type { Line, LineGroup } from '#lib/types.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import { checkOn } from './check-on.ts';
@@ -72,6 +73,8 @@
 	const hovered = $derived(view.focus.hoveredLine === line.id);
 	const lineState = $derived(stateOf(line));
 	const percent = $derived(sureOf(line));
+	/** What the person can go back to. */
+	const before = $derived(readBefore(line));
 	const tabindex = $derived(active ? 0 : -1);
 	/** One of its tools has the keyboard. */
 	let isHeld = $state(false);
@@ -173,7 +176,7 @@
 			>
 				{#if line.failed}
 					<span {...tip(line.failed)}><TriangleAlert class="text-destructive-ink size-3.5" /></span>
-				{:else if line.edited}
+				{:else if line.edited && lineState === 'corrected'}
 					<span {...tip(t('line.corrected'))} class="p-1"><StatusMark tone="accent" /></span>
 				{:else if line.checked}
 					<span {...tip(t('line.checked'))} class="p-1"><StatusMark tone="success" /></span>
@@ -184,9 +187,11 @@
 							lineState === 'unsure' ? 'text-foreground' : 'text-muted-foreground',
 						]}
 						{...tip(
-							[t('line.sure', { n: percent }), lineState === 'unsure' && t('line.sure.check')]
-								.filter(Boolean)
-								.join(' '),
+							line.edited
+								? t('row.partly')
+								: [t('line.sure', { n: percent }), lineState === 'unsure' && t('line.sure.check')]
+										.filter(Boolean)
+										.join(' '),
 						)}>{#if lineState === 'unsure'}<StatusMark tone="warning" />{/if}{percent} %</span
 					>
 				{/if}
@@ -211,9 +216,9 @@
 							},
 							PAGE_KEYS.check,
 						)}
-					{:else if line.edited && line.read !== undefined}
-						{@render tool('revert', t('line.revert', { text: line.read }), RotateCcw, () =>
-							edits.write(view.page, line, line.read!),
+					{:else if before !== null}
+						{@render tool('revert', t('line.revert', { text: before }), RotateCcw, () =>
+							edits.write(view.page, line, before),
 						)}
 					{/if}
 					{@render tool('copy', t('line.copy'), Copy, () => copy({ text: line.text }))}

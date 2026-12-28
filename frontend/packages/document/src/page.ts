@@ -40,11 +40,14 @@ export interface Line {
 	complete: boolean;
 	/** Why the line could not be read to its end; `text` is what was read before, and `complete` stays false. */
 	failed?: string | undefined;
-	/** A person has written the text, or changed what the model read. */
+	/** A person has written the text, or changed what the model read; in a table's row at least a cell of it. */
 	edited?: boolean | undefined;
-	/** What the model had read, where a person has changed it. */
+	/**
+	 * What the model had read, where a person has changed it. In a table's row that they made of two there are both, each in
+	 * a line of its own; in one that they began in the middle of another it is '', for that one has all of it.
+	 */
 	read?: string | undefined;
-	/** A person has looked at what the model read and left it as it is. */
+	/** A person has looked at what the model read and left it as it is; of a table's row what they have not corrected. */
 	checked?: boolean | undefined;
 	/** A person changed its box since it was read: its text is that of the box before. */
 	reshaped?: boolean | undefined;
@@ -63,9 +66,29 @@ export interface Line {
 	stale?: boolean | undefined;
 }
 
-/** A person has written what stands there, or found it right: what the model was sure of says nothing of it any more. */
-export const isSeen = ({ edited, checked }: Pick<Line, 'edited' | 'checked'>): boolean =>
+/** There is a person's work in the line: they have written in it, or found it right. */
+export const isWorkedOn = ({ edited, checked }: Pick<Line, 'edited' | 'checked'>): boolean =>
 	!!edited || !!checked;
+
+/** It is a row of a table, or what is left of one, or a part of one. */
+const isOfRow = ({ text, read }: Pick<Line, 'text' | 'read'>): boolean =>
+	text.includes('\t') || read === '' || /[\t\n]/.test(read ?? '');
+
+/**
+ * A person has written what stands there, or found it right: what the model was sure of says nothing of it any more. In
+ * a table's row they correct one cell, or put cells elsewhere, and have seen to the row once the model has said nothing
+ * more of any of them.
+ */
+export const isSeen = ({
+	text,
+	read,
+	words = [],
+	edited,
+	checked,
+}: Pick<Line, 'text' | 'read' | 'words' | 'edited' | 'checked'>): boolean =>
+	!!checked ||
+	(!!edited &&
+		!(isOfRow({ text, read }) && words.some(({ certainty }) => certainty !== undefined)));
 
 /** What the model read there, before a person changed it: '' for a line that only a person has seen. */
 export const asRead = ({ text, read, edited }: Pick<Line, 'text' | 'read' | 'edited'>): string =>
@@ -74,7 +97,10 @@ export const asRead = ({ text, read, edited }: Pick<Line, 'text' | 'read' | 'edi
 export interface LineWord {
 	text: string;
 	bbox: Rect;
-	/** How sure the model was of it, 0 to 1; unset where it does not say, and for a word that a person has written. */
+	/**
+	 * How sure the model was of it, 0 to 1; unset where it does not say, and for a word that a person has written, or found
+	 * right by itself.
+	 */
 	certainty?: number | undefined;
 	/** Where the model looked while it wrote it; unset where it does not say. */
 	looked?: Looked | undefined;

@@ -398,8 +398,10 @@ describe('a table', () => {
 	});
 
 	it('has the text taken out of the cell that is chosen, which stays chosen', () => {
-		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
+		// A word of it that is chosen is not there any more.
+		view.choose({ group: 'text', line: 2, cell: at(2, 1), word: { line: 2, word: 2 } });
 		view.emptyCell();
+		expect(chosen()).toEqual([2, 1, undefined]);
 		expect(page.lines[1]).toMatchObject({ text: 'Anders Persson\t\tdaler', edited: true });
 		view.choose({ group: 'text', line: 2, cell: at(2, 2) });
 		view.emptyCell();
@@ -410,6 +412,53 @@ describe('a table', () => {
 		view.goBack('undo');
 		view.goBack('undo');
 		expect(page.lines[1].text).toBe('Anders Persson\t12\tdaler');
+	});
+
+	it('is written in cell by cell, and says nothing of a cell that was left as it is', () => {
+		expect(view.writeCell(at(2, 1), ' 13\t½ \n')).toBe(true);
+		expect(page.lines[1]).toMatchObject({ text: 'Anders Persson\t13 ½\tdaler', edited: true });
+		// A cell is right where a person says so, and not where they only leave it.
+		page.lines[2].words![0].certainty = 0.5;
+		expect(view.writeCell(at(3, 0), 'Lars', true)).toBe(false);
+		expect(page.lines[2].words![0].certainty).toBe(0.5);
+		expect(view.writeCell(at(3, 0), 'Lars')).toBe(true);
+		expect(page.lines[2].words![0].certainty).toBeUndefined();
+		view.goBack('undo');
+		expect([chosen(), page.lines[2].words![0].certainty]).toEqual([[3, 0, undefined], 0.5]);
+		// Nor is anything said of one beside it that the model wrote with two blanks.
+		page.lines[2].text = 'Lars  Olof\t\t';
+		expect(view.writeCell(at(3, 1), '')).toBe(false);
+		expect(page.lines[2]).toMatchObject({ text: 'Lars  Olof\t\t' });
+		expect(page.lines[2].checked).toBeUndefined();
+		// A row that is shorter than the others gets as many cells as it needs.
+		page.lines[2].text = 'Lars';
+		expect(view.writeCell(at(3, 2), 'mark')).toBe(true);
+		expect(page.lines[2].text).toBe('Lars\t\tmark');
+		// It is no cell of a table, or none that this one has.
+		expect(view.writeCell(at(1, 0), 'Anno')).toBe(false);
+		expect([view.writeCell(at(3, 3), 'mark'), view.writeCell(at(9, 0), 'mark')]).toEqual([
+			false,
+			false,
+		]);
+		expect(page.lines[2].text).toBe('Lars\t\tmark');
+	});
+
+	it('has the cell chosen that got its text back, or lost it again', () => {
+		view.writeCell(at(2, 2), 'mark');
+		view.choose({ group: 'title', line: 1 });
+		expect(view.goBack('undo')).toMatchObject({ line: 2, cell: at(2, 2) });
+		view.choose({ group: 'title', line: 1 });
+		view.goBack('redo');
+		expect(chosen()).toEqual([2, 2, undefined]);
+		// What changed is no text: the row is chosen, in the column that the person was in, if they were in any.
+		view.save(3, page.lines[2].text, 0);
+		expect(view.goBack('undo')).toMatchObject({ line: 3, cell: at(3, 2) });
+		view.save(3, page.lines[2].text, 0);
+		view.choose({ group: 'title', line: 1 });
+		expect(view.goBack('undo')).toMatchObject({ line: 3, cell: null });
+		// A line that is in no table has none.
+		view.save(1, 'Anno', 0);
+		expect(view.goBack('undo')).toMatchObject({ line: 1, cell: null });
 	});
 
 	it('makes room for what is being written in it', () => {
