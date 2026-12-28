@@ -3,12 +3,16 @@ export {
 	exportPages,
 	fileName,
 	hasContentFor,
+	outlinePage,
 	previewPage,
 	type ExportedFile,
 	type ExportFormat,
 	type ExportOptions,
 	type FormatId,
+	type Outline,
 } from './export.ts';
+export type { DocumentPart } from './formats/docx.ts';
+export type { Sheet } from './formats/xlsx.ts';
 export {
 	arrangementOf,
 	AS_SCANNED,

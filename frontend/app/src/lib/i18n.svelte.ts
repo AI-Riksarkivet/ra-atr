@@ -1849,6 +1849,12 @@ const translations = {
 	},
 	'export.save': { en: 'Save the file', sv: 'Spara filen' },
 	'export.saving': { en: 'Writing the file', sv: 'Skriver filen' },
+	'export.sheets': { en: 'The sheets of the file', sv: 'Filens blad' },
+	'format.docx': { en: 'Word', sv: 'Word' },
+	'format.docx.about': {
+		en: 'The text with its headings, lists and tables, ready to edit',
+		sv: 'Texten med rubriker, listor och tabeller, att arbeta vidare med',
+	},
 	'format.txt': { en: 'Plain text', sv: 'Ren text' },
 	'format.txt.about': { en: 'Only the text, line by line', sv: 'Bara texten, rad för rad' },
 	'format.md': { en: 'Markdown', sv: 'Markdown' },
@@ -1875,6 +1881,11 @@ const translations = {
 	},
 	'format.tei': { en: 'TEI', sv: 'TEI' },
 	'format.tei.about': { en: 'For scholarly editions', sv: 'För vetenskapliga utgåvor' },
+	'format.xlsx': { en: 'Excel', sv: 'Excel' },
+	'format.xlsx.about': {
+		en: 'The tables, and a sheet with all the lines',
+		sv: 'Tabellerna, och ett blad med alla rader',
+	},
 	'format.tables': { en: 'Tables (CSV)', sv: 'Tabeller (CSV)' },
 	'format.tables.about': {
 		en: 'Only the tables, as rows and columns',

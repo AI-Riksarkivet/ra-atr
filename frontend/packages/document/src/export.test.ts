@@ -47,17 +47,49 @@ function twoColumns(): { page: Page; order: string[] } {
 	return { page: { ...linePage(), lines, groups: [group] }, order };
 }
 
+describe('the list of formats', () => {
+	it('has those for the same use beside each other', () => {
+		const uses = Map.groupBy(EXPORT_FORMATS, ({ use }) => use);
+		expect([...uses].map(([use, formats]) => [use, formats.map(({ id }) => id)])).toEqual([
+			['reading', ['docx', 'pdf', 'txt', 'md']],
+			['spreadsheet', ['xlsx', 'tables', 'csv']],
+			['exchange', ['alto', 'page', 'hocr', 'tei', 'json']],
+		]);
+		expect([...uses.values()].flat()).toEqual(EXPORT_FORMATS);
+	});
+	it('says which can hold several pages, and which always does', () => {
+		const alone = EXPORT_FORMATS.filter(({ joins }) => !joins);
+		expect(alone.map(({ id }) => id)).toEqual(['alto', 'page']);
+		const together = EXPORT_FORMATS.filter(({ alwaysJoined }) => alwaysJoined);
+		expect(together.map(({ id }) => id)).toEqual(['pdf']);
+	});
+});
+
 describe('what every format keeps to', () => {
 	const formats = EXPORT_FORMATS.map(({ id }) => id).filter((id) => id !== 'pdf');
+	/** What the file says. Of a Word or an Excel file, which is a ZIP, without the parts that say how it looks. */
+	async function said(page: Page, format: FormatId): Promise<string> {
+		const preview = previewPage(page, format, NOW);
+		if (preview !== null) return preview;
+		const { bytes } = await exportPages([page], { format, name: 'x', now: NOW });
+		return Object.entries(unzipSync(bytes))
+			.filter(([path]) => !/(styles|settings)\.xml$/.test(path))
+			.map(([, part]) => text(part))
+			.join('\n');
+	}
 
-	it.each(formats)('%s: never a position for a single line of a reader block', (format) => {
+	it.each(formats.filter((id) => id !== 'tables'))('%s: the text of the page', async (format) => {
+		expect(await said(linePage(), format)).toContain('första raden');
+	});
+
+	it.each(formats)('%s: never a position for a single line of a reader block', async (format) => {
 		const page = readerPage();
 		// The block's own rectangle may stand in the file. Where the model looked for a word may not, nor where it stands.
-		expect(written(page, format)).not.toMatch(/\b(123|345|456)\b/);
+		expect(await said(page, format)).not.toMatch(/\b(123|345|456)\b/);
 		for (const line of page.lines) line.placed = true;
-		expect(written(page, format)).not.toMatch(/\b(123|345|456)\b/);
+		expect(await said(page, format)).not.toMatch(/\b(123|345|456)\b/);
 	});
-	it.each(formats)('%s: nothing that is only for the screen', (format) => {
+	it.each(formats)('%s: nothing that is only for the screen', async (format) => {
 		const page = readerPage();
 		const [, line] = page.lines;
 		const [word] = line?.words ?? [];
@@ -68,33 +100,33 @@ describe('what every format keeps to', () => {
 		for (const group of page.groups) group.drawn = true;
 		// What the app knows of its page besides.
 		Object.assign(page, { finding: { kind: 'two' }, arrangedByHand: true, imageUrl: 'blob:1' });
-		expect(written(page, format)).not.toMatch(
+		expect(await said(page, format)).not.toMatch(
 			/certainty|looked|placed|drawn|words|finding|arranged|blob:|\b(4321|777|888)\b/,
 		);
 	});
-	it.each(formats)('%s: a line that was not read to its end is left out', (format) => {
-		expect(written(linePage(), format)).not.toContain('halv');
+	it.each(formats)('%s: a line that was not read to its end is left out', async (format) => {
+		expect(await said(linePage(), format)).not.toContain('halv');
 	});
-	it.each(formats)('%s: the reading’s confidence, never the line detector’s', (format) => {
-		expect(written(linePage(), format)).not.toMatch(/613|\b61\b/);
+	it.each(formats)('%s: the reading’s confidence, never the line detector’s', async (format) => {
+		expect(await said(linePage(), format)).not.toMatch(/613|\b61\b/);
 	});
 	it.each(formats)(
 		'%s: no confidence of the model’s in what a person wrote or found right',
-		(format) => {
+		async (format) => {
 			const page = linePage();
 			Object.assign(page.lines[0]!, { confidence: 0.77, edited: true });
 			Object.assign(page.lines[1]!, { confidence: 0.77, checked: true });
-			expect(written(page, format)).not.toMatch(/77|conf(idence)?["=]|WC=|x_wconf/);
+			expect(await said(page, format)).not.toMatch(/77|conf(idence)?["=]|WC=|x_wconf/);
 		},
 	);
 	// In PAGE such lines are one text, their region's: a line of its own has to have an outline there.
 	it.each(['alto', 'hocr', 'csv', 'json'] as const)(
 		'%s: how sure a page reader was of a line, where it says so',
-		(format) => {
+		async (format) => {
 			const page = readerPage();
-			expect(written(page, format)).not.toMatch(/WC=|x_wconf|"confidence"/);
+			expect(await said(page, format)).not.toMatch(/WC=|x_wconf|"confidence"/);
 			page.lines[1]!.confidence = 0.587;
-			expect(written(page, format)).toMatch(/\b0\.587\b|x_wconf 59\b/);
+			expect(await said(page, format)).toMatch(/\b0\.587\b|x_wconf 59\b/);
 		},
 	);
 });

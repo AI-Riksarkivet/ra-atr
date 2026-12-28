@@ -6,16 +6,9 @@
 	import { Progress } from '@ui-kit/core/progress';
 	import { Switch } from '@ui-kit/core/switch';
 	import { cn } from '@ui-kit/core/utils';
-	import { Copy, Download } from '@lucide/svelte';
-	import {
-		EXPORT_FORMATS,
-		exportPages,
-		hasContentFor,
-		previewPage,
-		type FormatId,
-	} from '@ra-atr/document';
+	import { Download } from '@lucide/svelte';
+	import { EXPORT_FORMATS, exportPages, hasContentFor, type FormatId } from '@ra-atr/document';
 	import { amountOf } from '#lib/amounts.ts';
-	import { copy } from '#lib/clipboard.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keep, recall } from '#lib/kept.ts';
 	import { library, nameOfFile, type Volume } from '#lib/library/library.svelte.ts';
@@ -24,6 +17,8 @@
 	import { saveVolume } from '#lib/shell/volume-files.svelte.ts';
 	import { saveFile } from '#lib/computer.ts';
 	import type { ImageDocument } from '#lib/types.ts';
+	import { tip } from '#lib/ui/tips/index.ts';
+	import ExportPreview from './ExportPreview.svelte';
 	import { pdfPicture, pdfWords, withoutPicture } from './pdf-pages.ts';
 
 	let {
@@ -44,7 +39,6 @@
 
 	const group = $props.id();
 	const FORMAT = 'ra-atr-export-format';
-	const PREVIEW = 4000;
 
 	const scopes = $derived([
 		...(page ? [{ id: 'page' as const, pages: withText([page]) }] : []),
@@ -58,15 +52,18 @@
 	const scope = $derived(scopes.find(({ id }) => id === picked) ?? scopes[0]);
 	const inScope = $derived(scope?.pages ?? []);
 
+	let formats = $state<HTMLElement>();
 	let format = $state<FormatId>(rememberedFormat());
 	const pages = $derived(open ? inScope.filter((each) => hasContentFor(each, format)) : []);
+	/** The page that the file is shown with: the first, or for a file that is all about tables the first with one. */
+	const shown = $derived(
+		(format === 'xlsx' && pages.find((each) => hasContentFor(each, 'tables'))) || pages[0],
+	);
 	let joined = $state(true);
-	const about = $derived(EXPORT_FORMATS.find(({ id }) => id === format)!);
-	const choosesJoin = $derived(pages.length > 1 && about.joins && !about.alwaysJoined);
+	const { joins, alwaysJoined } = $derived(EXPORT_FORMATS.find(({ id }) => id === format)!);
+	const choosesJoin = $derived(pages.length > 1 && joins && !alwaysJoined);
 	/** What the pages are called together, where they go into one file. */
 	const together = $derived(choosesJoin && joined ? nameOfFile(volume) : undefined);
-
-	const preview = $derived(pages[0] ? previewPage(pages[0], format, undefined, together) : null);
 
 	let done = $state<number | null>(null);
 	let error = $state<string | null>(null);
@@ -86,7 +83,7 @@
 
 	function rememberedFormat(): FormatId {
 		const kept = recall(FORMAT);
-		return EXPORT_FORMATS.find(({ id }) => id === kept)?.id ?? 'txt';
+		return (EXPORT_FORMATS.find(({ id }) => id === kept) ?? EXPORT_FORMATS[0]!).id;
 	}
 
 	async function save(): Promise<void> {
@@ -138,6 +135,11 @@
 <Dialog.Root bind:open>
 	<Dialog.Content
 		class="flex max-h-[92svh] max-w-4xl flex-col gap-0 overflow-hidden p-0"
+		onOpenAutoFocus={(e) => {
+			// To the format, and not to the first button, which saves the whole volume.
+			e.preventDefault();
+			formats?.querySelector<HTMLInputElement>(':checked')?.focus();
+		}}
 		data-export
 	>
 		<div class="flex min-h-0 flex-col gap-5 overflow-y-auto p-7">
@@ -176,17 +178,20 @@
 				{/each}
 			</fieldset>
 
-			<div class="grid gap-5 md:grid-cols-[18rem_1fr]">
+			<div class="grid gap-5 md:grid-cols-[15rem_1fr]">
 				<fieldset
-					class="divide-border flex flex-col divide-y self-start overflow-hidden rounded-lg border"
+					class="flex flex-col self-start overflow-hidden rounded-lg border"
+					bind:this={formats}
+					data-tip-side="right"
 				>
 					<legend class="sr-only">{t('export.format')}</legend>
-					{#each EXPORT_FORMATS as { id, extension } (id)}
+					{#each EXPORT_FORMATS as { id, extension, use }, i (id)}
 						<label
 							class={cn(
-								'hover:bg-accent has-checked:bg-secondary cursor-pointer px-3 py-2 transition-colors duration-(--duration-fast)',
+								'hover:bg-accent has-checked:bg-secondary flex cursor-pointer items-baseline justify-between gap-2 px-3 py-1.5 text-sm transition-colors duration-(--duration-fast)',
 								'has-checked:shadow-[inset_2px_0_0_0_var(--primary)]',
 								'has-focus-visible:ring-ring has-focus-visible:ring-2 has-focus-visible:ring-inset',
+								i > 0 && use !== EXPORT_FORMATS[i - 1]!.use && 'border-t',
 							)}
 						>
 							<input
@@ -194,51 +199,32 @@
 								class="sr-only"
 								name="{group}-format"
 								value={id}
+								aria-describedby={id === format ? `${group}-about` : undefined}
+								{...tip(id === format ? null : t(`format.${id}.about`))}
 								bind:group={format}
 							/>
-							<span class="flex items-baseline justify-between gap-2 text-sm">
-								{t(`format.${id}`)}
-								<span class="text-muted-foreground font-mono text-xs">{extension}</span>
-							</span>
-							<span class="text-muted-foreground block text-xs">{t(`format.${id}.about`)}</span>
+							{t(`format.${id}`)}
+							<span class="text-muted-foreground font-mono text-xs">{extension}</span>
 						</label>
 					{/each}
 				</fieldset>
 
-				<div
-					class="bg-background relative flex min-h-64 min-w-0 flex-col overflow-hidden rounded-md border"
-				>
-					{#if preview !== null}
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							class="absolute top-1.5 right-1.5 z-1"
-							aria-label={t('export.copy')}
-							onclick={() => copy({ text: preview })}><Copy /></Button
-						>
-						<!-- svelte-ignore a11y_no_noninteractive_tabindex (it is scrolled with the arrow keys) -->
-						<pre
-							class="focus-visible:ring-ring overflow-auto p-3 pr-10 font-mono text-xs leading-5 wrap-anywhere whitespace-pre-wrap outline-none focus-visible:ring-2 focus-visible:ring-inset max-md:max-h-[46svh] md:absolute md:inset-0"
-							tabindex="0"
-							role="region"
-							aria-label={t('export.preview')}
-							data-export-preview>{preview.slice(0, PREVIEW)}{preview.length > PREVIEW
-								? '\n…'
-								: ''}</pre>
+				<div class="flex min-w-0 flex-col gap-2">
+					<p id="{group}-about" class="text-muted-foreground text-sm">
+						{t(`format.${format}.about`)}
+					</p>
+					{#if shown}
+						<ExportPreview page={shown} {format} {together} />
 					{:else}
 						<p class="text-muted-foreground m-auto max-w-sm p-6 text-center text-sm">
-							{inScope.length === 0
-								? t('export.nothing')
-								: pages.length === 0
-									? t('export.tables.none')
-									: t('export.pdf')}
+							{t(inScope.length === 0 ? 'export.nothing' : 'export.tables.none')}
 						</p>
 					{/if}
 				</div>
 			</div>
 		</div>
 
-		<!-- It stays in view, however much is scrolled over it: the formats alone are higher than a phone. -->
+		<!-- It stays in view, however much is scrolled over it. -->
 		<div class="border-border flex flex-col gap-3 border-t px-7 py-4">
 			{#if error}
 				<Alert variant="destructive" size="sm" live="polite">

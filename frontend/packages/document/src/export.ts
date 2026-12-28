@@ -3,82 +3,143 @@ import type { Zippable } from 'fflate';
 import { pageName, plainName, type Page } from './page.ts';
 import { writeAlto } from './formats/alto.ts';
 import { joinCsv, joinJson, writeCsv, writeJson } from './formats/data.ts';
+import { documentParts, writeDocx, type DocumentPart } from './formats/docx.ts';
 import { joinHocr } from './formats/hocr.ts';
 import { writePageXml } from './formats/page-xml.ts';
 import { writePdf, type PageImage } from './formats/pdf.ts';
 import { joinTei } from './formats/tei.ts';
 import { hasTables, joinTables, writeTables } from './formats/tables.ts';
 import { joinMarkdown, joinText, writeMarkdown, writeText } from './formats/text.ts';
+import { sheetsOf, writeXlsx, type Sheet } from './formats/xlsx.ts';
 import { zipped } from './formats/zip.ts';
 
 export type FormatId =
+	| 'docx'
+	| 'pdf'
 	| 'txt'
 	| 'md'
-	| 'pdf'
+	| 'xlsx'
 	| 'tables'
+	| 'csv'
 	| 'alto'
 	| 'page'
 	| 'hocr'
 	| 'tei'
-	| 'csv'
 	| 'json';
+
+type Bytes = Uint8Array<ArrayBuffer>;
+
+/** What a file holds that is no text: a document's parts, or the sheets of a workbook. */
+export type Outline = { parts: DocumentPart[] } | { sheets: Sheet[] };
+
+/** What a file is for: for a person to read and to write in, for a spreadsheet, or for other programs. */
+export type FormatUse = 'reading' | 'spreadsheet' | 'exchange';
 
 interface Format {
 	/** What follows the page's name, with the dot. */
 	extension: string;
 	type: string;
-	/** One page as text; none for the PDF, which is not text. */
-	write?(page: Page, now: Date): string;
+	use: FormatUse;
+	/** One page; none for the PDF, for which the page's picture has to be fetched. */
+	write?(page: Page, now: Date): string | Bytes;
 	/** Several pages in one file, for a format that can hold them. */
-	join?(pages: readonly Page[], name: string, now: Date): string;
+	join?(pages: readonly Page[], name: string, now: Date): string | Bytes;
+	/** What stands in a file that is no text, for a page alone or as one of several. */
+	outline?(page: Page, isAlone: boolean): Outline;
 	/** Whether there is something for it on the page. A format without this takes every page. */
 	has?(page: Page): boolean;
 }
 
 const XML = 'application/xml';
+const OFFICE = 'application/vnd.openxmlformats-officedocument';
 const WRITERS: Readonly<Record<FormatId, Format>> = {
-	txt: { extension: '.txt', type: 'text/plain', write: writeText, join: joinText },
-	md: { extension: '.md', type: 'text/markdown', write: writeMarkdown, join: joinMarkdown },
-	pdf: { extension: '.pdf', type: 'application/pdf' },
+	docx: {
+		extension: '.docx',
+		type: `${OFFICE}.wordprocessingml.document`,
+		use: 'reading',
+		write: (page, now) => writeDocx([page], plainName(pageName(page)), true, now),
+		join: (pages, name, now) => writeDocx(pages, name, false, now),
+		outline: (page, isAlone) => ({ parts: documentParts(page, isAlone) }),
+	},
+	pdf: { extension: '.pdf', type: 'application/pdf', use: 'reading' },
+	txt: {
+		extension: '.txt',
+		type: 'text/plain',
+		use: 'reading',
+		write: writeText,
+		join: joinText,
+	},
+	md: {
+		extension: '.md',
+		type: 'text/markdown',
+		use: 'reading',
+		write: writeMarkdown,
+		join: joinMarkdown,
+	},
+	xlsx: {
+		extension: '.xlsx',
+		type: `${OFFICE}.spreadsheetml.sheet`,
+		use: 'spreadsheet',
+		write: (page, now) => writeXlsx([page], plainName(pageName(page)), true, now),
+		join: (pages, name, now) => writeXlsx(pages, name, false, now),
+		outline: (page, isAlone) => ({ sheets: sheetsOf([page], isAlone) }),
+	},
 	tables: {
 		extension: '.tables.csv',
 		type: 'text/csv',
+		use: 'spreadsheet',
 		write: writeTables,
 		join: joinTables,
 		has: hasTables,
 	},
-	alto: { extension: '.alto.xml', type: XML, write: writeAlto },
-	page: { extension: '.page.xml', type: XML, write: writePageXml },
+	csv: {
+		extension: '.csv',
+		type: 'text/csv',
+		use: 'spreadsheet',
+		write: writeCsv,
+		join: joinCsv,
+	},
+	alto: { extension: '.alto.xml', type: XML, use: 'exchange', write: writeAlto },
+	page: { extension: '.page.xml', type: XML, use: 'exchange', write: writePageXml },
 	hocr: {
 		extension: '.hocr',
 		type: 'text/html',
+		use: 'exchange',
 		write: (page) => joinHocr([page], pageName(page)),
 		join: joinHocr,
 	},
 	tei: {
 		extension: '.tei.xml',
 		type: XML,
+		use: 'exchange',
 		write: (page, now) => joinTei([page], pageName(page), now),
 		join: joinTei,
 	},
-	csv: { extension: '.csv', type: 'text/csv', write: writeCsv, join: joinCsv },
-	json: { extension: '.json', type: 'application/json', write: writeJson, join: joinJson },
+	json: {
+		extension: '.json',
+		type: 'application/json',
+		use: 'exchange',
+		write: writeJson,
+		join: joinJson,
+	},
 };
 
 export interface ExportFormat {
 	id: FormatId;
 	extension: string;
+	use: FormatUse;
 	/** One file can hold several pages. */
 	joins: boolean;
 	/** Every export is one file: there is no choice of a file for each page. */
 	alwaysJoined: boolean;
 }
 
-/** Every format, those for reading first, then those that other programs take in. */
+/** Every format. Those for the same use stand together. */
 export const EXPORT_FORMATS: readonly ExportFormat[] = (Object.keys(WRITERS) as FormatId[]).map(
 	(id) => {
-		const { extension, join } = WRITERS[id];
-		return { id, extension, joins: join !== undefined || id === 'pdf', alwaysJoined: id === 'pdf' };
+		const { extension, use, join } = WRITERS[id];
+		const isPdf = id === 'pdf';
+		return { id, extension, use, joins: join !== undefined || isPdf, alwaysJoined: isPdf };
 	},
 );
 
@@ -101,7 +162,7 @@ export interface ExportOptions {
 export interface ExportedFile {
 	name: string;
 	type: string;
-	bytes: Uint8Array<ArrayBuffer>;
+	bytes: Bytes;
 }
 
 /** A name that every file system takes, without the image's own extension. */
@@ -113,6 +174,8 @@ export function fileName(name: string): string {
 }
 
 const encoder = new TextEncoder();
+const bytesOf = (written: string | Bytes): Bytes =>
+	typeof written === 'string' ? encoder.encode(written) : written;
 
 /** Whether the file would hold anything of the page: a page without a table has none for the tables alone. */
 export const hasContentFor = (page: Page, format: FormatId): boolean =>
@@ -142,10 +205,10 @@ export async function exportPages(
 		});
 		return { name: `${whole}${extension}`, type, bytes };
 	}
-	const file = (text: string): ExportedFile => ({
+	const file = (written: string | Bytes): ExportedFile => ({
 		name: `${whole}${extension}`,
 		type,
-		bytes: encoder.encode(text),
+		bytes: bytesOf(written),
 	});
 	if (pages.length === 1 && first) return file(write(first, now));
 	if (joined && join) return file(join(pages, name, now));
@@ -155,7 +218,7 @@ export async function exportPages(
 		const base = fileName(pageName(page));
 		let unique = base;
 		for (let n = 2; `${unique}${extension}` in files; n++) unique = `${base}-${n}`;
-		files[`${unique}${extension}`] = encoder.encode(write(page, now));
+		files[`${unique}${extension}`] = bytesOf(write(page, now));
 	}
 	return { name: `${whole}.zip`, type: 'application/zip', bytes: zipped(files, now) };
 }
@@ -170,7 +233,12 @@ export function previewPage(
 	now = new Date(),
 	joined?: string,
 ): string | null {
-	const { write, join } = WRITERS[format];
-	if (joined !== undefined && join) return join([page], joined, now);
-	return write?.(page, now) ?? null;
+	const { write, join, outline } = WRITERS[format];
+	if (outline || !write) return null;
+	const written = joined !== undefined && join ? join([page], joined, now) : write(page, now);
+	return typeof written === 'string' ? written : null;
 }
+
+/** The same for a format that is no text but can be shown: Word's and Excel's; null for all others. */
+export const outlinePage = (page: Page, format: FormatId, joined?: string): Outline | null =>
+	WRITERS[format].outline?.(page, joined === undefined) ?? null;

@@ -48,7 +48,7 @@ const COLUMNS = [
 	'height',
 ];
 
-type Value = string | number | null | undefined;
+export type Value = string | number | null | undefined;
 
 /** What begins with a sign and is no formula: a number, or the dash in an empty cell. */
 const SIGNED = /^[+-][\d\s.,]*$/;
@@ -66,8 +66,10 @@ function cell(value: Value): string {
 export const csvOf = (rows: readonly (readonly Value[])[]): string =>
 	`\ufeff${rows.map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
 
-export function joinCsv(pages: readonly Page[]): string {
-	const rows = pages.flatMap((page) =>
+/** A row for every line of the pages, below the names of the columns. */
+export const linesInRows = (pages: readonly Page[]): Value[][] => [
+	COLUMNS,
+	...pages.flatMap((page) =>
 		onScan(page).blocks.flatMap((block, b) =>
 			block.lines.map(({ text, place, confidence }, l) => [
 				page.pageNumber,
@@ -84,8 +86,9 @@ export function joinCsv(pages: readonly Page[]): string {
 				place?.rect.h,
 			]),
 		),
-	);
-	return csvOf([COLUMNS, ...rows]);
-}
+	),
+];
+
+export const joinCsv = (pages: readonly Page[]): string => csvOf(linesInRows(pages));
 
 export const writeCsv = (page: Page): string => joinCsv([page]);

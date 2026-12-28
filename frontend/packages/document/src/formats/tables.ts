@@ -1,7 +1,7 @@
 /** The tables alone, each cell in a column of its own, as a spreadsheet takes them. */
 import { blockRows, isRead, writtenBlocks } from '../blocks.ts';
 import type { Line, Page } from '../page.ts';
-import { csvOf } from './data.ts';
+import { csvOf, type Value } from './data.ts';
 
 /** Only a table's row has a tab in it. */
 const isRow = (line: Line): boolean => line.text.includes('\t');
@@ -10,7 +10,8 @@ const isRow = (line: Line): boolean => line.text.includes('\t');
 const isOfTable = (line: Line | undefined): line is Line =>
 	line !== undefined && (isRow(line) ? line.complete : isRead(line));
 
-const tablesOf = (page: Page): string[][][] =>
+/** The tables of a page as they stand on it, every row of one as long as its longest. */
+export const tablesOf = (page: Page): string[][][] =>
 	writtenBlocks(page, isOfTable)
 		.map(blockRows)
 		.filter((rows) => rows !== null);
@@ -22,8 +23,8 @@ export const hasTables = (page: Page): boolean =>
 export const writeTables = (page: Page): string =>
 	csvOf(tablesOf(page).flatMap((rows, i) => (i === 0 ? rows : [[], ...rows])));
 
-/** The tables of several pages as one. Before the cells of a row stands where it is from. */
-export function joinTables(pages: readonly Page[]): string {
+/** The tables of several pages as one, below the names of its columns. Before a row's cells stands where it is from. */
+export function tablesInRows(pages: readonly Page[]): Value[][] {
 	const rows = pages.flatMap((page) =>
 		tablesOf(page).flatMap((table, t) =>
 			table.map((cells, r) => ({
@@ -34,8 +35,10 @@ export function joinTables(pages: readonly Page[]): string {
 	);
 	const widest = rows.reduce((most, { cells }) => Math.max(most, cells.length), 0);
 	const columns = Array.from({ length: widest }, (_, i) => i);
-	return csvOf([
+	return [
 		['page', 'side', 'name', 'table', 'row', ...columns.map((i) => `column ${i + 1}`)],
 		...rows.map(({ from, cells }) => [...from, ...columns.map((i) => cells[i])]),
-	]);
+	];
 }
+
+export const joinTables = (pages: readonly Page[]): string => csvOf(tablesInRows(pages));

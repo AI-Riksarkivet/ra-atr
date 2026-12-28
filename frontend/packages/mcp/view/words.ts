@@ -95,6 +95,8 @@ export interface Words {
 }
 
 const XML_AND_CO = {
+	docx: 'Word',
+	xlsx: 'Excel',
 	md: 'Markdown',
 	alto: 'ALTO',
 	page: 'PAGE XML',
