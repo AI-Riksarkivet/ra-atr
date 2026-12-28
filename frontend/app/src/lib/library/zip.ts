@@ -4,7 +4,7 @@
  *
  * The format is PKWARE's APPNOTE.TXT, with the 64-bit numbers of version 4.5 where a file is too large for the others.
  */
-import { asBlob, type AnyBlob } from '#lib/disk-file.ts';
+import type { AnyBlob } from '#lib/disk-file.ts';
 
 export interface Entry {
 	/** With the folders that it is in: `pictures/00001.jpg`. */
@@ -57,8 +57,16 @@ const dosTime = (at: Date): number =>
 const dosDate = (at: Date): number =>
 	((at.getFullYear() - 1980) << 9) | ((at.getMonth() + 1) << 5) | at.getDate();
 
-const through = (data: Blob, change: ReadableWritablePair<Uint8Array, BufferSource>) =>
-	new Response(data.stream().pipeThrough(change)).blob();
+/** The bytes made smaller, or as they were before that. */
+async function through(
+	bytes: BufferSource,
+	{ readable, writable }: CompressionStream | DecompressionStream,
+): Promise<Uint8Array<ArrayBuffer>> {
+	const into = writable.getWriter();
+	// What goes wrong here is told where it comes out.
+	for (const step of [into.write(bytes), into.close()]) step.catch(() => {});
+	return new Uint8Array(await new Response(readable).arrayBuffer());
+}
 
 /**
  * One file of all of them, in their order; they are asked for one by one. `full` is from where on numbers are written in
@@ -72,7 +80,10 @@ export async function zip(
 	const directory: BlobPart[] = [];
 	let [size, count] = [0, 0];
 	for await (const { name, data, shrinks } of entries) {
-		const held = shrinks ? await through(data, new CompressionStream('deflate-raw')) : data;
+		const bytes = new Uint8Array(await data.arrayBuffer());
+		const held = shrinks
+			? new Blob([await through(bytes, new CompressionStream('deflate-raw'))])
+			: data;
 		const called = new TextEncoder().encode(name);
 		const isFar = size >= full;
 		const about: [number, number][] = [
@@ -81,7 +92,7 @@ export async function zip(
 			[shrinks ? DEFLATED : STORED, 2],
 			[dosTime(now), 2],
 			[dosDate(now), 2],
-			[crcOf(new Uint8Array(await data.arrayBuffer())), 4],
+			[crcOf(bytes), 4],
 			[held.size, 4],
 			[data.size, 4],
 			[called.length, 2],
@@ -122,10 +133,17 @@ export async function zip(
 	return new Blob([...parts, listed, ...large, last]);
 }
 
-/** Something in a ZIP, which is read when it is asked for. */
-export type Zipped = () => Promise<AnyBlob>;
+/** Something in a ZIP, which is read when it is asked for. What was made smaller is refused where it is damaged. */
+export interface Zipped {
+	blob: () => Promise<AnyBlob>;
+	text: () => Promise<string>;
+}
 
-const viewOf = async (file: AnyBlob, from: number, size: number): Promise<DataView> => {
+const viewOf = async (
+	file: AnyBlob,
+	from: number,
+	size: number,
+): Promise<DataView<ArrayBuffer>> => {
 	const part = await file.slice(from, from + size).arrayBuffer();
 	if (part.byteLength < size) throw new Error('The file ends too early.');
 	return new DataView(part);
@@ -157,25 +175,44 @@ export async function unzip(file: AnyBlob): Promise<Map<string, Zipped>> {
 	const files = new Map<string, Zipped>();
 	for (let at = 0; at < list.byteLength;) {
 		if (list.getUint32(at, true) !== CENTRAL) throw new Error('The list of files is damaged.');
-		const [method, held, whole] = [
-			list.getUint16(at + 10, true),
-			list.getUint32(at + 20, true),
-			list.getUint32(at + 24, true),
-		];
+		const method = list.getUint16(at + 10, true);
+		const [sum, held, whole] = [16, 20, 24].map((field) => list.getUint32(at + field, true));
 		const [name, extra, note] = [28, 30, 32].map((field) => list.getUint16(at + field, true));
 		const called = new TextDecoder().decode(new Uint8Array(list.buffer, at + 46, name));
 		const near = list.getUint32(at + 42, true);
 		// Only what is too large for its own field stands in the newer one, and nothing before the place is, here.
 		const start = near === FULL_32 ? farPlace(list, at + 46 + name, extra) : near;
 		if (held === FULL_32 || whole === FULL_32) throw new Error(`Too large: "${called}"`);
-		files.set(called, async () => {
-			const own = await viewOf(file, start, 30);
-			const data = start + 30 + own.getUint16(26, true) + own.getUint16(28, true);
-			const part = file.slice(data, data + held);
-			if (method === STORED) return part;
+		/** Where its content begins, by what stands before that. */
+		const contentOf = (own: DataView) =>
+			start + 30 + own.getUint16(26, true) + own.getUint16(28, true);
+		const stored = async (): Promise<AnyBlob> => {
+			const from = contentOf(await viewOf(file, start, 30));
+			return file.slice(from, from + held);
+		};
+		const unpacked = async (): Promise<Uint8Array<ArrayBuffer>> => {
 			if (method !== DEFLATED) throw new Error(`Packed in an unknown way: "${called}"`);
-			return through(await asBlob(part), new DecompressionStream('deflate-raw'));
-		});
+			// All of it at once: each reading takes a browser a while. Few files have more than their name before it.
+			let packed = await viewOf(file, start, 30 + name + held);
+			const from = contentOf(packed);
+			if (from !== start + 30 + name) packed = await viewOf(file, from, held);
+			const bytes = await through(
+				new Uint8Array(packed.buffer, packed.byteLength - held),
+				new DecompressionStream('deflate-raw'),
+			);
+			// A byte that has changed on the way often gives other letters, and no error.
+			if (crcOf(bytes) !== sum) throw new Error(`Damaged: "${called}"`);
+			return bytes;
+		};
+		files.set(
+			called,
+			method === STORED
+				? { blob: stored, text: async () => (await stored()).text() }
+				: {
+						blob: async () => new Blob([await unpacked()]),
+						text: async () => new TextDecoder().decode(await unpacked()),
+					},
+		);
 		at += 46 + name + extra + note;
 	}
 	return files;

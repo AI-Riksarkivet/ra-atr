@@ -209,6 +209,8 @@ opened pictures as they were, one JSON file for each scan with the record that I
   that pass. A field that is added to the types has to get its rule there, or the app does not compile.
 - **A volume keeps its id** on every computer, so opening one that is open already is noticed. One takes the place of the
   other, as the record does not say which of two texts of a line is the later one.
+- **What a file lacks is known before anything gives way to it.** All of its texts are unpacked at once and held against the
+  sums in the ZIP (`library/zip.ts`): a damaged one often unpacks without an error, with other letters in it.
 - **`version`** in the file is raised when an older app could no longer read it.
 
 ## Files that people open

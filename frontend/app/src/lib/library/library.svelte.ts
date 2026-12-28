@@ -37,7 +37,7 @@ import {
 	type Contents,
 } from '#lib/paged-files/index.ts';
 import { moveText, type Reading } from '#lib/scans/move-text.ts';
-import { byScan } from '#lib/scans/pages.ts';
+import { byScan, documentOf } from '#lib/scans/pages.ts';
 import type { ImageDocument, TextVersion } from '#lib/types.ts';
 import { contentOf, putBack, type Content } from './content.ts';
 import {
@@ -170,7 +170,7 @@ class Library {
 	#files = new SvelteMap<string, AnyFile>();
 	/** Those of them that could not be read when they were to be copied. */
 	#lost = new SvelteSet<string>();
-	/** Files of earlier visits that had not been copied yet when that visit ended, by their first scans. */
+	/** The files that are not here, and that nobody can fetch but the person, by their first scans. */
 	#missing = new SvelteSet<string>();
 	/** The volumes whose files are on their way to the shelf, and when that is done. */
 	#copying = new Map<Volume, Promise<void>>();
@@ -237,8 +237,9 @@ class Library {
 	}
 
 	/**
-	 * The volume's files that an earlier visit had not copied yet when it ended, each by its first page. Only a person can
-	 * bring them back (`bringBack`): this visit does not know where they are.
+	 * The volume's files that are not here, each by its first page: an earlier visit had not copied them yet when it ended,
+	 * or the file of the volume was without them. Only a person can bring them back (`bringBack`): nobody else knows where
+	 * they are.
 	 */
 	missingOf(volume: Volume): ImageDocument[] {
 		if (this.#missing.size === 0) return [];
@@ -321,12 +322,16 @@ class Library {
 		const here = await this.#shelf?.files(volume.id).catch(() => null);
 		// Closed meanwhile; there may be another one with its id by now.
 		if (!here || this.volume(volume.id) !== volume) return;
-		const kept = new Set(here);
+		this.#findMissing(volume, new Set(here));
+	}
+
+	/** Those of its files are missing that are not `here`, by their first scans. */
+	#findMissing(volume: Volume, here: { has: (first: number) => boolean }): void {
 		for (const [{ id, pageNumber: n }] of byScan(volume.pages)) {
 			const isFirst = (documentOf(volume, n)?.first ?? n) === n;
-			if (isFirst && !kept.has(n) && !this.#files.has(id)) this.#missing.add(id);
+			if (isFirst && !here.has(n) && !this.#files.has(id)) this.#missing.add(id);
 		}
-		for (const page of volume.pages) if (this.isLost(page)) page.imageError = t('page.uncopied');
+		for (const page of volume.pages) if (this.isLost(page)) page.imageError = t('page.noFile');
 	}
 
 	/** Another window has kept or removed something: have it here as it is there. */
@@ -425,6 +430,7 @@ class Library {
 		this.remove(saved.id);
 		const about: KeptVolume = { ...saved, addedAt: Date.now() };
 		const volume = this.#add(about, pagesOf(about, scans, new Map()));
+		if (volume.kind === 'files') this.#findMissing(volume, pictures);
 		this.#askToLast();
 		void this.#takeIn(volume, pictures, texts);
 		return volume;
@@ -798,7 +804,7 @@ class Library {
 		const { part } = page;
 		try {
 			const picture = await (part ? this.#part(page, part) : this.#whole(page));
-			if (!picture) throw new Error(t(this.isLost(page) ? 'page.uncopied' : 'page.missing'));
+			if (!picture) throw new Error(t(this.isLost(page) ? 'page.noFile' : 'page.missing'));
 			const size = part ? partSize(part) : await sizeOf(picture);
 			if (!size) throw new Error(t('page.unreadable'));
 			// Its scan was made into other pages meanwhile.
@@ -1318,10 +1324,6 @@ class Library {
 /** `sida 1.jpg`, or `sida 1.jpg + 11`. */
 const nameOf = ([{ file }, ...others]: readonly OpenedFile[]): string =>
 	others.length === 0 ? file.name : `${file.name} + ${others.length}`;
-
-/** The file of several pages that this scan is one of. */
-const documentOf = ({ documents }: Volume, n: number) =>
-	documents?.find(({ first, pages }) => n >= first && n < first + pages);
 
 /** What a page of the file is called: `brev-07.jpg`, as programs name them that make pictures of a PDF. */
 const nameIn = ({ name }: AnyFile, page: number, pages: number): string =>

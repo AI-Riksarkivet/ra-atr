@@ -2,6 +2,7 @@
 import { partSize } from '@ra-atr/document';
 import { isOpening } from '@ra-atr/reading';
 import { t } from '#lib/i18n.svelte.ts';
+import type { KeptVolume } from '#lib/library/shelf.ts';
 import type { ImageDocument } from '#lib/types.ts';
 
 type Named = Pick<ImageDocument, 'pageNumber' | 'part'>;
@@ -54,6 +55,10 @@ export function byScan<P extends Pick<ImageDocument, 'pageNumber'>>(pages: reado
 	}
 	return scans;
 }
+
+/** The file of several pages that this scan is one of, as a PDF. */
+export const documentOf = ({ documents }: Pick<KeptVolume, 'documents'>, n: number) =>
+	documents?.find(({ first, pages }) => n >= first && n < first + pages);
 
 /** How wide a page is for its height; null where nobody has seen its picture yet. */
 export function shapeOf({ part, imageSize }: Pictured): number | null {

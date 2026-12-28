@@ -215,7 +215,7 @@ describe('a file of several pages', () => {
 			scans,
 			pictures,
 			texts: [],
-			damaged: [],
+			missing: { texts: [], versions: [], pictures: [] },
 		});
 		await settled(library);
 		await library.picture(again.pages[1]);
@@ -339,7 +339,7 @@ describe('a file of several pages', () => {
 			scans,
 			pictures,
 			texts: [],
-			damaged: [],
+			missing: { texts: [], versions: [], pictures: [] },
 		});
 		await settled(other);
 		expect(await (await other.picture(again.pages[2]))!.text()).toBe('Brev.pdf, page 2');

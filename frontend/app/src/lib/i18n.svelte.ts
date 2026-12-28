@@ -222,13 +222,30 @@ const translations = {
 		en: '{name} was saved in a newer version of ra-atr than this one. Reload the page, or update the desktop app, and open it again.',
 		sv: '{name} sparades i en nyare version av ra-atr än den här. Ladda om sidan, eller uppdatera skrivbordsappen, och öppna den igen.',
 	},
-	'add.damaged.one': {
-		en: 'The file is damaged: what was read on page {pages} could not be taken from it.',
-		sv: 'Filen är skadad: det som lästs på sidan {pages} gick inte att hämta ur den.',
+	'saved.notWhole': { en: 'The file is not whole', sv: 'Filen är inte hel' },
+	'saved.without.texts.one': {
+		en: 'The text of page {pages} cannot be read any more.',
+		sv: 'Texten på sidan {pages} går inte längre att läsa.',
 	},
-	'add.damaged.many': {
-		en: 'The file is damaged: what was read on {n} pages could not be taken from it: {pages}.',
-		sv: 'Filen är skadad: det som lästs på {n} sidor gick inte att hämta ur den: {pages}.',
+	'saved.without.texts.many': {
+		en: 'The texts of {n} pages cannot be read any more: {pages}.',
+		sv: 'Texterna på {n} sidor går inte längre att läsa: {pages}.',
+	},
+	'saved.without.versions.one': {
+		en: 'Another text of page {pages} is missing.',
+		sv: 'En annan text på sidan {pages} saknas.',
+	},
+	'saved.without.versions.many': {
+		en: 'Other texts of {n} pages are missing: {pages}.',
+		sv: 'Andra texter på {n} sidor saknas: {pages}.',
+	},
+	'saved.without.pictures.one': {
+		en: 'The picture of page {pages} is missing.',
+		sv: 'Bilden av sidan {pages} saknas.',
+	},
+	'saved.without.pictures.many': {
+		en: 'The pictures of {n} pages are missing: {pages}.',
+		sv: 'Bilderna av {n} sidor saknas: {pages}.',
 	},
 
 	// Transcriptions
@@ -454,10 +471,7 @@ const translations = {
 		en: 'It is not a picture that can be shown here. Save it as JPEG or PNG and open it again.',
 		sv: 'Det är ingen bild som kan visas här. Spara den som JPEG eller PNG och öppna den igen.',
 	},
-	'page.uncopied': {
-		en: 'Its file was not copied before the app was closed.',
-		sv: 'Bildens fil hann inte kopieras innan appen stängdes.',
-	},
+	'page.noFile': { en: 'Its file is missing.', sv: 'Bildens fil saknas.' },
 	'page.gone': {
 		en: 'The file of the picture can no longer be read. Connect its disk and try again.',
 		sv: 'Bildens fil går inte längre att läsa. Anslut dess disk och försök igen.',
@@ -508,12 +522,12 @@ const translations = {
 	'kept.left.one': { en: '{name} is missing', sv: '{name} saknas' },
 	'kept.left.many': { en: '{n} files are missing', sv: '{n} filer saknas' },
 	'kept.left.why.one': {
-		en: 'The app was closed before it was copied. Choose it once more, and it is back in its place.',
-		sv: 'Appen stängdes innan den hade kopierats. Välj den en gång till, så är den tillbaka på sin plats.',
+		en: 'The app was closed before it was copied, or it was not in the file of the volume. Choose it once more, and it is back in its place.',
+		sv: 'Appen stängdes innan den hade kopierats, eller så fanns den inte i volymens fil. Välj den en gång till, så är den tillbaka på sin plats.',
 	},
 	'kept.left.why.many': {
-		en: 'The app was closed before they were copied. Choose them once more, and each is back in its place.',
-		sv: 'Appen stängdes innan de hade kopierats. Välj dem en gång till, så är de tillbaka på sina platser.',
+		en: 'The app was closed before they were copied, or they were not in the file of the volume. Choose them once more, and each is back in its place.',
+		sv: 'Appen stängdes innan de hade kopierats, eller så fanns de inte i volymens fil. Välj dem en gång till, så är de tillbaka på sina platser.',
 	},
 	'kept.left.choose': { en: 'Choose files', sv: 'Välj filer' },
 	'kept.left.none': {

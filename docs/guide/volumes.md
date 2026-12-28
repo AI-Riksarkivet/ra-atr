@@ -35,7 +35,8 @@ The menu beside the volume's name
 ///
 
 If the volume is open there already, ra-atr says how much is read and corrected in each of the two, and asks before the
-one in the file takes the other's place. They are not merged.
+one in the file takes the other's place. They are not merged. If something in the file is damaged or missing, such as the
+text of a page or its picture, it says so in the same question, while the good volume is still there.
 
 The file is an ordinary ZIP archive. The pictures in it can be taken out without ra-atr. If another program is to go on
 with the text, export it.

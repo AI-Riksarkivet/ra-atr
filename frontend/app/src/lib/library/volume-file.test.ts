@@ -98,17 +98,23 @@ const save = async (scans = all(), of = volume) => fileOf(await writeVolume(of, 
 async function changed(changes: Record<string, unknown>, file?: File): Promise<File> {
 	const files = await unzip(file ?? (await save()));
 	const entries: Entry[] = [];
-	for (const [name, open] of files) {
-		const to = name in changes ? changes[name] : await open();
+	for (const [name, { blob }] of files) {
+		const to = name in changes ? changes[name] : await blob();
 		if (to === null) continue;
 		const data = to instanceof Blob ? to : new Blob([JSON.stringify(to)]);
 		entries.push({ name, data });
 	}
 	return fileOf(await zip(entries));
 }
+/** The file with one byte of this text changed on the way. */
+async function damaged(name: string, file: File): Promise<File> {
+	const bytes = new Uint8Array(await file.arrayBuffer());
+	bytes[new TextDecoder('latin1').decode(bytes).indexOf(name) + name.length + 20] ^= 1;
+	return fileOf(new Blob([bytes]));
+}
 const jsonOf = async (name: string, file?: File) => {
 	const files = await unzip(file ?? (await save()));
-	return JSON.parse(await (await files.get(name)!()).text());
+	return JSON.parse(await files.get(name)!.text());
 };
 const [region] = pageOf(2, ['a']).groups;
 const failureOf = (file: AnyFile) =>
@@ -124,7 +130,20 @@ describe('a volume that was saved', () => {
 		expect(saved.at).toEqual(at);
 		expect(saved.scans).toStrictEqual(all().map(({ scan }) => scan));
 		expect(saved.scans[0].lines[0].words![0].looked!.at).toBeInstanceOf(Float32Array);
-		expect(saved.damaged).toEqual([]);
+	});
+
+	it('says which of its pictures it should have and has not', async () => {
+		const missing = async (file: File) => (await readVolume(file)).missing;
+		// The third scan was saved without its picture.
+		expect(await missing(await save())).toEqual({ texts: [], versions: [], pictures: [3] });
+		// The pages of one file have it with their first.
+		const together = await save(all(), { ...volume, documents: [{ first: 2, pages: 2 }] });
+		expect((await missing(together)).pictures).toEqual([]);
+		const without = await changed({ 'pictures/00002 x.jpg': null }, together);
+		expect((await missing(without)).pictures).toEqual([2, 3]);
+		// An archive's are fetched from there.
+		const archive = await save([], { ...volume, id: 'A0065848', kind: 'archive' });
+		expect((await missing(archive)).pictures).toEqual([]);
 	});
 
 	it('knows which of its scans are the pages of one file', async () => {
@@ -232,20 +251,26 @@ describe('the versions of a page', () => {
 		expect(again.made).toStrictEqual(version.made);
 	});
 
-	it('are left out where their text is not in the file, and are refused where it is damaged', async () => {
-		const name = 'versions/00002 v-m1x2.json';
-		expect((await readVolume(await changed({ [name]: null }, await withOne()))).texts).toEqual([]);
-		const wrong = { ...text, lines: [] };
-		const { texts, damaged } = await readVolume(await changed({ [name]: wrong }, await withOne()));
-		expect(damaged).toEqual([]);
-		await expect(texts[0].open()).rejects.toThrow();
+	const name = 'versions/00002 v-m1x2.json';
+	it.each([
+		['is not in the file', (file: File) => changed({ [name]: null }, file)],
+		['is damaged', (file: File) => damaged(name, file)],
+	])('are left out where their text %s, and it says of which page', async (_, after) => {
+		const { scans, texts, missing } = await readVolume(await after(await withOne()));
+		expect([texts, missing.versions, missing.texts]).toEqual([[], [2], []]);
+		expect(scans[0]).toStrictEqual(second.scan);
+	});
+
+	it('are refused when they are asked for where they are no text of a page', async () => {
+		const file = await changed({ [name]: { ...text, lines: [] } }, await withOne());
+		await expect((await readVolume(file)).texts[0].open()).rejects.toThrow();
 	});
 
 	it.each([
 		['one that leads elsewhere', [{ ...version, id: '../volume' }]],
 		['two of one name', [version, version]],
 	])('do not open a page with %s', async (_, versions) => {
-		expect((await readVolume(await withOne(versions))).damaged).toEqual([2]);
+		expect((await readVolume(await withOne(versions))).missing.texts).toEqual([2]);
 	});
 });
 
@@ -311,14 +336,15 @@ describe('a file that something has happened to', () => {
 		const saved = await readVolume(
 			await changed({ 'text/00001.json': new Blob(['{"volumeId":"files-ab']) }),
 		);
-		expect(saved.damaged).toEqual([1]);
+		expect(saved.missing.texts).toEqual([1]);
 		expect(saved.scans.map(({ pageNumber }) => pageNumber)).toEqual([2, 3]);
 		expect([...saved.pictures.keys()]).toEqual([1, 2]);
 	});
 
 	it('has nothing to say of a page that it does not hold', async () => {
 		const saved = await readVolume(await changed({ 'text/00002.json': null }));
-		expect([saved.damaged, saved.scans.map(({ pageNumber }) => pageNumber)]).toEqual([[], [1, 3]]);
+		expect(saved.missing.texts).toEqual([]);
+		expect(saved.scans.map(({ pageNumber }) => pageNumber)).toEqual([1, 3]);
 	});
 
 	it.each([
@@ -337,7 +363,7 @@ describe('a file that something has happened to', () => {
 	])('does not open a page that %s', async (_, wrong) => {
 		const page = await jsonOf('text/00002.json');
 		const saved = await readVolume(await changed({ 'text/00002.json': { ...page, ...wrong } }));
-		expect(saved.damaged).toEqual([2]);
+		expect(saved.missing.texts).toEqual([2]);
 	});
 
 	it('brings nothing that is not of the volume, as an address that a picture would come from', async () => {

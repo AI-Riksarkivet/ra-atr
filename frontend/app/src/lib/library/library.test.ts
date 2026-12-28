@@ -505,7 +505,7 @@ describe('a volume that was saved as a file', () => {
 		scans: texts.map((text, i) => scan(id, i + 1, text)),
 		pictures: new Map(texts.map((text, i) => [i + 1, new File([text], `${i + 1}.jpg`)] as const)),
 		texts: [],
-		damaged: [],
+		missing: { texts: [], versions: [], pictures: [] },
 	});
 
 	it('is there with its text and its pictures, and at the next visit too', async () => {

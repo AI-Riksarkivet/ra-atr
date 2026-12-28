@@ -28,7 +28,7 @@ const { ask, library, readVolume, reading, saveFile, said, toast } = vi.hoisted(
 			error: say('error'),
 			dismiss: (id: string) => said.delete(id),
 		},
-		ask: vi.fn(async (_: { title: string; body: string }) => true),
+		ask: vi.fn(async (_: { title: string; body: string; warning?: string }) => true),
 		library: {
 			volume: vi.fn((_: string): object | undefined => undefined),
 			scansOf: vi.fn(),
@@ -221,7 +221,7 @@ describe('opening a file with a volume', () => {
 		scans: [{ ...pageOf(1, [{ checked: true }, {}]), right: pageOf(1, [{ edited: true }]) }],
 		pictures: new Map(),
 		texts: [],
-		damaged: [],
+		missing: { texts: [], versions: [], pictures: [] },
 		...over,
 	});
 	beforeEach(() => void readVolume.mockResolvedValue(savedOf()));
@@ -244,7 +244,8 @@ describe('opening a file with a volume', () => {
 		const open = volumeOf('files', pages);
 		library.volume.mockReturnValue(open);
 		expect(await openVolume(file)).toMatchObject({ opened: true });
-		const [{ body }] = ask.mock.calls[0];
+		const [{ body, warning }] = ask.mock.calls[0];
+		expect(warning).toBeUndefined();
 		expect(body).toMatch(/Here: 2 read pages, 1 line corrected or checked/);
 		expect(body).toMatch(/Dec 20, 2026.*: 2 read pages, 2 lines corrected or checked/);
 		// It is read no further.
@@ -263,12 +264,40 @@ describe('opening a file with a volume', () => {
 		expect(library.addSaved).not.toHaveBeenCalled();
 	});
 
-	it('names the pages that cannot be read any more', async () => {
-		readVolume.mockResolvedValue(savedOf({ damaged: [3, 8] }));
+	it('says what is missing in the file before anything gives way to it', async () => {
+		library.volume.mockReturnValue(volumeOf('files', [pageOf(1, [{}])]));
+		const missing = { texts: [3], versions: [2, 4], pictures: [1] };
+		readVolume.mockResolvedValue(savedOf({ missing }));
+		ask.mockResolvedValue(false);
 		await openVolume(file);
-		expect(notices()).toEqual([['warning', expect.stringMatching(/3 and 8/), undefined]]);
+		const [{ warning }] = ask.mock.calls[0];
+		expect(warning).toMatch(/not whole.*text of page 3 .*2 pages.*2 and 4.*picture of page 1 /s);
+		expect([library.addSaved.mock.calls, notices()]).toEqual([[], []]);
+	});
+
+	it('asks, too, where nothing has been read here, but the pictures would be lost', async () => {
+		library.volume.mockReturnValue(volumeOf('files', [pageOf(1)]));
+		const missing = { texts: [], versions: [], pictures: [1] };
+		readVolume.mockResolvedValue(savedOf({ missing }));
+		await openVolume(file);
+		expect(ask).toHaveBeenCalledOnce();
+	});
+
+	it('names the pages whose texts are missing once it is open', async () => {
+		// Of the pictures the library tells, which lets the person choose them again.
+		const missing = { texts: [3, 8], versions: [2], pictures: [1] };
+		readVolume.mockResolvedValue(savedOf({ missing }));
+		await openVolume(file);
+		const [[kind, title, description], ...more] = notices();
+		expect([kind, title, more]).toEqual(['warning', expect.stringMatching(/not whole/), []]);
+		expect(description).toMatch(/3 and 8.*page 2/);
+		expect(description).not.toMatch(/picture/);
 		// Until it is closed: there is no other word of them.
 		expect([...said.values()].map(({ duration }) => duration)).toEqual([Infinity]);
+		said.clear();
+		readVolume.mockResolvedValue(savedOf({ missing: { texts: [], versions: [], pictures: [1] } }));
+		await openVolume(file);
+		expect(notices()).toEqual([]);
 	});
 
 	it('says how far it is where that takes a while, until it is there', async () => {

@@ -2,6 +2,8 @@
 export interface Question {
 	title: string;
 	body: string;
+	/** What is easily overlooked, and may change the answer. */
+	warning?: string;
 	/** What the button says that does it. */
 	yes: string;
 	/** It cannot be taken back. */

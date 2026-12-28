@@ -12,6 +12,7 @@
 import { fileName } from '@ra-atr/document';
 import { asFile, isReadable, type AnyFile } from '#lib/disk-file.ts';
 import { inLanes } from '#lib/lanes.ts';
+import { documentOf } from '#lib/scans/pages.ts';
 import type { TextVersion } from '#lib/types.ts';
 import type { Content } from './content.ts';
 import { typeOf } from './pictures.ts';
@@ -47,7 +48,7 @@ export interface SavedScan {
 	texts?: { version: TextVersion; text: Content }[];
 }
 
-/** One of a scan's other texts, which is read from the file when it is asked for; rejects where that is damaged. */
+/** One of a scan's other texts, which is read from the file when it is asked for; rejects where that is none. */
 export interface SavedText {
 	pageNumber: number;
 	version: TextVersion;
@@ -62,8 +63,15 @@ export interface SavedVolume {
 	texts: SavedText[];
 	/** By the numbers of the scans. */
 	pictures: Map<number, AnyFile>;
-	/** The scans whose text cannot be read any more. */
-	damaged: number[];
+	/** What should be in the file and is not, or is damaged there, by the numbers of the scans. */
+	missing: {
+		/** Their text, with all that was done to it. */
+		texts: number[];
+		/** One or several of their other texts. */
+		versions: number[];
+		/** Their pictures, where these are the person's own. */
+		pictures: number[];
+	};
 }
 
 /** A file that no volume can be opened from. */
@@ -146,43 +154,65 @@ export async function readVolume(
 			scans: [],
 			texts: [],
 			pictures: new Map(),
-			damaged: [],
+			missing: { texts: [], versions: [], pictures: [] },
 		};
 	} catch (cause) {
 		throw cause instanceof VolumeFileError
 			? cause
 			: new VolumeFileError('other', file.name, { cause });
 	}
-	const numbers = saved.volume.pages
-		.map(({ number }) => number)
-		.filter((number) => files.has(textOf(number)));
+	const { volume, missing } = saved;
+	const all = volume.pages.map(({ number }) => number);
+	const numbers = all.filter((number) => files.has(textOf(number)));
 	for (let at = 0; at < numbers.length; at += AT_A_TIME) {
 		const some = numbers.slice(at, at + AT_A_TIME);
-		const scans = await Promise.all(
-			some.map((number) => scanIn(files, saved.volume.id, number).catch(() => null)),
+		const read = await Promise.all(
+			some.map((number) => withTexts(files, volume.id, number).catch(() => null)),
 		);
-		scans.forEach((scan, i) => (scan ? saved.scans.push(scan) : saved.damaged.push(some[i])));
+		for (const [i, found] of read.entries()) {
+			if (found) {
+				saved.scans.push(found.scan);
+				saved.texts.push(...found.texts);
+			}
+			if (!found) missing.texts.push(some[i]);
+			else if (!found.isWhole) missing.versions.push(some[i]);
+		}
 		onread((at + some.length) / numbers.length);
 	}
-	for (const scan of saved.scans) {
-		const { pageNumber, versions = [] } = scan;
-		delete scan.versions;
-		for (const version of versions) {
-			const name = versionIn(pageNumber, version);
-			const open = async () => asText(await jsonIn(files, name));
-			if (files.has(name)) saved.texts.push({ pageNumber, version, open });
-		}
-	}
-	const listed = [...files].flatMap(([path, open]) => {
+	const listed = [...files].flatMap(([path, { blob }]) => {
 		const [, number, name] = /^pictures\/(\d+) (.*)$/.exec(path) ?? [];
-		return number ? [{ number: Number(number), name, open }] : [];
+		return number ? [{ number: Number(number), name, blob }] : [];
 	});
 	const pictures: AnyFile[] = [];
-	await inLanes(listed, async ({ name, open }, i) => {
-		pictures[i] = asFile(await open(), name, typeOf(name));
+	await inLanes(listed, async ({ name, blob }, i) => {
+		pictures[i] = asFile(await blob(), name, typeOf(name));
 	});
 	saved.pictures = new Map(listed.map(({ number }, i) => [number, pictures[i]]));
+	if (volume.kind === 'files')
+		missing.pictures = all.filter((n) => !saved.pictures.has(documentOf(volume, n)?.first ?? n));
 	return saved;
+}
+
+/** A scan without its versions, and those of them whose text can be read. */
+async function withTexts(
+	files: ReadonlyMap<string, Zipped>,
+	volumeId: string,
+	number: number,
+): Promise<{ scan: KeptScan; texts: SavedText[]; isWhole: boolean }> {
+	const { versions = [], ...scan } = await scanIn(files, volumeId, number);
+	const texts: SavedText[] = [];
+	for (const version of versions) {
+		const name = versionIn(number, version);
+		// Unpacked only, which is quick. It is read when it is asked for: all of them would be much to hold.
+		const isWhole = await files
+			.get(name)
+			?.text()
+			.then(() => true)
+			.catch(() => false);
+		const open = async () => asText(await jsonIn(files, name));
+		if (isWhole) texts.push({ pageNumber: number, version, open });
+	}
+	return { scan, texts, isWhole: texts.length === versions.length };
 }
 
 async function scanIn(
@@ -198,7 +228,7 @@ async function scanIn(
 }
 
 async function jsonIn(files: ReadonlyMap<string, Zipped>, name: string): Promise<unknown> {
-	const open = files.get(name);
-	if (!open) throw new Error(`Missing: "${name}"`);
-	return JSON.parse(await (await open()).text());
+	const file = files.get(name);
+	if (!file) throw new Error(`Missing: "${name}"`);
+	return JSON.parse(await file.text());
 }

@@ -109,7 +109,7 @@ const saved = (picture: AnyFile): SavedVolume => ({
 	scans: [],
 	texts: [],
 	pictures: new Map([[1, picture]]),
-	damaged: [],
+	missing: { texts: [], versions: [], pictures: [] },
 });
 /** Whatever can be done by now is done. */
 const done = async () => {
@@ -416,7 +416,7 @@ describe('the small pictures that a person looks at', () => {
 		const keepThumb = vi.spyOn(shelf, 'keepThumb');
 		const { pages } = library.addSaved({ ...saved(disksOf('a.jpg')[0].file), pictures: new Map() });
 		await done();
-		expect([small.mock.calls, pages[0].imageError]).toEqual([[], undefined]);
+		expect([small.mock.calls, pages[0].thumbUrl]).toEqual([[], undefined]);
 		let goOn = () => {};
 		small.mockImplementationOnce(() => new Promise<void>((resolve) => (goOn = resolve)));
 		const { id } = add(library, disksOf('b.jpg'));
@@ -714,6 +714,28 @@ describe('a file that is gone before it is on the shelf', () => {
 	});
 });
 
+describe('files that are not in the file of a volume', () => {
+	it('are missing from the start, as they are at the next visit, and that is told', async () => {
+		const { library, disksOf } = await visit();
+		const { volume: of, ...rest } = saved(disksOf('1.jpg')[0].file);
+		const pages = [1, 2, 3, 4].map((number) => ({ number }));
+		const documents = [{ first: 2, pages: 2 }];
+		const volume = library.addSaved({ ...rest, volume: { ...of, pages, documents } });
+		expect(library.missingOf(volume).map(({ pageNumber }) => pageNumber)).toEqual([2, 4]);
+		expect(volume.pages.map(({ imageError }) => !!imageError)).toEqual([false, true, true, true]);
+		await done();
+		expect(lost).toHaveBeenCalledExactlyOnceWith(volume, []);
+	});
+
+	it('are none of an archive, whose pictures come from there', async () => {
+		const { library, disksOf } = await visit();
+		const { volume: of, ...rest } = saved(disksOf('1.jpg')[0].file);
+		const about = { ...of, id: 'R1', kind: 'archive' } as const;
+		const volume = library.addSaved({ ...rest, volume: about, pictures: new Map() });
+		expect(library.missingOf(volume)).toEqual([]);
+	});
+});
+
 describe('files that the visit before had not copied yet when it ended', () => {
 	const size = { width: 2000, height: 3000 };
 	/** That one had opened so many scans, and copied these of them. */
@@ -740,12 +762,12 @@ describe('files that the visit before had not copied yet when it ended', () => {
 		expect(volume.pages.map((page) => library.isLost(page))).toEqual([false, true, false, true]);
 		expect(volume.pages.map(({ imageError }) => imageError)).toEqual([
 			undefined,
-			t('page.uncopied'),
+			t('page.noFile'),
 			undefined,
-			t('page.uncopied'),
+			t('page.noFile'),
 		]);
 		expect(await library.picture(volume.pages[1])).toBeNull();
-		expect(volume.pages[1].imageError).toBe(t('page.uncopied'));
+		expect(volume.pages[1].imageError).toBe(t('page.noFile'));
 		// Nothing of it is on its way.
 		expect([library.isCopying, library.lostOf(volume)]).toEqual([false, []]);
 	});

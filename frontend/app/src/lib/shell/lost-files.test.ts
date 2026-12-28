@@ -67,13 +67,13 @@ describe('files that could not be copied', () => {
 	});
 });
 
-describe('files that an earlier visit had not copied', () => {
+describe('files that are missing', () => {
 	it('are told of, with the way to choose them once more', () => {
 		tell([], volume, ['a.jpg']);
 		tell([], volume, ['a.jpg', 'b.jpg']);
 		const [[one, { description, action }], [several]] = warning.mock.calls;
 		expect([one, several]).toEqual(['a.jpg is missing', '2 files are missing']);
-		expect(description).toMatch(/^The app was closed before it was copied\./);
+		expect(description).toMatch(/closed before it was copied, or .* Choose it once more/);
 		action.onClick();
 		expect(chooseMissing).toHaveBeenCalledExactlyOnceWith(volume);
 		expect(copyAgain).not.toHaveBeenCalled();

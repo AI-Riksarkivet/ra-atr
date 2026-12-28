@@ -109,20 +109,34 @@ export async function openVolume(file: AnyFile): Promise<Volume | null> {
 		if (!(await mayReplace(open, saved))) return null;
 		reading.leave(open);
 	}
-	const { damaged } = saved;
-	if (damaged.length > 0)
-		toast.warning(amountOf('add.damaged', damaged.length, { pages: listOf(damaged.map(String)) }), {
+	// Of the pictures the library tells, which lets the person choose them once more.
+	const lacks = lacking(saved, 'texts', 'versions');
+	if (lacks.length > 0)
+		toast.warning(t('saved.notWhole'), {
+			description: lacks.join(' '),
 			// It is gone when the person has seen it.
 			duration: Infinity,
 		});
 	return library.addSaved(saved);
 }
 
+/** What the file lacks of these, each in a sentence. */
+const lacking = ({ missing }: SavedVolume, ...of: (keyof SavedVolume['missing'])[]): string[] =>
+	of.flatMap((what) => {
+		const pages = missing[what].map(String);
+		return pages.length > 0
+			? amountOf(`saved.without.${what}`, pages.length, { pages: listOf(pages) })
+			: [];
+	});
+
 /** Whether the volume that is open may give way to the one in the file. Asks when there is something to lose. */
-async function mayReplace(open: Volume, { at, scans }: SavedVolume): Promise<boolean> {
+async function mayReplace(open: Volume, saved: SavedVolume): Promise<boolean> {
+	const { at, scans, missing } = saved;
 	const here = workOn(open.pages);
 	// The examples come read already, and can be had again.
-	if (here.read === 0 || (open.kind === 'examples' && here.seen === 0)) return true;
+	const isUntouched = here.read === 0 || (open.kind === 'examples' && here.seen === 0);
+	if (isUntouched && missing.pictures.length === 0) return true;
+	const lacks = lacking(saved, 'texts', 'versions', 'pictures');
 	const there = workOn(scans.flatMap(({ right, ...first }) => [first, ...(right ? [right] : [])]));
 	return ask({
 		title: t('volume.replace.title', { name: titleOf(open) }),
@@ -131,6 +145,7 @@ async function mayReplace(open: Volume, { at, scans }: SavedVolume): Promise<boo
 			there: inWords(there),
 			at: at.toLocaleString(getLocale(), { dateStyle: 'medium', timeStyle: 'short' }),
 		}),
+		warning: lacks.length > 0 ? `${t('saved.notWhole')}. ${lacks.join(' ')}` : undefined,
 		yes: t('volume.replace'),
 		destructive: true,
 	});
