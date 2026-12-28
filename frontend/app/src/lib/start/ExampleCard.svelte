@@ -24,6 +24,6 @@
 	<span class="flex flex-col gap-1 px-3 pt-2.5 pb-3">
 		<span class="text-base leading-snug font-medium text-balance">{example.title[getLocale()]}</span
 		>
-		<span class="text-muted-foreground line-clamp-2 text-xs">{example.about[getLocale()]}</span>
+		<span class="text-muted-foreground text-xs text-pretty">{example.about[getLocale()]}</span>
 	</span>
 </a>
