@@ -26,9 +26,10 @@
 
 	const PLACES = {
 		bar: 'shrink-0',
-		strip: '@container border-border border-t p-2',
+		strip: 'border-border border-t p-2',
 		page: 'pointer-events-auto absolute bottom-2 left-2 z-10 max-w-[calc(100%-14rem)]',
 	};
+	const ARROW = 'border-field-line min-w-6 shrink-99';
 	const isInStrip = $derived(place === 'strip');
 
 	const at = $derived(volume.pages.findIndex(({ id }) => id === page.id));
@@ -36,7 +37,7 @@
 	const before = $derived(volume.pages[at - 1]);
 	const after = $derived(volume.pages[at + 1]);
 	const isCut = $derived(volume.pages.some(({ part }) => part?.side));
-	/** The field is as wide for every page, in characters: the buttons beside it stay where they are. */
+	/** The field is as wide for every page, in characters: the arrows beside it stay where they are. */
 	const width = $derived(
 		Math.max(...volume.pages.map(({ pageNumber }) => `${pageNumber} / ${count}`.length)),
 	);
@@ -89,16 +90,17 @@
 		<Button
 			variant="secondary"
 			size="icon"
-			class="border-field-line @max-[7rem]:w-6"
+			class={ARROW}
 			href={before ? resolve(pagePath(before)) : '#'}
 			disabled={!before}
 			aria-label={t('pager.before')}
 			aria-keyshortcuts={keyOf(PAGE_KEYS.before)}><ChevronLeft /></Button
 		>
-		<!-- What does not fit beside the number goes into a second row, which is not seen. -->
+		<!-- Where there is too little room, the arrows give way first. What does not fit beside the number then goes into a
+		     second row, which is not seen. -->
 		<label
 			class="border-field-line has-focus-visible:ring-primary has-aria-invalid:ring-destructive relative flex min-w-0 grow cursor-text flex-wrap content-start justify-center gap-x-1 overflow-hidden border text-sm leading-7.5 tabular-nums has-focus-visible:z-10 has-focus-visible:ring-2"
-			style:width={isInStrip ? '0' : `calc(${width}ch + ${isCut ? 3 : 1.5}rem)`}
+			style:width="calc({width}ch + {isInStrip ? 0.5 : isCut ? 3 : 1.5}rem)"
 		>
 			<input
 				class="field-sizing-content h-7.5 max-w-full min-w-0 text-right font-medium outline-none"
@@ -140,7 +142,7 @@
 		<Button
 			variant="secondary"
 			size="icon"
-			class="border-field-line @max-[7rem]:w-6"
+			class={ARROW}
 			href={after ? resolve(pagePath(after)) : '#'}
 			disabled={!after}
 			aria-label={t('pager.after')}
