@@ -29,6 +29,9 @@ export interface Adjust {
 	saturation: number;
 }
 
+/** The picture's sliders, 1 for the picture as it is. */
+export const AS_IT_IS: Readonly<Adjust> = { brightness: 1, contrast: 1, saturation: 1 };
+
 /** The CSS filter that shows a picture so; '' for as it is. */
 export const cssFilter = ({ brightness, contrast, saturation }: Adjust): string =>
 	brightness === 1 && contrast === 1 && saturation === 1

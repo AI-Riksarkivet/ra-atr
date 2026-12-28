@@ -1,6 +1,7 @@
 /** What the app in the chat says. */
 import type { FormatId, Locale } from '@ra-atr/document';
-import type { Marks, StageWording } from '@ra-atr/page-viewer';
+import type { StageWording } from '@ra-atr/page-viewer';
+import type { Marks } from '@ra-atr/page-viewer/light';
 
 export interface Words {
 	title: string;

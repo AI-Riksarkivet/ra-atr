@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { AS_DESIGNED, HUES, type MarkLook } from '@ra-atr/page-viewer';
+import { AS_DESIGNED, type MarkLook } from '@ra-atr/page-viewer';
+import { HUES } from '@ra-atr/page-viewer/light';
 import { describe, expect, it } from 'vitest';
 import { readLook } from './kept-look.ts';
 

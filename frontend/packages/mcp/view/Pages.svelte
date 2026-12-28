@@ -17,14 +17,12 @@
 	import { classKey, kindName, kindsOn, pageText, type LineGroup } from '@ra-atr/document';
 	import {
 		foundOn,
-		marksOf,
-		nearest,
 		PageFocus,
 		PageStage,
 		pointedOutOn,
-		shownOn,
 		type PageTarget,
 	} from '@ra-atr/page-viewer';
+	import { marksOf, nearest, shownOn } from '@ra-atr/page-viewer/light';
 	import type { Reading, Wanted } from '../src/wire.ts';
 	import type { Chat } from './chat.svelte.ts';
 	import { choiceOf, type Selected } from './choice.ts';

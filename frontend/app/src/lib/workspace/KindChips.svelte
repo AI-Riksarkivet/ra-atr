@@ -3,7 +3,7 @@
 	// it, and its name as long as there is room for all of them. Pointing at one says what it is; a press asks for it
 	// alone, or with others. Under a finger, which cannot point, the ones that are asked for have their names on.
 	import { byKind } from '@ra-atr/document';
-	import { KindMark } from '@ra-atr/page-viewer';
+	import { KindMark } from '@ra-atr/page-viewer/light';
 	import { kindName } from '#lib/block-names.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { look } from './look.svelte.ts';

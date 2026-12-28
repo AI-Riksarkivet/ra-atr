@@ -7,16 +7,13 @@
 	import { resolve } from '$app/paths';
 	import { toast } from '@ui-kit/core/toast';
 	import {
-		marksOf,
-		nearest,
 		PageFocus,
 		PageStage,
-		shownOn,
 		type Boxes,
 		type MarkLook,
-		type Marks,
 		type PageTarget,
 	} from '@ra-atr/page-viewer';
+	import { marksOf, nearest, shownOn, type Marks } from '@ra-atr/page-viewer/light';
 	import { volumePath, pagePath } from '#lib/addresses.ts';
 	import { blockName } from '#lib/block-names.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';

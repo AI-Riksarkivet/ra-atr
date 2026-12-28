@@ -14,7 +14,7 @@
 		type LucideProps,
 	} from '@lucide/svelte';
 	import type { Locale } from '@ra-atr/document';
-	import { MARKS, MarksLook, type Marks } from '@ra-atr/page-viewer';
+	import { MARKS, MarksLook, type Marks } from '@ra-atr/page-viewer/light';
 	import type { Look } from './look.svelte.ts';
 	import type { Words } from './words.ts';
 

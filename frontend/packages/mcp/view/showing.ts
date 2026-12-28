@@ -3,7 +3,8 @@
  * model sees neither the page nor what is on the screen: it is told what is there now, and what of its wish could not be.
  */
 import { classKey, findsIn, kindName, type Find, type Page } from '@ra-atr/document';
-import type { Marks, PageTarget } from '@ra-atr/page-viewer';
+import type { PageTarget } from '@ra-atr/page-viewer';
+import type { Marks } from '@ra-atr/page-viewer/light';
 import { foundIn, marked, nameOf, queryOf } from '../src/reading.ts';
 import type { Reading, ReadPage, Wanted } from '../src/wire.ts';
 

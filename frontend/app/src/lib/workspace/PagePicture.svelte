@@ -3,7 +3,7 @@
 	// room there is.
 	import { untrack } from 'svelte';
 	import type { ClassValue } from 'svelte/elements';
-	import { BlockSketch } from '@ra-atr/page-viewer';
+	import { BlockSketch } from '@ra-atr/page-viewer/light';
 	import { cn } from '@ui-kit/core/utils';
 	import { partSize, wholeOf, type Part } from '@ra-atr/document';
 	import { reading } from '#lib/engine/reading.svelte.ts';

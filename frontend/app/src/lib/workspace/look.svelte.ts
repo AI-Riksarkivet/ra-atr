@@ -1,15 +1,13 @@
 /** How pages are shown and what a drag does on them: the same from page to page. */
+import type { MarkLook, StageWording, Tool } from '@ra-atr/page-viewer';
 import {
 	AS_IT_IS,
 	blockColour,
 	perfEnabled,
 	showPerf,
 	type Adjust,
-	type MarkLook,
 	type Marks,
-	type StageWording,
-	type Tool,
-} from '@ra-atr/page-viewer';
+} from '@ra-atr/page-viewer/light';
 import { t } from '#lib/i18n.svelte.ts';
 import { keptLook, type KeptLook } from './kept-look.ts';
 import { ALL_TEXT, type TextFilter } from './text-filter.ts';

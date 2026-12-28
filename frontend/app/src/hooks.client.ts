@@ -1,6 +1,6 @@
 import type { ClientInit, HandleClientError } from '@sveltejs/kit/hooks';
 import { isTauri } from '@tauri-apps/api/core';
-import { acquireGpu, startPerf } from '@ra-atr/page-viewer';
+import { startPerf } from '@ra-atr/page-viewer/light';
 import { nameOf, watchFaults } from '#lib/log/faults.ts';
 import { log } from '#lib/log/log.svelte.ts';
 import { faultOf, note, onNote } from '#lib/log/note.ts';
@@ -39,5 +39,6 @@ export const handleError: HandleClientError = ({ kind, error }) => {
 
 // `?perf=1` measures the page view.
 startPerf(new URL(location.href));
-// The graphics card is asked for once, before the first page is opened.
-void acquireGpu();
+// The graphics card is asked for once, before the first page is opened. The start itself does not wait for it, nor for
+// the code that draws with it.
+void import('@ra-atr/page-viewer/gpu').then(({ acquireGpu }) => acquireGpu());

@@ -24,12 +24,12 @@
 	} from '@ra-atr/document';
 	import {
 		AS_DESIGNED,
-		blockColour,
 		targetOf,
 		type MarkLook,
 		type PageFocus,
 		type PageTarget,
 	} from '@ra-atr/page-viewer';
+	import { blockColour } from '@ra-atr/page-viewer/light';
 	import type { Selected } from './choice.ts';
 	import type { Search } from './search.svelte.ts';
 	import type { Words } from './words.ts';

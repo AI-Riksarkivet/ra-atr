@@ -2,7 +2,7 @@
 	// The page beside its two texts, small, as a map of where these differ: every cut that stands in the list is marked on
 	// it, and what the list has in view is bright. A press goes to the line that is there, or to a difference close by.
 	import { boundsOf } from '@ra-atr/document';
-	import { cssFilter } from '@ra-atr/page-viewer';
+	import { cssFilter } from '@ra-atr/page-viewer/light';
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { Rect } from '#lib/types.ts';
 	import { cutNear, type Pair } from './compared-page.svelte.ts';

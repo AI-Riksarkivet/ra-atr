@@ -3,7 +3,7 @@
 	// row the cell. The word that the person is at is lit in it, as on the page. Where there is not room for all of it at a
 	// size that can be read, it moves along with that word. Between two texts it shows what is written where they differ.
 	import { boundsOf, cellOfWords, placeOfLine } from '@ra-atr/document';
-	import { cssFilter } from '@ra-atr/page-viewer';
+	import { cssFilter } from '@ra-atr/page-viewer/light';
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { Line, Rect } from '#lib/types.ts';
 	import { cutRound, zoomIn } from './line-cut.ts';

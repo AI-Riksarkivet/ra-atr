@@ -900,6 +900,11 @@ the cut and the frame that a person pulls.
 It draws when something changes and otherwise rests. The settings menu can show how many frames a second it draws, and
 how long each takes on the processor and on the graphics card.
 
+The start page does not wait for any of this. The stages, and the code that draws with WebGPU, are fetched while the start
+page is there already, or when a page is opened. What the rest of the app needs of the viewer, such as its keys and the
+colours of the marks, comes from `@ra-atr/page-viewer/light`. `start-is-light.test.ts` follows the imports of the start
+page. If something heavy comes among them, it fails and names the way to it.
+
 Without WebGPU the same component draws the same page on a 2D canvas (`viewer/flat-picture.ts`), because the line models
 run without a graphics card and their pages must be seen. It goes over to that canvas, too, when the browser loses the
 card and gets no other. WebKit on Linux skips pixels where a canvas draws a picture much smaller than it is, and pen

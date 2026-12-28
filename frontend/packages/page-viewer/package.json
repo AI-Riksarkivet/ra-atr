@@ -5,11 +5,14 @@
 	"description": "A page and what was read on it, drawn with WebGPU.",
 	"license": "Apache-2.0",
 	"type": "module",
+	"sideEffects": false,
 	"imports": {
 		"#lib/*": "./src/*"
 	},
 	"exports": {
 		".": "./src/index.ts",
+		"./gpu": "./src/gpu/core/host.ts",
+		"./light": "./src/light.ts",
 		"./halves": "./src/media/image/halves.ts"
 	},
 	"scripts": {

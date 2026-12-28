@@ -3,7 +3,7 @@
  * tips, and the list of all keys shows it (`shell/KeySheet.svelte`).
  */
 import { isTauri } from '@tauri-apps/api/core';
-import { ariaKeys, pressed, STAGE_KEYS, type Shortcut } from '@ra-atr/page-viewer';
+import { ariaKeys, pressed, STAGE_KEYS, type Shortcut } from '@ra-atr/page-viewer/light';
 import type { TranslationKey } from '#lib/i18n.svelte.ts';
 
 /** A press is written `Mod+Shift+Z`; `Mod` is Ctrl, and Cmd on a Mac. */

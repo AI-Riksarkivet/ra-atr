@@ -1,7 +1,6 @@
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
 	import type { Rect } from '@ra-atr/document';
-	import type { Adjust } from './flat-picture.ts';
 	import type { FrameWording } from './Frame.svelte';
 	import type { PageTarget } from './page-marks.ts';
 
@@ -23,9 +22,6 @@
 		/** Stands in the bar beside its name. */
 		readonly actions: Snippet<[PageTarget]>;
 	}
-
-	/** The picture's sliders, 1 for the picture as it is. */
-	export const AS_IT_IS: Readonly<Adjust> = { brightness: 1, contrast: 1, saturation: 1 };
 </script>
 
 <script lang="ts">
@@ -49,6 +45,7 @@
 	import type { StageWording } from '#lib/wording.ts';
 	import { classKey, type LineGroup, type Looked, type Page, type Point } from '@ra-atr/document';
 	import { CHIP_FONT_PX, chipWidth } from './chip-width.ts';
+	import { AS_IT_IS, type Adjust } from './flat-picture.ts';
 	import type { PageFocus } from './focus.svelte.ts';
 	import { follow as followPointer } from './follow.ts';
 	import Frame from './Frame.svelte';

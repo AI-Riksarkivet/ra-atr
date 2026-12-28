@@ -4,7 +4,7 @@
 	import { appearance } from '@ui-kit/core/appearance';
 	import { Button } from '@ui-kit/core/button';
 	import { Dialog } from '@ui-kit/core/dialog';
-	import { SwatchPicker } from '@ra-atr/page-viewer';
+	import { SwatchPicker } from '@ra-atr/page-viewer/light';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { look } from '#lib/workspace/look.svelte.ts';
 

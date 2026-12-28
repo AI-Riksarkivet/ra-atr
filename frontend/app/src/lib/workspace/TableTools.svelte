@@ -5,7 +5,8 @@
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import { Kbd } from '@ui-kit/core/kbd';
 	import { ArrowLeftToLine, ArrowRightFromLine, Check, ChevronDown, Table2 } from '@lucide/svelte';
-	import { printed, type PageTarget } from '@ra-atr/page-viewer';
+	import type { PageTarget } from '@ra-atr/page-viewer';
+	import { printed } from '@ra-atr/page-viewer/light';
 	import { t, type TranslationKey } from '#lib/i18n.svelte.ts';
 	import { keyOf, TABLE_KEYS, type Key } from '#lib/keys.ts';
 	import { tip } from '#lib/ui/tips/index.ts';

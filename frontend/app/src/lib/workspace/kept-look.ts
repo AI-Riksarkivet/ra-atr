@@ -1,5 +1,5 @@
 /** How pages are shown, as this browser keeps it between visits. */
-import { marksFrom, type KeptMarks } from '@ra-atr/page-viewer';
+import { marksFrom, type KeptMarks } from '@ra-atr/page-viewer/light';
 import { keep, recallJson } from '#lib/kept.ts';
 
 export interface KeptLook extends KeptMarks {

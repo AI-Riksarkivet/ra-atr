@@ -17,7 +17,8 @@
 		SquareDashedMousePointer,
 		type LucideProps,
 	} from '@lucide/svelte';
-	import { AS_IT_IS, type Adjust, type Marks, type Tool } from '@ra-atr/page-viewer';
+	import type { Tool } from '@ra-atr/page-viewer';
+	import { AS_IT_IS, type Adjust, type Marks } from '@ra-atr/page-viewer/light';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
 	import type { Volume } from '#lib/library/library.svelte.ts';

@@ -12,7 +12,7 @@
 		WholeWord,
 		type LucideProps,
 	} from '@lucide/svelte';
-	import { MARKS, MarksLook, type Marks } from '@ra-atr/page-viewer';
+	import { MARKS, MarksLook, type Marks } from '@ra-atr/page-viewer/light';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
 	import { tip } from '#lib/ui/tips/index.ts';

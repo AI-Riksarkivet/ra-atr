@@ -5,7 +5,7 @@
 	import { Kbd } from '@ui-kit/core/kbd';
 	import * as Sheet from '@ui-kit/core/sheet';
 	import { X } from '@lucide/svelte';
-	import { pressed, printed } from '@ra-atr/page-viewer';
+	import { pressed, printed } from '@ra-atr/page-viewer/light';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { EVERYWHERE, KEY_GROUPS, takesKeys } from '#lib/keys.ts';
 	import { keySheet } from './key-sheet.svelte.ts';

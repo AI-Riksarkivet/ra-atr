@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { EXPORT_FORMATS } from '@ra-atr/document';
-import { MARKS } from '@ra-atr/page-viewer';
+import { MARKS } from '@ra-atr/page-viewer/light';
 import { describe, expect, it } from 'vitest';
 import { localeFor, WORDS } from './words.ts';
 

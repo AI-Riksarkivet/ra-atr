@@ -1,5 +1,6 @@
 /** What is drawn over the pages, and how. It is kept between visits where the chat lets an app keep something. */
-import { marksFrom, type KeptMarks, type MarkLook, type Marks } from '@ra-atr/page-viewer';
+import type { MarkLook } from '@ra-atr/page-viewer';
+import { marksFrom, type KeptMarks, type Marks } from '@ra-atr/page-viewer/light';
 
 const KEY = 'ra-atr-marks';
 
