@@ -1,8 +1,7 @@
 # ra-atr in a chat: design
 
 Date: 2026-12-25. What is built is described in [In a Chat](../getting-started/mcp.md) for whoever uses it, and in
-[MCP Server](../architecture/mcp.md) for whoever changes it. What is left is a row named RA-… in
-[BACKLOG.md](https://github.com/AI-Riksarkivet/ra-atr/blob/main/BACKLOG.md).
+[MCP Server](../architecture/mcp.md) for whoever changes it. What is left stands [at the end](#what-is-left).
 
 ## The problem
 
@@ -93,3 +92,27 @@ No real chat has shown the app yet.
 - How the app behaves in Claude, VS Code and ChatGPT.
 - How an assistant deals with `[?]` in practice, and whether it takes up the skill by itself.
 - Whether the executable runs on macOS and Windows. Bun can build for both; nobody has tried.
+
+## What is left
+
+Decided on 26 December 2026: nothing more is built here until ra-atr runs as a hosted app or API that an assistant can
+reach. The server that is there stays as it is. These rows stood in the backlog until then.
+
+| | A person can | Closes when | Waits for |
+|---|---|---|---|
+| RA-401 | see the page beside its text in the chat they use | someone has opened a scan, dropped a picture and saved a file in Claude, in VS Code and in ChatGPT, and what did not work is put right or written down. So far only the MCP Inspector, the test chat of the project that defines apps, and a small chat of our own have shown the app | — |
+| RA-402 | get the server without building it | a release has the executable for Linux, macOS and Windows, tried on each, a bundle that Claude Desktop installs by a double click, and the image | where people get it, below |
+| RA-403 | attach a picture to a message, and have it read | the server takes files by MCP's Files extension, once the SDK and a chat have it. It is a draft; today a picture is dropped into the app | the extension |
+| RA-405 | correct a word in the chat | a line that is changed there is what the assistant goes on with, and what is saved | — |
+| RA-406 | have PDFs and TIFFs read | the pages of such files in a folder are listed and read as pictures are | — |
+| RA-407 | use a shared server that knows who may use it | the server takes part in MCP's sign-in (OAuth) with an identity provider that is named to it. Today the web server before it has to ask | — |
+| RA-408 | run the server in the cluster | the chart has a deployment for it, off unless asked for, and the dashboard shows its calls. With more than one copy it sets `RA_ATR_MCP_STEERING=false`, as an open reader has to ask the server that the assistant asked | — |
+| RA-409 | go on in ra-atr with what was read in the chat | a button in the chat opens the scan in the app, with the text that is there already | — |
+| RA-410 | have a scan read as it is, where it was cut wrongly | the call and the app in the chat can ask for the whole scan | — |
+| RA-411 | find what they read in the chat's app when they open the conversation again | the app hands the open page and the search to the chat to keep (`ui/set-view-state`), and shows them again; another scan than the one in the conversation is offered, not read unasked. It is a draft of the Apps extension that no chat is known to have, but the project's test chat does | the draft |
+| RA-412 | have the assistant show something in the reader where the server runs in several copies | the app offers `show_in_reader` to the chat itself, as the Apps extension lets it in a draft. Then no server has to know which readers are open. Until a chat can be asked whether it has this, the assistant would see the tool twice | the draft |
+| RA-413 | have the server with the desktop app | the installer brings it along, and the app shows what to paste into Claude Desktop, Claude Code and VS Code, with the model server that it is connected to. The assistant can list and read the volumes that are kept in the app, too, if the person allows it: today the server knows nothing of them. Tried on Linux, macOS and Windows | — |
+| RA-414 | let an assistant in their browser work on the page that is open | the web app offers reading, search, showing a place and export as WebMCP tools, with whatever model the app reads with, so that nothing has to be installed. In December 2026 Opera and ChatGPT Desktop have it, and Chrome tries it out | Chrome's release of the new interface (`window.toolManager`) |
+
+Undecided is where people get the server without building it, and in whose name. The proposal: as files for each system
+and as an image, from this repository's releases.

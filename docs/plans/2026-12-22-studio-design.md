@@ -80,7 +80,7 @@ vLLM), the workbench's model protocol (`POST /v1/proposals`), and this project's
 ## On the computer
 
 The desktop app is the static build in a window ([Tauri](https://v2.tauri.app)), for people whose documents may not go
-into a browser tab, and later for folders that are read as files arrive (RA-112). It reads as the web version does, with
+into a browser tab, and later for folders that are read as files arrive (RA-178). It reads as the web version does, with
 what the system's own web view can do. On Linux that is little: the web view there has no WebGPU, so the page readers need
 a server, and the line models run on the processor (tried: 6 to 7 minutes for a page of 17 lines). WebKit has WebGPU from
 macOS 26, and Windows' web view is Edge's engine; the app has not been tried on either.
