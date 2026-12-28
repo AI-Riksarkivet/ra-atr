@@ -59,8 +59,31 @@ const COMPARED = {
 	compareFull: { press: ['Shift+F'], does: 'compare.full' },
 } as const satisfies Record<string, Key>;
 
+const TABLES = {
+	largeTable: { press: ['Shift+T'], does: 'table.enlarge.this' },
+} as const satisfies Record<string, Key>;
+
 /** On the open page, wherever the keyboard is but in a field, a menu or a dialog. */
-export const PAGE_KEYS = { ...PAGES, ...TOOLS, ...MARKS, ...TEXT, ...COMPARED };
+export const PAGE_KEYS = { ...PAGES, ...TOOLS, ...MARKS, ...TEXT, ...COMPARED, ...TABLES };
+
+/** In a table that has the window to itself, where also a letter that is typed goes into the chosen cell. */
+export const TABLE_KEYS = {
+	beside: {
+		press: ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown'],
+		does: 'keys.cell.beside',
+	},
+	next: { press: ['Tab'], does: 'keys.cell.next' },
+	before: { press: ['Shift+Tab'], does: 'keys.cell.before' },
+	ends: { press: ['Home', 'End'], does: 'keys.cell.ends' },
+	corners: { press: ['Mod+Home', 'Mod+End'], does: 'keys.cell.corners' },
+	screens: { press: ['PageUp', 'PageDown'], does: 'keys.cell.screens' },
+	write: { press: ['Enter', 'F2'], does: 'keys.cell.write' },
+	empty: { press: ['Delete', 'Backspace'], does: 'keys.cell.empty' },
+	moveRight: { press: ['Alt+Shift+ArrowRight'], does: 'table.move.right' },
+	moveLeft: { press: ['Alt+Shift+ArrowLeft'], does: 'table.move.left' },
+	// The list's own key for this, with Alt: letters write here.
+	checkRow: { press: ['Alt+K'], does: 'table.row.right' },
+} as const satisfies Record<string, Key>;
 
 /** In the gallery, wherever the keyboard is but in a field, a menu or a dialog. */
 export const GALLERY_KEYS = {
@@ -112,6 +135,7 @@ export const KEY_GROUPS: readonly {
 	{ heading: 'text.title', keys: { ...TEXT, ...ALONG_KEYS, ...SEARCH_KEYS } },
 	{ heading: 'keys.editing', keys: EDIT_KEYS },
 	{ heading: 'compare', keys: COMPARED },
+	{ heading: 'keys.table', keys: { ...TABLES, ...TABLE_KEYS } },
 	{
 		heading: 'keys.picture',
 		keys: {

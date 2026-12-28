@@ -9,6 +9,7 @@ import {
 	kindsOn,
 	PageText,
 	partsOfFind,
+	placeOfLine,
 	wordsWithin,
 	type Find,
 	type Range,
@@ -29,15 +30,26 @@ import { reading } from '#lib/engine/reading.svelte.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { edits, type Changed } from '#lib/library/edits.svelte.ts';
 import { library } from '#lib/library/library.svelte.ts';
-import { cellsIn } from '#lib/library/table-rows.ts';
+import { cellsIn, rowIn, type Row } from '#lib/library/table-rows.ts';
 import { textOn } from '#lib/library/versions.ts';
 import type { ImageDocument, Line, LineGroup, Rect, TextVersion } from '#lib/types.ts';
 import { InView } from '#lib/ui/in-view.svelte.ts';
 import { ComparedPage, type Pair } from './compared-page.svelte.ts';
 import { comparing } from './comparing.svelte.ts';
 import { look } from './look.svelte.ts';
-import { cellText, cellTexts, lineText, rowText, tableOf, type Table } from './pieces.ts';
+import {
+	cellText,
+	cellTexts,
+	fitOf,
+	lineText,
+	rowText,
+	tableOf,
+	type Fit,
+	type Table,
+} from './pieces.ts';
 import { canChangeLines } from './remove.ts';
+import { withChange, type TableChange } from './table-changes.ts';
+import type { Spot } from './table-steps.ts';
 import {
 	ALL_TEXT,
 	asksForLines,
@@ -206,8 +218,28 @@ export class TextView {
 			),
 	);
 
+	/**
+	 * By table: how its rows fit together. Of one that a model is still writing that says nothing, and what was taken from a
+	 * file no model has read.
+	 */
+	readonly fits: ReadonlyMap<string, Fit> = $derived.by(() => {
+		const { made, reads = [] } = this.page;
+		if (this.isWritten || made?.file !== undefined) return new Map();
+		const underWay = new Set(
+			reads.filter(({ status }) => status === 'reading').flatMap(({ groupIds }) => groupIds),
+		);
+		const tables = [...this.tables.keys()].filter((id) => !underWay.has(id));
+		return new Map(tables.map((id) => [id, fitOf(this.rowsOf(id))]));
+	});
+
 	#textOf(line: number): string {
 		return this.#lines.get(line)?.text ?? '';
+	}
+
+	/** All rows of a table, whichever of them are shown in the list. */
+	rowsOf(block: string): Line[] {
+		const group = this.page.groups.find(({ id }) => id === block);
+		return group?.lineIds.flatMap((id) => this.#lines.get(id) ?? []) ?? [];
 	}
 
 	/** The columns that a table's rows lie in, for `grid-template-columns`. */
@@ -420,6 +452,23 @@ export class TextView {
 		return this.compared?.pair(this.#extra)?.extra?.place ?? null;
 	}
 
+	/**
+	 * What shows on the page where that is. A row of a table without a word, as one that a person has put in, has no place
+	 * of its own there: what is to stand in it is looked for beside the nearest row that has one.
+	 */
+	nearOnPage(target: PageTarget): PageTarget {
+		const group = this.groupOf(target.line);
+		if (!group || !this.tables.has(group.id)) return target;
+		const rows = this.rowsOf(group.id);
+		const at = rows.findIndex(({ id }) => id === target.line);
+		const isPlaced = (line: Line): boolean => placeOfLine(line, group) !== null;
+		if (isPlaced(rows[at])) return target;
+		const near = rows.slice(0, at).findLast(isPlaced) ?? rows.slice(at).find(isPlaced);
+		if (!near) return target;
+		const cell = target.cell ? { line: near.id, cell: target.cell.cell } : null;
+		return { group: group.id, line: near.id, cell, word: null };
+	}
+
 	/** Nothing is chosen any more, on the page and beside it. */
 	clear(): void {
 		this.#extra = null;
@@ -576,6 +625,57 @@ export class TextView {
 			line,
 			cell: line === null || cell === undefined ? null : { line, cell },
 		});
+	}
+
+	/** The table that a cell is chosen in, and what a change of it begins with: the cells of its rows. */
+	readonly #built: string | undefined = $derived.by(
+		() => this.groupOf(this.focus.chosenCell?.line ?? null)?.id,
+	);
+	readonly #rows: readonly Row[] = $derived(
+		this.tables.has(this.#built ?? '') ? this.rowsOf(this.#built!).map(rowIn) : [],
+	);
+	/** How many cells a row of it has, as a rule. */
+	readonly #usual: number = $derived(fitOf(this.rowsOf(this.#built ?? '')).usual);
+	/** Where the chosen cell is in it. */
+	readonly spot: Spot | null = $derived.by(() => {
+		const { chosenCell } = this.focus;
+		const row = this.#rows.findIndex(({ line }) => line === chosenCell?.line);
+		return row < 0 ? null : { row, cell: chosenCell!.cell };
+	});
+
+	#withChange = (rows: readonly Row[], change: TableChange) =>
+		this.spot && withChange(rows, this.spot, change, this.#usual);
+
+	/** Whether the table can be changed so at the chosen cell. */
+	canChangeTable(change: TableChange): boolean {
+		return canChangeLines(this.page) && this.#withChange(this.#rows, change) !== null;
+	}
+
+	/** Change how the table is built, from the chosen cell on, and choose the cell that the person is in then. */
+	changeTable(change: TableChange): PageTarget | null {
+		const { chosenCell } = this.focus;
+		if (!chosenCell || !this.canChangeTable(change)) return null;
+		const where = edits.changeTable(this.page, this.#built!, chosenCell, (rows) =>
+			this.#withChange(rows, change),
+		);
+		return where && this.#chooseWhere(where);
+	}
+
+	/**
+	 * Take the row of the chosen cell as right, and go on to the table's next one in doubt: one that the model was unsure
+	 * of, or with another number of cells than the others. From the last it is round to the first.
+	 */
+	checkRow(): PageTarget | null {
+		const [here, group] = [this.focus.chosenCell?.line, this.#built];
+		if (here === undefined || group === undefined || !this.tables.has(group)) return null;
+		this.keep(here, this.#textOf(here));
+		const rows = this.rowsOf(group).map(({ id }) => id);
+		const at = rows.indexOf(here);
+		const odd = this.fits.get(group)?.odd;
+		const next = [...rows.slice(at + 1), ...rows.slice(0, at)].find(
+			(line) => odd?.has(line) || this.#isUnsure({ line }),
+		);
+		return this.goTo({ group, line: next ?? here });
 	}
 
 	/** Correct a line, or none. Running text has no field for it, and a list only where the line's block is open. */

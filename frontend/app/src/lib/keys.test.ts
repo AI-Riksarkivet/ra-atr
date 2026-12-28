@@ -1,6 +1,14 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { EDIT_KEYS, EVERYWHERE, KEY_GROUPS, keyIn, PAGE_KEYS, SEARCH_KEYS } from './keys.ts';
+import {
+	EDIT_KEYS,
+	EVERYWHERE,
+	KEY_GROUPS,
+	keyIn,
+	PAGE_KEYS,
+	SEARCH_KEYS,
+	TABLE_KEYS,
+} from './keys.ts';
 
 const press = (key: string, held: Partial<KeyboardEvent> = {}) =>
 	({
@@ -13,7 +21,7 @@ const press = (key: string, held: Partial<KeyboardEvent> = {}) =>
 		...held,
 	}) as KeyboardEvent;
 
-const TABLES = { PAGE_KEYS, SEARCH_KEYS, EDIT_KEYS, EVERYWHERE };
+const TABLES = { PAGE_KEYS, SEARCH_KEYS, EDIT_KEYS, TABLE_KEYS, EVERYWHERE };
 
 describe('which key was pressed', () => {
 	it('is the redo where Shift is held, and the undo where it is not', () => {
@@ -27,6 +35,12 @@ describe('which key was pressed', () => {
 		expect(keyIn(SEARCH_KEYS, press('Enter', { shiftKey: true }))).toBe('before');
 		expect(keyIn(EDIT_KEYS, press('Tab'))).toBe('next');
 		expect(keyIn(EDIT_KEYS, press('Tab', { shiftKey: true }))).toBe('before');
+	});
+
+	it('is another one with Shift than without it', () => {
+		expect(keyIn(PAGE_KEYS, press('t'))).toBe('take');
+		expect(keyIn(PAGE_KEYS, press('T', { shiftKey: true }))).toBe('largeTable');
+		expect(keyIn(TABLE_KEYS, press('Tab', { shiftKey: true }))).toBe('before');
 	});
 
 	it('is none of the page’s where the browser has its own use of it', () => {

@@ -2,7 +2,7 @@
 	// The text of a line: its words, each lit with its place on the page, those that the model doubted underlined, and
 	// what was searched for marked. A table's row is cut into its cells, which are lit as a whole: a cell's word lights up
 	// in it where it is one of several.
-	import { untrack } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { cellOfWords, cellsOf, piecesOf, type Piece } from '@ra-atr/document';
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { Line } from '#lib/types.ts';
@@ -16,6 +16,7 @@
 		view,
 		cells,
 		columns,
+		as,
 	}: {
 		line: Line;
 		view: TextView;
@@ -23,6 +24,8 @@
 		cells?: number;
 		/** The columns that they lie in, under those of the other rows; without them they are the cells of an HTML table. */
 		columns?: string;
+		/** Draws each cell round its text, and has it in view; `least` is the least width that the text asks for. */
+		as?: Snippet<[cell: number, text: Snippet, least: string]>;
 	} = $props();
 
 	const found = $derived(view.foundIn(line.id));
@@ -69,7 +72,7 @@
 						: isLit && word === pointedWord && 'bg-primary/15',
 					isCurrent && 'outline-primary outline-2',
 				]}
-				{@attach (isCurrent || (placed && word === chosenWord)) && comeIntoView}>{text}</svelte:element
+				{@attach !as && (isCurrent || (placed && word === chosenWord)) && comeIntoView}>{text}</svelte:element
 			>{/if}
 	{/each}
 {/snippet}
@@ -78,7 +81,12 @@
 	{#snippet cell(i: number, its: readonly Piece[])}
 		{@render written(its, cellOf.filter((other) => other === i).length === 1)}
 	{/snippet}
-	{#if columns === undefined}
+	{#if as}
+		{#each cellsOf(pieces, cells) as its, i (i)}
+			{#snippet text()}{@render cell(i, its)}{/snippet}
+			{@render as(i, text, leastWidth(its))}
+		{/each}
+	{:else if columns === undefined}
 		{#each cellsOf(pieces, cells) as its, i (i)}
 			<td
 				class={['border align-top', lookOf(i)]}

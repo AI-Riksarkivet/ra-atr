@@ -791,6 +791,25 @@ so it is lit there and on the page. That holds for as long as the field has as m
 place lights up in the other: on the page it is the box round its words, as no model gives the places of cells. A row is
 corrected cell by cell.
 
+**A table can have the whole window** (`workspace/LargeTable.svelte`, `TableGrid.svelte`). There the keys belong to the
+table, so a letter begins the chosen cell anew. In the list of lines the same letters are the app's shortcuts. There is
+always a chosen cell, and the page above follows it.
+
+**A table that went wrong is told by its rows' numbers of cells** (`fitOf` in `workspace/pieces.ts`). The number that
+most rows have is the usual one, and a row with another is odd until a person has found it right. Rows of a single text,
+such as a heading over the whole width, do not count. If more than one row in four is odd, the table is in doubt, and
+the button that opens it says so.
+
+**How a table is built can be changed** (`workspace/table-changes.ts`): the rest of a row moved, cells, rows and columns
+put in and taken out, rows broken and joined. Each change is a function from the rows to new ones, and
+`edits.changeTable` makes one step of it that Undo takes back. The words go along with their cell, so the page still shows
+where each of them stands, and a cell that was in doubt still is. A new row has no place on the page, as nobody knows it;
+the page stays beside the row above it.
+
+Such a change moves what the model had read, and is no mistake of it. So the rows keep all of that between them (`read`):
+of a row that is broken the first part has it, and the second an empty text; a row made of two has both, each in a line of
+its own. **Compare the readings of a volume** then measures the model as before.
+
 **Two texts of a page stand beside each other** in a view of their own (`workspace/CompareView.svelte`): a row for each
 line of the page, with what the other text has for it. One colour stands for what differs, in both texts and on the page.
 How sure the model was, the search and the filters are left out there, because they would point at other things.

@@ -336,7 +336,37 @@ describe('a table', () => {
 			row(3, 'Lars||'),
 			line(4, 'sid 14'),
 		];
+		page.lineCounter = 5;
 		page.groups[1] = block('text', 'Table', [2, 3]);
+	});
+
+	it('is in doubt where its rows do not fit together, once it is written', () => {
+		const inDoubt = () => view.fits.get('text')?.isInDoubt;
+		page.lines = [line(1, 'Protokoll'), row(2, 'a|b|c'), row(3, 'd|e'), row(4, 'f|g|h')];
+		page.groups = [block('title', 'Title', [1]), block('text', 'Table', [2, 3, 4])];
+		expect([...view.fits.keys()]).toEqual(['text']);
+		expect([inDoubt(), view.fits.get('text')?.odd]).toEqual([true, new Set([3])]);
+		state.result = null;
+		view = new TextView(page, focus);
+		expect(inDoubt()).toBeUndefined();
+		state.result = 'read';
+		// That table alone is being read again.
+		const read = {
+			id: 'read-2',
+			rect: { x: 0, y: 0, w: 9, h: 9 },
+			whole: false,
+			groupIds: ['text'],
+		};
+		page.reads = [{ ...read, status: 'reading' }];
+		view = new TextView(page, focus);
+		expect(inDoubt()).toBeUndefined();
+		page.reads = [{ ...read, status: 'incomplete' }];
+		view = new TextView(page, focus);
+		expect(inDoubt()).toBe(true);
+		// No model has lost its place in what somebody took from a file.
+		page.made = { at: 1, file: 'facit.xml' };
+		view = new TextView(page, focus);
+		expect(inDoubt()).toBeUndefined();
 	});
 
 	it('is gone along from cell to cell, also over empty ones, and back to the row itself', () => {
@@ -414,6 +444,13 @@ describe('a table', () => {
 		expect(page.lines[1].text).toBe('Anders Persson\t12\tdaler');
 	});
 
+	it('has all its rows there, whichever of them are shown in the list', () => {
+		view.query = 'Lars';
+		expect(shown()).toEqual([[2, [3]]]);
+		expect(view.rowsOf('text').map(({ id }) => id)).toEqual([2, 3]);
+		expect(view.rowsOf('none')).toEqual([]);
+	});
+
 	it('is written in cell by cell, and says nothing of a cell that was left as it is', () => {
 		expect(view.writeCell(at(2, 1), ' 13\t½ \n')).toBe(true);
 		expect(page.lines[1]).toMatchObject({ text: 'Anders Persson\t13 ½\tdaler', edited: true });
@@ -459,6 +496,106 @@ describe('a table', () => {
 		// A line that is in no table has none.
 		view.save(1, 'Anno', 0);
 		expect(view.goBack('undo')).toMatchObject({ line: 1, cell: null });
+	});
+
+	it('is built otherwise from the chosen cell on, and has the person in the same cell after a way back', () => {
+		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
+		expect(view.changeTable('moveRight')).toMatchObject({ line: 2, cell: at(2, 2) });
+		expect(page.lines[1]).toMatchObject({ text: 'Anders Persson\t\t12\tdaler', edited: true });
+		expect(chosen()).toEqual([2, 2, undefined]);
+		// The text goes back over the empty cell that it came from.
+		expect(view.canChangeTable('moveLeft')).toBe(true);
+		expect(view.goBack('undo')).toMatchObject({ line: 2, cell: at(2, 1) });
+		expect(page.lines[1].text).toBe('Anders Persson\t12\tdaler');
+		expect(view.goBack('redo')).toMatchObject({ line: 2, cell: at(2, 2) });
+		// What stands in the cell before stays.
+		view.goBack('undo');
+		expect([view.canChangeTable('moveLeft'), view.changeTable('moveLeft')]).toEqual([false, null]);
+		expect(page.lines[1].text).toBe('Anders Persson\t12\tdaler');
+	});
+
+	it('gets a row, with as many cells as the others have, and the person in it', () => {
+		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
+		const to = view.changeTable('rowBelow')!;
+		expect(view.rowsOf('text').map(({ id, text }) => [id, text])).toEqual([
+			[2, 'Anders Persson\t12\tdaler'],
+			[to.line, '\t\t'],
+			[3, 'Lars\t\t'],
+		]);
+		expect(to.cell).toEqual(at(to.line!, 1));
+		expect(view.goBack('undo')).toMatchObject({ line: 2, cell: at(2, 1) });
+		expect(view.rowsOf('text')).toHaveLength(2);
+	});
+
+	it('has a row without a word looked for on the page where the nearest one before it stands', () => {
+		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
+		const below = view.changeTable('rowBelow')!;
+		expect(view.nearOnPage(below)).toMatchObject({ line: 2, cell: at(2, 1) });
+		view.goBack('undo');
+		const above = view.changeTable('rowAbove')!;
+		expect(view.nearOnPage(above)).toMatchObject({ line: 2, cell: at(2, 1) });
+		// One that has words stands where they do, also with an empty cell chosen; and so does a line of another block.
+		const own = { group: 'text', line: 3, cell: at(3, 2) };
+		expect(view.nearOnPage(own)).toBe(own);
+		const title = { group: 'title', line: 1 };
+		expect(view.nearOnPage(title)).toBe(title);
+		expect(view.nearOnPage({ group: 'text', line: above.line })).toMatchObject({
+			line: 2,
+			cell: null,
+		});
+		// Nobody knows where any of them stands.
+		for (const line of page.lines) line.words = undefined;
+		expect(view.nearOnPage(own)).toBe(own);
+	});
+
+	it('has both readings in a row that was made of two', () => {
+		view.choose({ group: 'text', line: 3, cell: at(3, 0) });
+		expect(view.changeTable('joinRow')).toMatchObject({ line: 2, cell: at(2, 0) });
+		expect(view.rowsOf('text').map(({ text, read }) => [text, read])).toEqual([
+			['Anders Persson Lars\t12\tdaler', 'Anders Persson\t12\tdaler\nLars\t\t'],
+		]);
+	});
+
+	it('is built otherwise only where a cell of it is chosen, and not while its page is read', () => {
+		view.choose({ group: 'text', line: 2 });
+		expect(view.canChangeTable('rowBelow')).toBe(false);
+		view.choose({ group: 'title', line: 1 });
+		expect(view.changeTable('rowBelow')).toBeNull();
+		view.choose({ group: 'text', line: 2, cell: at(2, 0) });
+		expect(view.canChangeTable('rowBelow')).toBe(true);
+		// Its lines are counted then: the words that come last are given to them by their places.
+		state.pages = [page];
+		view = new TextView(page, focus);
+		expect([view.canChangeTable('rowBelow'), view.changeTable('rowBelow')]).toEqual([false, null]);
+		expect(view.rowsOf('text')).toHaveLength(2);
+	});
+
+	it('is gone through row by row that is in doubt, each taken as right that is gone on from', () => {
+		page.lines = [
+			line(1, 'Protokoll', 0.5),
+			row(2, 'a|b|c'),
+			row(3, 'd|e'),
+			row(4, 'f|g|h'),
+			row(5, 'i|j|k'),
+			row(6, 'l|m|n'),
+		];
+		for (const word of page.lines[4].words!) word.certainty = 0.5;
+		page.groups = [block('title', 'Title', [1]), block('text', 'Table', [2, 3, 4, 5, 6])];
+		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
+		const checked = () => page.lines.filter(({ checked }) => checked).map(({ id }) => id);
+		// The third has fewer cells than the others, and of the fifth the model was unsure.
+		expect(view.checkRow()).toMatchObject({ line: 3, cell: at(3, 1) });
+		expect(view.checkRow()).toMatchObject({ line: 5, cell: at(5, 1) });
+		expect(checked()).toEqual([2, 3]);
+		// None is left in the table, and the line above it is no row of it.
+		expect(view.checkRow()).toMatchObject({ line: 5, cell: at(5, 1) });
+		expect(checked()).toEqual([2, 3, 5]);
+		expect(view.goBack('undo')).toMatchObject({ line: 5, cell: at(5, 1) });
+		expect(view.goBack('undo')).toMatchObject({ line: 3, cell: at(3, 1) });
+		expect(checked()).toEqual([2]);
+		view.choose({ group: 'title', line: 1 });
+		expect(view.checkRow()).toBeNull();
+		expect(checked()).toEqual([2]);
 	});
 
 	it('makes room for what is being written in it', () => {

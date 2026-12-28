@@ -38,6 +38,8 @@
 	import { comparing } from './comparing.svelte.ts';
 	import ExportDialog from './ExportDialog.svelte';
 	import FullComparison from './FullComparison.svelte';
+	import LargeTable from './LargeTable.svelte';
+	import { largeTable } from './large-table.svelte.ts';
 	import { look, stageWording } from './look.svelte.ts';
 	import Pager from './Pager.svelte';
 	import PageStrip from './PageStrip.svelte';
@@ -152,7 +154,7 @@
 	}
 
 	function follow(to: PageTarget | Rect | null): void {
-		if (to) stage?.follow(to);
+		if (to) stage?.follow('group' in to ? view.nearOnPage(to) : to);
 	}
 
 	async function arranged(): Promise<void> {
@@ -173,7 +175,7 @@
 	 * these that a person looks at.
 	 */
 	const boxes = $derived<Boxes | null>(
-		reading.isAsked(page) || view.isCompared
+		reading.isAsked(page) || view.isCompared || largeTable.isOn
 			? null
 			: {
 					words: {
@@ -229,7 +231,8 @@
 		print: () => window.print(),
 		// One after the other.
 		leave: () => {
-			if (comparing.isFull) comparing.fill(false);
+			if (largeTable.isOn) largeTable.close();
+			else if (comparing.isFull) comparing.fill(false);
 			else if (look.tool === 'hand') view.clear();
 			else look.tool = 'hand';
 		},
@@ -258,6 +261,7 @@
 			else if (library.versionsOf(page).length > 0) comparing.fill(true);
 			else comparing.start();
 		},
+		largeTable: () => !comparing.isFull && largeTable.open(view),
 	};
 	/** What the tools over the page do: these are not there while two texts have the window to themselves. */
 	const BY_TOOLS: readonly (keyof typeof PAGE_KEYS)[] = [
@@ -272,6 +276,8 @@
 		'attention',
 		'bare',
 	];
+	/** What is left of the keys while a table has it, where a letter is typed into a cell. */
+	const OVER_TABLE: readonly (keyof typeof PAGE_KEYS)[] = ['leave', 'undo', 'redo'];
 
 	/** What the keys that move something move by themselves. */
 	const MOVED = '[role=slider], [role=radiogroup]';
@@ -280,6 +286,7 @@
 		if (e.defaultPrevented || arranging || takesKeys(e.target)) return;
 		const key = keyIn(PAGE_KEYS, e);
 		if (!key || (comparing.isFull && BY_TOOLS.includes(key))) return;
+		if (largeTable.isOn && !OVER_TABLE.includes(key)) return;
 		if (/^(Arrow|Page)/.test(e.key) && (e.target as Element).closest?.(MOVED)) return;
 		e.preventDefault();
 		does[key]();
@@ -316,13 +323,13 @@
 				picture={page.imageUrl}
 				error={page.imageError}
 				{focus}
-				shown={shownOn(marks, look.bare)}
+				shown={shownOn(marks, look.bare || largeTable.isOn)}
 				look={markLook}
 				wording={stageWording()}
 				nameOf={blockName}
 				marked={reading.pendingOn(page)}
-				only={look.bare ? null : view.only}
-				found={view.found}
+				only={look.bare || largeTable.isOn ? null : view.only}
+				found={largeTable.isOn && view.isCompared ? [] : view.found}
 				looked={look.bare ? [] : reading.lookedOn(page)}
 				tool={look.tool}
 				{boxes}
@@ -368,6 +375,14 @@
 	<h1 class="sr-only">{titleOf(volume)}, {t('page.number', { n: numberOf(page) })}</h1>
 	{#if arranging}
 		<ScanArranger {page} onclose={arranged} />
+	{:else if largeTable.isOn}
+		<LargeTable
+			{volume}
+			{view}
+			{picture}
+			onfollow={follow}
+			onfullscreen={document.fullscreenEnabled ? fullscreen : null}
+		/>
 	{:else if comparing.isFull}
 		<FullComparison {view} stacked={upright.current}>{@render text()}</FullComparison>
 	{:else}

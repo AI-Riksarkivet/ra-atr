@@ -4,6 +4,7 @@
 	import { isHeading } from '@ra-atr/document';
 	import { blockName } from '#lib/block-names.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
+	import EnlargeTable from './EnlargeTable.svelte';
 	import LineText from './LineText.svelte';
 	import type { TextView } from './text-view.svelte.ts';
 
@@ -19,6 +20,7 @@
 		{const cells = $derived(view.tables.get(group.id)?.cells)}
 		{const isChosen = $derived(view.focus.chosenGroup === group.id)}
 		{#if cells !== undefined}
+			<EnlargeTable {view} block={group.id} class="-mb-2 self-end" />
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex (a wide table is moved sideways with the arrow keys) -->
 			<div
 				class={cn(

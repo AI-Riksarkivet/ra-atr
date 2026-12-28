@@ -16,7 +16,7 @@ export interface Reading {
 	name?: string | null;
 	/** `aria-description`: more than its name. */
 	about?: string | null;
-	/** `aria-keyshortcuts`. */
+	/** `aria-keyshortcuts`, where the keys cannot be read on it, as they can in a menu. */
 	shortcuts?: string | null;
 	/** Its own menu or panel is open. */
 	open?: boolean;
@@ -112,7 +112,7 @@ function read(element: Element): Tip | null {
 			cut: element.scrollWidth > element.clientWidth && element.matches('.truncate'),
 			name: said('label') ?? (words.trim() ? null : element.textContent),
 			about: said('description'),
-			shortcuts: said('keyshortcuts'),
+			shortcuts: element.querySelector('kbd') ? null : said('keyshortcuts'),
 			open: said('expanded') === 'true' && said('haspopup') !== null,
 		},
 		/Mac|iP/.test(navigator.platform),

@@ -20,10 +20,12 @@
 	import { blockName, foundWith } from '#lib/block-names.ts';
 	import { copy } from '#lib/clipboard.ts';
 	import { t } from '#lib/i18n.svelte.ts';
+	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
 	import { library } from '#lib/library/library.svelte.ts';
 	import { cutOut } from '#lib/library/pictures.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
+	import EnlargeTable from './EnlargeTable.svelte';
 	import { look } from './look.svelte.ts';
 	import { canBeTable, readBlock } from './read.ts';
 	import type { ShownBlock, TextView } from './text-view.svelte.ts';
@@ -128,6 +130,15 @@
 	{:else}
 		<ClassMark colour={look.colourOf(classKey(group.blockClass))} {number} />
 		<span class="min-w-0 truncate text-sm">{name}</span>
+		{#if view.tables.has(group.id)}
+			<EnlargeTable
+				{view}
+				block={group.id}
+				beside
+				{tabindex}
+				key={selected ? keyOf(PAGE_KEYS.largeTable) : undefined}
+			/>
+		{/if}
 		<!-- The last of it says what the figures of the lines below are, and ends where they do. The count is a new element
 		     each time: WebKit goes on showing the former words of one that stays, when a search moves the row at once. -->
 		<span class="text-muted-foreground ml-auto shrink-0 text-xs tabular-nums"
