@@ -48,7 +48,11 @@
 		}}>{t('nav.skip')}</a
 	>
 
-	<div class="flex h-svh min-w-0 flex-col overflow-hidden print:h-auto print:overflow-visible">
+	<!-- What is placed in it, such as words that are only for a screen reader, is held in it as well: else it makes the page
+	longer than the window, and all of this could be scrolled out of sight. -->
+	<div
+		class="relative flex h-svh min-w-0 flex-col overflow-clip print:h-auto print:overflow-visible"
+	>
 		<header
 			class="border-sidebar-border bg-sidebar flex h-12 min-w-0 shrink-0 items-center gap-2 border-b px-2 in-[:fullscreen]:hidden md:gap-3 md:px-3"
 			data-print="hide"
