@@ -1532,8 +1532,8 @@ const translations = {
 	'filter.certainty.under': { en: 'under {to} %', sv: 'under {to} %' },
 	'filter.certainty.between': { en: '{from}–{to} %', sv: '{from}–{to} %' },
 	'filter.certainty.notSent': {
-		en: 'The server sent none with the text',
-		sv: 'Servern skickade ingen med texten',
+		en: 'It did not come with the text: not every server or file gives it',
+		sv: 'Den följde inte med texten: alla servrar och filer anger den inte',
 	},
 	'filter.certainty.unread': { en: 'Nothing is read yet', sv: 'Inget är läst än' },
 	'filter.line.length': { en: 'Length per line', sv: 'Längd per rad' },
