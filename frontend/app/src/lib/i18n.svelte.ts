@@ -2033,6 +2033,47 @@ const translations = {
 	},
 	help: { en: 'Help', sv: 'Hjälp' },
 	'help.guide': { en: 'Guide', sv: 'Guide (på engelska)' },
+
+	// The tour, on the app's own letter. What it says of the word that was misread stands in the examples' own file.
+	tour: { en: 'Tour', sv: 'Rundtur' },
+	'tour.begin': { en: 'Show me round', sv: 'Visa mig runt' },
+	'tour.point': {
+		en: 'Point at a word in the text: it lights up on the page. It works the other way round as well.',
+		sv: 'Peka på ett ord i texten, så lyser det upp på sidan. Det fungerar åt andra hållet också.',
+	},
+	'tour.point.keys': {
+		en: 'With the keyboard: ↓ goes to a line, N goes on, and Esc ends the tour.',
+		sv: 'Med tangentbordet: ↓ går till en rad, N går vidare och Esc avslutar rundturen.',
+	},
+	'tour.correct.keys': {
+		en: 'With the keyboard: ↓ to line 3, then E.',
+		sv: 'Med tangentbordet: ↓ till rad 3 och sedan E.',
+	},
+	'tour.unsure': {
+		en: 'Dots stand under the words that the model was unsure of. Press K to go to the next line with one. If the line is right, press K again.',
+		sv: 'Under de ord som modellen var osäker på står det prickar. Tryck på K för att gå till nästa rad med ett sådant. Om raden stämmer, tryck på K igen.',
+	},
+	'tour.search': {
+		en: 'Type “{word}” here, an old word for “you”. All places with it are marked on the page, and Enter goes to the next one.',
+		sv: 'Skriv ”{word}” här. Alla ställen med ordet markeras på sidan, och Enter går till nästa.',
+	},
+	'tour.search.keys': {
+		en: 'With the keyboard: Tab leaves the field, and then N goes on.',
+		sv: 'Med tangentbordet: Tabb lämnar fältet, och sedan går N vidare.',
+	},
+	'tour.export': {
+		en: 'Press Export to save the text as a file: Word, PDF, plain text and more.',
+		sv: 'Tryck på Exportera för att spara texten som en fil: Word, PDF, ren text med mera.',
+	},
+	'tour.own': {
+		en: 'That was the tour. Now a page of your own: open a picture or a PDF on the start page, and let the model read it.',
+		sv: 'Det var rundturen. Nu en egen sida: öppna en bild eller en PDF på startsidan och låt modellen läsa den.',
+	},
+	'tour.skip': { en: 'Skip', sv: 'Hoppa över' },
+	'tour.next': { en: 'Next', sv: 'Nästa' },
+	'tour.end': { en: 'End', sv: 'Avsluta' },
+	'tour.start': { en: 'To the start page', sv: 'Till startsidan' },
+
 	copy: { en: 'Copy', sv: 'Kopiera' },
 	'log.title': { en: 'Log', sv: 'Logg' },
 	'log.about': {

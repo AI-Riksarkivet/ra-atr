@@ -117,6 +117,12 @@ export const EVERYWHERE = {
 	sheet: { press: ['?'], does: 'keys.title' },
 } as const satisfies Record<string, Key>;
 
+/** While a person is shown round. They are not in the list of all keys: the tour says them itself. */
+export const TOUR_KEYS = {
+	next: { press: ['N'], does: 'tour.next' },
+	end: { press: ['Escape'], does: 'tour.end' },
+} as const satisfies Record<string, Key>;
+
 /** In the desktop app's window, wherever the keyboard is. In a browser they are the browser's. */
 export const WINDOW_KEYS = {
 	larger: { press: ['Mod++', 'Mod+='], does: 'keys.window.larger' },
@@ -161,8 +167,12 @@ export const keyIn = <Name extends string>(
 export const keyOf = ({ press: [first], does }: Key): string => ariaKeys({ press: [first], does });
 
 const FIELD = 'input, textarea, select, [contenteditable]';
+/** What lies over the page while it is open. */
+const LAYER = '[role=dialog], [role=alertdialog], [role=menu]';
 
 /** Whether every key belongs to what has the keyboard: a field, a dialog or a menu. */
 export const takesKeys = (target: EventTarget | null): boolean =>
-	target instanceof Element &&
-	target.closest(`${FIELD}, [role=dialog], [role=alertdialog], [role=menu]`) !== null;
+	target instanceof Element && target.closest(`${FIELD}, ${LAYER}`) !== null;
+
+/** Whether a dialog or a menu lies over the page, which Escape is for then. */
+export const isCovered = (): boolean => document.querySelector(LAYER) !== null;

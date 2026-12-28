@@ -419,6 +419,18 @@ def first_open(camera: Camera) -> None:
 
 
 @shot()
+def show_me_round(camera: Camera) -> None:
+    """The second step of the tour, which stands beside the text where that is as wide as here."""
+    camera.page.set_viewport_size({"width": 1440, "height": 900})
+    camera.volumes()
+    camera.click("[data-action=tour]")
+    camera.click("[data-tour-action=next]")
+    camera.page.mouse.move(2, 2)
+    camera.settle()
+    camera.over("[data-line] >> nth=0", "[data-line] >> nth=8", margin=1)
+
+
+@shot()
 def first_choose(camera: Camera) -> None:
     camera.page.set_viewport_size({"width": 760, "height": 440})
     camera.gallery()

@@ -60,7 +60,15 @@
    and what is chosen gets a line round it instead, and a mark that says something by its colour keeps it. */
 @media (forced-colors: active) {
 	/* What lies over the page ends where its shadow would begin, and a notice's button where its colour does. */
-	:is([role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-sonner-toast]),
+	:is(
+		[role='dialog'],
+		[role='alertdialog'],
+		[role='menu'],
+		[role='listbox'],
+		[data-sonner-toast],
+		[data-engine-notice],
+		[data-tour]
+	),
 	:where([data-sonner-toast]) [data-button] {
 		outline: 1px solid CanvasText !important;
 	}

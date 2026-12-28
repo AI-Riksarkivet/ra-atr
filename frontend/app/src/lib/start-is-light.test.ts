@@ -54,4 +54,8 @@ it('the first page takes in nothing heavy', () => {
 		([name]) => !LIGHT.some((light) => name === light || name.startsWith(`${light}/`)),
 	);
 	expect(heavy).toEqual([]);
+	// The button for the tour is there, and nothing else of it.
+	expect([...seen].filter((file) => file.includes('/tour/'))).toEqual([
+		'src/lib/tour/tour.svelte.ts',
+	]);
 });

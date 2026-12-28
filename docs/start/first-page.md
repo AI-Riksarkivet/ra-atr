@@ -11,6 +11,13 @@ It opens in your browser. Click on **Examples** (1).
 
 ![The start page, with the number 1 on the volume "Examples"](../images/first-open.webp){ width="760" height="420" }
 
+!!! tip "Would you rather be shown?"
+
+    Press **Show me round** in the app. A small box leads you through the same letter in five steps. It says what to try,
+    and waits until you go on.
+
+    ![The text of the letter with a frame round "Hå", and beside it a box: Line 3 begins with "Må" on the page, but the model read "Hå". Double-click that word, type the right one and press Enter](../images/show-me-round.webp){ width="671" height="290" loading=lazy }
+
 ## 2. Choose a page
 
 These are the example pages. The green frames show where ra-atr has found text. Click on the first one, **Letter, 1882**.
@@ -25,8 +32,8 @@ These are the example pages. The green frames show where ra-atr has found text. 
 2. The page that you have open.
 3. Its text, line by line, as the model has read it.
 
-**Try it:** move the pointer over the lines of the text. The line that you point at is marked on the page. It works the
-other way round too: point at the page, and the line is marked in the text.
+**Try it:** point at a word in the text, and it lights up on the page. It works the other way round too: point at a word on
+the page, and it is marked in the text.
 
 !!! tip "The picture is too small?"
 

@@ -25,6 +25,7 @@
 	import { numberOf } from '#lib/scans/pages.ts';
 	import { PATIENCE, scans } from '#lib/scans/scans.svelte.ts';
 	import { textName } from '#lib/text-names.ts';
+	import { tour } from '#lib/tour/tour.svelte.ts';
 	import type { ImageDocument, Rect } from '#lib/types.ts';
 	import { Panes } from '#lib/ui/panes/index.ts';
 	import { wordPlaces } from '#lib/word-places/word-places.svelte.ts';
@@ -139,6 +140,11 @@
 			comparing.end();
 			toast.error(t('version.gone', { name: textName(other) }));
 		});
+	});
+
+	// The tour is about the page's text, which is not there while its scan is being cut.
+	$effect(() => {
+		if (tour.box) arranging = false;
 	});
 
 	// Its words get their places when it has been read, and a corrected line's again.
@@ -369,6 +375,8 @@
 			})}
 	/>
 {/snippet}
+
+{#if tour.box}<tour.box {view} isExporting={exporting} isArranging={arranging} />{/if}
 
 <div class="flex min-h-0 w-full min-w-0 flex-1 flex-col print:hidden" bind:this={area}>
 	<h1 class="sr-only">{titleOf(volume)}, {t('page.number', { n: numberOf(page) })}</h1>

@@ -4,6 +4,7 @@
 	import * as Alert from '@ui-kit/core/alert';
 	import { Button } from '@ui-kit/core/button';
 	import { Skeleton } from '@ui-kit/core/skeleton';
+	import { Compass } from '@lucide/svelte';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { EXAMPLES_ID } from '#lib/library/examples.ts';
 	import { library } from '#lib/library/library.svelte.ts';
@@ -12,6 +13,7 @@
 	import OpenArchive from '#lib/start/OpenArchive.svelte';
 	import OpenPictures from '#lib/start/OpenPictures.svelte';
 	import VolumeCard from '#lib/start/VolumeCard.svelte';
+	import { tour } from '#lib/tour/tour.svelte.ts';
 
 	/** With the card that opens more: four rows of them on a wide screen. */
 	const FIRST = 23;
@@ -30,9 +32,14 @@
 					{t('volumes.title')}
 					<span class="text-muted-foreground text-sm tabular-nums">{volumes.length}</span>
 				</h1>
-				<div class="flex max-w-full flex-wrap items-start justify-end gap-2">
-					{#if !library.examplesComing && !library.volume(EXAMPLES_ID)}
-						<Button variant="ghost" onclick={goToExamples} data-action="examples"
+				<div class="flex max-w-full flex-wrap items-start justify-end gap-x-4 gap-y-2">
+					<!-- The tour goes with the examples. Whoever has removed them can have both back. -->
+					{#if library.examplesComing || library.volume(EXAMPLES_ID)}
+						<Button variant="secondary" onclick={() => tour.begin()} data-action="tour"
+							><Compass data-icon="inline-start" />{t('tour.begin')}</Button
+						>
+					{:else}
+						<Button variant="secondary" onclick={goToExamples} data-action="examples"
 							>{t('examples.title')}</Button
 						>
 					{/if}

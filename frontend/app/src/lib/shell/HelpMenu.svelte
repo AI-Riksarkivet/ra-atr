@@ -8,6 +8,7 @@
 	import {
 		BookOpen,
 		CircleQuestionMark,
+		Compass,
 		ExternalLink,
 		Keyboard,
 		MessageSquareWarning,
@@ -20,6 +21,7 @@
 	import { logSheet } from '#lib/log/log-sheet.svelte.ts';
 	import { log } from '#lib/log/log.svelte.ts';
 	import { reportDialog } from '#lib/log/report-dialog.svelte.ts';
+	import { tour } from '#lib/tour/tour.svelte.ts';
 	import { GUIDE, versionText } from '#lib/version.ts';
 	import { keySheet } from './key-sheet.svelte.ts';
 </script>
@@ -33,6 +35,9 @@
 		{/snippet}
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Content class="min-w-64" side="bottom" align="end" sideOffset={6}>
+		<DropdownMenu.Item onSelect={() => void tour.begin()} data-action="tour">
+			<Compass aria-hidden="true" />{t('tour.begin')}
+		</DropdownMenu.Item>
 		<DropdownMenu.Item data-action="guide">
 			{#snippet child({ props })}
 				<a {...props} href={GUIDE} target="_blank" rel="external noreferrer">

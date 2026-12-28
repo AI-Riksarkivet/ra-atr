@@ -8,6 +8,7 @@ import {
 	PAGE_KEYS,
 	SEARCH_KEYS,
 	TABLE_KEYS,
+	TOUR_KEYS,
 } from './keys.ts';
 
 const press = (key: string, held: Partial<KeyboardEvent> = {}) =>
@@ -22,6 +23,8 @@ const press = (key: string, held: Partial<KeyboardEvent> = {}) =>
 	}) as KeyboardEvent;
 
 const TABLES = { PAGE_KEYS, SEARCH_KEYS, EDIT_KEYS, TABLE_KEYS, EVERYWHERE };
+/** On the open page while a person is shown round: there Escape ends that, before it does what else it is for. */
+const { leave: _, ...PAGE_ON_TOUR } = PAGE_KEYS;
 
 describe('which key was pressed', () => {
 	it('is the redo where Shift is held, and the undo where it is not', () => {
@@ -49,7 +52,9 @@ describe('which key was pressed', () => {
 	});
 });
 
-it.each(Object.entries(TABLES))('no press does two things: %s', (_, table) => {
+it.each(
+	Object.entries({ ...TABLES, TOUR: { ...PAGE_ON_TOUR, ...EVERYWHERE, tour: TOUR_KEYS.next } }),
+)('no press does two things: %s', (_name, table) => {
 	const all = Object.values(table).flatMap(({ press }) => [...press]);
 	expect(all).toEqual([...new Set(all)]);
 });

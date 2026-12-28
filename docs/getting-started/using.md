@@ -4,7 +4,8 @@ The whole app on one page: what is where, and which page of this guide tells mor
 
 !!! tip "New here?"
 
-    [Your First Page](../start/first-page.md) leads you through the app step by step, in ten minutes.
+    [Your First Page](../start/first-page.md) leads you through the app step by step, in ten minutes. **Show me round**, on
+    the start page and in the help menu, does so in the app itself.
 
 ## What is where
 
@@ -20,7 +21,7 @@ A page that has been read. This is page 2 of the examples that come with the app
 4. **[Read](../guide/read.md)** this page, or all of them.
 5. **[Export](../guide/export.md)** the text.
 6. **The other pages** of the volume. A green dot stands for a page that has been read.
-7. **The page.** The line that the pointer is on in the text is marked in it.
+7. **The page.** What you point at in the text lights up on it.
 8. **The text**, under the name of the model that has read it, with [how sure it was](../guide/correct.md) of each line.
    You can [search](../guide/look.md#search-the-text) and filter it, and [compare it](../guide/compare.md) with other
    texts of the page.
