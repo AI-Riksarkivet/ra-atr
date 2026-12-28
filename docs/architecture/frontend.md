@@ -258,7 +258,7 @@ request without it. So the app's address keeps it (`private-space.ts`), and work
 
 | Route | What it is |
 |---|---|
-| `/` | The volumes as cards, and the places to open pictures or an archive volume |
+| `/` | One field to open pictures or an archive volume, and below it the volumes as cards |
 | `/viewer?volume=…` | A volume's pages side by side (`workspace/Gallery.svelte`) |
 | `/viewer?volume=…&page=…` | One page (`workspace/PageView.svelte`): the picture, and the text beside it |
 | `/catalogue` | The archive's catalogue, where the app runs with the search backend |
@@ -276,8 +276,9 @@ request without it. So the app's address keeps it (`private-space.ts`), and work
 What it looks like and how it behaves follows Riksarkivet's workbench, so that a person who knows one knows the other. What
 has been decided besides:
 
-- **The app has no sidebar, and one start page.** There is one kind of thing in it, a volume. The start page is the gallery of
-  volumes, and nothing on it advertises the app.
+- **The app has no sidebar, and one start page.** There is one kind of thing in it, a volume. The start page asks what to
+  read and shows the volumes, and nothing on it advertises the app. Who has no volume yet finds the example pages there. For
+  the others the volume that they were in last comes first, with the way back to its page (`opened.ts`, `visits.ts`).
 - **No text is written over the page.** The picture stays readable: what was found is framed, the text stands beside it, and
   pointing at a line or a word in one lights it in the other.
 - **What the app says by itself moves nothing.** Notices lie over the pages in one corner (`shell/EngineNotice.svelte`), and a

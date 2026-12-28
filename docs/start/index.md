@@ -11,7 +11,7 @@ table for Excel.
 
 <div class="grid" markdown>
 
-![A field that says "Drop pictures or a PDF here, or click to choose"](../images/steps-open.webp){ width="460" height="288" loading=lazy }
+![A field that says "Drop pictures, a PDF or a folder here", with buttons to choose them](../images/steps-open.webp){ width="460" height="288" loading=lazy }
 /// caption
 **1. Open** pictures, a PDF or a whole folder
 ///

@@ -14,7 +14,7 @@ reads.
 Several files find their pages by their names: `0012.xml` goes to the page whose picture is `0012.jpg`. PAGE XML and ALTO
 also say in the file which picture they belong to. A notice tells which files fit no page.
 
-![The dialog "Import transcriptions": a field to drop the files or their folder on, and the buttons "Choose a folder" and "Cancel"](../images/transcription-volume.webp){ width="552" height="496" loading=lazy }
+![The dialog "Import transcriptions": a field to drop the files or their folder on, with the buttons "Choose files" and "Choose a folder"](../images/transcription-volume.webp){ width="552" height="402" loading=lazy }
 /// caption
 The dialog for a whole volume
 ///

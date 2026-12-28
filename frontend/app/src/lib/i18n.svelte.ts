@@ -164,10 +164,12 @@ const translations = {
 	'keys.window.usual': { en: 'The usual size', sv: 'Vanlig storlek' },
 
 	// The start page
+	'start.question': { en: 'What do you want to read?', sv: 'Vad vill du läsa?' },
 	'add.drop': {
-		en: 'Drop pictures or a PDF here, or click to choose',
-		sv: 'Släpp bilder eller en PDF här, eller klicka för att välja',
+		en: 'Drop pictures, a PDF or a folder here',
+		sv: 'Släpp bilder, en PDF eller en mapp här',
 	},
+	'add.choose': { en: 'Choose files', sv: 'Välj filer' },
 	'add.opening': { en: 'Opening {name}', sv: 'Öppnar {name}' },
 	'add.opened.one': { en: '{names} is open', sv: '{names} är öppnad' },
 	'add.opened.many': { en: '{names} are open', sv: '{names} är öppnade' },
@@ -188,8 +190,8 @@ const translations = {
 		sv: 'Det här gick inte att läsa: {why}',
 	},
 	'add.withheld': {
-		en: 'Files do not reach the app that way here. On the start page, click to choose them.',
-		sv: 'Filer når inte appen på det sättet här. Klicka på startsidan för att välja dem.',
+		en: 'Files do not reach the app that way here. Choose them on the start page.',
+		sv: 'Filer når inte appen på det sättet här. Välj dem på startsidan.',
 	},
 	'add.refused': {
 		en: '{name} is of a kind that cannot be opened here. Save it as JPEG, PNG or PDF first.',
@@ -273,8 +275,8 @@ const translations = {
 		sv: 'En sida som redan har en text behåller den. Den importerade läggs bredvid, att jämföra med eller använda.',
 	},
 	'import.drop': {
-		en: 'Drop the files or their folder here, or click to choose',
-		sv: 'Släpp filerna eller deras mapp här, eller klicka för att välja',
+		en: 'Drop the files or their folder here',
+		sv: 'Släpp filerna eller deras mapp här',
 	},
 	'import.dropping': { en: 'Let go to import them', sv: 'Släpp för att importera dem' },
 	'import.kinds': {
@@ -370,10 +372,7 @@ const translations = {
 		en: 'Reference code, image ID, or the address of a page in the archive’s image viewer.',
 		sv: 'Referenskod, bild-ID eller adressen till en sida i arkivets bildvisare.',
 	},
-	'archive.short': {
-		en: 'Reference code or image ID',
-		sv: 'Referenskod eller bild-ID',
-	},
+	'archive.such': { en: 'Such as R0001203', sv: 'Till exempel R0001203' },
 	'archive.open': { en: 'Open', sv: 'Öppna' },
 	'archive.not.catalogue': {
 		en: 'Riksarkivet’s catalogue, which knows the reference codes, does not answer. The image ID (such as R0001203) or the address of a page in the image viewer opens the volume without it.',
@@ -392,6 +391,12 @@ const translations = {
 		sv: 'Riksarkivet har inga bilder av {name}.',
 	},
 	'examples.title': { en: 'Examples', sv: 'Exempel' },
+	'examples.try': { en: 'Try one of these', sv: 'Prova en av de här' },
+	'examples.try.about': {
+		en: 'They come with the app and have been read already.',
+		sv: 'De följer med appen och är redan lästa.',
+	},
+	'examples.back': { en: 'Bring back the examples', sv: 'Hämta tillbaka exemplen' },
 	'reads.with': { en: 'Read with:', sv: 'Läses med:' },
 	'reads.change': { en: 'Change', sv: 'Byt' },
 	'volumes.title': { en: 'Volumes', sv: 'Volymer' },
@@ -402,6 +407,13 @@ const translations = {
 	'volumes.partly.one': { en: '{n} in part', sv: '{n} delvis' },
 	'volumes.partly.many': { en: '{n} in part', sv: '{n} delvis' },
 	'volumes.all': { en: 'Show all {n}', sv: 'Visa alla {n}' },
+	'volumes.all.read.one': { en: 'read', sv: 'läst' },
+	'volumes.all.read.many': { en: 'all read', sv: 'alla lästa' },
+	'volumes.yours': { en: 'Your volumes', sv: 'Dina volymer' },
+	'volumes.goOn': { en: 'Go on where you were', sv: 'Fortsätt där du var' },
+	'volumes.at': { en: 'Page {n} of {total}', sv: 'Sida {n} av {total}' },
+	'volumes.unsure.one': { en: '{n} unsure line', sv: '{n} osäker rad' },
+	'volumes.unsure.many': { en: '{n} unsure lines', sv: '{n} osäkra rader' },
 	/** So many of all there are, of what is named beside it. */
 	'n.of': { en: '{n} of {total}', sv: '{n} av {total}' },
 	'pages.one': { en: '{n} page', sv: '{n} sida' },

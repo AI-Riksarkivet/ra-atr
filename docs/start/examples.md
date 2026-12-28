@@ -1,7 +1,8 @@
 # The Examples
 
 ra-atr comes with six scans that have been read already. Each shows something else that you can do, and needs nothing but
-a click. In the app the ⓘ beside the page's number, at the top, tells what the page is and what to try on it.
+a click. At your first visit they are on the start page, and later in the volume **Examples**. In the app the ⓘ beside the
+page's number, at the top, tells what the page is and what to try on it.
 
 ## 1. Letter, 1882
 
@@ -83,4 +84,4 @@ percentages warn you of pages like this one.
 
 ## If you have removed them
 
-The button **Examples** at the top of the start page brings them back.
+Press **Bring back the examples** on the start page.

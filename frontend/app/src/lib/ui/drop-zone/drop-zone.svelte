@@ -2,9 +2,8 @@
 	// Adapted from Baby UI's `file-upload` (https://github.com/kanakkholwal/baby-ui, Apache-2.0; see THIRD_PARTY.md). A
 	// place to drop files or folders on, or to click and choose them. A picture that is pasted anywhere on the page
 	// counts as dropped. What to do with the files is the caller's; what is not of the kind asked for is given apart.
-	import type { Component, Snippet } from 'svelte';
+	import type { Snippet } from 'svelte';
 	import { cn } from '@ui-kit/core/utils';
-	import { ImageUp, type LucideProps } from '@lucide/svelte';
 	import {
 		chosenFolder,
 		droppedFiles,
@@ -19,7 +18,7 @@
 		title,
 		dropping,
 		hint,
-		icon: Icon = ImageUp,
+		instead,
 		pick,
 		copiedPicture,
 		onfiles,
@@ -27,6 +26,7 @@
 		onfailed,
 		class: className,
 		children,
+		ways,
 	}: {
 		/** As for a file input: `image/*,.pdf`. */
 		accept: string;
@@ -36,8 +36,8 @@
 		dropping: string;
 		/** Which files it takes. */
 		hint?: string;
-		/** What stands for them. */
-		icon?: Component<LucideProps>;
+		/** Takes the place of all that is said here, while there is something else to do in it. */
+		instead?: Snippet;
 		/** How to ask for files, or for a folder, where a file input cannot; null when nothing was chosen. */
 		pick?: (accept: string, isFolder: boolean) => Promise<Dropped | null>;
 		/** How to ask for a copied picture where a page is not given it with the paste. */
@@ -49,11 +49,12 @@
 		/** They could not be read. */
 		onfailed?: (why: unknown) => void;
 		class?: string;
-		/** More ways to begin, under the text; `browse` opens the file dialog, for a folder when it is told so. */
-		children?: Snippet<[browse: (folder?: boolean) => void]>;
+		/** More to say, under the hint. */
+		children?: Snippet;
+		/** The buttons to begin with, at its foot; `browse` opens the file dialog, for a folder when it is told so. */
+		ways?: Snippet<[browse: (folder?: boolean) => void]>;
 	} = $props();
 
-	const id = $props.id();
 	let zone: HTMLElement;
 	let files: HTMLInputElement;
 	let folder: HTMLInputElement;
@@ -102,10 +103,9 @@
 	data-slot="drop-zone"
 	data-dragging={depth > 0 || undefined}
 	class={cn(
-		'border-field-line group/zone relative flex min-h-60 w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-4 text-center',
-		'transition-[border-color,background-color] duration-(--duration-base) ease-(--ease-ui-out)',
-		'hover:border-muted-foreground has-[[data-browse]:hover]:bg-accent/40',
-		'data-dragging:border-primary data-dragging:bg-primary/5 data-dragging:border-solid',
+		'bg-card border-field-line relative flex w-full flex-col rounded-lg border',
+		'transition-[border-color] duration-(--duration-base) ease-(--ease-ui-out)',
+		'has-[[data-browse]:hover]:border-muted-foreground data-dragging:border-primary data-dragging:ring-primary data-dragging:ring-1',
 		className,
 	)}
 	ondragenter={(e) => {
@@ -120,30 +120,30 @@
 		if (e.dataTransfer) void takeWhenRead(droppedFiles(e.dataTransfer));
 	}}
 >
-	<!-- The whole zone is the button; what else can be pressed in it lies above. -->
-	<button
-		type="button"
-		data-browse
-		class="focus-visible:ring-ring absolute inset-0 cursor-pointer outline-none focus-visible:ring-2"
-		aria-labelledby="{id}-title"
-		aria-describedby={hint ? `${id}-hint` : undefined}
-		onclick={() => browse()}
-	></button>
-	<Icon
-		aria-hidden="true"
-		strokeWidth={1.25}
-		class="text-muted-foreground group-data-dragging/zone:text-primary pointer-events-none size-7 transition-[translate,color] duration-(--duration-base) group-data-dragging/zone:-translate-y-1"
-	/>
-	<div class="pointer-events-none flex flex-col gap-1 text-balance">
-		<p id="{id}-title" aria-hidden="true">
-			{depth > 0 ? dropping : title}
-		</p>
-		{#if hint}<p id="{id}-hint" class="text-muted-foreground text-xs">{hint}</p>{/if}
+	<div class="relative flex min-h-24 flex-1 flex-col justify-center gap-2 px-4 py-3">
+		{#if instead}
+			{@render instead()}
+		{:else}
+			<!-- All of it can be clicked, as well as the button at its foot that says so. For the keyboard and for who hears
+			     the page that one is enough, so a click does not take the focus here either. -->
+			<button
+				type="button"
+				data-browse
+				class="absolute inset-0 cursor-pointer"
+				tabindex="-1"
+				aria-hidden="true"
+				onmousedown={(e) => e.preventDefault()}
+				onclick={() => browse()}
+			></button>
+			<div class="pointer-events-none flex flex-col gap-1">
+				<p class="text-lg">{depth > 0 ? dropping : title}</p>
+				{#if hint}<p class="text-muted-foreground text-xs">{hint}</p>{/if}
+			</div>
+			{#if children}<div class="relative">{@render children()}</div>{/if}
+		{/if}
 	</div>
-	{#if children}
-		<div class="relative flex flex-wrap items-center justify-center gap-2">
-			{@render children(browse)}
-		</div>
+	{#if ways}
+		<div class="flex flex-wrap items-center gap-2 px-4 pb-4">{@render ways(browse)}</div>
 	{/if}
 	<input
 		bind:this={files}

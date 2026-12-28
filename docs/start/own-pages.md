@@ -21,10 +21,10 @@ Your file is never changed. ra-atr works with a copy.
 
 ## 2. Open it
 
-![The start page. The number 1 stands at a field to drop pictures on, 2 at a field for a reference code](../images/own-open.webp){ width="760" height="420" loading=lazy }
+![The start page: a field to drop pictures on. The number 1 stands at its button "Choose files", 2 at "From Riksarkivet"](../images/own-open.webp){ width="760" height="420" loading=lazy }
 
-1. Drag the picture here, or click to choose it. Several pictures or a whole folder work as well.
-2. If the page is at Riksarkivet and has been scanned, type its reference code or image ID here instead.
+1. Drag the picture onto the field, or press **Choose files**. Several pictures or a whole folder work as well.
+2. If the page is at Riksarkivet and has been scanned, press **From Riksarkivet** and type its reference code or image ID.
 
 ## 3. Choose the model
 

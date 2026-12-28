@@ -168,7 +168,7 @@ class Camera:
         self.page.evaluate(FORGET)
 
     def volumes(self) -> None:
-        self.open("/", "[data-volume]")
+        self.open("/", "[data-example], [data-volume]")
 
     def gallery(self) -> None:
         self.open("/viewer?volume=examples", "[data-tile]")
@@ -421,11 +421,11 @@ def shot(needs: tuple[str, ...] = (), has_card: bool = True) -> Callable[[Take],
 
 @shot()
 def first_open(camera: Camera) -> None:
-    camera.page.set_viewport_size({"width": 760, "height": 420})
+    camera.page.set_viewport_size({"width": 760, "height": 620})
     camera.volumes()
     camera.settle()
-    camera.number(("[data-volume] a", "corner"))
-    camera.part(0, 0, 760, 420)
+    camera.number(("[data-example=letter-1882]", "corner"))
+    camera.part(0, 0, 760, 620)
 
 
 @shot()
@@ -438,17 +438,6 @@ def show_me_round(camera: Camera) -> None:
     camera.page.mouse.move(2, 2)
     camera.settle()
     camera.over("[data-line] >> nth=0", "[data-line] >> nth=8", margin=1)
-
-
-@shot()
-def first_choose(camera: Camera) -> None:
-    camera.page.set_viewport_size({"width": 760, "height": 440})
-    camera.gallery()
-    camera.columns(3)
-    camera.page.evaluate("document.activeElement.blur()")
-    camera.settle()
-    camera.number(("[data-tile] a", "corner"))
-    camera.part(0, 0, 760, 440)
 
 
 @shot()
@@ -521,7 +510,7 @@ def steps(camera: Camera) -> None:
     camera.page.set_viewport_size({"width": 760, "height": 420})
     camera.volumes()
     camera.settle()
-    camera.part(8, 70, width, height, part="open")
+    camera.part(8, 124, width, height, part="open")
     camera.page.set_viewport_size(WINDOW)
     camera.example("1")
     camera.line("Hå godt").get_by_text("Hå").first.dblclick()
@@ -556,7 +545,7 @@ def own_open(camera: Camera) -> None:
     camera.page.set_viewport_size({"width": 760, "height": 420})
     camera.volumes()
     camera.settle()
-    camera.number(("[data-slot=drop-zone]", "corner"), ("[data-open-archive] input", "edge"))
+    camera.number(("[data-action=choose-files]", "below"), ("[data-action=choose-archive]", "below"))
     camera.part(0, 0, 760, 420)
 
 
@@ -619,9 +608,27 @@ def tour(camera: Camera) -> None:
 
 @shot()
 def start(camera: Camera) -> None:
+    """What a first visit finds, and a later one."""
     camera.volumes()
     camera.settle()
-    camera.window(420)
+    camera.window()
+    with tempfile.TemporaryDirectory() as temporary:
+        for title, name in {
+            "Ivan the Terrible": "ivan-the-terrible",
+            "Parish records": "moving-certificate-1773",
+        }.items():
+            folder = Path(temporary) / title
+            folder.mkdir()
+            shutil.copy(EXAMPLES / f"{name}.jpg", folder)
+            camera.volumes()
+            camera.page.locator("[data-start] input[webkitdirectory]").set_input_files(folder)
+            camera.page.wait_for_url(re.compile("volume=files"))
+            camera.settle(3000)
+    camera.example("1")
+    camera.volumes()
+    camera.page.locator("[data-action=go-on]").wait_for()
+    camera.settle(2500)
+    camera.window(part="again")
 
 
 @shot()

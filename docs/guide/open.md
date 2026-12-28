@@ -2,24 +2,26 @@
 
 Pages come into ra-atr in five ways:
 
-- **From your computer.** Drop pictures, a PDF or a folder anywhere in the app. On the start page you can also click to
-  choose them, or paste a copied picture. JPEG, PNG, WebP, TIFF and PDF can be opened.
-- **From Riksarkivet.** Type a reference code, an image ID such as `R0001203`, or the address of a page in the archive's
-  image viewer.
+- **From your computer.** Drop pictures, a PDF or a folder anywhere in the app. On the start page you can also choose them
+  with a button, or paste a copied picture. JPEG, PNG, WebP, TIFF and PDF can be opened.
+- **From Riksarkivet.** Press **From Riksarkivet** and type a reference code, an image ID such as `R0001203`, or the address
+  of a page in the archive's image viewer. What you have copied there can be pasted on the start page without pressing
+  anything first.
 - **With their transcriptions.** If the folder also holds the text of its pages, they open with it
   ([Import a transcription](import.md)).
 - **A saved volume.** A file that ends with `.ra-atr` opens as the volume that it was
   ([Take a volume along](volumes.md#take-a-volume-along)).
 - **Examples.** Eight pages that are read already, to look round in. If you have removed them, a button brings them back.
 
-![The start page: a field to drop pictures on, a field for a reference code, and the volume "Examples"](../images/start.webp){ width="1080" height="420" loading=lazy }
+![The start page. Under the question "What do you want to read?" is a field to drop pictures on, and below it are three volumes. On the first stands "Go on where you were"](../images/start-again.webp){ width="1080" height="680" loading=lazy }
 /// caption
-The start page. What you open is added to the volumes
+The start page. The volume that you were in last comes first
 ///
 
 What you open together is a *volume*, and a PDF or TIFF of several pages is one by itself. The start page shows all
-volumes, and the path at the top leads back there from any page. A damaged picture among the others keeps its place and
-its number, and its page says that it cannot be shown.
+volumes. **Go on where you were** opens the page that you had open last, and a volume's name leads to all of its pages. The
+path at the top brings you back to the start page from anywhere. A damaged picture among the others keeps its place and its
+number, and its page says that it cannot be shown.
 
 ## How long a volume is kept
 

@@ -50,7 +50,7 @@ make dev
 
 Open http://localhost:5173. What the app does, and its keys, are in [Using ra-atr](using.md).
 
-![The start page: a field to drop pictures on, and a volume called Examples](../images/start.webp){ width="1080" height="420" loading=lazy }
+![The start page. It asks "What do you want to read?", and has a field to drop pictures on and example pages to try](../images/start.webp){ width="1080" height="680" loading=lazy }
 /// caption
 The start page. The examples have been read already, so you can look around before you download a model
 ///

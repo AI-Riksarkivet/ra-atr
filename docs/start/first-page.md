@@ -3,13 +3,16 @@
 In ten minutes you will have opened a page, corrected its text and saved it as a Word file. You need nothing for this but
 a browser: the page is a letter from 1882 that comes with ra-atr and has been read already. You cannot break anything.
 
-## 1. Open the examples
+## 1. Open the letter
 
 [Open ra-atr](https://riksarkivet-ra-atr.static.hf.space/){ .md-button .md-button--primary }
 
-It opens in your browser. Click on **Examples** (1).
+It opens in your browser, and shows some pages to try. Click on the first one, **Letter, 1882** (1).
 
-![The start page, with the number 1 on the volume "Examples"](../images/first-open.webp){ width="760" height="420" }
+![The start page. It asks "What do you want to read?", and has pages to try. The number 1 stands on "Letter, 1882"](../images/first-open.webp){ width="760" height="620" }
+
+Once you have opened something of your own, the start page shows your volumes instead. The letter is then the first page of
+the volume **Examples**.
 
 !!! tip "Would you rather be shown?"
 
@@ -18,18 +21,12 @@ It opens in your browser. Click on **Examples** (1).
 
     ![The text of the letter with a frame round "Hå", and beside it a box: Line 3 begins with "Må" on the page, but the model read "Hå". Double-click that word, type the right one and press Enter](../images/show-me-round.webp){ width="671" height="290" loading=lazy }
 
-## 2. Choose a page
-
-These are the example pages. The green frames show where ra-atr has found text. Click on the first one, **Letter, 1882**.
-
-![The gallery of the examples, with the number 1 on the first page](../images/first-choose.webp){ width="760" height="440" loading=lazy }
-
-## 3. Look round
+## 2. Look round
 
 ![A page of handwriting and its text beside each other. The numbers 1 to 3 stand at the small pages, the page and its text](../images/first-look.webp){ width="1080" height="680" loading=lazy }
 
-1. All pages of the volume, small.
-2. The page that you have open.
+1. All example pages, small. Click on one to open it.
+2. The page that you have open. The green frame shows where ra-atr has found text.
 3. Its text, line by line, as the model has read it.
 
 **Try it:** point at a word in the text, and it lights up on the page. It works the other way round too: point at a word on
@@ -40,7 +37,7 @@ the page, and it is marked in the text.
     Click on any picture in this guide to see it large. In ra-atr, turn the wheel of your mouse over the page to come
     closer, and drag the page to move it.
 
-## 4. Correct a word
+## 3. Correct a word
 
 The model has misread the first word of line 3. It wrote *Hå*. Double-click that word.
 
@@ -53,7 +50,7 @@ The model has misread the first word of line 3. It wrote *Hå*. Double-click tha
 
 A blue dot at the end of the line now says that you have corrected it. If you change your mind, press ++ctrl+z++.
 
-## 5. Find the other mistakes
+## 4. Find the other mistakes
 
 You do not have to compare every line. The model tells you where it was unsure. Press the ++k++ key: it takes you to the
 next line with an unsure word.
@@ -100,7 +97,7 @@ When no unsure line is left, ra-atr says so and offers to mark the whole page as
     The letter has 82 words. 9 of them are underlined, and 5 of those are wrong. Of the 73 others one is wrong, and one has
     lost its comma. So the ++k++ key finds most mistakes quickly. If every letter counts, read the whole text once as well.
 
-## 6. Save it as a Word file
+## 5. Save it as a Word file
 
 Press **Export** at the top right.
 

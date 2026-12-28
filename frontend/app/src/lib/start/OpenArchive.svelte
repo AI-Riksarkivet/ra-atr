@@ -1,17 +1,24 @@
 <script lang="ts">
-	// A volume of the National Archives', by whatever a person has of it.
+	// A volume of the National Archives', by whatever a person has of it. It takes the place where files are dropped.
 	import * as Alert from '@ui-kit/core/alert';
 	import { Button } from '@ui-kit/core/button';
 	import { Input } from '@ui-kit/core/input';
 	import { Spinner } from '@ui-kit/core/spinner';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { openArchive, whyNotOpened } from '#lib/library/open-archive.ts';
-	import { tip } from '#lib/ui/tips/index.ts';
 	import { leadTo } from './open.ts';
 	import { staysHere } from './still-here.ts';
 
+	let {
+		reference = $bindable(),
+		onleave,
+	}: {
+		reference: string;
+		/** The person has nothing of the archive's after all. */
+		onleave: () => void;
+	} = $props();
+
 	const id = $props.id();
-	let reference = $state('');
 	let opening = $state(false);
 	let error = $state<string | null>(null);
 
@@ -31,27 +38,28 @@
 	}
 </script>
 
-<form class="flex min-w-0 flex-col gap-2" onsubmit={open} data-open-archive>
-	<div class="flex flex-wrap items-center gap-2">
-		<label class="text-muted-foreground text-sm max-sm:basis-full" for="{id}-reference"
-			>{t('archive.title')}</label
-		>
+<form class="flex flex-col gap-2" onsubmit={open} data-open-archive>
+	<div class="flex items-center gap-2">
+		<label class="sr-only" for="{id}-reference">{t('archive.title')}</label>
 		<Input
 			id="{id}-reference"
 			bind:value={reference}
-			placeholder={t('archive.short')}
-			{...tip(t('archive.how'))}
+			placeholder={t('archive.such')}
+			aria-describedby="{id}-how"
 			autocomplete="off"
 			spellcheck={false}
-			class="w-64 min-w-0 flex-1"
+			class="min-w-0 flex-1"
+			onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && onleave()}
+			{@attach (field: HTMLElement) => field.focus()}
 		/>
-		<Button type="submit" variant="secondary" disabled={!reference.trim() || opening}>
+		<Button type="submit" disabled={!reference.trim() || opening}>
 			{#if opening}<Spinner size="sm" label={t('volume.opening')} />{/if}
 			{t('archive.open')}
 		</Button>
 	</div>
+	<p id="{id}-how" class="text-muted-foreground text-xs">{t('archive.how')}</p>
 	{#if error}
-		<Alert.Root variant="destructive" size="sm" live="polite" class="max-w-xl">
+		<Alert.Root variant="destructive" size="sm" live="polite">
 			<Alert.Description class="break-words">{error}</Alert.Description>
 		</Alert.Root>
 	{/if}

@@ -362,7 +362,9 @@ class Trial:
             self.facts["screen"] = f"no picture of it: {error}"
 
     def opens_the_examples(self) -> str:
-        self.app.click("article[data-volume=examples] a")
+        self.app.click("[data-example]")
+        self.app.wait("[data-testid=page-stage]")
+        self.app.click("header a[href*='volume=examples']")
         until(lambda: self._drawn(6), 30, "the pictures of the six examples")
         return "six pictures in the gallery"
 
@@ -392,7 +394,7 @@ class Trial:
     def opens_a_folder(self) -> str:
         self._go_to_the_start()
         self.app.answer({"open": str(scans())})
-        self.app.click("[data-slot=drop-zone] button:not([data-browse])")
+        self.app.click("[data-action=choose-folder]")
         until(lambda: self._drawn(6), 60, "the pictures of the folder's six pages")
         until(lambda: self.app.js(COPIED) == 4, 60, "the copies of the four files in the app")
         return "a PNG, a JPEG, a TIFF and a PDF, six pages, all copied into the app"
@@ -409,7 +411,7 @@ class Trial:
     def keeps_them(self) -> str:
         self.app.close()
         self.app = self._start()
-        self.app.click("article[data-volume^=files] a")
+        self.app.click("article[data-volume^=files] h3 a")
         until(lambda: self._drawn(6), 30, "the pictures of the folder's pages after a new start")
         return f"closed, started again after {time.monotonic() - self.app.begun:.1f} seconds, and all is there"
 
@@ -517,7 +519,7 @@ class Trial:
 
     def _open_page(self, number: int) -> None:
         self._go_to_the_start()
-        self.app.click("article[data-volume^=files] a")
+        self.app.click("article[data-volume^=files] h3 a")
         self.app.click(f"[data-tile='{number}'] a")
         self.app.wait("[data-testid=page-stage]")
 

@@ -47,21 +47,23 @@
 				title={t('import.drop')}
 				dropping={t('import.dropping')}
 				hint={problem ? undefined : t('import.kinds')}
-				icon={FileInput}
 				{pick}
 				onfiles={(files) => void take(files)}
 				onrefused={(files) => (problem = whyNoText(files))}
 				onfailed={(why) => (problem = whyFailed(why))}
 			>
-				{#snippet children(browse)}
-					{#if problem}
-						<Alert.Root variant="warning" size="sm" live="polite" class="basis-full text-left">
-							<Alert.Description>{problem}</Alert.Description>
-						</Alert.Root>
-					{/if}
-					<Button variant="secondary" size="sm" onclick={() => browse(true)}>
-						<FolderOpen data-icon="inline-start" />{t('add.folder')}
-					</Button>
+				{#if problem}
+					<Alert.Root variant="warning" size="sm" live="polite">
+						<Alert.Description>{problem}</Alert.Description>
+					</Alert.Root>
+				{/if}
+				{#snippet ways(browse)}
+					<Button onclick={() => browse()}
+						><FileInput data-icon="inline-start" />{t('add.choose')}</Button
+					>
+					<Button variant="secondary" onclick={() => browse(true)}
+						><FolderOpen data-icon="inline-start" />{t('add.folder')}</Button
+					>
 				{/snippet}
 			</DropZone>
 		</div>

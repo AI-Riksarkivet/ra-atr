@@ -18,12 +18,12 @@ Good enough to search and to work on, and not good enough to print unread. On 17
 > jag får återigen göra försöket
 
 It depends very much on the page. A clear hand in Swedish goes better, a faded page or another language worse. The model
-says how sure it was of each line, and [underlines the words](first-page.md#5-find-the-other-mistakes) to look at.
+says how sure it was of each line, and [underlines the words](first-page.md#4-find-the-other-mistakes) to look at.
 
 ## Can I trust the percentages?
 
 They are the model's own opinion of its reading. They show well where to look first. But a word that it was sure of can be
-wrong, and one that it was unsure of can be right. [Your first page](first-page.md#5-find-the-other-mistakes) has examples
+wrong, and one that it was unsure of can be right. [Your first page](first-page.md#4-find-the-other-mistakes) has examples
 of both.
 
 ## How long does a page take?
