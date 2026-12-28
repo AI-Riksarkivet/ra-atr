@@ -9,12 +9,14 @@ import {
 	asksFirst,
 	EndpointError,
 	endpointReader,
+	mannerOf,
 	protocolReader,
 	readerAmong,
 	servedAt,
 	wordsFor,
 	type EndpointProblem,
 	type EndpointReader,
+	type OwnPrompt,
 	type ProtocolReader,
 	type ServedModel,
 	type Words,
@@ -73,12 +75,16 @@ type LoadStepId = 'selfcheck' | 'download' | 'session' | 'warmup';
 export interface Asked {
 	words: string;
 	usual: Words;
+	/** What of it the person has chosen, for the record of a reading; undefined: nothing. */
+	own: OwnPrompt | undefined;
 }
 
 function askedOf(model: ServedModel): Asked | null {
-	const usual = wordsFor(model);
-	const own = remembered.wordsFor(model.name);
-	return usual && own !== null ? { words: own ?? usual.words, usual } : null;
+	const kept = remembered.promptFor(model.name);
+	if (kept === null) return null;
+	const own = mannerOf(model, kept).own;
+	const usual = wordsFor(model, own?.asRegions);
+	return usual && { words: own?.words ?? usual.words, usual, own };
 }
 
 /** Pages that a server with a page reader is given at once, until it says that this is too much. */
@@ -484,22 +490,32 @@ class Engine {
 		return null;
 	}
 
-	/** Have a model on the connected server read, asked in the words that the person has for it. */
+	/** Have a model on the connected server read, asked what the person wants it to be asked. */
 	#readWith({ name, root, ...model }: ServedModel): void {
 		const { address: url = '', key } = this.connection ?? {};
-		const words = remembered.wordsFor(name) ?? undefined;
+		const prompt = remembered.promptFor(name) ?? undefined;
 		const onbusy = () => (this.#atOnce = Math.max(1, this.#atOnce - 1));
-		this.#endpoint = endpointReader({ url, key, name, root, words, onbusy }, pictures);
+		this.#endpoint = endpointReader({ url, key, name, root, prompt, onbusy }, pictures);
 		this.blocks.remote = this.#endpoint;
 		this.asked = askedOf({ name, root, ...model });
 	}
 
 	/** Have the model on the server asked in these words, on this visit and later ones. */
 	askIn(words: string): void {
+		const isUsual = words === this.asked?.usual.words;
+		this.#prompt(isUsual ? undefined : words, this.asked?.own?.asRegions);
+	}
+
+	/** Have it answer by the regions of a page, or no longer. One that is known has a form of its own. */
+	askForRegions(isWanted: boolean): void {
+		this.#prompt(this.asked?.own?.words, isWanted || undefined);
+	}
+
+	#prompt(words: string | undefined, asRegions: true | undefined): void {
 		const model = this.offered.find(({ name }) => name === this.connection?.model);
 		if (!model || !this.asked) return;
-		const isUsual = words === this.asked.usual.words;
-		remembered.keepWords(model.name, isUsual ? undefined : words);
+		const wanted = { ...(words !== undefined && { words }), ...(asRegions && { asRegions }) };
+		remembered.keepPrompt(model.name, mannerOf(model, wanted).own);
 		this.#readWith(model);
 	}
 
@@ -508,14 +524,14 @@ class Engine {
 	 * connected its server: some load a model into the graphics card as soon as they are asked anything.
 	 */
 	async #lookIfOurs(): Promise<void> {
-		const reader = this.#endpoint;
+		const [reader, { round }] = [this.#endpoint, this];
 		const model = this.offered.find(({ name }) => name === this.connection?.model);
 		if (!reader || !model || (wordsFor(model)?.isKnown ?? true)) return;
 		const isOurs = await reader.isOurs(AbortSignal.timeout(60_000)).catch(() => null);
-		// It does not say, or something else reads since.
-		if (isOurs === null || this.#endpoint !== reader) return;
-		const own = remembered.wordsFor(model.name);
-		remembered.keepWords(model.name, isOurs ? null : (own ?? undefined));
+		// It does not say, or something else reads since. The same model may only be asked something else.
+		if (isOurs === null || this.round !== round) return;
+		const own = remembered.promptFor(model.name);
+		remembered.keepPrompt(model.name, isOurs ? null : (own ?? undefined));
 		this.asked = askedOf(model);
 	}
 

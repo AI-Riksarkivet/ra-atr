@@ -136,7 +136,8 @@ async function connect({ url, model: wanted, prompt, key }: ModelServer): Promis
 		};
 	}
 	const { name, root } = model;
-	const reader = endpointReader({ url, key, name, root, words: prompt }, pictures);
+	const own = prompt === undefined ? undefined : { words: prompt };
+	const reader = endpointReader({ url, key, name, root, prompt: own }, pictures);
 	return {
 		model: model.title,
 		kind: 'endpoint',

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { EndpointProblem } from '@ra-atr/reading';
+import type { EndpointProblem, OwnPrompt } from '@ra-atr/reading';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Note } from '#lib/log/note.ts';
 import { CUT_OFF, named } from '#lib/trouble.ts';
@@ -15,8 +15,8 @@ const {
 	LOCAL_GPU_SERVERS,
 	useGpuServer,
 	remembered,
-	words,
-	keepWords,
+	prompts,
+	keepPrompt,
 	blocks,
 	lines,
 	graphics,
@@ -26,14 +26,14 @@ const {
 	watchScreen,
 	waits,
 } = vi.hoisted(() => {
-	const words = new Map<string, string | null>();
-	const keepWords = vi.fn((name: string, own: string | null | undefined) => {
-		if (own === undefined) words.delete(name);
-		else words.set(name, own);
+	const prompts = new Map<string, OwnPrompt | null>();
+	const keepPrompt = vi.fn((name: string, own: OwnPrompt | null | undefined) => {
+		if (own === undefined) prompts.delete(name);
+		else prompts.set(name, own);
 	});
 	const isOurs = vi.fn(async (_: AbortSignal) => false);
 	return {
-		endpointReader: vi.fn((_: { onbusy?: () => void; words?: string }) => ({
+		endpointReader: vi.fn((_: { onbusy?: () => void; prompt?: OwnPrompt }) => ({
 			model: 'reader',
 			isOurs,
 		})),
@@ -51,12 +51,12 @@ const {
 		remembered: {
 			engine: null as string | null,
 			connection: null as object | null,
-			wordsFor: (name: string) => words.get(name),
-			keepWords,
+			promptFor: (name: string) => prompts.get(name),
+			keepPrompt,
 		},
-		/** What the person has the models asked in. */
-		words,
-		keepWords,
+		/** What the person has the models asked. */
+		prompts,
+		keepPrompt,
 		/** The models on this computer: those that read whole pages, and those that read lines. */
 		blocks: {
 			load: vi.fn(async (_: object) => {}),
@@ -156,8 +156,8 @@ beforeEach(() => {
 	for (const mock of [graphics, hasRoomFor, keptOf]) mock.mockReset();
 	const connection = { address: 'http://gpu.example', name: 'reader' };
 	Object.assign(remembered, { engine: 'endpoint', connection });
-	words.clear();
-	for (const mock of [endpointReader, keepWords]) mock.mockClear();
+	prompts.clear();
+	for (const mock of [endpointReader, keepPrompt]) mock.mockClear();
 	isOurs.mockReset();
 	isOurs.mockResolvedValue(false);
 	return () => vi.unstubAllGlobals();
@@ -213,7 +213,8 @@ describe('what a model on a server is asked', () => {
 		expect(last()).toMatchObject({ url: 'http://gpu.example', key: 'key', name: 'swemotron-htr' });
 		expect(isOurs).not.toHaveBeenCalled();
 		engine.askIn('Läs sidan.');
-		expect(keepWords).not.toHaveBeenCalled();
+		engine.askForRegions(true);
+		expect(keepPrompt).not.toHaveBeenCalled();
 	});
 
 	it('is what its authors say, where it is known, and nobody has to find out what it is', async () => {
@@ -222,7 +223,7 @@ describe('what a model on a server is asked', () => {
 		expect(engine.asked).toEqual({ words: 'grounding', usual });
 		expect(engine.blocks.remote).toBe(endpointReader.mock.results.at(-1)!.value);
 		expect(last()).toMatchObject({ name: 'LightOnOCR-3-1B', root: '/models/LightOnOCR-3-1B' });
-		expect(last().words).toBeUndefined();
+		expect(last().prompt).toBeUndefined();
 		expect(isOurs).not.toHaveBeenCalled();
 		// It goes with the server.
 		engine.select('page-reader');
@@ -233,23 +234,53 @@ describe('what a model on a server is asked', () => {
 		const engine = await connected(['qwen']);
 		expect(engine.asked).toEqual({ words: GENERAL, usual: { words: GENERAL, isKnown: false } });
 		engine.askIn('Läs sidan.');
-		expect(engine.asked!.words).toBe('Läs sidan.');
-		expect(last()).toMatchObject({ name: 'qwen', key: 'key', words: 'Läs sidan.' });
+		const prompt = { words: 'Läs sidan.' };
+		expect(engine.asked).toMatchObject({ ...prompt, own: prompt });
+		expect(last()).toMatchObject({ name: 'qwen', key: 'key', prompt });
 		const next = await connected(['qwen']);
 		expect(next.asked!.words).toBe('Läs sidan.');
-		expect(last().words).toBe('Läs sidan.');
+		expect(last().prompt).toEqual(prompt);
 		next.askIn('');
-		expect([next.asked!.words, last().words]).toEqual(['', '']);
+		expect([next.asked!.words, last().prompt]).toEqual(['', { words: '' }]);
 		next.askIn(next.asked!.usual.words);
-		expect(words.size).toBe(0);
-		expect(last().words).toBeUndefined();
+		expect(prompts.size).toBe(0);
+		expect([next.asked!.own, last().prompt]).toEqual([undefined, undefined]);
+	});
+
+	it('is to answer by regions where the person wants that, in other words or in theirs', async () => {
+		const engine = await connected(['qwen']);
+		const { usual } = engine.asked!;
+		engine.askForRegions(true);
+		expect(last().prompt).toEqual({ asRegions: true });
+		expect(engine.asked).toEqual({
+			words: engine.asked!.usual.words,
+			usual: { words: GENERAL, isKnown: false },
+			own: { asRegions: true },
+		});
+		// These say nothing of Markdown.
+		expect(engine.asked!.words).not.toBe(usual.words);
+		engine.askIn('Läs sidan.');
+		expect(last().prompt).toEqual({ words: 'Läs sidan.', asRegions: true });
+		const next = await connected(['qwen']);
+		expect(next.asked!.own).toEqual({ words: 'Läs sidan.', asRegions: true });
+		next.askForRegions(false);
+		expect(last().prompt).toEqual({ words: 'Läs sidan.' });
+		next.askIn(usual.words);
+		expect(next.asked).toEqual({ words: usual.words, usual, own: undefined });
+		expect(prompts.size).toBe(0);
+	});
+
+	it('has a form of its own where the model is known, whatever was chosen before that', async () => {
+		prompts.set('glm-ocr', { asRegions: true });
+		const engine = await connected(['glm-ocr']);
+		expect(engine.asked).toMatchObject({ usual: { isKnown: true }, own: undefined });
 	});
 
 	it('is nothing after all where one with a name that tells nothing is of this project', async () => {
 		isOurs.mockResolvedValue(true);
 		const engine = await connected(['reader']);
 		await vi.waitUntil(() => engine.asked === null);
-		expect([...words]).toEqual([['reader', null]]);
+		expect([...prompts]).toEqual([['reader', null]]);
 		// It is known on the next visit, when nobody asks a server anything before there is something to read.
 		isOurs.mockClear();
 		const next = await started();
@@ -259,12 +290,24 @@ describe('what a model on a server is asked', () => {
 		isOurs.mockRejectedValueOnce(new Error('gone'));
 		await next.connect('http://gpu.example');
 		await vi.waitUntil(() => isOurs.mock.settledResults.length > 0);
-		expect([...words]).toEqual([['reader', null]]);
+		expect([...prompts]).toEqual([['reader', null]]);
 		// Another one may have come under that name.
 		isOurs.mockResolvedValue(false);
 		await next.connect('http://gpu.example');
 		await vi.waitUntil(() => next.asked !== null);
-		expect(words.size).toBe(0);
+		expect(prompts.size).toBe(0);
+	});
+
+	it('is nothing then also where it was changed before the server has said so', async () => {
+		let say!: (isOurs: boolean) => void;
+		isOurs.mockImplementation(() => new Promise((resolve) => (say = resolve)));
+		const engine = await connected(['reader']);
+		engine.askForRegions(true);
+		engine.askIn('Läs sidan.');
+		expect([...prompts]).toEqual([['reader', { words: 'Läs sidan.', asRegions: true }]]);
+		say(true);
+		await vi.waitUntil(() => engine.asked === null);
+		expect([...prompts]).toEqual([['reader', null]]);
 	});
 
 	it.each([
@@ -275,12 +318,12 @@ describe('what a model on a server is asked', () => {
 			'',
 		],
 	])('stays as it is where the server %s', async (_, answer, wanted) => {
-		words.set('reader', 'Läs sidan.');
+		prompts.set('reader', { words: 'Läs sidan.' });
 		isOurs.mockImplementation(answer);
 		const engine = await connected(['reader', 'glm-ocr'], 'reader');
 		if (!wanted) await engine.connect('http://gpu.example', 'key', 'glm-ocr');
 		await new Promise((resolve) => setTimeout(resolve, 20));
-		expect([...words]).toEqual([['reader', 'Läs sidan.']]);
+		expect([...prompts]).toEqual([['reader', { words: 'Läs sidan.' }]]);
 		expect(engine.asked!.words).toBe(wanted ? 'Läs sidan.' : engine.asked!.usual.words);
 	});
 });

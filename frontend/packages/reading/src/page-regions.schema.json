@@ -1,0 +1,61 @@
+{
+	"type": "object",
+	"properties": {
+		"regions": {
+			"type": "array",
+			"items": {
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"kind": {
+								"type": "string",
+								"enum": [
+									"Title",
+									"Section-header",
+									"Text",
+									"List-item",
+									"Caption",
+									"Footnote",
+									"Page-header",
+									"Page-footer",
+									"Formula",
+									"Picture"
+								]
+							},
+							"box": {
+								"type": "array",
+								"items": { "type": "integer", "minimum": 0, "maximum": 1000 },
+								"minItems": 4,
+								"maxItems": 4
+							},
+							"lines": { "type": "array", "items": { "type": "string" } }
+						},
+						"required": ["kind", "box", "lines"],
+						"additionalProperties": false
+					},
+					{
+						"type": "object",
+						"properties": {
+							"kind": { "type": "string", "enum": ["Table"] },
+							"box": {
+								"type": "array",
+								"items": { "type": "integer", "minimum": 0, "maximum": 1000 },
+								"minItems": 4,
+								"maxItems": 4
+							},
+							"rows": {
+								"type": "array",
+								"items": { "type": "array", "items": { "type": "string" } }
+							}
+						},
+						"required": ["kind", "box", "rows"],
+						"additionalProperties": false
+					}
+				]
+			}
+		}
+	},
+	"required": ["regions"],
+	"additionalProperties": false
+}

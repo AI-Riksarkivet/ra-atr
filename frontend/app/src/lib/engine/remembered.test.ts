@@ -30,31 +30,39 @@ it('calls the model of the last visit as the server that has it does', () => {
 
 describe('what a model on a server is asked', () => {
 	it('is there again by the name of the model, until it is taken back', () => {
-		expect(remembered.wordsFor('qwen')).toBeUndefined();
-		remembered.keepWords('qwen', 'Läs sidan.');
-		remembered.keepWords('reader', null);
-		// The picture alone is something to ask, too.
-		remembered.keepWords('light', '');
-		const all = ['qwen', 'reader', 'light', 'other', 'toString', '__proto__'];
-		expect(all.map((name) => remembered.wordsFor(name))).toEqual([
-			'Läs sidan.',
+		expect(remembered.promptFor('qwen')).toBeUndefined();
+		remembered.keepPrompt('qwen', { words: 'Läs sidan.', asRegions: true });
+		remembered.keepPrompt('reader', null);
+		// The picture alone is something to ask, too, and so are the usual words with regions.
+		remembered.keepPrompt('light', { words: '' });
+		remembered.keepPrompt('mistral', { asRegions: true });
+		const all = ['qwen', 'reader', 'light', 'mistral', 'other', 'toString', '__proto__'];
+		expect(all.map((name) => remembered.promptFor(name))).toStrictEqual([
+			{ words: 'Läs sidan.', asRegions: true },
 			null,
-			'',
+			{ words: '' },
+			{ asRegions: true },
 			undefined,
 			undefined,
 			undefined,
 		]);
-		for (const name of all) remembered.keepWords(name, undefined);
+		for (const name of all) remembered.keepPrompt(name, undefined);
 		expect(always.size).toBe(0);
 	});
 
-	it.each(['3', '"x"', 'null', '{', '{"qwen":7}'])(
+	it('is what an earlier version of the app kept: the words alone', () => {
+		always.set('ra-atr-prompts', '{"qwen":"Läs sidan.","reader":null}');
+		const kept = ['qwen', 'reader'].map((name) => remembered.promptFor(name));
+		expect(kept).toEqual([{ words: 'Läs sidan.' }, null]);
+	});
+
+	it.each(['3', '"x"', 'null', '{', '{"qwen":7}', '{"qwen":{}}', '{"qwen":{"asRegions":"no"}}'])(
 		'is not known where something else was kept: %s',
 		(kept) => {
 			always.set('ra-atr-prompts', kept);
-			expect(remembered.wordsFor('qwen')).toBeUndefined();
-			remembered.keepWords('qwen', 'Läs.');
-			expect(remembered.wordsFor('qwen')).toBe('Läs.');
+			expect(remembered.promptFor('qwen')).toBeUndefined();
+			remembered.keepPrompt('qwen', { words: 'Läs.' });
+			expect(remembered.promptFor('qwen')).toEqual({ words: 'Läs.' });
 		},
 	);
 });

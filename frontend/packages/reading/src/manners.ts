@@ -7,6 +7,7 @@
  * descriptions, and each was tried on pages of print and of handwriting. Any other model is asked in words of ours.
  */
 import { PROMPT } from './dialect.ts';
+import { AS_REGIONS, HELD_TO_REGIONS } from './regions.ts';
 
 /** A model as a server has it: under which name, and from which repository or folder, where it says that. */
 export interface Named {
@@ -25,6 +26,8 @@ export interface Manner {
 	side?: number;
 	/** What the answer about a table begins with: it is given to the model, which goes on from there. */
 	tableBegun?: string;
+	/** What of it a person has chosen, for all but tables; undefined where that is nothing. */
+	own?: OwnPrompt;
 }
 
 /** The longest answer: what the authors of the page readers give theirs, and more than a page of others has. */
@@ -73,6 +76,16 @@ Answer with nothing but the text.`;
 const TABLE_WORDS = `Read this table and write it down as an HTML table, row by row.
 Keep the spelling and the abbreviations. Leave a cell empty where nothing stands in it. Do not translate, correct or explain anything.
 Answer with nothing but the table.`;
+
+/** The same for one that is asked for regions: how it is to answer stands in words of its own behind these. */
+const BY_REGIONS = {
+	words: `Read the text on this page and write down all of it, in the order in which a person would read it.
+Keep the spelling, the abbreviations, and the line breaks of the page. Do not translate, correct or explain anything.`,
+	tableWords: `Read this table and write down all of it, row by row.
+Keep the spelling and the abbreviations. Leave a cell empty where nothing stands in it. Do not translate, correct or explain anything.`,
+};
+/** So many times as long is its answer, with the places and the signs of JSON. */
+const LONGER = 2;
 
 interface Known {
 	name: RegExp;
@@ -165,21 +178,33 @@ export interface Words {
 	isKnown: boolean;
 }
 
-/** Null for a page reader of this project: it knows no words but its own. */
-export function wordsFor(model: Named): Words | null {
+/** Null for a page reader of this project: it knows no words but its own. `asRegions`: as in `OwnPrompt`. */
+export function wordsFor(model: Named, asRegions = false): Words | null {
 	if (isOurs(model)) return null;
 	const known = knownAs(model);
-	return { words: known?.words ?? WORDS, isKnown: !!known };
+	const ours = asRegions ? BY_REGIONS.words : WORDS;
+	return { words: known?.words ?? ours, isKnown: !!known };
 }
 
-/** How a model that is no page reader of this project is asked. `words`: what a person wants it to be asked in. */
-export function mannerOf(model: Named, words?: string): Manner {
+/** What a person has a model be asked, where that is not the usual. */
+export interface OwnPrompt {
+	/** In place of the usual words; empty: it is given the picture alone. */
+	words?: string;
+	/** It is to answer region by region (`regions.ts`). A model that is known has a form of its own, and keeps to it. */
+	asRegions?: true;
+}
+
+/** How a model that is no page reader of this project is asked. */
+export function mannerOf(model: Named, { words, asRegions }: OwnPrompt = {}): Manner {
 	const known = knownAs(model);
-	const usual = words ?? known?.words ?? WORDS;
-	const forTable = known ? (known.tableWords ?? usual) : TABLE_WORDS;
+	const isHeld = !!asRegions && !known;
+	const ofPage = words ?? wordsFor(model, isHeld)?.words ?? WORDS;
+	const generally = isHeld ? BY_REGIONS.tableWords : TABLE_WORDS;
+	const ofTable = known ? (known.tableWords ?? ofPage) : generally;
 	return {
 		ask: (picture, asTable) => {
-			const text = asTable ? forTable : usual;
+			const asked = asTable ? ofTable : ofPage;
+			const text = isHeld ? `${asked.trim()}\n\n${AS_REGIONS}`.trimStart() : asked;
 			return {
 				messages: [
 					{
@@ -196,10 +221,14 @@ export function mannerOf(model: Named, words?: string): Manner {
 		besides: {
 			temperature: 0,
 			...LONGEST,
-			// What a general model thinks before it answers makes a page take minutes.
-			...(!known && { chat_template_kwargs: { enable_thinking: false } }),
+			// What a general model thinks before it answers makes a page take minutes. Some cannot but think, if only little.
+			...(!known && { chat_template_kwargs: { enable_thinking: false }, reasoning_effort: 'low' }),
+			...(isHeld && { ...HELD_TO_REGIONS, max_tokens: LONGER * LONGEST.max_tokens }),
 		},
 		side: known?.side ?? SIDE,
+		...((words !== undefined || isHeld) && {
+			own: { ...(words !== undefined && { words }), ...(isHeld && { asRegions: true }) },
+		}),
 	};
 }
 

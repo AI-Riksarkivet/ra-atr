@@ -19,7 +19,7 @@ import {
 } from './asking.ts';
 import { answerOf, isDialect } from './dialect.ts';
 import { hasRunAwayOnPage } from './loops.ts';
-import { isOurs, type Manner, mannerOf, type Named, OURS } from './manners.ts';
+import { isOurs, type Manner, mannerOf, type Named, OURS, type OwnPrompt } from './manners.ts';
 import { servedModels, type ServedModel } from './model-protocol.ts';
 import { titleOf } from './page-readers.ts';
 import type { Pictures } from './pictures.ts';
@@ -33,6 +33,11 @@ export interface BlockReader {
 	readonly model: string;
 	/** It runs in this browser. */
 	readonly isHere?: boolean;
+	/**
+	 * What a person has it asked, for the record of a read; undefined where it is asked as usual. Tables are asked for in
+	 * words of their own. What a server has under a name that tells nothing is known once it has read.
+	 */
+	ownPrompt?(): OwnPrompt | undefined;
 	read(
 		image: Blob,
 		options: {
@@ -75,8 +80,8 @@ export interface Endpoint extends Named {
 	url: string;
 	/** Sent as a bearer token. */
 	key?: string | undefined;
-	/** What a person wants the model to be asked in; unset: the usual words (`wordsFor`). */
-	words?: string | undefined;
+	/** What a person wants the model to be asked; unset: the usual (`wordsFor`). */
+	prompt?: OwnPrompt | undefined;
 	/** Called each time that the server is too busy for a page. */
 	onbusy?: (() => void) | undefined;
 }
@@ -150,6 +155,8 @@ const REFUSED: Readonly<Record<string, RegExp>> = {
 	max_tokens: /max_(?:\w+_)?tokens|context|too (?:long|large)/i,
 	temperature: /temperature/i,
 	chat_template_kwargs: /chat_template_kwargs/i,
+	reasoning_effort: /reasoning|thinking/i,
+	response_format: /response_format|schema|grammar|structured|guided/i,
 };
 
 /** What servers say of an answer that ended before the model was done: it had no more room, or was broken off. */
@@ -190,14 +197,14 @@ interface Learnt {
 }
 
 export function endpointReader(
-	{ url, key, words, onbusy, ...named }: Endpoint,
+	{ url, key, prompt, onbusy, ...named }: Endpoint,
 	{ sizeOf, smaller, upright }: Pictures,
 ): EndpointReader {
 	const root = apiRoot(url);
 	const address = `${root}/chat/completions`;
 	const silence = new Silence(knock(root, key));
 	const model = named.name;
-	const other = mannerOf(named, words);
+	const other = mannerOf(named, prompt);
 	/** What the server has refused to give besides an answer. */
 	let without: ReadonlySet<string> = new Set();
 	const byName = isOurs(named);
@@ -282,6 +289,7 @@ export function endpointReader(
 
 	return {
 		model,
+		ownPrompt: () => ((byName ?? learnt?.isOurs) ? OURS : other).own,
 		async isOurs(signal) {
 			if (byName === undefined && !learnt) await learn(signal);
 			return byName ?? learnt?.isOurs ?? false;

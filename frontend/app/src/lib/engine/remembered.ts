@@ -1,5 +1,5 @@
 /** The choice of an engine, as this browser remembers it between visits. */
-import { apiRoot, titleOf } from '@ra-atr/reading';
+import { apiRoot, titleOf, type OwnPrompt } from '@ra-atr/reading';
 import { keep, recall, recallJson } from '#lib/kept.ts';
 import { DEFAULT_GPU_SERVER } from '#lib/model-config.ts';
 import { browserEngine, type EngineId } from './engines.ts';
@@ -19,7 +19,7 @@ const ENGINE = 'ra-atr-model';
 const ADDRESS = 'ra-atr-gpu-server-url';
 const MODEL = 'ra-atr-endpoint-model';
 const KEY = 'ra-atr-endpoint-key';
-const WORDS = 'ra-atr-prompts';
+const PROMPTS = 'ra-atr-prompts';
 
 const SERVERS: readonly EngineId[] = ['server', 'endpoint', 'model-server'];
 
@@ -43,23 +43,28 @@ export function keyFor(typed: string, connection: Connection | null): string {
 }
 
 /** What each model on a server is asked, by the name that the server has for it. */
-const allWords = (): Map<string, unknown> =>
-	new Map(Object.entries({ ...(recallJson(WORDS) as object | null) }));
+const allPrompts = (): Map<string, unknown> =>
+	new Map(Object.entries({ ...(recallJson(PROMPTS) as object | null) }));
+
+/** Earlier versions of the app kept the words alone. */
+function asPrompt(kept: unknown): OwnPrompt | null | undefined {
+	if (kept === null) return null;
+	const { words, asRegions } = Object(typeof kept === 'string' ? { words: kept } : kept);
+	if (typeof words !== 'string' && asRegions !== true) return undefined;
+	return { ...(typeof words === 'string' && { words }), ...(asRegions === true && { asRegions }) };
+}
 
 export const remembered = {
 	/**
 	 * What a person wants a model on a server to be asked: null for one that was found to know no words but its own, and
 	 * undefined where nothing is known.
 	 */
-	wordsFor(model: string): string | null | undefined {
-		const words = allWords().get(model);
-		return typeof words === 'string' || words === null ? words : undefined;
-	},
-	keepWords(model: string, words: string | null | undefined): void {
-		const all = allWords();
-		if (words === undefined) all.delete(model);
-		else all.set(model, words);
-		keep(WORDS, all.size > 0 ? JSON.stringify(Object.fromEntries(all)) : undefined);
+	promptFor: (model: string): OwnPrompt | null | undefined => asPrompt(allPrompts().get(model)),
+	keepPrompt(model: string, prompt: OwnPrompt | null | undefined): void {
+		const all = allPrompts();
+		if (prompt === undefined) all.delete(model);
+		else all.set(model, prompt);
+		keep(PROMPTS, all.size > 0 ? JSON.stringify(Object.fromEntries(all)) : undefined);
 	},
 	/** Null when nothing was chosen yet. */
 	get engine(): EngineId | null {

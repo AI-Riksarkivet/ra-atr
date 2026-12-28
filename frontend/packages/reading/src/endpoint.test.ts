@@ -588,8 +588,24 @@ describe('endpointReader', () => {
 
 		it('in the words that a person wrote', async () => {
 			const asked = serve(told([page]));
-			await reader({ ...chandra, words: 'Läs sidan.' }).read(picture, asking);
+			const prompt = { words: 'Läs sidan.' };
+			const own = reader({ ...chandra, prompt });
+			await own.read(picture, asking);
 			expect(bodyOf(asked.mock.lastCall!).messages[0].content[1].text).toBe('Läs sidan.');
+			// For the record of what it reads.
+			expect([own.ownPrompt!(), reader(chandra).ownPrompt!()]).toEqual([prompt, undefined]);
+		});
+
+		it('for the regions of the page, and has them with their places', async () => {
+			const region = { kind: 'Text', box: [0, 0, 1000, 500], lines: ['Hej', 'du'] };
+			const asked = serve(told([JSON.stringify({ regions: [region] })]));
+			const own = reader({ name: 'mistral-ocr', prompt: { asRegions: true } });
+			const { blocks } = await own.read(picture, asking);
+			expect(blocks).toEqual([
+				{ cls: 'Text', box: [0, 0, 1, 0.5], isOpen: false, lines: ['Hej', 'du'] },
+			]);
+			expect(bodyOf(asked.mock.lastCall!)).toHaveProperty('response_format.type', 'json_schema');
+			expect(own.ownPrompt!()).toEqual({ asRegions: true });
 		});
 
 		it('about a region, whose text stands there though it does not say where', async () => {
@@ -614,7 +630,7 @@ describe('endpointReader', () => {
 					Promise.resolve(isQuestion(init) ? answer('<x_0.02>')() : stream(PARTS)()),
 				);
 				vi.stubGlobal('fetch', asked);
-				const one = reader(unknown);
+				const one = reader({ ...unknown, prompt: { words: 'Läs sidan.' } });
 				for (const _ of [1, 2]) expect((await one.read(picture, asking)).blocks).toEqual([READ]);
 				expect(asked).toHaveBeenCalledTimes(3);
 				const [first] = bodyOf(asked.mock.lastCall as [string, RequestInit]).messages[0].content;
@@ -622,6 +638,8 @@ describe('endpointReader', () => {
 					type: 'text',
 					text: expect.stringContaining('<predict_bbox>'),
 				});
+				// Such a one heeds no words but its own.
+				expect(one.ownPrompt!()).toBeUndefined();
 			});
 
 			it('and says so to whoever wants to know, without asking twice', async () => {
@@ -659,7 +677,15 @@ describe('endpointReader', () => {
 		});
 
 		describe('without what its server refuses', () => {
-			const EXTRAS = ['temperature', 'logprobs', 'max_tokens', 'chat_template_kwargs'];
+			const EXTRAS = [
+				'temperature',
+				'logprobs',
+				'max_tokens',
+				'chat_template_kwargs',
+				'reasoning_effort',
+				'response_format',
+			];
+			const but = (...names: string[]) => EXTRAS.filter((name) => !names.includes(name));
 			/** What the requests had of these, for pages from a server that says so about what it does not take. */
 			const extrasOf = async (
 				refusal: (body: Record<string, unknown>) => string | undefined,
@@ -673,7 +699,7 @@ describe('endpointReader', () => {
 					const message = refusal(body);
 					return message ? json({ error: { message } }, 400) : told(['Hej'])();
 				});
-				const one = reader({ name: 'some-model' });
+				const one = reader({ name: 'some-model', prompt: { asRegions: true } });
 				for (let i = 0; i < pages; i++) await one.read(picture, asking);
 				return sent;
 			};
@@ -686,8 +712,18 @@ describe('endpointReader', () => {
 							: undefined,
 					2,
 				);
-				const rest = ['temperature', 'logprobs', 'chat_template_kwargs'];
-				expect(sent).toEqual([EXTRAS, rest, rest]);
+				expect(sent).toEqual([EXTRAS, but('max_tokens'), but('max_tokens')]);
+			});
+
+			it.each([
+				['reasoning_effort', '"some-model" does not support thinking'],
+				['reasoning_effort', "Unsupported parameter: 'reasoning_effort'"],
+				['response_format', 'response_format is not supported by this server'],
+				['response_format', "Invalid 'json_schema': unsupported keyword 'minItems'"],
+				['response_format', 'failed to parse grammar'],
+			])('knows %s where the server says: %s', async (name, message) => {
+				const sent = await extrasOf((body) => (name in body ? message : undefined));
+				expect(sent).toEqual([EXTRAS, but(name)]);
 			});
 
 			it('takes them away one after the other', async () => {
@@ -698,7 +734,7 @@ describe('endpointReader', () => {
 							? "Unsupported parameter: 'max_tokens'. Use 'max_completion_tokens' instead."
 							: undefined,
 				);
-				expect(sent.at(-1)).toEqual(['temperature', 'logprobs']);
+				expect(sent.at(-1)).toEqual(but('chat_template_kwargs', 'max_tokens'));
 				expect(sent).toHaveLength(3);
 			});
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PROMPT } from './dialect.ts';
-import { isOurs, mannerOf, OURS, readerAmong, wordsFor } from './manners.ts';
+import { isOurs, mannerOf, OURS, type OwnPrompt, readerAmong, wordsFor } from './manners.ts';
+import { SCHEMA } from './regions.ts';
 
 const PICTURE = 'data:image/jpeg;base64,AQID';
 /** What the message about a picture has, piece by piece. */
@@ -91,12 +92,16 @@ describe('a request', () => {
 	});
 
 	it('has what a person wrote instead, but for a table', () => {
-		const manner = mannerOf({ name: 'Qwen3.5' }, 'Läs sidan.');
+		const manner = mannerOf({ name: 'Qwen3.5' }, { words: 'Läs sidan.' });
 		expect(textIn(manner.ask(PICTURE, false))).toBe('Läs sidan.');
 		expect(textIn(manner.ask(PICTURE, true))).toMatch(/HTML table/);
 		// Nothing is what a person may want to say, too.
-		expect(textIn(mannerOf({ name: 'Qwen3.5' }, ' ').ask(PICTURE, false))).toBeUndefined();
-		expect(textIn(mannerOf({ name: 'LightOnOCR-3-1B' }, 'x').ask(PICTURE, true))).toBe('x');
+		expect(
+			textIn(mannerOf({ name: 'Qwen3.5' }, { words: ' ' }).ask(PICTURE, false)),
+		).toBeUndefined();
+		expect(textIn(mannerOf({ name: 'LightOnOCR-3-1B' }, { words: 'x' }).ask(PICTURE, true))).toBe(
+			'x',
+		);
 	});
 
 	it('asks for a table in the words that a model has for it', () => {
@@ -108,11 +113,14 @@ describe('a request', () => {
 		expect(OURS.ask(PICTURE, true)).toMatchObject({ vllm_xargs: { no_repeat_ngram_size: 20 } });
 	});
 
-	it('asks a model that nobody knows not to think first', () => {
+	it('asks a model that nobody knows not to think first, or little', () => {
 		expect(mannerOf({ name: 'Qwen3.5' }).besides).toMatchObject({
 			chat_template_kwargs: { enable_thinking: false },
+			reasoning_effort: 'low',
 		});
-		expect(mannerOf({ name: 'GLM-OCR' }).besides).not.toHaveProperty('chat_template_kwargs');
+		const known = mannerOf({ name: 'GLM-OCR' }).besides;
+		expect(known).not.toHaveProperty('chat_template_kwargs');
+		expect(known).not.toHaveProperty('reasoning_effort');
 	});
 
 	it('has the picture at the size that a model was trained with', () => {
@@ -120,6 +128,75 @@ describe('a request', () => {
 		expect(mannerOf({ name: 'olmOCR-2' }).side).toBe(1288);
 		expect(mannerOf({ name: 'LightOnOCR-2-1B' }).side).toBe(1540);
 		expect(mannerOf({ name: 'LightOnOCR-3-1B' }).side).toBe(2048);
+	});
+});
+
+describe('a model that is asked for regions', () => {
+	const manner = mannerOf({ name: 'Qwen3.5' }, { asRegions: true });
+
+	it('is asked for the text, and in which form it is to answer', () => {
+		const text = textIn(manner.ask(PICTURE, false))!;
+		expect(text).toMatch(/^Read the text on this page/);
+		expect(text).toMatch(/\n\nAnswer with JSON and nothing else/);
+		expect(text).not.toMatch(/Markdown|HTML/);
+		// What a person may change of it is the first half.
+		const { words, isKnown } = wordsFor({ name: 'Qwen3.5' }, true)!;
+		expect(text.startsWith(`${words}\n\nAnswer`)).toBe(true);
+		expect(isKnown).toBe(false);
+	});
+
+	it('is told that form behind the words of a person, too', () => {
+		const asked = (words: string) =>
+			textIn(mannerOf({ name: 'Qwen3.5' }, { words, asRegions: true }).ask(PICTURE, false));
+		expect(asked('Läs marginalen.')).toMatch(/^Läs marginalen\.\n\nAnswer with JSON/);
+		expect(asked(' ')).toMatch(/^Answer with JSON/);
+	});
+
+	it('writes a table in it as well', () => {
+		const text = textIn(manner.ask(PICTURE, true));
+		expect(text).toMatch(/^Read this table/);
+		expect(text).toMatch(/\n\nAnswer with JSON/);
+		expect(text).not.toMatch(/HTML/);
+	});
+
+	it('is held to it by a server that can do so, and has room for twice as long an answer', () => {
+		expect(manner.besides).toMatchObject({
+			response_format: { type: 'json_schema', json_schema: { strict: true, schema: SCHEMA } },
+			max_tokens: 18_000,
+		});
+		const usual = mannerOf({ name: 'Qwen3.5' }).besides;
+		expect(usual).toMatchObject({ max_tokens: 9000 });
+		expect(usual).not.toHaveProperty('response_format');
+	});
+
+	it('is none that is known: such a model knows its own form alone', () => {
+		const known = { name: 'glm-ocr' };
+		const asked = mannerOf(known, { asRegions: true });
+		expect(asked.ask(PICTURE, false)).toEqual(mannerOf(known).ask(PICTURE, false));
+		expect(asked.besides).toEqual(mannerOf(known).besides);
+		expect(wordsFor(known, true)).toEqual(wordsFor(known));
+	});
+});
+
+describe('what of a prompt is the own of a person', () => {
+	const own = (name: string, prompt?: OwnPrompt) => mannerOf({ name }, prompt).own;
+
+	it('is what they wrote, also nothing, and that they want regions', () => {
+		expect(own('Qwen3.5', { words: 'Läs.', asRegions: true })).toEqual({
+			words: 'Läs.',
+			asRegions: true,
+		});
+		expect(own('Qwen3.5', { words: '' })).toEqual({ words: '' });
+		// Without so much as an empty place for the words, for it is kept as it is.
+		expect(own('Qwen3.5', { asRegions: true })).toStrictEqual({ asRegions: true });
+	});
+
+	it('is nothing where it is asked as usual, or does not heed what they want', () => {
+		expect(own('Qwen3.5')).toBeUndefined();
+		expect(own('Qwen3.5', {})).toBeUndefined();
+		expect(own('glm-ocr', { asRegions: true })).toBeUndefined();
+		expect(own('glm-ocr', { words: 'x', asRegions: true })).toEqual({ words: 'x' });
+		expect(OURS.own).toBeUndefined();
 	});
 });
 
