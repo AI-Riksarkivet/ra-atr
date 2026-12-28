@@ -116,13 +116,19 @@ goes to Anthropic, and about what a page costs.
 
 ### 7. A table filled in from the text (RA-171)
 
-A person names columns, such as name, date and parish, and a book of deaths becomes a table with a row for each person.
+A person names columns, such as name, date and parish, and fills in one row as an example. A book of deaths then becomes
+a table with a row for each person.
 
 **Why:** Whoever looks for facts in a volume has to pick them out of its text by hand.
 
+**How:** in TypeScript, after the example of [LangExtract](https://github.com/google/langextract): a model is given the
+example and the text in small pieces, and each value is looked for in the text again. The library itself is Python. It
+would add 170 MB to a desktop app of 32 MB, and could not run on the site or in a Space. It also looks for words exactly
+as they are written, so it does not find "Kerstin" where the page has "Kierstin". The search of ra-atr does.
+
 **Done when:** a general model or Claude fills in a row for each page, or for each entry on it. Each cell leads to the
-place on the page where it was found, and the table is saved as a spreadsheet. The guide says how often such a cell is
-right, which nobody has measured yet.
+place on the page where it was found. A value that is not in the text is marked, for the model may have made it up. The
+table is saved as a spreadsheet. The guide says how often such a cell is right, which nobody has measured yet.
 
 ### 8. Tags (RA-172)
 
