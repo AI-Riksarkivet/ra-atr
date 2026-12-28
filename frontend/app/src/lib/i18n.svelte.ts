@@ -2067,6 +2067,14 @@ const translations = {
 		en: 'Check the network, and do the same once more.',
 		sv: 'Kontrollera nätverket och gör samma sak en gång till.',
 	},
+	'part.waits': {
+		en: 'Check the network. The page opens by itself when the app can be reached again.',
+		sv: 'Kontrollera nätverket. Sidan öppnas av sig själv när appen går att nå igen.',
+	},
+	'part.still': {
+		en: 'The app cannot be reached yet',
+		sv: 'Appen går inte att nå än',
+	},
 	'newer.title': {
 		en: 'There is a newer version of the app',
 		sv: 'Det finns en nyare version av appen',
