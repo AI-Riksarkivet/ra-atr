@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { partsOf } from '@ra-atr/document';
 import type { Finding } from '@ra-atr/reading';
-import { byScan, faceOf, numberOf, pageCalled, shapeOf, sharesOf, usualShape } from './pages.ts';
+import {
+	byScan,
+	faceOf,
+	numberOf,
+	pageCalled,
+	shapeOf,
+	sharesOf,
+	tellShape,
+	usualShape,
+} from './pages.ts';
 
 const scan = { width: 200, height: 100 };
 const [left, right] = partsOf({ as: 'pages', turn: 0, at: 0.5 }, scan);
@@ -109,6 +118,14 @@ describe('the shape of pages', () => {
 		expect(usualShape([[{}], half, half, [size(130, 100)]])).toBe(1.3);
 		expect(usualShape([[{}]])).toBe(1);
 		expect(usualShape([])).toBe(1);
+	});
+
+	it('is known from some of them, or from all where there are few', () => {
+		const seen = size(3, 4);
+		expect(tellShape([seen, seen, {}])).toBe(false);
+		expect(tellShape([seen, seen, seen])).toBe(true);
+		const many = (n: number) => [...Array(n).fill(seen), ...Array(3000 - n).fill({})];
+		expect([tellShape(many(23)), tellShape(many(24))]).toEqual([false, true]);
 	});
 
 	it('leaves room for the others where most are very long', () => {

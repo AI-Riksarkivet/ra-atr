@@ -734,9 +734,10 @@ model was less than 95 % sure of are shown, where it says how sure it was.
 
 **A gallery of hundreds of scans** has a place for each of them from the start, all of one size, and only those near the
 view have something in them (`ui/near.ts`, which the page strip uses too). So nothing jumps when one scrolls, and coming
-back to page 500 takes as long as to page 5. `workspace/gallery-layout.ts` works the size out from the view, the number of
-columns and the shape that most scans of the volume have. It is not left to the browser, which keeps the last height of a
-row whose contents it skips: after another number of columns was chosen, the list had rows of two heights.
+back to page 500 takes as long as to page 5. When the tiles change their size, the scan at the top of the view stays
+there. `workspace/gallery-layout.ts` works the size out from the view, the number of columns and the shape that most
+scans of the volume have. It is not left to the browser, which keeps the last height of a row whose contents it skips:
+after another number of columns was chosen, the list had rows of two heights.
 
 **A card in the gallery shows the page, not its text.** Pages are recognised by how they look, and the regions on them
 show at a glance whether the model saw what there is. Text stands there only while something is searched for. Then the

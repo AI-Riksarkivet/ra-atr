@@ -14,7 +14,7 @@
 	import { GALLERY_KEYS, keyIn, takesKeys } from '#lib/keys.ts';
 	import { scanName, titleOf, type Volume } from '#lib/library/library.svelte.ts';
 	import { opened } from '#lib/opened.ts';
-	import { byScan, usualShape } from '#lib/scans/pages.ts';
+	import { byScan, tellShape, usualShape } from '#lib/scans/pages.ts';
 	import { scans } from '#lib/scans/scans.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
@@ -153,6 +153,13 @@
 		Math.max(0, last ? cells.findIndex((cell) => cell.some((of) => of.page === last)) : 0),
 	);
 
+	/** How wide the scans are for their height, once enough of them are known: with each one more it could be another. */
+	let settled = $state<number | null>(null);
+	const shape = $derived(settled ?? usualShape(byScan(volume.pages)));
+	$effect(() => {
+		if (settled === null && tellShape(volume.pages)) settled = shape;
+	});
+
 	/** The size of what scrolls. */
 	let [width, height] = $state([0, 0]);
 	const view = $derived({
@@ -163,16 +170,23 @@
 	const layout = $derived(
 		layoutOf(view, {
 			columns: look.columns,
-			shape: usualShape(byScan(volume.pages)),
+			shape,
 			named: scanName(volume.pages[0], volume) !== undefined,
 			finds,
 		}),
 	);
 
-	/** The scan that stays where it is while the number of columns is tried out, and how far down that left the list. */
+	/** The first scan in view, and how far down the list was for it. It is the same one until the person scrolls. */
 	let held: { row: HTMLElement; at: number } | null = null;
 
-	async function show(columns: number | null): Promise<void> {
+	// Another number of columns, or another size of the window: what a person looks at stays where it is.
+	$effect.pre(() => {
+		void [layout.columns, layout.height];
+		untrack(() => void hold());
+	});
+
+	/** To be called before the tiles get their other size. */
+	async function hold(): Promise<void> {
 		const around = list?.parentElement;
 		if (!list || !around) return;
 		if (held?.at !== around.scrollTop || !held.row.isConnected) {
@@ -183,11 +197,11 @@
 			}) as HTMLElement | undefined;
 			held = row ? { row, at: 0 } : null;
 		}
-		look.columns = columns;
+		const first = held;
 		await tick();
-		if (!held) return;
-		bringIntoView(held.row, 'start');
-		held.at = around.scrollTop;
+		if (!first?.row.isConnected) return;
+		bringIntoView(first.row, 'start');
+		first.at = around.scrollTop;
 	}
 
 	function onkeydown(e: KeyboardEvent): void {
@@ -197,7 +211,8 @@
 		e.preventDefault();
 		if (key === 'search') searchField?.focus();
 		else
-			void show(key === 'fit' ? null : nextTo(layout.columns, key === 'larger', choicesFor(view)));
+			look.columns =
+				key === 'fit' ? null : nextTo(layout.columns, key === 'larger', choicesFor(view));
 	}
 
 	function pick(page: ImageDocument, row: boolean): void {
@@ -273,7 +288,11 @@
 						chosen.length === 0 && 'shrink-0',
 					]}
 				>
-					<GalleryLook now={layout.columns} choices={choicesFor(view)} onchoose={show} />
+					<GalleryLook
+						now={layout.columns}
+						choices={choicesFor(view)}
+						onchoose={(columns) => (look.columns = columns)}
+					/>
 					{#if chosen.length > 0}
 						<span class="text-sm tabular-nums">{amountOf('gallery.picked', chosen.length)}</span>
 						<Button variant="ghost" size="sm" onclick={() => gallery.picked.clear()}
@@ -370,8 +389,9 @@
 						>{t('filter.clear')}</Button
 					>
 				</Empty.Root>
-			{:else}
-				<!-- All rows are equally high: one whose tiles are not made yet has the height that it will have. -->
+			{:else if width > 0}
+				<!-- The page that a person comes back from is brought into view as its tile is made: by then, the others must
+				have their size. All rows are equally high: one whose tiles are not made yet has the height that it will have. -->
 				<ul
 					class="mx-auto grid gap-3 p-3"
 					style:grid-template-columns="repeat({layout.columns}, minmax(0, 1fr))"

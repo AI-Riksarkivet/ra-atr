@@ -71,6 +71,13 @@ export function usualShape(scans: readonly (readonly Pictured[])[]): number {
 	return Math.min(Math.max(shapes[shapes.length >> 1] ?? 1, 0.6), 1.6);
 }
 
+/** So many tell how all of them are. */
+const ENOUGH = 24;
+
+/** Whether so many of a volume's pages have been seen that its usual shape is known. */
+export const tellShape = (pages: readonly Pictured[]): boolean =>
+	pages.filter((page) => shapeOf(page) !== null).length >= Math.min(ENOUGH, pages.length);
+
 /** What each of the pages that stand side by side may have of the width there is for one, so that all are as high. */
 export function sharesOf(pages: readonly Pictured[]): number[] {
 	const shapes = pages.map((page) => shapeOf(page) ?? 1);
