@@ -37,9 +37,12 @@ export class EndpointError extends Error {
 	}
 }
 
+/** What an address can end with that belongs to the API: the examples for a server often give the whole of it. */
+const OF_THE_API = /\/v1(?:\/(?:chat\/completions|completions|models))?$/;
+
 /**
- * The API's root for the address a person typed: `localhost:8000`, `https://host/v1/` and `/gpu`, a path behind this
- * app's own address, are all taken.
+ * The API's root for the address a person typed: `localhost:8000`, `https://host/v1/chat/completions` and `/gpu`, a path
+ * behind this app's own address, are all taken.
  */
 export function apiRoot(address: string, own = globalThis.location?.origin): string {
 	const typed = address.trim();
@@ -51,7 +54,7 @@ export function apiRoot(address: string, own = globalThis.location?.origin): str
 	} catch {
 		throw new EndpointError('address', typed);
 	}
-	return `${url.origin}${url.pathname.replace(/\/+$/, '').replace(/\/v1$/, '')}/v1`;
+	return `${url.origin}${url.pathname.replace(/\/+$/, '').replace(OF_THE_API, '')}/v1`;
 }
 
 /** How often a server that is busy is asked, and how long it is given when it does not say. */

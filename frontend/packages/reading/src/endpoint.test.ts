@@ -37,6 +37,9 @@ describe('apiRoot', () => {
 		['https://host.example/v1', 'https://host.example/v1'],
 		['https://host.example/v1/', 'https://host.example/v1'],
 		['https://host.example/models/htr/v1', 'https://host.example/models/htr/v1'],
+		['http://localhost:8000/v1/chat/completions', 'http://localhost:8000/v1'],
+		['https://host.example/htr/v1/models/', 'https://host.example/htr/v1'],
+		['https://host.example/v1/models/htr', 'https://host.example/v1/models/htr/v1'],
 		['/gpu', 'https://app.example/gpu/v1'],
 	])('takes %s', (typed, root) => {
 		expect(apiRoot(typed, 'https://app.example')).toBe(root);
