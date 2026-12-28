@@ -3,7 +3,7 @@
 What we intend to add to ra-atr, and why.
 
 - **[Status](#status):** what is being done now, what was finished lately, and what comes after it.
-- **[Next](#next):** thirteen things, in the order in which they are to be done.
+- **[Next](#next):** twelve things, in the order in which they are to be done.
 - **[Not planned](#not-planned):** what has been decided against, and why.
 - **[Decisions](#decisions)** that are the owner's. What waits for one names it (`D-…`).
 - **[Later](#later):** everything else, by subject. Within each, what helps most comes first.
@@ -18,31 +18,32 @@ RA-415.
 
 As of 28 December 2026.
 
-**Being done now: [a short tour of the app](#1-a-short-tour-of-the-app-ra-179).** The guide for people who are not
-technical is written. The tour brings its first page into the app, where they are.
+**Being done now: [what testing has found](#1-what-testing-has-found-ra-313)**, worst first. Two of these faults can
+cost somebody their work.
 
-**After it:** what testing has found, worst first, and then the test that keeps it from coming back.
+**After it:** the test that keeps them from coming back, and then the features.
 
 | | What | Status |
 |---|---|---|
-| 1 | [A short tour of the app](#1-a-short-tour-of-the-app-ra-179) | **In progress** since 28 December |
-| 2 | [What testing has found](#2-what-testing-has-found-ra-313) | Next: the worst are mended, twelve are left |
-| 3 | [A test that uses the app at every change](#3-a-test-that-uses-the-app-at-every-change-ra-301) | Prepared: some fifty walks through the app are written, and have to become tests that run on GitHub |
-| 4 | [Lines that can be written, split and joined](#4-lines-that-can-be-written-split-and-joined-ra-130) | Not begun |
-| 5 | [The kind of a region, and the order of reading](#5-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Not begun |
-| 6 | [The next unsure line in the whole volume](#6-the-next-unsure-line-in-the-whole-volume-ra-103) | Not begun |
-| 7 | [Claude as a reader](#7-claude-as-a-reader-ra-164) | Not begun |
-| 8 | [A table filled in from the text](#8-a-table-filled-in-from-the-text-ra-171) | Not begun |
-| 9 | [Tags](#9-tags-ra-172) | Not begun |
-| 10 | [A word replaced in the whole volume](#10-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
-| 11 | [A search through all volumes](#11-a-search-through-all-volumes-ra-139) | Not begun |
-| 12 | [Pictures of other libraries](#12-pictures-of-other-libraries-ra-131) | Not begun |
-| 13 | [A volume as a website](#13-a-volume-as-a-website-ra-173) | Not begun |
+| 1 | [What testing has found](#1-what-testing-has-found-ra-313) | **In progress** since 28 December: the worst were mended before, twelve are left |
+| 2 | [A test that uses the app at every change](#2-a-test-that-uses-the-app-at-every-change-ra-301) | Prepared: some fifty walks through the app are written, and have to become tests that run on GitHub |
+| 3 | [Lines that can be written, split and joined](#3-lines-that-can-be-written-split-and-joined-ra-130) | Not begun |
+| 4 | [The kind of a region, and the order of reading](#4-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Not begun |
+| 5 | [The next unsure line in the whole volume](#5-the-next-unsure-line-in-the-whole-volume-ra-103) | Not begun |
+| 6 | [Claude as a reader](#6-claude-as-a-reader-ra-164) | Not begun |
+| 7 | [A table filled in from the text](#7-a-table-filled-in-from-the-text-ra-171) | Not begun |
+| 8 | [Tags](#8-tags-ra-172) | Not begun |
+| 9 | [A word replaced in the whole volume](#9-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
+| 10 | [A search through all volumes](#10-a-search-through-all-volumes-ra-139) | Not begun |
+| 11 | [Pictures of other libraries](#11-pictures-of-other-libraries-ra-131) | Not begun |
+| 12 | [A volume as a website](#12-a-volume-as-a-website-ra-173) | Not begun |
 
-Nothing under [Later](#later) has been begun. None of the thirteen waits for a [decision](#decisions).
+Nothing under [Later](#later) has been begun. None of the twelve waits for a [decision](#decisions).
 
 **Finished lately** (26 to 28 December):
 
+- "Show me round" leads through the example letter in the app itself, in five steps. It begins only when it is asked
+  for.
 - The guide begins for people who are not technical, with a page to try and a picture at each step. Every task has a
   page of its own. What was no longer true is gone, and the technical pages are half as long.
 - Each example page says what it is, what to try on it and where it comes from.
@@ -70,23 +71,10 @@ Nothing under [Later](#later) has been begun. None of the thirteen waits for a [
 
 ## Next
 
-First what makes the app easy to begin with and safe to rely on (1 to 3), then what everybody needs who works through a
-volume (4 to 6), then new uses for what is read (7 to 9), and what saves time or reaches more pictures and people (10 to
-13).
+First what makes the app safe to rely on (1 and 2), then what everybody needs who works through a volume (3 to 5), then
+new uses for what is read (6 to 8), and what saves time or reaches more pictures and people (9 to 12).
 
-### 1. A short tour of the app (RA-179)
-
-A button "Show me round", on the start page and in the help menu, leads through the example letter in five steps: point
-at a line, correct a word, go on to the unsure ones, search, export. Nobody is shown a film: a small box says what to
-do, waits until the person has done it, and goes on.
-
-**Why:** Whoever opens the app has not read the guide. They see pages and buttons, and not what is good about them: that
-the text and the picture point at each other, and that the model says itself where it may be wrong.
-
-**Done when:** it runs in both languages, with the keyboard as well as with a mouse. It begins only when it is asked
-for, Esc ends it at any step, and the start page loads nothing for it.
-
-### 2. What testing has found (RA-313)
+### 1. What testing has found (RA-313)
 
 On 28 December 2026 the whole app was gone through twice in a browser, as people use it and as they should not. The
 worst of what came up is mended. What is left, worst first:
@@ -111,7 +99,7 @@ worst of what came up is mended. What is left, worst first:
 
 **Done when:** each is put right, with a test that failed before.
 
-### 3. A test that uses the app at every change (RA-301)
+### 2. A test that uses the app at every change (RA-301)
 
 GitHub opens the app in a browser whenever something is changed, and goes through it as a person would.
 
@@ -119,11 +107,11 @@ GitHub opens the app in a browser whenever something is changed, and goes throug
 none of them opens the app. What goes wrong between the pieces is found only if somebody looks: in December 2026, tips
 lay hidden behind the windows that they belong to.
 
-**Done when:** it goes through the sample page, pages turned before their pictures have come (each must have its marks),
-a drawn region, a prompt changed and the page read with it on a stand-in for a server, the tip in front of each window,
-an export and the gallery, with WebGPU in software and without.
+**Done when:** it goes through the tour, pages turned before their pictures have come (each must have its marks), a drawn
+region, a comparison opened and left, a prompt changed and the page read with it on a stand-in for a server, the tip in
+front of each window, an export and the gallery, with WebGPU in software and without.
 
-### 4. Lines that can be written, split and joined (RA-130)
+### 3. Lines that can be written, split and joined (RA-130)
 
 A person can put right where a line begins and ends, not only its letters.
 
@@ -133,7 +121,7 @@ two lines that the model ran together stay one.
 **Done when:** a missing line is written, one that holds two is split, and two halves are joined, each with Undo, and
 the exports follow.
 
-### 5. The kind of a region, and the order of reading (RA-124)
+### 4. The kind of a region, and the order of reading (RA-124)
 
 A person can say that a region is a heading, and which region is read first.
 
@@ -142,7 +130,7 @@ not put that right, and every exported file has it.
 
 **Done when:** both can be changed by hand, and the exports follow.
 
-### 6. The next unsure line in the whole volume (RA-103)
+### 5. The next unsure line in the whole volume (RA-103)
 
 One key leads through everything that is left to check.
 
@@ -151,7 +139,7 @@ opened to see whether there is anything to check on it.
 
 **Done when:** `K` goes on to the next page that has an unsure line, and says so when the volume has none left.
 
-### 7. Claude as a reader (RA-164)
+### 6. Claude as a reader (RA-164)
 
 A page can be read by Claude, with an API key of the person's own.
 
@@ -161,7 +149,7 @@ Swemotron-HTR and Nemotron only read. How well Claude reads old handwriting has 
 **Done when:** it reads with a key that is kept for the visit only. Before the first page it is said that the picture
 goes to Anthropic, and about what a page costs.
 
-### 8. A table filled in from the text (RA-171)
+### 7. A table filled in from the text (RA-171)
 
 A person names columns, such as name, date and parish, and fills in one row as an example. A book of deaths then becomes
 a table with a row for each person.
@@ -177,7 +165,7 @@ as they are written, so it does not find "Kerstin" where the page has "Kierstin"
 place on the page where it was found. A value that is not in the text is marked, for the model may have made it up. The
 table is saved as a spreadsheet. The guide says how often such a cell is right, which nobody has measured yet.
 
-### 9. Tags (RA-172)
+### 8. Tags (RA-172)
 
 A person can mark a word as a person, a place or a date, or as a kind of their own, such as *ship*.
 
@@ -187,7 +175,7 @@ an index or a scholarly edition needs.
 **Done when:** each kind has a name and a colour, a list shows all of a kind in the volume and leads to each, and TEI,
 PAGE and CSV hold them.
 
-### 10. A word replaced in the whole volume (RA-128)
+### 9. A word replaced in the whole volume (RA-128)
 
 **Why:** A model often makes the same mistake on many pages, in a name for example. Today each place has to be corrected
 by itself.
@@ -195,20 +183,20 @@ by itself.
 **Done when:** what the search finds is replaced in all places or in those that a person picks, and one Undo takes it
 back.
 
-### 11. A search through all volumes (RA-139)
+### 10. A search through all volumes (RA-139)
 
 **Why:** The search goes through one volume. Whoever looks for a name in twenty has to open each of them.
 
 **Done when:** a search on the start page names the volumes and pages that a word is on, and leads to each.
 
-### 12. Pictures of other libraries (RA-131)
+### 11. Pictures of other libraries (RA-131)
 
 **Why:** ra-atr opens files, and volumes of Riksarkivet. Pictures of another library have to be downloaded first. Many
 libraries offer theirs in a common form, [IIIF](https://iiif.io/).
 
 **Done when:** the address of an IIIF manifest opens as a volume, with its title and what may be done with the pictures.
 
-### 13. A volume as a website (RA-173)
+### 12. A volume as a website (RA-173)
 
 **Why:** Only ra-atr shows a page beside its text. Whoever does not have it gets the text alone, or a PDF in which the
 text lies unseen over the picture.
