@@ -47,7 +47,8 @@ export const isHeading = ({ blockClass }: Pick<LineGroup, 'blockClass'>): boolea
 
 export const isPicture = (block: WrittenBlock): boolean => classKey(block.cls) === 'picture';
 
-const isRead = (line: Line | undefined): line is Line =>
+/** Something was read there. */
+export const isRead = (line: Line | undefined): line is Line =>
 	line !== undefined && line.complete && line.text.trim() !== '';
 
 /** `rect` in whole pixels and inside the image: a detector's box may reach over the edge. */
@@ -82,12 +83,12 @@ function writtenLine(line: Line, size: Size | undefined): WrittenLine {
 
 const byPosition = (a: Line, b: Line) => a.bbox.y - b.bbox.y || a.bbox.x - b.bbox.x;
 
-/** The page's blocks, in the page's own pixels. */
-export function writtenBlocks(page: Page): WrittenBlock[] {
+/** The page's blocks, in the page's own pixels, with the lines that are to be written. */
+export function writtenBlocks(page: Page, isWritten = isRead): WrittenBlock[] {
 	const size = page.imageSize;
 	const byId = new Map(page.lines.map((line) => [line.id, line]));
 	const blockOf = (group: Omit<LineGroup, 'id' | 'collapsed'>): WrittenBlock => {
-		const lines = group.lineIds.map((id) => byId.get(id)).filter(isRead);
+		const lines = group.lineIds.map((id) => byId.get(id)).filter(isWritten);
 		for (const id of group.lineIds) byId.delete(id);
 		return {
 			name: group.name,

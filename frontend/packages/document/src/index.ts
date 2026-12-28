@@ -2,6 +2,7 @@ export {
 	EXPORT_FORMATS,
 	exportPages,
 	fileName,
+	hasContentFor,
 	previewPage,
 	type ExportedFile,
 	type ExportFormat,

@@ -1,7 +1,14 @@
 import { unzipSync, unzlibSync } from 'fflate';
 import { describe, expect, it, vi } from 'vitest';
-import { EXPORT_FORMATS, exportPages, previewPage, type FormatId } from './export.ts';
+import {
+	EXPORT_FORMATS,
+	exportPages,
+	hasContentFor,
+	previewPage,
+	type FormatId,
+} from './export.ts';
 import { linePage, partPages, readerPage } from './fixtures.ts';
+import { csvOf } from './formats/data.ts';
 import type { Page } from './page.ts';
 
 const NOW = new Date('2026-12-22T10:00:00Z');
@@ -181,6 +188,12 @@ describe('data', () => {
 		expect(rows[0]).toBe('\ufeffpage,side,name,block,class,line,text,confidence,x,y,width,height');
 		expect(rows[2]).toBe(`,,page.jpg,1,Brev,2,"'=1+1, ""x""",0.8,0,50,400,40`);
 		expect(rows).toHaveLength(4);
+	});
+	it('CSV leaves a number below zero a number, and a dash a dash', () => {
+		const values = ['-5', '- 1 250.50', '+3', '-', '-1+2', '-SUM(A1)', '@x'];
+		expect(csvOf(values.map((value) => [value]))).toBe(
+			"\ufeff-5\r\n- 1 250.50\r\n+3\r\n-\r\n'-1+2\r\n'-SUM(A1)\r\n'@x\r\n",
+		);
 	});
 });
 
@@ -434,5 +447,81 @@ describe('a table', () => {
 		const [group] = JSON.parse(written(table, 'json')).groups;
 		expect(group.lines[1].cells).toEqual(['Olof | "Olle"', '<1882>']);
 		expect(written(table, 'csv').split('\r\n')[2]).toContain('"Olof | ""Olle""\t<1882>"');
+	});
+});
+
+describe('the tables of a page as tables', () => {
+	/** `name` with a table for each list of rows, a paragraph before each. */
+	const page = (name: string, ...tables: string[][]): Page => {
+		const texts = tables.flatMap((rows) => [['Text'], rows]);
+		const lines = texts.flat().map((text, id) => ({
+			id,
+			text,
+			bbox: { x: 0, y: 40 * id, w: 400, h: 30, confidence: 1 },
+			confidence: 0.9,
+			complete: true,
+		}));
+		let next = 0;
+		const groups = texts.map((rows, i) => ({
+			id: `group-${i}`,
+			name: 'Text',
+			lineIds: rows.map(() => next++),
+			collapsed: false,
+		}));
+		return { ...linePage(), name, pageNumber: Number(name), lines, groups };
+	};
+	const names = ['Namn\tÅr\tNot', 'Olof "Olle"\t1882'];
+	const sums = ['Summa\t-12,50'];
+	const save = (pages: Page[], joined: boolean) =>
+		exportPages(pages, { format: 'tables', name: 'Bok', joined, now: NOW });
+
+	it('are the rows and columns of the page and no more, an empty row between two', () => {
+		expect(written(page('4', names, sums), 'tables')).toBe(
+			'\ufeffNamn,År,Not\r\n"Olof ""Olle""",1882,\r\n\r\nSumma,"-12,50"\r\n',
+		);
+	});
+	it('have their empty rows, too, so that a row has the number that it has in the app', async () => {
+		const table = ['Namn\tÅr', '\t', 'Olof\t1882'];
+		expect(written(page('4', table), 'tables')).toBe('\ufeffNamn,År\r\n,\r\nOlof,1882\r\n');
+		const file = await save([page('4', table), page('5', table)], true);
+		expect(text(file.bytes).split('\r\n')[3]).toBe('4,,4,1,3,Olof,1882');
+		// Nothing was read in a table that has no others.
+		expect(hasContentFor(page('4', ['\t', '\t']), 'tables')).toBe(false);
+	});
+	it('have no row for a line with nothing in it that is none of them, or that is not read', () => {
+		const table = page('4', ['Namn\tÅr', '', 'Olof\t1882', 'Lars\t1883']);
+		table.lines.at(-1)!.complete = false;
+		expect(written(table, 'tables')).toBe('\ufeffNamn,År\r\nOlof,1882\r\n');
+	});
+	it('are one table for several pages, with the place of each row before it', async () => {
+		const file = await save([page('4', names, sums), page('5'), page('6', sums)], true);
+		expect(file.name).toBe('Bok.tables.csv');
+		expect(text(file.bytes).trimEnd().split('\r\n')).toEqual([
+			'page,side,name,table,row,column 1,column 2,column 3',
+			'4,,4,1,1,Namn,År,Not',
+			'4,,4,1,2,"Olof ""Olle""",1882,',
+			'4,,4,2,1,Summa,"-12,50",',
+			'6,,6,1,1,Summa,"-12,50",',
+		]);
+	});
+	it('have a file for each page that holds one', async () => {
+		const file = await save([page('4', names), page('5'), page('6', sums)], false);
+		expect(Object.keys(unzipSync(file.bytes))).toEqual(['4.tables.csv', '6.tables.csv']);
+	});
+	it('are a single file where only one of the pages holds one', async () => {
+		const file = await save([page('4'), page('6', sums)], true);
+		expect(file.name).toBe('6.tables.csv');
+	});
+	it('are looked at as they will stand in the file, alone or with other pages', () => {
+		const first = page('4', names);
+		expect(previewPage(first, 'tables', NOW)).toMatch(/^\ufeffNamn,/);
+		expect(previewPage(first, 'tables', NOW, 'Bok')).toMatch(/^\ufeffpage,/);
+		// A format that has no other form for several pages shows the page itself.
+		expect(previewPage(first, 'page', NOW, 'Bok')).toBe(previewPage(first, 'page', NOW));
+	});
+	it('leave a page out that holds none, which no other format does', () => {
+		const without = EXPORT_FORMATS.filter(({ id }) => !hasContentFor(page('5'), id));
+		expect(without.map(({ id }) => id)).toEqual(['tables']);
+		expect(hasContentFor(page('4', names), 'tables')).toBe(true);
 	});
 });

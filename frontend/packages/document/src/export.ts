@@ -7,9 +7,20 @@ import { joinHocr } from './formats/hocr.ts';
 import { writePageXml } from './formats/page-xml.ts';
 import { writePdf, type PageImage } from './formats/pdf.ts';
 import { joinTei } from './formats/tei.ts';
+import { hasTables, joinTables, writeTables } from './formats/tables.ts';
 import { joinMarkdown, joinText, writeMarkdown, writeText } from './formats/text.ts';
 
-export type FormatId = 'txt' | 'md' | 'pdf' | 'alto' | 'page' | 'hocr' | 'tei' | 'csv' | 'json';
+export type FormatId =
+	| 'txt'
+	| 'md'
+	| 'pdf'
+	| 'tables'
+	| 'alto'
+	| 'page'
+	| 'hocr'
+	| 'tei'
+	| 'csv'
+	| 'json';
 
 interface Format {
 	/** What follows the page's name, with the dot. */
@@ -19,6 +30,8 @@ interface Format {
 	write?(page: Page, now: Date): string;
 	/** Several pages in one file, for a format that can hold them. */
 	join?(pages: readonly Page[], name: string, now: Date): string;
+	/** Whether there is something for it on the page. A format without this takes every page. */
+	has?(page: Page): boolean;
 }
 
 const XML = 'application/xml';
@@ -26,6 +39,13 @@ const WRITERS: Readonly<Record<FormatId, Format>> = {
 	txt: { extension: '.txt', type: 'text/plain', write: writeText, join: joinText },
 	md: { extension: '.md', type: 'text/markdown', write: writeMarkdown, join: joinMarkdown },
 	pdf: { extension: '.pdf', type: 'application/pdf' },
+	tables: {
+		extension: '.tables.csv',
+		type: 'text/csv',
+		write: writeTables,
+		join: joinTables,
+		has: hasTables,
+	},
 	alto: { extension: '.alto.xml', type: XML, write: writeAlto },
 	page: { extension: '.page.xml', type: XML, write: writePageXml },
 	hocr: {
@@ -93,15 +113,21 @@ export function fileName(name: string): string {
 
 const encoder = new TextEncoder();
 
+/** Whether the file would hold anything of the page: a page without a table has none for the tables alone. */
+export const hasContentFor = (page: Page, format: FormatId): boolean =>
+	WRITERS[format].has?.(page) ?? true;
+
 /**
- * `pages` in one file to save: the page's own file for a single page, one file for several when they are `joined`
- * (a PDF always is), otherwise a ZIP with a file for each. Pages are written in the order they are given.
+ * `given` in one file to save: the page's own file for a single page, one file for several when they are `joined`
+ * (a PDF always is), otherwise a ZIP with a file for each. Pages are written in the order they are given; those that
+ * have nothing for the format are left out.
  */
 export async function exportPages(
-	pages: readonly Page[],
+	given: readonly Page[],
 	{ format, name, joined = false, image, placed, onPage, now = new Date() }: ExportOptions,
 ): Promise<ExportedFile> {
 	const { extension, type, write, join } = WRITERS[format];
+	const pages = given.filter((page) => hasContentFor(page, format));
 	const [first] = pages;
 	const whole = fileName(pages.length === 1 && first ? pageName(first) : name);
 
@@ -133,7 +159,17 @@ export async function exportPages(
 	return { name: `${whole}.zip`, type: 'application/zip', bytes: zipSync(files, { mtime: now }) };
 }
 
-/** What a page's file will hold, as text; null for a format that is not text. */
-export function previewPage(page: Page, format: FormatId, now = new Date()): string | null {
-	return WRITERS[format].write?.(page, now) ?? null;
+/**
+ * What a page's file will hold, as text, or how the file of several pages `joined` under that name begins, of which this
+ * is the first; null for a format that is not text.
+ */
+export function previewPage(
+	page: Page,
+	format: FormatId,
+	now = new Date(),
+	joined?: string,
+): string | null {
+	const { write, join } = WRITERS[format];
+	if (joined !== undefined && join) return join([page], joined, now);
+	return write?.(page, now) ?? null;
 }

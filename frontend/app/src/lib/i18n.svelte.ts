@@ -1583,6 +1583,7 @@ const translations = {
 	},
 	'copy.done': { en: 'Copied', sv: 'Kopierat' },
 	'file.saved': { en: 'Saved', sv: 'Sparat' },
+	'file.notSaved': { en: 'The file could not be saved', sv: 'Filen kunde inte sparas' },
 	'copy.refused': {
 		en: 'It could not be copied.',
 		sv: 'Det gick inte att kopiera.',
@@ -1644,6 +1645,10 @@ const translations = {
 	'export.preview': { en: 'The beginning of the file', sv: 'Början av filen' },
 	'export.copy': { en: 'Copy this', sv: 'Kopiera detta' },
 	'export.nothing': { en: 'Nothing has been read here yet.', sv: 'Inget är läst här ännu.' },
+	'export.tables.none': {
+		en: 'There is no table in what was read here.',
+		sv: 'Det finns ingen tabell i det som är läst här.',
+	},
 	'export.pdf': {
 		en: 'The page’s picture with its text laid over it unseen, so that it can be searched and copied.',
 		sv: 'Sidans bild med texten osynligt ovanpå, så att den går att söka i och kopiera.',
@@ -1684,8 +1689,16 @@ const translations = {
 	},
 	'format.tei': { en: 'TEI', sv: 'TEI' },
 	'format.tei.about': { en: 'For scholarly editions', sv: 'För vetenskapliga utgåvor' },
-	'format.csv': { en: 'Table (CSV)', sv: 'Tabell (CSV)' },
-	'format.csv.about': { en: 'One row for each line', sv: 'En post för varje rad' },
+	'format.tables': { en: 'Tables (CSV)', sv: 'Tabeller (CSV)' },
+	'format.tables.about': {
+		en: 'Only the tables, as rows and columns',
+		sv: 'Bara tabellerna, som rader och kolumner',
+	},
+	'format.csv': { en: 'Lines (CSV)', sv: 'Rader (CSV)' },
+	'format.csv.about': {
+		en: 'One row for each line, with its place',
+		sv: 'En post för varje rad, med dess plats',
+	},
 	'format.json': { en: 'JSON', sv: 'JSON' },
 	'format.json.about': {
 		en: 'All that is known, for programs',

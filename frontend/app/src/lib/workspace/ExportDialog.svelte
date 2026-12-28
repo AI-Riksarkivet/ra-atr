@@ -7,7 +7,13 @@
 	import { Switch } from '@ui-kit/core/switch';
 	import { cn } from '@ui-kit/core/utils';
 	import { Copy, Download } from '@lucide/svelte';
-	import { EXPORT_FORMATS, exportPages, previewPage, type FormatId } from '@ra-atr/document';
+	import {
+		EXPORT_FORMATS,
+		exportPages,
+		hasContentFor,
+		previewPage,
+		type FormatId,
+	} from '@ra-atr/document';
 	import { amountOf } from '#lib/amounts.ts';
 	import { copy } from '#lib/clipboard.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -51,14 +57,17 @@
 
 	let picked = $state<Scope | null>(null);
 	const scope = $derived(scopes.find(({ id }) => id === picked) ?? scopes[0]);
-	const pages = $derived(scope?.pages ?? []);
+	const inScope = $derived(scope?.pages ?? []);
 
 	let format = $state<FormatId>(rememberedFormat());
+	const pages = $derived(open ? inScope.filter((each) => hasContentFor(each, format)) : []);
 	let joined = $state(true);
 	const about = $derived(EXPORT_FORMATS.find(({ id }) => id === format)!);
 	const choosesJoin = $derived(pages.length > 1 && about.joins && !about.alwaysJoined);
+	/** What the pages are called together, where they go into one file. */
+	const together = $derived(choosesJoin && joined ? nameOfFile(volume) : undefined);
 
-	const preview = $derived(open && pages[0] ? previewPage(pages[0], format) : null);
+	const preview = $derived(pages[0] ? previewPage(pages[0], format, undefined, together) : null);
 
 	let done = $state<number | null>(null);
 	let error = $state<string | null>(null);
@@ -87,7 +96,7 @@
 				const file = await exportPages(plain, {
 					format,
 					name: nameOfFile(volume),
-					joined: joined || !choosesJoin,
+					joined: together !== undefined,
 					image: async (each) => {
 						const page = each as ImageDocument;
 						const picture = await pdfPicture(page.id);
@@ -211,7 +220,11 @@
 								: ''}</pre>
 					{:else}
 						<p class="text-muted-foreground m-auto max-w-sm p-6 text-center text-sm">
-							{pages.length === 0 ? t('export.nothing') : t('export.pdf')}
+							{inScope.length === 0
+								? t('export.nothing')
+								: pages.length === 0
+									? t('export.tables.none')
+									: t('export.pdf')}
 						</p>
 					{/if}
 				</div>

@@ -50,10 +50,13 @@ const COLUMNS = [
 
 type Value = string | number | null | undefined;
 
+/** What begins with a sign and is no formula: a number, or the dash in an empty cell. */
+const SIGNED = /^[+-][\d\s.,]*$/;
+
 /** A value in a row. One that a spreadsheet would run as a formula is kept as text by the apostrophe before it. */
 function cell(value: Value): string {
 	if (typeof value !== 'string') return value === null || value === undefined ? '' : String(value);
-	const text = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+	const text = /^[=+\-@\t\r]/.test(value) && !SIGNED.test(value) ? `'${value}` : value;
 	return /[",\n\r\t]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 

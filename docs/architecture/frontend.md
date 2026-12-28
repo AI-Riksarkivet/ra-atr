@@ -862,6 +862,10 @@ file a page or one for the volume. Its tests check ALTO and PAGE against the for
 written in the order that the region has them (`lineIds`), as they are shown beside the page, and a line that a person
 has corrected or found right has no confidence.
 
+**Tables have a format of their own** (`formats/tables.ts`), as the other CSV has a row for each line of the text. The
+file of one page is the bare table, ready for a spreadsheet. In a file for several pages, columns before the cells say
+which page and which table a row is from. Pages without a table are left out.
+
 **The unseen text of a PDF** is what a search in it finds and marks. `hidden-text.ts` puts each word where it stands. If
 that is not known, the line has its own place, or its share of the block's box: a paragraph is laid out in as many rows as
 its letters fill, a table in its columns. A block that has no box either is put on the page's whole area. The app works out

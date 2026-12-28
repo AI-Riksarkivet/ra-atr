@@ -18,12 +18,11 @@
 		Download,
 		FileInput,
 	} from '@lucide/svelte';
-	import { fileName } from '@ra-atr/document';
 	import { pagePath } from '#lib/addresses.ts';
 	import { amountOf, listOf, percentOf } from '#lib/amounts.ts';
-	import { saveFile } from '#lib/computer.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { nameOfFile, scanName, type Volume } from '#lib/library/library.svelte.ts';
+	import { saveCsv } from '#lib/save-csv.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import { volumeActions } from '#lib/shell/volume-actions.svelte.ts';
 	import { Near } from '#lib/ui/near.ts';
@@ -140,9 +139,7 @@
 
 	function save(): void {
 		const table = tableOf(measured!, readings, against.source);
-		const name = fileName(`${nameOfFile(volume)} ${isKnown ? 'CER' : t('compare')}`);
-		const bytes = new TextEncoder().encode(table);
-		void saveFile({ name: `${name}.csv`, type: 'text/csv', bytes });
+		void saveCsv(`${nameOfFile(volume)} ${isKnown ? 'CER' : t('compare')}`, table);
 	}
 </script>
 

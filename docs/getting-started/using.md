@@ -474,6 +474,11 @@ with the text, export it.
 
 **Export** writes the page, the picked pages or the whole volume, with your corrections, as plain text, Markdown,
 searchable PDF, ALTO, PAGE XML, hOCR, TEI, CSV or JSON. The beginning of the file is shown before you save it.
+
+There are two kinds of CSV, both for a spreadsheet. **Tables** has only the tables, row by row and column by column. If
+you put several pages into one file, its first columns say which page and which table a row is from. **Lines** has a row
+for each line of the text, with its place on the page.
+
 If the picture of a page could not be fetched for a PDF, the page has its text only, and the dialog says which pages those
 are.
 
