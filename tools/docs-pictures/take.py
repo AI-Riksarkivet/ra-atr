@@ -18,7 +18,7 @@ They show the example pages, which come with the app and are read already. Some 
 - `--telemetry http://localhost:8080`: the app as `make telemetry` starts it.
 
 The size that is printed after a picture's name goes into the docs with it: a page then keeps room for a picture that is
-still on its way. The pictures whose names begin with `chat`, `window` and `dashboard` were taken by hand.
+still on its way. The pictures `window` and `dashboard` were taken by hand.
 """
 
 from __future__ import annotations
@@ -26,13 +26,14 @@ from __future__ import annotations
 import argparse
 import io
 import math
+import re
 import shutil
 import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageFilter
 from playwright.sync_api import (
     BrowserContext,
     CDPSession,
@@ -49,6 +50,8 @@ TYPED = Path(__file__).parent / "typed"
 
 WINDOW = {"width": 1080, "height": 680}
 """Small, so that the text can be read where the docs show it, in a column of some 700 pixels."""
+STEP = (460, 288)
+"""Smaller still: four of these stand beside and below each other on the first page of the guide."""
 DENSITY = 2
 
 CARD = ["--enable-unsafe-webgpu", "--enable-features=Vulkan", "--use-angle=vulkan"]
@@ -69,6 +72,11 @@ DRAWN_WITHOUT_CARD = """
 """
 """What a graphics card draws is missing in many pictures. The viewer, which asks for one with limits of its own, gets none
 and draws the page on a canvas that never is. The models run in workers, where this does not reach."""
+
+WITHOUT_ABOUT = "localStorage.setItem('ra-atr-example-shut', 'shut')"
+"""What an example is stands folded away below its text, which has more room then."""
+WITH_ABOUT = "localStorage.removeItem('ra-atr-example-shut')"
+"""And open, as it is until somebody folds it away."""
 
 NAMED_CARD = "navigator.gpu.requestAdapter = async () => ({ info: { vendor: 'nvidia' } });"
 """The window "Read with" is the same on all computers with a graphics card but for the name of its maker. So the browser
@@ -191,6 +199,13 @@ class Camera:
     def line(self, text: str) -> Locator:
         return self.page.locator("[data-line]", has_text=text).first
 
+    def write(self, line: str, text: str) -> None:
+        """Correct the line that holds these words."""
+        self.line(line).dblclick()
+        self.page.locator("[data-line] textarea").fill(text)
+        self.page.keyboard.press("Enter")
+        self.page.wait_for_timeout(300)
+
     def search(self, words: str) -> None:
         self.page.get_by_role("searchbox").first.fill(words)
         self.page.keyboard.press("Enter")
@@ -293,6 +308,9 @@ class Camera:
         """As much of the window as is wanted from its top left corner."""
         self._keep(0, 0, width, height)
 
+    def part(self, left: int, top: int, width: int, height: int, part: str = "") -> None:
+        self._keep(left, top, width, height, self._name(part))
+
     def dialog(self, part: str = "") -> None:
         """What is open over the window. The docs show it in its own size."""
         self.over("[role=dialog]", part=part)
@@ -306,19 +324,31 @@ class Camera:
         bottom = min(window["height"], max(math.ceil(box["y"] + box["height"]) for box in boxes) + margin)
         self._keep(left, top, right - left, bottom - top, self._name(part))
 
+    def around(self, thing: str, width: int, height: int, part: str = "", left: int = 16) -> None:
+        """A piece of the window in the size asked for, with this thing half-way down."""
+        box, window = self._box(thing), self.page.viewport_size or WINDOW
+        x = max(0, min(int(box["x"]) - left, window["width"] - width))
+        y = max(0, min(int(box["y"] + box["height"] / 2 - height / 2), window["height"] - height))
+        self._keep(x, y, width, height, self._name(part))
+
     def piece(self, part: str) -> None:
         """A piece of the page round the corner of its text, so large that two stand beside each other in the docs."""
         box = self._box("[data-testid=page-stage]")
         self._keep(int(box["x"]) + 40, int(box["y"]) + 24, 340, 250, f"marks-{part}")
 
     def number(self, *things: tuple[str, str]) -> None:
-        """Put 1, 2, 3 … beside parts of the window: to the left of each, below it or in its corner."""
+        """Put 1, 2, 3 … at parts of the window: beside each, below it, in its corner, or on the edge where it starts or
+        ends. The numbers that were there go."""
+        self.page.evaluate("document.querySelectorAll('[data-number-mark]').forEach((mark) => mark.remove())")
         for n, (thing, where) in enumerate(things, 1):
             box = self._box(thing)
             left, top, middle = box["x"], box["y"], box["y"] + box["height"] / 2
             below = (left + box["width"] / 2, top + box["height"] + 11)
             at = {
                 "left": (left - 15, middle),
+                "right": (left + box["width"] + 17, middle),
+                "edge": (left + box["width"] - 4, top + 3),
+                "start": (left - 2, top + 3),
                 "below": below,
                 "corner": (left + 17, top + 17),
             }[where]
@@ -336,15 +366,20 @@ class Camera:
 
     def _keep(self, left: int, top: int, width: int, height: int, name: str = "") -> None:
         png = self.page.screenshot(clip={"x": left, "y": top, "width": width, "height": height})
-        path = self.options.out / f"{name or self.name}.webp"
+        self.keep(Image.open(io.BytesIO(png)), name or self.name)
+
+    def keep(self, picture: Image.Image, name: str) -> None:
+        path = self.options.out / f"{name}.webp"
         path.parent.mkdir(parents=True, exist_ok=True)
-        Image.open(io.BytesIO(png)).convert("RGB").save(path, quality=82, method=6)
+        picture.convert("RGB").save(path, quality=82, method=6)
+        width, height = picture.width // DENSITY, picture.height // DENSITY
         print(f'{path.stem:20} width="{width}" height="{height}"  {path.stat().st_size // 1024} KB')
 
 
 NUMBER = """([n, x, y]) => {
 	const mark = document.createElement('div');
 	mark.textContent = n;
+	mark.dataset.numberMark = '';
 	mark.style = `position: fixed; left: ${x - 12}px; top: ${y - 12}px; z-index: 9999; width: 24px; height: 24px;
 		border-radius: 50%; background: #c2410c; color: white; font: 600 14px/24px sans-serif; text-align: center;
 		box-shadow: 0 0 0 2px white, 0 1px 6px #0006`;
@@ -369,6 +404,192 @@ def shot(needs: tuple[str, ...] = ()) -> Callable[[Take], Take]:
         return take
 
     return add
+
+
+# The first steps (docs/start): only the part of the window that a step is about, with numbers at what it names
+
+
+@shot()
+def first_open(camera: Camera) -> None:
+    camera.page.set_viewport_size({"width": 760, "height": 420})
+    camera.volumes()
+    camera.settle()
+    camera.number(("[data-volume] a", "corner"))
+    camera.part(0, 0, 760, 420)
+
+
+@shot()
+def first_choose(camera: Camera) -> None:
+    camera.page.set_viewport_size({"width": 760, "height": 440})
+    camera.gallery()
+    camera.columns(3)
+    camera.page.evaluate("document.activeElement.blur()")
+    camera.settle()
+    camera.number(("[data-tile] a", "corner"))
+    camera.part(0, 0, 760, 440)
+
+
+@shot()
+def first_look(camera: Camera) -> None:
+    camera.page.add_init_script(WITH_ABOUT)
+    camera.example("1")
+    camera.line("att sända eder bref").hover()
+    camera.page.wait_for_timeout(600)
+    camera.number(
+        ("nav:has([data-scan])", "corner"),
+        ("[data-testid=page-stage]", "corner"),
+        ("[data-line] >> nth=0", "left"),
+    )
+    camera.window()
+
+
+@shot()
+def first_correct(camera: Camera) -> None:
+    camera.example("1")
+    camera.line("Hå godt").get_by_text("Hå").first.dblclick()
+    camera.settle()
+    camera.number(
+        ("[data-line-picture]", "edge"),
+        ("[data-line] textarea", "edge"),
+        ("[data-line] button:has-text('Save')", "start"),
+    )
+    camera.over("[data-line]:has(textarea)", margin=8)
+
+
+@shot()
+def first_unsure(camera: Camera) -> None:
+    """One line is corrected, and the next unsure one is chosen."""
+    camera.example("1")
+    camera.line("Hå godt").get_by_text("Hå").first.dblclick()
+    camera.page.keyboard.type("Må")
+    camera.page.keyboard.press("Enter")
+    camera.page.keyboard.press("k")
+    camera.settle()
+    camera.number(
+        ("[data-line] >> text=försöket", "right"),
+        ("[data-line] >> text='84 %'", "right"),
+        ("[data-line]:has-text('Må godt') span.p-1", "right"),
+    )
+    camera.over("[data-line] >> nth=0", "[data-line] >> nth=7", margin=1)
+
+
+@shot()
+def first_export(camera: Camera) -> None:
+    """The letter, once somebody has corrected all of it."""
+    camera.example("1")
+    camera.write("Mommouth", "Monmouth den 29/1 1882.")
+    camera.write("Ölstrade", "Älskade Syster samt Svåger")
+    camera.write("Hå godt", "Må godt är min önskan")
+    camera.write("förut skrifvitt", "förut skrifvitt men ej erhollitt")
+    camera.click("[data-action=export]")
+    camera.page.locator("[data-export] input[value=docx]").check(force=True)
+    camera.settle()
+    camera.number(
+        ("[data-export] label:has(input[value=docx])", "left"),
+        ("[data-export-preview]", "corner"),
+        ("[role=dialog] [data-action=save]", "start"),
+    )
+    camera.dialog()
+
+
+@shot()
+def steps(camera: Camera) -> None:
+    """The start page, a line that is corrected and the formats of a file, as small as they are shown. The picture of a page
+    that is read comes with "reading"."""
+    width, height = STEP
+    camera.page.set_viewport_size({"width": 760, "height": 420})
+    camera.volumes()
+    camera.settle()
+    camera.part(8, 70, width, height, part="open")
+    camera.page.set_viewport_size(WINDOW)
+    camera.example("1")
+    camera.line("Hå godt").get_by_text("Hå").first.dblclick()
+    camera.settle()
+    camera.around("[data-line]:has(textarea)", width, height, part="check")
+    camera.example("1")
+    camera.click("[data-action=export]")
+    camera.page.locator("[data-export] input[value=docx]").check(force=True)
+    camera.settle()
+    camera.around("[data-export] label:has(input[value=xlsx])", width, height, part="save", left=30)
+
+
+@shot()
+def quality(camera: Camera) -> None:
+    """The same line out of four pictures of the letter. Swemotron-HTR has read all of each, and how much of it was wrong
+    stands beside them in the guide, measured against `typed/letter-1882.txt`."""
+    letter = Image.open(EXAMPLES / "letter-1882.jpg").convert("RGB")
+    width, height = letter.size
+    shadow = Image.linear_gradient("L").resize(letter.size).point(lambda dark: 255 - dark * 0.8).convert("RGB")
+    pictures = {
+        "sharp": letter,
+        "shadow": ImageChops.multiply(letter, shadow),
+        "blurred": letter.filter(ImageFilter.GaussianBlur(5)),
+        "small": letter.resize((width // 4, height // 4)).resize(letter.size),
+    }
+    for name, picture in pictures.items():
+        camera.keep(picture.crop((260, 640, 1390, 870)).resize((600, 122)), f"quality-{name}")
+
+
+@shot()
+def own_open(camera: Camera) -> None:
+    camera.page.set_viewport_size({"width": 760, "height": 420})
+    camera.volumes()
+    camera.settle()
+    camera.number(("[data-slot=drop-zone]", "corner"), ("[data-open-archive] input", "edge"))
+    camera.part(0, 0, 760, 420)
+
+
+@shot()
+def own_read(camera: Camera) -> None:
+    """A page that nobody has read, and what is shown while its model is downloaded."""
+    camera.page.set_viewport_size({**WINDOW, "height": 560})
+    camera.volumes()
+    camera.page.locator("[data-start] input[type=file]").first.set_input_files(EXAMPLES / "royal-letter.jpg")
+    begin = camera.page.get_by_role("button", name="Download the model")
+    begin.wait_for()
+    camera.settle(3000)
+    camera.number(("main button:has-text('Change')", "right"), ("main button:has-text('Download the model')", "start"))
+    camera.part(0, 0, 1080, 560)
+    camera.number()
+    begin.click()
+    camera.click("button:has-text('Continue anyway')")
+    camera.page.mouse.move(2, 2)
+    camera.page.get_by_text(re.compile(r"[2-9]\d\d MB of 1\.4 GB")).wait_for(timeout=120_000)
+    camera.over("main ol", "main button:has-text('Cancel')", part="wait", margin=24)
+
+
+@shot()
+def own_volume(camera: Camera) -> None:
+    """Several scans that nobody has read."""
+    camera.page.add_init_script(NAMED_CARD)
+    camera.page.set_viewport_size({"width": 760, "height": 440})
+    camera.volumes()
+    names = ("royal-letter", "letter-1882", "moving-certificate-1773", "norwegian-letter", "police-reports-1874")
+    files = [EXAMPLES / f"{name}.jpg" for name in names]
+    camera.page.locator("[data-start] input[type=file]").first.set_input_files(files)
+    camera.page.locator("[data-action=read-volume]").first.wait_for()
+    camera.settle(4000)
+    camera.number(("[data-action=read-volume]", "start"))
+    camera.part(0, 0, 760, 440)
+
+
+@shot()
+def tour(camera: Camera) -> None:
+    """What comes of the things to try on the example pages."""
+    camera.example("2")
+    camera.search("zink")
+    camera.window(part="search")
+    camera.example("3")
+    camera.page.keyboard.press("k")
+    camera.settle()
+    camera.window(part="unsure")
+    camera.example("6")
+    camera.window(part="danish")
+    camera.example("4")
+    camera.page.keyboard.press("a")
+    camera.page.locator("[data-line] >> nth=3").get_by_text("Norlanden").click()
+    camera.zoom_in(6, 0.35, 0.16)
+    camera.window(part="attention")
 
 
 # The start page and the gallery
@@ -437,6 +658,24 @@ def overview(camera: Camera) -> None:
         ("nav:has([data-scan])", "corner"),
         ("[data-testid=page-stage]", "corner"),
         ("[data-action=versions]", "left"),
+    )
+    camera.window()
+
+
+@shot()
+def words(camera: Camera) -> None:
+    """A page with a note in its margin, and a number at each thing that has a name in the guide."""
+    camera.example("2-right")
+    line, before = "[data-line]:has-text('August Anderson 79')", "[data-line]:has-text('dersson och')"
+    camera.page.locator(line).first.hover()
+    camera.page.wait_for_timeout(600)
+    camera.number(
+        ("[data-trail] a >> nth=1", "below"),
+        ("[data-scan='examples/2'] img", "start"),
+        ("[data-testid=block-chips] button >> nth=1", "right"),
+        (f"{line} [data-number]", "left"),
+        (f"{line} [data-word='1']", "right"),
+        (f"{before} [aria-description*='sure of this line']", "left"),
     )
     camera.window()
 
@@ -832,6 +1071,7 @@ def reading(camera: Camera) -> None:
     camera.page.wait_for_function("document.querySelectorAll('[data-line]').length >= 12", timeout=600_000)
     camera.page.wait_for_timeout(600)
     camera.window()
+    camera.part(200, 296, *STEP, part="step")
 
 
 @shot(needs=("models", "card"))
@@ -858,6 +1098,7 @@ def context_for(playwright: Playwright, needs: tuple[str, ...], options: Options
         device_scale_factor=DENSITY,
         locale="en-US",
     )
+    context.add_init_script(WITHOUT_ABOUT)
     if "card" in needs:
         context.add_init_script(DRAWN_WITHOUT_CARD)
     return context

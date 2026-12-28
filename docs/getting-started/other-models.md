@@ -120,10 +120,10 @@ LightOnOCR-3 is asked with a single word
 
 To try other words on a page that has been read, press the arrow beside **Read again** and choose **Read with another
 prompt**. The page gets another text and keeps the one it had, so you can
-[compare the two](using.md#compare-two-texts-of-a-page). In the list of its texts, each says what the model was asked, if
+[compare the two](../guide/compare.md). In the list of its texts, each says what the model was asked, if
 that was not the usual prompt. Press that line to see all of it.
 
-Your prompt is for pages and regions. If you have a region read [as a table](using.md#tables), ra-atr asks most models
+Your prompt is for pages and regions. If you have a region read [as a table](../guide/tables.md), ra-atr asks most models
 in words made for tables instead.
 
 ![The window Read with another prompt. In the field, the usual prompt with a sentence added at its end: Leave out the page's number. Below it the button Use the usual prompt, the switch Ask for regions, and the button Read with Qwen3.5-9B](../images/ask-regions-prompt.webp){ width="712" height="509" loading=lazy }

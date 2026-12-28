@@ -144,12 +144,12 @@ model was of each line.
 - **Point at a word or a line**, and the same place lights up on the page. The wheel zooms, dragging moves the page.
 - **Click to ask about it.** Under the text it then says "Line 10 goes with your next message": the assistant gets the
   text of that place and a picture of it. Text that you mark goes along in the same way. The cross takes it back.
-- **Search the text.** The search is [the same as in the app](../../../docs/getting-started/using.md#search-the-text): `kvarn` finds _qwarn_ too,
+- **Search the text.** The search is [the same as in the app](../../../docs/guide/look.md#search-the-text): `kvarn` finds _qwarn_ too,
   `Nils | Erik` looks for both, and `Nils~` takes in similar words.
 - **Choose what is drawn over the page, and in which colour:** its regions, lines or words, or where the model looked.
   What there is to choose from depends on the model server.
 - **Turn to the scan before or after**, or drop another picture. The page stays until the next one is read.
-- **Copy the text, or save it** in one of the [twelve formats](../../../docs/getting-started/using.md#export), if the chat lets an app save files.
+- **Copy the text, or save it** in one of the [twelve formats](../../../docs/guide/export.md), if the chat lets an app save files.
 
 **The assistant can use the open reader too.** Ask it to show you something: it can mark words and go to them, go to a
 line or a region, turn to the other page or another scan, and change what is drawn and in which colour. A line in the

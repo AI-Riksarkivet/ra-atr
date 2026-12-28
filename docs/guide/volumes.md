@@ -1,0 +1,41 @@
+# Whole Volumes
+
+The **gallery** (++g++) shows every scan with the regions that were found on it. Beneath each stand its number, a mark for
+each of its pages (read, checked, not read, failed and so on), and how sure the model was of what it read.
+
+![Six scans with green frames round their text, each with its number and how sure the model was](../images/gallery.webp){ width="1080" height="680" loading=lazy }
+/// caption
+The gallery of the examples. Scans 2 and 5 are openings, and have a mark for each of their two pages
+///
+
+- **Columns.** The button with the small squares holds the number of columns. ++plus++ and ++minus++ change it as well, and
+  ++0++ goes back to as many as fit. The regions can be switched off there.
+- **Search.** Type a page number, or a word [as on a page](look.md#search-the-text). It is looked for in everything that is
+  read and marked on the pictures, and the lines that it stands in are shown beneath.
+- **Pick.** Tick pages, or click with ++shift++ for a range, to read or export only those.
+
+![The gallery after a search for "Johansson": one scan is left, with the name marked on it and two lines of text beneath](../images/gallery-search.webp){ width="1080" height="480" loading=lazy }
+/// caption
+A search in the gallery leaves the pages that have the word
+///
+
+On an open page the other pages stand at the left. To jump to one, press ++p++ and type its number, as `212`, or `7 right`
+for the right half of an opening. An opening that is still one page is cut when you ask for one of its halves.
+
+## Take a volume along
+
+**Save the whole volume**, in the menu beside a volume's name, writes everything to one file that ends with `.ra-atr`: the
+text, your corrections, the [other texts](compare.md#all-texts-of-a-page) of each page, how the scans are cut, and the
+pictures that you opened. Pictures from Riksarkivet are not in the file; they are fetched from there again. Open it in
+ra-atr on any computer, in a browser or in the desktop app, and go on where you were.
+
+![The menu beside the name of a volume: Rename, Import transcriptions, Compare readings, Export, Save the whole volume, Remove from this computer](../images/volume-menu.webp){ width="560" height="340" loading=lazy }
+/// caption
+The menu beside the volume's name
+///
+
+If the volume is open there already, ra-atr says how much is read and corrected in each of the two, and asks before the
+one in the file takes the other's place. They are not merged.
+
+The file is an ordinary ZIP archive. The pictures in it can be taken out without ra-atr. If another program is to go on
+with the text, export it.

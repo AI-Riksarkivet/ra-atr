@@ -10,8 +10,8 @@
 				"sv": "Ett brev från Monmouth till en syster och en svåger. Den som skriver har inte fått svar på tidigare brev och tror att de aldrig kom fram."
 			},
 			"try": {
-				"en": "On the page, line 2 says “Älskade Syster samt Svåger”, but the model misread it. Double-click the line and put it right.",
-				"sv": "På sidan står det ”Älskade Syster samt Svåger” på rad 2, men modellen läste fel. Dubbelklicka på raden och rätta den."
+				"en": "Line 3 begins with “Må” on the page, but the model read “Hå”. Double-click that word, type the right one and press Enter.",
+				"sv": "Rad 3 börjar med ”Må” på sidan, men modellen läste ”Hå”. Dubbelklicka på ordet, skriv det rätta och tryck på Enter."
 			},
 			"terms": {
 				"text": "Apache 2.0",

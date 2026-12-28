@@ -1,7 +1,7 @@
 [project]
 site_name = "ra-atr"
 site_url = "https://AI-Riksarkivet.github.io/ra-atr/"
-site_description = "Collaborative handwritten text recognition app for historical documents from Sweden's National Archives."
+site_description = "ra-atr reads old handwriting and print in your browser, and helps you check and correct the text."
 site_author = "carpelan"
 copyright = "Copyright &copy; 2026 carpelan"
 repo_url = "https://github.com/AI-Riksarkivet/ra-atr"
@@ -10,13 +10,36 @@ edit_uri = "edit/main/docs/"
 
 nav = [
   { "Home" = "index.md" },
-  { "Getting Started" = [
-    { "Quick Start" = "getting-started/index.md" },
-    { "Using ra-atr" = "getting-started/using.md" },
-    { "On Your Graphics Card (WebGPU)" = "getting-started/webgpu.md" },
-    { "A Server That Reads (vLLM)" = "getting-started/server.md" },
-    { "Other Reading Models" = "getting-started/other-models.md" },
+  { "Start Here" = [
+    { "What ra-atr Does" = "start/index.md" },
+    { "Your First Page" = "start/first-page.md" },
+    { "Read Your Own Pages" = "start/own-pages.md" },
+    { "The Examples" = "start/examples.md" },
+    { "Questions" = "start/questions.md" },
+    { "Words Explained" = "start/words.md" },
+  ]},
+  { "Guide" = [
+    { "At a Glance" = "getting-started/using.md" },
+    { "Open Pages" = "guide/open.md" },
+    { "Choose What Reads" = "guide/models.md" },
+    { "Read" = "guide/read.md" },
+    { "See and Search" = "guide/look.md" },
+    { "Check and Correct" = "guide/correct.md" },
+    { "Tables" = "guide/tables.md" },
+    { "Compare Two Texts of a Page" = "guide/compare.md" },
+    { "Import a Transcription" = "guide/import.md" },
+    { "How Much a Model Gets Wrong" = "guide/readings.md" },
+    { "Whole Volumes" = "guide/volumes.md" },
+    { "Export" = "guide/export.md" },
+    { "On Your Graphics Card" = "getting-started/webgpu.md" },
     { "Desktop App" = "getting-started/desktop.md" },
+    { "When Something Goes Wrong" = "guide/trouble.md" },
+    { "Keys" = "guide/keys.md" },
+  ]},
+  { "Run It Yourself" = [
+    { "Start ra-atr" = "getting-started/index.md" },
+    { "A Server That Reads" = "getting-started/server.md" },
+    { "Other Reading Models" = "getting-started/other-models.md" },
     { "Configuration" = "getting-started/configuration.md" },
     { "Telemetry" = "getting-started/telemetry.md" },
   ]},

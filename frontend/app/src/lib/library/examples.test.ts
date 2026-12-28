@@ -54,10 +54,20 @@ describe('what is told of them (static/examples/examples.json)', () => {
 		expect(row).toContain(terms.text);
 	});
 
-	it('what is to be put right was read wrongly', () => {
+	it('the guide tells of every page, under the same name', () => {
+		const guide = readFileSync('../../docs/start/examples.md', 'utf8');
+		const told = [...guide.matchAll(/^## (\d+)\. (.+)$/gm)].map(([, number, title]) => [
+			Number(number),
+			title,
+		]);
+		expect(told).toEqual(EXAMPLES.map(({ title }, i) => [i + 1, title.en]));
+	});
+
+	it('the word that is to be put right was read as they say', () => {
 		const { lines } = readingIn(fileOf('examples/letter-1882.json'));
-		const [, onThePage] = /“(.+?)”/.exec(EXAMPLES[0]!.try.en)!;
-		expect(lines[1]!.text).not.toBe(onThePage);
+		const { en, sv } = EXAMPLES[0]!.try;
+		expect(lines[2]!.text).toMatch(/^Hå /);
+		for (const text of [en, sv]) expect(text).toMatch(/^(Line|Rad) 3 .+[“”]Må”.+[“”]Hå”/);
 	});
 });
 

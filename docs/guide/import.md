@@ -1,0 +1,40 @@
+# Import a Transcription
+
+The text of a page may exist already: made in another program such as Transkribus, or typed by hand. ra-atr takes it as
+PAGE XML, ALTO or plain text. You can search, correct and export it like any other text, and compare it with what a model
+reads.
+
+- **Together with the pictures.** Open the folder that holds both. The pages open with their text, and nothing has to be
+  read. A folder that Transkribus has exported can be opened as it is, once it is unpacked.
+- **For a volume that is open.** Drop the files or their folder on the window, or choose **Import transcriptions** in the
+  menu beside the volume's name.
+- **For one page.** Choose **Import a transcription** beside a page that is not read, or below the
+  [list of its texts](compare.md#all-texts-of-a-page). The file may have any name then.
+
+Several files find their pages by their names: `0012.xml` goes to the page whose picture is `0012.jpg`. PAGE XML and ALTO
+also say in the file which picture they belong to. A notice tells which files fit no page.
+
+![The dialog "Import transcriptions": a field to drop the files or their folder on, and the buttons "Choose a folder" and "Cancel"](../images/transcription-volume.webp){ width="552" height="496" loading=lazy }
+/// caption
+The dialog for a whole volume
+///
+
+A page that has a text already keeps it, and the imported one becomes another [version](compare.md) of the
+page. For the page that you see, the comparison opens at once:
+
+![A letter and its text in two columns, under "Swemotron-HTR" and "letter-1882.txt". Five of the lines differ. A notice says that letter-1882.txt is imported, with a button "Undo"](../images/transcription.webp){ width="1080" height="680" loading=lazy }
+/// caption
+What Swemotron-HTR read, beside a transcription that was typed from the scan. Five of the letter's 17 lines differ
+///
+
+What comes along depends on the kind of file:
+
+| | PAGE XML | ALTO | Plain text |
+| --- | --- | --- | --- |
+| Where the lines stand on the page | Yes | Yes | No, and "Place not known" stands above the text |
+| Regions | Yes | Yes | An empty line begins a new one |
+| Tables | Yes | From ra-atr's own files | Lines with a tab between their cells |
+
+- Places of single words are not taken over.
+- If the file was made from a picture of another shape, such as a cropped one, the text comes without its places.
+- If there are several files for a page, PAGE XML is taken before ALTO, and ALTO before plain text.

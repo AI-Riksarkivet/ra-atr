@@ -10,10 +10,10 @@ The desktop app on Linux. The system asks which files to open
 ///
 
 It does not see what a browser on the same computer keeps. Bring those volumes over as files
-([Take a volume along](using.md#take-a-volume-along)).
+([Take a volume along](../guide/volumes.md#take-a-volume-along)).
 
 It sends no usage data to anybody, unless whoever built it for you has [switched that on](telemetry.md). Then it says so.
-What went wrong is in [its own log](using.md#the-log).
+What went wrong is in [its own log](../guide/trouble.md#the-log).
 
 ## Install it
 
@@ -71,7 +71,7 @@ are read there without a download, also where there is no internet.
 
 A copied picture can be pasted, but not a file that was copied in the file manager. Drop that one on the window.
 
-A press on [the notification of a reading that is done](using.md#long-readings) brings the window to the front with X11.
+A press on [the notification of a reading that is done](../guide/read.md#long-readings) brings the window to the front with X11.
 With Wayland, which Ubuntu and Fedora use, the window stays where it is, and the desktop only says that it is ready.
 
 ??? note "The window stays white or flickers"
@@ -116,7 +116,7 @@ There is one window: if you start the app a second time, the open one comes to t
 It opens where you left it and as large. On Linux it only remembers whether it filled the screen, because of
 [a fault in Tauri](https://github.com/tauri-apps/plugins-workspace/issues/3553).
 
-All [keys](using.md#keys) work in it, and these besides. On a Mac, ++cmd++ takes the place of ++ctrl++:
+All [keys](../guide/keys.md) work in it, and these besides. On a Mac, ++cmd++ takes the place of ++ctrl++:
 
 | Key | |
 | --- | --- |

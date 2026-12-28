@@ -1,0 +1,71 @@
+# Keys
+
+++question++ shows all keys in the app. Every button also says its own when the pointer rests on it, when the keyboard
+reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place of ++ctrl++. The desktop app has
+[a few more](../getting-started/desktop.md#the-window).
+
+| On a page | |
+|---|---|
+| ++arrow-left++ ++arrow-right++ or ++page-up++ ++page-down++ | The page before, the next one |
+| ++p++ | Type the number of a page to go to |
+| ++g++ | The gallery |
+| ++ctrl+enter++ | Read the page, or read it again |
+| ++r++ | Draw a frame round what is to be read |
+| ++h++ | The hand: drag moves the page |
+| ++c++ | Cut and crop |
+| ++f++ | Full screen |
+| ++b++ ++l++ ++w++ ++a++ ++m++ | Regions, lines, words, attention, none |
+| ++arrow-up++ ++arrow-down++ | The line before, the next one |
+| ++e++ | Correct the chosen line |
+| ++k++ | On to the next unsure line; the one you leave is right |
+| ++shift+k++ | The whole page is right |
+| ++delete++ | Remove the chosen region or line, or empty the cell |
+| ++ctrl+z++ ++ctrl+shift+z++ | Undo, redo |
+| ++slash++ | Search the page; ++enter++ goes to the next find, ++shift+enter++ to the one before |
+| ++shift+f++ | Compare two texts of the page on the full screen |
+| ++d++ ++shift+d++ | While you compare: the next line that differs, the one before |
+| ++t++ | While you compare: take the line of the other text |
+| ++esc++ | Put the tool away, then let go of what is chosen |
+
+| In the text | |
+|---|---|
+| ++arrow-up++ ++arrow-down++ ++home++ ++end++ | From line to line; in a table the column stays |
+| ++arrow-right++ ++arrow-left++ | On a region: open or fold it. On a line: from word to word, in a table from cell to cell |
+| ++shift+arrow-right++ | In a table: word by word |
+| ++enter++ or ++f2++ | Correct the line |
+
+| In an enlarged table | |
+|---|---|
+| ++shift+t++ | Enlarge the table of the page |
+| ++arrow-left++ ++arrow-right++ ++arrow-up++ ++arrow-down++ | The cell beside |
+| ++tab++ ++shift+tab++ | The next cell, the one before, past the end of the row too |
+| ++home++ ++end++ | The first cell of the row, the last |
+| ++ctrl+home++ ++ctrl+end++ | The first cell of the table, the last |
+| ++page-up++ ++page-down++ | A screen of rows up, down |
+| A letter or a digit | Write the cell anew |
+| ++enter++ or ++f2++ | Correct the cell |
+| ++delete++ | Empty the cell |
+| ++alt+shift+arrow-right++ ++alt+shift+arrow-left++ | Move the rest of the row right, left |
+| ++alt+k++ | The row is right, on to the next in doubt |
+| ++shift+f10++ or the menu key | What can be done with the cell, its row and its column |
+| ++esc++ | Back to the page |
+
+| On the picture | |
+|---|---|
+| ++plus++ ++minus++ ++0++ ++1++ | Zoom in, out, the whole page, the picture's own size |
+| ++arrow-left++ ++arrow-right++ ++arrow-up++ ++arrow-down++ | Move over a page that is larger than its frame, with ++shift++ faster |
+
+| In the gallery | |
+|---|---|
+| ++plus++ ++minus++ | Larger pictures in fewer columns, smaller ones in more |
+| ++0++ | As many columns as fit |
+
+| On a region's frame | |
+|---|---|
+| ++tab++ | From edge to edge, and to the bar |
+| ++arrow-left++ ++arrow-right++ ++arrow-up++ ++arrow-down++ | Move the frame, or the edge, with ++shift++ in larger steps |
+
+| On the edge between two panes | |
+|---|---|
+| ++arrow-left++ ++arrow-right++ | Move it, with ++shift++ in larger steps |
+| ++enter++ | Shut the pane, or open it |

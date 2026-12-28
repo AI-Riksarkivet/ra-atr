@@ -1,0 +1,89 @@
+# Read
+
+Let the model read one page, a whole volume, or a part of a page.
+
+## One page
+
+**Read the page** (++ctrl+enter++) reads the page you see. The text appears while it is written. If Swemotron-HTR or
+Nemotron runs on your graphics card, the page also lights up where the model is looking. **Stop** keeps what is written so
+far. A page that had a text already gets that one back.
+
+![A letter with a yellow light on three of its lines. Beside it stand the first lines of its text](../images/reading.webp){ width="1080" height="680" loading=lazy }
+/// caption
+Swemotron-HTR writes the text of a letter. The light lies on what it is reading
+///
+
+The arrow beside the button has **Read with another model** for this page. With a model of other makers on a server it
+also has [**Read with another prompt**](../getting-started/other-models.md#change-the-prompt).
+
+## A whole volume
+
+In the gallery the button reads all pages. On an open page that is in the menu under the arrow.
+
+You can go on working while a volume is read. A server reads up to four of its pages at the same time, this computer one
+after another. The top of the window says how far it is, with a **Stop** of its own. A notice tells you when it is done, and
+how many pages did not come out whole. If the model fails on the way, **Try again** goes on with all pages that were left.
+A server that stops answering is [waited for](#when-a-server-does-not-answer).
+
+![The gallery of a volume. Some of its pages show their regions and how sure the model was, others a small turning wheel](../images/reading-volume.webp){ width="1080" height="680" loading=lazy }
+/// caption
+A server reads a volume. The pages that are done show their regions, and a wheel turns at those it is reading
+///
+
+## A part of a page
+
+To read only a part, press ++r++ and draw a frame round it. On a page that has text already, what is read in the frame
+takes the place of the lines in it, and the other lines stay. A server that reads whole pages may not say where each line
+stands: there the whole region that the frame lies in is replaced, and ra-atr asks first.
+
+## Read again
+
+**Read again** gives the page a new text, and keeps the one that was there, with your corrections, so that you can
+[compare the two](compare.md) and go back. If you correct a page while it waits to be read again, it
+stays as it is and says so, with a button that reads it anyway. Where you had only parts of a page read, it reads these
+again, and **Read the whole page** reads everything.
+
+## Long readings
+
+After the first scans the top of the window also says how long the rest will take. It reckons from the scans that it has
+read.
+
+ra-atr keeps the computer awake while it works, as long as its window can be seen. The screen stays on and does not
+lock. If it has to lock where you work, switch this off: press the button with the model's name.
+
+Behind other windows ra-atr reads on, but the computer may then go to sleep as it usually does. To hear when it is done,
+press the bell :lucide-bell: beside the model's name:
+
+![The top right corner of the window: the model's name, "Reading 4 of 8, less than a minute left", a bell that is on, and a button to stop](../images/bell.webp){ width="542" height="48" loading=lazy }
+/// caption
+The bell is on. It is there while several pages are read
+///
+
+The first time, the browser asks you whether ra-atr may show notifications. If you are in another window when the
+reading ends, the computer shows one, and a press on it leads to the pages. You also hear of it when the reading has
+waited for five minutes, such as for a server that does not answer. The bell stays on until you press it again.
+
+On huggingface.co the browser lets the app neither keep the computer awake nor show notifications. Open the app in a
+window of its own there: press the button with the model's name, and then the one below the switches.
+
+Every page is kept as soon as it is read. If you close the window before all are done, ra-atr asks first, and the next
+time **Read 312 pages** goes on with the rest. It also asks while it copies pictures that you have opened, or writes a file.
+
+### When a server does not answer
+
+If the server stops answering, ra-atr waits and asks it again by itself: after five seconds, then less and less often, but
+at least every five minutes. The pages keep their places, and the reading goes on without a press when the server is back.
+So you can restart it, or leave a long reading alone overnight. It is the same when the download of a model breaks off.
+If a server hangs without a word, ra-atr takes it for gone after a quarter of an hour.
+
+![The gallery of a volume, of which some pages are read. A notice in the corner says "The server has not answered since", and has the buttons "Try now" and "Read with something else"](../images/away.webp){ width="1080" height="484" loading=lazy }
+/// caption
+The server was switched off in the middle of a volume. The pages with a blue dot wait for it
+///
+
+**Try now** asks at once. Meanwhile you can also connect another server under **Read with something else**, and it goes on
+with the pages that are left. If the notice is in your way, close it. The button with the model's name still says what
+ra-atr waits for, and a press on it shows the rest.
+
+The pages of a volume from Riksarkivet wait in the same way while the archive sends no pictures. Your own files are read
+meanwhile. If the archive has trouble with a single picture, that page is marked **Failed**, and the reading goes on.

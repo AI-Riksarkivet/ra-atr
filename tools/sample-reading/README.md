@@ -22,7 +22,7 @@ English (`en`) and in Swedish (`sv`).
 2. Add an entry at the end of `examples.json`. The pages go by their number in browsers that have the examples already, so
    a new one never stands between two others.
 3. Read it, as [below](#making-the-readings-again).
-4. Name it with its licence in `THIRD_PARTY.md`.
+4. Name it with its licence in `THIRD_PARTY.md`, and tell of it in `docs/start/examples.md`.
 5. Run `make test`. It says what is missing or does not fit, such as another size than the picture has.
 
 ## The readings

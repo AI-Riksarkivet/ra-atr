@@ -1,0 +1,46 @@
+# Export
+
+**Export** writes the page, the picked pages or the whole volume, with your corrections. You see what the file will hold
+before you save it.
+
+![The window "Export": at the left the twelve formats, at the right the page as it will be in Word](../images/export.webp){ width="936" height="664" loading=lazy }
+/// caption
+The formats stand in three groups: to read and write on, for a spreadsheet, and for other programs
+///
+
+## Word
+
+You can go on writing in the Word file: its headings and tables are Word's own. The lines of a paragraph end where they
+end on the page. In a volume every page begins on a new sheet, under its name. If a table is too wide for an upright
+sheet, that sheet lies on its side.
+
+## Excel and CSV
+
+An Excel file has the tables on sheets, and one more sheet with all the lines. If you export several pages, all their
+tables stand on one sheet, one below the other, and the first columns say which page and which table a row is from. So the
+rows of a whole ledger come into one list, which you can sort, filter and add up.
+
+If you use Excel, take the Excel file and not the CSV. Excel changes what it reads from a CSV file: `12/2` becomes a date,
+and [there is no way to turn that off](https://support.microsoft.com/en-us/excel/stop-automatically-changing-numbers-to-dates).
+In the Excel file everything stands as it was read. Only whole numbers are stored as numbers. An amount such as `1,50` is
+text, because its comma can stand for decimals or for thousands.
+
+The two CSV files are for other programs. **Tables** has the same rows and columns as the sheets with tables. **Lines** has
+a row for each line of the text, with its page, its region and how sure the model was. From a model that reads line by line
+it has the line's place on the page as well.
+
+## PDF
+
+The PDF has the pictures, with the text hidden in them, so you can search it. A search marks the word itself on the
+picture. Where a word stands is the app's estimate, so now and then a mark lies beside its word. No other format holds the
+places of single words, because it would state them as facts.
+
+If the picture of a page could not be fetched, the page has its text only, and the window says which pages those are.
+
+## The other formats
+
+- **Plain text** has only the text, line by line. **Markdown** has the headings, lists and tables too.
+- **ALTO**, **PAGE XML** and **hOCR** hold the text with its places on the picture. ALTO is for libraries and archives,
+  PAGE XML for programs such as Transkribus and eScriptorium, and hOCR is a web page.
+- **TEI** is for scholarly editions.
+- **JSON** has all that ra-atr knows about a page, for programs of your own.

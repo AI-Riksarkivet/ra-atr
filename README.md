@@ -6,37 +6,22 @@
 [![Scorecard](https://github.com/AI-Riksarkivet/ra-atr/actions/workflows/scorecard.yml/badge.svg)](https://github.com/AI-Riksarkivet/ra-atr/actions/workflows/scorecard.yml)
 
 <!-- --8<-- [start:about] -->
-Collaborative handwritten text recognition for historical documents from Sweden's National Archives (Riksarkivet). It
-reads handwriting, print and tables, in the browser or on a server with a graphics card, and shows the text beside the page
-to be checked.
+ra-atr reads old documents. It turns pictures of handwriting, print and tables into text, in the browser or on a server
+with a graphics card, and shows the text beside the page to be checked. It is made by Riksarkivet, the Swedish National
+Archives.
 <!-- --8<-- [end:about] -->
 
 ![A page of handwriting in ra-atr. Beside it stands its text, line by line, with how sure the model was of each](docs/images/page.webp)
 
-<!-- --8<-- [start:more] -->
-**Live demo**: https://huggingface.co/spaces/carpelan/lejonet
-
-| Layer | Technology |
-|-------|------------|
-| Frontend | SvelteKit 3 (Svelte 5), Tailwind CSS 4, ONNX Runtime Web |
-| Docs | Zensical |
-| CI/CD | Dagger, Docker, GitHub Actions |
-
-## Quick Start
-
-```bash
-make setup   # Install dependencies
-make dev     # Start frontend dev server at http://localhost:5173
-```
+**[Open ra-atr](https://riksarkivet-ra-atr.static.hf.space/)** in Chrome or Edge. Nothing has to be installed, and
+[Your First Page](https://AI-Riksarkivet.github.io/ra-atr/start/first-page/) shows how it works in ten minutes.
 
 ## Documentation
 
-- [Using ra-atr](https://AI-Riksarkivet.github.io/ra-atr/getting-started/using/)
-- [On your graphics card](https://AI-Riksarkivet.github.io/ra-atr/getting-started/webgpu/) — which browsers can use it, and what to do when yours does not
-- [A server that reads](https://AI-Riksarkivet.github.io/ra-atr/getting-started/server/) — set one up with vLLM, or use [other reading models](https://AI-Riksarkivet.github.io/ra-atr/getting-started/other-models/) with llama.cpp or Ollama
-- [On the desktop](https://AI-Riksarkivet.github.io/ra-atr/getting-started/desktop/)
-- [Adding a model](https://AI-Riksarkivet.github.io/ra-atr/development/adding-a-model/)
-- [Architecture](https://AI-Riksarkivet.github.io/ra-atr/architecture/)
+- [Start here](https://AI-Riksarkivet.github.io/ra-atr/start/) — for everyone: what it does, your first page, your own pages, questions
+- [Guide](https://AI-Riksarkivet.github.io/ra-atr/getting-started/using/) — each task on a page of its own
+- [Run it yourself](https://AI-Riksarkivet.github.io/ra-atr/getting-started/) — on a web server, in a Space, on the [desktop](https://AI-Riksarkivet.github.io/ra-atr/getting-started/desktop/), and with [a server that reads](https://AI-Riksarkivet.github.io/ra-atr/getting-started/server/)
+- [Architecture](https://AI-Riksarkivet.github.io/ra-atr/architecture/) and [Contributing](https://AI-Riksarkivet.github.io/ra-atr/development/contributing/) — for whoever works on the code
 
 ## Features
 
@@ -54,23 +39,18 @@ make dev     # Start frontend dev server at http://localhost:5173
 - **For everyone** — Swedish and English, light, dark and high contrast, everything by keyboard
 - **As a desktop app** — with Tauri, for Windows, macOS and Linux
 
-## HTR Pipeline
+## Start it from the repository
 
+[mise](https://mise.jdx.dev/) fetches the tools at the right versions. Without it, install [Bun](https://bun.sh/) 1.4 or
+later. The desktop app needs [Rust](https://rustup.rs/) as well.
+
+```bash
+mise install
+make setup   # Install dependencies
+make dev     # Start the app at http://localhost:5173
 ```
-Layout Detection (RTMDet) → Line Detection (YOLO) → Transcription (TrOCR or MiniCPM-OCR)
-```
 
-The **page readers** are a second way to read: one model takes the whole page and writes its text block by block, each
-block with a rectangle and a class. There are two: Swemotron-HTR for handwriting (`Gabriel/diffu-nemotron-parse-htr`) and
-Nemotron for print (`nvidia/Nemotron-3.5-Parse`). They run in the browser on WebGPU or on a server, and give no line
-positions. See
-[Frontend Architecture](https://AI-Riksarkivet.github.io/ra-atr/architecture/frontend/#the-page-readers).
-
-## Requirements
-
-- [Bun](https://bun.sh/) 1.4+ — installs, builds and tests the frontend; `mise install` fetches it and the other tools
-  ([mise](https://mise.jdx.dev/))
-- [Rust](https://rustup.rs/) — for the desktop app only
+It is built with SvelteKit 3 (Svelte 5), Tailwind CSS 4 and ONNX Runtime Web, and the desktop app with Tauri.
 
 ## Planned
 
@@ -79,4 +59,3 @@ What we intend to add, and why, is in [BACKLOG.md](https://github.com/AI-Riksark
 ## License
 
 [Apache 2.0](https://github.com/AI-Riksarkivet/ra-atr/blob/main/LICENSE). Source from elsewhere is listed in [THIRD_PARTY.md](https://github.com/AI-Riksarkivet/ra-atr/blob/main/THIRD_PARTY.md).
-<!-- --8<-- [end:more] -->

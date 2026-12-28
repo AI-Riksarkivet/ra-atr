@@ -157,7 +157,7 @@ the browsers that have them.
 ### 6. Write it down
 
 Add the model to the tables in [Configuration](../getting-started/configuration.md#model-configuration), with its licence,
-and in [Using ra-atr](../getting-started/using.md#choose-what-reads). Then run `make quality test`.
+and to those in [Choose What Reads](../guide/models.md). Then run `make quality test`.
 
 ### What the files are
 
