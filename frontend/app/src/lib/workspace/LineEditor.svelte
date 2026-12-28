@@ -122,13 +122,13 @@
 	}
 
 	const takeFocus: Attachment<HTMLTextAreaElement> = (element) => {
-		void tick().then(() => {
-			const end = element.value.length;
-			marked ??= [end, end];
-			element.focus();
-			element.setSelectionRange(...marked);
-			bringIntoView(element.closest('[role=treeitem]') ?? element);
-		});
+		const end = element.value.length;
+		marked ??= [end, end];
+		// At once, and not when the rows round it have moved: a person who types on after Tab would lose the first letters,
+		// or press the page's own keys with them.
+		element.focus({ preventScroll: true });
+		element.setSelectionRange(...marked);
+		void tick().then(() => bringIntoView(element.closest('[role=treeitem]') ?? element));
 	};
 
 	let editor: HTMLElement;
