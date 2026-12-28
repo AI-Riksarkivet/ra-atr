@@ -52,11 +52,11 @@ against. Their sources and licences are in [the folder's list](frontend/packages
 ## Example pictures
 
 `frontend/app/static/examples` holds six pages to try the app on, and a small copy of each. They were scaled down and
-saved anew for the web, but for the letter from 1882, which is as it was.
+saved anew for the web, but for the letter from 1882, which is as it was. `examples.json` beside them says what each is.
 
 | File | What it is | Terms |
 |---|---|---|
-| `letter-1882.jpg` | A letter from Monmouth. In this repository from its beginning, and an example of Riksarkivet's [htrflow_app](https://github.com/AI-Riksarkivet/htrflow_app) (`451511_1512_01.jpg`) | As this repository |
+| `letter-1882.jpg` | A letter from Monmouth. In this repository from its beginning, and an example of Riksarkivet's [htrflow_app](https://github.com/AI-Riksarkivet/htrflow_app) (`451511_1512_01.jpg`) | As this repository, Apache 2.0 |
 | `police-reports-1874.jpg` | Riksarkivet, Göteborgs poliskammare före 1900, Detektiva polisens rapportböcker, SE/GLA/12703/A II/6 (1874), picture `30002027_00008` | Public domain |
 | `moving-certificate-1773.jpg` | Riksarkivet, Kroppa kyrkoarkiv, Bilagor till flyttningslängderna t.o.m. 1967, SE/VA/13291/H II/1 (1772–1829), picture `A0062408_00006` | Public domain |
 | `royal-letter.jpg` | Riksarkivet, Kungliga arkiv, Utgångna skrivelser, SE/RA/710003/02/002/a/K 74 (1592–1625, u.å.), picture `A0073477_00025` | Public domain |

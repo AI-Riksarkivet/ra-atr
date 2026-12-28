@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import type { Size } from '@ra-atr/document';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ImageDocument } from '#lib/types.ts';
 import { EXAMPLES, EXAMPLES_ID, readingIn } from './examples.ts';
@@ -23,6 +24,42 @@ const { kept, shelf } = vi.hoisted(() => {
 vi.mock('./shelf.ts', () => ({ Shelf: { open: async () => shelf } }));
 
 const fileOf = (path: string): string => readFileSync(`static/${path}`, 'utf8');
+
+/** What a JPEG says of its own size: that stands in the head of its frame, the height first. */
+function sizeOf(file: Buffer): Size {
+	let at = 2;
+	while (![0xc0, 0xc1, 0xc2].includes(file[at + 1]!)) at += 2 + file.readUInt16BE(at + 2);
+	return { width: file.readUInt16BE(at + 7), height: file.readUInt16BE(at + 5) };
+}
+
+describe('what is told of them (static/examples/examples.json)', () => {
+	const each = EXAMPLES.map((example) => [example.name, example] as const);
+
+	it.each(each)('%s: says what it is and what to try, in both languages', (_name, example) => {
+		for (const told of [example.title, example.about, example.try])
+			for (const text of [told.en, told.sv]) expect(text).toMatch(/^\S.*\S$/);
+		for (const text of [example.about, example.try].flatMap(({ en, sv }) => [en, sv]))
+			expect(text).toMatch(/[.!?]$/);
+	});
+
+	it.each(each)('%s: has the size of its picture', (name, { size }) => {
+		expect(size).toEqual(sizeOf(readFileSync(`static/examples/${name}.jpg`)));
+	});
+
+	it.each(each)('%s: says on what terms it is here, as THIRD_PARTY.md does', (name, { terms }) => {
+		const row = readFileSync('../../THIRD_PARTY.md', 'utf8')
+			.split('\n')
+			.find((line) => line.startsWith(`| \`${name}.jpg\``));
+		expect(terms.href).toMatch(/^https:\/\//);
+		expect(row).toContain(terms.text);
+	});
+
+	it('what is to be put right was read wrongly', () => {
+		const { lines } = readingIn(fileOf('examples/letter-1882.json'));
+		const [, onThePage] = /“(.+?)”/.exec(EXAMPLES[0]!.try.en)!;
+		expect(lines[1]!.text).not.toBe(onThePage);
+	});
+});
 
 describe('what is shipped as read', () => {
 	const pages = EXAMPLES.flatMap(({ name }) => {

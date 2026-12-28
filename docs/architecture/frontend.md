@@ -753,8 +753,8 @@ themselves. Each part of the app is asked for by the page before a script import
 - `lib/i18n.svelte.ts` holds every text in English and Swedish, in one typed table.
 
 **A first visit has something to look at.** The examples (`library/examples.ts`) are a volume like any other, whose pictures
-and readings come with the app (`static/examples`). `tools/sample-reading/README.md` says how to read them anew when a
-model has changed.
+and readings come with the app (`static/examples`). `examples.json` beside them says what each page is and what to try on
+it. `tools/sample-reading/README.md` says how to add one, and how to read them anew when a model has changed.
 
 **No text is written over the page.** The picture stays readable: blocks, lines and words are framed, the text stands
 beside it, and pointing at a line or a word in one lights it in the other. What is drawn is the person's choice: regions,

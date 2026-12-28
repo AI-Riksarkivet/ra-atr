@@ -83,10 +83,7 @@ export function scanName(
 	{ name, source, pageNumber }: ImageDocument,
 	volume: Volume,
 ): string | undefined {
-	if (volume.kind === 'examples') {
-		const title = exampleTitle(pageNumber);
-		return title && t(title);
-	}
+	if (volume.kind === 'examples') return exampleTitle(pageNumber);
 	return source || isOneFile(volume) ? undefined : name;
 }
 

@@ -439,7 +439,7 @@
 	{/if}
 	<p class="sr-only" aria-live="polite">{view.said}</p>
 
-	{#if !isFull}<VolumeDetails {volume} />{/if}
+	{#if !isFull}<VolumeDetails {volume} {page} />{/if}
 </aside>
 
 {#snippet amount()}
