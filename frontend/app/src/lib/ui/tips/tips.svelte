@@ -178,7 +178,8 @@
 		}
 	}
 >
-	<Tooltip.Content role="tooltip" customAnchor={element} {side} sideOffset={6}>
+	<!-- In front of the windows and menus, which are at 50: one that comes later than this would lie over it. -->
+	<Tooltip.Content role="tooltip" class="z-60" customAnchor={element} {side} sideOffset={6}>
 		{shown?.text}
 		{#each shown?.keys ?? [] as key (key)}<Kbd>{key}</Kbd>{/each}
 	</Tooltip.Content>
