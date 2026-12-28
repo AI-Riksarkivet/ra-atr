@@ -214,10 +214,14 @@ export async function exportPages(
 	if (joined && join) return file(join(pages, name, now));
 
 	const files: Zippable = {};
+	const taken = new Set<string>();
+	/** A name as Windows and macOS compare it, where one of two files that share it would replace the other. */
+	const compared = (name: string): string => name.normalize().toLowerCase();
 	for (const page of pages) {
 		const base = fileName(pageName(page));
 		let unique = base;
-		for (let n = 2; `${unique}${extension}` in files; n++) unique = `${base}-${n}`;
+		for (let n = 2; taken.has(compared(unique)); n++) unique = `${base}-${n}`;
+		taken.add(compared(unique));
 		files[`${unique}${extension}`] = bytesOf(write(page, now));
 	}
 	return { name: `${whole}.zip`, type: 'application/zip', bytes: zipped(files, now) };

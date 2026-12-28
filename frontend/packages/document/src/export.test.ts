@@ -340,6 +340,20 @@ describe('several pages', () => {
 		expect(Object.keys(files)).toEqual(['A&B.alto.xml', 'page.alto.xml', 'page-2.alto.xml']);
 		expect(text(files['A&B.alto.xml'] ?? new Uint8Array())).toBe(written(readerPage(), 'alto'));
 	});
+	it('have names in the ZIP that are not one to Windows or macOS either', async () => {
+		// Both take capitals for small letters, and an Å for an A with a ring that is written after it.
+		const names = ['Åbo.jpg', 'åbo.jpg', 'A\u030abo.jpg', 'ÅBO-2.jpg'];
+		const { bytes } = await exportPages(
+			names.map((name) => ({ ...linePage(), name })),
+			{ format: 'alto', name: 'Volym', now: NOW },
+		);
+		expect(Object.keys(unzipSync(bytes))).toEqual([
+			'Åbo.alto.xml',
+			'åbo-2.alto.xml',
+			'A\u030abo-3.alto.xml',
+			'ÅBO-2-2.alto.xml',
+		]);
+	});
 	it('are saved also on a computer whose clock has stopped, or is ahead of its time', async () => {
 		for (const now of [new Date(0), new Date('2107-12-31T12:00:00Z'), new Date('2400-01-01')]) {
 			const { bytes } = await exportPages(pages, { format: 'alto', name: 'Volym', now });
