@@ -1,5 +1,5 @@
 <script lang="ts">
-	// What reads, on every page: where it runs, its name, and how far it is with what it does. It opens the choice of
+	// What reads, on every page: its name, what it runs on, and how far it is with what it does. It opens the choice of
 	// another. Joined to it are the way to stop a reading, which goes on whatever page is open, and for a longer one the
 	// wish to be told when it is done.
 	import { Button } from '@ui-kit/core/button';
@@ -35,9 +35,16 @@
 		if (percent !== null) return `${Math.floor(percent)} %`;
 		return ['failed', 'asking', 'away'].includes(engine.phase) ? phase : reading.howFar;
 	});
+	/** What it runs on, once that is known. */
+	const on = $derived.by((): string => {
+		if (engine.model) return engine.fit?.on ? t(`engine.on.${engine.fit.on}`) : '';
+		// A server without a name of its own is called that already.
+		const server = t('engine.server');
+		return engine.name === server ? '' : server;
+	});
 	/** All of it in words, with what is seen on the button in one piece. */
 	const said = $derived(
-		[t(engine.model ? 'engine.button.here' : 'engine.button.server'), engine.name, beside]
+		[t(engine.model ? 'engine.button.here' : 'engine.button.server'), engine.name, beside || on]
 			.filter(Boolean)
 			.join(' ') + (beside && percent === null ? '' : `: ${phase}`),
 	);
@@ -85,8 +92,13 @@
 		<span class={['max-w-48 truncate leading-normal max-sm:hidden', isReading && 'max-xl:hidden']}
 			>{engine.name}</span
 		>
-		{#if beside}<span
-				class="text-muted-foreground text-xs whitespace-nowrap tabular-nums max-sm:hidden">{beside}</span
+		<!-- Where it runs gives way to what it does. -->
+		{#if beside || on}<span
+				class={[
+					'text-muted-foreground text-xs whitespace-nowrap tabular-nums',
+					beside ? 'max-sm:hidden' : 'max-md:hidden',
+				]}
+				data-engine-on={on}>{beside || on}</span
 			>{/if}
 		<ChevronDown data-icon="inline-end" class="text-muted-foreground -mx-0.5" />
 	</Button>

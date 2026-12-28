@@ -524,13 +524,13 @@ const translations = {
 	// Where the text is kept
 	'kept.here': { en: 'Kept on this computer', sv: 'Sparas på den här datorn' },
 	'kept.here.why': {
-		en: 'The browser can clear it by itself: when the disk is full, and Safari after a week without a visit. Save the whole volume, from its menu, to have it elsewhere too.',
-		sv: 'Webbläsaren kan rensa det på egen hand: när disken är full, och Safari efter en vecka utan besök. Spara hela volymen, från dess meny, för att ha den på fler ställen.',
+		en: 'The browser can clear it by itself: when the disk is full, and Safari after a week without a visit. Save the whole volume to have it elsewhere too.',
+		sv: 'Webbläsaren kan rensa det på egen hand: när disken är full, och Safari efter en vecka utan besök. Spara hela volymen för att ha den på fler ställen.',
 	},
 	'kept.hereOnly': { en: 'Kept on this computer only', sv: 'Sparas bara på den här datorn' },
 	'kept.hereOnly.why': {
-		en: 'The server keeps lines, and has no place for regions with their kinds. Save the whole volume, from its menu, to have it elsewhere too.',
-		sv: 'Servern sparar rader, och har ingen plats för regioner med sina typer. Spara hela volymen, från dess meny, för att ha den på fler ställen.',
+		en: 'The server keeps lines, and has no place for regions with their kinds. Save the whole volume to have it elsewhere too.',
+		sv: 'Servern sparar rader, och har ingen plats för regioner med sina typer. Spara hela volymen för att ha den på fler ställen.',
 	},
 	'kept.there': { en: 'Kept on the server', sv: 'Sparas på servern' },
 	'kept.saving': { en: 'Saving', sv: 'Sparar' },
@@ -800,6 +800,9 @@ const translations = {
 	'engine.kept': { en: 'Downloaded', sv: 'Nedladdad' },
 	'engine.former': { en: 'New version, {size}', sv: 'Ny version, {size}' },
 	'engine.server': { en: 'Server', sv: 'Server' },
+	'engine.on.card': { en: 'WebGPU', sv: 'WebGPU' },
+	'engine.on.builtIn': { en: 'WebGPU', sv: 'WebGPU' },
+	'engine.on.processor': { en: 'Processor', sv: 'Processor' },
 	'engine.connect': { en: 'Connect', sv: 'Anslut' },
 	'engine.connecting': { en: 'Connecting to the server', sv: 'Ansluter till servern' },
 	'engine.start': { en: 'Start', sv: 'Starta' },

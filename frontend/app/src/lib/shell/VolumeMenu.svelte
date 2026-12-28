@@ -1,15 +1,17 @@
 <script lang="ts">
-	// Beside the open volume's name: the other volumes to go to, and what can be done with this one.
+	// Beside the open volume's name: the other volumes to go to, what can be done with this one, and where it is kept.
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { Button } from '@ui-kit/core/button';
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
+	import { StatusMark } from '@ui-kit/core/status-mark';
 	import { ChevronsUpDown } from '@lucide/svelte';
 	import { volumePath } from '#lib/addresses.ts';
 	import { amountOf } from '#lib/amounts.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { library, titleOf, type Volume } from '#lib/library/library.svelte.ts';
+	import { keptInWords } from './kept-in-words.ts';
 	import VolumeIcon from './VolumeIcon.svelte';
 	import VolumeItems from './VolumeItems.svelte';
 
@@ -23,6 +25,7 @@
 			.toReversed()
 			.slice(0, NEAR),
 	);
+	const kept = $derived(keptInWords(volume));
 </script>
 
 <DropdownMenu.Root>
@@ -53,5 +56,15 @@
 			<DropdownMenu.Separator />
 		{/if}
 		<VolumeItems {volume} />
+		<DropdownMenu.Separator />
+		<div
+			class="text-muted-foreground flex max-w-72 items-start gap-2 px-2 py-1.5 text-xs"
+			data-kept
+		>
+			<StatusMark tone={kept.tone} class="mx-1 mt-1" />
+			<span class="flex flex-col gap-1 text-pretty"
+				><span class="text-foreground">{kept.words}</span>{kept.why ?? ''}</span
+			>
+		</div>
 	</DropdownMenu.Content>
 </DropdownMenu.Root>
