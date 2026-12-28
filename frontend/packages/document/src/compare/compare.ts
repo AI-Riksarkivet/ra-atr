@@ -223,6 +223,9 @@ function linesFor(
 	return lines;
 }
 
+/** The cells of a table's row that are empty, in what stands before its first word or after its last. */
+const emptyCells = (blank: string): string => blank.replace(/[^\t]+/g, '');
+
 /** Words of the other text, as they are written there. */
 function written(
 	places: readonly number[],
@@ -235,13 +238,17 @@ function written(
 	for (const [i, at] of places.entries()) {
 		const { line, range } = words[at]!;
 		const before = words[at - 1];
+		const its = lines[line]!;
 		// Between two cells of a table there is a tab.
 		const isNext = places[i - 1] === at - 1 && before?.line === line;
-		if (i > 0) text += isNext ? lines[line]!.slice(before.range[1], range[0]) : ' ';
-		const letters = marks.get(at)?.map((its) => shifted(its, text.length));
+		if (i > 0) text += isNext ? its.slice(before.range[1], range[0]) : ' ';
+		else if (before?.line !== line) text = emptyCells(its.slice(0, range[0]));
+		const letters = marks.get(at)?.map((each) => shifted(each, text.length));
 		const from = text.length;
-		text += lines[line]!.slice(...range);
+		text += its.slice(...range);
 		if (letters) apart.push({ range: [from, text.length], letters });
+		if (i === places.length - 1 && words[at + 1]?.line !== line)
+			text += emptyCells(its.slice(range[1]));
 	}
 	return { text, apart, lines: [...new Set(places.map((at) => words[at]!.line))] };
 }

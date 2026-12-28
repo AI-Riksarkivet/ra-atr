@@ -207,6 +207,24 @@ describe('tables', () => {
 	it('are the same as their rows written without cells', () => {
 		expect(compare(['Mjöl\t12\t3 50'], ['Mjöl  12 3 50']).lines[0]!.isSame).toBe(true);
 	});
+
+	it('have the empty cells before the first word of a row and after its last', () => {
+		const row = '\tAntal\tSumma\t\t';
+		const { lines, shown } = compare(
+			['Räkning', row, row],
+			['Räkning', row, '\tAntal\tSkilling\t'],
+		);
+		expect(lines[1]).toMatchObject({ isSame: true, other: { text: row } });
+		expect(shown.slice(2)).toEqual(['\tAntal\t[Summa]\t\t', '  > \tAntal\t[Skilling]\t']);
+		// But no empty cell where the row has words that stand beside another line, nor between two rows.
+		const cut = compare(['Råg\t12', 'Korn\t7'], ['Råg\t12\tKorn\t7']).lines;
+		expect(cut.map(({ other }) => other.text)).toEqual(['Råg\t12', 'Korn\t7']);
+		const joined = compare(['Råg\t12\tKorn\t7'], ['\tRåg\t12\t', '\tKorn\t7\t']).lines;
+		expect(joined.map(({ other }) => other.text)).toEqual(['\tRåg\t12 Korn\t7\t']);
+		// Without them it is another row, whose words stand in other cells.
+		const moved = compare([row], ['Antal\tSumma\t\t']).lines[0]!;
+		expect(moved).toMatchObject({ isSame: false, other: { text: 'Antal\tSumma\t\t' } });
+	});
 });
 
 it('counts as the plain way does, however the two are cut into lines', () => {
