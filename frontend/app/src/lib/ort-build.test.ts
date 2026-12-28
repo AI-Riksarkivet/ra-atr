@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FOR_THE_PROCESSOR, ortFiles } from './ort-build.ts';
+import { buildsFor, FOR_THE_PROCESSOR, ortFiles } from './ort-build.ts';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -45,6 +45,34 @@ describe('ortFiles, for the models that only the processor works on', () => {
 			mjs: '/ort/1/ort-wasm-simd-threaded.mjs',
 			wasm: '/ort/1/ort-wasm-simd-threaded.wasm',
 		});
+	});
+});
+
+describe('buildsFor', () => {
+	const edge = ['Not A Brand', 'Chromium', 'Microsoft Edge'];
+	const all = ['', '.asyncify', '.jspi'].map((build) => `ort-wasm-simd-threaded${build}`);
+
+	it.each([
+		['windows', edge],
+		['darwin', undefined],
+		['linux', undefined],
+	])('gives the desktop app what its window on %s asks for, old or new', (system, brands) => {
+		const brought = buildsFor(system).map((build) => `/ort/1/${build}.wasm`);
+		for (const waits of [false, true]) {
+			browser(brands, waits);
+			expect(brought).toContain(ortFiles('/ort/1/').wasm);
+			expect(brought).toContain(ortFiles('/ort/1/', FOR_THE_PROCESSOR).wasm);
+		}
+	});
+
+	it('leaves out what a window that is no Chromium would never ask for', () => {
+		expect(buildsFor('darwin')).toEqual(all.slice(0, 2));
+		expect(buildsFor('linux')).toEqual(all.slice(0, 2));
+		expect(buildsFor('windows')).toEqual(all);
+	});
+
+	it('gives a site all of them, as any browser may open it', () => {
+		expect(buildsFor(undefined)).toEqual(all);
 	});
 });
 

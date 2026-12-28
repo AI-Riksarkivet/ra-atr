@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildsFor } from '../src/lib/ort-build.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -24,11 +25,14 @@ function copy(name, packageName, files) {
 //              and lines, and the one that reads lines with a TrOCR model
 //   .jspi      for the graphics card: the MiniCPM-OCR worker and the page reader's worker, in Chrome and Edge
 //   .asyncify  the same for the browsers in which that one was not tried (src/lib/ort-build.ts)
+// Tauri tells its build commands for which system the desktop app is. An app that is only tried takes its pages from the
+// development server, which a browser may open too.
+const { TAURI_ENV_PLATFORM: system, TAURI_ENV_DEBUG: isTried } = process.env;
 copy(
 	'ort',
 	'onnxruntime-web',
-	['', '.asyncify', '.jspi'].flatMap((build) =>
-		['mjs', 'wasm'].map((ending) => [`dist/ort-wasm-simd-threaded${build}.${ending}`]),
+	buildsFor(isTried ? undefined : system).flatMap((build) =>
+		['mjs', 'wasm'].map((ending) => [`dist/${build}.${ending}`]),
 	),
 );
 

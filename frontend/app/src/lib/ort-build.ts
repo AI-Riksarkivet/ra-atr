@@ -1,6 +1,21 @@
+/** The build of the ONNX Runtime that knows no graphics card: `onnxruntime-web/wasm` asks for this one, and only for it. */
+export const FOR_THE_PROCESSOR = 'ort-wasm-simd-threaded';
+const WITH_ASYNCIFY = `${FOR_THE_PROCESSOR}.asyncify`;
+const WITH_JSPI = `${FOR_THE_PROCESSOR}.jspi`;
+
 /**
- * The build of the ONNX Runtime that works on the graphics card, of the two that scripts/copy-runtimes.mjs puts on
- * this site.
+ * The builds that scripts/copy-runtimes.mjs puts on this site, or into the desktop app for the `system` that Tauri
+ * names. The app's window is a Chromium on Windows only: elsewhere it would never ask for the one with JSPI, which is a
+ * tenth of the whole program.
+ */
+export const buildsFor = (system: string | undefined): string[] => [
+	FOR_THE_PROCESSOR,
+	WITH_ASYNCIFY,
+	...(system === 'darwin' || system === 'linux' ? [] : [WITH_JSPI]),
+];
+
+/**
+ * The build that works on the graphics card, of the two that there are.
  *
  * Its WebAssembly has to wait for the card. In one build the browser does the waiting (JSPI, JavaScript Promise
  * Integration). The code of the other is made so that it can leave itself in the middle and find back (Asyncify), which
@@ -14,11 +29,8 @@ export function ortBuild(): string {
 		userAgentData?: { brands: readonly { brand: string }[] };
 	};
 	const isChromium = userAgentData?.brands.some(({ brand }) => brand === 'Chromium');
-	return `ort-wasm-simd-threaded.${isChromium && 'Suspending' in WebAssembly ? 'jspi' : 'asyncify'}`;
+	return isChromium && 'Suspending' in WebAssembly ? WITH_JSPI : WITH_ASYNCIFY;
 }
-
-/** The build that knows no graphics card: `onnxruntime-web/wasm` asks for this one, and only for it. */
-export const FOR_THE_PROCESSOR = 'ort-wasm-simd-threaded';
 
 /**
  * Where the files of a build are, in the folder `base`, for `ort.env.wasm.wasmPaths`. The script that asks for those of

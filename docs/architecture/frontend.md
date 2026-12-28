@@ -717,7 +717,8 @@ ONNX Runtime and pdf.js fetch parts of themselves while they run. They get them 
 second time.
 
 There are three builds of the runtime, and a visitor fetches one: the plain one for the line models, and for the models on
-the graphics card one of the two with WebGPU, the smaller one in Chrome and Edge (`lib/ort-build.ts`).
+the graphics card one of the two with WebGPU, the smaller one in Chrome and Edge (`lib/ort-build.ts`). The desktop app on
+Linux and macOS leaves that one out, because its window cannot run it.
 
 A web server in front of the site has to do three things, as the image's does (`.docker/nginx.conf`, which the chart
 repeats in its `configmap.yaml`):
