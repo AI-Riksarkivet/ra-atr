@@ -34,6 +34,13 @@ tauri-plugin-window-state = "2.5.1"
 gtk = "0.19.0"
 webkit2gtk = { version = "3.1.0", features = ["v2_20"] }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+# How much memory the computer has: in the version that Tauri has.
+objc2-foundation = { version = "0.3.2", default-features = false, features = [
+	"std",
+	"NSProcessInfo",
+] }
+
 [profile.release]
 strip = true
 lto = "thin"

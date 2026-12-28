@@ -1,10 +1,11 @@
 {
 	"$schema": "../gen/schemas/desktop-schema.json",
 	"identifier": "main",
-	"description": "What the app may ask of the computer: where to save a file and which folder to open, to write that file and read that folder and what is dropped on the window, to print, to show everything larger, to tell a person in another window that a reading is done and how far it is, to close its window once the person was asked, and to open a link in the person's browser.",
+	"description": "What the app may ask of the computer: where to save a file and which folder to open, to write that file and read that folder and what is dropped on the window, to print, to show everything larger, to tell a person in another window that a reading is done and how far it is, to close its window once the person was asked, to hear how much memory there is, and to open a link in the person's browser.",
 	"windows": ["main"],
 	"permissions": [
 		"allow-ask-before-closing",
+		"allow-computer-memory",
 		"core:event:allow-listen",
 		"core:event:allow-unlisten",
 		"core:path:allow-basename",

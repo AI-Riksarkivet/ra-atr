@@ -2,12 +2,13 @@
  * How well the models go with this computer, told before one of them is downloaded: as far as a browser lets a page know.
  * It says neither how fast the graphics card is nor how much memory that has.
  */
+import { memoryHere } from '#lib/memory.ts';
 import { graphics, type Graphics, type NoGraphics } from '#lib/webgpu.ts';
 import type { BrowserEngine } from './engines.ts';
 
 export interface Computer {
 	graphics: Graphics | NoGraphics;
-	/** Its memory in GB, in the browser's coarse steps (2, 4, 8, 16, 32); null where the browser does not say. */
+	/** Its memory in GB (`memory.ts`); null where nobody says. */
 	memory: number | null;
 	/** An iPhone or an iPad, where a page that takes more than a part of the memory is ended. */
 	isPhone: boolean;
@@ -15,10 +16,10 @@ export interface Computer {
 
 export async function thisComputer(): Promise<Computer> {
 	const { userAgent, maxTouchPoints } = navigator;
-	const { deviceMemory = null } = navigator as { deviceMemory?: number };
 	// An iPad says that it is a Mac, which has no screen to touch.
 	const isPhone = /iPhone|iPad/.test(userAgent) || (/Mac/.test(userAgent) && maxTouchPoints > 1);
-	return { graphics: await graphics(), memory: deviceMemory, isPhone };
+	const [card, memory] = await Promise.all([graphics(), memoryHere()]);
+	return { graphics: card, memory, isPhone };
 }
 
 /** `memory`: the computer has little; `phone`: it gives a page little. The others: no graphics card, and why. */

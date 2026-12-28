@@ -64,7 +64,7 @@ A folder may be larger than the computer's memory: the app reads its files one a
 scans (8.5 GB) went the same way with 4 GB of memory. What was copied is there when the app is started again, even if it
 was killed.
 
-While Swemotron-HTR reads, the app takes about 6 GB of memory.
+While Swemotron-HTR reads, the app takes about 5 GB of memory.
 
 The models are files in `~/.local/share/se.riksarkivet.ra-atr/models`. Copied to the same place on another computer, they
 are read there without a download, also where there is no internet.
@@ -167,6 +167,8 @@ trial on each system. It does so by hand, for a tag, and when the desktop app's 
 - A model computes in several threads. On Windows these never get their script from the app's own files
   ([Tauri's issue](https://github.com/tauri-apps/tauri/issues/15755)), so there the runtime is handed it as a blob
   (`frontend/app/src/lib/ort-build.ts`).
+- The list of models says so if the computer has little memory. Chrome and Edge tell a page how much there is, but WebKit
+  does not, so on Linux and macOS the app asks the system (`frontend/app/src-tauri/src/memory.rs`).
 - If the page's process ends, as when a model needs more memory than the computer has, the page is loaded again on Linux
   and macOS, with everything that was kept.
 - `frontend/app/src/lib/computer.ts` holds what the window has to ask the computer for, `notify.ts` its notifications, and

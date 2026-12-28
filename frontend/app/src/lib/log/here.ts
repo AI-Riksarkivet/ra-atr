@@ -5,6 +5,7 @@ import type { EngineId } from '#lib/engine/engines.ts';
 import type { Place } from '#lib/engine/fit.ts';
 import { getLocale } from '#lib/i18n.svelte.ts';
 import { library } from '#lib/library/library.svelte.ts';
+import { memoryHere } from '#lib/memory.ts';
 import { versionText } from '#lib/version.ts';
 import { adapterOf } from '#lib/webgpu.ts';
 
@@ -25,7 +26,7 @@ export async function aboutHere(): Promise<Here> {
 		['ra-atr', `${versionText}, ${placed}`],
 		['Browser', navigator.userAgent],
 		['Graphics', await graphicsHere()],
-		['Computer', computerHere()],
+		['Computer', await computerHere()],
 		['Reads with', reader()],
 		['Window', `${innerWidth} × ${innerHeight} at ${devicePixelRatio}×, ${getLocale()}`],
 		['Pages', keeps ? 'kept in this browser' : 'not kept: this browser stores nothing'],
@@ -47,9 +48,10 @@ async function graphicsHere(): Promise<string> {
 	return `${name}, ${has.length > 0 ? `with ${has.join(' and ')}` : 'without shader-f16'}, buffers up to ${buffer} MB`;
 }
 
-function computerHere(): string {
-	const { deviceMemory, hardwareConcurrency } = navigator as Navigator & { deviceMemory?: number };
-	const memory = deviceMemory ? `at least ${deviceMemory} GB of memory` : 'memory not told';
+async function computerHere(): Promise<string> {
+	const { hardwareConcurrency } = navigator;
+	const gigabytes = await memoryHere();
+	const memory = gigabytes ? `at least ${gigabytes} GB of memory` : 'memory not told';
 	const isShared = typeof SharedArrayBuffer !== 'undefined';
 	return `${memory}, ${hardwareConcurrency} threads${isShared ? '' : ', of which a page gets one'}`;
 }

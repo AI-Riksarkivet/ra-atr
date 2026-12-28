@@ -2567,6 +2567,7 @@ name = "ra-atr"
 version = "0.1.0"
 dependencies = [
  "gtk",
+ "objc2-foundation",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",

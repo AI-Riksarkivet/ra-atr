@@ -5,6 +5,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod closing;
+mod memory;
 #[cfg(target_os = "linux")]
 mod models;
 mod window;
@@ -25,7 +26,10 @@ fn main() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![closing::ask_before_closing])
+        .invoke_handler(tauri::generate_handler![
+            closing::ask_before_closing,
+            memory::computer_memory
+        ])
         .setup(window::open);
     // It listens only where TAURI_WEBDRIVER_PORT is set, and on this computer only.
     #[cfg(feature = "trial")]
