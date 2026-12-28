@@ -57,7 +57,6 @@
 	import type { ShownBlock, TextView } from './text-view.svelte.ts';
 	import TextFilterPanel from './TextFilterPanel.svelte';
 	import Versions from './Versions.svelte';
-	import VolumeDetails from './VolumeDetails.svelte';
 
 	let {
 		volume,
@@ -440,8 +439,6 @@
 		{@render readText()}
 	{/if}
 	<p class="sr-only" aria-live="polite">{view.said}</p>
-
-	{#if !isFull}<VolumeDetails {volume} {page} />{/if}
 </aside>
 
 {#snippet amount()}

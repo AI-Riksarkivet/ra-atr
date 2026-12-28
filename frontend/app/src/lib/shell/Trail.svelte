@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Where the person is: the volumes, the one that is open, the page of it. What stands before the last leads back up,
-	// and the menu beside the volume's name leads to the others.
+	// and the menu beside the volume's name leads to the others. The last has a button that tells what it is.
 	import { page as visited } from '$app/state';
 	import { resolve } from '$app/paths';
 	import * as Breadcrumb from '@ui-kit/core/breadcrumb';
@@ -11,6 +11,7 @@
 	import { opened } from '#lib/opened.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
+	import AboutOpened from './AboutOpened.svelte';
 	import VolumeMenu from './VolumeMenu.svelte';
 
 	const volume = $derived(opened.volume);
@@ -49,16 +50,18 @@
 					<Breadcrumb.Page class="max-w-80 font-medium">{titleOf(volume)}</Breadcrumb.Page>
 				{/if}
 				<VolumeMenu {volume} />
+				{#if !page}<AboutOpened {volume} page={opened.page} />{/if}
 			</Breadcrumb.Item>
 			{#if page}
 				<Breadcrumb.Separator />
-				<Breadcrumb.Item class="shrink-0">
+				<Breadcrumb.Item class="shrink-0 gap-0.5">
 					<!-- Which side of the scan it is stands in the page field, and is to be seen in the strip. -->
 					<Breadcrumb.Page class="font-medium tabular-nums"
 						><span aria-hidden="true">{t('page.number', { n: page.pageNumber })}</span><span
 							class="sr-only">{t('page.number', { n: numberOf(page) })}</span
 						></Breadcrumb.Page
 					>
+					<AboutOpened {volume} {page} />
 				</Breadcrumb.Item>
 			{/if}
 		{/if}

@@ -38,7 +38,6 @@
 	import ScanTile from './ScanTile.svelte';
 	import SimilarWords from './SimilarWords.svelte';
 	import TextRanges from './TextRanges.svelte';
-	import VolumeDetails from './VolumeDetails.svelte';
 
 	let { volume }: { volume: Volume } = $props();
 
@@ -322,8 +321,6 @@
 				look.columns = null;
 				return true;
 			default:
-				// What is told of the volume is moved up and down with them.
-				if ((target as Element).closest('[data-details]')) return false;
 				void go(pressed);
 				return true;
 		}
@@ -558,7 +555,6 @@
 			{/if}
 			<SimilarWords bind:query={gallery.query} {finds} />
 		</div>
-		<VolumeDetails {volume} />
 	</div>
 	{#if arranging}
 		{const page = $derived(arranging)}

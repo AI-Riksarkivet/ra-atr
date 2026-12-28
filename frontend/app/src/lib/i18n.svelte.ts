@@ -520,6 +520,9 @@ const translations = {
 	'details.series': { en: 'Series', sv: 'Serie' },
 	'details.description': { en: 'Description', sv: 'Beskrivning' },
 	'details.source': { en: 'At Riksarkivet', sv: 'Hos Riksarkivet' },
+	'details.file': { en: 'File', sv: 'Fil' },
+	'details.size': { en: 'Size', sv: 'Storlek' },
+	'details.pixels': { en: '{width} × {height} pixels', sv: '{width} × {height} pixlar' },
 
 	// Where the text is kept
 	'kept.here': { en: 'Kept on this computer', sv: 'Sparas på den här datorn' },
