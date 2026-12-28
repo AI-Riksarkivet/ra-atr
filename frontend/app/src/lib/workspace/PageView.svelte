@@ -103,8 +103,10 @@
 		const late = new Promise((resolve) => setTimeout(resolve, PATIENCE));
 		await Promise.race([scans.see(shown, 'awaited'), late]);
 		await library.show(shown);
+		// Another page is open by now, or none: the volume can have been removed meanwhile, in another window too.
+		if (page !== shown) return;
 		const next = volume.pages[at + 1];
-		if (!next || page !== shown) return;
+		if (!next) return;
 		await scans.see(next);
 		await library.picture(next);
 	}
