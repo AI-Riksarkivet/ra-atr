@@ -463,8 +463,9 @@ unsure. How far to trust it was measured, and the numbers are in that file: Swem
 says, Swedish Lion 2024 less often.
 
 What a person has corrected or found right has no certainty any more. In a table that goes cell by cell: the words of a
-corrected cell lose theirs, the other cells of the row keep their doubts, and the row counts as seen to once none is left
-(`isSeen` in `@ra-atr/document`, `library/table-rows.ts`).
+corrected cell lose theirs, the other cells of the row keep their doubts, and the row counts as seen to once none is
+left (`isSeen` in `@ra-atr/document`, `library/table-rows.ts`). The average of a region or a page leaves out what a
+person has seen to (`certaintyOver`): with it, the average would say more of their work than of the model.
 
 ## From a scan to its pages
 
@@ -821,6 +822,13 @@ its own sign for that.
 
 On the full screen (`FullComparison.svelte`) the page becomes a small map (`CompareMap.svelte`), and every line that
 differs has its piece of the page above it, all of them in one scale.
+
+**The second text comes from the dialog that chooses a model** (`shell/EngineDialog.svelte`). It can be opened for a
+page (`engineDialog.show(page)`), and then it has the chosen model read that page. A model that has read the page
+already cannot be taken: it would say the same again (`isAsReadBy` in `engine/page-status.ts`).
+
+**A line that is taken from the other text is a corrected line** that also has the name of that text (`takenFrom`). It
+loses the name when a person writes something else in it.
 
 **The readings of a volume are measured** in a window of its own (`accuracy/Accuracy.svelte`). `accuracy/texts.ts` says
 which texts each page has and which of them can serve as the ground truth, `accuracy/measure.ts` compares them with

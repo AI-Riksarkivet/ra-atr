@@ -467,15 +467,22 @@ def marks_lines(camera: Camera) -> None:
     camera.piece("lines")
 
 
-@shot(needs=("models",))
+@shot(needs=("models", "card"))
 def compare(camera: Camera) -> None:
-    """The letter as two models have read it: beside the page, on the full screen, and in the list of its texts."""
-    camera.choose("swedish-lion")
+    """The letter as two models have read it: the choice of the second, then both texts beside the page, on the full screen,
+    and in the list of its texts."""
     camera.example("1")
-    camera.click("[role=toolbar] [data-action=transcribe]")
-    kept = camera.page.locator("[data-sonner-toast]", has_text="The former text is kept")
-    kept.wait_for(timeout=600_000)
-    kept.get_by_role("button", name="Compare").click()
+    camera.click("[data-text-as=compare]")
+    camera.click("[data-compare-none] [data-action=read-otherwise]")
+    camera.click('label:has([data-engine-choice="swedish-lion"])')
+    # High enough for the title too: the list has moved to the model that is chosen.
+    camera.page.set_viewport_size({**WINDOW, "height": 800})
+    camera.page.locator("[role=dialog] .overflow-y-auto").evaluate("list => list.scrollTo(0, 0)")
+    camera.settle()
+    camera.dialog(part="with")
+    camera.page.set_viewport_size(WINDOW)
+    camera.click("[data-action=read-with]")
+    camera.page.locator("[data-compare]").wait_for(timeout=600_000)
     # As much room for the text as there is: the two stand beside each other then.
     camera.page.locator("[data-divider=after]").press("End")
     camera.click("[data-pair]:has-text('erhållit')")

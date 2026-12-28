@@ -73,7 +73,8 @@ The blue line is where the scan is cut. Pull it to the fold, and the two pages b
 ## Choose what reads
 
 The button at the top right names the model that reads, shows whether it runs on this computer or on a server, and opens
-the choice.
+the choice. While a page is being read, no other model can be chosen: wait until it is done, or press **Stop the
+reading** there.
 
 ![The dialog "Read with": a list of models with what each is for, how large it is, and a button to download it](../images/read-with.webp){ width="616" height="652" loading=lazy }
 /// caption
@@ -107,8 +108,8 @@ closed, and Chrome's already after some ten minutes without use.
 ## Read
 
 **Read the page** (++ctrl+enter++) reads the page you see. The arrow beside it has the rest: all pages of the volume, or
-another model. The text appears while it is written. If Swemotron-HTR or Nemotron runs on your graphics card, the page also
-lights up where the model is looking. **Stop** keeps what is written so far.
+**Read with another model** for this page. The text appears while it is written. If Swemotron-HTR or Nemotron runs on
+your graphics card, the page also lights up where the model is looking. **Stop** keeps what is written so far.
 
 ![A letter with a yellow light on three of its lines. Beside it stand the first lines of its text](../images/reading.webp){ width="1080" height="680" loading=lazy }
 /// caption
@@ -249,8 +250,9 @@ The page says *zink* in line 20 too, but the model read *zing*. Only `zink~` fin
 
 The words that the model was unsure of are underlined, and a dot marks the lines with such words. The percentages on the
 right say how sure it was, its **confidence**: each line has the average of its words, and the region's row above them
-the average of all its words. That is the model's own opinion. It does not say how much is right, and a sure word can be
-wrong. Some servers do not send it, and then it is not known.
+that of the whole region, without the lines that you have corrected or checked. Once you have seen to all of them, it
+says **checked** there. The confidence is the model's own opinion. It does not say how much is right, and a sure word
+can be wrong. Some servers do not send it, and then it is not known.
 
 **Filter** narrows the text down to unsure lines, corrected ones, or kinds of region. It can also go by the confidence
 and the length of each line.
@@ -339,9 +341,16 @@ A line that a line model has found has a frame of its own, and can be changed in
 
 ## Compare two texts of a page
 
-When a page is read again, its former text is kept as a *version* of the page. So you can let another model try a page,
-and see which of the two did better. A notice says when the page is done, and **Compare** in it shows both texts. Later you
-find **Compare** (:lucide-columns-2:) above the text, beside **Lines** and **Running text**. A text that you
+**Compare** (:lucide-columns-2:) above the text, beside **Lines** and **Running text**, shows two texts of a page beside
+each other. If the page has been read once, there is only one. Then you choose **Read with another model** there:
+
+![The dialog "Read this page with". "Swedish Lion 2024" is chosen in the list of models, and the button below says "Read with Swedish Lion 2024"](../images/compare-with.webp){ width="616" height="760" loading=lazy }
+/// caption
+The model that you choose reads the page at once, and stays chosen for the next pages
+///
+
+The text that was there is kept as a *version* of the page, and as soon as the model is done, the two stand beside each
+other. **Read again** keeps the former text too: a notice says so, and **Compare** in it shows both. A text that you
 [import](#import-a-transcription) can be compared in the same way.
 
 ![A letter with some of its words marked. Beside it stand its lines in two columns, under "Swedish Lion 2024" and "Swemotron-HTR", with the letters that differ marked in both](../images/compare.webp){ width="1080" height="680" loading=lazy }
@@ -361,8 +370,12 @@ Above the chosen line stands what is written on the page, which shows who is rig
 - The bin removes a line that only the page has.
 - ++e++ opens the line of the page, if neither is right.
 
-A green check marks the lines that have become the same, and Undo takes each step back. **Use this text**, or just **Use**
-where there is little room, puts the whole other text on the page and keeps the one that was there in its place.
+A green check marks the lines that have become the same, and Undo takes each step back. A blue dot at the end of a line
+says that you have corrected it, or taken it from another text. Point at the dot, and it says from which. How many such
+lines a text has stands below its name.
+
+**Use this text**, or just **Use** where there is little room, puts the whole other text on the page and keeps the one
+that was there in its place.
 
 If the window is narrow, the two texts stand one under the other. Pull the edge between the page and its text to give them
 more room, or give them the whole screen.
@@ -384,9 +397,9 @@ Press on the small page to go to a line. ++arrow-right++ goes on to the next pag
 
 The button above the text names the model that has read it, and opens the list of the page's texts: which model read each
 of them and when, how many lines it has, and how many of these you have corrected or checked. There you can compare one
-with the text on the page, put it there, or remove it.
+with the text on the page, put it there, or remove it. The last two entries add another text.
 
-![The list says "Swedish Lion 2024, on the page", below it "Swemotron-HTR" with the buttons "Compare" and "Use" and a bin, and last "Import a transcription"](../images/compare-texts.webp){ width="456" height="218" loading=lazy }
+![The list says "Swedish Lion 2024, on the page", below it "Swemotron-HTR" with the buttons "Compare" and "Use" and a bin, and last "Read with another model" and "Import a transcription"](../images/compare-texts.webp){ width="456" height="252" loading=lazy }
 /// caption
 The letter has two texts. The first is the one on the page
 ///
