@@ -249,8 +249,8 @@
 			content: picture,
 			usual: ({ height }) => 0.4 * height,
 			least: 96,
-			label: t('table.page.height'),
-			show: t('table.page.show'),
+			label: t('panes.page.height'),
+			show: t('panes.page.show'),
 		}}
 		after={null}
 		wording={{ size: (n) => t('panes.pixels', { n }), shut: t('panes.shut') }}

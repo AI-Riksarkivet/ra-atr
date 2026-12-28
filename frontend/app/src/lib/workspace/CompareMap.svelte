@@ -62,7 +62,7 @@
 	data-compare-map
 >
 	<p
-		class={['text-muted-foreground px-1 text-xs font-medium', !view.compared && 'invisible']}
+		class={['text-muted-foreground px-1 text-xs font-medium', !view.compared?.count && 'invisible']}
 		aria-hidden="true"
 	>
 		{t('compare.map')}

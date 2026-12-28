@@ -397,6 +397,9 @@ The small page at the left shows where the differences are. The bright part of i
 
 Press on the small page to go to a line. ++arrow-right++ goes on to the next page, and ++esc++ leads back.
 
+Not every model says where on the page its text stands. Nothing can be marked then, so the page itself has half of the
+window, to be enlarged and moved as usual.
+
 ### All texts of a page
 
 The button above the text names the model that has read it, and opens the list of the page's texts: which model read each

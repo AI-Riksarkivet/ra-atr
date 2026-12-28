@@ -1297,6 +1297,9 @@ const translations = {
 	'strip.label': { en: 'The volume’s pages', sv: 'Volymens sidor' },
 	'panes.pages.width': { en: 'Width of the pages', sv: 'Sidornas bredd' },
 	'panes.pages.show': { en: 'Show the pages', sv: 'Visa sidorna' },
+	'panes.page.width': { en: 'Width of the page', sv: 'Sidans bredd' },
+	'panes.page.height': { en: 'Height of the page', sv: 'Sidans höjd' },
+	'panes.page.show': { en: 'Show the page', sv: 'Visa sidan' },
 	'panes.text.width': { en: 'Width of the text', sv: 'Textens bredd' },
 	'panes.text.height': { en: 'Height of the text', sv: 'Textens höjd' },
 	'panes.text.show': { en: 'Show the text', sv: 'Visa texten' },
@@ -1728,8 +1731,6 @@ const translations = {
 		en: 'The reading is under way. No table has come yet.',
 		sv: 'Läsningen pågår. Ingen tabell har kommit än.',
 	},
-	'table.page.height': { en: 'Height of the page', sv: 'Sidans höjd' },
-	'table.page.show': { en: 'Show the page', sv: 'Visa sidan' },
 	'line.sure': {
 		en: 'The model was {n} % sure of this line. That is its own opinion, not a measured error rate.',
 		sv: 'Modellen var {n} % säker på raden. Det är dess egen uppfattning, inte en uppmätt felfrekvens.',

@@ -83,6 +83,8 @@
 	const at = $derived(volume.pages.findIndex(({ id }) => id === page.id));
 	const status = $derived(reading.stepOf(page));
 	const arrangeable = $derived(isArrangeable(page));
+	/** Beside two texts that have the window to themselves, or over such a table, the page is only looked at. */
+	const tool = $derived(comparing.isFull || largeTable.isOn ? 'hand' : look.tool);
 
 	const hasCards = $derived(!narrow.current && volume.pages.length > 1);
 	/** How wide the cards of the volume's pages are to begin with. */
@@ -331,7 +333,7 @@
 				only={look.bare || largeTable.isOn ? null : view.only}
 				found={largeTable.isOn && view.isCompared ? [] : view.found}
 				looked={look.bare ? [] : reading.lookedOn(page)}
-				tool={look.tool}
+				{tool}
 				{boxes}
 				adjust={look.adjust}
 				{status}
@@ -345,7 +347,7 @@
 			>
 				{#if upright.current && volume.pages.length > 1}<Pager {volume} {page} floating />{/if}
 				{#if arrangeable}<ScanOffer {page} />{/if}
-				{#if look.tool === 'region'}
+				{#if tool === 'region'}
 					<p
 						class="border-border bg-card/95 text-card-foreground pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-md border px-3 py-1.5 text-xs shadow-sm backdrop-blur max-md:top-3 max-md:bottom-auto max-md:w-max max-md:max-w-[calc(100%-1.5rem)]"
 					>
@@ -384,7 +386,7 @@
 			onfullscreen={document.fullscreenEnabled ? fullscreen : null}
 		/>
 	{:else if comparing.isFull}
-		<FullComparison {view} stacked={upright.current}>{@render text()}</FullComparison>
+		<FullComparison {view} {picture} stacked={upright.current}>{@render text()}</FullComparison>
 	{:else}
 		<Toolbar
 			{volume}
