@@ -2,7 +2,8 @@
 	// Nothing to be seen in the app: while it works on what a person waits for, the computer stays awake and the tab goes
 	// on behind others, the window is not closed over something that would be lost without a question, whoever is in
 	// another window hears of it when a reading has to wait for long and sees on the desktop app's icon how far it is, and
-	// the log knows what it was busy with should the browser end it.
+	// the log knows what it was busy with should the browser end it. Once nothing is read any more, the model leaves the
+	// memory after a while.
 	import { onMount, untrack } from 'svelte';
 	import { askBeforeClosing } from '#lib/computer.ts';
 	import { awayInWords } from '#lib/engine/away-in-words.ts';
@@ -15,6 +16,7 @@
 	import { awake, workOn } from './awake.svelte.ts';
 	import { bell } from './bell.svelte.ts';
 	import { ask } from './question.svelte.ts';
+	import { restAfterReading } from './rest.svelte.ts';
 
 	$effect(() => {
 		if (atWork.isBusy) return workOn();
@@ -22,6 +24,7 @@
 	$effect(() => {
 		if (atWork.isBusy && awake.wanted) return untrack(() => awake.hold());
 	});
+	restAfterReading();
 
 	/** What a reading waits for. */
 	const absence = $derived(reading.busy ? (engine.absence ?? reading.picturesAway) : null);

@@ -112,6 +112,7 @@ Work that failed has the status `ERROR` and says why in `error.type`, in the app
 | `ra_atr.app.part`, `ra_atr.app.page` | error | A part of the app could not be fetched, or a page of it not be shown |
 | `ra_atr.app.break` | warning | The visit before was cut off while a model started or read. Mostly the browser had run out of memory |
 | `ra_atr.engine.fail` | error or warning | What reads broke down. A warning if the cause was a server or the network |
+| `ra_atr.engine.rest` | info | A model left the memory, as nothing had been read for ten minutes |
 | `ra_atr.page.read` | warning | A page was not read, or only in part |
 | `ra_atr.page.picture`, `ra_atr.page.words`, `ra_atr.scan.look` | warning | A page had no picture, the places of its words were not found, or a scan was not searched for pages |
 | `ra_atr.archive.open`, `ra_atr.files.open` | info or warning | A volume or a file could not be opened. Info if there is no such volume, or, with the outcome `imported`, that transcriptions were put on pages |

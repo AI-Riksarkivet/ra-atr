@@ -15,6 +15,7 @@ export type Name =
 	| 'archive.open'
 	| 'copy.send'
 	| 'engine.fail'
+	| 'engine.rest'
 	| 'engine.start'
 	| 'files.open'
 	| 'model.keep'

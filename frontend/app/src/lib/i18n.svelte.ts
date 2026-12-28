@@ -586,6 +586,16 @@ const translations = {
 		en: 'The computer is kept awake until this is done, as long as this window can be seen',
 		sv: 'Datorn hålls vaken tills det här är klart, så länge fönstret syns',
 	},
+	rest: { en: 'Free the memory after reading', sv: 'Frigör minnet efter läsningen' },
+	'rest.about': {
+		en: 'When nothing has been read for {n} minutes, the model leaves the memory, which other programs can then use. It starts again by itself when you read.',
+		sv: 'När inget har lästs på {n} minuter lämnar modellen minnet, som andra program då kan använda. Den startar igen av sig själv när du läser.',
+	},
+	'rest.now': { en: 'Free the memory', sv: 'Frigör minnet' },
+	'rest.now.about': {
+		en: 'The model starts again when you read',
+		sv: 'Modellen startar igen när du läser',
+	},
 	bell: { en: 'Tell me when the reading is done', sv: 'Säg till när läsningen är klar' },
 	'bell.about': {
 		en: 'With a notification from the computer, while you are in another window. You also hear of it when the reading has waited for five minutes, such as for a server that does not answer.',

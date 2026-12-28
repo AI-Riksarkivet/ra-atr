@@ -107,6 +107,11 @@ closed, and Chrome's already after some ten minutes without use. When the app ha
 you have, **New version** stands beside it. You are asked before that is downloaded, and it takes the place of the one on
 your computer.
 
+A model that is started holds its 4 to 6 GB of memory, also while it does nothing. When nothing has been read for ten
+minutes ra-atr lets it go, so that your other programs can use the memory. It starts again by itself when you read. To
+have the memory back at once, press **Free the memory** in the choice. To keep the model started, switch **Free the memory
+after reading** off there.
+
 ## Read
 
 **Read the page** (++ctrl+enter++) reads the page you see. The arrow beside it has the rest: all pages of the volume, or
@@ -160,7 +165,7 @@ reading ends, the computer shows one, and a press on it leads to the pages. You 
 waited for five minutes, such as for a server that does not answer. The bell stays on until you press it again.
 
 On huggingface.co the browser lets the app neither keep the computer awake nor show notifications. Open the app in a
-window of its own there: press the button with the model's name, and then the one below the two switches.
+window of its own there: press the button with the model's name, and then the one below the switches.
 
 If the server stops answering, ra-atr waits and asks it again by itself: after five seconds, then less and less often, but
 at least every five minutes. The pages keep their places, and the reading goes on without a press when the server is back.

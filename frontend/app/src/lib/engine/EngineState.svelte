@@ -9,6 +9,7 @@
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { megabytes } from '#lib/amounts.ts';
 	import { StepTrack } from '#lib/ui/step-track/index.ts';
+	import { tip } from '#lib/ui/tips/index.ts';
 	import AwayNote from './AwayNote.svelte';
 	import { engine } from './engine.svelte.ts';
 	import { keptOf } from './engines.ts';
@@ -99,7 +100,18 @@
 			<p class="text-muted-foreground text-sm">
 				{engine.model ? t('engine.readyHere') : t('engine.readyThere', { name: engine.name })}
 			</p>
-			{#if engine.model && kept && manages}<RemoveModel model={engine.model} />{/if}
+			{#if engine.model && kept && manages}
+				<div class="flex flex-wrap items-center gap-1">
+					<Button
+						variant="ghost"
+						size="sm"
+						onclick={() => engine.unload()}
+						data-action="free-memory"
+						{...tip(t('rest.now.about'))}>{t('rest.now')}</Button
+					>
+					<RemoveModel model={engine.model} />
+				</div>
+			{/if}
 		</div>
 		{#if engine.model && !kept}
 			<svelte:boundary>

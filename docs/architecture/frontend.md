@@ -654,6 +654,9 @@ soon as it is read, and whoever asks for the volume again has the missing ones r
   [freezes tabs](https://developer.chrome.com/blog/freezing-on-energy-saver) that have been hidden and silent for five
   minutes. For the desktop window on a Mac `backgroundThrottling` in `tauri.conf.json` is to do the same; it has not been
   tried there.
+- **The model leaves the memory** ten minutes after the last page (`shell/rest.svelte.ts`), as it holds several GB of it.
+  The page does that by ending the model's worker, and the next reading starts it from the files on the computer. A model
+  whose files are not kept there stays, since it would have to be downloaded again.
 - **Closing the window asks first**, but only while something would be lost. `shell/at-work.svelte.ts` says what that is,
   and `askBeforeClosing` in `computer.ts` asks: a browser in words of its own, the desktop window in the app's. That
   window can be closed without an answer when the page has none to give (`src-tauri/src/closing.rs`).
