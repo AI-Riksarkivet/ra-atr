@@ -2,15 +2,52 @@
 
 What we intend to add to ra-atr, and why.
 
+- **[Status](#status):** what is being done now, what was finished lately, and what comes after it.
 - **[Next](#next):** twelve things, in the order in which they are to be done.
 - **[Not planned](#not-planned):** what has been decided against, and why.
 - **[Decisions](#decisions)** that are the owner's. What waits for one names it (`D-…`).
 - **[Later](#later):** everything else, by subject. Within each, what helps most comes first.
 - **[If somebody asks for it](#if-somebody-asks-for-it):** what few would miss.
 
-To take something on, write the name of your branch behind its number. Remove it in the pull request that finishes it:
-what was done is in the git history. What you leave out or find on the way becomes a new entry, with its reason. The
-numbers of removed entries are not used again: the next ones are RA-179, RA-239, RA-313 and RA-415.
+To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
+finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
+entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-179, RA-239, RA-313 and
+RA-415.
+
+## Status
+
+As of 28 December 2026.
+
+**Being done now: Word and Excel files.** They come first because they help the most people, and need nothing that is
+not there yet.
+
+| | What | Status |
+|---|---|---|
+| 1 | [Word and Excel files](#1-word-and-excel-files-ra-170) | **In progress** since 28 December. Both files are written and are being tested. Left: the export window and the guide |
+| 2 | [A test that uses the app at every change](#2-a-test-that-uses-the-app-at-every-change-ra-301) | Next |
+| 3 | [Lines that can be written, split and joined](#3-lines-that-can-be-written-split-and-joined-ra-130) | Not begun |
+| 4 | [The kind of a region, and the order of reading](#4-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Not begun |
+| 5 | [The next unsure line in the whole volume](#5-the-next-unsure-line-in-the-whole-volume-ra-103) | Not begun |
+| 6 | [Claude as a reader](#6-claude-as-a-reader-ra-164) | Not begun |
+| 7 | [A table filled in from the text](#7-a-table-filled-in-from-the-text-ra-171) | Not begun |
+| 8 | [Tags](#8-tags-ra-172) | Not begun |
+| 9 | [A word replaced in the whole volume](#9-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
+| 10 | [A search through all volumes](#10-a-search-through-all-volumes-ra-139) | Not begun |
+| 11 | [Pictures of other libraries](#11-pictures-of-other-libraries-ra-131) | Not begun |
+| 12 | [A volume as a website](#12-a-volume-as-a-website-ra-173) | Not begun |
+
+Nothing under [Later](#later) has been begun. None of the twelve waits for a [decision](#decisions).
+
+**Finished lately** (26 to 28 December):
+
+- A page is read again with a prompt of one's own, and a model of any maker is asked for the regions of a page.
+- A large table gets the whole window, says which rows do not fit, and is put right there. Tables are saved as CSV with
+  their own rows and columns.
+- Two texts of a page are compared side by side, and the readings of a whole volume by their mistakes. A page is read
+  with another model from there.
+- Transcriptions are imported from PAGE XML, ALTO and plain text.
+- The desktop app opens folders that are larger than the computer's memory. It was tried on Mac, Windows and Linux.
+- A slow graphics card reads a page in small steps, so that the computer stays usable meanwhile.
 
 ## Next
 
@@ -150,6 +187,8 @@ a search over all of them.
 | D-3 | Where do the packages live that other projects can use, `@ra-atr/page-viewer`, `@ra-atr/document` and `@ra-atr/reading`? | In a repository of their own, taken by a pinned commit as the design system is: bun cannot install one folder of another repository, so they cannot be used from here or from the workbench | RA-308 |
 
 ## Later
+
+None of these has been begun.
 
 ### Reading a page
 
