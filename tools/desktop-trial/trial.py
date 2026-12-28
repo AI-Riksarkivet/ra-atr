@@ -304,6 +304,19 @@ TOO_WIDE = """return [...document.querySelectorAll('[role=toolbar]')]
     .filter((row) => row.scrollWidth > row.clientWidth)
     .map((row) => row.getAttribute('aria-label'));"""
 
+# How high the lines of each region are, and the box round them, which has to follow: with the list of lines as narrow as
+# can be, where many of them break, and then as wide as can be.
+HEIGHTS = """const divider = document.querySelector('[data-divider=after]');
+const press = async (key) => {
+    divider.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    await new Promise((done) => setTimeout(done, 500));
+    return [...document.querySelectorAll('[data-slot=tree-branch]')]
+        .map((lines) => [lines.firstElementChild.offsetHeight, lines.parentElement.offsetHeight]);
+};
+const both = [await press('Home'), await press('End')];
+divider.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+return both;"""
+
 STOP = "header [data-action=stop-reading]"
 TEXT = "return [...document.querySelectorAll('[data-text-panel], aside, main')].map((it) => it.innerText).join('\\n');"
 
@@ -398,7 +411,17 @@ class Trial:
         # A scroll bar in a row of buttons lies over their lower half and takes the presses.
         if wide := self.app.js(TOO_WIDE):
             raise Failed(f"the buttons of {' and '.join(wide)} do not fit into their row")
-        return f"{self._colours()} colours where the scan is"
+        colours = self._colours()
+        # On this page the lines are long enough to break.
+        self.app.click("[data-scan] a[href*='page=2']")
+        until(lambda: self.app.js("return document.querySelectorAll('[data-line]').length") > 30, 10, "the next page")
+        narrow, wide = self.app.js(HEIGHTS)
+        if sum(lines for lines, _ in narrow) <= sum(lines for lines, _ in wide):
+            raise Failed("no line broke when the list was made narrow")
+        for lines, box in narrow + wide:
+            if box != lines:
+                raise Failed(f"a region's lines are {lines} pixels high, and the box round them {box}")
+        return f"{colours} colours where the scan is"
 
     def _colours(self) -> int:
         """In the part of the window that shows the scan. An empty one has a handful."""

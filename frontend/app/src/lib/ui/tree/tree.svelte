@@ -219,11 +219,13 @@
 			})}
 		</div>
 		{#if folder}
+			<!-- The row of a grid folds and unfolds it. Unfolded, it is no grid any more: WebKit keeps the height of such a
+			     row when the list is made narrower or wider, and cuts off lines that need more. -->
 			<div
 				role="none"
 				inert={!expanded}
 				data-open={expanded ? '' : undefined}
-				class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-(--duration-base) ease-(--ease-ui-out) data-[open]:grid-rows-[1fr] motion-reduce:transition-none"
+				class="grid grid-rows-[0fr] duration-(--duration-base) ease-(--ease-ui-out) data-open:block data-open:grid-rows-[1fr] motion-safe:transition-[grid-template-rows] motion-safe:data-open:[transition:grid-template-rows_var(--duration-base)_var(--ease-ui-out),display_0s_var(--duration-base)_allow-discrete]"
 			>
 				<!-- A row that is wider than the list is moved under it, with the rows of its folder. Chrome would make another
 				     stop of it for the Tab key. -->
