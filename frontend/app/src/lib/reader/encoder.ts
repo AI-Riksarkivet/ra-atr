@@ -15,6 +15,7 @@
  */
 import type { InferenceSession, Tensor as OrtTensor, TensorConstructor } from 'onnxruntime-common';
 import { widen } from './half';
+import { BYTES, FEWEST, OnCard, SHARE, Steps, usage } from './on-card';
 import type { FloatType } from './selfcheck';
 import { FULL_PATCHES, estimateFull, visionWork } from './speed';
 import { settled } from './waiting';
@@ -91,8 +92,6 @@ export interface Place {
 	read(span: Span): Promise<Uint8Array<ArrayBuffer>>;
 }
 
-/** For so many milliseconds at the most the card is taken in one go. */
-const SHARE = 60;
 /** The pieces are cut anew where so many times more or fewer of them would be right. */
 const OFF = 1.5;
 /**
@@ -100,15 +99,12 @@ const OFF = 1.5;
  * else is at work on the card, or because the browser is late to tell: smaller ones would only be waited for more often.
  */
 const MOST = 3;
-/** The fewest tokens of a piece: the runtime computes the attention of fewer than 32 in another way. */
-const FEWEST = 64;
 /** So many pieces go up to their attention in the time in which one goes on from there. */
 const TOGETHER = 8;
 /** All weights stay on the card where fetching them would add more than this part of a page's time. */
 const WORTH = 0.15;
 /** How far the same page may come out apart, by the way it is computed: rounding is far below it, a fault far above. */
 const ALIKE = 0.02;
-const BYTES = { float16: 2, float32: 4 } as const;
 
 /** What is found out about a card. */
 interface Known {
@@ -257,7 +253,7 @@ export class EncoderInSteps implements Encoder {
 		const { length: blocks } = this.#weights.blocks;
 		const [rows, cols] = feeds.pixel_values!.dims as [number, number];
 		const patches = rows * cols;
-		const page = new OnCard(this.#Tensor, this.#device, this.#weights.computes);
+		const page = new OnCard(this.#Tensor, this.#device);
 		const steps = new Steps(this.#device.queue, cancelled);
 		try {
 			let some = [page.hold((await head.run(feeds, options)).tokens!)];
@@ -395,110 +391,6 @@ export function writeWidened(device: GPUDevice, buffer: GPUBuffer, bytes: Uint8A
 		widen(part, wide);
 		// It has copied the values when it returns.
 		device.queue.writeBuffer(buffer, 4 * start, wide, 0, part.length);
-	}
-}
-
-/** Asked when it is needed: these names are only there where WebGPU is. */
-const usage = () => GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC;
-
-/** Hands the card one step after the other. */
-class Steps {
-	#last: Promise<unknown> = Promise.resolve();
-	readonly #queue: GPUQueue;
-	readonly #cancelled: EncodeOptions['cancelled'];
-
-	constructor(queue: GPUQueue, cancelled: EncodeOptions['cancelled']) {
-		this.#queue = queue;
-		this.#cancelled = cancelled;
-	}
-
-	/** Until the card has done what it was given; with `isAhead`, all of it but the last step. */
-	async wait({ isAhead = false } = {}): Promise<void> {
-		const now = this.#queue.onSubmittedWorkDone();
-		await (isAhead ? this.#last : now);
-		this.#last = now;
-		if (this.#cancelled?.()) throw new DOMException('The request was cancelled.', 'AbortError');
-	}
-}
-
-/** The tensors of one page on the card, a row for each token: cut and put together there, and let go of. */
-class OnCard {
-	readonly #held = new Set<OrtTensor>();
-	/** Buffers of what was put together and let go of, by their size: the next block needs the same. */
-	readonly #free = new Map<number, GPUBuffer[]>();
-	readonly #Tensor: TensorConstructor;
-	readonly #device: GPUDevice;
-	readonly #type: FloatType;
-
-	constructor(Tensor: TensorConstructor, device: GPUDevice, type: FloatType) {
-		this.#Tensor = Tensor;
-		this.#device = device;
-		this.#type = type;
-	}
-
-	hold(tensor: OrtTensor): OrtTensor {
-		this.#held.add(tensor);
-		return tensor;
-	}
-
-	drop(...tensors: readonly OrtTensor[]): void {
-		for (const tensor of tensors) if (this.#held.delete(tensor)) tensor.dispose();
-	}
-
-	/** One tensor in place of several. */
-	join(some: readonly OrtTensor[]): OrtTensor {
-		if (some.length === 1) return some[0]!;
-		const rows = some.reduce((sum, { dims }) => sum + dims[1]!, 0);
-		const whole = this.#make(rows, some[0]!.dims[2]!, { isNeededAgain: true });
-		this.#copy(some, whole, 'into');
-		this.drop(...some);
-		return whole;
-	}
-
-	/** So many tensors of about the same size in place of one. */
-	cut(whole: OrtTensor, pieces: number): OrtTensor[] {
-		if (pieces === 1) return [whole];
-		const [, rows, width] = whole.dims as [number, number, number];
-		const at = Array.from({ length: pieces + 1 }, (_, i) => Math.round((i * rows) / pieces));
-		const some = at.slice(1).map((end, i) => this.#make(end - at[i]!, width));
-		this.#copy(some, whole, 'from');
-		this.drop(whole);
-		return some;
-	}
-
-	/** Let go of everything. */
-	clear(): void {
-		this.drop(...this.#held);
-		for (const buffers of this.#free.values()) for (const buffer of buffers) buffer.destroy();
-	}
-
-	#make(rows: number, width: number, { isNeededAgain = false } = {}): OrtTensor {
-		const size = rows * width * BYTES[this.#type];
-		const free = this.#free.get(size) ?? [];
-		this.#free.set(size, free);
-		const buffer = free.pop() ?? this.#device.createBuffer({ size, usage: usage() });
-		return this.hold(
-			this.#Tensor.fromGpuBuffer(buffer, {
-				dataType: this.#type,
-				dims: [1, rows, width],
-				dispose: () => void (isNeededAgain ? free.push(buffer) : buffer.destroy()),
-			}),
-		);
-	}
-
-	/** The rows of each part into the whole, or from it, one part's after the other's. */
-	#copy(parts: readonly OrtTensor[], whole: OrtTensor, way: 'into' | 'from'): void {
-		const commands = this.#device.createCommandEncoder();
-		const all = whole.gpuBuffer as GPUBuffer;
-		let at = 0;
-		for (const part of parts) {
-			const size = part.dims[1]! * part.dims[2]! * BYTES[this.#type];
-			const some = part.gpuBuffer as GPUBuffer;
-			if (way === 'into') commands.copyBufferToBuffer(some, 0, all, at, size);
-			else commands.copyBufferToBuffer(all, at, some, 0, size);
-			at += size;
-		}
-		this.#device.queue.submit([commands.finish()]);
 	}
 }
 

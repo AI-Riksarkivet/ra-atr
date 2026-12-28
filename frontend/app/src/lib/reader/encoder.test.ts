@@ -7,6 +7,7 @@
 import { Tensor } from 'onnxruntime-common';
 import type { InferenceSession } from 'onnxruntime-common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { StandInBuffer, StandInCard, valuesOf } from './card.fixtures';
 import {
 	EncoderInSteps,
 	wholeEncoder,
@@ -21,136 +22,8 @@ const BLOCKS = 5;
 const WIDTH = 4;
 type Feeds = Record<string, Tensor>;
 
-class StandInBuffer {
-	readonly bytes: ArrayBuffer;
-	isDestroyed = false;
-	constructor(size: number) {
-		this.bytes = new ArrayBuffer(size);
-	}
-	get values(): Float32Array<ArrayBuffer> {
-		if (this.isDestroyed) throw new Error('This buffer was destroyed');
-		return new Float32Array(this.bytes);
-	}
-	destroy() {
-		if (this.isDestroyed) throw new Error('It was destroyed before');
-		this.isDestroyed = true;
-	}
-}
-
-/** What the card is asked to do, in the order in which it does it. */
-class StandInCard {
-	readonly buffers: StandInBuffer[] = [];
-	/** Milliseconds of work that it has been given and not done yet, by the clock of the test. */
-	waiting = 0;
-	/** The most that it was ever given at a time. */
-	most = 0;
-	/** How long it takes for a block with all tokens; a piece of them takes its part of that. */
-	pace = 0;
-	/** How long it takes to tell that it is done with something. */
-	delay = 0;
-	/** Bytes that were written to its buffers and that it has not taken over, and the most that there ever were. */
-	onTheirWay = 0;
-	mostOnTheirWay = 0;
-	/** How many of them are on their way for work that it was given. */
-	#sent = 0;
-	/** Milliseconds of work that it has done. */
-	#done = 0;
-	/** The most bytes that its buffers ever held together. */
-	mostHeld = 0;
-	/** How often it was waited for. */
-	waits = 0;
-
-	get alive(): StandInBuffer[] {
-		return this.buffers.filter(({ isDestroyed }) => !isDestroyed);
-	}
-
-	get held(): number {
-		return this.alive.reduce((sum, { bytes }) => sum + bytes.byteLength, 0);
-	}
-
-	work(ms: number) {
-		this.waiting += ms;
-		this.most = Math.max(this.most, this.waiting);
-	}
-
-	readonly device = {
-		createBuffer: ({ size, usage }: { size: number; usage: number }) => {
-			if (usage !== 7) throw new Error('It is not for computing and for copies in both directions');
-			const buffer = new StandInBuffer(size);
-			this.buffers.push(buffer);
-			this.mostHeld = Math.max(this.mostHeld, this.held);
-			return buffer;
-		},
-		createCommandEncoder: () => {
-			const copies: (() => void)[] = [];
-			return {
-				copyBufferToBuffer: (
-					from: StandInBuffer,
-					a: number,
-					to: StandInBuffer,
-					b: number,
-					size: number,
-				) =>
-					copies.push(() =>
-						to.values.set(from.values.subarray(a / 4, (a + size) / 4), b / 4),
-					),
-				finish: () => copies,
-			};
-		},
-		queue: {
-			submit: (all: (() => void)[][]) => {
-				this.#sent = this.onTheirWay;
-				all.flat().forEach((copy) => copy());
-			},
-			writeBuffer: (to: StandInBuffer, at: number, data: Float32Array | Uint8Array, start = 0, n?: number) => {
-				const part = data.subarray(start, n === undefined ? undefined : start + n);
-				this.onTheirWay += part.byteLength;
-				this.mostOnTheirWay = Math.max(this.mostOnTheirWay, this.onTheirWay);
-				new Uint8Array(to.bytes).set(
-					new Uint8Array(part.buffer as ArrayBuffer, part.byteOffset, part.byteLength),
-					at,
-				);
-			},
-			/** Time passes only for those who wait for it. */
-			onSubmittedWorkDone: () => {
-				this.waits++;
-				const until = this.#done + this.waiting;
-				const taken = this.#sent;
-				this.#sent = 0;
-				return {
-					// oxlint-disable-next-line unicorn/no-thenable -- a promise would not know that somebody waits for it
-					then: (resolve: (nothing: undefined) => void) => {
-						// It is done with what it had when it was asked, and has not begun what came since.
-						const done = Math.max(0, until - this.#done);
-						this.#done += done;
-						this.waiting -= done;
-						this.onTheirWay -= taken;
-						clock += done + this.delay;
-						resolve(undefined);
-					},
-				};
-			},
-		},
-	};
-
-	/** A tensor on it. */
-	tensor(values: Float32Array, rows: number): Tensor {
-		const buffer = this.device.createBuffer({ size: values.byteLength, usage: 7 });
-		buffer.values.set(values);
-		return Tensor.fromGpuBuffer(buffer as unknown as GPUBuffer, {
-			dataType: 'float32',
-			dims: [1, rows, values.length / rows],
-			dispose: () => buffer.destroy(),
-			download: async () => buffer.values.slice(),
-		});
-	}
-}
-
-let clock: number;
 let card: StandInCard;
 let sessions: { step: string; weights: Uint8Array | undefined; isReleased: boolean }[];
-
-const valuesOf = (tensor: Tensor) => (tensor.gpuBuffer as unknown as StandInBuffer).values;
 
 /** Each graph as a function of what it is given. */
 const graphs: Record<string, (feeds: Feeds, weights?: Uint8Array) => Feeds> = {
@@ -219,12 +92,11 @@ const given: EncoderGraphs = {
 };
 
 beforeEach(() => {
-	clock = 1e6;
 	card = new StandInCard();
 	sessions = [];
 	reads = [];
 	isGone = false;
-	vi.spyOn(performance, 'now').mockImplementation(() => clock);
+	vi.spyOn(performance, 'now').mockImplementation(() => card.clock);
 	vi.stubGlobal('GPUBufferUsage', { STORAGE: 1, COPY_DST: 2, COPY_SRC: 4 });
 	place = {
 		Tensor,
@@ -624,7 +496,7 @@ describe('the published graph as it is', () => {
 		const session = {
 			inputNames: ['pixel_values'],
 			run: async () => ({
-				image_features: { getData: async () => void (clock += took.shift()!), dispose },
+				image_features: { getData: async () => void (card.clock += took.shift()!), dispose },
 			}),
 		} as unknown as InferenceSession;
 		const encoder = wholeEncoder(session);
@@ -644,6 +516,6 @@ const shareOf = (patches: number) => visionWork(patches) / visionWork(FULL_PATCH
 const slowly =
 	(read: Place['read'], ms: number): Place['read'] =>
 	(span) => {
-		clock += ms;
+		card.clock += ms;
 		return read(span);
 	};
