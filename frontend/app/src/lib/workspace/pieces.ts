@@ -113,7 +113,7 @@ export function rowText(cells: readonly string[], had: number): string {
 /** What was written for a line that is no table's row: a tab in it would make a table of its block, and a line is one. */
 export const lineText = (written: string): string => written.replace(/\r\n|[\t\r\n]/g, ' ');
 
-/** The longest word that a cell makes room for, in characters: a longer one is broken. */
+/** The widest word that a cell makes room for, in figures: a wider one is broken. */
 const WHOLE_WORD = 16;
 /** A cell makes room for its text to be written in so many lines, up to a width in characters. */
 const FEW_LINES = 2;
@@ -121,15 +121,35 @@ const WIDE = 20;
 /** The most that a column asks for of the room that is left: one long remark among short figures does not get it all. */
 const SHARE = 40;
 
-/** The characters that a cell has to be wide, at least. */
+/** How wide letters are in the app's font, bold ones too: so many figures at most. The first that fits holds. */
+const WIDTHS: readonly [RegExp, number][] = [
+	[/[mwMWæÆ@%½—]/, 1.6],
+	[/[fijlrtI.,:;'’()/-]/, 0.75],
+	[/\p{Lu}/u, 1.2],
+	[/./s, 1],
+];
+const known = new Map<string, number>();
+
+/** How many figures a word is as wide as, at most. */
+function wide(word: string): number {
+	let sum = 0;
+	for (const letter of word) {
+		const width = known.get(letter) ?? WIDTHS.find(([which]) => which.test(letter))![1];
+		known.set(letter, width);
+		sum += width;
+	}
+	return sum;
+}
+
+/** The figures that a cell has to be wide, at least. */
 function leastOf(text: string): number {
-	const word = Math.max(...text.split(/\s/).map(({ length }) => length));
+	const word = Math.ceil(Math.max(...text.split(/\s/).map(wide)));
 	const fewLines = Math.ceil(text.length / FEW_LINES);
 	return Math.max(3, Math.min(word, WHOLE_WORD), Math.min(fewLines, WIDE));
 }
 
-/** The width of so many characters, with what a cell has round them (`px-2` and its line). */
-const widthOf = (characters: number): string => `calc(${characters}ch + 1rem + 1px)`;
+/** The width of so many figures, with what a cell has round them (`px-2` and its line). */
+const widthOf = (figures: number): string => `calc(${figures}ch + 1rem + 1px)`;
 
 /** The least width of a cell that stands by itself. */
 export const leastWidth = (cell: readonly Piece[]): string =>

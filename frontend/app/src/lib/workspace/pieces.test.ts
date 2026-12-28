@@ -99,6 +99,26 @@ describe("a table's columns", () => {
 		]);
 	});
 
+	it('leave a word whole that has wide letters in it', () => {
+		// The widths in figures of these words in the app's font, in bold.
+		const words = { Maximum: 7.6, Number: 6.24, Hemman: 7, KOMMUN: 7.39, WWW: 4.76, ÆÆÆ: 4.74 };
+		for (const [word, wide] of Object.entries(words)) {
+			const [[least]] = widths([`${word}\t1`]);
+			expect(least, word).toBeGreaterThanOrEqual(wide);
+			expect(least, word).toBeLessThan(wide + 2);
+		}
+		// However many of them there are, a word that is too long is broken.
+		expect(widths([`${'m'.repeat(30)}\t1`])[0]).toEqual([16, 30]);
+	});
+
+	it('spend no room on narrow letters', () => {
+		// 6.1 figures wide.
+		expect(widths(['tillfället\t-91.2111'])).toEqual([
+			[8, 10],
+			[8, 8],
+		]);
+	});
+
 	it('are never narrower than one of their cells by itself', () => {
 		const cells = ['7.25” x 7.25” x 3/16” (184 mm x 184 mm)', 'Persson', ''];
 		const least = cells.map((text) => leastWidth([{ text }]));
