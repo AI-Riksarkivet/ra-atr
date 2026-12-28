@@ -195,6 +195,12 @@ describe('data', () => {
 			"\ufeff-5\r\n- 1 250.50\r\n+3\r\n-\r\n'-1+2\r\n'-SUM(A1)\r\n'@x\r\n",
 		);
 	});
+	it('CSV leaves a row of a table as it is whose first cells are empty', () => {
+		const rows = ['\tN\tMinimum', '\t\t-5', '\t=1+1', '\t =1+1'];
+		expect(csvOf(rows.map((row) => [row]))).toBe(
+			`\ufeff"\tN\tMinimum"\r\n"\t\t-5"\r\n"'\t=1+1"\r\n"'\t =1+1"\r\n`,
+		);
+	});
 });
 
 describe('ALTO', () => {
