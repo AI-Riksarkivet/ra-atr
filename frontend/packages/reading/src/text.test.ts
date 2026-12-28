@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { MOST_CELLS } from './tables.ts';
 import { classOfOpen, textLines } from './text.ts';
 
 const texts = (text: string, cls: string | null) => textLines(text, cls).map((line) => line.text);
@@ -40,6 +41,39 @@ describe('textLines', () => {
 	it('drops a row with nothing in it, and keeps an empty cell', () => {
 		expect(texts(' & & \\\\\nHafre & & 3 \\\\', 'Table')).toEqual(['Hafre\t\t3']);
 	});
+
+	it('does not show a table that is begun once more within one', () => {
+		const again = '\\begin{tabular}{ccc} & 2 \\\\ c & d \\\\';
+		const begun = `\\begin{tabular}{cc} a & b \\\\ \\hline ${again} \\end{tabular}`;
+		expect(texts(begun, 'Table')).toEqual(['a\tb', '\t2', 'c\td']);
+		// Nor where it stands by itself, as in a row of its own.
+		expect(
+			texts('\\begin{tabular}{cc} a & b \\\\ \\begin{tabular}{cc} \\\\ c & d', 'Table'),
+		).toEqual(['a\tb', 'c\td']);
+	});
+	it('ends a row in which a model has run away', () => {
+		const ran = `Summa & 7${' & & 1'.repeat(200)} \\\\`;
+		const [row] = texts(`\\begin{tabular}{cc} ${ran} \\end{tabular}`, 'Table');
+		expect(row!.split('\t')).toHaveLength(MOST_CELLS);
+		expect(row).toMatch(/^Summa\t7\t\t1\t/);
+	});
+	it('gives a cell no more columns than a page has room for, whatever number is written', () => {
+		const wide = '\\begin{tabular}{cc} \\multicolumn{99999999999}{c}{Januari} \\\\ \\end{tabular}';
+		const html = '<table><tr><td colspan="99999999999">Januari</td></tr></table>';
+		for (const table of [wide, html])
+			expect(texts(table, 'Table')).toEqual([`Januari${'\t'.repeat(MOST_CELLS - 1)}`]);
+	});
+	it.each(['<tr', '<tr><td', '<td', '<fcel', '\\multicolumn{', '\\begin{tabular}{'])(
+		'is not held up by a table that goes on with %j without end',
+		(again) => {
+			const without = again.repeat(100_000 / again.length);
+			const began = performance.now();
+			for (const begun of ['<table>', '<table><tr>', '\\begin{tabular}{cc} a & b \\\\ '])
+				texts(begun + without, 'Table');
+			// It takes some hundredths of a second.
+			expect(performance.now() - began).toBeLessThan(500);
+		},
+	);
 
 	it('lets a row run over several lines, up to its end', () => {
 		const long =

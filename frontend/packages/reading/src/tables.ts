@@ -38,11 +38,22 @@ const HTML = /(<table\b[^>]*>?)([\s\S]*?)(?:<\/table\s*>|$)/gi;
 const OTSL = /<([felux]cel|ched|rhed|srow)>/g;
 const PIPED = /()(^[^\S\n]*\|.*\n[^\S\n]*\|[ \t:|-]*-[ \t:|-]*(?:\n[^\S\n]*\|.*)*)/gm;
 
-/** What shows nothing in a table: the rules between its rows, an end that stands among them, and a blank, `\ `. */
+/**
+ * What shows nothing in a table: the rules between its rows, a beginning or an end that stands among them, as where a
+ * model loses its place in a wide one, and a blank, `\ `.
+ */
 const NOTHING = new RegExp(
-	String.raw`\\(?:hline|toprule|midrule|bottomrule)\b|\\c(?:line|midrule)${BRACES}|${ENDED}|(?<!\\)\\(?=[^\S\n])`,
+	[
+		String.raw`\\(?:hline|toprule|midrule|bottomrule)\b`,
+		String.raw`\\c(?:line|midrule)${BRACES}`,
+		String.raw`\\begin\{tabular\}(?:\[[a-z]\])?(?:${BRACES})?`,
+		ENDED,
+		String.raw`(?<!\\)\\(?=[^\S\n])`,
+	].join('|'),
 	'g',
 );
+/** More cells than this no row has on paper: in one that goes on the model has lost its place. */
+export const MOST_CELLS = 100;
 /** Over how many columns a cell reaches. */
 const WIDE = /^\s*(?:\\multirow\{[^{}]*\}\{[^{}]*\}\{\s*)?\\multicolumn\{(\d+)\}/;
 
@@ -112,7 +123,7 @@ const tabular: Read = (table) => {
 		bare,
 		rows: rows.map(({ cells }) =>
 			cells.flatMap((cell) => {
-				const wide = Number(WIDE.exec(bare.slice(...cell))?.[1] ?? 1);
+				const wide = Math.min(MOST_CELLS, Number(WIDE.exec(bare.slice(...cell))?.[1] ?? 1));
 				return [cell, ...Array<null>(Math.max(0, wide - 1)).fill(null)];
 			}),
 		),
@@ -125,15 +136,17 @@ const withoutTags = (markup: string): string =>
 		.replace(/<br\s*\/?>/gi, (all) => ' '.repeat(all.length))
 		.replace(/<\/?(?!su[bp]\b)[a-z][^<>]*>|<\/?[a-z]*$/gi, gone);
 
-const CELL = /<t[dh]\b([^>]*)>([\s\S]*?)(?=<\/t[dh]\s*>|<t[dh]\b|<\/tr\s*>|$)/gi;
+const CELL = /<t[dh]\b([^<>]*)>([\s\S]*?)(?=<\/t[dh]\s*>|<t[dh]\b|<\/tr\s*>|$)/gi;
 const span = (marks: string, name: string): number =>
 	Math.max(1, Number(new RegExp(`${name}\\s*=\\s*["']?(\\d+)`, 'i').exec(marks)?.[1] ?? 1));
+/** Over how many columns: only as many as a row may have. */
+const columnsOf = (marks: string): number => Math.min(MOST_CELLS, span(marks, 'colspan'));
 
 /** The cells of each row where a browser would place them: past those that a cell of an earlier row reaches down to. */
 const html: Read = (table) => {
 	/** For each column, how many more rows the cell above it reaches down. */
 	const reach: number[] = [];
-	const starts = Array.from(table.matchAll(/<tr\b[^>]*>/gi), ({ index }) => index);
+	const starts = Array.from(table.matchAll(/<tr\b[^<>]*>/gi), ({ index }) => index);
 	const rows = starts.map((start, i) => {
 		const cells: (Part | null)[] = [];
 		const passCovered = () => {
@@ -145,7 +158,7 @@ const html: Read = (table) => {
 			passCovered();
 			const down = span(marks!, 'rowspan') - 1;
 			const end = start + index + all.length;
-			for (let i = 0; i < span(marks!, 'colspan'); i++) {
+			for (let i = 0; i < columnsOf(marks!); i++) {
 				reach[cells.length] = down;
 				cells.push(i === 0 ? [end - inside!.length, end] : null);
 			}
@@ -207,7 +220,9 @@ function around(text: string, pattern: RegExp, read: Read, goesOn?: RegExp): Tab
 		const table = read(text.slice(from, to));
 		pieces.push(
 			...table.rows.map((row) => ({
-				row: row.map((cell) => cell && ([cell[0] + from, cell[1] + from] as const)),
+				row: row
+					.slice(0, MOST_CELLS)
+					.map((cell) => cell && ([cell[0] + from, cell[1] + from] as const)),
 			})),
 		);
 		bare += table.bare;
