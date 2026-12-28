@@ -912,14 +912,25 @@ strokes come out in pieces. `media/image/halves.ts` notices that and halves the 
 
 ### Exports
 
-`@ra-atr/document` writes a page as plain text, Markdown, PDF, ALTO, PAGE, hOCR, TEI, CSV and JSON (`exportPages`), one
-file a page or one for the volume. Its tests check ALTO and PAGE against the formats' own schemas. A region's lines are
-written in the order that the region has them (`lineIds`), as they are shown beside the page, and a line that a person
-has corrected or found right has no confidence.
+`@ra-atr/document` writes a page as Word, PDF, plain text, Markdown, Excel, CSV, ALTO, PAGE, hOCR, TEI and JSON
+(`exportPages`), one file a page or one for the volume. Its tests check ALTO and PAGE against the formats' own schemas.
+A region's lines are written in the order that the region has them (`lineIds`), as they are shown beside the page, and a
+line that a person has corrected or found right has no confidence.
 
 **Tables have a format of their own** (`formats/tables.ts`), as the other CSV has a row for each line of the text. The
 file of one page is the bare table, ready for a spreadsheet. In a file for several pages, columns before the cells say
 which page and which table a row is from. Pages without a table are left out.
+
+**Word and Excel files** are a few XML files in a ZIP (`formats/office.ts`). They are written without a library, which
+keeps the app small. `documentParts` makes the headings, paragraphs and tables of a page, and `sheetsOf` the sheets. The
+window shows the same parts and sheets as a preview (`outlinePage`). Three rules are easy to break:
+
+- Word [takes at most 63 cells in a row](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/232ad787-a044-4a52-851d-b4544c285aab)
+  of a table, and refuses the file otherwise. A wider table is written as lines, with tabs between the cells.
+- Every cell has to have a paragraph, also an empty one. Microsoft's own checker, the Open XML SDK, does not notice where
+  one is missing, so `office.test.ts` looks for it.
+- A cell of a table is stored as a number only if it is a whole number of at most 11 digits without a zero in front.
+  Everything else is text, and Excel then changes nothing in it.
 
 **The unseen text of a PDF** is what a search in it finds and marks. `hidden-text.ts` puts each word where it stands. If
 that is not known, the line has its own place, or its share of the block's box: a paragraph is laid out in as many rows as

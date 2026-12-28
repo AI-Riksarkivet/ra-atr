@@ -135,7 +135,7 @@ model was of each line.
 - **Choose what is drawn over the page, and in which colour:** its regions, lines or words, or where the model looked.
   What there is to choose from depends on the model server.
 - **Turn to the scan before or after**, or drop another picture. The page stays until the next one is read.
-- **Copy the text, or save it** in one of the [nine formats](using.md#export), if the chat lets an app save files.
+- **Copy the text, or save it** in one of the [twelve formats](using.md#export), if the chat lets an app save files.
 
 **The assistant can use the open reader too.** Ask it to show you something: it can mark words and go to them, go to a
 line or a region, turn to the other page or another scan, and change what is drawn and in which colour. A line in the

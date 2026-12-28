@@ -3,7 +3,7 @@
 What we intend to add to ra-atr, and why.
 
 - **[Status](#status):** what is being done now, what was finished lately, and what comes after it.
-- **[Next](#next):** twelve things, in the order in which they are to be done.
+- **[Next](#next):** eleven things, in the order in which they are to be done.
 - **[Not planned](#not-planned):** what has been decided against, and why.
 - **[Decisions](#decisions)** that are the owner's. What waits for one names it (`D-…`).
 - **[Later](#later):** everything else, by subject. Within each, what helps most comes first.
@@ -18,28 +18,32 @@ RA-415.
 
 As of 28 December 2026.
 
-**Being done now: Word and Excel files.** They come first because they help the most people, and need nothing that is
-not there yet.
+**Being done now: a test that uses the app in a browser at every change.** It comes before the next features because it
+guards them all: today nothing but a person who looks notices when two parts of the app stop working together.
 
 | | What | Status |
 |---|---|---|
-| 1 | [Word and Excel files](#1-word-and-excel-files-ra-170) | **In progress** since 28 December. Both files are written and are being tested. Left: the export window and the guide |
-| 2 | [A test that uses the app at every change](#2-a-test-that-uses-the-app-at-every-change-ra-301) | Next |
-| 3 | [Lines that can be written, split and joined](#3-lines-that-can-be-written-split-and-joined-ra-130) | Not begun |
-| 4 | [The kind of a region, and the order of reading](#4-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Not begun |
-| 5 | [The next unsure line in the whole volume](#5-the-next-unsure-line-in-the-whole-volume-ra-103) | Not begun |
-| 6 | [Claude as a reader](#6-claude-as-a-reader-ra-164) | Not begun |
-| 7 | [A table filled in from the text](#7-a-table-filled-in-from-the-text-ra-171) | Not begun |
-| 8 | [Tags](#8-tags-ra-172) | Not begun |
-| 9 | [A word replaced in the whole volume](#9-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
-| 10 | [A search through all volumes](#10-a-search-through-all-volumes-ra-139) | Not begun |
-| 11 | [Pictures of other libraries](#11-pictures-of-other-libraries-ra-131) | Not begun |
-| 12 | [A volume as a website](#12-a-volume-as-a-website-ra-173) | Not begun |
+| 1 | [A test that uses the app at every change](#1-a-test-that-uses-the-app-at-every-change-ra-301) | **In progress** since 28 December |
+| 2 | [Lines that can be written, split and joined](#2-lines-that-can-be-written-split-and-joined-ra-130) | Next |
+| 3 | [The kind of a region, and the order of reading](#3-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Not begun |
+| 4 | [The next unsure line in the whole volume](#4-the-next-unsure-line-in-the-whole-volume-ra-103) | Not begun |
+| 5 | [Claude as a reader](#5-claude-as-a-reader-ra-164) | Not begun |
+| 6 | [A table filled in from the text](#6-a-table-filled-in-from-the-text-ra-171) | Not begun |
+| 7 | [Tags](#7-tags-ra-172) | Not begun |
+| 8 | [A word replaced in the whole volume](#8-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
+| 9 | [A search through all volumes](#9-a-search-through-all-volumes-ra-139) | Not begun |
+| 10 | [Pictures of other libraries](#10-pictures-of-other-libraries-ra-131) | Not begun |
+| 11 | [A volume as a website](#11-a-volume-as-a-website-ra-173) | Not begun |
 
-Nothing under [Later](#later) has been begun. None of the twelve waits for a [decision](#decisions).
+Nothing under [Later](#later) has been begun. None of the eleven waits for a [decision](#decisions).
 
 **Finished lately** (26 to 28 December):
 
+- A page or a volume is saved as a Word or an Excel file, with real headings and tables. Microsoft's own checker finds
+  no error in them. Nobody has opened one in Word or Excel itself yet.
+- The start page needs a quarter less of scripts, although the app can do more.
+- While a page is read again, its former text counts until the new one is whole: in an export, and in the question
+  before a volume is removed.
 - A page is read again with a prompt of one's own, and a model of any maker is asked for the regions of a page.
 - A large table gets the whole window, says which rows do not fit, and is put right there. Tables are saved as CSV with
   their own rows and columns.
@@ -51,20 +55,10 @@ Nothing under [Later](#later) has been begun. None of the twelve waits for a [de
 
 ## Next
 
-First what everybody needs who works through a volume (1 to 5), then new uses for what is read (6 to 8), then what saves
-time or reaches more pictures and people (9 to 12).
+First what everybody needs who works through a volume (1 to 4), then new uses for what is read (5 to 7), then what saves
+time or reaches more pictures and people (8 to 11).
 
-### 1. Word and Excel files (RA-170)
-
-A page or a volume can be saved as a `.docx` or an `.xlsx` file.
-
-**Why:** Many go on with a text in Word, and with a table in Excel. Today they get plain text or CSV, and have to make
-the headings and the tables again by hand.
-
-**Done when:** Word and LibreOffice open the `.docx` without a complaint, with the headings, paragraphs and tables of
-each page. Excel and LibreOffice open the `.xlsx`, with the tables of the volume in rows and columns.
-
-### 2. A test that uses the app at every change (RA-301)
+### 1. A test that uses the app at every change (RA-301)
 
 GitHub opens the app in a browser whenever something is changed, and goes through it as a person would.
 
@@ -76,7 +70,7 @@ lay hidden behind the windows that they belong to.
 a drawn region, a prompt changed and the page read with it on a stand-in for a server, the tip in front of each window,
 an export and the gallery, with WebGPU in software and without.
 
-### 3. Lines that can be written, split and joined (RA-130)
+### 2. Lines that can be written, split and joined (RA-130)
 
 A person can put right where a line begins and ends, not only its letters.
 
@@ -86,7 +80,7 @@ two lines that the model ran together stay one.
 **Done when:** a missing line is written, one that holds two is split, and two halves are joined, each with Undo, and
 the exports follow.
 
-### 4. The kind of a region, and the order of reading (RA-124)
+### 3. The kind of a region, and the order of reading (RA-124)
 
 A person can say that a region is a heading, and which region is read first.
 
@@ -95,7 +89,7 @@ not put that right, and every exported file has it.
 
 **Done when:** both can be changed by hand, and the exports follow.
 
-### 5. The next unsure line in the whole volume (RA-103)
+### 4. The next unsure line in the whole volume (RA-103)
 
 One key leads through everything that is left to check.
 
@@ -104,7 +98,7 @@ opened to see whether there is anything to check on it.
 
 **Done when:** `K` goes on to the next page that has an unsure line, and says so when the volume has none left.
 
-### 6. Claude as a reader (RA-164)
+### 5. Claude as a reader (RA-164)
 
 A page can be read by Claude, with an API key of the person's own.
 
@@ -114,7 +108,7 @@ Swemotron-HTR and Nemotron only read. How well Claude reads old handwriting has 
 **Done when:** it reads with a key that is kept for the visit only. Before the first page it is said that the picture
 goes to Anthropic, and about what a page costs.
 
-### 7. A table filled in from the text (RA-171)
+### 6. A table filled in from the text (RA-171)
 
 A person names columns, such as name, date and parish, and fills in one row as an example. A book of deaths then becomes
 a table with a row for each person.
@@ -130,7 +124,7 @@ as they are written, so it does not find "Kerstin" where the page has "Kierstin"
 place on the page where it was found. A value that is not in the text is marked, for the model may have made it up. The
 table is saved as a spreadsheet. The guide says how often such a cell is right, which nobody has measured yet.
 
-### 8. Tags (RA-172)
+### 7. Tags (RA-172)
 
 A person can mark a word as a person, a place or a date, or as a kind of their own, such as *ship*.
 
@@ -140,7 +134,7 @@ an index or a scholarly edition needs.
 **Done when:** each kind has a name and a colour, a list shows all of a kind in the volume and leads to each, and TEI,
 PAGE and CSV hold them.
 
-### 9. A word replaced in the whole volume (RA-128)
+### 8. A word replaced in the whole volume (RA-128)
 
 **Why:** A model often makes the same mistake on many pages, in a name for example. Today each place has to be corrected
 by itself.
@@ -148,20 +142,20 @@ by itself.
 **Done when:** what the search finds is replaced in all places or in those that a person picks, and one Undo takes it
 back.
 
-### 10. A search through all volumes (RA-139)
+### 9. A search through all volumes (RA-139)
 
 **Why:** The search goes through one volume. Whoever looks for a name in twenty has to open each of them.
 
 **Done when:** a search on the start page names the volumes and pages that a word is on, and leads to each.
 
-### 11. Pictures of other libraries (RA-131)
+### 10. Pictures of other libraries (RA-131)
 
 **Why:** ra-atr opens files, and volumes of Riksarkivet. Pictures of another library have to be downloaded first. Many
 libraries offer theirs in a common form, [IIIF](https://iiif.io/).
 
 **Done when:** the address of an IIIF manifest opens as a volume, with its title and what may be done with the pictures.
 
-### 12. A volume as a website (RA-173)
+### 11. A volume as a website (RA-173)
 
 **Why:** Only ra-atr shows a page beside its text. Whoever does not have it gets the text alone, or a PDF in which the
 text lies unseen over the picture.
@@ -284,7 +278,7 @@ None of these has been begun.
 | RA-205 | Every model in the app has a known origin, a licence and a fixed version | The finders of regions and of lines, and Tridis, are the only ones without: [nobody has recorded](docs/getting-started/configuration.md#source-models-and-licences) where they come from. So nobody can say whether they may be used, and they can change from one day to the next, for their addresses name `main` | Each names all three. Riksarkivet has finders with a licence, `rtmdet_regions` (MIT) and `yolo26s-handwritten-lines-2` (CC BY 4.0), which could take their place once they are tried on the same pages |
 | RA-303 | The built site and the MCP server carry the licence texts of what is bundled into them | Most of these licences ask for it | The site's build writes them to a file beside `licences/OpenMDW-1.1.txt`, and the settings menu links to it. `ra-atr-mcp --licences` prints those of the executable |
 | RA-145 | Whoever chooses a model sees under which licence it may be used | Swedish Lion 2026 asks for a credit (CC BY 4.0), and the app does not say so | Each model in the dialog names its licence, and the one that asks for a credit says how to give it. **Waits for RA-205** |
-| RA-312 | Small faults that were seen on the way are put right | None is worth an entry of its own, but each is in somebody's way | Swedish Lion 2024 has one name in the Swedish interface instead of two. The last format of the export window is in sight at a height of 768 pixels. Ctrl+A picks all pages in the gallery instead of marking its words. The note that ra-atr is open in another window moves nothing. A page's fault is told in the language that is chosen now. The desktop app says that it passes over links in a folder. A mouse reaches the tip of a line's percentage |
+| RA-312 | Small faults that were seen on the way are put right | None is worth an entry of its own, but each is in somebody's way | Swedish Lion 2024 has one name in the Swedish interface instead of two. A text whose model gives no confidence has the whole width of its panel, not the empty column beside it. Ctrl+A picks all pages in the gallery instead of marking its words. The note that ra-atr is open in another window moves nothing. A page's fault is told in the language that is chosen now. The desktop app says that it passes over links in a folder. A mouse reaches the tip of a line's percentage |
 | RA-305 | The updates that wait are in, or are turned down | Three pull requests of Dependabot are open, and none can go in as it is | #32 (bun 1.5.0), #33 (TruffleHog 3.101.0) and #35 (the frontend's packages) are settled. A step of bun is made in five files at once, as `tool-versions.test.ts` says. #35 brings TypeScript 7, with which `svelte-check` finds none of the page viewer's components |
 | RA-310 | The image runs without root by itself | With `docker run`, its server starts as root. Only the chart sees to it that it does not | `docker run` of the site's image runs as a user of its own on a read-only file system |
 | RA-309 | The site says what may run on it | Nothing holds back a script that has got into the page. The desktop app has such a rule already | The web server sends a content security policy, and the page readers still load and compute under it |

@@ -49,9 +49,9 @@ A police report from 1874, read by Swemotron-HTR. The line under the pointer is 
 [How much a model gets wrong](getting-started/using.md#compare-the-readings-of-a-volume)
 ///
 
-![The export window: a list of nine formats, and what the file will hold](images/export.webp){ width="936" height="666" loading=lazy }
+![The export window: a list of twelve formats, and what the file will hold](images/export.webp){ width="936" height="664" loading=lazy }
 /// caption
-[Nine formats to take it along](getting-started/using.md#export)
+[Twelve formats to take it along, Word and Excel among them](getting-started/using.md#export)
 ///
 
 </div>

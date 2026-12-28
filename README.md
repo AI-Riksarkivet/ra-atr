@@ -50,7 +50,7 @@ make dev     # Start frontend dev server at http://localhost:5173
 - **Regions that can be changed** — draw one, move it, resize it, read it again or remove it, on the page itself
 - **Import** — transcriptions in PAGE XML, ALTO or plain text open with their pictures, a whole folder from Transkribus too, or beside what a model has read, to compare
 - **How much a model gets wrong** — measured on your own pages, against transcriptions that you import or pages that you have checked: wrong characters (CER) and words (WER), for the volume and for each page
-- **Export** — plain text, Markdown, PDF, ALTO, PAGE, hOCR, TEI, CSV and JSON
+- **Export** — Word, Excel, searchable PDF, plain text, Markdown, ALTO, PAGE, hOCR, TEI, CSV and JSON
 - **For everyone** — Swedish and English, light, dark and high contrast, everything by keyboard
 - **As a desktop app** — with Tauri, for Windows, macOS and Linux
 - **In a chat** — an [MCP server](https://AI-Riksarkivet.github.io/ra-atr/getting-started/mcp/) lets an assistant such as Claude read scans, and shows the page beside its text there
