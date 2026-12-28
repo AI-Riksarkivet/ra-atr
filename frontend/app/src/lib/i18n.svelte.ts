@@ -1944,6 +1944,14 @@ const translations = {
 		en: 'The file is saved, but {n} pages have no picture in it: {pages}. The pictures could not be fetched. Their text is there, and can be searched. Save the file again to try once more.',
 		sv: 'Filen är sparad, men {n} sidor saknar bild: {pages}. Bilderna gick inte att hämta. Texten finns med och går att söka i. Spara filen igen för att försöka en gång till.',
 	},
+	'export.partly.one': {
+		en: 'Page {pages} was only read in part. The file has as much of it as was read.',
+		sv: 'Sidan {pages} är bara delvis läst. Filen får så mycket av den som är läst.',
+	},
+	'export.partly.many': {
+		en: '{n} pages were only read in part: {pages}. The file has as much of them as was read.',
+		sv: '{n} sidor är bara delvis lästa: {pages}. Filen får så mycket av dem som är läst.',
+	},
 	'export.save': { en: 'Save the file', sv: 'Spara filen' },
 	'export.saving': { en: 'Writing the file', sv: 'Skriver filen' },
 	'export.sheets': { en: 'The sheets of the file', sv: 'Filens blad' },

@@ -7,7 +7,7 @@ import {
 	previewPage,
 	type FormatId,
 } from './export.ts';
-import { linePage, partPages, readerPage } from './fixtures.ts';
+import { cutPage, linePage, partPages, readerPage } from './fixtures.ts';
 import { csvOf } from './formats/data.ts';
 import type { Page } from './page.ts';
 
@@ -104,8 +104,14 @@ describe('what every format keeps to', () => {
 			/certainty|looked|placed|drawn|words|finding|arranged|blob:|\b(4321|777|888)\b/,
 		);
 	});
-	it.each(formats)('%s: a line that was not read to its end is left out', async (format) => {
-		expect(await said(linePage(), format)).not.toContain('halv');
+	it.each(formats.filter((id) => id !== 'tables'))(
+		'%s: a line that was cut off, as far as it was read',
+		async (format) => {
+			expect(await said(cutPage(), format)).toContain('halv');
+		},
+	);
+	it('ALTO: no line where nothing was read', () => {
+		expect(written(cutPage(), 'alto').match(/<TextLine /g)).toHaveLength(3);
 	});
 	it.each(formats)('%s: the reading’s confidence, never the line detector’s', async (format) => {
 		expect(await said(linePage(), format)).not.toMatch(/613|\b61\b/);
@@ -538,10 +544,11 @@ describe('the tables of a page as tables', () => {
 		// Nothing was read in a table that has no others.
 		expect(hasContentFor(page('4', ['\t', '\t']), 'tables')).toBe(false);
 	});
-	it('have no row for a line with nothing in it that is none of them, or that is not read', () => {
-		const table = page('4', ['Namn\tÅr', '', 'Olof\t1882', 'Lars\t1883']);
+	it('have no row for a line with nothing in it that is none of them', () => {
+		const table = page('4', ['Namn\tÅr', '', 'Olof\t1882', 'Lars\t18']);
+		// The model came no further.
 		table.lines.at(-1)!.complete = false;
-		expect(written(table, 'tables')).toBe('\ufeffNamn,År\r\nOlof,1882\r\n');
+		expect(written(table, 'tables')).toBe('\ufeffNamn,År\r\nOlof,1882\r\nLars,18\r\n');
 	});
 	it('are one table for several pages, with the place of each row before it', async () => {
 		const file = await save([page('4', names, sums), page('5'), page('6', sums)], true);

@@ -1,5 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { setLocale } from '#lib/i18n.svelte.ts';
+import { beforeEach, expect, it, vi } from 'vitest';
 import type { ImageDocument } from '#lib/types.ts';
 
 const { library, wordPlaces } = vi.hoisted(() => ({
@@ -12,10 +11,9 @@ vi.mock('#lib/library/pictures.ts', () => ({
 	smaller: async (picture: Blob) => ({ picture, size: { width: 30, height: 40 } }),
 }));
 
-const { pdfPicture, pdfWords, withoutPicture } = await import('./pdf-pages.ts');
+const { pdfPicture, pdfWords } = await import('./pdf-pages.ts');
 
 beforeEach(() => void library.picture.mockReset());
-afterEach(() => setLocale('en'));
 
 it('a picture that did not come is asked for once more, and no more than that', async () => {
 	library.picture.mockResolvedValueOnce(null).mockResolvedValueOnce(new Blob(['jpeg']));
@@ -49,13 +47,4 @@ it('a page that was closed meanwhile is written as it was', async () => {
 	library.page.mockReturnValueOnce(undefined);
 	const page = { id: 'R1/3', lines: [] } as unknown as ImageDocument;
 	expect(await pdfWords(page)).toBe(page);
-});
-
-it('the pages without a picture are named, and of many the first ones', () => {
-	const pages = (count: number) => Array.from({ length: count }, (_, i) => ({ pageNumber: i + 1 }));
-	expect(withoutPicture(pages(1))).toMatch(/ page 1 has no picture /);
-	expect(withoutPicture(pages(5))).toMatch(/ 5 pages .*: 1, 2, 3, 4, and 5\./);
-	expect(withoutPicture(pages(1205))).toMatch(/ 1,205 pages .*: 1, 2, 3, 4, 5, and 1,200 more\./);
-	setLocale('sv');
-	expect(withoutPicture(pages(7))).toMatch(/ 7 sidor .*: 1, 2, 3, 4, 5 och 2 till\./);
 });

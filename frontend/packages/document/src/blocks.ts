@@ -47,9 +47,9 @@ export const isHeading = ({ blockClass }: Pick<LineGroup, 'blockClass'>): boolea
 
 export const isPicture = (block: WrittenBlock): boolean => classKey(block.cls) === 'picture';
 
-/** Something was read there. */
+/** Something was read there. A line that was cut off counts: a file has what the page shows. */
 export const isRead = (line: Line | undefined): line is Line =>
-	line !== undefined && line.complete && line.text.trim() !== '';
+	line !== undefined && line.text.trim() !== '';
 
 /** `rect` in whole pixels and inside the image: a detector's box may reach over the edge. */
 function within(rect: Rect, size: Size | undefined): Rect {

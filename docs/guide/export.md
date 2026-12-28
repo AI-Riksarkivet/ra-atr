@@ -8,6 +8,9 @@ before you save it.
 The formats stand in three groups: to read and write on, for a spreadsheet, and for other programs
 ///
 
+If a page was only read in part, because its reading was stopped or broke off, the file has what was read of it. The window
+says which pages those are.
+
 ## Word
 
 You can go on writing in the Word file: its headings and tables are Word's own. The lines of a paragraph end where they

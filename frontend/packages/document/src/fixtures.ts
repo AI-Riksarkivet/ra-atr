@@ -63,7 +63,7 @@ export function readerPage(): Page {
 	};
 }
 
-/** Two lines with boxes of their own, the last one kept first, and one that could not be read. */
+/** Two lines with boxes of their own, the last one kept first. */
 export function linePage(): Page {
 	const line = (id: number, y: number, text: string, confidence: number) => ({
 		id,
@@ -94,11 +94,28 @@ export function linePage(): Page {
 					],
 				},
 			},
-			{ ...line(2, 90, 'halv', 0.1), complete: false, failed: 'out of memory' },
 		],
 		groups: [
-			{ id: 'group-1', name: 'Brev', lineIds: [1, 0, 2], collapsed: false, model: 'Swedish Lion' },
+			{ id: 'group-1', name: 'Brev', lineIds: [1, 0], collapsed: false, model: 'Swedish Lion' },
 		],
+	};
+}
+
+/** The same page with a third line that the model came half-way in, and a fourth of which it read nothing. */
+export function cutPage(): Page {
+	const page = linePage();
+	const [line] = page.lines;
+	const [group] = page.groups;
+	if (!line || !group) throw new Error('no line');
+	const failed = { ...line, confidence: 0.1, complete: false, failed: 'out of memory' };
+	const [half, none] = [
+		{ ...failed, id: 2, text: 'halv', bbox: { ...line.bbox, y: 90 } },
+		{ ...failed, id: 3, text: '', bbox: { ...line.bbox, y: 130 } },
+	];
+	return {
+		...page,
+		lines: [...page.lines, half, none],
+		groups: [{ ...group, lineIds: [1, 0, 2, 3] }],
 	};
 }
 

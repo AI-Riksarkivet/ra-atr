@@ -18,14 +18,13 @@ RA-415.
 
 As of 28 December 2026.
 
-**Being done now: [what testing has found](#1-what-testing-has-found-ra-313)**, worst first. The first of them can cost
-somebody their work.
+**Being done now: [what testing has found](#1-what-testing-has-found-ra-313)**, worst first.
 
 **After it:** the test that keeps them from coming back, and then the features.
 
 | | What | Status |
 |---|---|---|
-| 1 | [What testing has found](#1-what-testing-has-found-ra-313) | **In progress** since 28 December: the worst are mended, eleven are left |
+| 1 | [What testing has found](#1-what-testing-has-found-ra-313) | **In progress** since 28 December: the worst are mended, ten are left |
 | 2 | [A test that uses the app at every change](#2-a-test-that-uses-the-app-at-every-change-ra-301) | Prepared: some fifty walks through the app are written, and have to become tests that run on GitHub |
 | 3 | [Lines that can be written, split and joined](#3-lines-that-can-be-written-split-and-joined-ra-130) | Not begun |
 | 4 | [The kind of a region, and the order of reading](#4-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Not begun |
@@ -79,7 +78,6 @@ new uses for what is read (6 to 8), and what saves time or reaches more pictures
 On 28 December 2026 the whole app was gone through twice in a browser, as people use it and as they should not. The
 worst of what came up is mended. What is left, worst first:
 
-- **A line that was cut off half-way is in no exported file**, and nothing says so.
 - **Cells pasted from a spreadsheet end up in one cell**, and Ctrl+X does nothing.
 - **Pages that were picked and then hidden by a search are read all the same**, without a word.
 - **The gallery is hard work without a mouse:** three presses of Tab for each page, no arrow keys, and Ctrl+A marks the
@@ -93,7 +91,7 @@ worst of what came up is mended. What is left, worst first:
 - **The whole address of a server's API** (`…/v1/chat/completions`) is not understood.
 - **A server that is busy** is said to be reading, and a volume whose pages all failed does not say why.
 
-**Why:** Each is small, but the first can cost somebody their work.
+**Why:** Each is small, but people meet them in the middle of their work.
 
 **Done when:** each is put right, with a test that failed before.
 

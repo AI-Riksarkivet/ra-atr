@@ -1,9 +1,7 @@
-/** The pages as a PDF takes them, and what a person is told of the pictures that could not be had. */
+/** The pages as a PDF takes them. */
 import type { PageImage } from '@ra-atr/document';
-import { amountOf, listOf } from '#lib/amounts.ts';
 import { library } from '#lib/library/library.svelte.ts';
 import { smaller } from '#lib/library/pictures.ts';
-import { numberOf } from '#lib/scans/pages.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import { wordPlaces } from '#lib/word-places/word-places.svelte.ts';
 
@@ -38,11 +36,4 @@ export async function pdfWords(page: ImageDocument): Promise<ImageDocument> {
 			return text === line.text ? { ...line, words, placed } : line;
 		}),
 	};
-}
-
-/** Which pages of the file that was saved have no picture. */
-export function withoutPicture(
-	pages: readonly Pick<ImageDocument, 'pageNumber' | 'part'>[],
-): string {
-	return amountOf('export.without', pages.length, { pages: listOf(pages.map(numberOf)) });
 }

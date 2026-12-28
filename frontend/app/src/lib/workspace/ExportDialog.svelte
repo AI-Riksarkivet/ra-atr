@@ -18,8 +18,9 @@
 	import { saveFile } from '#lib/computer.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
+	import { readInPart, withoutPicture } from './export-in-words.ts';
 	import ExportPreview from './ExportPreview.svelte';
-	import { pdfPicture, pdfWords, withoutPicture } from './pdf-pages.ts';
+	import { pdfPicture, pdfWords } from './pdf-pages.ts';
 
 	let {
 		open = $bindable(false),
@@ -55,6 +56,8 @@
 	let formats = $state<HTMLElement>();
 	let format = $state<FormatId>(rememberedFormat());
 	const pages = $derived(open ? inScope.filter((each) => hasContentFor(each, format)) : []);
+	/** Said of all of them, in any format: what was not read of a page may be its table. */
+	const partly = $derived(open ? readInPart(inScope) : null);
 	/** The page that the file is shown with: the first, or for a file that is all about tables the first with one. */
 	const shown = $derived(
 		(format === 'xlsx' && pages.find((each) => hasContentFor(each, 'tables'))) || pages[0],
@@ -234,6 +237,10 @@
 			{#if without.length > 0}
 				<Alert variant="warning" size="sm" live="polite">
 					<AlertDescription data-export-without>{withoutPicture(without)}</AlertDescription>
+				</Alert>
+			{:else if partly}
+				<Alert variant="warning" size="sm" live="polite">
+					<AlertDescription data-export-partly>{partly}</AlertDescription>
 				</Alert>
 			{/if}
 			{#if done !== null && format === 'pdf' && pages.length > 1}
