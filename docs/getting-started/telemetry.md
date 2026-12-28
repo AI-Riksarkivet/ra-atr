@@ -4,7 +4,7 @@ As it is delivered, ra-atr tells nobody anything. Whoever runs it for others can
 pages are read and how fast, which models start and which fail, and what errors come up. The app then sends this as
 [OpenTelemetry](https://opentelemetry.io) to a collector of theirs. It tells each person so, and each can say no.
 
-It never sends pictures, text, names of files, titles or codes of volumes, or addresses.
+It never sends pictures, text, names of files, titles or codes of volumes, addresses, or what you ask a model.
 [What is sent](#what-is-sent) lists everything it does send.
 
 ## Switch it on
@@ -121,8 +121,8 @@ Work that failed has the status `ERROR` and says why in `error.type`, in the app
 | `ra_atr.worker.fault` | error | A part that works in the background ended |
 
 An event that tells of an error has `exception.type`, `exception.message` and `exception.stacktrace`. Programs like to put
-names into their messages. So everything from the first double quote on is cut off, and addresses and paths are replaced
-by `<address>` and `<file>`.
+names into their messages. So everything from the first double quote on is cut off, and so is what a server written in
+Python quotes of a request. Addresses and paths are replaced by `<address>` and `<file>`.
 
 An error can come many times a second. After 20 warnings and errors in a minute the app leaves out the rest, and the next
 one says how many those were (`ra_atr.left_out`).

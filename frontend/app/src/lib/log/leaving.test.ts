@@ -11,6 +11,26 @@ describe('before it leaves the computer, what an error says', () => {
 		['It says "Kära\nSys', 'It says "…"'],
 		['Could not load blob:https://a.example/1234-5678', 'Could not load <address>'],
 		["{'url': 'data:image/jpeg;base64,/9j/4AAQSk'}", "{'url': '<address>"],
+		// What a server was sent, with a person's own prompt in it, as programs in Python quote it.
+		[
+			"[{'loc': ('body', 'n'), 'msg': 'Field required', 'input': {'messages': [{'role': 'user'}]}}]",
+			"[{'loc': ('body', 'n'), 'msg': 'Field required', '…'",
+		],
+		[
+			"Not a message: {'role': 'user', 'content': 'Keep the long s.'}",
+			"Not a message: {'role': 'user', '…'",
+		],
+		["{'type': 'text', 'text': 'Keep\nthe long s.'}", "{'type': 'text', '…'"],
+		["{'model': 'm', 'prompt': 'Keep the long s.'}", "{'model': 'm', '…'"],
+		// What pydantic says of a request, where a long value has its middle cut out.
+		[
+			"Input should be 'x' [type=enum, input_value={'role': 'user', 'content...the long s'}]}, input_type=dict]",
+			"Input should be 'x' [type=enum, input_value=…",
+		],
+		[
+			"Input should be a list [type=list_type, input_value='Keep the long s.', input_type=str]",
+			'Input should be a list [type=list_type, input_value=…',
+		],
 		['http://gpu.example:8000/v1/chat', '<address>'],
 		['http://10.0.0.7:8000/v1/chat', '<address>'],
 		['No answer from 10.0.0.7:8000', 'No answer from <address>'],

@@ -24,6 +24,9 @@ function nameless(address: string): string {
 const RULES: readonly [RegExp, string | ((found: string) => string)][] = [
 	// Programs quote what they were given, and that may hold quotes itself: nothing after the first one is kept.
 	[/"[\s\S]*$/, '"…"'],
+	// A server in Python quotes otherwise. These are its names for what it was sent, a person's own prompt among it.
+	[/\binput_value=[\s\S]*$/, 'input_value=…'],
+	[/'(?:content|input|messages|prompt|text)':[\s\S]*$/, "'…'"],
 	[/\b(?:blob|data):\S+/g, '<address>'],
 	[/\b[a-z][a-z\d+.-]*:\/\/[^\s)'<>]+/gi, nameless],
 	// Where a file is on the person's computer. Its name may have blanks in it.
