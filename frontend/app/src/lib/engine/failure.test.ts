@@ -43,8 +43,13 @@ describe('what went wrong', () => {
 	});
 
 	it('is about the page where a server answers, or nothing is known', () => {
-		const refused = new EndpointError('answer', 'image too large (400)');
+		const refused = new EndpointError('answer', 'image too large (400)', undefined, 'refused');
 		expect(failureOf(refused)).toEqual({ detail: 'image too large (400)' });
 		expect(failureOf(new Error('no such picture'))).toEqual({ detail: 'no such picture' });
+	});
+
+	it('is trouble with whatever answers in place of the server, which would do so for each page', () => {
+		const detail = 'http://a:8000/v1/chat/completions';
+		expect(failureOf(new EndpointError('answer', detail))).toEqual({ trouble: 'answer', detail });
 	});
 });

@@ -171,16 +171,24 @@ describe('endpointReader', () => {
 	});
 
 	/** An answer that comes in the given pieces of text, as a server's network may cut it. */
-	const stream = (pieces: readonly string[]) => () => {
-		const bytes = new TextEncoder();
-		const body = new ReadableStream({
-			start(controller) {
-				for (const piece of pieces) controller.enqueue(bytes.encode(piece));
-				controller.close();
-			},
-		});
-		return new Response(body, { headers: { 'Content-Type': 'text/event-stream; charset=utf-8' } });
-	};
+	/** `brokenOff`: its connection is, after these. */
+	const stream =
+		(pieces: readonly string[], brokenOff = false) =>
+		() => {
+			const bytes = new TextEncoder();
+			const waiting = [...pieces];
+			const body = new ReadableStream({
+				pull(controller) {
+					const piece = waiting.shift();
+					if (piece !== undefined) controller.enqueue(bytes.encode(piece));
+					else if (brokenOff) controller.error(new TypeError('network error'));
+					else controller.close();
+				},
+			});
+			return new Response(body, {
+				headers: { 'Content-Type': 'text/event-stream; charset=utf-8' },
+			});
+		};
 	const event = (part: object) => `data: ${JSON.stringify(part)}\n\n`;
 	/** Tokens as vLLM sends them, one or several a part: two of them make the Å. */
 	const written = (tokens: [string, number][], finish_reason: string | null = null) =>
@@ -784,7 +792,10 @@ describe('endpointReader', () => {
 
 	it('says what went wrong after the answer had begun', async () => {
 		serve(stream([PARTS[1]!, event({ error: { message: 'out of memory' } }), 'data: [DONE]\n\n']));
-		await expect(reader().read(picture, asking)).rejects.toThrow('out of memory');
+		await expect(reader().read(picture, asking)).rejects.toMatchObject({
+			message: 'out of memory',
+			said: 'failed',
+		});
 	});
 
 	it('tells a whole answer from one that was cut off', async () => {
@@ -796,17 +807,18 @@ describe('endpointReader', () => {
 		expect((await reader().read(picture, asking)).finish).toBe('length');
 	});
 
-	describe('takes a stream that ends without an error', () => {
+	describe('takes a stream that ends', () => {
 		const isThere = async () => json({ data: [] });
 		/** What comes of these parts, and how often the server was asked meanwhile whether it is there. */
 		const ended = async (
 			parts: readonly string[],
 			models: (init: RequestInit) => Promise<Response> = isThere,
-			{ signal } = asking,
+			{ signal, brokenOff }: { signal: AbortSignal; brokenOff?: boolean } = asking,
 		) => {
 			let questions = 0;
 			vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
-				if (!url.endsWith('/models')) return stream(isQuestion(init) ? PARTS : parts)();
+				if (!url.endsWith('/models'))
+					return isQuestion(init) ? stream(PARTS)() : stream(parts, brokenOff)();
 				questions++;
 				return models(init);
 			});
@@ -838,12 +850,28 @@ describe('endpointReader', () => {
 			expect(await ended(UNSAID, async () => json({}, 401))).toEqual(['length', 1]);
 		});
 
+		it('for not whole when its connection broke off, and the server is there', async () => {
+			expect(await ended(UNSAID, isThere, { ...asking, brokenOff: true })).toEqual(['length', 1]);
+			// After the last word it is of no matter.
+			expect(await ended(PARTS.slice(0, 5), isThere, { ...asking, brokenOff: true })).toEqual([
+				'stop',
+				0,
+			]);
+		});
+
+		it('for none when its connection broke off before it had begun', async () => {
+			const before = ended([], isThere, { ...asking, brokenOff: true });
+			expect(await problemOf(before)).toBe('unreachable');
+		});
+
 		it.each([
 			['unreachable', () => Promise.reject(new TypeError('Load failed'))],
 			['busy', async () => json({}, 502)],
 			['busy', async () => json({}, 503)],
 		])('for none when the server is gone: %s', async (problem, models) => {
-			expect(await problemOf(ended(UNSAID, models))).toBe(problem);
+			for (const brokenOff of [false, true]) {
+				expect(await problemOf(ended(UNSAID, models, { ...asking, brokenOff }))).toBe(problem);
+			}
 			// It had not written anything yet.
 			expect(await problemOf(ended([], models))).toBe(problem);
 		});
@@ -1041,14 +1069,36 @@ describe('endpointReader', () => {
 
 	it('says what the server says is wrong', async () => {
 		serve(() => json({ object: 'error', message: 'The picture is too large.' }, 400));
-		await expect(reader().read(picture, asking)).rejects.toThrow('The picture is too large. (400)');
+		await expect(reader().read(picture, asking)).rejects.toMatchObject({
+			message: 'The picture is too large. (400)',
+			said: 'refused',
+		});
+		serve(() => json({}, 500));
+		await expect(reader().read(picture, asking)).rejects.toMatchObject({ said: 'failed' });
 	});
 
 	it.each([
 		['no choice', () => json({})],
-		['no text', answer(null)],
-	] as const)('takes %s for no answer', async (_, reply) => {
+		['a web page', () => new Response('<!doctype html><h1>Sign in</h1>')],
+		[
+			'a web page',
+			() => new Response('<h1>Sign in</h1>', { headers: { 'Content-Type': 'text/html' } }),
+		],
+	] as const)('takes %s for no answer of a model', async (_, reply) => {
 		serve(reply);
-		expect(await problemOf(reader().read(picture, asking))).toBe('answer');
+		await expect(reader().read(picture, asking)).rejects.toMatchObject({
+			problem: 'answer',
+			said: undefined,
+		});
+	});
+
+	it.each([
+		['found nothing to write', 'stop'],
+		['had no room left to write, as after a long thought', 'length'],
+	] as const)('takes the answer of a model that %s', async (_, finish) => {
+		serve(answer(null, finish));
+		expect(await reader().read(picture, asking)).toMatchObject({ blocks: [], finish });
+		serve(stream([event({ choices: [{ delta: {}, finish_reason: finish }] })]));
+		expect(await reader().read(picture, asking)).toMatchObject({ blocks: [], finish });
 	});
 });

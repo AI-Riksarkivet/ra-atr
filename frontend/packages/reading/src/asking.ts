@@ -17,7 +17,7 @@ export type EndpointProblem =
 	| 'key'
 	/** It cannot answer now: it is starting or has too much to do, or a proxy answers for one that is gone. */
 	| 'busy'
-	/** It answers, but not as the API does, or serves no model. */
+	/** It answers, but not as the API does, or serves no model, or has something against what it was asked for. */
 	| 'answer';
 
 export class EndpointError extends Error {
@@ -26,8 +26,11 @@ export class EndpointError extends Error {
 		detail = '',
 		/** Seconds until a busy server wants to be asked again; 0 or NaN: it does not say; unset: it is not busy. */
 		readonly retryAfter?: number,
-		/** The server does not take what it was asked for as it was asked. */
-		readonly refused = false,
+		/**
+		 * Set where the detail is what the server itself has against what it was asked for: it does not take that as it was
+		 * asked, or failed over it. It may well answer the next question.
+		 */
+		readonly said?: 'refused' | 'failed',
 	) {
 		super(detail || problem);
 		this.name = 'EndpointError';
@@ -107,12 +110,17 @@ export async function* askModel(
 	}
 }
 
-/** The parts of an answer: the data of its server-sent events, or the whole of it. */
+/**
+ * The parts of an answer: the data of its server-sent events, or the whole of it. A stream whose connection breaks off
+ * ends with that, as one does that is done: WebKit on Linux does not tell the two apart. Nothing in it has said then why
+ * it ended.
+ */
 async function* partsOf(res: Response, { signal, heard }: Followed): AsyncGenerator<unknown> {
 	heard();
 	if (!res.body || !res.headers.get('Content-Type')?.startsWith('text/event-stream'))
 		return yield await jsonOf(res, signal);
 	const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+	let hasBegun = false;
 	try {
 		let rest = '';
 		for (;;) {
@@ -123,13 +131,16 @@ async function* partsOf(res: Response, { signal, heard }: Followed): AsyncGenera
 			for (const line of lines) {
 				const data = line.startsWith('data:') ? line.slice(5).trim() : '';
 				if (data === '[DONE]') return;
-				if (data) yield JSON.parse(data);
+				if (!data) continue;
+				yield JSON.parse(data);
+				hasBegun = true;
 			}
 			if (done) return;
 		}
 	} catch (error) {
 		signal.throwIfAborted();
-		throw new EndpointError(error instanceof SyntaxError ? 'answer' : 'unreachable', res.url);
+		if (error instanceof SyntaxError) throw new EndpointError('answer', res.url);
+		if (!hasBegun) throw new EndpointError('unreachable', res.url);
 	} finally {
 		void reader.cancel().catch(() => {});
 	}
@@ -193,9 +204,9 @@ async function send(url: string, key: string | undefined, init: RequestInit): Pr
 		const { status } = res;
 		const isBusy = status === 429 || status === 503;
 		const seconds = isBusy ? Number(res.headers.get('Retry-After')) : undefined;
-		const refused = status === 400 || status === 422;
+		const said = status === 400 || status === 422 ? 'refused' : 'failed';
 		const problem = isBusy || status === 502 || status === 504 ? 'busy' : 'answer';
-		throw new EndpointError(problem, await detailOf(res), seconds, refused);
+		throw new EndpointError(problem, await detailOf(res), seconds, said);
 	}
 	return res;
 }

@@ -30,9 +30,11 @@ const NOT_LOADED =
 
 export function failureOf(error: Error): Failure {
 	const { name, message: detail } = error;
-	// A server that answers has something against this one page.
-	if (error instanceof EndpointError)
-		return error.problem === 'answer' ? { detail } : { trouble: error.problem, detail };
+	if (error instanceof EndpointError) {
+		const { problem, said } = error;
+		// A server that says itself what it has against the page may well read the next one.
+		return problem === 'answer' && said ? { detail } : { trouble: problem, detail };
+	}
 	const trouble = NOT_LOADED.test(detail) ? 'network' : TROUBLES[name];
 	return trouble ? { trouble, detail } : { detail };
 }

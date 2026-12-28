@@ -231,7 +231,8 @@ export function endpointReader(
 				without = refused;
 				return;
 			} catch (error) {
-				if (!(error instanceof EndpointError && error.refused) || taken.length === 0) throw error;
+				const isRefused = error instanceof EndpointError && error.said === 'refused';
+				if (!isRefused || taken.length === 0) throw error;
 				const names = taken.map(([name]) => name);
 				const spokenOf = names.filter((name) => REFUSED[name]?.test(error.message));
 				refused = new Set([...refused, ...(spokenOf.length > 0 ? spokenOf : names)]);
@@ -326,6 +327,8 @@ export function endpointReader(
 						throw new EndpointError(
 							'answer',
 							typeof part.error === 'string' ? part.error : part.error.message,
+							undefined,
+							'failed',
 						);
 					// The last part of a stream may only count the tokens.
 					const [choice] = part?.choices ?? [];
@@ -353,7 +356,11 @@ export function endpointReader(
 				if (!signal.aborted || !written) throw error;
 				finish = 'stopped';
 			}
-			if (written === undefined) throw new EndpointError('answer', 'no text');
+			if (written === undefined) {
+				if (!finish) throw new EndpointError('answer', 'no text');
+				// It ended of its own accord, and had nothing to write, or no room for it after a long thought.
+				written = '';
+			}
 			learnt ??= known;
 			// Only of a stream is it unknown whether it was whole when nothing says why it ended.
 			about.finish = finish ??= isStreamed ? 'length' : 'stop';
