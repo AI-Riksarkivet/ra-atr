@@ -105,6 +105,14 @@ describe('hasRunAwayOnPage', () => {
 		expect(hasRunAwayOnPage(`${ways['LaTeX']!(['a', 'b'])} \\end{tabular} ${names}`)).toBe(false);
 	});
 
+	it.each([
+		['Surya', (i: number) => `<|Text|><|183|><|${i}|><|867|><|909|><p>Stycke ${i} om Nora</p>`],
+		['DeepSeek-OCR', (i: number) => `<|ref|>text<|/ref|><|det|>[[90, ${i}, 834, 192]]<|/det|>${i}`],
+	])('takes the marks of a model for no bars of a table: %s', (_, block) => {
+		const blocks = Array.from({ length: 60 }, (_, i) => block(i));
+		expect(hasRunAwayOnPage(blocks.join(''))).toBe(false);
+	});
+
 	it('takes no text for one that goes on differently', () => {
 		const lines = Array.from({ length: 200 }, (_, i) => `Item ${i}: betalt till Lars i Nora`);
 		expect(hasRunAwayOnPage(lines.join('\n'))).toBe(false);

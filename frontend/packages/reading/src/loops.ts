@@ -62,8 +62,8 @@ function cellsBegun(text: string): number {
 		isInTable ? after(['\\begin{tabular', '\\\\'], /&/g) : 0,
 		after(['<tr'], /<t[dh]\b/g),
 		after(['<nl>'], /<(?:[felux]cel|[cr]hed)>/g),
-		// A bar stands before the first cell, too.
-		after(['\n', '\\n'], /\|/g) - 1,
+		// A bar stands before the first cell, too. Those of a mark such as `<|Text|>` are none.
+		after(['\n', '\\n'], /(?<!<)\|(?!>)/g) - 1,
 	);
 }
 
