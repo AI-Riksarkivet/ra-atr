@@ -141,6 +141,20 @@ function dispose(tensors: readonly (OrtTensor | undefined)[]): void {
 	}
 }
 
+/**
+ * ra-atr: for a cache that is no longer needed. On the processor a page's is about 100 MB and is made anew with every
+ * token. Its memory is given back here and now, for a browser's collector comes when it likes: WebKit's let up to 6 GB of
+ * them lie, and ends a page that takes 8 GB on many a computer.
+ */
+function free(cache: readonly OrtTensor[]): void {
+	for (const tensor of cache) {
+		const memory = tensor.location === 'cpu' ? (tensor.data as Float32Array).buffer : undefined;
+		dispose([tensor]);
+		// Moved into nothing, it is gone. A browser that cannot do this yet waits for its collector.
+		if (memory instanceof ArrayBuffer) memory.transfer?.(0);
+	}
+}
+
 /** ra-atr: the scores that a call of the decoder gave its new rows, which may have stayed on the graphics card. */
 class Scores {
 	readonly #logits: OrtTensor;
@@ -624,7 +638,7 @@ export class Runner {
 				const runStarted = performance.now();
 				const { scores, present, shares } = await this.step(embeds, total, past, stepIds, prefix, warmup);
 				if (step > 0) runSeconds += (performance.now() - runStarted) / 1000;
-				dispose(past);
+				free(past);
 				if (embeds !== features) dispose([embeds]);
 				past = present;
 				if (step === 0) firstStepSeconds = (performance.now() - started) / 1000;
@@ -648,7 +662,7 @@ export class Runner {
 				total += 1;
 			}
 		} finally {
-			dispose(past);
+			free(past);
 		}
 		return {
 			ids: chooser.ids,
@@ -786,7 +800,7 @@ export class Runner {
 			for (let h = 0; h < heads; h++)
 				out.set(data.subarray(h * length * width, h * length * width + rows * width), h * rows * width);
 			const made = new Tensor(t.type as 'float16' | 'float32', out as never, [batch, heads, rows, width]);
-			dispose([t]);
+			free([t]);
 			return made;
 		};
 
@@ -834,7 +848,7 @@ export class Runner {
 			}
 			const present = PRESENT.map((name) => outputs[name]!);
 			if (mode === 'cpu-slice') {
-				dispose(cache);
+				free(cache);
 				cache = present;
 			} else {
 				for (let i = 0; i < PRESENT.length; i++) {
@@ -983,7 +997,7 @@ export class Runner {
 			}
 		} finally {
 			dispose([aux]);
-			dispose(cache);
+			free(cache);
 			dispose(draftPast);
 		}
 		stats.cacheMode = mode;
