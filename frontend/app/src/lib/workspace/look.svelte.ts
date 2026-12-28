@@ -64,10 +64,9 @@ class Look {
 		this.#keep({ own });
 	}
 
-	/** The text's filter stands open. On a phone, or in a low window, there is little room beside it for the text. */
+	/** The text's filter stands open. */
 	get filterOpen(): boolean {
-		const little = '(max-width: 767px), (max-height: 599px)';
-		return this.#kept.filter ?? !globalThis.matchMedia?.(little).matches;
+		return this.#kept.filter;
 	}
 	set filterOpen(filter: boolean) {
 		this.#keep({ filter });

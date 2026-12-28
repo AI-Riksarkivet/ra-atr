@@ -9,7 +9,7 @@ describe('readLook', () => {
 		marks: ['regions', 'lines'],
 		look: AS_DESIGNED,
 		own: [],
-		filter: null,
+		filter: false,
 		columns: null,
 		sketch: true,
 	};
@@ -33,7 +33,7 @@ describe('readLook', () => {
 		const kept = {
 			marks: ['regions', 'attention'],
 			own: ['#12ab9f'],
-			filter: false,
+			filter: true,
 			columns: 3,
 			sketch: false,
 		};
