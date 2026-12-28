@@ -24,7 +24,7 @@ As of 28 December 2026.
 
 | | What | Status |
 |---|---|---|
-| 1 | [What testing has found](#1-what-testing-has-found-ra-313) | **In progress** since 28 December: the worst are mended, eight are left |
+| 1 | [What testing has found](#1-what-testing-has-found-ra-313) | **In progress** since 28 December: the worst are mended, seven are left |
 | 2 | [A test that uses the app at every change](#2-a-test-that-uses-the-app-at-every-change-ra-301) | Prepared: some fifty walks through the app are written, and have to become tests that run on GitHub |
 | 3 | [Lines that can be written, split and joined](#3-lines-that-can-be-written-split-and-joined-ra-130) | Not begun |
 | 4 | [The kind of a region, and the order of reading](#4-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Not begun |
@@ -78,8 +78,6 @@ new uses for what is read (6 to 8), and what saves time or reaches more pictures
 On 28 December 2026 the whole app was gone through twice in a browser, as people use it and as they should not. The
 worst of what came up is mended. What is left, worst first:
 
-- **The gallery is hard work without a mouse:** three presses of Tab for each page, no arrow keys, and Ctrl+A marks the
-  words of the window.
 - **A damaged picture becomes a volume.** A damaged PDF is refused.
 - **"A part of the app could not be fetched"** stays when the network is back.
 - **In a Word file** empty rows of a table are missing, a column with long text stays narrow, and text that runs from

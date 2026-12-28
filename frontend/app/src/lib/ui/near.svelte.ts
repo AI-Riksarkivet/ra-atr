@@ -27,6 +27,11 @@ export class Near {
 		return this.#here[id] ?? false;
 	}
 
+	/** Treats the row as if it had come near: the keyboard goes to it at once. */
+	bring(id: string): void {
+		this.#come[id] = true;
+	}
+
 	/** Goes on every row. Its `data-scan` is its id. */
 	readonly row: Attachment<HTMLElement> = (row) => {
 		const id = row.dataset.scan!;

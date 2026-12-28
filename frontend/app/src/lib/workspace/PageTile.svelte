@@ -10,6 +10,7 @@
 	import { pagePath } from '#lib/addresses.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
+	import { GALLERY_KEYS, keyOf } from '#lib/keys.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import SideMark from '#lib/scans/SideMark.svelte';
 	import type { ImageDocument } from '#lib/types.ts';
@@ -31,6 +32,7 @@
 		query,
 		nameId,
 		last,
+		tabindex,
 		picked,
 		picking,
 		onpick,
@@ -54,6 +56,8 @@
 		nameId: string | undefined;
 		/** It was open last, or the other page of its scan: a person who comes back finds it in view. */
 		last: boolean;
+		/** Of what can be pressed on it. */
+		tabindex: 0 | -1;
 		picked: boolean;
 		/** Pages are being picked: a click picks this one too, instead of opening it. */
 		picking: boolean;
@@ -105,6 +109,7 @@
 		class="after:ring-ring row-span-full grid min-w-0 grid-rows-subgrid rounded-[inherit] outline-none after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-inset focus-visible:after:ring-2"
 		aria-describedby={nameId}
 		data-tip="none"
+		{tabindex}
 		{onclick}
 	>
 		<span class="sr-only">{t('page.number', { n: number })}</span>
@@ -176,6 +181,8 @@
 			<Checkbox
 				bind:checked={() => picked, () => {}}
 				aria-label={t('gallery.pick', { n: number })}
+				aria-keyshortcuts={keyOf(GALLERY_KEYS.pick)}
+				{tabindex}
 				onclick={(e) => onpick(e.shiftKey)}
 			/>
 		</span>

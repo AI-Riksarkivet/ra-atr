@@ -14,6 +14,8 @@ The gallery of the examples. Scans 2 and 5 are openings, and have a mark for eac
   read and marked on the pictures, and the lines that it stands in are shown beneath.
 - **Pick.** Tick pages, or click with ++shift++ for a range, to read or export only those. Pages stay picked while a search
   or a filter hides them, and the bar above the pages says how many of them are hidden.
+- **Without a mouse.** The arrow keys go from page to page, ++space++ picks one and ++enter++ opens it. When you come back
+  from a page, you go on from it. [Keys](keys.md) has the others.
 
 ![The gallery after a search for "Johansson": one scan is left, with the name marked on it and two lines of text beneath](../images/gallery-search.webp){ width="1080" height="480" loading=lazy }
 /// caption

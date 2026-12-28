@@ -87,6 +87,18 @@ export const TABLE_KEYS = {
 
 /** In the gallery, wherever the keyboard is but in a field, a menu or a dialog. */
 export const GALLERY_KEYS = {
+	beside: {
+		press: ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown'],
+		does: 'keys.tile.beside',
+	},
+	ends: { press: ['Home', 'End'], does: 'keys.tile.ends' },
+	screens: { press: ['PageUp', 'PageDown'], does: 'keys.cell.screens' },
+	// The link that a page is here does this by itself.
+	open: { press: ['Enter'], does: 'keys.tile.open' },
+	pick: { press: ['Space'], does: 'keys.pick' },
+	pickRow: { press: ['Shift+Space'], does: 'keys.pick.row' },
+	pickAll: { press: ['Mod+A'], does: 'keys.pick.all' },
+	unpick: { press: ['Escape'], does: 'keys.unpick' },
 	search: { press: SEARCH, does: 'keys.search' },
 	larger: { press: STAGE_KEYS.zoomIn.press, does: 'keys.larger' },
 	smaller: { press: STAGE_KEYS.zoomOut.press, does: 'keys.smaller' },

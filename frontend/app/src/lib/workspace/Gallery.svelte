@@ -2,6 +2,7 @@
 	// A volume's pages side by side: what was read on each, which are left, and where a word was found. Pages picked
 	// here are read or exported together.
 	import { tick, untrack } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
 	import { Button } from '@ui-kit/core/button';
 	import * as Empty from '@ui-kit/core/empty';
 	import { SearchInput } from '@ui-kit/core/search-input';
@@ -11,7 +12,7 @@
 	import type { Outcome } from '#lib/engine/outcome.svelte.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { GALLERY_KEYS, keyIn, takesKeys } from '#lib/keys.ts';
+	import { GALLERY_KEYS, isCovered, keyIn, takesKeys } from '#lib/keys.ts';
 	import { scanName, titleOf, type Volume } from '#lib/library/library.svelte.ts';
 	import { opened } from '#lib/opened.ts';
 	import { byScan, tellShape, usualShape } from '#lib/scans/pages.ts';
@@ -30,6 +31,7 @@
 	import { look } from './look.svelte.ts';
 	import { PageFacts } from './page-facts.svelte.ts';
 	import { TONES } from './PageMark.svelte';
+	import { stepFrom } from './page-steps.ts';
 	import { downloadFirst, readPages, volumeLabel } from './read.ts';
 	import ScanArranger from './ScanArranger.svelte';
 	import ScansMenu from './ScansMenu.svelte';
@@ -188,16 +190,26 @@
 		untrack(() => void hold());
 	});
 
+	/** The scan that is the first in view, with at least half of it. */
+	function firstInView(list: HTMLElement): HTMLElement | undefined {
+		const { top } = list.parentElement!.getBoundingClientRect();
+		return ([...list.children] as HTMLElement[]).find((row) => {
+			const box = row.getBoundingClientRect();
+			return (box.top + box.bottom) / 2 > top;
+		});
+	}
+
+	function isInView(row: HTMLElement): boolean {
+		const [box, view] = [row, list!.parentElement!].map((of) => of.getBoundingClientRect());
+		return box.bottom > view.top && box.top < view.bottom;
+	}
+
 	/** To be called before the tiles get their other size. */
 	async function hold(): Promise<void> {
 		const around = list?.parentElement;
 		if (!list || !around) return;
 		if (held?.at !== around.scrollTop || !held.row.isConnected) {
-			const { top } = around.getBoundingClientRect();
-			const row = [...list.children].find((row) => {
-				const box = row.getBoundingClientRect();
-				return (box.top + box.bottom) / 2 > top;
-			}) as HTMLElement | undefined;
+			const row = firstInView(list);
 			held = row ? { row, at: 0 } : null;
 		}
 		const first = held;
@@ -207,15 +219,114 @@
 		first.at = around.scrollTop;
 	}
 
+	/** Where the keyboard was last. All the tiles are one stop for the Tab key: this page's. */
+	let at = $state<string>();
+	const tabStop = $derived(
+		[at, last?.id].find((id) => pages.some((page) => page.id === id)) ?? pages[0]?.id,
+	);
+	/** However far from the view its scan is, the tile is made: without one the Tab key would go past them all. */
+	const stopsAt = $derived(cells.find((cell) => cell.some(({ page }) => page.id === tabStop)));
+	$effect.pre(() => {
+		if (stopsAt) near.bring(stopsAt[0].page.id);
+	});
+
+	const linkTo = (id = ''): HTMLElement | null | undefined =>
+		list?.querySelector<HTMLElement>(
+			`[data-tile="${CSS.escape(id.slice(volume.id.length + 1))}"] > a`,
+		);
+
+	/** A tile that is pressed is the stop, too. */
+	function onfocusin({ target }: FocusEvent): void {
+		const { tile } = (target as Element).closest<HTMLElement>('[data-tile]')?.dataset ?? {};
+		if (tile) at = `${volume.id}/${tile}`;
+	}
+
+	/** Who comes back from a page goes on from it with the keys, unless they are somewhere else by now. */
+	const comeBack: Attachment = () =>
+		untrack(() => {
+			if (last && document.activeElement === document.body)
+				linkTo(tabStop)?.focus({ preventScroll: true });
+		});
+
+	/** `top`: where in the window it is to stand, if it can. */
+	async function goTo({ id }: ImageDocument, top?: number): Promise<void> {
+		at = id;
+		await tick();
+		const link = linkTo(id);
+		const row = link?.closest('li');
+		if (!link || !row) return;
+		if (top !== undefined) list!.parentElement!.scrollTop += row.getBoundingClientRect().top - top;
+		bringIntoView(row);
+		link.focus({ preventScroll: true });
+	}
+
+	/** With an arrow key, Home or End, or by a screen, in which the next page then stands where this one did. */
+	async function go(key: string): Promise<void> {
+		if (!list) return;
+		const isOn = list.contains(document.activeElement);
+		let row: HTMLElement | null | undefined = linkTo(tabStop)?.closest('li');
+		// Who has scrolled away from it goes on from what they see.
+		if (!isOn && !(row && isInView(row))) {
+			row = firstInView(list);
+			at = row?.dataset.scan;
+		}
+		const page = pages.find(({ id }) => id === tabStop);
+		if (!row || !page) return;
+		// The first arrow only shows where the keyboard is.
+		if (!isOn && key.startsWith('Arrow')) return goTo(page);
+		const scans = cells.map((cell) => cell.map(({ page }) => page));
+		const rows = Math.max(1, Math.floor(height / layout.height));
+		const to = stepFrom(scans, page, key, layout.columns, rows);
+		if (to) await goTo(to, key.startsWith('Page') ? row.getBoundingClientRect().top : undefined);
+	}
+
 	function onkeydown(e: KeyboardEvent): void {
-		if (e.defaultPrevented || arranging || takesKeys(e.target)) return;
+		if (e.defaultPrevented || arranging) return;
+		if (e.target === searchField && e.key === 'Enter' && !e.isComposing) {
+			e.preventDefault();
+			if (pages[0]) void goTo(pages[0]);
+		}
+		if (takesKeys(e.target)) return;
 		const key = keyIn(GALLERY_KEYS, e);
-		if (!key) return;
-		e.preventDefault();
-		if (key === 'search') searchField?.focus();
-		else
-			look.columns =
-				key === 'fit' ? null : nextTo(layout.columns, key === 'larger', choicesFor(view));
+		if (key && act(key, e)) e.preventDefault();
+	}
+
+	/** Says whether the key was for the gallery. */
+	function act(key: keyof typeof GALLERY_KEYS, { key: pressed, target }: KeyboardEvent): boolean {
+		switch (key) {
+			case 'open':
+				return false;
+			case 'pick':
+			case 'pickRow': {
+				const page = pages.find(({ id }) => id === tabStop);
+				// A button has this key for itself.
+				if (!page || target !== linkTo(tabStop)) return false;
+				pick(page, key === 'pickRow');
+				return true;
+			}
+			case 'pickAll':
+				gallery.pick(pages);
+				return true;
+			case 'unpick':
+				if (chosen.length === 0 || isCovered()) return false;
+				gallery.letGo();
+				return true;
+			case 'search':
+				searchField?.focus();
+				return true;
+			case 'larger':
+			case 'smaller':
+				look.columns = nextTo(layout.columns, key === 'larger', choicesFor(view));
+				return true;
+			case 'fit':
+				look.columns = null;
+				return true;
+			default:
+				// What is told of the volume is moved up and down with them.
+				if ((target as Element).closest('[data-details]')) return false;
+				void go(pressed);
+				return true;
+		}
 	}
 
 	function pick(page: ImageDocument, row: boolean): void {
@@ -414,6 +525,8 @@
 					style:--rows={layout.rows.map((high) => `${high}px`).join(' ')}
 					aria-label={t('strip.label')}
 					bind:this={list}
+					{onfocusin}
+					{@attach comeBack}
 				>
 					{#each cells as cell, i (cell[0].page.id)}
 						<li
@@ -432,6 +545,7 @@
 									{finds}
 									query={wanted}
 									{last}
+									{tabStop}
 									picked={gallery.picked}
 									picking={chosen.length > 0}
 									onpick={pick}

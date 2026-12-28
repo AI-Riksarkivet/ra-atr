@@ -19,6 +19,7 @@
 		finds,
 		query,
 		last,
+		tabStop,
 		picked,
 		picking,
 		onpick,
@@ -36,6 +37,8 @@
 		query: string;
 		/** The page that was open last: a person who comes back from it finds it in view. */
 		last: ImageDocument | undefined;
+		/** The page that the Tab key comes to: the only one of all, by its id. */
+		tabStop: string | undefined;
 		/** The pages that are picked, by their ids. */
 		picked: ReadonlySet<string>;
 		/** Pages are being picked: a click picks one too, instead of opening it. */
@@ -64,6 +67,7 @@
 		{query}
 		nameId={name && nameId}
 		last={facts.some(({ page }) => page.id === last?.id)}
+		tabindex={page.id === tabStop ? 0 : -1}
 		picked={picked.has(page.id)}
 		{picking}
 		onpick={(row) => onpick(page, row)}
@@ -89,6 +93,7 @@
 		size="icon-sm"
 		class="bg-background/80 z-2 col-span-full row-start-1 m-1.5 self-end justify-self-end opacity-0 backdrop-blur group-hover/scan:opacity-100 focus-visible:opacity-100 pointer-coarse:hidden"
 		aria-label={t('scan.title', { n: first.pageNumber })}
+		tabindex={facts.some(({ page }) => page.id === tabStop) ? 0 : -1}
 		onclick={onarrange}
 		data-arrange={first.id}><Crop /></Button
 	>

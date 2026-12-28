@@ -59,6 +59,14 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 
 | In the gallery | |
 |---|---|
+| ++arrow-left++ ++arrow-right++ ++arrow-up++ ++arrow-down++ | The page beside, above or below |
+| ++home++ ++end++ | The first page, the last |
+| ++page-up++ ++page-down++ | A screen of pages up, down |
+| ++enter++ | Open the page. In the search field, go to the first page that was found |
+| ++space++ | Pick the page, or let go of it |
+| ++shift+space++ | Pick all from the last picked page to this one |
+| ++ctrl+a++ | Pick all pages shown |
+| ++esc++ | Let go of the picked pages |
 | ++plus++ ++minus++ | Larger pictures in fewer columns, smaller ones in more |
 | ++0++ | As many columns as fit |
 

@@ -14,6 +14,7 @@
 	import { Near } from '#lib/ui/near.svelte.ts';
 	import PageMark from './PageMark.svelte';
 	import PagePicture from './PagePicture.svelte';
+	import { stepFrom } from './page-steps.ts';
 
 	let { volume, page: open }: { volume: Volume; page: ImageDocument } = $props();
 
@@ -34,34 +35,19 @@
 		return () => observer.disconnect();
 	};
 
+	/** The others turn the open page, here as well. */
+	const KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+
 	/** Arrows go through the pages: up and down by the rows that they stand in. */
 	function onkeydown(e: KeyboardEvent & { currentTarget: HTMLElement }): void {
-		const [cells, links] = [
-			[...e.currentTarget.querySelectorAll('li')],
-			[...e.currentTarget.querySelectorAll('a')],
-		];
-		const at = links.findIndex((link) => link === document.activeElement);
-		if (at < 0) return;
-		const inRow = cells.filter(({ offsetTop }) => offsetTop === cells[0].offsetTop).length;
-		const cell = cells.findIndex((cell) => cell.contains(links[at]));
-		const side = [...cells[cell].querySelectorAll('a')].indexOf(links[at]);
-		/** The page on that side of another scan. */
-		const beside = (cell: number): HTMLElement | undefined => {
-			const pages = [...(cells[cell]?.querySelectorAll('a') ?? [])];
-			return pages[Math.min(side, pages.length - 1)];
-		};
-		const goes: Partial<Record<string, HTMLElement | undefined>> = {
-			ArrowLeft: links[at - 1],
-			ArrowRight: links[at + 1],
-			ArrowUp: beside(cell - inRow),
-			ArrowDown: beside(cell + inRow),
-			Home: links[0],
-			End: links.at(-1),
-		};
-		if (!(e.key in goes)) return;
+		const link = (e.target as Element).closest('a');
+		if (!link || !KEYS.includes(e.key)) return;
 		// The page view turns the page with these.
 		e.preventDefault();
-		goes[e.key]?.focus();
+		const cells = [...e.currentTarget.querySelectorAll('li')];
+		const inRow = cells.filter(({ offsetTop }) => offsetTop === cells[0].offsetTop).length;
+		const scans = cells.map((cell) => [...cell.querySelectorAll('a')]);
+		stepFrom(scans, link, e.key, inRow)?.focus();
 	}
 </script>
 

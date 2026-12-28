@@ -135,6 +135,19 @@ const translations = {
 	},
 	'keys.cell.empty': { en: 'Empty the cell', sv: 'Töm cellen' },
 	'keys.pages': { en: 'Gallery', sv: 'Galleri' },
+	'keys.tile.beside': {
+		en: 'The page beside, above or below',
+		sv: 'Sidan bredvid, ovanför eller nedanför',
+	},
+	'keys.tile.ends': { en: 'The first or last page', sv: 'Första eller sista sidan' },
+	'keys.tile.open': { en: 'Open the page', sv: 'Öppna sidan' },
+	'keys.pick': { en: 'Pick the page, or let go of it', sv: 'Välj sidan, eller välj bort den' },
+	'keys.pick.row': {
+		en: 'Pick all from the last picked page to this one',
+		sv: 'Välj alla från den senast valda sidan till den här',
+	},
+	'keys.pick.all': { en: 'Pick all pages shown', sv: 'Välj alla sidor som visas' },
+	'keys.unpick': { en: 'Let go of the picked pages', sv: 'Avmarkera de valda sidorna' },
 	'keys.search': { en: 'Search the volume', sv: 'Sök i volymen' },
 	'keys.larger': {
 		en: 'Larger pictures, in fewer columns',

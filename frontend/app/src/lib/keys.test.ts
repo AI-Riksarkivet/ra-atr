@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	EDIT_KEYS,
 	EVERYWHERE,
+	GALLERY_KEYS,
 	KEY_GROUPS,
 	keyIn,
 	PAGE_KEYS,
@@ -22,7 +23,7 @@ const press = (key: string, held: Partial<KeyboardEvent> = {}) =>
 		...held,
 	}) as KeyboardEvent;
 
-const TABLES = { PAGE_KEYS, SEARCH_KEYS, EDIT_KEYS, TABLE_KEYS, EVERYWHERE };
+const TABLES = { PAGE_KEYS, SEARCH_KEYS, EDIT_KEYS, TABLE_KEYS, GALLERY_KEYS, EVERYWHERE };
 /** On the open page while a person is shown round: there Escape ends that, before it does what else it is for. */
 const { leave: _, ...PAGE_ON_TOUR } = PAGE_KEYS;
 
@@ -44,6 +45,13 @@ describe('which key was pressed', () => {
 		expect(keyIn(PAGE_KEYS, press('t'))).toBe('take');
 		expect(keyIn(PAGE_KEYS, press('T', { shiftKey: true }))).toBe('largeTable');
 		expect(keyIn(TABLE_KEYS, press('Tab', { shiftKey: true }))).toBe('before');
+	});
+
+	it('picks a page in the gallery, and with Shift all from the last picked one to it', () => {
+		expect(keyIn(GALLERY_KEYS, press(' '))).toBe('pick');
+		expect(keyIn(GALLERY_KEYS, press(' ', { shiftKey: true }))).toBe('pickRow');
+		expect(keyIn(GALLERY_KEYS, press('a', { ctrlKey: true }))).toBe('pickAll');
+		expect(keyIn(GALLERY_KEYS, press('a'))).toBeUndefined();
 	});
 
 	it('is none of the page’s where the browser has its own use of it', () => {
