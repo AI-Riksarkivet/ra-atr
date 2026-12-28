@@ -7,12 +7,12 @@ vi.mock('#lib/opened.ts', () => ({ opened }));
 
 /** What can have the keyboard, as far as it is asked. */
 class Field {
-	readonly within: string;
-	constructor(within: string) {
+	readonly within: string[];
+	constructor(...within: string[]) {
 		this.within = within;
 	}
 	closest(selector: string): Field | null {
-		return selector.includes(this.within) ? this : null;
+		return this.within.some((what) => selector.includes(what)) ? this : null;
 	}
 }
 class Area extends Field {
@@ -54,6 +54,10 @@ it('nor when they write, or have a dialog open', () => {
 		page.activeElement = what;
 		expect(isHere()).toBe(false);
 	}
+	// It was asked in one whether to go on. It has the keyboard until it is gone.
+	page.activeElement = new Field('[role=dialog]', '[data-state=closed]');
+	expect(isHere()).toBe(true);
 	// They were writing already when they dropped a file on the page.
+	page.activeElement = new Area();
 	expect(staysHere()()).toBe(false);
 });
