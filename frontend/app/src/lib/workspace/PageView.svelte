@@ -244,6 +244,10 @@
 		words: () => draw('words'),
 		attention: () => draw('attention'),
 		bare: () => look.hide(),
+		zoomIn: () => stage?.zoomIn(),
+		zoomOut: () => stage?.zoomOut(),
+		fit: () => stage?.fit(),
+		actualSize: () => stage?.actualSize(),
 		lineBefore: () => follow(view.stepLine(-1)),
 		lineAfter: () => follow(view.stepLine(1)),
 		edit: () => view.edit(focus.chosenLine),
@@ -278,6 +282,10 @@
 		'words',
 		'attention',
 		'bare',
+		'zoomIn',
+		'zoomOut',
+		'fit',
+		'actualSize',
 	];
 	/** What is left of the keys while a table has it, where a letter is typed into a cell. */
 	const OVER_TABLE: readonly (keyof typeof PAGE_KEYS)[] = ['leave', 'undo', 'redo'];

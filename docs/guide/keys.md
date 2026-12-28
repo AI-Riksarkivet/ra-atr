@@ -16,6 +16,7 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++f++ | Full screen |
 | ++b++ ++l++ ++w++ ++a++ | Draw a layer on the page, or no longer: regions, lines, words, attention |
 | ++m++ | Hide all layers, or bring them back |
+| ++plus++ ++minus++ ++0++ ++1++ | Zoom in, out, the whole page, the picture's own size |
 | ++ctrl+p++ | Print the page and its text |
 | ++arrow-up++ ++arrow-down++ | The line before, the next one |
 | ++e++ | Correct the chosen line |
@@ -54,11 +55,6 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++shift+f10++ or the menu key | What can be done with the cell, its row and its column |
 | ++esc++ | Back to the page |
 
-| On the picture | |
-|---|---|
-| ++plus++ ++minus++ ++0++ ++1++ | Zoom in, out, the whole page, the picture's own size |
-| ++arrow-left++ ++arrow-right++ ++arrow-up++ ++arrow-down++ | Move over a page that is larger than its frame, with ++shift++ faster |
-
 | In the gallery | |
 |---|---|
 | ++arrow-left++ ++arrow-right++ ++arrow-up++ ++arrow-down++ | The page beside, above or below |
@@ -71,6 +67,10 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++esc++ | Let go of the picked pages |
 | ++plus++ ++minus++ | Larger pictures in fewer columns, smaller ones in more |
 | ++0++ | As many columns as fit |
+
+| On the picture, after a press on it | |
+|---|---|
+| ++arrow-left++ ++arrow-right++ ++arrow-up++ ++arrow-down++ | Move over a page that is larger than its frame, with ++shift++ faster |
 
 | On a region's frame | |
 |---|---|

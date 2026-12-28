@@ -138,6 +138,11 @@
 		});
 	});
 
+	export const zoomIn = (): void => image?.zoomIn();
+	export const zoomOut = (): void => image?.zoomOut();
+	export const fit = (): void => image?.resetView();
+	export const actualSize = (): void => image?.actualSize();
+
 	/** Without a GPU device the scan is drawn in 2D. */
 	let flat = $state<boolean | null>(null);
 	acquireGpu().then((gpu) => (flat = 'reason' in gpu));

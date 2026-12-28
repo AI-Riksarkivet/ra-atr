@@ -19,6 +19,7 @@
 	import { arrangementFor, isOpening } from '@ra-atr/reading';
 	import { amountOf } from '#lib/amounts.ts';
 	import { t } from '#lib/i18n.svelte.ts';
+	import { isCovered, keyIn, ZOOM_KEYS } from '#lib/keys.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
 	import { library } from '#lib/library/library.svelte.ts';
 	import { linesOutside } from '#lib/scans/move-text.ts';
@@ -86,6 +87,7 @@
 	const same = (one: Arrangement, other: Arrangement): boolean =>
 		JSON.stringify(partsOf(one, scan)) === JSON.stringify(partsOf(other, scan));
 
+	let stage = $state<ScanStage>();
 	let picture = $state('');
 	// Turned, it is another picture.
 	$effect(() => {
@@ -148,7 +150,10 @@
 
 <svelte:window
 	onkeydown={(e) => {
-		if (e.key === 'Escape' && !e.defaultPrevented) onclose();
+		if (e.defaultPrevented) return;
+		const zoom = keyIn(ZOOM_KEYS, e);
+		if (e.key === 'Escape') onclose();
+		else if (zoom && !isCovered()) stage?.[zoom]();
 	}}
 />
 
@@ -182,6 +187,7 @@
 	<div class="bg-background flex min-h-0 flex-1 md:gap-1.5 md:p-1.5 upright:flex-col">
 		<div class="border-border min-h-0 min-w-0 flex-1 overflow-hidden md:rounded-lg md:border">
 			<ScanStage
+				bind:this={stage}
 				{picture}
 				label={first.name}
 				{mark}

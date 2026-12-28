@@ -54,8 +54,14 @@ describe('which key was pressed', () => {
 		expect(keyIn(GALLERY_KEYS, press('a'))).toBeUndefined();
 	});
 
+	it('zooms the open page from wherever the keyboard is', () => {
+		const zooms = ['+', '=', '-', '0', '1'].map((key) => keyIn(PAGE_KEYS, press(key)));
+		expect(zooms).toEqual(['zoomIn', 'zoomIn', 'zoomOut', 'fit', 'actualSize']);
+		expect(keyIn(PAGE_KEYS, press('+', { shiftKey: true }))).toBe('zoomIn');
+	});
+
 	it('is none of the page’s where the browser has its own use of it', () => {
-		for (const key of ['r', 'f', 'w', 'l'])
+		for (const key of ['r', 'f', 'w', 'l', '+', '-', '0'])
 			expect(keyIn(PAGE_KEYS, press(key, { ctrlKey: true }))).toBeUndefined();
 	});
 });

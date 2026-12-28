@@ -105,13 +105,9 @@ const translations = {
 		sv: 'Spara och ta föregående rad eller cell',
 	},
 	'keys.save.not': { en: 'Leave the line as it was', sv: 'Lämna raden som den var' },
-	'keys.picture': {
-		en: 'The picture, when it has the keyboard',
-		sv: 'Bilden, när den har tangentbordet',
-	},
 	'keys.pan': {
-		en: 'Move over the page, with Shift faster',
-		sv: 'Flytta över sidan, med Skift snabbare',
+		en: 'Move over the page after a press on it, with Shift faster',
+		sv: 'Flytta över sidan efter ett tryck på den, med Skift snabbare',
 	},
 	'keys.table': { en: 'Enlarged table', sv: 'Förstorad tabell' },
 	'keys.cell.beside': {

@@ -63,8 +63,24 @@ const TABLES = {
 	largeTable: { press: ['Shift+T'], does: 'table.enlarge.this' },
 } as const satisfies Record<string, Key>;
 
+/** Named as what the stages of the viewer do. While the picture has the keyboard, the viewer hears them itself. */
+export const ZOOM_KEYS = {
+	zoomIn: { press: STAGE_KEYS.zoomIn.press, does: 'zoom.in' },
+	zoomOut: { press: STAGE_KEYS.zoomOut.press, does: 'zoom.out' },
+	fit: { press: STAGE_KEYS.fit.press, does: 'zoom.fit.about' },
+	actualSize: { press: STAGE_KEYS.actual.press, does: 'zoom.actual' },
+} as const satisfies Record<string, Key>;
+
 /** On the open page, wherever the keyboard is but in a field, a menu or a dialog. */
-export const PAGE_KEYS = { ...PAGES, ...TOOLS, ...MARKS, ...TEXT, ...COMPARED, ...TABLES };
+export const PAGE_KEYS = {
+	...PAGES,
+	...TOOLS,
+	...MARKS,
+	...ZOOM_KEYS,
+	...TEXT,
+	...COMPARED,
+	...TABLES,
+};
 
 /** In a table that has the window to itself, where also a letter that is typed goes into the chosen cell. */
 export const TABLE_KEYS = {
@@ -150,20 +166,14 @@ export const KEY_GROUPS: readonly {
 	{ heading: 'pager.label', keys: PAGES },
 	{ heading: 'tools.label', keys: TOOLS },
 	{ heading: 'tools.marks', keys: MARKS },
+	{
+		heading: 'zoom.controls',
+		keys: { ...ZOOM_KEYS, pan: { ...STAGE_KEYS.pan, does: 'keys.pan' } },
+	},
 	{ heading: 'text.title', keys: { ...TEXT, ...ALONG_KEYS, ...SEARCH_KEYS } },
 	{ heading: 'keys.editing', keys: EDIT_KEYS },
 	{ heading: 'compare', keys: COMPARED },
 	{ heading: 'keys.table', keys: { ...TABLES, ...TABLE_KEYS } },
-	{
-		heading: 'keys.picture',
-		keys: {
-			in: { ...STAGE_KEYS.zoomIn, does: 'zoom.in' },
-			out: { ...STAGE_KEYS.zoomOut, does: 'zoom.out' },
-			fit: { ...STAGE_KEYS.fit, does: 'zoom.fit.about' },
-			actual: { ...STAGE_KEYS.actual, does: 'zoom.actual' },
-			pan: { ...STAGE_KEYS.pan, does: 'keys.pan' },
-		},
-	},
 	{ heading: 'keys.pages', keys: GALLERY_KEYS },
 	{ heading: 'keys.everywhere', keys: isTauri() ? { ...EVERYWHERE, ...WINDOW_KEYS } : EVERYWHERE },
 ];
