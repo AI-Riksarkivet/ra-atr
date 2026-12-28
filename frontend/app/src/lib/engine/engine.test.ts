@@ -33,7 +33,7 @@ const {
 	});
 	const isOurs = vi.fn(async (_: AbortSignal) => false);
 	return {
-		endpointReader: vi.fn((_: { onbusy?: () => void; prompt?: OwnPrompt }) => ({
+		endpointReader: vi.fn((_: { onbusy?: (isBusy: boolean) => void; prompt?: OwnPrompt }) => ({
 			model: 'reader',
 			isOurs,
 		})),
@@ -332,10 +332,15 @@ it('a server with a page reader is given several pages at once, and fewer when t
 	const engine = await started();
 	expect(engine.atOnce).toBe(4);
 	const { onbusy } = endpointReader.mock.lastCall![0];
-	onbusy!();
+	onbusy!(true);
 	expect(engine.atOnce).toBe(3);
-	for (let i = 0; i < 5; i++) onbusy!();
+	for (let i = 0; i < 5; i++) onbusy!(true);
 	expect(engine.atOnce).toBe(1);
+	// It is busy for as long as one of them waits, and takes no more after that.
+	for (let i = 0; i < 5; i++) onbusy!(false);
+	expect([engine.serverIsBusy, engine.atOnce]).toEqual([true, 1]);
+	onbusy!(false);
+	expect([engine.serverIsBusy, engine.atOnce]).toEqual([false, 1]);
 	// Another one, or the same one asked anew, may have more room.
 	await engine.connect('http://gpu.example');
 	expect(engine.atOnce).toBe(4);

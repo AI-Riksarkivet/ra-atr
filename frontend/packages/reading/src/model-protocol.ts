@@ -154,7 +154,18 @@ export interface ProtocolReader extends ServedModel {
 
 /** A model of the server at `address`, ready to be asked. */
 export function protocolReader(
-	{ url, key, model }: { url: string; key?: string; model: ServedModel },
+	{
+		url,
+		key,
+		model,
+		onbusy,
+	}: {
+		url: string;
+		key?: string;
+		model: ServedModel;
+		/** Called for each question that the server is too busy for (true), and when that is over (false). */
+		onbusy?: (isBusy: boolean) => void;
+	},
 	{ smaller, upright }: Pictures,
 ): ProtocolReader {
 	const root = apiRoot(url);
@@ -176,7 +187,8 @@ export function protocolReader(
 			};
 			let answer: { proposals?: Proposal[] } | null | undefined;
 			// It comes whole.
-			for await (const whole of askModel(`${root}/proposals`, asked, { key, signal, silence }))
+			const how = { key, signal, silence, onbusy };
+			for await (const whole of askModel(`${root}/proposals`, asked, how))
 				answer = whole as typeof answer;
 			if (!Array.isArray(answer?.proposals)) throw new EndpointError('answer', 'no proposals');
 			return blocksOf(answer.proposals, box);

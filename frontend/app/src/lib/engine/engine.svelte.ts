@@ -163,6 +163,8 @@ class Engine {
 	round = 0;
 	/** What `atOnce` is for a server with a page reader: less, once it has said that this is too much. */
 	#atOnce = $state(AT_ONCE);
+	/** So many questions the server is too busy for now. Each is asked again by and by. */
+	#refused = $state(0);
 
 	/**
 	 * Every choice of what reads has a number. A server takes its time to answer, and what was chosen after it and
@@ -218,6 +220,8 @@ class Engine {
 	 * the lines of a page before it reads them; one with a page reader does more the more it is given.
 	 */
 	readonly atOnce: number = $derived(this.id === 'endpoint' ? this.#atOnce : 1);
+	/** It has too much to do, or cannot read yet, and is asked again by and by. */
+	readonly serverIsBusy: boolean = $derived(this.#refused > 0);
 
 	/** Once, when the app starts: see what this browser can do, and take up the connection of the last visit. */
 	async start(): Promise<void> {
@@ -480,7 +484,9 @@ class Engine {
 			this.id = kind === 'protocol' ? 'model-server' : 'endpoint';
 			this.offered = models;
 			this.connection = { address: at, name: model.title, model: model.name, key };
-			if (kind === 'protocol') this.served = protocolReader({ url: at, key, model }, pictures);
+			const onbusy = this.#onbusy;
+			if (kind === 'protocol')
+				this.served = protocolReader({ url: at, key, model, onbusy }, pictures);
 			else {
 				this.#atOnce = AT_ONCE;
 				this.#readWith(model);
@@ -490,11 +496,16 @@ class Engine {
 		return null;
 	}
 
+	readonly #onbusy = (isBusy: boolean): void => {
+		this.#refused += isBusy ? 1 : -1;
+		if (isBusy) this.#atOnce = Math.max(1, this.#atOnce - 1);
+	};
+
 	/** Have a model on the connected server read, asked what the person wants it to be asked. */
 	#readWith({ name, root, ...model }: ServedModel): void {
 		const { address: url = '', key } = this.connection ?? {};
 		const prompt = remembered.promptFor(name) ?? undefined;
-		const onbusy = () => (this.#atOnce = Math.max(1, this.#atOnce - 1));
+		const onbusy = this.#onbusy;
 		this.#endpoint = endpointReader({ url, key, name, root, prompt, onbusy }, pictures);
 		this.blocks.remote = this.#endpoint;
 		this.asked = askedOf({ name, root, ...model });

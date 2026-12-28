@@ -82,8 +82,8 @@ export interface Endpoint extends Named {
 	key?: string | undefined;
 	/** What a person wants the model to be asked; unset: the usual (`wordsFor`). */
 	prompt?: OwnPrompt | undefined;
-	/** Called each time that the server is too busy for a page. */
-	onbusy?: (() => void) | undefined;
+	/** Called for each question that the server is too busy for (true), and when that is over (false). */
+	onbusy?: ((isBusy: boolean) => void) | undefined;
 }
 
 /** What a server offers. */

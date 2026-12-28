@@ -35,6 +35,8 @@ const { engine, answers, scans, notePace, watchScreen, waits } = vi.hoisted(() =
 		can: Infinity,
 		/** Pages that it reads at once. */
 		atOnce: 1,
+		/** Its server has too much to do. */
+		serverIsBusy: false,
 		/** Counts up when it is let go of. */
 		round: 0,
 		/** Set: its server is away, and with this it is back, or given up. */
@@ -2374,6 +2376,30 @@ describe('what is told of a page while it is read', () => {
 			return read && { readId: read.id, looked: [looked] };
 		});
 		return () => void Object.assign(engine, { id: '' });
+	});
+
+	it('is that a server is too busy for it, until it begins to write', async () => {
+		const [page] = pages;
+		Object.assign(engine, { id: 'endpoint', serverIsBusy: true });
+		vi.spyOn(engine.blocks, 'readDocument').mockImplementation(async (id) => {
+			const { id: now } = beginRead(page, { x: 0, y: 0, w: 1000, h: 1000 }, true, [], {
+				model: 'model',
+			});
+			told.push([reading.stepOf(page), reading.howFar]);
+			// It is too busy for another page then.
+			applyBlocks(page, now, [{ ...BLOCK, lines: [id] }], size);
+			told.push([reading.stepOf(page), reading.howFar]);
+			finishRead(page, now, { status: 'done' });
+		});
+		try {
+			await read([page]);
+		} finally {
+			engine.serverIsBusy = false;
+		}
+		expect(told).toEqual([
+			['The server cannot read right now, and is asked again soon', 'Waits for the server'],
+			[t('reader.readStep.write'), t('page.status.reading')],
+		]);
 	});
 
 	it('is whether a server has begun to write it, whatever text it had before', async () => {

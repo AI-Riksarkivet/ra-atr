@@ -940,7 +940,7 @@ describe('endpointReader', () => {
 
 		it.each([429, 503])('is busy, says so after the last try: %s', async (status) => {
 			expect(await readFrom(status)).toEqual(['busy', 6]);
-			expect(onbusy).toHaveBeenCalledTimes(6);
+			expect(onbusy.mock.calls).toEqual([[true], [false]]);
 		});
 
 		it('fails over this page, says that', async () => {
@@ -956,7 +956,7 @@ describe('endpointReader', () => {
 			await vi.runAllTimersAsync();
 			vi.useRealTimers();
 			expect(textOf((await read).blocks)).toBe('the text');
-			expect(onbusy).toHaveBeenCalledOnce();
+			expect(onbusy.mock.calls).toEqual([[true], [false]]);
 		});
 
 		it('is busy when the reading is stopped, waits no more', async () => {
@@ -966,8 +966,23 @@ describe('endpointReader', () => {
 				return Promise.resolve('');
 			};
 			serve(() => Object.assign(json({}, 503), { text }));
-			const read = reader().read(picture, { ...asking, signal: stopped.signal });
+			const read = reader({ onbusy }).read(picture, { ...asking, signal: stopped.signal });
 			await expect(read).rejects.toMatchObject({ name: 'AbortError' });
+			expect(onbusy.mock.calls).toEqual([[true], [false]]);
+		});
+
+		it('is busy until it takes the page, is not said to be while it writes', async () => {
+			vi.useFakeTimers();
+			const said: string[] = [];
+			onbusy.mockImplementation((isBusy: boolean) => said.push(isBusy ? 'busy' : 'free'));
+			const replies = [() => json({}, 429), answer('x'), answer('the text')];
+			serve(() => replies.shift()!());
+			const onWritten = () => said.push('writes');
+			const read = reader({ onbusy }).read(picture, { ...asking, onWritten });
+			await vi.runAllTimersAsync();
+			vi.useRealTimers();
+			await read;
+			expect([...new Set(said)]).toEqual(['busy', 'free', 'writes']);
 		});
 	});
 

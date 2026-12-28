@@ -227,6 +227,8 @@ class Reading {
 	/** The same in words, with the time that is left where that can be told; empty when nothing is read. */
 	readonly howFar: string = $derived.by(() => {
 		if (this.#now.length === 0) return this.picturesAway ? t('read.waits') : '';
+		if (engine.serverIsBusy && !this.pages.some((page) => this.#isWritten(page)))
+			return t('read.waits.server');
 		const { at, of } = this.progress;
 		if (of === 1) return t('page.status.reading');
 		const left = this.#timeLeft();
@@ -248,10 +250,11 @@ class Reading {
 	stepOf(page: ImageDocument): string | null {
 		if (this.statusOf(page) !== 'reading') return null;
 		if (this.#settling.has(page)) return t('scan.found.looking');
-		// This answers with the whole page at once, and the other says nothing until it begins to write.
-		if (engine.served) return t('read.step.server');
-		if (engine.id === 'endpoint')
-			return t(this.#isWritten(page) ? 'reader.readStep.write' : 'read.step.server');
+		// One answers with the whole page at once, and the other says nothing until it begins to write.
+		if (engine.served || engine.id === 'endpoint') {
+			if (this.#isWritten(page)) return t('reader.readStep.write');
+			return t(engine.serverIsBusy ? 'read.step.busy' : 'read.step.server');
+		}
 		if (engine.gives === 'lines') {
 			const { linesLeft: n } = engine.lines;
 			if (!n) return t('read.step.finding');
@@ -277,7 +280,7 @@ class Reading {
 	/** The page reader has begun to write the page's text. */
 	#isWritten(page: ImageDocument): boolean {
 		const now = engine.blocks.underWay(page.id)?.readId;
-		return page.groups.some(({ readId }) => readId === now);
+		return now !== undefined && page.groups.some(({ readId }) => readId === now);
 	}
 
 	/** What came in the way of reading the page again, so that its former text is there still. */

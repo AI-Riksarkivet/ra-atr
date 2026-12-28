@@ -78,8 +78,8 @@ interface Ask {
 	signal: AbortSignal;
 	/** The server's, for all that is asked of it. */
 	silence: Silence;
-	/** Called each time that the server is too busy for it. */
-	onbusy?: (() => void) | undefined;
+	/** Called when the server is too busy for it (true), and when it need not be asked again any more (false). */
+	onbusy?: ((isBusy: boolean) => void) | undefined;
 }
 
 /**
@@ -96,20 +96,29 @@ export async function* askModel(
 		headers: { 'Content-Type': 'application/json', ...headers },
 		body: JSON.stringify(body),
 	};
-	for (let attempt = 1; ; attempt++) {
-		const followed = silence.follow(signal);
-		let wait: number | undefined;
-		try {
-			const res = await send(url, key, { ...init, signal: followed.signal });
-			return yield* partsOf(res, followed);
-		} catch (error) {
-			wait = error instanceof EndpointError ? error.retryAfter : undefined;
-			if (wait !== undefined) onbusy?.();
-			if (wait === undefined || attempt === BUSY_TRIES) throw error;
-		} finally {
-			followed.end();
+	let isRefused = false;
+	const refuse = (now: boolean) => {
+		if (now !== isRefused) onbusy?.((isRefused = now));
+	};
+	try {
+		for (let attempt = 1; ; attempt++) {
+			const followed = silence.follow(signal);
+			let wait: number | undefined;
+			try {
+				const res = await send(url, key, { ...init, signal: followed.signal });
+				refuse(false);
+				return yield* partsOf(res, followed);
+			} catch (error) {
+				wait = error instanceof EndpointError ? error.retryAfter : undefined;
+				if (wait !== undefined) refuse(true);
+				if (wait === undefined || attempt === BUSY_TRIES) throw error;
+			} finally {
+				followed.end();
+			}
+			await sleep(Math.min(60, wait || BUSY_SECONDS), signal);
 		}
-		await sleep(Math.min(60, wait || BUSY_SECONDS), signal);
+	} finally {
+		refuse(false);
 	}
 }
 

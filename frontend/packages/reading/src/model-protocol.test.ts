@@ -159,8 +159,9 @@ describe('blocksOf', () => {
 
 describe('protocolReader', () => {
 	const served = servedModels(listing)![0]!;
+	const onbusy = vi.fn<(isBusy: boolean) => void>();
 	const reader = (url = 'localhost:8000', model: ServedModel = served) =>
-		protocolReader({ url, key: 'token', model }, picturesOf({ width: 1000, height: 1500 }));
+		protocolReader({ url, key: 'token', model, onbusy }, picturesOf({ width: 1000, height: 1500 }));
 	const picture = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' });
 	const answer = { model: 'swedish-lion', version: '2024.08', proposals: [box(1, 2, 3, 4, 'hej')] };
 	const asking = { id: 'volume-1/page 2', signal: new AbortController().signal };
@@ -197,11 +198,14 @@ describe('protocolReader', () => {
 		vi.useFakeTimers();
 		const busy = () => json({}, { status: 503, headers: { 'Retry-After': after } });
 		const asked = serve(busy, () => json(answer));
+		onbusy.mockClear();
 		const read = reader().read(picture, asking);
 		await vi.advanceTimersByTimeAsync(seconds * 1000 - 100);
 		expect(asked).toHaveBeenCalledTimes(1);
+		expect(onbusy.mock.calls).toEqual([[true]]);
 		await vi.advanceTimersByTimeAsync(200);
 		expect((await read)[0]!.lines[0]!.text).toBe('hej');
+		expect(onbusy.mock.calls).toEqual([[true], [false]]);
 	});
 
 	it('gives up a wait for a busy server when it is stopped', async () => {

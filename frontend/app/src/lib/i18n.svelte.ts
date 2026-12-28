@@ -1126,6 +1126,7 @@ const translations = {
 	},
 	'read.at': { en: 'Reading {n} of {total}', sv: 'Läser {n} av {total}' },
 	'read.waits': { en: 'Waits for pictures', sv: 'Väntar på bilder' },
+	'read.waits.server': { en: 'Waits for the server', sv: 'Väntar på servern' },
 	'time.left': { en: 'about {time} left', sv: 'cirka {time} kvar' },
 	'time.moment': { en: 'less than a minute left', sv: 'mindre än en minut kvar' },
 	'read.before.one': { en: '{n} page is read before it.', sv: '{n} sida läses före den.' },
@@ -1135,6 +1136,10 @@ const translations = {
 	'read.step.left.one': { en: 'Reading, {n} line left', sv: 'Läser, {n} rad kvar' },
 	'read.step.left.many': { en: 'Reading, {n} lines left', sv: 'Läser, {n} rader kvar' },
 	'read.step.server': { en: 'The server reads', sv: 'Servern läser' },
+	'read.step.busy': {
+		en: 'The server cannot read right now, and is asked again soon',
+		sv: 'Servern kan inte läsa just nu, och frågas snart igen',
+	},
 	'reader.readStep.prepare': { en: 'Preparing the picture', sv: 'Förbereder bilden' },
 	'reader.readStep.vision': { en: 'Looking at the page', sv: 'Tittar på sidan' },
 	'reader.readStep.write': { en: 'Writing', sv: 'Skriver' },
