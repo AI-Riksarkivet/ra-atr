@@ -45,8 +45,9 @@
 </script>
 
 <Dialog.Root bind:open={engineDialog.open}>
+	<!-- Held at its top: its two sides are not equally high, and what is pressed is to stay where it is. -->
 	<Dialog.Content
-		class="flex max-h-[90svh] max-w-xl flex-col gap-0 overflow-hidden p-0"
+		class="top-[6svh] flex max-h-[88svh] max-w-xl translate-y-0 flex-col gap-0 overflow-hidden p-0"
 		{onkeydown}
 	>
 		<div class="flex min-h-0 flex-col gap-5 overflow-y-auto p-7">
