@@ -3,7 +3,8 @@
  * writes one too many, has the rest of the row in the wrong columns, and one that misses the end of a row makes one of
  * two. The words of a cell go along with it: what is known of them, and where they stand on the page.
  */
-import { hasText, type Cell, type Row } from '#lib/library/table-rows.ts';
+import { cellsFor, foundRight, hasText, type Cell, type Row } from '#lib/library/table-rows.ts';
+import { cellText } from './pieces.ts';
 import type { Spot } from './table-steps.ts';
 
 interface Changed {
@@ -165,4 +166,48 @@ function changedAt(
 			};
 		}
 	}
+}
+
+/** The cell once a person has this in it: theirs where it says something else, and otherwise right as it is. */
+function writtenCell(cell: Cell, text: string): Cell {
+	const own =
+		text === cellText(cell.text)
+			? foundRight(cell)
+			: cellsFor({ text: cell.text, words: [...cell.words] }, text)[0]!;
+	return own ? { ...own, isRight: true } : cell;
+}
+
+/** The row with these texts in its cells from that one on. */
+function writtenIn(row: Row, from: number, texts: readonly string[]): Row {
+	const end = from + texts.length;
+	// It needs no more cells for those without a text.
+	const last = texts.findLastIndex((text) => cellText(text) !== '');
+	const cells = atLeast(row.cells, last < 0 ? 0 : from + last + 1).map((cell, i) =>
+		i >= from && i < end ? writtenCell(cell, cellText(texts[i - from]!)) : cell,
+	);
+	const isSame =
+		cells.length === row.cells.length && cells.every((cell, i) => cell === row.cells[i]);
+	return isSame ? row : { ...row, cells, isWritten: true };
+}
+
+/**
+ * The table once these texts are written in it from that cell on, to the right and down, as in a spreadsheet: `texts` has
+ * them row by row. It gets rows and columns where it has too few, but none for texts that are empty. Null where that
+ * would change nothing.
+ */
+export function withWritten(
+	rows: readonly Row[],
+	at: Spot,
+	texts: readonly (readonly string[])[],
+	/** How many cells a row of the table has, as a rule. */
+	usual: number,
+): Changed | null {
+	const last = texts.findLastIndex((row) => row.some((text) => cellText(text) !== ''));
+	const more = Math.max(0, at.row + last + 1 - rows.length);
+	const all = [...rows, ...Array<Row>(more).fill({ line: null, cells: atLeast([], usual) })];
+	const written = all.map((row, i) => {
+		const own = texts[i - at.row];
+		return own ? writtenIn(row, at.cell, own) : row;
+	});
+	return written.some((row, i) => row !== rows[i]) ? { rows: written, at } : null;
 }

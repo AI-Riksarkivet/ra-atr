@@ -19,6 +19,9 @@ cell that you are in. The first row and the first column stay in view where ther
 You write as in a spreadsheet. A letter begins the cell anew, and ++enter++ opens it to be corrected. Then ++enter++
 saves and goes down, and ++tab++ saves and goes on along the row. [Keys](keys.md) has the others.
 
+Cells that you copy in Excel or another spreadsheet can be pasted here. They go into the chosen cell and those after and
+below it. If there are too few rows or columns for them, the table grows, and the app says by how much.
+
 ![A printed table above, and the same table in rows and columns below it. Rows 6 and 7 have a warning sign and end in grey. "Apache 2.0" stands in the first column of row 7, and is marked on the page in the third](../images/table-large.webp){ width="1080" height="680" loading=lazy }
 /// caption
 For this picture one row was broken in two. The page shows which column *Apache 2.0* belongs in

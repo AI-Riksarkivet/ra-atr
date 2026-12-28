@@ -45,6 +45,8 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | A letter or a digit | Write the cell anew |
 | ++enter++ or ++f2++ | Correct the cell |
 | ++delete++ | Empty the cell |
+| ++ctrl+c++ ++ctrl+x++ | Copy the cell, cut it |
+| ++ctrl+v++ | Paste one cell, or many that were copied in a spreadsheet |
 | ++alt+shift+arrow-right++ ++alt+shift+arrow-left++ | Move the rest of the row right, left |
 | ++alt+k++ | The row is right, on to the next in doubt |
 | ++shift+f10++ or the menu key | What can be done with the cell, its row and its column |

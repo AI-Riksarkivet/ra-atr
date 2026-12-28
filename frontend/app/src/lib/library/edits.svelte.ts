@@ -25,7 +25,6 @@ import {
 	isRow,
 	rowIn,
 	rowOf,
-	type Cell,
 	type Row,
 } from './table-rows.ts';
 import { isSameAgain, textOn } from './versions.ts';
@@ -134,6 +133,9 @@ function readInBoth(above: Line, below: Line): string | undefined {
 	return reads.filter(Boolean).join('\n') || reads[0];
 }
 
+/** A line that could not be read is done when a person has written it. Its words are to be laid on the ink again. */
+const WRITTEN = { complete: true, failed: undefined, stale: true } as const satisfies Partial<Line>;
+
 /** What the model had read where a person has another text now; that one again is no correction. */
 const readFor = (read: string | undefined, text: string): Pick<Line, 'read' | 'edited'> =>
 	text === read ? { read: undefined, edited: undefined } : { read, edited: true };
@@ -149,10 +151,7 @@ function writtenFor(line: Line, text: string, takenFrom?: string): Partial<Line>
 		read,
 		edited,
 		takenFrom: edited ? takenFrom : undefined,
-		// A line that could not be read is done when a person has written it.
-		complete: true,
-		failed: undefined,
-		stale: true,
+		...WRITTEN,
 		...rowOf(line, cellsFor(line, text), !edited),
 	};
 }
@@ -161,25 +160,31 @@ function writtenFor(line: Line, text: string, takenFrom?: string): Partial<Line>
  * The row with these cells: what was read in them is as it was read, in other columns. `taken`: the row that some of them
  * are from, and that is there no longer.
  */
-function builtWith(line: Line, cells: readonly Cell[], taken?: Line): Line {
+function builtWith(line: Line, { cells, isWritten = false }: Row, taken?: Line): Line {
 	const text = cells.map(({ text }) => text).join('\t');
 	const read = taken ? readInBoth(line, taken) : readIn(line);
-	if (text === line.text && read === readIn(line)) return line;
+	if (!isWritten && text === line.text && read === readIn(line)) return line;
 	const { words } = line;
 	// Whoever moves cells, and back again, has not said that they are right.
 	const right = { words, checked: areRight(cells) };
-	return { ...line, ...readFor(read, text), takenFrom: undefined, ...rowOf(right, cells, false) };
+	return {
+		...line,
+		...readFor(read, text),
+		takenFrom: undefined,
+		...(isWritten && text !== line.text && WRITTEN),
+		...rowOf(right, cells, isWritten && text === read),
+	};
 }
 
 /** A row that a table did not have, beside that one. A page reader says only where their block is. */
-const newRow = (id: number, cells: readonly Cell[], { bbox, words, placed }: Line): Line => ({
+const newRow = (id: number, { cells, isWritten }: Row, { bbox, words, placed }: Line): Line => ({
 	id,
 	bbox,
 	confidence: 0,
 	complete: true,
 	edited: true,
 	// The row that its cells are from has it.
-	...(cells.some(hasText) && { read: '' }),
+	...(isWritten ? WRITTEN : cells.some(hasText) && { read: '' }),
 	placed,
 	...rowOf({ words, checked: areRight(cells) }, cells, false),
 });
@@ -329,10 +334,12 @@ class Edits {
 			if (!next) return null;
 			let id = lineCounter;
 			const after: Line[] = [];
-			for (const { line, cells, joins } of next.rows) {
-				const [own, taken] = [line, joins].map((id) => before.find((line) => line.id === id));
+			for (const row of next.rows) {
+				const [own, taken] = [row.line, row.joins].map((id) =>
+					before.find((line) => line.id === id),
+				);
 				after.push(
-					own ? builtWith(own, cells, taken) : newRow(id++, cells, after.at(-1) ?? before[0]!),
+					own ? builtWith(own, row, taken) : newRow(id++, row, after.at(-1) ?? before[0]!),
 				);
 			}
 			const to: Changed = { group, line: after[next.at.row]!.id, cell: next.at.cell };

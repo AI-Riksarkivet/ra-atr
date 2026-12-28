@@ -12,9 +12,11 @@
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import CellField from './CellField.svelte';
+	import { copiedCells } from './copied-cells.ts';
 	import { oddInWords } from './fit-in-words.ts';
 	import { correctedInWords } from './line-in-words.ts';
 	import LineText from './LineText.svelte';
+	import { pasteCells } from './paste-cells.ts';
 	import { cellTexts } from './pieces.ts';
 	import { stepIn, type Spot, type Way } from './table-steps.ts';
 	import { stateOf } from './text-filter.ts';
@@ -180,6 +182,15 @@
 
 	const comeIntoView = (cell: Element): void => bringIntoView(cell);
 
+	/** The text of the chosen cell, to be pasted elsewhere. Says whether there is one: a field copies for itself. */
+	function copy(e: ClipboardEvent): boolean {
+		if (!chosen || isField(e.target)) return false;
+		const text = cellTexts(rows[chosen.row].text, cells)[chosen.cell];
+		e.clipboardData?.setData('text/plain', text);
+		e.preventDefault();
+		return true;
+	}
+
 	/** The menu was asked for with a key, and not with the pointer. */
 	let isAskedByKey = false;
 
@@ -265,15 +276,11 @@
 		ondblclick={({ target }) => !isField(target) && write(false)}
 		onpointerover={({ target }) => view.focus.point(targetOf(target))}
 		onpointerleave={() => view.focus.point(null)}
-		oncopy={(e) => {
-			if (!chosen || isField(e.target)) return;
-			const text = cellTexts(rows[chosen.row].text, cells)[chosen.cell];
-			e.clipboardData?.setData('text/plain', text);
-			e.preventDefault();
-		}}
+		oncopy={copy}
+		oncut={(e) => copy(e) && view.emptyCell()}
 		onpaste={(e) => {
-			if (!view.focus.chosenCell || isField(e.target)) return;
-			view.writeCell(view.focus.chosenCell, e.clipboardData?.getData('text/plain') ?? '');
+			if (!chosen || !e.clipboardData || isField(e.target)) return;
+			pasteCells(view, copiedCells(e.clipboardData));
 			e.preventDefault();
 		}}
 	>

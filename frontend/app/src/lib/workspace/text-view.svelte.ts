@@ -50,7 +50,7 @@ import {
 	type Table,
 } from './pieces.ts';
 import { canChangeLines } from './remove.ts';
-import { withChange, type TableChange } from './table-changes.ts';
+import { withChange, withWritten, type TableChange } from './table-changes.ts';
 import type { Spot } from './table-steps.ts';
 import {
 	ALL_TEXT,
@@ -779,6 +779,26 @@ export class TextView {
 		if (cellText(written) === cellText(texts[cell]))
 			return !left && edits.checkCell(this.page, line, cell);
 		return this.keep(id, rowText(texts.with(cell, written), line.text.split('\t').length));
+	}
+
+	/**
+	 * Take what was copied from many cells into the chosen one and those after and below it, row by row and as one change.
+	 * Says by how many rows and columns the table had to grow for it; null where nothing of it was new.
+	 */
+	writeCells(texts: readonly (readonly string[])[]): { rows: number; columns: number } | null {
+		const { chosenCell } = this.focus;
+		const [group, spot] = [this.#built, this.spot];
+		if (!chosenCell || !group || !spot || !canChangeLines(this.page)) return null;
+		const size = () => [this.rowsOf(group).length, this.tables.get(group)?.cells ?? 0] as const;
+		const [rows, columns] = size();
+		const usual = this.#usual;
+		const where = edits.changeTable(this.page, group, chosenCell, (rows) =>
+			withWritten(rows, spot, texts, usual),
+		);
+		if (!where) return null;
+		this.#chooseWhere(where);
+		const [rowsNow, columnsNow] = size();
+		return { rows: rowsNow - rows, columns: columnsNow - columns };
 	}
 
 	/** Take the text out of the chosen cell. */

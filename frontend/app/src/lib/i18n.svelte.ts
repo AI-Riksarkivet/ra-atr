@@ -1731,6 +1731,16 @@ const translations = {
 	'cell.is': { en: 'Column {n} of {total}', sv: 'Kolumn {n} av {total}' },
 	'cell.empty': { en: 'empty', sv: 'tom' },
 	'cell.next': { en: 'takes the next cell', sv: 'tar nästa cell' },
+	'cells.pasted.one': { en: '{n} cell pasted', sv: '{n} cell inklistrad' },
+	'cells.pasted.many': { en: '{n} cells pasted', sv: '{n} celler inklistrade' },
+	'cells.pasted.more': {
+		en: 'They did not fit, so the table has grown by {what}.',
+		sv: 'De fick inte plats, så tabellen har vuxit med {what}.',
+	},
+	'cells.later': {
+		en: 'The page is being read. Cells can be pasted when that is done.',
+		sv: 'Sidan läses just nu. Celler kan klistras in när det är klart.',
+	},
 	'row.edit': { en: 'Correct the row', sv: 'Rätta raden' },
 	// A table with the window to itself
 	'table.enlarge': { en: 'Enlarge', sv: 'Förstora' },

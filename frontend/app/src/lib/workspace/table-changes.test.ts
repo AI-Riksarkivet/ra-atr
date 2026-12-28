@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cellsIn } from '#lib/library/table-rows.ts';
-import { withChange, type TableChange } from './table-changes.ts';
+import { withChange, withWritten, type TableChange } from './table-changes.ts';
 
 /** Rows as they are written here: `a|b|` has three cells, and the last of them is empty. */
 const rowsOf = (...texts: string[]) =>
@@ -223,5 +223,73 @@ describe('a column', () => {
 		]);
 		// One column makes no table.
 		expect(made(['a|b', 'c|d'], [0, 0], 'removeColumn', 2)).toBeNull();
+	});
+});
+
+describe('cells that were copied elsewhere', () => {
+	/** What becomes of a table that they are pasted into; ` new` stands behind a row that a person has written in. */
+	function pasted(texts: string[], [row, cell]: [number, number], ...copied: string[]) {
+		const next = withWritten(
+			rowsOf(...texts),
+			{ row, cell },
+			copied.map((row) => row.split('|')),
+			2,
+		);
+		expect(next?.at ?? { row, cell }).toEqual({ row, cell });
+		return (
+			next?.rows.map(
+				({ line, cells, isWritten }) =>
+					`${line ?? 'new'}: ${cells.map(({ text }) => text).join('|')}${isWritten ? ' written' : ''}`,
+			) ?? null
+		);
+	}
+
+	it('go into the chosen cell and those after and below it', () => {
+		expect(pasted(['a|b|c', 'd|e|f', 'g|h|i'], [1, 1], 'E|F', 'H|I')).toEqual([
+			'1: a|b|c',
+			'2: d|E|F written',
+			'3: g|H|I written',
+		]);
+		// One without a text empties the cell that it comes to.
+		expect(pasted(['a|b|c', 'd|e|f'], [0, 0], '|B', '')).toEqual([
+			'1: |B|c written',
+			'2: |e|f written',
+		]);
+		expect(pasted(['a|b|c'], [0, 1], ' two \n words ')).toEqual(['1: a|two words|c written']);
+	});
+
+	it('make the table larger where it has too few rows or columns, but not for cells without a text', () => {
+		expect(pasted(['a|b', 'c|d'], [1, 1], 'D|E', 'F', '', 'G||', '|', '')).toEqual([
+			'1: a|b',
+			'2: c|D|E written',
+			'new: |F written',
+			'new: |',
+			'new: |G written',
+		]);
+		// A row that is shorter than the others gets as many cells as it needs, and none where it needs none.
+		expect(pasted(['a|b|c', 'd', 'e'], [1, 2], 'F', '')).toEqual([
+			'1: a|b|c',
+			'2: d||F written',
+			'3: e',
+		]);
+	});
+
+	it('are the person’s where they say something else, and say that the others are right', () => {
+		const [first, second] = withWritten(rowsOf('a b|c|d'), { row: 0, cell: 0 }, [['a b', 'C']], 3)!
+			.rows[0]!.cells;
+		for (const cell of [first!, second!]) {
+			expect(cell.isRight).toBe(true);
+			expect(cell.words.map(({ certainty }) => certainty).every((sure) => sure === undefined)).toBe(
+				true,
+			);
+		}
+		expect([first, second].map((cell) => cell!.words.map(({ text }) => text))).toEqual([
+			['a', 'b'],
+			['C'],
+		]);
+		// Nothing is new where the same stands there, and nobody knows of a doubt.
+		const [seen] = rowsOf('a|b');
+		const cells = seen!.cells.map(({ text }) => ({ text, words: [] }));
+		expect(withWritten([{ line: 1, cells }], { row: 0, cell: 0 }, [['a', 'b']], 2)).toBeNull();
 	});
 });

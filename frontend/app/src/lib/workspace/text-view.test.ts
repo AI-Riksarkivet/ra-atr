@@ -539,6 +539,24 @@ describe('a table', () => {
 		expect(page.lines[1].text).toBe('Anders Persson\t12\tdaler');
 	});
 
+	it('takes cells that were copied, from the chosen one on, and says by how much it had to grow', () => {
+		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
+		const texts = () => view.rowsOf('text').map(({ text }) => text);
+		expect(view.writeCells([['13'], ['14']])).toEqual({ rows: 0, columns: 0 });
+		expect(texts()).toEqual(['Anders Persson\t13\tdaler', 'Lars\t14\t']);
+		expect(chosen()).toEqual([2, 1, undefined]);
+		expect(view.writeCells([['15', 'mark', 'x'], [], ['16'], ['17']])).toEqual({
+			rows: 2,
+			columns: 1,
+		});
+		expect(texts()).toEqual(['Anders Persson\t15\tmark\tx', 'Lars\t14\t', '\t16\t', '\t17\t']);
+		expect(view.goBack('undo')).toMatchObject({ line: 2, cell: at(2, 1) });
+		expect(texts()).toEqual(['Anders Persson\t13\tdaler', 'Lars\t14\t']);
+		expect(view.writeCells([['13'], ['14']])).toBeNull();
+		view.choose({ group: 'title', line: 1 });
+		expect(view.writeCells([['13'], ['14']])).toBeNull();
+	});
+
 	it('gets a row, with as many cells as the others have, and the person in it', () => {
 		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
 		const to = view.changeTable('rowBelow')!;

@@ -17,6 +17,8 @@ export interface Row {
 	readonly cells: readonly Cell[];
 	/** The line that is a part of it now, and no row of its own any more. */
 	readonly joins?: number | null;
+	/** A person has written in it, and not only moved its cells. */
+	readonly isWritten?: boolean;
 }
 
 /** Only a table's row has a tab in it. */

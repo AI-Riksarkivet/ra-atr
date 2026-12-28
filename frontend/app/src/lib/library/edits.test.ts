@@ -351,6 +351,52 @@ describe('a table that is built otherwise', () => {
 		expect(written()).toEqual(['0: Olof|12', '3: 1', '4: |']);
 	});
 
+	it('is written in many cells at once, and is as it was after one way back', () => {
+		const before = content();
+		page.lines[1]!.complete = false;
+		const own = { bbox: { x: 0, y: 0, w: 0, h: 0 } };
+		const where = change(([first, second]) => ({
+			rows: [
+				{
+					...first!,
+					cells: first!.cells.map((cell) => ({ ...cell, isRight: true })),
+					isWritten: true,
+				},
+				{
+					...second!,
+					cells: second!.cells.with(1, {
+						text: '14',
+						words: [{ text: '14', ...own }],
+						isRight: true,
+					}),
+					isWritten: true,
+				},
+				{
+					line: null,
+					cells: [{ text: 'Nils', words: [{ text: 'Nils', ...own }], isRight: true }],
+					isWritten: true,
+				},
+			],
+			at: { row: 0, cell: 0 },
+		}));
+		expect(where).toEqual({ group: 'group-1', line: 0, cell: 0 });
+		expect(written()).toEqual(['0: Olof|12|1', '1: Lars|14|2', '3: Nils']);
+		const [same, other, more] = rows();
+		// The same text says that the row is right, and is no correction.
+		expect(same).toMatchObject({ edited: undefined, read: undefined, checked: true });
+		expect(same!.stale).toBeUndefined();
+		// Its words are laid on the ink again. The two cells beside the new one are in doubt still.
+		expect(other).toMatchObject({ edited: true, read: 'Lars\t13\t2', stale: true, complete: true });
+		expect(other!.checked).toBeUndefined();
+		expect(other!.words!.map(({ certainty }) => certainty)).toEqual([0.5, undefined, 0.5]);
+		// Only a person has seen this one.
+		expect(more).toMatchObject({ edited: true, stale: true, complete: true });
+		expect(more!.read).toBeUndefined();
+		edits.undo(page);
+		page.lines.find(({ id }) => id === 1)!.complete = true;
+		expect(content()).toEqual({ ...before, lineCounter: 4 });
+	});
+
 	/** The row is joined to the one above it, end to end. */
 	const join = ([above, below]: readonly Row[]) => ({
 		rows: [{ ...above!, cells: [...above!.cells, ...below!.cells], joins: below!.line }],
