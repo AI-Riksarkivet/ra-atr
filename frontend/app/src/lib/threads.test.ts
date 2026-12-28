@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { threadsFor } from './threads.ts';
+import { threadsFor, threadsForPages } from './threads.ts';
 
 const onComputer = (hardwareConcurrency: number | undefined, shares = true) => {
 	vi.stubGlobal('navigator', { hardwareConcurrency });
@@ -18,7 +18,21 @@ it.each([
 	expect(threadsFor(ofCores, 4)).toBe(threads);
 });
 
+it.each([
+	[1, 1],
+	[2, 1],
+	[4, 3],
+	[8, 6],
+	[10, 8],
+	[64, 8],
+	[undefined, 3],
+])('a page reader leaves some of %s cores to the person', (cores, threads) => {
+	onComputer(cores);
+	expect(threadsForPages()).toBe(threads);
+});
+
 it('takes one where threads cannot share a memory', () => {
 	onComputer(8, false);
 	expect(threadsFor(1 / 2, 4)).toBe(1);
+	expect(threadsForPages()).toBe(1);
 });

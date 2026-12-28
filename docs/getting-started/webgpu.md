@@ -123,6 +123,10 @@ where the card is slow, both page readers work in another way:
 While the model looks at the page. The slow card was only simulated for this picture
 ///
 
+Where there is no card and the processor reads, ra-atr leaves one or two of its cores to your other programs. When we held
+it to two cores, a page took 146 seconds instead of 137, and another program beside it, which had missed every fifth
+picture before, ran smoothly.
+
 If it is still too slow, these help:
 
 - Close other tabs and programs, above all where the graphics are built into the processor.

@@ -72,6 +72,7 @@ import { lookingOften, settled, tellsLate } from './waiting';
 import { asExternalData, valuesOf, type WeightsFile } from './weights';
 import { adapterNote, type AdapterNote } from './gpu-kind';
 import { ortBuild, ortFiles } from '../ort-build';
+import { threadsForPages } from '../threads';
 import { watchPromises } from '../log/faults';
 import { note } from '../log/note';
 import { DEVICE_UNFIT, MEMORY_FULL, MODEL_BROKEN, checkGpu, named, reasonOf, watchGpu } from '../trouble';
@@ -863,8 +864,8 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 			backend === 'wasm' ||
 			onCpu.size > 0 ||
 			(options.backend === 'auto' && picked.adapter !== undefined && !hasF16);
-		const threads =
-			options.threads || (someOnCpu && isolated ? Math.min(8, navigator.hardwareConcurrency || 4) : 1);
+		// ra-atr: some of the processor is left to the person.
+		const threads = options.threads || (someOnCpu ? threadsForPages() : 1);
 		ort.env.wasm.numThreads = isolated ? threads : 1;
 		// The runtime is served from this site, the build that matches the installed onnxruntime-web.
 		const { mjs, wasm } = ortFiles(options.ortBase);
