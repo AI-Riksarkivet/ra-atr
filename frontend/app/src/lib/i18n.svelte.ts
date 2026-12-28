@@ -1248,8 +1248,11 @@ const translations = {
 	// The tools over a page
 	'tools.label': { en: 'Tools', sv: 'Verktyg' },
 	'tools.pointer': { en: 'What a drag does', sv: 'Vad dragningar gör' },
-	'tools.picture': { en: 'The picture', sv: 'Bilden' },
-	'tools.view': { en: 'View', sv: 'Visning' },
+	'tools.picture': { en: 'Picture', sv: 'Bild' },
+	'tools.picture.about': {
+		en: 'Make the page easier to see, cut it, crop it or turn it',
+		sv: 'Gör sidan lättare att se, dela den, beskär den eller vrid den',
+	},
 	'tools.hand': { en: 'Move the page', sv: 'Flytta sidan' },
 	'tools.region': { en: 'Read a region', sv: 'Läs en region' },
 	'tools.region.how': {
@@ -1262,25 +1265,46 @@ const translations = {
 	'tools.words': { en: 'Words', sv: 'Ord' },
 	'tools.attention': { en: 'Attention', sv: 'Attention' },
 	'tools.adjust': { en: 'Light and contrast', sv: 'Ljus och kontrast' },
-	'tools.arrange': { en: 'Cut and crop', sv: 'Dela och beskär' },
+	'tools.arrange': { en: 'Cut, crop and turn', sv: 'Dela, beskär och vrid' },
 	'tools.fullscreen': { en: 'Full screen', sv: 'Helskärm' },
+	'tools.fullscreen.about': {
+		en: 'The app alone, without the browser round it',
+		sv: 'Bara appen, utan webbläsaren runt om',
+	},
+	'tools.fullscreen.leave': { en: 'Leave the full screen', sv: 'Lämna helskärmen' },
 	'tools.print': { en: 'Print', sv: 'Skriv ut' },
+	'tools.print.about': {
+		en: 'The picture on one sheet, and the text on the next',
+		sv: 'Bilden på ett blad, och texten på nästa',
+	},
 	'adjust.brightness': { en: 'Brightness', sv: 'Ljusstyrka' },
 	'adjust.contrast': { en: 'Contrast', sv: 'Kontrast' },
 	'adjust.saturation': { en: 'Colour', sv: 'Färg' },
 	'adjust.reset': { en: 'As the picture is', sv: 'Som bilden är' },
+	'adjust.about': {
+		en: 'Only how it is shown here. The model reads the picture as it is.',
+		sv: 'Bara hur den visas här. Modellen läser bilden som den är.',
+	},
 
 	// The page itself
 	// How a scan is made into pages
 	'scan.title': {
-		en: 'Cut and crop the scan of page {n}',
-		sv: 'Dela och beskär bilden av sida {n}',
+		en: 'Cut, crop and turn the scan of page {n}',
+		sv: 'Dela, beskär och vrid bilden av sida {n}',
 	},
 	'scan.as': { en: 'Make it into', sv: 'Gör den till' },
 	'scan.as.whole': { en: 'One page', sv: 'En sida' },
-	'scan.as.pages': { en: 'Two pages', sv: 'Två sidor' },
-	'scan.as.crop': { en: 'A part of it', sv: 'En del av den' },
-	'scan.as.whole.how': { en: 'The whole scan is one page.', sv: 'Hela bilden är en sida.' },
+	'scan.as.whole.about': { en: 'The whole scan, as it is', sv: 'Hela bilden, som den är' },
+	'scan.as.pages': { en: 'Cut at the gutter', sv: 'Dela vid vecket' },
+	'scan.as.pages.about': {
+		en: 'For a scan of an open book. The gutter is the fold in the middle: cut there, the scan becomes two pages, and each is read by itself.',
+		sv: 'För en bild av en uppslagen bok. Delad vid vecket i mitten blir bilden två sidor, och varje sida läses för sig.',
+	},
+	'scan.as.crop': { en: 'Crop', sv: 'Beskär' },
+	'scan.as.crop.about': {
+		en: 'Keeps what is inside a frame. The rest is masked: it is not shown and not read.',
+		sv: 'Behåller det som är innanför en ram. Resten maskas: det visas inte och läses inte.',
+	},
 	'scan.as.pages.how': {
 		en: 'Pull the line to the fold. The arrow keys move it a little at a time.',
 		sv: 'Dra linjen till vecket. Piltangenterna flyttar den lite i taget.',
@@ -1289,7 +1313,13 @@ const translations = {
 		en: 'Pull the frame’s edges and corners, or draw a new frame outside of it.',
 		sv: 'Dra i ramens kanter och hörn, eller rita en ny ram utanför den.',
 	},
-	'scan.turn': { en: 'Turn it', sv: 'Vrid den' },
+	'scan.as.turn': { en: 'Turn', sv: 'Vrid' },
+	'scan.as.turn.about': {
+		en: 'For a page that lies on its side or is upside down',
+		sv: 'För en sida som ligger på sidan eller är upp och ner',
+	},
+	'scan.as.done': { en: 'done with this page', sv: 'gjort med den här sidan' },
+	'scan.files': { en: 'Your files stay as they are.', sv: 'Dina filer ändras inte.' },
 	'scan.turn.left': { en: 'To the left', sv: 'Åt vänster' },
 	'scan.turn.right': { en: 'To the right', sv: 'Åt höger' },
 	'scan.turn.page': { en: 'Turn page {n}', sv: 'Vrid sida {n}' },
@@ -1384,7 +1414,8 @@ const translations = {
 	'zoom.level': { en: 'Zoom level', sv: 'Zoomnivå' },
 	'zoom.out': { en: 'Zoom out', sv: 'Zooma ut' },
 	'zoom.in': { en: 'Zoom in', sv: 'Zooma in' },
-	'zoom.fit': { en: 'Fit the page', sv: 'Hela sidan' },
+	'zoom.fit': { en: 'Fit', sv: 'Hela sidan' },
+	'zoom.fit.about': { en: 'The whole page in view', sv: 'Hela sidan syns' },
 	'zoom.actual': { en: 'The picture’s own size', sv: 'Bildens egen storlek' },
 	'pager.label': { en: 'Pages', sv: 'Sidor' },
 	'pager.before': { en: 'The page before', sv: 'Föregående sida' },

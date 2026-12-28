@@ -1,7 +1,8 @@
 <script lang="ts">
 	// The zoom cluster that floats over a canvas (bottom right): zoom out, the scale, zoom in, fit and, for a picture,
 	// actual size. It drives whatever view it is handed: the player's viewer, the labeling canvas, the atlas or the graph.
-	import { Maximize, ZoomIn, ZoomOut } from '@lucide/svelte';
+	import type { Snippet } from 'svelte';
+	import { ZoomIn, ZoomOut } from '@lucide/svelte';
 	import { Button } from '@ui-kit/core/button';
 	import { cn } from '@ui-kit/core/utils';
 	import type { ZoomWording } from '#lib/wording.ts';
@@ -12,6 +13,7 @@
 		wording,
 		keys = true,
 		class: className,
+		children,
 	}: {
 		target: Zoomable;
 		wording: ZoomWording;
@@ -19,6 +21,8 @@
 		 *  recording's frame those keys move in time, and the buttons name none. */
 		keys?: boolean;
 		class?: string;
+		/** Buttons of the holder's own, after these. */
+		children?: Snippet;
 	} = $props();
 
 	const key = (k: string): string | undefined => (keys ? k : undefined);
@@ -60,14 +64,17 @@
 		<ZoomIn class="size-4" />
 	</Button>
 	<div class="bg-border mx-0.5 h-4 w-px" aria-hidden="true"></div>
+	<!-- In words, as the next: an icon for it is the same as that for the full screen. -->
 	<Button
 		variant="ghost"
-		size="icon-xs"
+		size="xs"
+		class="px-1.5 text-xs"
 		aria-keyshortcuts={key('0')}
-		aria-label={wording.fit}
+		{...{ 'aria-description': wording.fitAbout }}
 		onclick={() => target.resetView()}
+		data-action="fit"
 	>
-		<Maximize class="size-4" />
+		{wording.fit}
 	</Button>
 	{#if target.actualSize}
 		<Button
@@ -81,4 +88,5 @@
 			1:1
 		</Button>
 	{/if}
+	{@render children?.()}
 </div>

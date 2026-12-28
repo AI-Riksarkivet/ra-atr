@@ -159,7 +159,7 @@ export const KEY_GROUPS: readonly {
 		keys: {
 			in: { ...STAGE_KEYS.zoomIn, does: 'zoom.in' },
 			out: { ...STAGE_KEYS.zoomOut, does: 'zoom.out' },
-			fit: { ...STAGE_KEYS.fit, does: 'zoom.fit' },
+			fit: { ...STAGE_KEYS.fit, does: 'zoom.fit.about' },
 			actual: { ...STAGE_KEYS.actual, does: 'zoom.actual' },
 			pan: { ...STAGE_KEYS.pan, does: 'keys.pan' },
 		},

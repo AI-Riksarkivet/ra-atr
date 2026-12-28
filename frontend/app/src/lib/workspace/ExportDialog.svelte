@@ -6,11 +6,12 @@
 	import { Progress } from '@ui-kit/core/progress';
 	import { Switch } from '@ui-kit/core/switch';
 	import { cn } from '@ui-kit/core/utils';
-	import { Download } from '@lucide/svelte';
+	import { Download, Printer } from '@lucide/svelte';
 	import { EXPORT_FORMATS, exportPages, hasContentFor, type FormatId } from '@ra-atr/document';
 	import { amountOf } from '#lib/amounts.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keep, recall } from '#lib/kept.ts';
+	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
 	import { library, nameOfFile, type Volume } from '#lib/library/library.svelte.ts';
 	import { note } from '#lib/log/note.ts';
 	import { atWork } from '#lib/shell/at-work.svelte.ts';
@@ -258,6 +259,23 @@
 					<label class="mr-auto flex items-center gap-2.5 text-sm">
 						<Switch bind:checked={joined} />{t('export.joined')}
 					</label>
+				{/if}
+				{#if scope?.id === 'page'}
+					<span class="mr-auto flex items-center gap-3">
+						<Button
+							variant="secondary"
+							aria-describedby="{group}-print"
+							aria-keyshortcuts={keyOf(PAGE_KEYS.print)}
+							onclick={() => {
+								window.print();
+								open = false;
+							}}
+							data-action="print"><Printer data-icon="inline-start" />{t('tools.print')}</Button
+						>
+						<span id="{group}-print" class="text-muted-foreground text-xs"
+							>{t('tools.print.about')}</span
+						>
+					</span>
 				{/if}
 				<div class="flex gap-3">
 					<Button variant="secondary" onclick={() => (open = false)}

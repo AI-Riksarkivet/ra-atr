@@ -71,6 +71,7 @@
 		perfName = 'image stage',
 		perfRebuilds = false,
 		wording,
+		besideZoom,
 		children,
 	}: {
 		/** The picture's address: a signed link, which serves without a token. */
@@ -111,6 +112,8 @@
 		perfRebuilds?: boolean;
 		/** What the stage says. */
 		wording: StageWording;
+		/** Buttons of the holder's own, in the box of the zoom controls. */
+		besideZoom?: Snippet;
 		/** Drawn over the stage, inside its box. */
 		children?: Snippet;
 	} = $props();
@@ -358,7 +361,13 @@
 	</div>
 	{@render children?.()}
 	{#if controls && stageView !== null}
-		<ZoomControls target={zoom} keys={keyboard} wording={wording.zoom} class={controlsClass} />
+		<ZoomControls
+			target={zoom}
+			keys={keyboard}
+			wording={wording.zoom}
+			class={controlsClass}
+			children={besideZoom}
+		/>
 	{/if}
 	<!-- Always in the page, so a refusal said into it is announced. -->
 	<p class="sr-only" role="status">

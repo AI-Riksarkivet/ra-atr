@@ -126,6 +126,7 @@ export const stageWording = (): StageWording => ({
 		out: t('zoom.out'),
 		in: t('zoom.in'),
 		fit: t('zoom.fit'),
+		fitAbout: t('zoom.fit.about'),
 		actual: t('zoom.actual'),
 	},
 });

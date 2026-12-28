@@ -13,6 +13,7 @@
 		key,
 		pressed,
 		isOff = false,
+		size = 'icon-sm',
 		onclick,
 		...rest
 	}: Omit<ButtonProps, 'children' | 'onclick'> & {
@@ -32,7 +33,7 @@
 
 <Button
 	{...rest}
-	size="icon-sm"
+	{size}
 	variant={pressed ? 'secondary' : 'ghost'}
 	aria-label={label}
 	aria-pressed={pressed}
@@ -41,5 +42,6 @@
 	{...tip(about)}
 	onclick={() => !isOff && onclick()}
 >
-	<Icon />
+	<!-- As large in the smaller button. -->
+	<Icon class="size-4" />
 </Button>

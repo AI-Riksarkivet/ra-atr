@@ -118,7 +118,9 @@
 
 /* On paper: the picture of the page and its text, without the tools round them, and black on white in every theme. */
 @media print {
-	[data-print='hide'] {
+	/* A window or a menu that is open stands beside the app in the body. */
+	[data-print='hide'],
+	body > :not(:first-child) {
 		display: none !important;
 	}
 

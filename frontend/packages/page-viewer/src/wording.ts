@@ -5,7 +5,10 @@ export interface ZoomWording {
 	level: string;
 	out: string;
 	in: string;
+	/** Stands on its button, and what it does. */
 	fit: string;
+	fitAbout: string;
+	/** What the button 1:1 does. */
 	actual: string;
 }
 

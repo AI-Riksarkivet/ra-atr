@@ -4,8 +4,7 @@
 	import { untrack } from 'svelte';
 	import { Button } from '@ui-kit/core/button';
 	import { Spinner } from '@ui-kit/core/spinner';
-	import * as ToggleGroup from '@ui-kit/core/toggle-group';
-	import { RotateCcw, RotateCw } from '@lucide/svelte';
+	import { BookOpen, Crop, RectangleVertical, RotateCcw, RotateCw } from '@lucide/svelte';
 	import {
 		arrangementOf,
 		partSize,
@@ -28,15 +27,29 @@
 	import { scans } from '#lib/scans/scans.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
-	import { isArrangeable } from './arrangeable.ts';
+	import { isArrangeable, type Step } from './arrangeable.ts';
 	import { whatChanged } from './arranged.ts';
 	import { tellChange } from './change-notice.svelte.ts';
 	import { stageWording } from './look.svelte.ts';
 	import ScansUnasked from './ScansUnasked.svelte';
 
-	let { page, onclose }: { page: ImageDocument; onclose: () => void } = $props();
+	let {
+		page,
+		step = 'any',
+		onclose,
+	}: {
+		page: ImageDocument;
+		/** What the person came for: it is begun. */
+		step?: Step | 'any';
+		onclose: () => void;
+	} = $props();
 
-	const WAYS = ['whole', 'pages', 'crop'] as const satisfies Arrangement['as'][];
+	const id = $props.id();
+	const WAYS = [
+		{ as: 'whole', Icon: RectangleVertical },
+		{ as: 'pages', Icon: BookOpen },
+		{ as: 'crop', Icon: Crop },
+	] as const;
 	/** A frame to begin with. */
 	const FRAME = { x: 0.05, y: 0.05, w: 0.9, h: 0.9 };
 
@@ -100,6 +113,10 @@
 		else set(as === 'crop' ? { as, turn, to: FRAME } : { as, turn });
 	}
 
+	untrack(() => {
+		if (step !== 'any' && step !== 'turn' && step !== how.as) choose(step);
+	});
+
 	function onmark(mark: ScanMark): void {
 		if (how.as === 'pages' && mark && 'cut' in mark) set({ ...how, at: mark.cut });
 		if (how.as === 'crop' && mark && 'crop' in mark) set({ ...how, to: mark.crop });
@@ -140,7 +157,10 @@
 	aria-label={t('scan.title', { n: page.pageNumber })}
 	tabindex="-1"
 	data-scan-arranger={how.as}
-	{@attach (section) => section.focus({ preventScroll: true })}
+	{@attach (section) => {
+		const first = step === 'turn' && section.querySelector<HTMLElement>('[data-action=turn-right]');
+		(first || section).focus({ preventScroll: true });
+	}}
 >
 	<div
 		class="border-sidebar-border bg-sidebar flex h-11 shrink-0 items-center gap-2 border-b px-2 pl-3"
@@ -187,25 +207,41 @@
 			class="border-border bg-card flex w-80 shrink-0 flex-col gap-6 overflow-y-auto p-4 text-sm max-md:border-l md:rounded-lg md:border upright:h-1/2 upright:w-full upright:border-t upright:border-l-0"
 			aria-label={t('tools.arrange')}
 		>
-			<div class="flex flex-col gap-2">
-				<h3 class="text-muted-foreground text-xs font-medium">{t('scan.as')}</h3>
-				<ToggleGroup.Root
-					value={how.as}
-					onValueChange={(as) => choose(as as Arrangement['as'])}
-					label={t('scan.as')}
-					size="sm"
-					class="self-start"
-				>
-					{#each WAYS as way (way)}
-						<ToggleGroup.Item value={way} data-scan-as={way}>{t(`scan.as.${way}`)}</ToggleGroup.Item
+			<fieldset class="flex flex-col gap-2">
+				<legend class="text-muted-foreground mb-2 text-xs font-medium">{t('scan.as')}</legend>
+				<div class="border-border divide-border divide-y overflow-hidden rounded-lg border">
+					{#each WAYS as { as, Icon } (as)}
+						<label
+							class="hover:bg-accent has-checked:bg-secondary has-focus-visible:ring-ring flex cursor-pointer gap-3 px-3 py-2.5 transition-colors duration-(--duration-fast) has-checked:shadow-[inset_2px_0_0_0_var(--primary)] has-focus-visible:ring-2 has-focus-visible:ring-inset"
+							data-scan-as={as}
 						>
+							<input
+								type="radio"
+								class="sr-only"
+								name="{id}-as"
+								value={as}
+								aria-labelledby="{id}-{as}"
+								aria-describedby="{id}-{as}-about"
+								checked={how.as === as}
+								onchange={() => choose(as)}
+							/>
+							<Icon class="text-muted-foreground mt-0.5 size-4 shrink-0" />
+							<span class="flex min-w-0 flex-col gap-0.5">
+								<span id="{id}-{as}" class="font-medium">{t(`scan.as.${as}`)}</span>
+								<span id="{id}-{as}-about" class="text-muted-foreground text-xs text-pretty">
+									{t(`scan.as.${as}.about`)}
+									{#if how.as === as && as !== 'whole'}
+										<span class="text-foreground mt-1 block">{t(`scan.as.${as}.how`)}</span>
+									{/if}
+								</span>
+							</span>
+						</label>
 					{/each}
-				</ToggleGroup.Root>
-				<p class="text-muted-foreground text-xs">{t(`scan.as.${how.as}.how`)}</p>
-			</div>
+				</div>
+			</fieldset>
 
 			<div class="flex flex-col gap-2">
-				<h3 class="text-muted-foreground text-xs font-medium">{t('scan.turn')}</h3>
+				<h3 class="text-muted-foreground text-xs font-medium">{t('scan.as.turn')}</h3>
 				<div class="flex gap-2">
 					<Button
 						variant="secondary"
@@ -259,7 +295,7 @@
 						<!-- As wide as it is at a height that all of them have. -->
 						<li
 							class="flex min-w-0 flex-col gap-1.5"
-							style:flex-basis="{11 * ratio}rem"
+							style:flex-basis="{8 * ratio}rem"
 							data-scan-preview={part.side ?? 'whole'}
 						>
 							<span

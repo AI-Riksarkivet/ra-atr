@@ -9,7 +9,6 @@
 		ChevronUp,
 		Copy,
 		Download,
-		Expand,
 		Minimize2,
 		Redo2,
 		ScanText,
@@ -30,6 +29,7 @@
 	import { Panes } from '#lib/ui/panes/index.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import { oddRowsInWords } from './fit-in-words.ts';
+	import FullScreenButton from './FullScreenButton.svelte';
 	import { chooseIn, largeTable, stepOdd, tableOn } from './large-table.svelte.ts';
 	import { notesNow } from './notes-now.svelte.ts';
 	import Pager from './Pager.svelte';
@@ -46,7 +46,6 @@
 		view,
 		picture,
 		onfollow,
-		onfullscreen,
 	}: {
 		volume: Volume;
 		view: TextView;
@@ -54,8 +53,6 @@
 		picture: Snippet;
 		/** Bring what was chosen into view on the page. */
 		onfollow: (to: PageTarget | null) => void;
-		/** Null where the browser does not give the screen. */
-		onfullscreen: (() => void) | null;
 	} = $props();
 
 	let grid = $state<ReturnType<typeof TableGrid>>();
@@ -222,14 +219,7 @@
 				data-action="save-table"
 			/>
 		{/if}
-		{#if onfullscreen}
-			<ToolButton
-				label={t('tools.fullscreen')}
-				icon={Expand}
-				onclick={onfullscreen}
-				data-action="fullscreen"
-			/>
-		{/if}
+		<FullScreenButton />
 	</span>
 	<Button
 		variant="secondary"

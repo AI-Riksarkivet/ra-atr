@@ -53,7 +53,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <nav
-	class="h-full w-full overflow-y-auto p-2"
+	class="min-h-0 w-full flex-1 overflow-y-auto p-2"
 	aria-label={t('strip.label')}
 	data-tip-side="right"
 	data-print="hide"

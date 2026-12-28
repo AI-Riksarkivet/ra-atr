@@ -88,6 +88,7 @@
 		onregion,
 		onretry,
 		onshown,
+		besideZoom,
 		children,
 	}: {
 		page: Page;
@@ -123,6 +124,8 @@
 		onretry?: () => void;
 		/** The picture of this address is on the stage now. */
 		onshown?: (picture: string) => void;
+		/** Buttons in the box of the zoom controls, after those. */
+		besideZoom?: Snippet;
 		/** Floats over the stage. */
 		children?: Snippet;
 	} = $props();
@@ -495,6 +498,7 @@
 				keyboard
 				fitPadding={16}
 				{flat}
+				{besideZoom}
 				canPan={() => tool === 'hand'}
 				{onready}
 				onshown={(next) => {

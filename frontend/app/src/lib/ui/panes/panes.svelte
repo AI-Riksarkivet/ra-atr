@@ -14,6 +14,8 @@
 		show: string;
 	}
 
+	type Side = 'before' | 'after';
+
 	/** What its divider says, in the language of the app. */
 	export interface PanesWording {
 		size: (pixels: number) => string;
@@ -49,11 +51,10 @@
 		before: SidePane | null;
 		after: SidePane | null;
 		wording: PanesWording;
-		/** The main one. */
-		children: Snippet;
+		/** The main one. It is told which of the others can be seen. */
+		children: Snippet<[Readonly<Record<Side, boolean>>]>;
 	} = $props();
 
-	type Side = 'before' | 'after';
 	type Chosen = Partial<Record<Side, Pick<Pane, 'size' | 'shut'>>>;
 
 	const id = $props.id();
@@ -264,7 +265,10 @@
 		{@render divider('before', before)}
 	{/if}
 	<div class="min-h-0 min-w-0 flex-1 overflow-hidden" data-pane="main">
-		{@render children()}
+		{@render children({
+			before: sides[0] !== null && !sides[0].shut,
+			after: sides[1] !== null && !sides[1].shut,
+		})}
 	</div>
 	{#if after}
 		{@render divider('after', after)}

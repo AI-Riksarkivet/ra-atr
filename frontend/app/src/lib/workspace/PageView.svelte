@@ -27,15 +27,17 @@
 	import { textName } from '#lib/text-names.ts';
 	import { tour } from '#lib/tour/tour.svelte.ts';
 	import type { ImageDocument, Rect } from '#lib/types.ts';
+	import { fullScreen } from '#lib/ui/full-screen.svelte.ts';
 	import { Panes } from '#lib/ui/panes/index.ts';
 	import { wordPlaces } from '#lib/word-places/word-places.svelte.ts';
-	import { isArrangeable } from './arrangeable.ts';
+	import { isArrangeable, type Step } from './arrangeable.ts';
 	import BoxActions from './BoxActions.svelte';
 	import { checkOn } from './check-on.ts';
 	import { checkPage } from './check-page.ts';
 	import { comparing } from './comparing.svelte.ts';
 	import ExportDialog from './ExportDialog.svelte';
 	import FullComparison from './FullComparison.svelte';
+	import FullScreenButton from './FullScreenButton.svelte';
 	import LargeTable from './LargeTable.svelte';
 	import { largeTable } from './large-table.svelte.ts';
 	import { look, stageWording } from './look.svelte.ts';
@@ -52,7 +54,7 @@
 
 	let { volume, page }: { volume: Volume; page: ImageDocument } = $props();
 
-	/** Too narrow for the volume's pages at the left: the pager alone turns them. */
+	/** Too narrow for the volume's pages at the left: the pager stands over the open one. */
 	const narrow = new MediaQuery('max-width: 767px');
 	/** And for the text beside the page, which stands under it: `upright:` in app.css. */
 	const upright = new MediaQuery('(max-width: 767px) and (max-aspect-ratio: 4/3)');
@@ -61,8 +63,8 @@
 	let stage = $state<PageStage>();
 	let area = $state<HTMLElement>();
 	let exporting = $state(false);
-	/** The page's scan is being cut or cropped, in place of the page. */
-	let arranging = $state(false);
+	/** The page's scan is being cut, cropped or turned, in place of the page: what the person came for. */
+	let arranging = $state<Step | 'any' | null>(null);
 
 	/** A search in the gallery goes on on the page that is opened from it. */
 	const view = $derived(
@@ -117,7 +119,7 @@
 		const open = page;
 		void open.part;
 		untrack(() => {
-			arranging = false;
+			arranging = null;
 			focus.clear();
 			opened.remember(open);
 			void show(open);
@@ -147,7 +149,7 @@
 
 	// The tour is about the page's text, which is not there while its scan is being cut.
 	$effect(() => {
-		if (tour.box) arranging = false;
+		if (tour.box) arranging = null;
 	});
 
 	// Its words get their places when it has been read, and a corrected line's again.
@@ -166,9 +168,9 @@
 	}
 
 	async function arranged(): Promise<void> {
-		arranging = false;
+		arranging = null;
 		await tick();
-		area?.querySelector<HTMLElement>('[data-tool=arrange]')?.focus();
+		area?.querySelector<HTMLElement>('[data-tool=picture]')?.focus();
 	}
 
 	/** What is read in the region is chosen then. */
@@ -212,12 +214,6 @@
 		if (has.has(one)) look.turn(one);
 	}
 
-	/** Without the app's header (AppShell.svelte). It is the document that fills the screen: menus and tips are in it. */
-	function fullscreen(): void {
-		if (document.fullscreenElement) void document.exitFullscreen();
-		else void document.documentElement.requestFullscreen();
-	}
-
 	const does: Readonly<Record<keyof typeof PAGE_KEYS, () => void>> = {
 		before: () => turn(-1),
 		after: () => turn(1),
@@ -229,10 +225,11 @@
 		},
 		region: () => (look.tool = 'region'),
 		hand: () => (look.tool = 'hand'),
-		arrange: () => (arranging = arrangeable),
+		arrange: () => (arranging = arrangeable ? 'any' : null),
 		fullscreen: () => {
 			if (comparing.isFull) comparing.fill(false);
-			else if (document.fullscreenEnabled) fullscreen();
+			// Without the app's header (AppShell.svelte).
+			else if (fullScreen.isThere) fullScreen.turn();
 		},
 		print: () => window.print(),
 		// One after the other.
@@ -314,12 +311,21 @@
 {/snippet}
 
 {#snippet strip()}
-	<div class="border-border bg-card h-full overflow-hidden rounded-lg border">
+	<div class="border-border bg-card flex h-full flex-col overflow-hidden rounded-lg border">
 		<PageStrip {volume} {page} />
+		<Pager {volume} {page} place="strip" />
 	</div>
 {/snippet}
 
-{#snippet picture()}
+{#snippet besideZoom()}
+	{#if fullScreen.isThere && !comparing.isFull && !largeTable.isOn}
+		<div class="bg-border mx-0.5 h-4 w-px" aria-hidden="true"></div>
+		<FullScreenButton size="icon-xs" />
+	{/if}
+{/snippet}
+
+<!-- It has the pager where the volume's pages are not to be seen beside it. -->
+{#snippet picture(hasPager = false)}
 	<div class="border-border h-full overflow-hidden md:rounded-lg md:border">
 		<!-- It is made anew to measure, or to stop measuring, how fast it draws. -->
 		{#key look.measured}
@@ -348,12 +354,13 @@
 					return library.show(page);
 				}}
 				onshown={() => follow(view.chosen)}
+				{besideZoom}
 			>
-				{#if upright.current && volume.pages.length > 1}<Pager {volume} {page} floating />{/if}
+				{#if hasPager}<Pager {volume} {page} place="page" />{/if}
 				{#if arrangeable}<ScanOffer {page} />{/if}
 				{#if tool === 'region'}
 					<p
-						class="border-border bg-card/95 text-card-foreground pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-md border px-3 py-1.5 text-xs shadow-sm backdrop-blur max-md:top-3 max-md:bottom-auto max-md:w-max max-md:max-w-[calc(100%-1.5rem)]"
+						class="border-border bg-card/95 text-card-foreground pointer-events-none absolute top-3 left-1/2 z-10 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-md border px-3 py-1.5 text-xs shadow-sm backdrop-blur"
 					>
 						{t('tools.region.how')}
 					</p>
@@ -377,20 +384,14 @@
 	/>
 {/snippet}
 
-{#if tour.box}<tour.box {view} isExporting={exporting} isArranging={arranging} />{/if}
+{#if tour.box}<tour.box {view} isExporting={exporting} isArranging={arranging !== null} />{/if}
 
 <div class="flex min-h-0 w-full min-w-0 flex-1 flex-col print:hidden" bind:this={area}>
 	<h1 class="sr-only">{titleOf(volume)}, {t('page.number', { n: numberOf(page) })}</h1>
 	{#if arranging}
-		<ScanArranger {page} onclose={arranged} />
+		<ScanArranger {page} step={arranging} onclose={arranged} />
 	{:else if largeTable.isOn}
-		<LargeTable
-			{volume}
-			{view}
-			{picture}
-			onfollow={follow}
-			onfullscreen={document.fullscreenEnabled ? fullscreen : null}
-		/>
+		<LargeTable {volume} {view} {picture} onfollow={follow} />
 	{:else if comparing.isFull}
 		<FullComparison {view} {picture} stacked={upright.current}>{@render text()}</FullComparison>
 	{:else}
@@ -399,12 +400,9 @@
 			{page}
 			{has}
 			kinds={view.kinds}
-			onarrange={arrangeable ? () => (arranging = true) : null}
+			onarrange={arrangeable ? (step) => (arranging = step) : null}
 			onexport={() => (exporting = true)}
-			onfullscreen={document.fullscreenEnabled ? fullscreen : null}
-		>
-			{#if !upright.current && volume.pages.length > 1}<Pager {volume} {page} />{/if}
-		</Toolbar>
+		/>
 		<div class="bg-background min-h-0 flex-1 md:p-1.5">
 			<Panes
 				name={upright.current ? 'ra-atr-panes-stacked' : 'ra-atr-panes'}
@@ -428,7 +426,9 @@
 				}}
 				wording={{ size: (n) => t('panes.pixels', { n }), shut: t('panes.shut') }}
 			>
-				{@render picture()}
+				{#snippet children({ before })}
+					{@render picture(!before && volume.pages.length > 1)}
+				{/snippet}
 			</Panes>
 		</div>
 	{/if}
