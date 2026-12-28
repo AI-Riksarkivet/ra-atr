@@ -1,11 +1,11 @@
 /** What the address has open: a volume, and a page of it where one is shown alone. */
-import { SvelteMap } from 'svelte/reactivity';
 import { page as visited } from '$app/state';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
+import { Visits } from '#lib/visits.ts';
 
-/** The page that was open last, for each volume. */
-const last = new SvelteMap<string, string>();
+// Until all of them are there, nobody knows which one is gone.
+const visits = new Visits((id) => !library.restored || library.volume(id) !== undefined);
 
 export const opened = {
 	/** What a person looks at, whatever they search for in it: another one once they have gone elsewhere. */
@@ -35,12 +35,19 @@ export const opened = {
 		return library.page(`${volume.id}/${pageName}`) ?? library.page(`${volume.id}/${scan}`);
 	},
 
-	/** The page is open now: it is the one to come back to from the volume's gallery. */
-	remember({ volumeId, id }: ImageDocument): void {
-		last.set(volumeId, id);
+	/** The volume is open now, or this page of it: that is where to come back to. */
+	remember(volume: Volume, page?: ImageDocument): void {
+		visits.note(volume.id, page?.id);
 	},
 	/** The page of the volume that was open last; undefined where none was. */
 	lastOf(volume: Volume): ImageDocument | undefined {
-		return library.page(last.get(volume.id) ?? '');
+		return library.page(visits.of(volume.id)?.page ?? '');
+	},
+	/** Whether the volume has ever been open: it was not where several were opened at once. */
+	wasIn: ({ id }: Volume): boolean => visits.of(id) !== undefined,
+	/** The volumes, that one first that was opened last. */
+	latestFirst(volumes: readonly Volume[]): Volume[] {
+		const at = ({ id, addedAt }: Volume): number => Math.max(addedAt, visits.of(id)?.at ?? 0);
+		return volumes.toSorted((a, b) => at(b) - at(a));
 	},
 };

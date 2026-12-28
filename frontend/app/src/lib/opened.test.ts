@@ -1,11 +1,19 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { partsOf } from '@ra-atr/document';
 
 const visited = vi.hoisted(() => ({ url: new URL('http://localhost/viewer') }));
 vi.mock('$app/state', () => ({ page: visited }));
 
+const kept = new Map<string, string>();
+vi.stubGlobal('localStorage', {
+	getItem: (name: string) => kept.get(name) ?? null,
+	setItem: (name: string, value: string) => kept.set(name, value),
+	removeItem: (name: string) => kept.delete(name),
+});
+
 const { library } = await import('#lib/library/library.svelte.ts');
 const { opened } = await import('./opened.ts');
+const { Visits } = await import('./visits.ts');
 
 const size = { width: 1000, height: 800 };
 const add = (id: string, length: number) =>
@@ -44,4 +52,74 @@ it('is the scan’s first page where the one in the address is gone', () => {
 it('is the only page of a volume, whether the address names it or not', () => {
 	expect(at('?volume=R2').page).toBe('R2/1');
 	expect(at('?volume=R2&page=1').page).toBe('R2/1');
+});
+
+describe('where a person was last', () => {
+	const volume = (id: string) => library.volume(id)!;
+	const page = (id: string) => library.page(id)!;
+	const order = () => opened.latestFirst(library.volumes).map(({ id }) => id);
+	let now = Date.now();
+	/** A minute later than anything before it. */
+	const later = (then: () => void) => {
+		vi.setSystemTime((now += 60_000));
+		then();
+	};
+
+	beforeEach(() => {
+		vi.useFakeTimers({ toFake: ['Date'], now });
+		library.restored = true;
+	});
+	afterEach(() => {
+		vi.useRealTimers();
+		library.restored = false;
+	});
+
+	it('is a page of each volume, also once its gallery is open again', () => {
+		expect(opened.lastOf(volume('R1'))).toBeUndefined();
+		later(() => opened.remember(volume('R1'), page('R1/2')));
+		later(() => opened.remember(volume('R1')));
+		expect(opened.lastOf(volume('R1'))?.id).toBe('R1/2');
+		expect(opened.lastOf(volume('R2'))).toBeUndefined();
+	});
+
+	it('puts the volume first that was opened last, and a new one before all others', () => {
+		later(() => opened.remember(volume('R1')));
+		expect(order()).toEqual(['R1', 'R2']);
+		later(() => opened.remember(volume('R2'), page('R2/1')));
+		expect(order()).toEqual(['R2', 'R1']);
+		expect(opened.wasIn(volume('R1'))).toBe(true);
+		later(() => add('R3', 2));
+		expect(order()).toEqual(['R3', 'R2', 'R1']);
+		expect(opened.wasIn(volume('R3'))).toBe(false);
+		library.remove('R3');
+	});
+
+	it('is known at the next visit, and of what another window has opened meanwhile', () => {
+		later(() => opened.remember(volume('R1'), page('R1/3')));
+		const other = new Visits(() => true);
+		expect(other.of('R1')?.page).toBe('R1/3');
+		later(() => other.note('R1', 'R1/2'));
+		later(() => opened.remember(volume('R2')));
+		expect(opened.lastOf(volume('R1'))?.id).toBe('R1/2');
+	});
+
+	it('goes with the volume, and is held for so many of them only', () => {
+		later(() => opened.remember(volume('R1'), page('R1/3')));
+		library.remove('R1');
+		later(() => opened.remember(volume('R2')));
+		expect(new Visits(() => true).of('R1')).toBeUndefined();
+		const many = new Visits(() => true);
+		for (let i = 0; i < 60; i++) later(() => many.note(`V${i}`));
+		const again = new Visits(() => true);
+		expect(again.of('V9')).toBeUndefined();
+		expect(again.of('V10')).toBeDefined();
+		expect(again.of('V59')).toBeDefined();
+	});
+
+	it('is nowhere where what was kept is something else', () => {
+		for (const text of ['{"R1":1}', '[["R1"]]', '[["R1",{"page":"R1/1"}]]', '[1,null]', 'x']) {
+			kept.set('ra-atr-visits', text);
+			expect(new Visits(() => true).of('R1')).toBeUndefined();
+		}
+	});
 });

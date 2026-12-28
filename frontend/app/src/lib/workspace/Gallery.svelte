@@ -129,6 +129,10 @@
 
 	/** The page that a person comes back from. */
 	const last = $derived(opened.lastOf(volume));
+	$effect(() => {
+		const open = volume;
+		untrack(() => opened.remember(open));
+	});
 
 	// A folder's scans are made into their pages while the person looks round. An archive is asked only for what is seen.
 	const here = $derived(

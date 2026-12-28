@@ -121,7 +121,7 @@
 		untrack(() => {
 			arranging = null;
 			focus.clear();
-			opened.remember(open);
+			opened.remember(volume, open);
 			void show(open);
 		});
 	});
