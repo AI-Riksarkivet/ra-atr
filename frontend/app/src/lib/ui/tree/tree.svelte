@@ -9,7 +9,7 @@
 	//     what closes it (`toggle`).
 	//   · A folder's row can stick to the top of the list for as long as its rows pass.
 	//   · Rows can be wider than the list. The arrow keys that have nothing else to do on a row move it sideways.
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { type FileTreeNode, flatten, isFolder, nodeId } from '@ui-kit/core/file-tree';
 	import { cn } from '@ui-kit/core/utils';
@@ -149,20 +149,22 @@
 
 	/**
 	 * A row that is chosen comes into view, a folder with its rows if it was not chosen here; and it takes the keyboard
-	 * with it when that is on another row, or in it.
+	 * with it when that is on another row, or in it. Only at that moment: what it reads must not have it done again when
+	 * the keyboard goes on to another row, as with the press of a mouse that is about to choose that one.
 	 */
 	const chosen =
 		(id: string, folder: boolean): Attachment<HTMLElement> =>
-		(element) => {
-			const branch = element.parentElement!;
-			const holder = document.activeElement;
-			const isHere = !!root?.contains(holder);
-			// A folder's row that is stuck to the top is in view though its place in the list is not.
-			const stuck = element.getBoundingClientRect().top > branch.getBoundingClientRect().top + 1;
-			if (stuck) bringIntoView(branch, 'start');
-			else bringIntoView(folder && !isHere ? branch : element);
-			if (isHere && !element.contains(holder)) focusRow(id);
-		};
+		(element) =>
+			untrack(() => {
+				const branch = element.parentElement!;
+				const holder = document.activeElement;
+				const isHere = !!root?.contains(holder);
+				// A folder's row that is stuck to the top is in view though its place in the list is not.
+				const stuck = element.getBoundingClientRect().top > branch.getBoundingClientRect().top + 1;
+				if (stuck) bringIntoView(branch, 'start');
+				else bringIntoView(folder && !isHere ? branch : element);
+				if (isHere && !element.contains(holder)) focusRow(id);
+			});
 </script>
 
 {#snippet branch(
