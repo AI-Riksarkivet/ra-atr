@@ -9,7 +9,7 @@ import {
 } from './export.ts';
 import { cutPage, linePage, partPages, readerPage, writtenPage } from './fixtures.ts';
 import { csvOf } from './formats/data.ts';
-import type { Page } from './page.ts';
+import type { Looked, Page } from './page.ts';
 
 const NOW = new Date('2026-12-22T10:00:00Z');
 const written = (page: Page, format: FormatId) => previewPage(page, format, NOW) ?? '';
@@ -94,8 +94,8 @@ describe('what every format keeps to', () => {
 		const [, line] = page.lines;
 		const [word] = line?.words ?? [];
 		if (!line || !word) throw new Error('no word');
-		word.certainty = 0.4321;
-		word.looked = { spot: [64, 16], at: new Float32Array([777, 888, 0.4321]) };
+		const looked = { spot: [64, 16], at: new Float32Array([777, 888, 0.4321]) } satisfies Looked;
+		line.words = [{ ...word, certainty: 0.4321, looked }];
 		line.placed = true;
 		for (const group of page.groups) group.drawn = true;
 		// What the app knows of its page besides.

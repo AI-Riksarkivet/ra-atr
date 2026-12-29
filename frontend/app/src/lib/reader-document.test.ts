@@ -353,6 +353,8 @@ describe('applyWords', () => {
 		]);
 		// The line's own box stays the block's: the words are no geometry of it.
 		expect(d.lines[1].bbox).toMatchObject(d.groups[1].rect!);
+		// Nothing changes them in place: nobody has to watch over each.
+		expect(d.lines.every((l) => Object.isFrozen(l.words))).toBe(true);
 	});
 
 	it('says how sure the model was of a line and its words, whether or not it says where they are', () => {

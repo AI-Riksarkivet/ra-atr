@@ -67,9 +67,4 @@ describe('carry', () => {
 			undefined,
 		]);
 	});
-	it('gives each word a place of its own', () => {
-		const before = known('Kära');
-		carry('Kära', before)[0]!.bbox.x = 99;
-		expect(before[0]!.bbox.x).toBe(10);
-	});
 });

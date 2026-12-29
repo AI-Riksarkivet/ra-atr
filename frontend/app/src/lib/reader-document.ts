@@ -15,6 +15,7 @@ import {
 	type ReaderWord,
 	sureOfLine,
 } from '@ra-atr/reading';
+import { frozen } from '#lib/library/plain.ts';
 import type { ImageDocument, LineGroup, LineWord, PageRead, Rect } from './types';
 
 /** The name of a block of which the model has not said yet what it is. */
@@ -275,14 +276,15 @@ export function applyWords(
 			if (!line) continue;
 			const known = inLine.map(({ text, box, certainty, looked }): LineWord => ({
 				text,
-				bbox: box ? placed(box) : { ...NO_PLACE },
+				bbox: box ? placed(box) : NO_PLACE,
 				certainty,
 				looked: looked && lookedFrom(looked, from, part),
 			}));
 			// A person may have corrected the line meanwhile.
-			line.words = carry(line.text, known);
+			const carried = carry(line.text, known);
+			line.words = frozen(carried);
 			line.placed = false;
-			line.confidence = sureOfLine(line.words.flatMap(({ certainty }) => certainty ?? []));
+			line.confidence = sureOfLine(carried.flatMap(({ certainty }) => certainty ?? []));
 		}
 	}
 }

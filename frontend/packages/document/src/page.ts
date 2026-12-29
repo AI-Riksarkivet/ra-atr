@@ -24,7 +24,8 @@ export interface Size {
 export interface BBox extends Rect {
 	/** How sure the detector was that there is a line here, 0 to 1; 0 where none has found it. It says nothing about the text. */
 	confidence: number;
-	polygon?: Point[];
+	/** Its outline. A line that is put elsewhere gets another one. */
+	polygon?: readonly Readonly<Point>[];
 }
 
 export interface Line {
@@ -58,7 +59,7 @@ export interface Line {
 	 * empty box. They are estimates, for pointing at a word on the screen, and in a PDF for what a search marks: no other
 	 * export and no saved transcription may carry them.
 	 */
-	words?: LineWord[];
+	words?: readonly LineWord[];
 	/**
 	 * The words stand where the page's ink says. Until then their boxes are at most where a model looked, or where the
 	 * words stood that these were written for, and nothing shows them.
@@ -102,16 +103,17 @@ export function areSeen(lines: readonly Line[]): boolean {
 export const asRead = ({ text, read, edited }: Pick<Line, 'text' | 'read' | 'edited'>): string =>
 	edited ? (read ?? '') : text;
 
+/** A word never changes: a line that has others gets them all in a new list. */
 export interface LineWord {
-	text: string;
-	bbox: Rect;
+	readonly text: string;
+	readonly bbox: Readonly<Rect>;
 	/**
 	 * How sure the model was of it, 0 to 1; unset where it does not say, and for a word that a person has written, or found
 	 * right by itself.
 	 */
-	certainty?: number | undefined;
+	readonly certainty?: number | undefined;
 	/** Where the model looked while it wrote it; unset where it does not say. */
-	looked?: Looked | undefined;
+	readonly looked?: Looked | undefined;
 }
 
 /** Spots of the page that a model looked at while it wrote something, each with its share of the model's attention. */

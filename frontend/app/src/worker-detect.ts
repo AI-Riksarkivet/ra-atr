@@ -171,12 +171,7 @@ async function processNextRegion() {
 		for (const det of detections) {
 			det.x += cx;
 			det.y += cy;
-			if (det.polygon) {
-				for (const pt of det.polygon) {
-					pt.x += cx;
-					pt.y += cy;
-				}
-			}
+			det.polygon = det.polygon?.map(({ x, y }) => ({ x: x + cx, y: y + cy }));
 		}
 
 		detections.sort((a, b) => a.y - b.y || a.x - b.x);

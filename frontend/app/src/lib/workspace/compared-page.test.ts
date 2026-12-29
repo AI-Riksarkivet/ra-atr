@@ -230,7 +230,8 @@ describe('on the page', () => {
 	it('a word has no place where the page does not say one', () => {
 		const own = content(LETTER);
 		const wordsOf = (line: number) => compared.cuts[line].words;
-		own.lines[1].words![2].bbox.w = 0;
+		const [first, second, third] = own.lines[1].words!;
+		own.lines[1].words = [first, second, { ...third, bbox: { ...third.bbox, w: 0 } }];
 		own.lines[2].placed = false;
 		compare(own, content(LETTER.with(1, 'jag må wäl').with(2, 'och hopas')));
 		expect([wordsOf(1), wordsOf(2)]).toEqual([[{ x: 100, y: 100, w: 90, h: 40 }], []]);

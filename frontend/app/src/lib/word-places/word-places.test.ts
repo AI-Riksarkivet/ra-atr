@@ -72,6 +72,7 @@ it('gives the words of every line their places, and asks no more after that', as
 	]);
 	expect(doc.lines.map(({ placed }) => placed)).toEqual([true, true, undefined]);
 	expect(library.keepFound).toHaveBeenCalledWith(doc);
+	expect(doc.lines.slice(0, 2).map(({ words }) => Object.isFrozen(words))).toEqual([true, true]);
 	await wordPlaces.place(doc);
 	expect(asked).toHaveLength(1);
 });

@@ -263,6 +263,46 @@ describe('two windows of the app', () => {
 	});
 });
 
+describe('the words of a line, and its outline, are lists that nothing changes', () => {
+	const areFrozen = ({ lines }: ImageDocument): boolean =>
+		lines.length > 0 &&
+		lines.every(({ words, bbox }) =>
+			[words, bbox.polygon].every((list) => list && Object.isFrozen(list)),
+		);
+	/** Lines as they are read from what was kept, or from a file. */
+	const withWords = (lines: readonly Line[]): Line[] =>
+		lines.map((line) => {
+			const { x, y, w, h } = line.bbox;
+			const polygon = [
+				{ x, y },
+				{ x: x + w, y },
+				{ x: x + w, y: y + h },
+			];
+			const words = [{ text: line.text, bbox: { x, y, w, h } }];
+			return { ...line, bbox: { ...line.bbox, polygon }, words };
+		});
+
+	it('at the next visit, and in another window', async () => {
+		const [one, other] = [await first(), await open()];
+		one.page().lines = withWords([line(0, 100, 'one'), line(1, 700, 'two')]);
+		one.library.changed(one.page());
+		await one.library.keepNow();
+		await done();
+		expect(areFrozen(other.page())).toBe(true);
+		expect(areFrozen((await open()).page())).toBe(true);
+	});
+
+	it('once the scan is made into other pages, and when that is taken back', async () => {
+		const one = await first();
+		one.page().lines = withWords([line(0, 100, 'one'), line(1, 700, 'two')]);
+		one.edits.arrange(one.page(), partsOf({ as: 'pages', turn: 0, at: 0.5 }, size));
+		expect([one.texts(), one.texts('R1/1-right')]).toEqual([['one'], ['two']]);
+		expect(['R1/1', 'R1/1-right'].map((id) => areFrozen(one.page(id)))).toEqual([true, true]);
+		one.edits.undo(one.page());
+		expect([one.texts(), areFrozen(one.page())]).toEqual([['one', 'two'], true]);
+	});
+});
+
 describe('what the browser does not take', () => {
 	it('is tried again, and a warning stands there until then', async () => {
 		const { library, write } = await first();

@@ -18,10 +18,11 @@ import {
 import { readWords, type FoundLine, type ProtocolReader } from '@ra-atr/reading';
 import { amountOf } from '#lib/amounts.ts';
 import { t } from '#lib/i18n.svelte.ts';
-import { putBack, type Content } from '#lib/library/content.ts';
+import { freezeLists, putBack, type Content } from '#lib/library/content.ts';
 import { edits } from '#lib/library/edits.svelte.ts';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
 import { OfPages } from '#lib/library/of-pages.svelte.ts';
+import { frozen } from '#lib/library/plain.ts';
 import { note } from '#lib/log/note.ts';
 import { addGroup, clearFailedReads, removeGroups, rereadPlan } from '#lib/reader-document.ts';
 import { scans } from '#lib/scans/scans.svelte.ts';
@@ -184,7 +185,7 @@ class Reading {
 			const page = this.#piped;
 			if (!line || !page) return;
 			Object.assign(line, read, { complete: failed === undefined, failed });
-			line.words = words && readWords(read.text, words);
+			line.words = words && frozen(readWords(read.text, words));
 			library.changed(page);
 		};
 	}
@@ -849,6 +850,7 @@ class Reading {
 		page.lines = page.lines.filter(({ id }) => !old.has(id));
 		group.reshaped = undefined;
 		group.model = engine.recordName;
+		freezeLists(lines);
 		group.lineIds = lines.map((line) => {
 			const id = page.lineCounter++;
 			page.lines.push({ id, ...line, complete: true });
@@ -927,9 +929,11 @@ class Reading {
 		const page = this.#piped;
 		const group = this.#groups.get(regionId);
 		if (!page || !group) return [];
-		const ids = found.map((bbox) => {
+		const lines = found.map((bbox) => ({ bbox, text: '', confidence: 0, complete: false }));
+		freezeLists(lines);
+		const ids = lines.map((line) => {
 			const id = page.lineCounter++;
-			page.lines.push({ id, bbox, text: '', confidence: 0, complete: false });
+			page.lines.push({ id, ...line });
 			this.#lines.set(id, page.lines.at(-1)!);
 			return id;
 		});

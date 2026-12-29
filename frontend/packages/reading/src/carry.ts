@@ -2,7 +2,7 @@
 import type { LineWord, Rect } from '@ra-atr/document';
 
 /** The box of a word whose place is not known. */
-export const NO_PLACE: Rect = { x: 0, y: 0, w: 0, h: 0 };
+export const NO_PLACE: Readonly<Rect> = { x: 0, y: 0, w: 0, h: 0 };
 
 /** The words of a line: what white space divides. */
 export const wordsIn = (text: string): string[] => text.split(/\s+/).filter(Boolean);
@@ -11,7 +11,7 @@ export const wordsIn = (text: string): string[] => text.split(/\s+/).filter(Bool
 export const readWords = (text: string, certainties: readonly number[]): LineWord[] =>
 	wordsIn(text).map((word, i) => ({
 		text: word,
-		bbox: { ...NO_PLACE },
+		bbox: NO_PLACE,
 		certainty: certainties[i],
 	}));
 
@@ -42,14 +42,10 @@ export function carry(text: string, known: readonly LineWord[]): LineWord[] {
 		if (i === n || k === m) [i, k] = [n, m];
 		for (let at = from; at < i; at++) {
 			const instead = before + Math.floor(((at - from) * (k - before)) / (i - from));
-			out.push({
-				text: words[at]!,
-				bbox: { ...(k > before ? known[instead]!.bbox : NO_PLACE) },
-			});
+			out.push({ text: words[at]!, bbox: k > before ? known[instead]!.bbox : NO_PLACE });
 		}
 		if (i < n) {
-			const { bbox, ...same } = known[k++]!;
-			out.push({ ...same, bbox: { ...bbox } });
+			out.push(known[k++]!);
 			i++;
 		}
 	}

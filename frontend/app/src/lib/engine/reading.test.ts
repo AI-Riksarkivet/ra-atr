@@ -92,7 +92,7 @@ const { engine, answers, scans, notePace, watchScreen, waits } = vi.hoisted(() =
 			onLineComplete: null as unknown as (
 				page: string,
 				line: number,
-				read: { text: string; confidence: number; failed?: string },
+				read: { text: string; confidence: number; words?: number[]; failed?: string },
 			) => void,
 		},
 		blocks: {
@@ -2238,6 +2238,24 @@ describe('the line models', () => {
 		finish();
 		await idle();
 		library.remove('R2');
+	});
+
+	it('give a line its words and its outline as lists that nothing changes', async () => {
+		const [page] = pages;
+		await begin(page);
+		const polygon = [
+			{ x: 0, y: 0 },
+			{ x: 100, y: 0 },
+			{ x: 100, y: 40 },
+		];
+		const [id] = lines.onRegionDetected(page.id, 'region-1', 0, [{ ...found[0], polygon }]);
+		lines.onLineComplete(page.id, id, { text: 'ett två', confidence: 0.9, words: [0.9, 0.8] });
+		const [{ words, bbox }] = page.lines;
+		expect(words).toMatchObject([{ certainty: 0.9 }, { certainty: 0.8 }]);
+		expect(bbox.polygon).toEqual(polygon);
+		expect([words, bbox.polygon].map((list) => Object.isFrozen(list))).toEqual([true, true]);
+		finish();
+		await idle();
 	});
 
 	it('tell nothing more of a page that they are done with', async () => {

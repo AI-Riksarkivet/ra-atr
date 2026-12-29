@@ -6,6 +6,7 @@
 import { placeOfLine } from '@ra-atr/document';
 import { boxed, placeable, type LineToPlace } from '@ra-atr/reading';
 import { library } from '#lib/library/library.svelte.ts';
+import { frozen } from '#lib/library/plain.ts';
 import { overhear } from '#lib/log/note.ts';
 import type { ImageDocument, Line } from '#lib/types.ts';
 import type { PlacesAnswer, PlacesAsk } from '../../worker-word-places.ts';
@@ -54,7 +55,7 @@ class WordPlaces {
 			if (!places) return;
 			lines.forEach(({ line, group }, i) => {
 				if (isDone(line) || line.text !== texts[i]) return;
-				line.words = boxed(line, places[i]);
+				line.words = frozen(boxed(line, places[i]));
 				line.placed = true;
 				line.stale = undefined;
 				// No model has found it: a person has written it.

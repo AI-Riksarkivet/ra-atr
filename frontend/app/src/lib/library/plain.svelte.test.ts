@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { plain } from './plain.ts';
+import { frozen, plain } from './plain.ts';
 
 describe('plain', () => {
 	it('gives a copy that what is changed later does not reach', () => {
@@ -20,5 +20,33 @@ describe('plain', () => {
 		const state = $state({ lines: [{ text: 'ett' }] });
 		expect(() => structuredClone(state)).toThrow();
 		expect(structuredClone(plain(state))).toEqual({ lines: [{ text: 'ett' }] });
+	});
+
+	it('has what is in a frozen list as it is, in a list that is frozen as well', () => {
+		const words = frozen([{ text: 'ett' }]);
+		const state = $state({ lines: [{ words }] });
+		const [line] = plain(state).lines;
+		expect(line.words[0]).toBe(words[0]);
+		expect(Object.isFrozen(line.words)).toBe(true);
+		expect(structuredClone(line)).toEqual({ words: [{ text: 'ett' }] });
+	});
+});
+
+describe('frozen', () => {
+	it('is a list that the state watches as one thing, and not what is in it', () => {
+		const words = [{ text: 'ett' }];
+		const watched = $state({ words });
+		expect(watched.words[0]).not.toBe(words[0]);
+		const state = $state({ words: frozen(words) });
+		const [first] = state.words;
+		state.words = frozen(state.words);
+		expect(state.words[0]).toBe(first);
+	});
+
+	it('is of plain data, also where it is made of a state that watches each thing in it', () => {
+		const state = $state({ words: [{ text: 'ett', at: { x: 1 } }] });
+		const words = frozen(state.words);
+		state.words[0].at.x = 2;
+		expect(structuredClone(words)).toEqual([{ text: 'ett', at: { x: 1 } }]);
 	});
 });

@@ -13,6 +13,7 @@
 	import { keep, recall } from '#lib/kept.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
 	import { library, nameOfFile, type Volume } from '#lib/library/library.svelte.ts';
+	import { plain } from '#lib/library/plain.ts';
 	import { note } from '#lib/log/note.ts';
 	import { atWork } from '#lib/shell/at-work.svelte.ts';
 	import { saveVolume } from '#lib/shell/volume-files.svelte.ts';
@@ -103,9 +104,9 @@
 		const facts = { format, pages: pages.length };
 		const began = performance.now();
 		try {
-			const plain = pages.map((each) => $state.snapshot(each));
+			const copies = pages.map((each) => plain(each));
 			const isSaved = await atWork.writing(async () => {
-				const file = await exportPages(plain, {
+				const file = await exportPages(copies, {
 					format,
 					name: nameOfFile(volume),
 					joined: together !== undefined,

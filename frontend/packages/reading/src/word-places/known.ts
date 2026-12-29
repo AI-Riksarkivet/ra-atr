@@ -67,5 +67,4 @@ export const placeable = ({ groups, ...page }: Pick<Page, 'groups'> & Lines) => 
 export const boxed = (
 	{ text, words = [] }: Pick<Line, 'text' | 'words'>,
 	boxes: readonly (Rect | null)[],
-): LineWord[] =>
-	carry(text, words).map((word, i) => ({ ...word, bbox: boxes[i] ?? { ...NO_PLACE } }));
+): LineWord[] => carry(text, words).map((word, i) => ({ ...word, bbox: boxes[i] ?? NO_PLACE }));

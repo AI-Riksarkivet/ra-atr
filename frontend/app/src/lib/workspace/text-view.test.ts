@@ -40,6 +40,10 @@ function line(id: number, text: string, certainty = 0.95): Line {
 		placed: true,
 	};
 }
+/** Have the model be so sure of a line's words, or of the one that is named. */
+const sureOf = (line: Line, certainty: number, only?: number): void => {
+	line.words = line.words!.map((word, i) => (i === (only ?? i) ? { ...word, certainty } : word));
+};
 const block = (id: string, blockClass: string, lineIds: number[]): LineGroup => ({
 	id,
 	name: id,
@@ -567,7 +571,7 @@ describe('a table', () => {
 		expect(view.writeCell(at(2, 1), ' 13\t½ \n')).toBe(true);
 		expect(page.lines[1]).toMatchObject({ text: 'Anders Persson\t13 ½\tdaler', edited: true });
 		// A cell is right where a person says so, and not where they only leave it.
-		page.lines[2].words![0].certainty = 0.5;
+		sureOf(page.lines[2], 0.5, 0);
 		expect(view.writeCell(at(3, 0), 'Lars', true)).toBe(false);
 		expect(page.lines[2].words![0].certainty).toBe(0.5);
 		expect(view.writeCell(at(3, 0), 'Lars')).toBe(true);
@@ -709,7 +713,7 @@ describe('a table', () => {
 			row(5, 'i|j|k'),
 			row(6, 'l|m|n'),
 		];
-		for (const word of page.lines[4].words!) word.certainty = 0.5;
+		sureOf(page.lines[4], 0.5);
 		page.groups = [block('title', 'Title', [1]), block('text', 'Table', [2, 3, 4, 5, 6])];
 		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
 		const checked = () => page.lines.filter(({ checked }) => checked).map(({ id }) => id);
@@ -742,7 +746,7 @@ describe('a table', () => {
 	});
 
 	it('says which column a cell is, what is in it, and how sure the model was of that', () => {
-		page.lines[1].words![1].certainty = 0.55;
+		sureOf(page.lines[1], 0.55, 1);
 		view.choose({ group: 'text', line: 2, cell: at(2, 0) });
 		expect(view.said).toBe('Column 1 of 3. Anders Persson. The model was 75 % sure');
 		view.stepWord(1);

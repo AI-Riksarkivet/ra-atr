@@ -113,7 +113,7 @@ function putLine(on: Content, group: string, at: number, line: Line): Changed | 
 	const block = groupOn(on, group);
 	if (!block) return null;
 	block.lineIds.splice(at, 0, line.id);
-	on.lines.push(structuredClone(line));
+	on.lines.push(plain(line));
 	on.lineCounter = Math.max(on.lineCounter, line.id + 1);
 	return { group, line: line.id };
 }
@@ -469,16 +469,16 @@ class Edits {
 		void this.#make(page, (on) => {
 			const at = on.groups.findIndex((group) => group.id === id);
 			if (at < 0) return null;
-			const taken = $state.snapshot(on.groups[at]);
-			const lines = $state.snapshot(linesOf(on, taken));
+			const taken = plain(on.groups[at]);
+			const lines = plain(linesOf(on, taken));
 			// The record of its reading goes with the last block that it wrote.
-			const read = $state.snapshot(on.reads?.find(({ id }) => id === taken.readId));
+			const read = plain(on.reads?.find(({ id }) => id === taken.readId));
 			return {
 				undo: (on) => {
-					on.groups.splice(at, 0, structuredClone(taken));
-					on.lines.push(...structuredClone(lines));
+					on.groups.splice(at, 0, plain(taken));
+					on.lines.push(...plain(lines));
 					if (read && !on.reads?.some(({ id }) => id === read.id))
-						on.reads = [...(on.reads ?? []), structuredClone(read)];
+						on.reads = [...(on.reads ?? []), plain(read)];
 					return { group: id, line: null };
 				},
 				redo: (on) => {
@@ -783,7 +783,7 @@ class Edits {
 				(on: Content): Changed | null => {
 					const line = lineOn(on, id);
 					const group = on.groups.find(({ lineIds }) => lineIds.includes(id));
-					if (line) Object.assign(line, structuredClone(state));
+					if (line) Object.assign(line, plain(state));
 					return line && group ? { group: group.id, line: id } : null;
 				};
 			return { undo: put(before), redo: put({ ...before, ...after }) };

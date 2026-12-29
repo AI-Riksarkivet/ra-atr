@@ -97,6 +97,9 @@ The types are in `types.ts` and in `@ra-atr/document`:
 - **`LineGroup`** is a region: its kind, its rectangle, and the ids of its lines in the order of reading.
 - **`Line`** is a line with its text, how sure the model was, and what a person did with it: `edited`, `checked`,
   `takenFrom`. `read` still holds what the model had read there. A row of a table is one line, with tabs between its cells.
+- **`LineWord`** is a word of a line. It never changes: a line gets a new list of words instead. These lists are frozen
+  (`library/plain.ts`), so that Svelte watches each as one thing. While it watched every word that had been looked at, the
+  window held four times as much memory after a volume of 1,000 pages had been saved.
 
 A page reader does not say where a line stands. The `bbox` of such a line is the rectangle of its region, and nothing may
 draw or export it as the line's own.

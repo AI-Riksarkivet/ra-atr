@@ -39,7 +39,7 @@ import {
 import { moveText, type Reading } from '#lib/scans/move-text.ts';
 import { byScan, documentOf } from '#lib/scans/pages.ts';
 import type { ImageDocument, TextVersion } from '#lib/types.ts';
-import { contentOf, putBack, type Content } from './content.ts';
+import { contentOf, freezeLists, putBack, type Content } from './content.ts';
 import {
 	EXAMPLES,
 	EXAMPLES_ID,
@@ -371,6 +371,7 @@ class Library {
 		first.versions = left.versions;
 		this.#texts.delete(id);
 		const theirs: KeptPage[] = right ? [left, right] : [left];
+		for (const { lines } of theirs) freezeLists(lines);
 		const pages = this.pagesBeside(first);
 		const isSame =
 			theirs.length === pages.length &&
@@ -696,9 +697,7 @@ class Library {
 	/** What was read on the pages of the page's scan, whose size has to be known. */
 	readings(page: ImageDocument): (Reading & { part: Part })[] {
 		return this.pagesBeside(page).map((page) => {
-			const { part = wholeOf(page.imageSize!), ...reading } = $state.snapshot(
-				page,
-			) as ImageDocument;
+			const { part = wholeOf(page.imageSize!), ...reading } = plain(page);
 			return { ...reading, part };
 		});
 	}
@@ -1426,9 +1425,11 @@ function pagesOf(
 		if (thumb) page.thumbUrl = URL.createObjectURL(thumb);
 		return right ? [page, Object.assign(rightOf(page), right)] : [page];
 	});
-	// The visit ended while it was read.
-	for (const { reads } of pages)
+	for (const { lines, reads } of pages) {
+		freezeLists(lines);
+		// The visit ended while it was read.
 		for (const read of reads ?? []) if (read.status === 'reading') read.status = 'stopped';
+	}
 	return pages;
 }
 

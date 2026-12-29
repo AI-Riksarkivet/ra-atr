@@ -57,7 +57,20 @@ export const contentOf = ({
 		arrangedByHand,
 	});
 
+/**
+ * Have the words and the outlines of these lines as lists that nothing changes (`frozen`). They are plain data, and not
+ * yet on a page: nothing is copied here, as a volume may have a hundred thousand lines.
+ */
+export function freezeLists(lines: readonly Pick<Line, 'words' | 'bbox'>[]): void {
+	for (const { words, bbox } of lines) {
+		Object.freeze(words);
+		Object.freeze(bbox.polygon);
+	}
+}
+
 /** Put it on the page again, in place of what is there. */
 export function putBack(page: Content, content: Content): void {
-	Object.assign(page, structuredClone(content));
+	const copy = plain(content);
+	freezeLists(copy.lines);
+	Object.assign(page, copy);
 }
