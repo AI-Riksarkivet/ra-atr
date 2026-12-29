@@ -26,7 +26,7 @@ const translations = {
 	'nav.catalogue': { en: 'Catalogue', sv: 'Arkivkatalog' },
 	'nav.search': { en: 'Search', sv: 'Sök' },
 	'trail.label': { en: 'Where you are', sv: 'Var du är' },
-	'trail.found': { en: 'Back to what was found', sv: 'Tillbaka till det som hittades' },
+	'trail.found': { en: 'Back to results', sv: 'Tillbaka till träffarna' },
 	'trail.pages': { en: 'All pages', sv: 'Alla sidor' },
 	settings: { en: 'Settings', sv: 'Inställningar' },
 	'settings.language': { en: 'Language', sv: 'Språk' },

@@ -1,10 +1,12 @@
 <script lang="ts">
-	// Where the person is: the volumes or the search that led here, the volume that is open, the page of it. What stands before the last leads back up,
+	// Where the person is: the volumes, the one that is open, the page of it; and the way back to a search. What stands before the last leads back up,
 	// and the menu beside the volume's name leads to the others. The last has a button that tells what it is.
 	import { afterNavigate } from '$app/navigation';
 	import { page as visited } from '$app/state';
 	import { resolve } from '$app/paths';
+	import { ArrowLeft } from '@lucide/svelte';
 	import * as Breadcrumb from '@ui-kit/core/breadcrumb';
+	import { Button } from '@ui-kit/core/button';
 	import { volumePath } from '#lib/addresses.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
@@ -27,6 +29,16 @@
 	});
 </script>
 
+{#if isFound}
+	<!-- The path says where the page belongs, however the person came to it: the way back stands by itself. -->
+	<Button
+		variant="secondary"
+		size="sm"
+		href={resolve('/search')}
+		class="shrink-0"
+		data-action="back-to-found"><ArrowLeft data-icon="inline-start" />{t('trail.found')}</Button
+	>
+{/if}
 <Breadcrumb.Root label={t('trail.label')} data-trail>
 	<Breadcrumb.List class="flex-nowrap">
 		{#if isIn('/catalogue')}
@@ -36,12 +48,6 @@
 		{:else if isIn('/search')}
 			<Breadcrumb.Item>
 				<Breadcrumb.Page class="font-medium">{t('nav.search')}</Breadcrumb.Page>
-			</Breadcrumb.Item>
-		{:else if isFound}
-			<Breadcrumb.Item class="shrink-0">
-				<Breadcrumb.Link href={resolve('/search')} class="py-1" {...tip(t('trail.found'))}
-					>{t('nav.search')}</Breadcrumb.Link
-				>
 			</Breadcrumb.Item>
 		{:else}
 			<!-- On a phone the lion alone leads home. -->

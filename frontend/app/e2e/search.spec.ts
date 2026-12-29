@@ -21,10 +21,23 @@ test('a search through all volumes leads to the page that fits best, and back to
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Page 2');
 	await expect(lines(page).first()).toContainText('den Tobias Johansson');
 	const trail = page.getByRole('navigation', { name: 'Where you are' });
-	await expect(trail.getByRole('link', { name: 'Volumes' })).toHaveCount(0);
-	await trail.getByRole('link', { name: 'Search' }).click();
+	// The path says where the page belongs, and the way back stands beside it.
+	await expect(trail).toContainText(/Volumes.*Examples.*Page 2/);
+	await page.getByRole('link', { name: 'Back to results' }).click();
 	await expect(field(page)).toHaveValue('Tobias Johanson');
 	await expect(found(page).first()).toContainText('den Tobias Johansson');
+});
+
+test('the way back to the results goes once the person is among the volumes', async ({ page }) => {
+	await page.goto('/search');
+	await field(page).fill('Johansson');
+	await beside(page).getByRole('button', { name: 'Open the page' }).click();
+	const back = page.getByRole('link', { name: 'Back to results' });
+	await expect(back).toBeVisible();
+	await page.getByRole('link', { name: 'Volumes', exact: true }).click();
+	await expect(back).toHaveCount(0);
+	await openExample(page, 2);
+	await expect(back).toHaveCount(0);
 });
 
 test('the page that is chosen in the list is shown beside it', async ({ page }) => {

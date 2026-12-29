@@ -55,8 +55,8 @@ page** leads to it, with its whole text and all tools; so does a double click.
   [signs of the search on a page](look.md#search-the-text) work here as well.
 - **Volumes are found by their names**, and stand above the pages.
 
-On a page that you opened from here, **Search** stands first in the path at the top of the window. It leads back to the
-list as you left it.
+On a page that you opened from here, **Back to results** stands at the top of the window. It leads back to the list as you
+left it.
 
 The search runs on your own computer, and nothing you type is sent
 anywhere. Pages that have not been read cannot be found.
