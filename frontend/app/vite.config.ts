@@ -39,15 +39,19 @@ function commit(): string {
  * Runtime's thread script is one of those: without the headers an isolated page refuses it.
  */
 function crossOriginIsolation(): Plugin {
-	const isolate: Connect.NextHandleFunction = (_req, res, next) => {
-		res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-		res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
-		next();
-	};
+	const isolate =
+		(embedder: 'require-corp' | 'credentialless'): Connect.NextHandleFunction =>
+		(_req, res, next) => {
+			res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+			res.setHeader('Cross-Origin-Embedder-Policy', embedder);
+			next();
+		};
 	return {
 		name: 'cross-origin-isolation',
-		configureServer: (server) => void server.middlewares.use(isolate),
-		configurePreviewServer: (server) => void server.middlewares.use(isolate),
+		// WebKit knows no other, and the desktop app shows this server's pages, too.
+		configureServer: (server) => void server.middlewares.use(isolate('require-corp')),
+		// As the built app is published (`.docker/nginx.conf`).
+		configurePreviewServer: (server) => void server.middlewares.use(isolate('credentialless')),
 	};
 }
 
