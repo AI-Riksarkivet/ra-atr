@@ -302,6 +302,8 @@
 		if (largeTable.isOn && !OVER_TABLE.includes(key)) return;
 		const isMove = /^(Arrow|Page)/.test(e.key) && !e.altKey;
 		if (isMove && (e.target as Element).closest?.(MOVED)) return;
+		// Held down it would say of line after line that it is right, and nobody would have looked at them.
+		if (key === 'check' && e.repeat) return;
 		e.preventDefault();
 		does[key]();
 	}

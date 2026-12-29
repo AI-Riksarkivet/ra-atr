@@ -208,6 +208,23 @@ test('the Tab key leads out of the text after its last button, and nothing bring
 	expect(hasNothing).toBe(true);
 });
 
+test('K held down says of one line only that it is right', async ({ page }) => {
+	await openExample(page, 1);
+	await page.keyboard.press('k');
+	await expect(chosenLine(page)).toHaveAccessibleName(/, line 1$/);
+	for (let i = 0; i < 5; i++) {
+		await page.keyboard.down('k');
+		// A keyboard sends the next one after some 30 ms. The app leaves out those that come before the last one is drawn.
+		await page.evaluate(
+			() => new Promise((next) => requestAnimationFrame(() => setTimeout(next, 30))),
+		);
+	}
+	await page.keyboard.up('k');
+	await expect(chosenLine(page)).toHaveAccessibleName(/, line 2$/);
+	await page.keyboard.press('k');
+	await expect(chosenLine(page)).toHaveAccessibleName(/, line 3$/);
+});
+
 test('a line is divided at the cursor, and joined again, as in any other text', async ({
 	page,
 }) => {

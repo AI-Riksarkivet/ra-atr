@@ -153,8 +153,10 @@
 			if (!grid.contains(target) || !go(key)) return;
 		} else if (key === 'write') write(false);
 		else if (key === 'empty') view.emptyCell();
-		else if (key === 'checkRow') onfollow(view.checkRow());
-		else if (key === 'moveRight' || key === 'moveLeft') onfollow(view.changeTable(key));
+		else if (key === 'checkRow') {
+			// Held down it would say of row after row that it is right.
+			if (!e.repeat) onfollow(view.checkRow());
+		} else if (key === 'moveRight' || key === 'moveLeft') onfollow(view.changeTable(key));
 		else if (key === 'ends') go(e.key === 'Home' ? 'rowStart' : 'rowEnd');
 		else if (key === 'corners') go(e.key === 'Home' ? 'start' : 'end');
 		else go(WAYS[e.key]!, key === 'screens' ? inView() : 1);
