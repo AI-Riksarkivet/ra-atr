@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import type { Line } from './page.ts';
+import { linesThatFit, questionOf, Ranking, readyPage, type Fit } from './ranking.ts';
+
+const bbox = { x: 0, y: 0, w: 10, h: 10, confidence: 1 };
+const pageOf = (...texts: string[]) => {
+	const lines = texts.map((text, id) => ({ id, bbox, text })) as unknown as Line[];
+	return { lines, groups: [{ id: 'g', name: 'g', lineIds: lines.map(({ id }) => id) }] as never };
+};
+
+function ask(query: string, pages: readonly ReturnType<typeof pageOf>[]) {
+	const question = questionOf(query);
+	const ranking = new Ranking(question);
+	for (const page of pages) ranking.add(readyPage(page));
+	const marked = ({ page, lines }: Fit): string[] =>
+		linesThatFit(pages[page]!, lines, ranking.telling(question)).flatMap(({ text, ranges }) =>
+			ranges.map(([from, to]) => text.slice(from, to)),
+		);
+	return { fits: ranking.fits(), marked };
+}
+
+const PRIEST = pageOf('Presten Allvin blef af domkapitlet i', 'Wexiö inkallad till skrapa');
+const HORSE = pageOf('Bonden Michel har sålt en häst och', 'behållit penningarne för sig');
+const FLAT = pageOf('Två rum en trappa upp och en', 'jernkamin mot årlig hyra');
+
+describe('which pages fit a question', () => {
+	it('has the page first that has most of its words, whatever their spelling', () => {
+		const { fits, marked } = ask('Växjö domkapitel', [HORSE, PRIEST, FLAT]);
+		expect(fits.map(({ page }) => page)).toEqual([1]);
+		expect(marked(fits[0]!).toSorted()).toEqual(['Wexiö', 'domkapitlet']);
+	});
+
+	it('finds a word in which a letter was misread', () => {
+		const misread = pageOf('Hustrun Anna Pcttersson från Linköping');
+		const { fits, marked } = ask('Pettersson', [HORSE, misread]);
+		expect(fits.map(({ page }) => page)).toEqual([1]);
+		expect(marked(fits[0]!)).toEqual(['Pcttersson']);
+	});
+
+	it('has a rare word count for more than one that is everywhere', () => {
+		const { fits, marked } = ask('en häst', [FLAT, HORSE, FLAT, FLAT]);
+		expect(fits[0]!.page).toBe(1);
+		expect(marked(fits[0]!)).toEqual(['häst']);
+	});
+
+	it('has nothing for what is nowhere, for no words, and among no pages', () => {
+		expect(ask('zeppelin', [HORSE, PRIEST]).fits).toEqual([]);
+		expect(ask(' ?! ', [HORSE]).fits).toEqual([]);
+		expect(ask('häst', []).fits).toEqual([]);
+		expect(ask('häst', [pageOf()]).fits).toEqual([]);
+	});
+
+	it('takes a word that is broken between two lines for one, and marks both of its parts', () => {
+		const { fits, marked } = ask('Johansson', [
+			HORSE,
+			pageOf('sålt till Johans¬', 'son i Majorna'),
+		]);
+		expect(fits.map(({ page }) => page)).toEqual([1]);
+		expect(marked(fits[0]!)).toEqual(['Johans', 'son']);
+	});
+});
+
+describe('a page made ready', () => {
+	it('is cut into passages at the ends of lines, and every line is in one of them', () => {
+		const texts = Array.from({ length: 40 }, (_, i) => `rad ${i} med några ord till häst`);
+		const { passages, text } = readyPage(pageOf(...texts));
+		expect(passages.length).toBeGreaterThan(3);
+		expect(passages.flatMap(({ lines }) => lines)).toEqual(texts.map((_, i) => i));
+		for (const { from } of passages) expect(text.slice(from, from + 5)).toBe(' rad ');
+	});
+
+	it('leads to the passage that fits, and not to the beginning of the page', () => {
+		const texts = Array.from({ length: 40 }, (_, i) =>
+			i === 30 ? 'en stulen häst' : `om skatt och ränta ${i}`,
+		);
+		const { fits } = ask('stulen häst', [FLAT, pageOf(...texts)]);
+		expect(fits[0]!.lines).toContain(30);
+		expect(fits[0]!.lines).not.toContain(0);
+	});
+});

@@ -307,11 +307,23 @@ others in the frames after that. The gallery has a place for each scan from the 
 
 ### Search
 
-There is one search (`@ra-atr/document/src/search.ts`) for a page, the gallery and the catalogue. It goes through the text
+One search (`@ra-atr/document/src/search.ts`) serves a page, the gallery and the catalogue. It goes through the text
 itself and needs no index. A region is searched as running text, so that a word is found over the end of its line. Old
 spellings are found by rules (`spelling.ts`), similar words by their letters (`alike.ts`). On 757 lines from 1654 to 1899, 94 %
 of what the rules found on top was right, but only 7 % of the similar words. So these are shown only when a person asks for
 them.
+
+The search through all volumes (`ranking.ts`, `start/find.svelte.ts`) ranks pages by BM25. It counts parts of words, four
+letters long, after the spelling rules, so that a misread letter costs a word only some of its parts. A page is ranked by its
+best passage of about 60 words, for a long page would else win by its length.
+
+It has no index and no library. On a text of about a million words, going through the text took 0.1 seconds a question and
+73 MB of memory. An index made with MiniSearch answered in 0.02 seconds, but took 335 MB and 2.9 seconds to make. The pages are
+made ready at the first search, in pieces of 12 milliseconds, and again only when they change.
+
+What it finds was measured on 1,421 passages of old Swedish, with 42 questions in today's words and 14 names. The right passage
+was among the first ten for 23 questions and all 14 names. With 6 % of the letters misread, it was so for 20 and 14. BM25 on
+whole words found 16 and 13, and with misread letters 15 and 9.
 
 ### Tables
 

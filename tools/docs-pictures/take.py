@@ -659,6 +659,16 @@ def gallery(camera: Camera) -> None:
 
 
 @shot()
+def search_all(camera: Camera) -> None:
+    """The start page after a search through all volumes."""
+    camera.volumes()
+    camera.settle(2000)
+    camera.search("Johansson")
+    camera.settle(1500)
+    camera.window(400)
+
+
+@shot()
 def gallery_search(camera: Camera) -> None:
     camera.gallery()
     camera.search("Johansson")

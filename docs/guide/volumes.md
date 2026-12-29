@@ -23,6 +23,29 @@ The gallery of the examples. Scans 2 and 5 are openings, and have a mark for eac
 A search in the gallery leaves the pages that have the word
 ///
 
+## Search in all volumes
+
+You look for a person and do not know which volume names them. Type the name into the field on the start page, above your
+volumes: ra-atr searches everything that is read, in all of them.
+
+![The start page after a search for "Johansson": a list of pages, each with its picture and the lines in which the words are marked](../images/search-all.webp){ width="1080" height="400" loading=lazy }
+/// caption
+Each page is shown with its picture and the lines that fit. A click opens the page, with the words marked on it
+///
+
+- **The page that fits best comes first.** One that has all your words comes before one that has a single one, and a rare
+  word counts for more than one that is on every page.
+- **Old spellings and misread letters do not hide a page.** *Växjö* finds *Wexiö*, and *Pettersson* finds a line in which
+  the model read *Pcttersson*. So words that only look alike are in the list too, mostly further down.
+- **To have just one spelling**, put it in quotation marks: `"Johansson"`. The other
+  [signs of the search on a page](look.md#search-the-text) work here as well.
+- **Volumes are found by their names**, and stand above the pages.
+
+When you go back from a page, the list is still there. The search runs on your own computer, and nothing you type is sent
+anywhere. Pages that have not been read cannot be found.
+
+## From page to page
+
 On an open page the other pages stand at the left. The arrows below them turn to the next page and to the one before. To
 jump to another, click on the number between the arrows, or press ++p++, and type the one you want: `212`, or `7 right` for
 the right half of an opening. An opening that is still one page is cut when you ask for one of its halves.

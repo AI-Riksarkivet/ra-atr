@@ -157,6 +157,8 @@ const translations = {
 	'keys.pick.all': { en: 'Pick all pages shown', sv: 'Välj alla sidor som visas' },
 	'keys.unpick': { en: 'Let go of the picked pages', sv: 'Avmarkera de valda sidorna' },
 	'keys.search': { en: 'Search the volume', sv: 'Sök i volymen' },
+	'keys.search.all': { en: 'Search in all volumes', sv: 'Sök i alla volymer' },
+	'keys.start': { en: 'The start page', sv: 'Startsidan' },
 	'keys.larger': {
 		en: 'Larger pictures, in fewer columns',
 		sv: 'Större bilder, i färre kolumner',
@@ -424,6 +426,8 @@ const translations = {
 	'volumes.unsure.many': { en: '{n} unsure lines', sv: '{n} osäkra rader' },
 	/** So many of all there are, of what is named beside it. */
 	'n.of': { en: '{n} of {total}', sv: '{n} av {total}' },
+	'volumes.count.one': { en: '{n} volume', sv: '{n} volym' },
+	'volumes.count.many': { en: '{n} volumes', sv: '{n} volymer' },
 	'pages.one': { en: '{n} page', sv: '{n} sida' },
 	'pages.many': { en: '{n} pages', sv: '{n} sidor' },
 	'pages.some': { en: '{n} of {total} pages', sv: '{n} av {total} sidor' },
@@ -2120,6 +2124,22 @@ const translations = {
 		en: 'Old spellings are found too: kvarn finds qwarn. In quotation marks, "kvarn" finds only that. kvarn | bro finds either, and kvarn~ similar words as well.',
 		sv: 'Gammal stavning hittas också: kvarn hittar qwarn. Inom citattecken hittar "kvarn" bara det. kvarn | bro hittar båda, och kvarn~ även liknande ord.',
 	},
+	'search.all': { en: 'Search in all volumes', sv: 'Sök i alla volymer' },
+	'search.all.how': {
+		en: 'The pages that fit best come first. Old spellings and misread letters are allowed for: Växjö finds Wexiö. In quotation marks, "kvarn" finds only that.',
+		sv: 'Sidorna som passar bäst kommer först. Gammal stavning och fellästa bokstäver räknas in: Växjö hittar Wexiö. Inom citattecken hittar "kvarn" bara det.',
+	},
+	'search.all.found': { en: '{pages} in {volumes}', sv: '{pages} i {volumes}' },
+	'search.all.first': { en: 'the best first', sv: 'de bästa först' },
+	'search.all.none': {
+		en: 'Nothing in your volumes fits “{query}”',
+		sv: 'Inget i dina volymer passar ”{query}”',
+	},
+	'search.all.none.why': {
+		en: 'Only pages that have been read can be searched.',
+		sv: 'Bara sidor som har lästs går att söka i.',
+	},
+	'search.all.more': { en: 'Show {n} more', sv: 'Visa {n} till' },
 	'search.similar': { en: 'Look for similar words too', sv: 'Sök även efter liknande ord' },
 	'search.similar.what': {
 		en: 'Similar words count too, as the model may have misread a letter. Most of these are other words.',

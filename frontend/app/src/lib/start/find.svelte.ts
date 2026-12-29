@@ -1,0 +1,146 @@
+/** A search through every volume that is open, from the start page: the pages that fit best come first. */
+import {
+	findsIn,
+	foundLines,
+	linesThatFit,
+	PageText,
+	questionOf,
+	Ranking,
+	readyPage,
+	type FoundLine,
+	type ReadyPage,
+} from '@ra-atr/document';
+import { amountOf } from '#lib/amounts.ts';
+import { t } from '#lib/i18n.svelte.ts';
+import { library, titleOf, type Volume } from '#lib/library/library.svelte.ts';
+import type { ImageDocument } from '#lib/types.ts';
+
+/** A page that fits, and what of it. */
+export interface FoundPage {
+	page: ImageDocument;
+	volume: Volume;
+	/** The lines that say why, the one with the most of what was asked for first. */
+	lines: readonly FoundLine[];
+	/** For the search on the page itself, which goes on from here. */
+	words: string;
+}
+
+export interface Found {
+	query: string;
+	pages: readonly FoundPage[];
+	/** Those that are called so. */
+	volumes: readonly Volume[];
+}
+
+/** With one of these a person says just what they want: only that spelling, one of several, similar words too. */
+const EXACT = /["“”„«»|~]/;
+/** The window stands still for no longer than this at a time, in milliseconds. */
+const HOLD = 12;
+/** So many lines of a page are shown. */
+const LINES = 3;
+/** So many words are looked for on the page that is opened. */
+const WORDS = 6;
+
+/** The pages as they were made ready last, with the count of their changes at that time. */
+const ready = new WeakMap<ImageDocument, { changes: number; text: ReadyPage }>();
+
+function readied(page: ImageDocument): ReadyPage {
+	const changes = library.changesOf(page);
+	const known = ready.get(page);
+	if (known?.changes === changes) return known.text;
+	const text = readyPage(page);
+	ready.set(page, { changes, text });
+	return text;
+}
+
+/** What is marked in these lines, as it is typed into the search of a page. */
+const markedIn = (lines: readonly FoundLine[]): string =>
+	[
+		...new Set(
+			lines.flatMap(({ text, ranges }) => ranges.map(([from, to]) => text.slice(from, to))),
+		),
+	]
+		.slice(0, WORDS)
+		.join(' | ');
+
+/** `23 pages in 4 volumes, the best first`. */
+export function amountFound({ query, pages, volumes }: Found): string {
+	if (pages.length === 0)
+		return volumes.length > 0
+			? amountOf('volumes.count', volumes.length)
+			: t('search.all.none', { query });
+	const inThem = new Set(pages.map(({ volume }) => volume)).size;
+	const said = t('search.all.found', {
+		pages: amountOf('pages', pages.length),
+		volumes: amountOf('volumes.count', inThem),
+	});
+	return pages.length > 1 ? `${said}, ${t('search.all.first')}` : said;
+}
+
+class Find {
+	/** It stays while the person looks at what was found, and comes back. */
+	query = $state('');
+	/** Of the last search that came to its end; null where nothing is asked for. */
+	found = $state.raw<Found | null>(null);
+	#last = 0;
+
+	/** Looks for what is typed. A search that is under way gives way to it. */
+	async look(): Promise<void> {
+		const mine = ++this.#last;
+		const query = this.query.trim();
+		if (query === '') {
+			this.found = null;
+			return;
+		}
+		let since = performance.now();
+		/** Lets the window do what waits; says whether this search is still wanted. */
+		const goesOn = async (): Promise<boolean> => {
+			if (performance.now() - since > HOLD) {
+				await new Promise((done) => setTimeout(done));
+				since = performance.now();
+			}
+			return mine === this.#last;
+		};
+		const isExact = EXACT.test(query);
+		const question = questionOf(query);
+		const ranking = new Ranking(question);
+		const searched: { page: ImageDocument; volume: Volume }[] = [];
+		for (const volume of library.volumes)
+			for (const page of volume.pages) {
+				if (page.lines.length === 0) continue;
+				if (isExact ? new PageText(page).has(query) : true) {
+					ranking.add(readied(page));
+					searched.push({ page, volume });
+				}
+				if (!(await goesOn())) return;
+			}
+		const pages: FoundPage[] = [];
+		if (isExact)
+			for (const { page, volume } of searched) {
+				const lines = foundLines(page, findsIn(page, query)).slice(0, LINES);
+				pages.push({ page, volume, lines, words: query });
+				if (!(await goesOn())) return;
+			}
+		else {
+			const telling = ranking.telling(question);
+			for (const { page: at, lines: ids } of ranking.fits()) {
+				const { page, volume } = searched[at];
+				const best = linesThatFit(page, ids, telling);
+				if (best.length > 0) {
+					// What else of it stands on the page.
+					const others = page.lines.flatMap(({ id }) => (ids.includes(id) ? [] : id));
+					const more = best.length < LINES ? linesThatFit(page, others, telling) : [];
+					const lines = [...best, ...more].slice(0, LINES);
+					pages.push({ page, volume, lines, words: markedIn(best) });
+				}
+				if (!(await goesOn())) return;
+			}
+		}
+		const low = query.toLocaleLowerCase();
+		const isCalledSo = (volume: Volume): boolean =>
+			[titleOf(volume), volume.reference].some((name) => name?.toLocaleLowerCase().includes(low));
+		this.found = { query, pages, volumes: library.volumes.filter(isCalledSo) };
+	}
+}
+
+export const find = new Find();

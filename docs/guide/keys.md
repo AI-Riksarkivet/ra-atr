@@ -66,6 +66,10 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++shift+f10++ or the menu key | What can be done with the cell, its row and its column |
 | ++esc++ | Back to the page |
 
+| On the start page | |
+|---|---|
+| ++slash++ | Search in all volumes |
+
 | In the gallery | |
 |---|---|
 | ++arrow-left++ ++arrow-right++ ++arrow-up++ ++arrow-down++ | The page beside, above or below |

@@ -204,6 +204,8 @@ class Library {
 	#again: ReturnType<typeof setTimeout> | undefined;
 	/** The scans that another window has kept last, by their ids. */
 	#theirs = new Set<string>();
+	/** How often what is on a page has changed since it was opened. */
+	readonly #changes = new WeakMap<ImageDocument, number>();
 	/** Tells the other windows what this one has kept. */
 	#tell: (news: News) => void = () => {};
 
@@ -393,6 +395,7 @@ class Library {
 			else Object.assign(page, theirs[i], content);
 			page.thumbUrl = thumbUrl;
 			if (thumb) page.imageError = undefined;
+			this.#count(page);
 			this.ontaken?.(page);
 		}
 	}
@@ -586,8 +589,18 @@ class Library {
 	/** What is read on the page changed. */
 	changed(page: ImageDocument): void {
 		if (this.outdated) this.isAhead = true;
+		this.#count(page);
 		this.keep(page);
 		this.onchange?.(page);
+	}
+
+	#count(page: ImageDocument): void {
+		this.#changes.set(page, this.changesOf(page) + 1);
+	}
+
+	/** Another number each time that something else stands on the page. */
+	changesOf(page: ImageDocument): number {
+		return this.#changes.get(page) ?? 0;
 	}
 
 	/** The page is about to be read: what stands on it is what is kept, until its new text is whole. */

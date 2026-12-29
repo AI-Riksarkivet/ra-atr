@@ -222,7 +222,7 @@ const MAY_BE_BROKEN = /\p{L}[-=]$/u;
 const SMALL = /^\p{Ll}/u;
 
 /** A stretch of a line that stands in a run just as it does there. */
-interface Stretch {
+export interface Stretch {
 	/** Where it begins in the run. */
 	at: number;
 	line: number;
@@ -232,7 +232,7 @@ interface Stretch {
 }
 
 /** The text of some lines as it is read: on from each line to the next, with a word that is broken between two as one. */
-interface Run {
+export interface Run {
 	/** In small letters, and with a single blank for whatever parts two words. */
 	text: string;
 	stretches: Stretch[];
@@ -241,7 +241,7 @@ interface Run {
 /** Words with one blank between each two. */
 const EVEN = /\S+(?:\s\S+)*/g;
 
-function runOf(lines: readonly string[]): Run {
+export function runOf(lines: readonly string[]): Run {
 	const run: Run = { text: '', stretches: [] };
 	for (const [line, text] of lines.entries()) {
 		const end = text.trimEnd();
@@ -336,7 +336,7 @@ export const findsIn = (page: Pick<Page, 'lines' | 'groups'>, query: string): Fi
 	new PageText(page).finds(query);
 
 /** The stretch of each line that a stretch of the run lies in. */
-function inLines({ stretches }: Run, [from, to]: Range): [line: number, range: Range][] {
+export function inLines({ stretches }: Run, [from, to]: Range): [line: number, range: Range][] {
 	const parts: [line: number, range: Range][] = [];
 	for (const { at, line, from: start, length } of stretches) {
 		if (at >= to || at + length <= from) continue;
@@ -377,10 +377,15 @@ export function foundLines(
 
 const AHEAD = 12;
 
-function fromNear(text: string, ranges: readonly Range[]): Pick<FoundLine, 'text' | 'ranges'> {
+/** The text from a little before the first of these on: from no more than so many letters `ahead`. */
+export function fromNear(
+	text: string,
+	ranges: readonly Range[],
+	ahead = AHEAD,
+): Pick<FoundLine, 'text' | 'ranges'> {
 	const [first] = ranges[0]!;
-	if (first <= AHEAD) return { text, ranges };
-	const space = text.indexOf(' ', first - AHEAD);
+	if (first <= ahead) return { text, ranges };
+	const space = text.indexOf(' ', first - ahead);
 	const cut = space >= 0 && space < first ? space + 1 : first;
 	return {
 		text: `…${text.slice(cut)}`,

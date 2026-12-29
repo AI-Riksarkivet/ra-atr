@@ -87,6 +87,15 @@ export {
 	type Tag,
 	type TaggedText,
 } from './tags.ts';
+export {
+	linesThatFit,
+	questionOf,
+	Ranking,
+	readyPage,
+	type Fit,
+	type Question,
+	type ReadyPage,
+} from './ranking.ts';
 export { readingOrder } from './reading-order.ts';
 export {
 	findsIn,
