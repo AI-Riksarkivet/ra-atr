@@ -5,14 +5,18 @@ import {
 	findVolume,
 	isWebAddress,
 	LibraryError,
+	pageThumbUrl,
 	pictureIdIn,
+	smallAddress,
 	type ArchiveProblem,
 	type LibraryProblem,
 } from '@ra-atr/reading';
 import type { CatalogResult } from '#lib/api.ts';
 import { getLocale, t } from '#lib/i18n.svelte.ts';
 import { note } from '#lib/log/note.ts';
+import { libraryId } from './library-id.ts';
 import { library, type Volume } from './library.svelte.ts';
+import { THUMB_HEIGHT } from './pictures.ts';
 import { serverCopy } from './server-copy.svelte.ts';
 
 type Outcome = ArchiveProblem | LibraryProblem | 'opened' | 'failed';
@@ -24,14 +28,43 @@ function isOfLibrary(text: string): boolean {
 	return !isRiksarkivet || !pictureIdIn(text);
 }
 
+/** A volume that is there to be opened. Nothing of its pictures has been fetched. */
+export interface FoundVolume {
+	readonly title: string;
+	/** Whose server it is on: `iiif.bodleian.ox.ac.uk`. */
+	readonly host?: string;
+	readonly pages: readonly {
+		readonly number: number;
+		/** What the library calls it. */
+		readonly label?: string;
+		/** Where its small picture is. */
+		readonly thumb: string;
+	}[];
+	/** The page that the address was of. */
+	readonly page?: number;
+	/** Whether some of its pages may be opened without the others. */
+	readonly mayBePart: boolean;
+	/** The pages of it that are open already. */
+	readonly here: ReadonlySet<number>;
+	/** Open these pages of it, or all; those of an earlier time stay. */
+	readonly open: (numbers?: ReadonlySet<number>) => Volume;
+}
+
+const numbersOf = (volume?: Volume): Set<number> =>
+	new Set(volume?.pages.map(({ pageNumber }) => pageNumber));
+
+/** The volume with these pages alone, or with all. */
+const withOnly = <V extends { pages: readonly { number: number }[] }>(
+	volume: V,
+	numbers?: ReadonlySet<number>,
+): V =>
+	numbers ? { ...volume, pages: volume.pages.filter(({ number }) => numbers.has(number)) } : volume;
+
 /**
- * Open the volume that `text` names: a picture id, an address of the archive's, a reference code, or the address of a
- * library's IIIF manifest. `page` is the page the address was of. Rejects when there is no such volume or no answer; `whyNotOpened` says it in words.
+ * Find the volume that `text` names: a picture id, an address of the archive's, a reference code, or the address of a
+ * library's IIIF manifest. Rejects when there is no such volume or no answer; `whyNotOpened` says it in words.
  */
-export async function openArchive(
-	text: string,
-	info?: CatalogResult,
-): Promise<{ volume: Volume; page?: number }> {
+export async function findToOpen(text: string, info?: CatalogResult): Promise<FoundVolume> {
 	const began = performance.now();
 	const say = (outcome: Outcome, error?: unknown) => {
 		const isAway = !['opened', 'unknown', 'none', 'notManifest'].includes(outcome);
@@ -47,14 +80,43 @@ export async function openArchive(
 	if (isOfLibrary(text)) {
 		const found = await findLibraryVolume(text, getLocale()).catch(giveUp);
 		say('opened');
-		return { volume: library.addLibrary(found) };
+		return {
+			title: found.title,
+			host: new URL(found.address).hostname,
+			pages: found.pages.map((page) => ({ ...page, thumb: smallAddress(page, THUMB_HEIGHT) })),
+			mayBePart: true,
+			here: numbersOf(library.volume(libraryId(found.address))),
+			open: (numbers) => library.addLibrary(withOnly(found, numbers)),
+		};
 	}
 	const { volume: found, page } = await findVolume(text).catch(giveUp);
 	say('opened');
-	const known = library.volume(found.id);
-	const volume = library.addArchive(found, info);
-	if (!known) void serverCopy.fill(volume);
-	return { volume, page };
+	return {
+		title: found.title,
+		pages: found.pages.map(({ number }) => ({
+			number,
+			thumb: pageThumbUrl(found.id, number, THUMB_HEIGHT),
+		})),
+		page,
+		// The server's copy is of a volume as a whole: what is not open here would be missing there.
+		mayBePart: !serverCopy.on,
+		here: numbersOf(library.volume(found.id)),
+		open(numbers) {
+			const before = library.volume(found.id)?.pages.length;
+			const volume = library.addArchive(withOnly(found, numbers), info);
+			if (volume.pages.length !== before) void serverCopy.fill(volume);
+			return volume;
+		},
+	};
+}
+
+/** Open the whole volume that `text` names. `page` is the page that the address was of. */
+export async function openArchive(
+	text: string,
+	info?: CatalogResult,
+): Promise<{ volume: Volume; page?: number }> {
+	const { open, page } = await findToOpen(text, info);
+	return { volume: open(), page };
 }
 
 /** Whether it may go better the next time: not getting an answer says nothing about the volume. */

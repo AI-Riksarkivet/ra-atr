@@ -587,6 +587,20 @@ def open_library(camera: Camera) -> None:
 
 
 @shot()
+def choose_pages(camera: Camera) -> None:
+    """Some pages of a volume of 638."""
+    camera.volumes()
+    camera.click("[data-action=choose-archive]")
+    field = camera.page.locator("[data-open-archive] input")
+    field.fill("R0001203")
+    field.press("Enter")
+    camera.click("[data-action=choose-pages]")
+    camera.page.keyboard.type("12–15, 18")
+    camera.settle(4000)
+    camera.window(800)
+
+
+@shot()
 def own_read(camera: Camera) -> None:
     """A page that nobody has read, and what is shown while its model is downloaded."""
     camera.page.set_viewport_size({**WINDOW, "height": 560})

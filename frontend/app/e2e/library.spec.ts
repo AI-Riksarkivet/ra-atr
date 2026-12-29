@@ -9,7 +9,7 @@ const MANIFEST = `${LIBRARY}/iiif/12345678/manifest`;
 test.use({ mayAsk: [LIBRARY] });
 
 /** Every scan of it is the same letter, whole or as small as is asked for. */
-async function serve(page: Page): Promise<void> {
+async function serve(page: Page, names = ['f. 1r', 'f. 1v']): Promise<void> {
 	const headers = { 'Access-Control-Allow-Origin': '*' };
 	const body = await readFile(scan('letter-1882'));
 	const canvas = (label: string, i: number) => ({
@@ -31,7 +31,7 @@ async function serve(page: Page): Promise<void> {
 		label: 'Letters from Monmouth',
 		license: 'https://creativecommons.org/licenses/by/4.0/',
 		attribution: 'The Example Library',
-		sequences: [{ canvases: ['f. 1r', 'f. 1v'].map(canvas) }],
+		sequences: [{ canvases: names.map(canvas) }],
 	};
 	await page.route(`${LIBRARY}/**`, (route) => {
 		const { pathname } = new URL(route.request().url());
@@ -66,6 +66,54 @@ test('a volume of another library opens by its manifest, says what may be done w
 
 	await page.reload();
 	await pictureIsThere(page);
+});
+
+test('only the pages that a person chooses are opened, and more of them later', async ({
+	page,
+}) => {
+	await serve(
+		page,
+		Array.from({ length: 40 }, (_, i) => `f. ${i + 1}`),
+	);
+	const asked: string[] = [];
+	page.on('request', (request) => asked.push(request.url()));
+	await open(page, MANIFEST);
+	const step = page.locator('[data-choose-pages]');
+	await expect(step).toContainText('Letters from Monmouth');
+	await expect(step.getByRole('button', { name: 'Open all 40 pages' })).toBeFocused();
+	expect(asked.filter((url) => url.endsWith('.jpg') && url.startsWith(LIBRARY))).toEqual([]);
+
+	await step.getByRole('button', { name: 'Choose pages' }).click();
+	const field = step.getByRole('textbox', { name: 'Pages' });
+	await field.fill('3-5, 90');
+	await expect(step.getByRole('status')).toContainText('no page “90”');
+	await step.getByRole('button', { name: 'Page 4', exact: true }).click();
+	await step.getByRole('button', { name: 'Page 7', exact: true }).click();
+	await expect(field).toHaveValue('3, 5, 7');
+	await step.getByRole('button', { name: 'Open 3 pages' }).click();
+	const pages = page.getByRole('link', { name: /^Page \d+ / });
+	await expect(pages).toHaveCount(3);
+
+	await open(page, MANIFEST);
+	await expect(step).toContainText('3 of them are open already');
+	await step.getByRole('button', { name: 'Choose pages' }).click();
+	await expect(step.getByRole('button', { name: 'Page 5', exact: true })).toBeDisabled();
+	await step.getByRole('textbox', { name: 'Pages' }).fill('4');
+	await step.getByRole('textbox', { name: 'Pages' }).press('Enter');
+	await expect(pages).toHaveCount(4);
+	await expect(pages.nth(1)).toHaveAccessibleName(/^Page 4 /);
+});
+
+test('a volume that was found need not be opened', async ({ page }) => {
+	await serve(
+		page,
+		Array.from({ length: 40 }, (_, i) => `f. ${i + 1}`),
+	);
+	await open(page, MANIFEST);
+	await page.getByRole('button', { name: 'Cancel' }).click();
+	const field = page.getByRole('textbox', { name: 'From an archive or library' });
+	await expect(field).toHaveValue(MANIFEST);
+	await expect(field).toBeFocused();
 });
 
 test('a library that does not let the app in is named, with what to do instead', async ({

@@ -31,6 +31,8 @@ But for RA-169, nothing under [Later](#later) has been begun, and neither of the
 
 - Volumes of other libraries open by the address of their IIIF manifest (RA-131), with the names of their pages and what may
   be done with the pictures. A library that lets no other web page fetch from it is named, with what to do instead.
+- Of a large volume of Riksarkivet's or another library's, a person may open only some pages: by their numbers, `12–40, 55`,
+  or by pressing their small pictures. More of them can be added later.
 - **Search** goes through all volumes by words (RA-139). The pages that fit best come first, each with the lines that fit,
   and old spellings and misread letters are allowed for.
 - A region that is a note in the margin is called one by itself when a page is read, by where it stands (the first half of

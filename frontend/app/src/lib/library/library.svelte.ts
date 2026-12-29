@@ -353,8 +353,10 @@ class Library {
 			else {
 				const kept = await this.#shelf?.volume(news.volume);
 				const open = this.volume(news.volume);
-				if (kept && open) open.title = kept.title;
-				else if (kept) await this.#open(kept);
+				if (kept && open) {
+					open.title = kept.title;
+					if (open.kind !== 'files') this.#addScans(open, kept);
+				} else if (kept) await this.#open(kept);
 			}
 		} catch (error) {
 			note('error', 'shelf.read', 'What another window of the app kept could not be read', {
@@ -508,10 +510,10 @@ class Library {
 		void answer?.catch(() => false).then((isPromised) => (this.mayBeCleared = !isPromised));
 	}
 
-	/** Open a volume of the archive, or give the one that is open. */
+	/** Open a volume of the archive with these pages, or add those of them that the open one has not. */
 	addArchive(found: ArchiveVolume, info?: CatalogResult): Volume {
 		const open = this.volume(found.id);
-		if (open) return open;
+		if (open) return this.#addTo(open, found);
 		const { id, title, reference, date } = found;
 		const volume = this.#add(
 			{ id, title, reference, date, info, kind: 'archive', addedAt: Date.now() },
@@ -522,13 +524,13 @@ class Library {
 		return volume;
 	}
 
-	/** Open the volume of another library, or give the one that is open. */
+	/** Open the volume of another library with these pages, or add those of them that the open one has not. */
 	addLibrary({ title, pages, ...about }: LibraryVolume): Volume {
 		const id = libraryId(about.address);
-		const open = this.volume(id);
-		if (open) return open;
 		const pictures = pages.map(({ size: _, ...picture }) => picture);
 		const origin: Origin = { ...about, pictures };
+		const open = this.volume(id);
+		if (open) return this.#addTo(open, { pages, origin });
 		const volume = this.#add(
 			{ id, title, kind: 'library', origin, addedAt: Date.now() },
 			pages.map(({ number, size }, i) => libraryPage(id, number, size, pictures[i])),
@@ -536,6 +538,28 @@ class Library {
 		this.#askToLast();
 		void this.#keepVolume(volume);
 		return volume;
+	}
+
+	#addTo(volume: Volume, more: MoreScans): Volume {
+		if (this.#addScans(volume, more)) void this.#keepVolume(volume);
+		return volume;
+	}
+
+	/** Add the scans that the volume has not yet, each where its number belongs. Whether there were any. */
+	#addScans(volume: Volume, { pages, origin }: MoreScans): boolean {
+		const added = pages.filter(({ number }) => !this.#pages.has(scanId(volume.id, number)));
+		if (added.length === 0) return false;
+		if (volume.origin && origin) {
+			const isNew = new Set(added.map(({ number }) => number));
+			const pictures = origin.pictures.filter(({ number }) => isNew.has(number));
+			volume.origin = { ...volume.origin, pictures: [...volume.origin.pictures, ...pictures] };
+		}
+		const made = pagesOf({ ...volume, pages: added }, [], new Map());
+		// The two pages of an opening have the same number, and stay in their order.
+		volume.pages = [...volume.pages, ...made].toSorted((a, b) => a.pageNumber - b.pageNumber);
+		// Through the state, whose objects are the reactive ones.
+		for (const page of volume.pages) this.#pages.set(page.id, page);
+		return true;
 	}
 
 	/** Open the app's examples, which have been read already, or give them as they are open. */
@@ -1481,6 +1505,12 @@ async function copyTo(
 		if (await isReadable(file)) throw error;
 		return false;
 	}
+}
+
+/** Scans of a volume that some others of are open. */
+interface MoreScans {
+	pages: readonly KeptVolume['pages'][number][];
+	origin?: Origin;
 }
 
 /** A page with nothing on it, as the volume's kind has them. */

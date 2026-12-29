@@ -62,6 +62,27 @@ you publish the pictures.
     Some libraries do not let other web pages fetch their pictures. ra-atr cannot change that, and says so. Download the
     pictures or a PDF from the library's own page instead, and open the files.
 
+## Only some of the pages
+
+A volume can hold many hundred pages, of which you may need ten. When ra-atr has found a volume of more than ten pages, at
+Riksarkivet or at another library, it therefore asks how much of it you want:
+
+- **Open all pages** opens the whole volume. Press ++enter++ for the same.
+- **Choose pages** shows a small picture of each page. Press those that you want, or write their numbers: `12–40, 55` is the
+  pages 12 to 40 and page 55.
+- **Cancel** opens nothing.
+
+![A volume of 638 pages has been found. In the field "Pages" stands 12–15, 18, and below it these pages are marked in blue among the small pictures. The button says "Open 5 pages"](../images/choose-pages.webp){ width="1080" height="800" loading=lazy }
+/// caption
+What you write and what you press is the same: the pages in blue are those in the field
+///
+
+The pages keep the numbers that they have in the volume. To add more of them later, open the volume in the same way once
+more: the pages that you have already are marked as open, and their text stays as it is.
+
+No picture is fetched before you choose. In a volume that is open, the small pictures come as you scroll to them, and a
+whole picture only when you open or read its page.
+
 ## How long a volume is kept
 
 A volume stays in this browser with its text and your corrections until you remove it, and is the same in every window

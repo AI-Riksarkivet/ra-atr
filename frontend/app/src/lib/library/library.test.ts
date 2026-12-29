@@ -966,6 +966,28 @@ describe('a volume of another library', () => {
 		]);
 	});
 
+	it('may be opened in part, and takes more of its pages later, in their order', async () => {
+		const one = await open();
+		const two = await open();
+		const [first, second] = found.pages;
+		const { id } = one.library.addLibrary({ ...found, pages: [second] });
+		await vi.waitFor(() => expect(two.library.volume(id)?.pages).toHaveLength(1));
+		const volume = one.library.volume(id)!;
+		const [page] = volume.pages;
+		page.nothingFound = true;
+
+		expect(one.library.addLibrary({ ...found, pages: [first, second] })).toBe(volume);
+		expect(volume.pages.map(({ pageNumber }) => pageNumber)).toEqual([1, 2]);
+		expect(volume.pages[1]).toBe(page);
+		expect(one.library.page(volume.pages[0].id)).toBe(volume.pages[0]);
+		expect(volume.pages[0].source).toBe(first.image);
+		// The app in another window has them too.
+		await vi.waitFor(() => expect(two.library.volume(id)?.pages).toHaveLength(2));
+		const next = (await open()).library;
+		await vi.waitFor(() => expect(next.restored).toBe(true));
+		expect(next.volume(id)!.pages.map(({ source }) => source)).toEqual([first.image, second.image]);
+	});
+
 	it('says who did not send a picture', async () => {
 		vi.stubGlobal('fetch', async () => new Response('', { status: 503 }));
 		const { library } = await open();

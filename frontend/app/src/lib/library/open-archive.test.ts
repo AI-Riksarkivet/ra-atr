@@ -10,7 +10,7 @@ const { findVolume, findLibraryVolume, library, serverCopy } = vi.hoisted(() => 
 		addArchive: vi.fn((found: object) => ({ ...found, opened: true })),
 		addLibrary: vi.fn((found: object) => ({ ...found, opened: true })),
 	},
-	serverCopy: { fill: vi.fn() },
+	serverCopy: { on: false, fill: vi.fn() },
 }));
 vi.mock('@ra-atr/reading', async (original) => ({
 	...(await original<object>()),
@@ -20,13 +20,39 @@ vi.mock('@ra-atr/reading', async (original) => ({
 vi.mock('./library.svelte.ts', () => ({ library }));
 vi.mock('./server-copy.svelte.ts', () => ({ serverCopy }));
 
-const { mayOpenLater, openArchive, whyNotOpened } = await import('./open-archive.ts');
+const { findToOpen, mayOpenLater, openArchive, whyNotOpened } = await import('./open-archive.ts');
 
 const found = { id: 'R0001203', title: 'Brev', pages: [{ number: 1 }, { number: 2 }] };
 beforeEach(() => {
 	vi.clearAllMocks();
+	library.volume.mockReset();
 	findVolume.mockReset().mockResolvedValue({ volume: found, page: 2 });
 	vi.spyOn(console, 'warn').mockImplementation(() => {});
+});
+
+describe('finding a volume before it is opened', () => {
+	it('opens only the pages that are asked for', async () => {
+		const volume = await findToOpen('R0001203');
+		expect(library.addArchive).not.toHaveBeenCalled();
+		expect(volume).toMatchObject({ title: 'Brev', page: 2, mayBePart: true });
+		expect(volume.pages.map(({ thumb }) => thumb)).toEqual([
+			expect.stringMatching(/R0001203_00001\/full\/,\d+\//),
+			expect.stringMatching(/R0001203_00002\/full\/,\d+\//),
+		]);
+		volume.open(new Set([2]));
+		expect(library.addArchive.mock.lastCall![0]).toEqual({ ...found, pages: [{ number: 2 }] });
+	});
+
+	it('says which pages are open already', async () => {
+		library.volume.mockReturnValueOnce({ pages: [{ pageNumber: 2 }] });
+		expect((await findToOpen('R0001203')).here).toEqual(new Set([2]));
+	});
+
+	it('takes the whole volume where a server keeps a copy of it', async () => {
+		serverCopy.on = true;
+		expect((await findToOpen('R0001203')).mayBePart).toBe(false);
+		serverCopy.on = false;
+	});
 });
 
 describe('opening a volume of the archive’s', () => {
@@ -50,7 +76,8 @@ describe('opening a volume of the archive’s', () => {
 	});
 
 	it('asks for no text of one that is open', async () => {
-		library.volume.mockReturnValueOnce({});
+		const pages = found.pages.map(({ number }) => ({ pageNumber: number }));
+		library.volume.mockReturnValue({ pages });
 		await openArchive('R0001203');
 		expect(serverCopy.fill).not.toHaveBeenCalled();
 	});
@@ -95,15 +122,17 @@ describe('the address of a manifest', () => {
 	const address = 'https://library.example/iiif/12345678/manifest';
 
 	it('opens a volume of that library, also where its number looks like one of the archive’s', async () => {
-		findLibraryVolume.mockResolvedValue(found);
-		expect(await openArchive(address)).toEqual({ volume: { ...found, opened: true } });
+		findLibraryVolume.mockResolvedValue({ ...found, address });
+		expect(await openArchive(address)).toEqual({
+			volume: { ...found, address, opened: true },
+		});
 		expect(findVolume).not.toHaveBeenCalled();
 	});
 
 	it('of the archive’s opens the volume as its id does, and as any other library’s where there is none', async () => {
 		await openArchive('https://lbiiif.riksarkivet.se/arkis!R0001203/manifest');
 		expect(findVolume).toHaveBeenCalledOnce();
-		findLibraryVolume.mockResolvedValue(found);
+		findLibraryVolume.mockResolvedValue({ ...found, address });
 		await openArchive('https://lbiiif.riksarkivet.se/sdhk!85/manifest');
 		expect(findLibraryVolume).toHaveBeenCalledOnce();
 	});
