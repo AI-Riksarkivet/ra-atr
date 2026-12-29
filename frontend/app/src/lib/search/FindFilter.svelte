@@ -12,9 +12,18 @@
 	import { find } from './find.svelte.ts';
 	import type { Sought } from './searched.ts';
 
-	let { id }: { id: string } = $props();
+	let {
+		id,
+		one = false,
+	}: {
+		id: string;
+		/** One volume at a time is chosen, and not all of them. */
+		one?: boolean;
+	} = $props();
 
 	const ALL = 'all';
+	/** What a person looks for apart from the rest, by `classKey`. */
+	const USUAL = ['text', 'marginalia', 'table'];
 	const volumes = $derived(opened.latestFirst(library.volumes));
 	const states = $derived(
 		(['unsure', 'corrected'] as const).map((state) => ({
@@ -44,12 +53,26 @@
 			ariaLabel={t('search.all.within')}
 			value={find.within ?? ALL}
 			options={[
-				{ value: ALL, label: t('search.all.everywhere') },
+				...(one ? [] : [{ value: ALL, label: t('search.all.everywhere') }]),
 				...volumes.map((volume) => ({ value: volume.id, label: titleOf(volume) })),
 			]}
 			onValueChange={(to: string) => (find.within = to === ALL ? null : to)}
 		/>
 	</div>
+	<!-- All that can be searched apart is named, also where a volume has none of it: else nobody knows that it can. -->
+	<div class="flex min-w-0 flex-1 basis-96 items-center gap-2 text-xs">
+		<span class="text-muted-foreground whitespace-nowrap">{t('search.all.only')}</span>
+		<div class="min-w-0 flex-1">
+			<KindChips
+				found={find.tally?.kinds ?? new Map()}
+				always={USUAL}
+				bind:asked={() => find.only.kinds, (kinds) => (find.only = { ...find.only, kinds })}
+				label={t('search.all.kinds')}
+				count={(n) => amountOf('regions', n)}
+			/>
+		</div>
+	</div>
+	<div class="basis-full" aria-hidden="true"></div>
 	<StateChips {states} onpress={press} />
 	{#if find.tally && (find.tally.tags.size > 0 || find.only.tags.length > 0)}
 		<TagChips
@@ -58,16 +81,5 @@
 		/>
 	{:else if find.tally}
 		<p class="text-muted-foreground text-xs">{t('tags.only.none')}</p>
-	{/if}
-	<!-- One kind alone is no choice. -->
-	{#if find.tally && (find.tally.kinds.size > 1 || find.only.kinds.length > 0)}
-		<div class="max-w-full min-w-0 grow basis-96">
-			<KindChips
-				found={find.tally.kinds}
-				bind:asked={() => find.only.kinds, (kinds) => (find.only = { ...find.only, kinds })}
-				label={t('search.all.kinds')}
-				count={(n) => amountOf('regions', n)}
-			/>
-		</div>
 	{/if}
 </div>

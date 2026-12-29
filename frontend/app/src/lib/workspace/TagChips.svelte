@@ -29,7 +29,7 @@
 			type="button"
 			aria-pressed={asked.includes(kind)}
 			{...tip(t('tags.only.what', { kind: tagName(kind).toLowerCase() }))}
-			class="text-muted-foreground hover:bg-control hover:text-foreground aria-pressed:bg-secondary aria-pressed:text-secondary-foreground focus-visible:ring-ring inline-flex h-7 items-center gap-1.5 rounded-sm px-2 text-xs whitespace-nowrap transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2"
+			class="text-muted-foreground hover:bg-control hover:text-foreground aria-pressed:bg-secondary aria-pressed:text-secondary-foreground aria-pressed:inset-ring-primary/75 aria-pressed:inset-ring-1 focus-visible:ring-ring inline-flex h-7 items-center gap-1.5 rounded-sm px-2 text-xs whitespace-nowrap transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2"
 			onclick={() => press(kind)}
 		>
 			<TagMark {kind} />{tagName(kind)}

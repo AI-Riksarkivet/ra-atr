@@ -31,6 +31,8 @@ test('a page of one’s own is read by the model of a server while its text come
 	server.pause = 150;
 	await tools(page).getByRole('button', { name: 'Read the page' }).click();
 	await expect(lines(page).first()).toContainText('A letter');
+	// One button that stops it, not another beside the model.
+	await expect(page.getByRole('button', { name: /^Stop/ })).toHaveCount(1);
 	await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeVisible();
 	await expect(lines(page).last()).toContainText('Oluf Pehrsson');
 	await expect(page.getByRole('button', { name: 'Read again', exact: true })).toBeVisible();
@@ -99,6 +101,18 @@ for (const [how, set] of [
 		await expect(lines(page).nth(1)).toContainText('Älskade Systersamt Svåger');
 	});
 }
+
+test('a reading can be stopped from elsewhere, too', async ({ page, server }) => {
+	server.pause = 400;
+	await openFiles(page, scan('letter-1882'));
+	await connect(page, server);
+	await tools(page).getByRole('button', { name: 'Read the page' }).click();
+	await expect(lines(page).first()).toContainText('A letter');
+	await page.getByRole('link', { name: 'Search in all volumes' }).click();
+	const stop = page.getByRole('button', { name: 'Stop the reading' });
+	await stop.click();
+	await expect(stop).toHaveCount(0);
+});
 
 test('a reading that is stopped keeps what has come so far', async ({ page, server }) => {
 	server.pause = 300;

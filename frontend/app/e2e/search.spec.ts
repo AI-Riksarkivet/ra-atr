@@ -132,3 +132,22 @@ test('what a person has corrected is what is found', async ({ page }) => {
 	await expect(found(page)).toHaveCount(1);
 	await expect(found(page)).toContainText('zeppelinare');
 });
+
+test('the notes in the margin can be searched alone', async ({ page }) => {
+	await page.goto('/search');
+	const only = page.getByRole('group', { name: 'Search only in regions of these kinds' });
+	// Named before there is one, so that a person knows of it.
+	const notes = only.getByRole('button', { name: /^Marginal note/ });
+	await expect(notes).toBeDisabled();
+	await expect(only.getByRole('button', { name: /^Table/ })).toBeDisabled();
+
+	await openExample(page, 1);
+	await page.getByRole('button', { name: 'More for 1 Text' }).click();
+	await page.getByRole('menuitem', { name: 'Kind of region' }).click();
+	await page.getByRole('menuitemradio', { name: 'Marginal note' }).click();
+	await page.getByRole('link', { name: 'Search in all volumes' }).click();
+	await notes.click();
+	await expect(notes).toHaveAttribute('aria-pressed', 'true');
+	await expect(found(page)).toHaveCount(1);
+	await expect(found(page)).toContainText('Page 1');
+});

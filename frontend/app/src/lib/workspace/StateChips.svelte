@@ -17,14 +17,14 @@
 	const TONES = { unsure: 'warning', corrected: 'accent', unread: 'destructive' } as const;
 </script>
 
-<div role="group" aria-label={t('text.only.states')} class="-mx-2 flex flex-wrap gap-0.5">
+<div role="group" aria-label={t('text.only.states')} class="flex flex-wrap gap-1">
 	{#each states as { state, count, on } (state)}
 		<button
 			type="button"
 			aria-pressed={on}
 			{...tip(t(`text.only.${state}.what`))}
 			disabled={count === 0 && !on}
-			class="group/state text-muted-foreground hover:bg-control hover:text-foreground aria-pressed:bg-secondary aria-pressed:text-secondary-foreground focus-visible:ring-ring inline-flex h-7 items-center gap-1.5 rounded-sm px-2 text-xs whitespace-nowrap transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50"
+			class="group/state border-border text-foreground hover:bg-control aria-pressed:bg-secondary aria-pressed:text-secondary-foreground aria-pressed:border-primary/75 border focus-visible:ring-ring inline-flex h-7 items-center gap-1.5 rounded-sm px-2 text-xs whitespace-nowrap transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50"
 			onclick={() => onpress(state)}
 		>
 			<StatusMark tone={TONES[state]} />

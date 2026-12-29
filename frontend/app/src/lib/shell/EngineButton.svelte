@@ -118,10 +118,11 @@
 				{#if bell.isOn}<BellRing />{:else}<Bell />{/if}
 			</Button>
 		{/if}
+		<!-- For whoever is elsewhere meanwhile: where the page has a button that stops the reading, that one is enough. -->
 		<Button
 			variant="secondary"
 			size="icon"
-			class="border-l-border border-l!"
+			class="border-l-border border-l! in-[:has([data-action=stop])]:hidden"
 			aria-label={t('read.stop.what')}
 			aria-disabled={!reading.busy}
 			onclick={() => reading.stop()}

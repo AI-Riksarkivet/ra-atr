@@ -52,7 +52,7 @@
 	</div>
 	<!-- One kind alone is no choice. -->
 	{#if view.kinds.size > 1 || look.only.kinds.length > 0}
-		<div class="-mx-1.5">
+		<div>
 			<KindChips
 				found={view.kinds}
 				bind:asked={() => look.only.kinds, (kinds) => (look.only = { ...look.only, kinds })}

@@ -2,7 +2,7 @@
 	// The person's own settings: how the app looks and which language it speaks.
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import { Button } from '@ui-kit/core/button';
-	import { Settings2 } from '@lucide/svelte';
+	import { Settings } from '@lucide/svelte';
 	import { getLocale, setLocale, t, type Locale } from '#lib/i18n.svelte.ts';
 	import { telemetry } from '#lib/telemetry/telemetry.svelte.ts';
 	import { look } from '#lib/workspace/look.svelte.ts';
@@ -17,7 +17,7 @@
 	<DropdownMenu.Trigger>
 		{#snippet child({ props })}
 			<Button {...props} variant="ghost" size="icon" aria-label={t('settings')}>
-				<Settings2 />
+				<Settings />
 			</Button>
 		{/snippet}
 	</DropdownMenu.Trigger>

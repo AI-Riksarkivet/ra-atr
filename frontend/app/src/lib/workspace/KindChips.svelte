@@ -11,6 +11,7 @@
 	let {
 		found,
 		asked = $bindable(),
+		always = [],
 		label,
 		count,
 		onpoint,
@@ -19,6 +20,8 @@
 		found: ReadonlyMap<string, number>;
 		/** Only these are asked for; none is named: every kind. */
 		asked: readonly string[];
+		/** These stand here also where there is none of them. */
+		always?: readonly string[];
 		/** What a press on one does. */
 		label: string;
 		/** So many of what is counted, in words. */
@@ -27,11 +30,11 @@
 		onpoint?: (kind: string | null) => void;
 	} = $props();
 
-	const kinds = $derived([...new Set([...found.keys(), ...asked])].toSorted(byKind));
+	const kinds = $derived([...new Set([...always, ...found.keys(), ...asked])].toSorted(byKind));
 
 	let width = $state(0);
 	/** What a chip takes without its name, and what a letter of that takes at most, in pixels. */
-	const BARE = 54;
+	const BARE = 58;
 	const LETTER = 7;
 	const named = $derived(
 		kinds.reduce((sum, kind) => sum + BARE + LETTER * kindName(kind).length, 0) <= width,
@@ -51,7 +54,7 @@
 	bind:clientWidth={width}
 	role="group"
 	aria-label={label}
-	class="flex min-w-0 flex-wrap gap-0.5 text-xs"
+	class="flex min-w-0 flex-wrap gap-1 text-xs"
 	data-kinds
 >
 	{#each kinds as kind (kind)}
@@ -59,7 +62,8 @@
 			type="button"
 			aria-pressed={asked.includes(kind)}
 			aria-label={said(kind)}
-			class="group/kind text-muted-foreground hover:bg-control hover:text-foreground aria-pressed:bg-secondary aria-pressed:text-secondary-foreground aria-pressed:inset-ring-primary/75 focus-visible:ring-ring flex h-7 min-w-7 items-center gap-1.5 rounded-sm px-1.5 whitespace-nowrap outline-none select-none focus-visible:ring-2 aria-pressed:inset-ring-1"
+			disabled={!found.get(kind) && !asked.includes(kind)}
+			class="disabled:pointer-events-none disabled:opacity-50 group/kind border-border text-foreground hover:bg-control aria-pressed:bg-secondary aria-pressed:text-secondary-foreground aria-pressed:border-primary/75 border focus-visible:ring-ring flex h-7 min-w-7 items-center gap-1.5 rounded-sm px-1.5 whitespace-nowrap outline-none select-none focus-visible:ring-2"
 			data-kind={kind || 'region'}
 			onclick={() => press(kind)}
 			onpointerenter={() => onpoint?.(kind)}

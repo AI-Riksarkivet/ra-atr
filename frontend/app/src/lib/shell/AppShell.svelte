@@ -76,12 +76,13 @@
 			<div class="ml-auto flex shrink-0 items-center gap-1" data-tip-side="left">
 				{#if library.volumes.length > 0}
 					<Button
-						variant="ghost"
+						variant="outline"
 						href={resolve('/search')}
 						aria-current={at('/search')}
-						{...tip(t('search.all'))}
+						aria-label={t('search.all')}
 					>
-						<Search data-icon="inline-start" /><span class="max-md:sr-only">{t('nav.search')}</span>
+						<Search data-icon="inline-start" /><span class="max-xl:hidden">{t('search.all')}</span
+						><span class="max-md:hidden xl:hidden">{t('nav.search')}</span>
 					</Button>
 				{/if}
 				{#if serverCopy.on}
