@@ -1,7 +1,7 @@
 <script lang="ts">
 	// A volume's pages side by side: what was read on each, which are left, and where a word was found. Pages picked
 	// here are read or exported together.
-	import { tick, untrack } from 'svelte';
+	import { flushSync, tick, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { Button } from '@ui-kit/core/button';
 	import * as Empty from '@ui-kit/core/empty';
@@ -252,9 +252,10 @@
 		});
 
 	/** `top`: where in the window it is to stand, if it can. */
-	async function goTo({ id }: ImageDocument, top?: number): Promise<void> {
+	function goTo({ id }: ImageDocument, top?: number): void {
 		at = id;
-		await tick();
+		// Before the next key comes: Enter and Space are for the page that the keyboard is on by then.
+		flushSync();
 		const link = linkTo(id);
 		const row = link?.closest('li');
 		if (!link || !row) return;
@@ -264,7 +265,7 @@
 	}
 
 	/** With an arrow key, Home or End, or by a screen, in which the next page then stands where this one did. */
-	async function go(key: string): Promise<void> {
+	function go(key: string): void {
 		if (!list) return;
 		const isOn = list.contains(document.activeElement);
 		let row: HTMLElement | null | undefined = linkTo(tabStop)?.closest('li');
@@ -280,14 +281,14 @@
 		const scans = cells.map((cell) => cell.map(({ page }) => page));
 		const rows = Math.max(1, Math.floor(height / layout.height));
 		const to = stepFrom(scans, page, key, layout.columns, rows);
-		if (to) await goTo(to, key.startsWith('Page') ? row.getBoundingClientRect().top : undefined);
+		if (to) goTo(to, key.startsWith('Page') ? row.getBoundingClientRect().top : undefined);
 	}
 
 	function onkeydown(e: KeyboardEvent): void {
 		if (e.defaultPrevented || arranging) return;
 		if (e.target === searchField && e.key === 'Enter' && !e.isComposing) {
 			e.preventDefault();
-			if (pages[0]) void goTo(pages[0]);
+			if (pages[0]) goTo(pages[0]);
 		}
 		if (takesKeys(e.target)) return;
 		const key = keyIn(GALLERY_KEYS, e);
@@ -325,7 +326,7 @@
 				look.columns = null;
 				return true;
 			default:
-				void go(pressed);
+				go(pressed);
 				return true;
 		}
 	}
