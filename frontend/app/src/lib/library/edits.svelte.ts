@@ -7,26 +7,17 @@
  * While a page is read again its former text is there still (`library.formerOf`), and is what stands on the page if the
  * reading comes to nothing. A change of something that both have is made in both.
  */
-import { isSamePart, isSeen, isWorkedOn, type Part, type Rect } from '@ra-atr/document';
+import { isSamePart, isWorkedOn, type Part, type Rect } from '@ra-atr/document';
 import { resize } from '#lib/engine/regions.ts';
 import { keep, recall, recallJson } from '#lib/kept.ts';
 import { removeGroups } from '#lib/reader-document.ts';
-import type { BBox, ImageDocument, Line, LineGroup, TextVersion } from '#lib/types.ts';
+import type { ImageDocument, Line, LineGroup, TextVersion } from '#lib/types.ts';
+import { builtWith, canBeRight, movedTo, newRow, writtenFor } from './changed-lines.ts';
 import { contentOf, putBack, type Content } from './content.ts';
 import { library } from './library.svelte.ts';
 import { OfPages } from './of-pages.svelte.ts';
 import { plain } from './plain.ts';
-import {
-	areRight,
-	cellsFor,
-	cellsIn,
-	foundRight,
-	hasText,
-	isRow,
-	rowIn,
-	rowOf,
-	type Row,
-} from './table-rows.ts';
+import { cellsIn, foundRight, rowIn, rowOf, type Row } from './table-rows.ts';
 import { isSameAgain, textOn } from './versions.ts';
 
 /** Where a change was made. */
@@ -119,88 +110,9 @@ function dropLine(on: Content, group: string, id: number): null {
 	return null;
 }
 
-/** Whether it says something new that a line is right: also of a table's row that a person has corrected a cell of. */
-const canBeRight = (line: Line): boolean =>
-	line.complete && !line.checked && (isRow(line.text) || !isSeen(line));
-
-/** What the model had read in the line; undefined where only a person has seen it. */
-const readIn = ({ text, read, edited }: Line): string | undefined =>
-	edited ? read : text || undefined;
-
-/** The same of two rows that are one now, each in a line of its own. */
-function readInBoth(above: Line, below: Line): string | undefined {
-	const reads = [above, below].map(readIn).filter((read) => read !== undefined);
-	return reads.filter(Boolean).join('\n') || reads[0];
-}
-
-/** A line that could not be read is done when a person has written it. Its words are to be laid on the ink again. */
-const WRITTEN = { complete: true, failed: undefined, stale: true } as const satisfies Partial<Line>;
-
-/** What the model had read where a person has another text now; that one again is no correction. */
-const readFor = (read: string | undefined, text: string): Pick<Line, 'read' | 'edited'> =>
-	text === read ? { read: undefined, edited: undefined } : { read, edited: true };
-
-/**
- * What changes in a line when a person has written this for it, or has taken it from another text; null where that says
- * nothing new.
- */
-function writtenFor(line: Line, text: string, takenFrom?: string): Partial<Line> | null {
-	if (text === line.text) return canBeRight(line) ? { checked: true } : null;
-	const { read, edited } = readFor(readIn(line), text);
-	return {
-		read,
-		edited,
-		takenFrom: edited ? takenFrom : undefined,
-		...WRITTEN,
-		...rowOf(line, cellsFor(line, text), !edited),
-	};
-}
-
-/**
- * The row with these cells: what was read in them is as it was read, in other columns. `taken`: the row that some of them
- * are from, and that is there no longer.
- */
-function builtWith(line: Line, { cells, isWritten = false }: Row, taken?: Line): Line {
-	const text = cells.map(({ text }) => text).join('\t');
-	const read = taken ? readInBoth(line, taken) : readIn(line);
-	if (!isWritten && text === line.text && read === readIn(line)) return line;
-	const { words } = line;
-	// Whoever moves cells, and back again, has not said that they are right.
-	const right = { words, checked: areRight(cells) };
-	return {
-		...line,
-		...readFor(read, text),
-		takenFrom: undefined,
-		...(isWritten && text !== line.text && WRITTEN),
-		...rowOf(right, cells, isWritten && text === read),
-	};
-}
-
-/** A row that a table did not have, beside that one. A page reader says only where their block is. */
-const newRow = (id: number, { cells, isWritten }: Row, { bbox, words, placed }: Line): Line => ({
-	id,
-	bbox,
-	confidence: 0,
-	complete: true,
-	edited: true,
-	// The row that its cells are from has it.
-	...(isWritten ? WRITTEN : cells.some(hasText) && { read: '' }),
-	placed,
-	...rowOf({ words, checked: areRight(cells) }, cells, false),
-});
-
 /** The changes since the scan was last made into other pages. */
 const sinceArranged = (steps: readonly Step[]): readonly Step[] =>
 	steps.slice(steps.findLastIndex(({ ofScan }) => ofScan) + 1);
-
-/** A line's box in another place or size; the outline in it goes along. */
-function movedTo({ polygon, ...from }: BBox, to: Rect): BBox {
-	const outline = polygon?.map(({ x, y }) => ({
-		x: Math.round(to.x + ((x - from.x) * to.w) / Math.max(1, from.w)),
-		y: Math.round(to.y + ((y - from.y) * to.h) / Math.max(1, from.h)),
-	}));
-	return { ...from, ...to, ...(outline && { polygon: outline }) };
-}
 
 /** A text that is not on the page, and may be put there. */
 interface Away {
