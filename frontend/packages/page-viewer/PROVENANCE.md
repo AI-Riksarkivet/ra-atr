@@ -65,7 +65,7 @@ from Baby UI (`THIRD_PARTY.md`).
 
 ## Patched dependencies
 
-TypeGPU and Bits UI are patched as in the workbench: see `frontend/patches/README.md`.
+TypeGPU and Bits UI are patched as in the workbench, Bits UI with one change more: see `frontend/patches/README.md`.
 
 ## Taking a newer workbench
 

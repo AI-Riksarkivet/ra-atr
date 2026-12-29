@@ -254,6 +254,25 @@ test('a line that is missing is written, found on the page and saved', async ({ 
 	await expect(lines(page).nth(3)).toContainText(missing.text);
 });
 
+test('a line is written at the end of a region, from its menu', async ({ page }) => {
+	await openExample(page, 1);
+	const list = page.getByRole('tree', { name: 'What was read' });
+	await list.getByRole('button', { name: /^More for/ }).click();
+	// While the menu fades out it is still under the pointer, which moves on, and a double click presses it again. It
+	// fades for longer here, so that both are sure to meet it.
+	await page.addStyleTag({ content: '[role=menu] { animation-duration: 1s !important }' });
+	const entry = page.getByRole('menuitem', { name: 'Write a line' });
+	const { x, y } = (await entry.boundingBox())!;
+	await entry.dblclick({ position: { x: 20, y: 10 } });
+	await page.mouse.move(x + 24, y + 12);
+	await expect(page.getByRole('menu')).toHaveCount(0);
+	await expect(page.getByRole('textbox', { name: 'Correct the line' })).toBeFocused();
+	await page.keyboard.type('Eder tillgifne');
+	await page.keyboard.press('Enter');
+	await expect(lines(page)).toHaveCount(18);
+	await expect(lines(page).last()).toContainText('Eder tillgifne');
+});
+
 test('a correction is undone and done again', async ({ page }) => {
 	await openExample(page, 1);
 	await lines(page).nth(2).getByText('Hå', { exact: true }).dblclick();

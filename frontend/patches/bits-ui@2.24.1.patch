@@ -16,6 +16,52 @@ index defdf959f6b74c00851d42f35cdab65cb7832bca..e976e78b2e5330b58b36ddb03ce62772
          });
          /**
           * Synchronize the placeholder value with the current start value
+diff --git a/dist/bits/menu/menu.svelte.js b/dist/bits/menu/menu.svelte.js
+index 0c2068a4ff9cd8ab5f0b15c80a11f5d9f52a5660..9459eb115894ccc997bb1d38fd941a2f52426982 100644
+--- a/dist/bits/menu/menu.svelte.js
++++ b/dist/bits/menu/menu.svelte.js
+@@ -995,6 +995,12 @@ export class MenuContentState {
+     clearPressedItem = () => {
+         this.pressedItem = null;
+     };
++    // ra-atr patch: a press on a closing menu is the second of a double click. The browser gives the focus to the item
++    // that is pressed, and so takes it from where the first press has led.
++    keepFocusWhereItIs = (e) => {
++        if (!this.parentMenu.opts.open.current)
++            e.preventDefault();
++    };
+     get shouldRender() {
+         return this.parentMenu.contentPresence.shouldRender;
+     }
+@@ -1011,6 +1017,7 @@ export class MenuContentState {
+         onfocus: this.onfocus,
+         // every press starts fresh, so a press that ended off an item isn't reused
+         onpointerdowncapture: this.clearPressedItem,
++        onmousedown: this.keepFocusWhereItIs,
+         dir: this.parentMenu.root.opts.dir.current,
+         style: {
+             pointerEvents: "auto",
+@@ -1041,6 +1048,10 @@ class MenuItemSharedState {
+             return;
+         if (!isMouseEvent(e))
+             return;
++        // ra-atr patch: a closing menu stays mounted for its exit animation (see `onItemLeave`), and an item of it that
++        // is focused takes the focus from the field that its own `onSelect` has just opened.
++        if (!this.content.parentMenu.opts.open.current)
++            return;
+         if (this.opts.disabled.current) {
+             this.content.onItemLeave(e);
+         }
+@@ -1112,6 +1123,9 @@ export class MenuItemState {
+     #handleSelect() {
+         if (this.item.opts.disabled.current)
+             return;
++        // ra-atr patch: the second press of a double click meets the closing menu, and would do the same again.
++        if (!this.item.content.parentMenu.opts.open.current)
++            return;
+         const selectEvent = new CustomEvent("menuitemselect", { bubbles: true, cancelable: true });
+         this.opts.onSelect.current(selectEvent);
+         if (selectEvent.defaultPrevented) {
 diff --git a/dist/bits/utilities/dismissible-layer/use-dismissable-layer.svelte.js b/dist/bits/utilities/dismissible-layer/use-dismissable-layer.svelte.js
 index dec5bdbf3d9c51c6879657dce9bd0d5ace300f36..03f335e9f8e03f56a9c3d99ca96d86a48ca77b83 100644
 --- a/dist/bits/utilities/dismissible-layer/use-dismissable-layer.svelte.js
