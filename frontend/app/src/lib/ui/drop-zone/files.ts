@@ -45,6 +45,10 @@ export function sortOut({ files, ...rest }: Dropped, accept: string): SortedOut 
 
 const byName = new Intl.Collator(undefined, { numeric: true });
 
+/** As a person would order them: a dialog has an order of its own. */
+const sorted = (files: Iterable<File>): File[] =>
+	[...files].toSorted((a, b) => byName.compare(a.name, b.name));
+
 /** There are files, and the browser keeps them from the page. */
 export class WithheldError extends Error {}
 
@@ -52,7 +56,7 @@ function listedFiles(data: DataTransfer): File[] {
 	// WebKit on Linux calls them a link, and does not say where it leads (from 2.50.3 on, for CVE-2025-13947).
 	const isLink = data.files.length === 0 && data.types.includes('text/uri-list');
 	if (isLink && data.getData('text/uri-list') === '') throw new WithheldError();
-	return [...data.files];
+	return sorted(data.files);
 }
 
 /** The files of a drop. Folders are gone through, which a plain list of files leaves out. */
@@ -75,6 +79,11 @@ export async function pastedFiles(
 	return { files: await copied() };
 }
 
+/** The files that were chosen in a dialog. */
+export const chosenFiles = (list: Iterable<File> | null): Dropped => ({
+	files: sorted(list ?? []),
+});
+
 /** The files of a folder that was chosen in a dialog. */
 export function chosenFolder(list: FileList): Dropped {
 	const files = [...list].map((file) => ({ file, path: file.webkitRelativePath }));
@@ -92,10 +101,10 @@ export interface Found {
 
 /** As a person would order them, folder by folder. */
 export function inOrder(found: readonly Found[]): Pick<Dropped, 'files' | 'paths'> {
-	const sorted = found.toSorted((a, b) => byName.compare(a.path, b.path));
+	const all = found.toSorted((a, b) => byName.compare(a.path, b.path));
 	return {
-		files: sorted.map(({ file }) => file),
-		paths: new Map(sorted.map(({ file, path }) => [file, path])),
+		files: all.map(({ file }) => file),
+		paths: new Map(all.map(({ file, path }) => [file, path])),
 	};
 }
 

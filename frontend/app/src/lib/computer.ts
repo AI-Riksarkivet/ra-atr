@@ -12,6 +12,7 @@ import { inLanes } from '#lib/lanes.ts';
 import { typeOf } from '#lib/library/pictures.ts';
 import {
 	acceptsFile,
+	chosenFiles,
 	inOrder,
 	isLeftThere,
 	type Dropped,
@@ -112,7 +113,7 @@ function askBrowser(accept: string): Promise<Dropped | null> {
 	Object.assign(input, { type: 'file', accept, multiple: true, hidden: true });
 	document.body.append(input);
 	return new Promise<Dropped | null>((done) => {
-		input.addEventListener('change', () => done({ files: [...(input.files ?? [])] }));
+		input.addEventListener('change', () => done(chosenFiles(input.files)));
 		input.addEventListener('cancel', () => done(null));
 		input.click();
 	}).finally(() => input.remove());

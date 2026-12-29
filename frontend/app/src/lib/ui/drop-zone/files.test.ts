@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	acceptsFile,
+	chosenFiles,
 	chosenFolder,
 	droppedFiles,
 	pastedFiles,
@@ -37,6 +38,15 @@ describe('sortOut', () => {
 		expect(rest.files.map(({ name }) => name)).toEqual(['1.jpg', '2.jpg']);
 		expect(rest).toMatchObject({ folder: 'Bok', paths });
 		expect(refused.map(({ name }) => name)).toEqual(['notes.txt']);
+	});
+});
+
+describe('chosenFiles', () => {
+	it('puts them in the order of their names, whatever order the dialog gives them in', () => {
+		const list = ['sida 10.jpg', 'sida 1.jpg', 'sida 2.jpg'].map((name) => new File([], name));
+		const { files } = chosenFiles(list);
+		expect(files.map(({ name }) => name)).toEqual(['sida 1.jpg', 'sida 2.jpg', 'sida 10.jpg']);
+		expect(chosenFiles(null)).toEqual({ files: [] });
 	});
 });
 
@@ -126,6 +136,13 @@ describe('pastedFiles', () => {
 	const copied = async () => [new File([], 'image.png')];
 	const names = async (...given: Parameters<typeof pastedFiles>) =>
 		(await pastedFiles(...given)).files.map(({ name }) => name);
+
+	it('puts several in the order of their names', async () => {
+		expect(await names(brought(['sida 10.jpg', 'sida 2.jpg']))).toEqual([
+			'sida 2.jpg',
+			'sida 10.jpg',
+		]);
+	});
 
 	it('takes the files that come with the paste', async () => {
 		expect(await names(brought(['a.jpg']), copied)).toEqual(['a.jpg']);

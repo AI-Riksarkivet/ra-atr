@@ -5,6 +5,7 @@
 	import type { Snippet } from 'svelte';
 	import { cn } from '@ui-kit/core/utils';
 	import {
+		chosenFiles,
 		chosenFolder,
 		droppedFiles,
 		pastedFiles,
@@ -154,7 +155,7 @@
 		{accept}
 		multiple
 		onchange={(e) => {
-			take({ files: [...(e.currentTarget.files ?? [])] });
+			take(chosenFiles(e.currentTarget.files));
 			// So that the same file can be chosen again.
 			e.currentTarget.value = '';
 		}}
