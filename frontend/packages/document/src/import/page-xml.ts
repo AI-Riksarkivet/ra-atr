@@ -87,14 +87,13 @@ function blocksIn(region: XmlNode, model: string | null): ReadBlock[] {
 	const lines = linesIn(region);
 	// Lines without places are written as the text of their region, one below the other. Its outline is then the page's.
 	const isWhole = lines.length === 0;
-	const isSomewhere = first(region, 'Coords')?.attributes['conf'] === '0';
 	const own = isWhole
 		? textOf(region)
 				.split('\n')
 				.map((text): ReadLine => ({ text, place: null, confidence: null }))
 		: lines;
 	return [
-		{ cls: classIn(region), rect: isWhole && isSomewhere ? null : rect, model, lines: own },
+		{ cls: classIn(region), rect: isWhole && isSomewhere(region) ? null : rect, model, lines: own },
 		...inner.flatMap((child) => blocksIn(child, model)),
 	];
 }
@@ -105,12 +104,15 @@ function classIn({ attributes }: XmlNode): string | null {
 	return NONE.includes(classKey(word)) ? null : (CLASSES[classKey(word)] ?? word);
 }
 
+/** Its outline is that of what it is somewhere in: where it stands itself was not known when the file was written. */
+const isSomewhere = (node: XmlNode): boolean => first(node, 'Coords')?.attributes['conf'] === '0';
+
 function linesIn(region: XmlNode): ReadLine[] {
 	const lines = all(region, 'TextLine');
 	const isIndexed = lines.every((line) => indexIn(line) !== undefined);
 	return (isIndexed ? lines.toSorted((a, b) => indexIn(a)! - indexIn(b)!) : lines).map((line) => ({
 		text: textOf(line).replaceAll('\n', ' '),
-		place: placeIn(outlineOf(line)),
+		place: isSomewhere(line) ? null : placeIn(outlineOf(line)),
 		confidence: numberIn(bestIn(line), 'conf') ?? null,
 	}));
 }

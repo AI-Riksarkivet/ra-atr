@@ -2,6 +2,7 @@
 import {
 	boundsOf,
 	isSeen,
+	placeOfLine,
 	type Line,
 	type LineGroup,
 	type Page,
@@ -16,7 +17,7 @@ export interface WrittenLine {
 	id: number;
 	/** A row of a table has a tab between its cells. */
 	text: string;
-	/** Null for a page-reader line: the model gives no position for a single line. */
+	/** Null for a page-reader line, as the model gives no position for a single one, and where nobody has found a line. */
 	place: { rect: Rect; polygon: Point[] | null } | null;
 	/** 0 to 1; null where the engine does not say, and where a person has seen to the text. */
 	confidence: number | null;
@@ -79,20 +80,19 @@ function within(rect: Rect, size: Size | undefined): Rect {
 const confidenceOf = (line: Line): number | null =>
 	isRead(line) && line.confidence > 0 && !isSeen(line) ? line.confidence : null;
 
-function writtenLine(line: Line, size: Size | undefined): WrittenLine {
+function placeIn(
+	line: Line,
+	group: Pick<LineGroup, 'reader'>,
+	size: Size | undefined,
+): WrittenLine['place'] {
+	// Where the words of a page reader's line stand is an estimate. A file would state it as a fact.
+	const rect = group.reader ? null : placeOfLine(line, group);
+	if (!rect) return null;
 	const polygon = line.bbox.polygon?.map(({ x, y }) => {
 		const point = within({ x, y, w: 0, h: 0 }, size);
 		return { x: point.x, y: point.y };
 	});
-	return {
-		id: line.id,
-		text: line.text,
-		place: {
-			rect: within(line.bbox, size),
-			polygon: polygon && polygon.length > 2 ? polygon : null,
-		},
-		confidence: confidenceOf(line),
-	};
+	return { rect: within(rect, size), polygon: polygon && polygon.length > 2 ? polygon : null };
 }
 
 const byPosition = (a: Line, b: Line) => a.bbox.y - b.bbox.y || a.bbox.x - b.bbox.x;
@@ -109,14 +109,12 @@ export function writtenBlocks(page: Page): WrittenBlock[] {
 			cls: group.blockClass ?? null,
 			rect: group.rect ? within(group.rect, size) : null,
 			model: group.model ?? null,
-			lines: group.reader
-				? lines.map((line) => ({
-						id: line.id,
-						text: line.text,
-						place: null,
-						confidence: confidenceOf(line),
-					}))
-				: lines.map((line) => writtenLine(line, size)),
+			lines: lines.map((line) => ({
+				id: line.id,
+				text: line.text,
+				place: placeIn(line, group, size),
+				confidence: confidenceOf(line),
+			})),
 		};
 	};
 	const blocks = page.groups.map(blockOf);

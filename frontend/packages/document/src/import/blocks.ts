@@ -1,4 +1,5 @@
 /** From the blocks that a file has to a page: the other way round from `writtenBlocks`. */
+import { placeBetween } from '../between.ts';
 import { classKey, isRead, keptLines, type WrittenBlock, type WrittenLine } from '../blocks.ts';
 import { boundsOf, type Line, type LineGroup, type Point, type Rect, type Size } from '../page.ts';
 import { numberIn, type XmlNode } from './xml.ts';
@@ -29,34 +30,37 @@ export function pageOf(blocks: readonly ReadBlock[]): Pick<Transcription, 'group
 		const written = isTable ? keptLines(block.lines) : block.lines.filter(isRead);
 		const isPicture = classKey(block.cls) === 'picture' && block.rect !== null;
 		if (written.length === 0 && !isPicture) return [];
-		// Where one of its lines has no place, the file says at most where the block is.
-		const isWhole = written.some(({ place }) => !place) || written.length === 0;
+		// Where none of its lines has a place, the file says at most where the block is.
+		const isWhole = written.every(({ place }) => !place);
 		const rect =
 			block.rect ?? boundsOf(written.flatMap(({ place }) => (place ? [place.rect] : [])));
-		const own = written.map(({ text, place, confidence }, i): Line => {
-			const at = isWhole ? (rect ?? { x: 0, y: 0, w: 0, h: 0 }) : place!.rect;
-			const polygon = isWhole ? null : place!.polygon;
-			return {
-				id: lines.length + i,
-				bbox: { ...at, confidence: isWhole ? 0 : 1, ...(polygon && { polygon }) },
-				text: isTable ? text.replace(/^ +| +$/g, '') : text.trim(),
-				confidence: confidence ?? 0,
-				complete: true,
-			};
-		});
-		lines.push(...own);
-		return [
-			{
-				id: '',
-				name: '',
-				lineIds: own.map(({ id }) => id),
-				collapsed: false,
-				...(isWhole && { reader: true }),
-				...(rect && { rect }),
-				...(block.cls && { blockClass: block.cls }),
-				...(block.model && { model: block.model }),
+		const own = written.map(({ text, place, confidence }, i): Line => ({
+			id: lines.length + i,
+			bbox: {
+				...(place?.rect ?? rect ?? { x: 0, y: 0, w: 0, h: 0 }),
+				confidence: place ? 1 : 0,
+				...(place?.polygon && { polygon: place.polygon }),
 			},
-		];
+			text: isTable ? text.replace(/^ +| +$/g, '') : text.trim(),
+			confidence: confidence ?? 0,
+			complete: true,
+		}));
+		const group: LineGroup = {
+			id: '',
+			name: '',
+			lineIds: own.map(({ id }) => id),
+			collapsed: false,
+			...(isWhole && { reader: true }),
+			...(rect && { rect }),
+			...(block.cls && { blockClass: block.cls }),
+			...(block.model && { model: block.model }),
+		};
+		// One without a place stands somewhere between those beside it.
+		for (const { id, bbox } of own)
+			if (!isWhole && bbox.confidence === 0)
+				Object.assign(bbox, placeBetween({ lines: own }, group, id));
+		lines.push(...own);
+		return [group];
 	});
 	return { groups: groups.map((group, i) => ({ ...group, id: `group-${i + 1}` })), lines };
 }

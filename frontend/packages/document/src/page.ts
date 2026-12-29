@@ -184,7 +184,10 @@ export function pageName({ name, part }: Page): string {
  * Where a line stands; null where nobody knows. A page reader says only where its block is, and of a line that a person
  * has written no model has said it: at most its words have places.
  */
-export function placeOfLine({ bbox, words = [] }: Line, { reader }: LineGroup): Rect | null {
+export function placeOfLine(
+	{ bbox, words = [] }: Line,
+	{ reader }: Pick<LineGroup, 'reader'>,
+): Rect | null {
 	return reader || bbox.confidence === 0
 		? boundsOf(words.flatMap(({ bbox }) => (bbox.w > 0 ? [bbox] : [])))
 		: bbox;

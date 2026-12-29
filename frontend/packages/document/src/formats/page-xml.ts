@@ -40,10 +40,16 @@ const textEquiv = (text: string, confidence: number | null, indent: string) =>
 ${indent}  <Unicode>${escapeXml(text)}</Unicode>
 ${indent}</TextEquiv>`;
 
-function textLine({ text, place, confidence }: WrittenLine, id: string, index: number): string {
-	if (!place) return '';
+/** `region` is the outline of a line whose place is not known: PAGE requires one, and it is somewhere in it. */
+function textLine(
+	{ text, place, confidence }: WrittenLine,
+	region: Rect,
+	id: string,
+	index: number,
+): string {
+	const outline = place ? coords(place.polygon ?? corners(place.rect)) : coords(corners(region), 0);
 	return `      <TextLine id="${id}" custom="readingOrder {index:${index};}">
-        ${coords(place.polygon ?? corners(place.rect))}
+        ${outline}
 ${textEquiv(text, confidence, '        ')}
       </TextLine>`;
 }
@@ -57,10 +63,11 @@ function region(block: WrittenBlock, page: Rect, i: number): string {
 		return `    <ImageRegion${attributes({ id: `region_${i}`, custom })}>
       ${outline}
     </ImageRegion>`;
-	// Lines without a place of their own are the region's text, a newline between two: PAGE wants a line's outline.
-	const content = block.lines.every(({ place }) => place)
-		? block.lines.map((line, l) => textLine(line, `line_r${i}_l${l}`, l)).join('\n')
-		: textEquiv(blockText(block), null, '      ');
+	// Where none of its lines has a place of its own, they are the region's text, a newline between two.
+	const content =
+		rect && block.lines.some(({ place }) => place)
+			? block.lines.map((line, l) => textLine(line, rect, `line_r${i}_l${l}`, l)).join('\n')
+			: textEquiv(blockText(block), null, '      ');
 	return `    <TextRegion${attributes({ id: `region_${i}`, type: REGION_TYPE[classKey(block.cls)], custom })}>
       ${outline}
 ${content}

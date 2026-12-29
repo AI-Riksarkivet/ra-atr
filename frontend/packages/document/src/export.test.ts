@@ -7,7 +7,7 @@ import {
 	previewPage,
 	type FormatId,
 } from './export.ts';
-import { cutPage, linePage, partPages, readerPage } from './fixtures.ts';
+import { cutPage, linePage, partPages, readerPage, writtenPage } from './fixtures.ts';
 import { csvOf } from './formats/data.ts';
 import type { Page } from './page.ts';
 
@@ -327,6 +327,33 @@ describe('PAGE', () => {
 		const mixed = written(mixedPage(), 'page');
 		expect(mixed.match(/<TextLine /g)).toHaveLength(2);
 		expect(mixed).toContain('<Coords points="0,6 400,5 400,45 0,44"/>');
+	});
+});
+
+describe('a line that only a person has written', () => {
+	const page = writtenPage();
+
+	it('has the place where its words were found, and none where they were not', () => {
+		const [group] = JSON.parse(written(page, 'json')).groups;
+		const places = group.lines.map(({ bbox }: { bbox?: object }) => bbox);
+		expect(places.slice(2)).toEqual([{ x: 12, y: 104, w: 300, h: 36 }, undefined]);
+		const rows = written(page, 'csv').trimEnd().split('\r\n');
+		expect(rows.slice(3).map((row) => row.split(',').slice(-4))).toEqual([
+			['12', '104', '300', '36'],
+			['', '', '', ''],
+		]);
+		expect(written(page, 'alto')).toContain('<TextLine ID="block_0_line_3"><String');
+		expect(written(page, 'hocr')).toContain('bbox 12 104 312 140');
+		expect(written(page, 'hocr')).not.toContain('bbox 0 160 400 200');
+	});
+	it('leaves the others their places in PAGE, and has the outline of its region there', () => {
+		const xml = written(page, 'page');
+		expect(xml.match(/<TextLine /g)).toHaveLength(4);
+		expect(xml).toContain('<Coords points="0,6 400,5 400,45 0,44"/>');
+		expect(xml).toContain(`<TextLine id="line_r0_l3" custom="readingOrder {index:3;}">
+        <Coords points="0,5 400,5 400,140 0,140" conf="0"/>
+        <TextEquiv>
+          <Unicode>fjärde</Unicode>`);
 	});
 });
 

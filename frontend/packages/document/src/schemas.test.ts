@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { validateXML } from 'xmllint-wasm';
 import { previewPage } from './export.ts';
-import { linePage, partPages, readerPage } from './fixtures.ts';
+import { linePage, partPages, readerPage, writtenPage } from './fixtures.ts';
 import type { Page } from './page.ts';
 
 const schema = (name: string) =>
@@ -29,6 +29,7 @@ const pages: Record<string, Page> = {
 	'a page with a table that has an empty row': table,
 	'a page of measured lines': linePage(),
 	'a page whose lines a person has seen to': seen,
+	'a page with lines that only a person has written': writtenPage(),
 	'a page whose size is not known': unsized,
 	'the right page of an opening': partPages().right,
 	'a page that lay on its side': partPages().turned,

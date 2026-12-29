@@ -92,6 +92,12 @@ describe('a line without a place stands', () => {
 		expect(row).toEqual({ x: 50, y: 122, w: 800, h: 38 });
 	});
 
+	it('in a table from a file between the places that its rows have themselves', () => {
+		const { lines, group, ...page } = block([100, null, 160], { reader: false });
+		const row = placeBetween({ lines, ...page }, { ...group, blockClass: 'Table' }, 1);
+		expect(row).toEqual({ x: 100, y: 120, w: 500, h: 40 });
+	});
+
 	it('nowhere, where no other line of its block has a place', () => {
 		expect(heights([null, null], 1)).toBeNull();
 		expect(heights([null], 0)).toBeNull();

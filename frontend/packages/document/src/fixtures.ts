@@ -119,6 +119,37 @@ export function cutPage(): Page {
 	};
 }
 
+/** The same two lines, and two that a person has written below them: the words of the first of these were found on the page. */
+export function writtenPage(): Page {
+	const page = linePage();
+	const [group] = page.groups;
+	if (!group) throw new Error('no group');
+	const word = (text: string, x: number, w: number) => ({ text, bbox: { x, y: 104, w, h: 36 } });
+	const line = { confidence: 0, complete: true, edited: true, placed: true };
+	return {
+		...page,
+		lines: [
+			...page.lines,
+			{
+				...line,
+				id: 2,
+				text: 'tredje raden',
+				bbox: { x: 12, y: 104, w: 300, h: 36, confidence: 0 },
+				words: [word('tredje', 12, 120), word('raden', 150, 162)],
+			},
+			{
+				...line,
+				id: 3,
+				text: 'fjärde',
+				// About where it is thought to stand.
+				bbox: { x: 0, y: 160, w: 400, h: 40, confidence: 0 },
+				words: [word('fjärde', 0, 0)],
+			},
+		],
+		groups: [{ ...group, lineIds: [1, 0, 2, 3] }],
+	};
+}
+
 /** The same two lines on the right page of an opening, and on a page that lay on its side. */
 export const partPages = (): { right: Page; turned: Page } => ({
 	right: {

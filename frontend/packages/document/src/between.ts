@@ -40,7 +40,7 @@ export function roomFor(
 	id: number,
 ): Room | null {
 	const byId = new Map(lines.map((line) => [line.id, line]));
-	const placeIn = isTable(group) ? rowOf : (line: Line) => placeOfLine(line, group);
+	const placeIn = (line: Line) => (isTable(group) && rowOf(line)) || placeOfLine(line, group);
 	const places = group.lineIds.map((each) => {
 		const line = byId.get(each);
 		return line && each !== id ? placeIn(line) : null;

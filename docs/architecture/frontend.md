@@ -363,7 +363,9 @@ and PAGE against the formats' own schemas.
 - **The unseen text of a PDF** is what a search in it finds and marks (`hidden-text.ts`). Each word is put where it stands, as
   far as [that is known](readers.md#where-a-word-stands). No other format has the places of words: they are estimates, and a
   file would state them as facts. `export.test.ts` checks that.
-- **PAGE XML** wants an outline for every region. One without a box gets the page's own, with `conf="0"` and a comment.
+- **PAGE XML** wants an outline for every region and every line. A region without a box gets the page's own, with `conf="0"` and
+  a comment. A line that a person has written, and whose words were not found on the page, gets that of its region in the same
+  way. The other formats give such a line no place.
 
 ### Imports
 

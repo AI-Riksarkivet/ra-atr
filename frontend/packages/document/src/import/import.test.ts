@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { exportPages, previewPage } from '../export.ts';
-import { linePage, partPages, readerPage } from '../fixtures.ts';
+import { linePage, partPages, readerPage, writtenPage } from '../fixtures.ts';
 import type { Page } from '../page.ts';
 import type { Transcription } from './blocks.ts';
 import { readTranscription } from './import.ts';
@@ -42,6 +42,7 @@ describe('what this app has written itself', () => {
 	const pages: Record<string, Page> = {
 		'a page of a line model': linePage(),
 		'a page of a page reader': readerPage(),
+		'a page with lines that only a person has written': writtenPage(),
 		'a table': tablePage(),
 		'a table with an empty row': tablePage('\t\t'),
 		'the right page of an opening': partPages().right,
@@ -100,6 +101,17 @@ describe('what this app has written itself', () => {
 				},
 			]);
 			expect(groups).toMatchObject([{ id: 'group-1', model: 'Swedish Lion', lineIds: [0, 1] }]);
+		}
+	});
+
+	it('has the places of a block’s lines also where one of them has none', () => {
+		for (const format of ['alto', 'page'] as const) {
+			const { lines, groups } = one(previewPage(writtenPage(), format, NOW)!);
+			expect(groups[0]!.reader).toBeUndefined();
+			expect(lines.map(({ bbox }) => bbox.confidence)).toEqual([1, 1, 1, 0]);
+			expect(lines[1]!.bbox).toMatchObject({ x: 0, y: 50, w: 400, h: 40 });
+			// Nobody knows where the last one is: it is thought to stand after the others.
+			expect(lines[3]!.bbox.y).toBeGreaterThanOrEqual(140);
 		}
 	});
 
