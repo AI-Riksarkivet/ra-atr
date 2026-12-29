@@ -31,7 +31,7 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
-		"@lucide/svelte": "^1.95.0",
+		"@lucide/svelte": "^1.96.0",
 		"@modelcontextprotocol/client": "^2.6.0",
 		"@ra-atr/page-viewer": "workspace:*",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
@@ -42,8 +42,8 @@
 		"svelte": "^5.60.2",
 		"svelte-check": "^4.8.2",
 		"tailwindcss": "^4.3.5",
-		"typescript": "^6.0.3",
-		"vite": "^8.4.5",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.6",
 		"vite-plugin-singlefile": "^2.3.4",
 		"vitest": "^5.1.2"
 	}
