@@ -160,6 +160,8 @@ const translations = {
 	'keys.unpick': { en: 'Let go of the picked pages', sv: 'Avmarkera de valda sidorna' },
 	'keys.search': { en: 'Search the volume', sv: 'Sök i volymen' },
 	'keys.search.all': { en: 'Search in all volumes', sv: 'Sök i alla volymer' },
+	'keys.replace.undo': { en: 'Take a replacement back', sv: 'Ångra en ersättning' },
+	'keys.replace.redo': { en: 'Make it again', sv: 'Gör om den' },
 	'keys.larger': {
 		en: 'Larger pictures, in fewer columns',
 		sv: 'Större bilder, i färre kolumner',
@@ -1994,6 +1996,10 @@ const translations = {
 		sv: 'Du har tagit raden från en annan text: {name}',
 	},
 	'line.checked': { en: 'You found this line right', sv: 'Du har sett att raden stämmer' },
+	'line.partly': {
+		en: 'You replaced a word of this line. The others are still in doubt.',
+		sv: 'Du har ersatt ett ord på raden. De andra är fortfarande osäkra.',
+	},
 	'row.partly': {
 		en: 'You corrected a part of this row. Other cells of it are still in doubt.',
 		sv: 'Du har rättat en del av raden. Andra celler i den är fortfarande osäkra.',
@@ -2242,6 +2248,146 @@ const translations = {
 	'gallery.unpick': { en: 'Clear', sv: 'Rensa' },
 	'gallery.readPicked': { en: 'Read {n}', sv: 'Läs {n}' },
 	'gallery.readAgain': { en: 'Read {n} again', sv: 'Läs {n} igen' },
+
+	// A word replaced in the whole volume
+	replace: { en: 'Replace', sv: 'Ersätt' },
+	'replace.open': { en: 'Replace…', sv: 'Ersätt…' },
+	'replace.open.how': {
+		en: 'Put another word in place of what the search has found, in the whole volume. You see each place first.',
+		sv: 'Sätt ett annat ord där sökningen har hittat något, i hela volymen. Du ser varje ställe först.',
+	},
+	'replace.open.none': {
+		en: 'Search for a word first: it can then be replaced in the whole volume.',
+		sv: 'Sök först efter ett ord: sedan kan det ersättas i hela volymen.',
+	},
+	'replace.title': {
+		en: 'Replace “{query}” in the whole volume',
+		sv: 'Ersätt ”{query}” i hela volymen',
+	},
+	'replace.by': { en: 'Replace with', sv: 'Ersätt med' },
+	'replace.how': {
+		en: 'Only the marked letters are changed. Where a place has a capital letter and you searched without one, the new word gets it too.',
+		sv: 'Bara de markerade bokstäverna ändras. Där ett ställe har stor bokstav och du sökte utan, får det nya ordet det också.',
+	},
+	'replace.pick': { en: 'Choose the places', sv: 'Välj ställen' },
+	'replace.all': { en: 'All places', sv: 'Alla ställen' },
+	'replace.within': { en: '{written} in a longer word', sv: '{written} i ett längre ord' },
+	'replace.picked': {
+		en: 'To begin with, whole words are chosen that are spelled as you typed them, but not in lines that you have marked as right.',
+		sv: 'Från början är hela ord valda som är stavade som du skrev dem, men inte på rader som du har markerat som rätt.',
+	},
+	'replace.pick.one': {
+		en: '{written}, page {page}, line {line}',
+		sv: '{written}, sida {page}, rad {line}',
+	},
+	'replace.checked': { en: 'marked as right', sv: 'markerad som rätt' },
+	'replace.cut.one': {
+		en: '{n} place goes over the end of a line and is left as it is.',
+		sv: '{n} ställe går över ett radslut och lämnas som det är.',
+	},
+	'replace.cut.many': {
+		en: '{n} places go over the end of a line and are left as they are.',
+		sv: '{n} ställen går över ett radslut och lämnas som de är.',
+	},
+	'replace.cells.one': {
+		en: '{n} place stands in two cells of a table and is left as it is.',
+		sv: '{n} ställe står i två celler i en tabell och lämnas som det är.',
+	},
+	'replace.cells.many': {
+		en: '{n} places stand in two cells of a table and are left as they are.',
+		sv: '{n} ställen står i två celler i en tabell och lämnas som de är.',
+	},
+	'replace.reading.one': {
+		en: 'Page {pages} is being read and is left out.',
+		sv: 'Sida {pages} håller på att läsas och är inte med.',
+	},
+	'replace.reading.many': {
+		en: 'Pages {pages} are being read and are left out.',
+		sv: 'Sidorna {pages} håller på att läsas och är inte med.',
+	},
+	'replace.most': {
+		en: 'The first {n} of {total} places are shown. Replace these, and then search again for the others.',
+		sv: 'De första {n} av {total} ställen visas. Ersätt dem, och sök sedan igen efter resten.',
+	},
+	'replace.why.cut': { en: 'goes over two lines', sv: 'går över två rader' },
+	'replace.why.cells': { en: 'stands in two cells', sv: 'står i två celler' },
+	'replace.why.same': { en: 'says so already', sv: 'står så redan' },
+	'replace.show': { en: 'Show on its page', sv: 'Visa på sidan' },
+	'replace.none': { en: 'Nothing is found any more', sv: 'Inget hittas längre' },
+	'replace.nothing': {
+		en: 'No place is chosen. Tick those that are to be changed.',
+		sv: 'Inget ställe är valt. Kryssa för dem som ska ändras.',
+	},
+	'replace.nothing.open': {
+		en: 'There is nothing here that can be replaced.',
+		sv: 'Här finns inget som kan ersättas.',
+	},
+	'replace.some': { en: '{n} of {total} places chosen', sv: '{n} av {total} ställen valda' },
+	'replace.every.one': { en: 'The only place is chosen', sv: 'Det enda stället är valt' },
+	'replace.every.many': { en: 'All {n} places chosen', sv: 'Alla {n} ställen valda' },
+	'replace.on.one': { en: 'on {n} page', sv: 'på {n} sida' },
+	'replace.on.many': { en: 'on {n} pages', sv: 'på {n} sidor' },
+	'replace.missing': {
+		en: '· Write above what is to stand there instead.',
+		sv: '· Skriv ovan vad som ska stå där i stället.',
+	},
+	'replace.do.one': { en: 'Replace {n} place', sv: 'Ersätt {n} ställe' },
+	'replace.do.many': { en: 'Replace {n} places', sv: 'Ersätt {n} ställen' },
+	'replace.places.one': { en: '{n} place', sv: '{n} ställe' },
+	'replace.places.many': { en: '{n} places', sv: '{n} ställen' },
+	'replace.done.none': { en: 'Nothing was replaced', sv: 'Inget ersattes' },
+	'replace.done.made': {
+		en: 'Replaced in {places} on {pages}',
+		sv: 'Ersatt: {places} på {pages}',
+	},
+	'replace.done.undo': {
+		en: 'Taken back in {places} on {pages}',
+		sv: 'Ångrat: {places} på {pages}',
+	},
+	'replace.done.redo': {
+		en: 'Replaced again in {places} on {pages}',
+		sv: 'Ersatt igen: {places} på {pages}',
+	},
+	'replace.left.made.one': {
+		en: '{n} place was left as it is: its line has changed, or its page is being read.',
+		sv: '{n} ställe lämnades som det är: raden har ändrats, eller så håller sidan på att läsas.',
+	},
+	'replace.left.made.many': {
+		en: '{n} places were left as they are: their lines have changed, or their pages are being read.',
+		sv: '{n} ställen lämnades som de är: raderna har ändrats, eller så håller sidorna på att läsas.',
+	},
+	'replace.left.undo.one': {
+		en: 'On {n} page something else was changed since, so the new word stays there. On that page Undo goes back step by step.',
+		sv: 'På {n} sida har något annat ändrats sedan dess, så där står det nya ordet kvar. På den sidan går Ångra tillbaka steg för steg.',
+	},
+	'replace.left.undo.many': {
+		en: 'On {n} pages something else was changed since, so the new word stays there. On those pages Undo goes back step by step.',
+		sv: 'På {n} sidor har något annat ändrats sedan dess, så där står det nya ordet kvar. På de sidorna går Ångra tillbaka steg för steg.',
+	},
+	'replace.left.redo.one': {
+		en: 'On {n} page something else was changed since, and it is left as it is.',
+		sv: 'På {n} sida har något annat ändrats sedan dess, och den lämnas som den är.',
+	},
+	'replace.left.redo.many': {
+		en: 'On {n} pages something else was changed since, and they are left as they are.',
+		sv: 'På {n} sidor har något annat ändrats sedan dess, och de lämnas som de är.',
+	},
+	'replace.undo.about': {
+		en: 'Takes the last replacement in the volume back, on all its pages',
+		sv: 'Tar tillbaka den senaste ersättningen i volymen, på alla dess sidor',
+	},
+	'replace.redo.about': {
+		en: 'Makes the replacement in the volume again, on all its pages',
+		sv: 'Gör om ersättningen i volymen, på alla dess sidor',
+	},
+	'replace.reach.one': {
+		en: 'The word was replaced on {n} other page too: this goes for that page as well',
+		sv: 'Ordet ersattes på {n} sida till: det här gäller även den',
+	},
+	'replace.reach.many': {
+		en: 'The word was replaced on {n} other pages too: this goes for all of them',
+		sv: 'Ordet ersattes på {n} sidor till: det här gäller alla',
+	},
 
 	// Export
 	export: { en: 'Export', sv: 'Exportera' },

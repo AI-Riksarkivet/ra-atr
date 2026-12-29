@@ -30,6 +30,7 @@ import { library } from './library.svelte.ts';
 import { divided, joined } from './line-parts.ts';
 import { OfPages } from './of-pages.svelte.ts';
 import { plain } from './plain.ts';
+import { replacedIn, type Change } from './replaced.ts';
 import { cellsIn, foundRight, rowIn, rowOf, type Row } from './table-rows.ts';
 import { isSameAgain, textOn } from './versions.ts';
 
@@ -51,6 +52,35 @@ interface Step {
 	former?: Step;
 	/** It is of the page's other texts alone: the same, whichever text the page has when its reading ends. */
 	beside?: true;
+	/** The same was done on other pages, and goes back on all of them at once. */
+	together?: Together;
+	/** How many words it replaces. */
+	places?: number;
+}
+
+/** A change of several pages at once. They are named by their ids: a volume that is closed is not held on to. */
+export interface Together {
+	readonly volumeId: string;
+	readonly pages: readonly string[];
+}
+
+/** What a change of several pages has come to, as it was made, taken back or made again. */
+export interface Turned {
+	how: 'made' | 'undo' | 'redo';
+	of: Together;
+	places: number;
+	pages: number;
+	/** What is as it was: of one that is made the places that say something else by now, else its other pages. */
+	left: number;
+}
+
+/** What is to be replaced in a line, as a person has seen it. */
+export interface Replacement {
+	page: ImageDocument;
+	line: number;
+	/** The line's text: nothing is done where it is another one by now. */
+	text: string;
+	changes: readonly Change[];
 }
 
 interface History {
@@ -90,6 +120,7 @@ const FIELDS = [
 	'failed',
 	'edited',
 	'read',
+	'partly',
 	'takenFrom',
 	'checked',
 	'words',
@@ -150,6 +181,38 @@ const putLines =
 		return where;
 	};
 
+/** Replaces words in lines of the page, but for those lines that say something else by now; null where none is left. */
+function replacing(
+	page: ImageDocument,
+	all: readonly Replacement[],
+): (Step & { places: number }) | null {
+	const [before, after] = [new Map<number, Partial<Line>>(), new Map<number, Partial<Line>>()];
+	const lines = new Map(page.lines.map((line) => [line.id, line]));
+	let places = 0;
+	for (const { line: id, text, changes } of all) {
+		const line = plain(lines.get(id));
+		const now = line?.text === text && replacedIn(line, changes);
+		if (!now) continue;
+		const was = Object.fromEntries(FIELDS.map((field) => [field, line[field]]));
+		before.set(id, was);
+		after.set(id, { ...was, ...now });
+		places += changes.length;
+	}
+	const [first] = after.keys();
+	if (first === undefined) return null;
+	const put =
+		(states: typeof before) =>
+		(on: Content): Changed | null => {
+			for (const line of on.lines) {
+				const state = states.get(line.id);
+				if (state) Object.assign(line, plain(state));
+			}
+			const group = on.groups.find(({ lineIds }) => lineIds.includes(first));
+			return group ? { group: group.id, line: first } : null;
+		};
+	return { undo: put(before), redo: put(after), places };
+}
+
 /** The changes since the scan was last made into other pages. */
 const sinceArranged = (steps: readonly Step[]): readonly Step[] =>
 	steps.slice(steps.findLastIndex(({ ofScan }) => ofScan) + 1);
@@ -198,6 +261,11 @@ class Edits {
 	#histories = new OfPages<History>();
 	/** The line that a person has begun and written nothing in yet: it is on the page, and is no change of it. */
 	#begun: { page: ImageDocument; line: number; where: Changed } | null = null;
+	/** The changes of several pages at once; the one that was made, taken back or made again last is the last. */
+	#together = $state.raw<readonly Together[]>([]);
+
+	/** Called when several pages were changed at once, and when that was taken back or made again. */
+	ontogether: ((turned: Turned) => void) | null = null;
 
 	constructor() {
 		// Its changes were of the text that was here.
@@ -214,6 +282,7 @@ class Edits {
 		const last = this.#lastStep(page);
 		if (!last) return null;
 		const { step, of } = last;
+		if (step.together) return this.turn('undo', step.together, page);
 		const { done, undone, ...rest } = this.#of(of);
 		this.#histories.set(of, { ...rest, done: done.slice(0, -1), undone: [...undone, step] });
 		const where = this.#go('undo', step, of);
@@ -225,11 +294,105 @@ class Edits {
 		const { done, undone, ...rest } = this.#of(page);
 		const step = undone.at(-1);
 		if (!step) return null;
+		if (step.together) return this.turn('redo', step.together, page);
 		this.#histories.set(page, { ...rest, done: [...done, step], undone: undone.slice(0, -1) });
 		const where = this.#go('redo', step, page);
 		void this.#keep(page);
 		return where;
 	}
+
+	/**
+	 * Replace these words, on however many pages: one step to take back, from any of them. What says something else by now
+	 * than the person has seen is left alone, and so is a page that is being read.
+	 */
+	replace(volumeId: string, all: readonly Replacement[]): void {
+		const byPage = Map.groupBy(all, ({ page }) => page);
+		const steps = new Map<ImageDocument, Step & { places: number }>();
+		for (const [page, own] of byPage) {
+			const step = library.page(page.id) === page && !library.isRead(page) && replacing(page, own);
+			if (step) steps.set(page, step);
+		}
+		const asked = all.reduce((sum, { changes }) => sum + changes.length, 0);
+		const places = [...steps.values()].reduce((sum, step) => sum + step.places, 0);
+		const together: Together = { volumeId, pages: Array.from(steps.keys(), ({ id }) => id) };
+		for (const [page, step] of steps) {
+			step.redo(page);
+			this.#remember(page, { ...step, together });
+			library.changed(page);
+		}
+		if (steps.size > 0) {
+			this.#together = [...this.#together, together].slice(-KEPT);
+			void library.keepNow();
+		}
+		this.ontogether?.({
+			how: 'made',
+			of: together,
+			places,
+			pages: steps.size,
+			left: asked - places,
+		});
+	}
+
+	/** Whether that is the last change on any of its pages, to be taken back or to be made again. */
+	canTurn(how: 'undo' | 'redo', together: Together): boolean {
+		return together.pages.some((id) => {
+			const page = library.page(id);
+			return page && this.#next(how, page)?.together === together;
+		});
+	}
+
+	/** The change of several pages of the volume that comes next, to be taken back or to be made again. */
+	togetherIn(volumeId: string, how: 'undo' | 'redo'): Together | undefined {
+		return this.#together.findLast((of) => of.volumeId === volumeId && this.canTurn(how, of));
+	}
+
+	/** On how many other pages something is taken back with the last change of this one, or made again. */
+	reach(page: ImageDocument, how: 'undo' | 'redo'): number {
+		const together = this.#next(how, page)?.together;
+		return (together?.pages ?? []).filter((id) => {
+			const other = library.page(id);
+			return other && other !== page && this.#next(how, other)?.together === together;
+		}).length;
+	}
+
+	/**
+	 * Take a change of several pages back, or make it again, wherever it is the last one. Where something was changed since,
+	 * that comes first, on that page alone. Says where it was on the page that the person is on.
+	 */
+	turn(how: 'undo' | 'redo', together: Together, at?: ImageDocument): Changed | null {
+		let where: Changed | null = null;
+		const turned: Turned = { how, of: together, places: 0, pages: 0, left: 0 };
+		for (const id of together.pages) {
+			const page = library.page(id);
+			if (!page) continue;
+			const { done, undone, ...rest } = this.#of(page);
+			const step = this.#next(how, page);
+			if (step?.together !== together) {
+				// It may be so there already.
+				const there = how === 'undo' ? undone : done;
+				if (!there.some((step) => step.together === together)) turned.left++;
+				continue;
+			}
+			const next =
+				how === 'undo'
+					? { done: done.slice(0, -1), undone: [...undone, step] }
+					: { done: [...done, step], undone: undone.slice(0, -1) };
+			this.#histories.set(page, { ...rest, ...next });
+			const its = this.#go(how, step, page);
+			if (page === at) where = its;
+			library.changed(page);
+			turned.pages++;
+			turned.places += step.places ?? 0;
+		}
+		if (turned.pages === 0) return null;
+		this.#together = [...this.#together.filter((other) => other !== together), together];
+		void library.keepNow();
+		this.ontogether?.(turned);
+		return where;
+	}
+
+	#next = (how: 'undo' | 'redo', page: ImageDocument): Step | undefined =>
+		this.#of(page)[how === 'undo' ? 'done' : 'undone'].at(-1);
 
 	/** The last change that can be taken back from this page, and the page that it is kept with. */
 	#lastStep(page: ImageDocument): { step: Step; of: ImageDocument } | null {

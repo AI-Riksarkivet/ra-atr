@@ -7,14 +7,16 @@
 	import * as Empty from '@ui-kit/core/empty';
 	import { SearchInput } from '@ui-kit/core/search-input';
 	import { StateStrip } from '@ui-kit/core/state-strip';
-	import { Download, ScanText, Square } from '@lucide/svelte';
+	import { Download, Redo2, ScanText, Square, Undo2 } from '@lucide/svelte';
 	import { amountOf, partOf } from '#lib/amounts.ts';
 	import type { Outcome } from '#lib/engine/outcome.svelte.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { GALLERY_KEYS, isCovered, keyIn, takesKeys } from '#lib/keys.ts';
+	import { GALLERY_KEYS, isCovered, keyIn, keyOf, takesKeys } from '#lib/keys.ts';
+	import { edits } from '#lib/library/edits.svelte.ts';
 	import { scanName, titleOf, type Volume } from '#lib/library/library.svelte.ts';
 	import { opened } from '#lib/opened.ts';
+	import { volumeActions } from '#lib/shell/volume-actions.svelte.ts';
 	import { byScan, tellShape, usualShape } from '#lib/scans/pages.ts';
 	import { scans } from '#lib/scans/scans.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
@@ -110,6 +112,10 @@
 	const finds = $derived(wanted !== '' && shown.some(({ text }) => text.has(wanted)));
 	/** All that is left of the volume is asked for: the button that did it stops it. */
 	const stops = $derived(unread === 0 && volume.pages.some((page) => reading.isAsked(page)));
+
+	/** A word that was replaced on several pages is taken back here as well, and replaced again. */
+	const back = $derived(edits.togetherIn(volume.id, 'undo'));
+	const forth = $derived(edits.togetherIn(volume.id, 'redo'));
 
 	/** Those that its range lets through. Unless it is set, what it is about is not worked out for the whole volume. */
 	function within(what: 'certainty' | 'length', facts: PageFacts[]): PageFacts[] {
@@ -321,6 +327,9 @@
 			case 'search':
 				searchField?.focus();
 				return true;
+			case 'undo':
+			case 'redo':
+				return turn(key);
 			case 'larger':
 			case 'smaller':
 				look.columns = nextTo(layout.columns, key === 'larger', choicesFor(view));
@@ -332,6 +341,13 @@
 				go(pressed);
 				return true;
 		}
+	}
+
+	/** Says whether there was anything to take back, or to make again. */
+	function turn(how: 'undo' | 'redo'): boolean {
+		const of = how === 'undo' ? back : forth;
+		if (of) edits.turn(how, of);
+		return of !== undefined;
 	}
 
 	function pick(page: ImageDocument, row: boolean): void {
@@ -362,6 +378,14 @@
 				{...tip(t('search.how'))}
 				class="max-sm:w-auto max-sm:min-w-40 max-sm:flex-1"
 			/>
+			<Button
+				variant="secondary"
+				size="sm"
+				aria-disabled={!finds}
+				{...tip(t(finds ? 'replace.open.how' : 'replace.open.none'))}
+				onclick={() => finds && volumeActions.replace(wanted, volume)}
+				data-action="replace-open">{t('replace.open')}</Button
+			>
 			<FilterButton
 				bind:open={gallery.filterOpen}
 				controls={filterId}
@@ -408,6 +432,30 @@
 						chosen.length === 0 && 'shrink-0',
 					]}
 				>
+					{#if back || forth}
+						<div class="flex">
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-label={t('undo')}
+								aria-keyshortcuts={keyOf(GALLERY_KEYS.undo)}
+								aria-disabled={!back}
+								{...tip(t('replace.undo.about'))}
+								onclick={() => turn('undo')}
+								data-action="undo"><Undo2 /></Button
+							>
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-label={t('redo')}
+								aria-keyshortcuts={keyOf(GALLERY_KEYS.redo)}
+								aria-disabled={!forth}
+								{...tip(t('replace.redo.about'))}
+								onclick={() => turn('redo')}
+								data-action="redo"><Redo2 /></Button
+							>
+						</div>
+					{/if}
 					<GalleryLook
 						now={layout.columns}
 						choices={choicesFor(view)}

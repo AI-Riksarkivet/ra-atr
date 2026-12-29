@@ -23,6 +23,45 @@ The gallery of the examples. Scans 2 and 5 are openings, and have a mark for eac
 A search in the gallery leaves the pages that have the word
 ///
 
+## Replace a word in the whole volume
+
+A model often makes the same mistake again and again, in a name for example. You do not have to correct each place by
+itself:
+
+1. Type the word into the search above the pages, as the model wrote it: `Johanson`.
+2. Press **Replace…** beside the search. A window lists every place, page by page, with its whole line.
+3. Write under **Replace with** what is to stand there: `Johansson`. Each chosen line now shows the old word struck out,
+   and the new one in blue beside it.
+4. Look through the list. Take the tick away where the word is right as it is.
+5. Press **Replace 12 places**. The button always says how many, and nothing else is changed.
+
+**Undo**, in the notice or above the pages, takes all of it back at once, on every page. So does ++ctrl+z++.
+
+**What is chosen to begin with.** The search finds more than the very word: old spellings, similar words, and longer words
+that contain it. So only whole words that are spelled as you typed them have a tick at first. The boxes above the list pick
+all places that are written in the same way, or let go of them, and **All places** picks everything. At the bottom it says
+how many are chosen, or that none is.
+
+Some more things to know:
+
+- **Only the marked letters are changed.** If you search for `Johanson` and choose *Johansons* too, it becomes
+  *Johanssons*.
+- **Capitals follow the place.** If you search for `zing` in small letters, *Zing* becomes *Zink* and *ZING* becomes
+  *ZINK*. If you type a capital in the search, the new word stands there just as you write it.
+- **Lines that you have marked as right** are in the list, but without a tick. It is for you to say that they change.
+- **A word that is cut over two lines is left alone**, and so is one that stands in two cells of a table. The list says so,
+  and **Show on its page** leads there, so that you can correct it by hand.
+- **A page that is being read is left out**, and the window says which. Replace the word there when it is done.
+- **[Tags](tags.md) stay on their words**, also when the new word is longer or shorter.
+- **The other words of the line stay in doubt** if the model was unsure of them. ++k++ still leads to them.
+
+If you have changed something else on one of the pages since, that page keeps the new word when you press Undo, and
+ra-atr says so. Undo on that page then goes back step by step. A page that you have changed in another window of ra-atr
+keeps the new word as well, and there you have to correct it by hand. As with every change, the way back is there until
+you close ra-atr or load it anew.
+
+**Replace…** is also beside the search on an open page. It goes for the whole volume there, too.
+
 ## Search in all volumes
 
 You look for a person and do not know which volume names them. Press **Search** at the top of the window and type the name:

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { asRead, isSeen, partsOf, taggedIn } from '@ra-atr/document';
 import type { ImageDocument, Line, TextVersion } from '#lib/types.ts';
 import { contentOf, linesInOrder, putBack } from './content.ts';
-import { edits } from './edits.svelte.ts';
+import { edits, type Replacement, type Turned } from './edits.svelte.ts';
 import { library, type Volume } from './library.svelte.ts';
 import { readBefore, type Cell, type Row } from './table-rows.ts';
 
@@ -1613,5 +1613,151 @@ describe('a scan that is made into other pages', () => {
 		edits.arrange(page, halves, false);
 		expect(edits.canUndo(library.page('R1/2-right')!)).toBe(true);
 		expect(library.page('R1/2')?.arrangedByHand).toBeUndefined();
+	});
+});
+
+describe('a word that is replaced on several pages', () => {
+	let told: Turned[];
+	const said = () => told.map(({ how, places, pages, left }) => [how, places, pages, left]);
+	const on = (page: ImageDocument) => page.lines.map(({ text }) => text);
+
+	/** Of each page the first word of these lines. */
+	const all = (...lines: number[]): Replacement[] =>
+		volume.pages.flatMap((page) =>
+			lines.map((line) => ({
+				page,
+				line,
+				text: page.lines[line].text,
+				changes: [{ range: [0, 4] as const, by: 'row' }],
+			})),
+		);
+
+	beforeEach(() => {
+		for (const each of volume.pages) {
+			each.lines = [line(0, 100), line(1, 200)];
+			each.groups = [{ id: 'group-1', name: 'left', lineIds: [0, 1], collapsed: false }];
+			each.lineCounter = 2;
+		}
+		told = [];
+		edits.ontogether = (turned) => told.push(turned);
+	});
+	afterEach(() => {
+		edits.ontogether = null;
+	});
+
+	it('is one step, taken back on all of them from any of them, and made again', () => {
+		const [first, second, third] = volume.pages;
+		const before = volume.pages.map(contentOf);
+		edits.replace('R1', all(0, 1));
+		expect(volume.pages.map(on)).toEqual(Array(3).fill(['row 0', 'row 1']));
+		expect(edits.reach(second, 'undo')).toBe(2);
+		expect(edits.undo(third)).toEqual({ group: 'group-1', line: 0 });
+		expect(volume.pages.map(contentOf)).toEqual(before);
+		expect(volume.pages.map(edits.canUndo)).toEqual([false, false, false]);
+		edits.redo(first);
+		expect(on(third)).toEqual(['row 0', 'row 1']);
+		expect(said()).toEqual([
+			['made', 6, 3, 0],
+			['undo', 6, 3, 0],
+			['redo', 6, 3, 0],
+		]);
+	});
+
+	it('is taken back from the volume too, the last one first', () => {
+		edits.replace('R1', all(0));
+		edits.replace('R1', all(1));
+		const [second, first] = ['undo', 'undo'].map(() => {
+			const last = edits.togetherIn('R1', 'undo')!;
+			edits.turn('undo', last);
+			return last;
+		});
+		expect(on(page)).toEqual(['line 0', 'line 1']);
+		expect(edits.togetherIn('R1', 'undo')).toBeUndefined();
+		expect(edits.togetherIn('R1', 'redo')).toBe(first);
+		edits.turn('redo', first!);
+		expect(edits.togetherIn('R1', 'redo')).toBe(second);
+		expect(edits.togetherIn('another', 'redo')).toBeUndefined();
+	});
+
+	it('stays where something was changed since, and goes back there after that', () => {
+		const [first, second] = volume.pages;
+		edits.replace('R1', all(0));
+		edits.write(first, first.lines[0], 'row 0 and more');
+		edits.undo(second);
+		expect(volume.pages.map((page) => on(page)[0])).toEqual(['row 0 and more', 'line 0', 'line 0']);
+		expect(said().at(-1)).toEqual(['undo', 2, 2, 1]);
+		edits.undo(first);
+		edits.undo(first);
+		expect(on(first)[0]).toBe('line 0');
+		// It is taken back on the others already.
+		expect(said().at(-1)).toEqual(['undo', 1, 1, 0]);
+	});
+
+	it('stays where the page has the text of another window now', () => {
+		edits.replace('R1', all(0));
+		library.ontaken!(page);
+		edits.undo(volume.pages[0]);
+		expect(volume.pages.map((page) => on(page)[0])).toEqual(['line 0', 'row 0', 'line 0']);
+		expect(said().at(-1)).toEqual(['undo', 2, 2, 1]);
+	});
+
+	it('leaves a line that says something else by now, and a page that is being read', () => {
+		const asked = all(0);
+		const [first, second, third] = volume.pages;
+		edits.write(first, first.lines[0], 'line zero');
+		library.hold(second);
+		edits.replace('R1', asked);
+		library.release(second);
+		expect([first, second, third].map((page) => on(page)[0])).toEqual([
+			'line zero',
+			'line 0',
+			'row 0',
+		]);
+		expect(said()).toEqual([['made', 1, 1, 2]]);
+		expect(edits.canUndo(second)).toBe(false);
+	});
+
+	it('is nothing to take back where nothing was replaced', () => {
+		const asked = all(0);
+		library.hold(page);
+		edits.replace(
+			'R1',
+			asked.filter((one) => one.page === page),
+		);
+		library.release(page);
+		expect(said()).toEqual([['made', 0, 0, 1]]);
+		expect(edits.togetherIn('R1', 'undo')).toBeUndefined();
+	});
+
+	it('leaves the rest of its line in doubt until a person has read that', () => {
+		edits.replace('R1', all(0, 1));
+		const [first, second] = page.lines;
+		expect(page.lines.map(isSeen)).toEqual([false, false]);
+		edits.write(page, first, first.text);
+		edits.write(page, second, 'row one');
+		expect(page.lines.map(isSeen)).toEqual([true, true]);
+	});
+
+	it('is kept once, with all of its pages', () => {
+		const kept = vi.spyOn(library, 'keepNow');
+		edits.replace('R1', all(0, 1));
+		expect(kept).toHaveBeenCalledTimes(1);
+		kept.mockRestore();
+	});
+
+	it('comes back under a page that was read again', () => {
+		edits.replace('R1', all(0));
+		const former = contentOf(page);
+		library.hold(page);
+		edits.beforeReading(page);
+		page.lines[0].text = 'read again';
+		edits.undo(volume.pages[0]);
+		expect(said().at(-1)).toEqual(['undo', 2, 2, 1]);
+		library.release(page);
+		edits.readAgain(page, former, { isBack: false, isWhole: true });
+		edits.undo(page);
+		expect(on(page)[0]).toBe('row 0');
+		edits.undo(page);
+		expect(on(page)[0]).toBe('line 0');
 	});
 });

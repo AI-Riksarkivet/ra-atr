@@ -41,6 +41,7 @@ export function writtenFor(line: Line, text: string, takenFrom?: string): Partia
 	return {
 		read,
 		edited,
+		partly: undefined,
 		takenFrom: edited ? takenFrom : undefined,
 		...WRITTEN,
 		...rowOf(line, cellsFor(line, text), !edited),

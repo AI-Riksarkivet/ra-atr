@@ -3,7 +3,7 @@
 What we intend to add to ra-atr, and why.
 
 - **[Status](#status):** what is being done now, what was finished lately, and what comes after it.
-- **[Next](#next):** four things, in the order in which they are to be done.
+- **[Next](#next):** two things, in the order in which they are to be done.
 - **[Not planned](#not-planned):** what has been decided against, and why.
 - **[Decisions](#decisions)** that are the owner's. What waits for one names it (`D-…`).
 - **[Later](#later):** everything else, by subject. Within each, what helps most comes first.
@@ -11,8 +11,8 @@ What we intend to add to ra-atr, and why.
 
 To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
 finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
-entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-187, RA-241, RA-314 and
-RA-415.
+entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-188, RA-241, RA-314 and
+RA-423.
 
 ## Status
 
@@ -22,13 +22,15 @@ As of 29 December 2026.
 
 | | What | Status |
 |---|---|---|
-| 1 | [A word replaced in the whole volume](#1-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
-| 2 | [A search by meaning](#2-a-search-by-meaning-ra-139) | Measured |
+| 1 | [A search by meaning](#1-a-search-by-meaning-ra-139) | Measured |
 
-But for RA-169, nothing under [Later](#later) has been begun, and neither of the two waits for a [decision](#decisions).
+But for RA-169, nothing under [Later](#later) has been begun, and the one above waits for no [decision](#decisions).
 
 **Finished lately** (26 to 29 December):
 
+- A word that the search finds is replaced in the whole volume (RA-128), such as a name that the model misread on many
+  pages. Each place is shown first with its line and page, a person picks all or some of them, and one Undo takes all of
+  it back.
 - Volumes of other libraries open by the address of their IIIF manifest (RA-131), with the names of their pages and what may
   be done with the pictures. A library that lets no other web page fetch from it is named, with what to do instead.
 - Of a large volume of Riksarkivet's or another library's, a person may open only some pages: by their numbers, `12–40, 55`,
@@ -115,25 +117,16 @@ But for RA-169, nothing under [Later](#later) has been begun, and neither of the
 
 ## Next
 
-First what is asked for most when a text is corrected, then a search that also finds what is said in other words.
-
-### 1. A word replaced in the whole volume (RA-128)
-
-**Why:** A model often makes the same mistake on many pages, in a name for example. Today each place has to be corrected
-by itself.
-
-**Done when:** what the search finds is replaced in all places or in those that a person picks, and one Undo takes it
-back.
-
-### 2. A search by meaning (RA-139)
+### 1. A search by meaning (RA-139)
 
 **Why:** The search through all volumes goes by words. Whoever looks for *theft* does not find the page about a stolen
 horse.
 
-**How:** a switch beside the field on the search page, off until a person turns it on. EmbeddingGemma 2 runs in the
-browser, after a download of about 206 MB. The two lists are merged into one. Measured on 1,421 passages of old Swedish
-with 42 questions in today's words: the right one was among the first ten for 25 by meaning alone, and for 30 by both. On
-four threads of a processor, about 96,000 words took two minutes to make ready.
+**How:** a switch beside the field on the search page, off until a person turns it on. A Swedish model, Saga, runs in the
+browser, after a download of about 260 MB. The two lists are merged into one. Measured on 1,421 passages of old Swedish
+with 42 questions in today's words: the right one was among the first ten for 29 by words alone, for 29 by meaning alone,
+and for 31 by both; it came first for 12, 18 and 16. EmbeddingGemma 2 had it among the first ten for 25. How long Saga takes
+in the browser has not been measured.
 
 **Done when:** with the switch on, a question in a person's own words leads to pages that have none of them. What was made
 ready is kept, and the download and the time are told beforehand.
@@ -204,7 +197,8 @@ None of these has been begun.
 | RA-184 | Put many regions in order at once | Each region is moved by one place at a time. If a model has read the columns of a newspaper in the wrong order, a dozen regions have to be moved a dozen places each | The regions are pressed on the page one after the other, in the order in which they are read, or are sorted by where they stand |
 | RA-418 | Tags are suggested for a whole volume at once | Today it is done page by page | One press looks through all pages, and the person goes from suggestion to suggestion over them |
 | RA-420 | The parts that show tags are shared with the workbench | Both have coloured words in a text, a row of labels and keys for them, built twice | They come from the `ui` repository, and look and work the same in both. How each app keeps its tags stays its own matter. **Decided on 29 December 2026** |
-| RA-144 | Have replacements of one's own made in every new text | What a model always gets wrong has to be corrected anew in every volume | A list of them is applied to every new text, says how often it did, and can be taken back. **Waits for RA-128** |
+| RA-144 | Have replacements of one's own made in every new text | What a model always gets wrong has to be corrected anew in every volume | A list of them is applied to every new text, says how often it did, and can be taken back |
+| RA-187 | Replace a word that is cut over two lines, too | When a word is replaced in the whole volume, one that begins on one line and ends on the next is left alone, and has to be corrected by hand: nobody can tell where the new word is to be cut | The app proposes where to cut it, by where the old one was, and shows both lines before they are changed |
 | RA-158 | Compare any two texts of a page | One of the two is always the text that the page has now. So the corrected text cannot be held against what the model had read, nor one earlier reading against another | The text as the model had read it can be chosen as well. In **Compare readings**, the figure of each reading opens that reading beside the ground truth |
 | RA-166 | Work in an enlarged table as in a spreadsheet | Cells are copied, pasted and emptied one at a time, which is slow in a large table | Several cells are chosen at once, copied, pasted and emptied, also to and from a spreadsheet. Empty columns go in one step, and a word is found without leaving the table |
 | RA-168 | See a page's text while the page waits to be read again | If the model server is away, the former text is out of sight until it is back | It is shown until the new one begins |

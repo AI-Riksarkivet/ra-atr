@@ -38,6 +38,7 @@ A page that has been read. This is page 2 of the examples that come with the app
 | read a page, a part of one, or all of them | [Read](../guide/read.md) |
 | find a word, or see where a line stands on the page | [See and Search](../guide/look.md) |
 | correct the text | [Check and Correct](../guide/correct.md) |
+| replace a word in a whole volume | [Whole Volumes](../guide/volumes.md#replace-a-word-in-the-whole-volume) |
 | work on a table | [Tables](../guide/tables.md) |
 | find everybody who is named in a volume | [Tag People, Places and Dates](../guide/tags.md) |
 | see where two readings of a page differ | [Compare Two Texts of a Page](../guide/compare.md) |

@@ -105,10 +105,12 @@ export {
 	partsOfFind,
 	rangesOf,
 	similarIn,
+	typedFor,
 	wordRanges,
 	wordsAt,
 	wordsWithin,
 	type Find,
 	type FoundLine,
+	type FoundWord,
 	type Range,
 } from './search.ts';

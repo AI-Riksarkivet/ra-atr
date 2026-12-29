@@ -49,6 +49,11 @@ export interface Line {
 	 * a line of its own; in one that they began in the middle of another it is '', for that one has all of it.
 	 */
 	read?: string | undefined;
+	/**
+	 * A word of it was replaced in the whole volume, and nobody has read the rest of the line: what the model doubted there
+	 * is in doubt still.
+	 */
+	partly?: boolean | undefined;
 	/** Another text of the page that a person has taken this one from: the name of what has read it, or of its file. */
 	takenFrom?: string | undefined;
 	/** A person has looked at what the model read and left it as it is; of a table's row what they have not corrected. */
@@ -86,17 +91,19 @@ const isOfRow = ({ text, read }: Pick<Line, 'text' | 'read'>): boolean =>
 /**
  * A person has written what stands there, or found it right: what the model was sure of says nothing of it any more. In
  * a table's row they correct one cell, or put cells elsewhere, and have seen to the row once the model has said nothing
- * more of any of them.
+ * more of any of them. Where they replaced a word in the whole volume, they have seen that word (`partly`).
  */
 export const isSeen = ({
 	text,
 	read,
 	words = [],
 	edited,
+	partly,
 	checked,
-}: Pick<Line, 'text' | 'read' | 'words' | 'edited' | 'checked'>): boolean =>
+}: Pick<Line, 'text' | 'read' | 'words' | 'edited' | 'partly' | 'checked'>): boolean =>
 	!!checked ||
 	(!!edited &&
+		!partly &&
 		!(isOfRow({ text, read }) && words.some(({ certainty }) => certainty !== undefined)));
 
 /** They have seen to all that is written in these lines. */

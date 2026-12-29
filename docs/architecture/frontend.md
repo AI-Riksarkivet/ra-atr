@@ -55,6 +55,11 @@ flowchart LR
   corrections if the reading fails. The order of a page's regions (`page.groups`) is the order in which they are read, and
   that of all files. If a person has said what a region is, it says so (`kindByHand`), and a model that reads the region
   again does not change it.
+- **A word replaced in the whole volume** (`edits.replace`) is one step on each of its pages, and these steps know that they
+  belong together. Undo on any of the pages, or in the gallery, takes them all back, but only where the step is the last
+  change of its page: on the others it would go over what came later, so there it waits its turn. What is asked for holds
+  the text of each line as the person has seen it, and a line that says something else by then is left alone. The rest of
+  such a line has not been read by anybody (`partly`), so what the model doubted there stays in doubt.
 - **`library/versions.ts`** knows the other texts of a page. The page's record lists them, and each text is fetched when it
   is compared or used.
 - **`engine/reading.svelte.ts`** is the queue. It takes what a person asks for (a page, a volume, a drawn region) and gives
@@ -313,6 +318,11 @@ itself and needs no index. A region is searched as running text, so that a word 
 spellings are found by rules (`spelling.ts`), similar words by their letters (`alike.ts`). On 757 lines from 1654 to 1899, 94 %
 of what the rules found on top was right, but only 7 % of the similar words. So these are shown only when a person asks for
 them.
+
+To replace what was found (`workspace/replacing.ts`), more has to be known than where it stands: whether it is a whole word,
+and whether it goes over the end of a line (`PageText.words`). At most 2,000 places are listed at once, as nobody looks
+through more. In a volume of 1,000 pages with 40,000 lines, 2,000 places were found in 0.14 seconds, replaced in 0.18, and
+taken back in 0.07.
 
 The search through all volumes (`ranking.ts`, `search/find.svelte.ts`) ranks pages by BM25. It counts parts of words, four
 letters long, after the spelling rules, so that a misread letter costs a word only some of its parts. A page is ranked by its

@@ -87,6 +87,7 @@ export function divided(
 			confidence: sureOf(words, line.confidence),
 			// Whoever has corrected a line has left the rest of it as it is right.
 			checked: line.checked || ((isCorrected || !!line.edited) && !was.edited) || undefined,
+			partly: (!isCorrected && line.partly) || undefined,
 			takenFrom: was.edited ? line.takenFrom : undefined,
 			...(isWhole && { complete: true, failed: undefined }),
 			stale: line.stale || !isAlike || undefined,
@@ -123,6 +124,7 @@ export function joined(above: Line, below: Line, written: string): Line {
 		},
 		confidence: sureOf(words, length > 0 ? sure / length : 0),
 		checked: (above.checked && below.checked) || undefined,
+		partly: above.partly || (!isCorrected && below.partly) || undefined,
 		takenFrom: above.takenFrom === below.takenFrom ? above.takenFrom : undefined,
 		...(isCorrected
 			? WRITTEN

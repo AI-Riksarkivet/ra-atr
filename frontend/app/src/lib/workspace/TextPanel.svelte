@@ -33,6 +33,7 @@
 	import type { Volume } from '#lib/library/library.svelte.ts';
 	import { hasPlaces } from '#lib/transcriptions/content.ts';
 	import type { Line, LineGroup, Rect } from '#lib/types.ts';
+	import { volumeActions } from '#lib/shell/volume-actions.svelte.ts';
 	import { Along } from '#lib/ui/along.ts';
 	import { beginAtTop } from '#lib/ui/from-top.svelte.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
@@ -207,6 +208,17 @@
 	function writeIn({ id, lineIds }: LineGroup): void {
 		const to = view.begin({ group: id, line: lineIds.at(-1) ?? null });
 		if (to) onfollow(to);
+	}
+
+	/** A word that was replaced on other pages too goes back there as well: that is said beforehand. */
+	const reached = (how: 'undo' | 'redo'): ReturnType<typeof tip> => {
+		const others = edits.reach(page, how);
+		return tip(others > 0 ? amountOf('replace.reach', others) : undefined);
+	};
+
+	function replace(): void {
+		view.edit(null);
+		volumeActions.replace(sought, volume);
 	}
 
 	let list = $state<HTMLElement>();
@@ -403,6 +415,7 @@
 						aria-label={t('undo')}
 						aria-keyshortcuts={keyOf(PAGE_KEYS.undo)}
 						aria-disabled={!edits.canUndo(page)}
+						{...reached('undo')}
 						data-action="undo"
 						onclick={() => onfollow(view.goBack('undo'))}><Undo2 /></Button
 					>
@@ -412,6 +425,7 @@
 						aria-label={t('redo')}
 						aria-keyshortcuts={keyOf(PAGE_KEYS.redo)}
 						aria-disabled={!edits.canRedo(page)}
+						{...reached('redo')}
 						data-action="redo"
 						onclick={() => onfollow(view.goBack('redo'))}><Redo2 /></Button
 					>
@@ -471,6 +485,17 @@
 	{/if}
 	<p class="sr-only" aria-live="polite">{view.said}</p>
 </aside>
+
+{#snippet replacing(where?: string)}
+	<Button
+		variant="secondary"
+		size="sm"
+		class={where}
+		{...tip(t('replace.open.how'))}
+		onclick={replace}
+		data-action="replace-open">{t('replace.open')}</Button
+	>
+{/snippet}
 
 {#snippet amount()}
 	{#if !view.narrowed && unknown}
@@ -534,6 +559,9 @@
 					() => onfollow(view.step(1)),
 					SEARCH_KEYS.next,
 				)}
+			{/if}
+			{#if sought && view.finds.length > 0 && !view.isWritten}
+				{@render replacing('@max-lg/text:hidden')}
 			{/if}
 			<FilterButton
 				bind:open={() => look.filterOpen && !view.isWritten, (isOpen) => (look.filterOpen = isOpen)}
@@ -655,6 +683,10 @@
 		{#if page.groups.length > 0 && !view.narrowed}<CheckPage {page} />{/if}
 		{#if sought && page.groups.length > 0}
 			<SimilarWords bind:query={view.query} finds={view.finds.length > 0} />
+			{#if view.finds.length > 0 && !view.isWritten}
+				<!-- Where the text is narrow there is no room for it beside the search. -->
+				<div class="flex justify-center pb-4 @lg/text:hidden">{@render replacing()}</div>
+			{/if}
 		{/if}
 	</div>
 {/snippet}

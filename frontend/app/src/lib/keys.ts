@@ -119,6 +119,8 @@ export const GALLERY_KEYS = {
 	pickAll: { press: ['Mod+A'], does: 'keys.pick.all' },
 	unpick: { press: ['Escape'], does: 'keys.unpick' },
 	search: { press: SEARCH, does: 'keys.search' },
+	undo: { press: ['Mod+Z'], does: 'keys.replace.undo' },
+	redo: { press: ['Mod+Shift+Z', 'Mod+Y'], does: 'keys.replace.redo' },
 	larger: { press: STAGE_KEYS.zoomIn.press, does: 'keys.larger' },
 	smaller: { press: STAGE_KEYS.zoomOut.press, does: 'keys.smaller' },
 	fit: { press: STAGE_KEYS.fit.press, does: 'keys.fit' },

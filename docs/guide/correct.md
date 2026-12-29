@@ -62,6 +62,12 @@ Only the lines with words that the model was unsure of. Those words are marked o
 When the rest of the page is right as well, choose **Mark the page as checked** below the text, or press ++shift+k++. The
 page then has a green check mark beside its number, and the gallery says **Checked** there.
 
+## The same mistake on many pages
+
+If the model has misread a name again and again, you can correct it everywhere at once. Search for it, and press
+**Replace…**. You see every place before it is changed: [Replace a word in the whole
+volume](volumes.md#replace-a-word-in-the-whole-volume).
+
 ## What the percentages say
 
 The words that the model was unsure of are underlined, and a dot marks the lines with such words. The percentages on the

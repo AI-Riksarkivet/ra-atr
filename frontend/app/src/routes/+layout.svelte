@@ -13,6 +13,7 @@
 	import { serverCopy } from '#lib/library/server-copy.svelte.ts';
 	import AppShell from '#lib/shell/AppShell.svelte';
 	import { tellLost } from '#lib/shell/lost-files.ts';
+	import { tellTogether } from '#lib/workspace/replace-notice.svelte.ts';
 	import { noticePlace, windowOver } from '#lib/shell/notice-room.svelte.ts';
 
 	let { children }: { children: Snippet } = $props();
@@ -26,6 +27,7 @@
 
 	onMount(() => {
 		library.onlost = tellLost;
+		edits.ontogether = tellTogether;
 		void library.restore().then(() => edits.takeUp());
 		void engine.start();
 		void probeBackend().then((found) => found && serverCopy.start());

@@ -28,7 +28,7 @@ export interface Piece {
  * otherwise (`apart`), over the rest. What a person has written or seen is in no doubt.
  */
 export function piecesOf(
-	line: Pick<Line, 'text' | 'read' | 'words' | 'placed' | 'edited' | 'checked' | 'tags'>,
+	line: Pick<Line, 'text' | 'read' | 'words' | 'placed' | 'edited' | 'partly' | 'checked' | 'tags'>,
 	found: readonly Range[] = [],
 	apart: readonly Apart[] = [],
 	suggested: readonly Tag[] = [],

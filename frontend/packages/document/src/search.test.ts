@@ -7,6 +7,7 @@ import {
 	partsOfFind,
 	rangesOf,
 	similarIn,
+	typedFor,
 	wordRanges,
 } from './search.ts';
 
@@ -410,5 +411,48 @@ describe('a passage', () => {
 		expect(parts(['İ Anna', 'och Per'], 'och per')).toHaveLength(1);
 		expect(parts(['İ anna', 'och Per'], 'anna och')).toHaveLength(1);
 		expect(parts(['İ anna och'], 'anna')).toEqual([[['anna', [1]]]]);
+	});
+});
+
+describe('a word that is to be replaced', () => {
+	/** Of each find: what is marked in its first line, and whether that is a whole word, and one that is cut. */
+	const words = (texts: string[], query: string, of?: Partial<LineGroup>) => {
+		const lines = written(...texts);
+		const groups = [group({ lineIds: lines.map(({ id }) => id), ...of })];
+		return new PageText({ lines, groups })
+			.words(query)
+			.map(({ line, range, isWhole, isCut }) => [
+				lines[line]!.text.slice(...range),
+				isWhole ? 'whole' : 'part',
+				...(isCut ? ['cut'] : []),
+			]);
+	};
+
+	it('is told from a part of a longer one', () => {
+		expect(words(['Kvarnen, kvarn. (Qwarn) 3kvarn'], 'kvarn')).toEqual([
+			['Kvarn', 'part'],
+			['kvarn', 'whole'],
+			['Qwarn', 'whole'],
+			['kvarn', 'part'],
+		]);
+	});
+
+	it('is told where it goes over the end of a line, also where only a half of it was found', () => {
+		expect(words(['han swa¬', 'rade ney'], 'swarade')).toEqual([['swa', 'whole', 'cut']]);
+		expect(words(['han swa-', 'rade ney'], 'rade | ney')).toEqual([
+			['rade', 'part', 'cut'],
+			['ney', 'whole'],
+		]);
+		expect(words(['han swarade', 'ney'], 'swarade ney')).toEqual([['swarade', 'whole', 'cut']]);
+		// It goes on in another block, or nobody knows where.
+		expect(words(['han swa¬'], 'swa')).toEqual([['swa', 'whole', 'cut']]);
+		expect(words(['han kom ¬', 'nu'], 'kom')).toEqual([['kom', 'whole']]);
+	});
+
+	it('is the one of several that was typed so', () => {
+		expect(typedFor('"Kvarn" | Bro~', 'BRO')).toBe('Bro');
+		expect(typedFor('"Kvarn" | Bro~', 'Kvarn')).toBe('Kvarn');
+		expect(typedFor('Kvarn', 'qwarn')).toBe('Kvarn');
+		expect(typedFor('', 'x')).toBe('');
 	});
 });

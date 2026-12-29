@@ -85,6 +85,18 @@ export function similarIn(query: string): { isAsked: boolean; otherwise: string 
 	};
 }
 
+/** The thing that a query asks for, as it was typed, that was found as `written`; the first one where none is just that. */
+export function typedFor(query: string, written: string): string {
+	const typed = partsOf(query)
+		.filter(Boolean)
+		.map((part) => {
+			const bare = tightened(part);
+			return QUOTED.exec(bare)?.[1]?.trim() ?? bare;
+		});
+	const low = written.toLocaleLowerCase();
+	return typed.find((each) => each.toLocaleLowerCase() === low) ?? typed[0] ?? '';
+}
+
 function* everyPlace(of: string, text: string): Generator<Range> {
 	for (let at = text.indexOf(of); at >= 0; at = text.indexOf(of, at + of.length))
 		yield [at, at + of.length];
@@ -213,6 +225,14 @@ export interface Find {
 	how?: 'respelled' | 'similar';
 }
 
+/** A find, and what it is to the word that it stands in. */
+export interface FoundWord extends Find {
+	/** It is no part of a longer word. */
+	isWhole: boolean;
+	/** It goes over the end of a line, or the word that it is a part of does. */
+	isCut: boolean;
+}
+
 /** All the places that a find lies in: one in each of its lines. */
 export const partsOfFind = (find: Find): readonly Find[] => [find, ...(find.on ?? [])];
 
@@ -220,6 +240,9 @@ export const partsOfFind = (find: Find): readonly Find[] => [find, ...(find.on ?
 const BROKEN = '¬';
 const MAY_BE_BROKEN = /\p{L}[-=]$/u;
 const SMALL = /^\p{Ll}/u;
+/** What is left of a line behind a word that goes on in the next, or in what comes after its block. */
+const AT_ITS_END = /^[-=¬]\s*$/;
+const OF_WORDS = /[\p{L}\p{M}\p{N}]/u;
 
 /** A stretch of a line that stands in a run just as it does there. */
 export interface Stretch {
@@ -299,9 +322,30 @@ export class PageText {
 
 	/** Every place of `query`, in reading order; none for ''. A passage may go over the ends of its lines. */
 	finds(query: string): Find[] {
+		return this.#places(query).map(({ find }) => find);
+	}
+
+	/** The same, each with what it is to the word that it stands in. */
+	words(query: string): FoundWord[] {
+		return this.#places(query).map(({ find, passage: { lines, run }, range: [from, to] }) => {
+			let [start, end] = [from, to];
+			while (OF_WORDS.test(run.text.charAt(start - 1))) start--;
+			while (OF_WORDS.test(run.text.charAt(end))) end++;
+			const its = inLines(run, [start, end]);
+			const [line, range] = its.at(-1)!;
+			return {
+				...find,
+				isWhole: start === from && end === to,
+				isCut: its.length > 1 || AT_ITS_END.test(lines[line]!.text.slice(range[1])),
+			};
+		});
+	}
+
+	#places(query: string): { find: Find; passage: Passage; range: Range }[] {
 		const sought = soughtIn(query);
-		return this.#passages.flatMap(({ group, lines, run, searched }) =>
-			searched.places(sought).flatMap(({ range, how }) => {
+		return this.#passages.flatMap((passage) => {
+			const { group, lines, run, searched } = passage;
+			return searched.places(sought).flatMap(({ range, how }) => {
 				const parts = inLines(run, range).map(([i, range]) => {
 					const line = lines[i]!;
 					return { line, range, words: wordsWithin(line, range) };
@@ -312,9 +356,10 @@ export class PageText {
 					line: line.id,
 					...at,
 				}));
-				return { ...first!, on, ...(how !== 'typed' && { how }) };
-			}),
-		);
+				const find = { ...first!, on, ...(how !== 'typed' && { how }) };
+				return { find, passage, range };
+			});
+		});
 	}
 }
 

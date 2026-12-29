@@ -80,6 +80,7 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++shift+space++ | Pick all from the last picked page to this one |
 | ++ctrl+a++ | Pick all pages shown |
 | ++esc++ | Let go of the picked pages |
+| ++ctrl+z++ ++ctrl+shift+z++ | Take back a word that was replaced in the volume, replace it again |
 | ++plus++ ++minus++ | Larger pictures in fewer columns, smaller ones in more |
 | ++0++ | The app chooses the number of columns |
 
