@@ -17,6 +17,10 @@ export type EndpointProblem =
 	| 'key'
 	/** It cannot answer now: it is starting or has too much to do, or a proxy answers for one that is gone. */
 	| 'busy'
+	/** Anthropic does not take the key: it is wrong or withdrawn, may not use the model, or has no credit left. */
+	| 'claudeKey'
+	/** Anthropic does not answer, or not now. */
+	| 'claudeAway'
 	/** It answers, but not as the API does, or serves no model, or has something against what it was asked for. */
 	| 'answer';
 

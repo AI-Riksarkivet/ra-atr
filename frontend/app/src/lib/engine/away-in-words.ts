@@ -4,7 +4,7 @@ import type { Absence } from './absence.svelte.ts';
 import { engine } from './engine.svelte.ts';
 import { reading } from './reading.svelte.ts';
 
-const WHYS = ['busy', 'network', 'closed', 'answer'] as const;
+const WHYS = ['busy', 'network', 'closed', 'answer', 'claudeAway'] as const;
 
 type Why = (typeof WHYS)[number] | 'unreachable' | 'pictures';
 

@@ -38,6 +38,7 @@
 	/** What it runs on, once that is known. */
 	const on = $derived.by((): string => {
 		if (engine.model) return engine.fit?.on ? t(`engine.on.${engine.fit.on}`) : '';
+		if (engine.id === 'claude') return t('engine.on.claude');
 		// A server without a name of its own is called that already.
 		const server = t('engine.server');
 		return engine.name === server ? '' : server;

@@ -704,6 +704,11 @@ const translations = {
 		en: 'Pages are sent to a server with a graphics card that you name. Nothing is downloaded.',
 		sv: 'Sidorna skickas till en server med grafikkort som du anger. Inget laddas ner.',
 	},
+	'engine.where.claude': { en: 'With Claude', sv: 'Med Claude' },
+	'engine.where.claude.about': {
+		en: 'Pages are sent to Anthropic, whose model Claude reads them. You need an API key there, and pay for each page.',
+		sv: 'Sidorna skickas till Anthropic, vars modell Claude läser dem. Du behöver en API-nyckel där, och betalar för varje sida.',
+	},
 	'engine.takes.card': {
 		en: 'While it reads, it takes {n} GB of the graphics card’s memory.',
 		sv: 'Medan den läser tar den {n} GB av grafikkortets minne.',
@@ -823,6 +828,7 @@ const translations = {
 	'engine.kept': { en: 'Downloaded', sv: 'Nedladdad' },
 	'engine.former': { en: 'New version, {size}', sv: 'Ny version, {size}' },
 	'engine.server': { en: 'Server', sv: 'Server' },
+	'engine.on.claude': { en: 'Anthropic', sv: 'Anthropic' },
 	'engine.on.card': { en: 'WebGPU', sv: 'WebGPU' },
 	'engine.on.builtIn': { en: 'WebGPU', sv: 'WebGPU' },
 	'engine.on.processor': { en: 'Processor', sv: 'Processor' },
@@ -894,6 +900,10 @@ const translations = {
 	'away.closed': {
 		en: 'The server has not let this app in since {time}',
 		sv: 'Servern har inte släppt in den här appen sedan {time}',
+	},
+	'away.claudeAway': {
+		en: 'Anthropic has not answered since {time}',
+		sv: 'Anthropic har inte svarat sedan {time}',
 	},
 	'away.closed.key': {
 		en: 'If it has a new key, connect it again with that one.',
@@ -967,6 +977,38 @@ const translations = {
 	'server.care': {
 		en: 'Check what it writes: on old handwriting, many models write fluent text that is not on the page.',
 		sv: 'Kontrollera det den skriver: på gammal handskrift skriver många modeller flytande text som inte står på sidan.',
+	},
+	// Claude, with a key of the person's own
+	'claude.leaves': {
+		en: 'The picture of each page that you read leaves this computer, straight to Anthropic. Only read pages that you may send there.',
+		sv: 'Bilden av varje sida som du läser lämnar den här datorn, direkt till Anthropic. Läs bara sidor som du får skicka dit.',
+	},
+	'claude.keeps': {
+		en: 'Anthropic keeps what is sent to this model for 30 days.',
+		sv: 'Anthropic sparar det som skickas till den här modellen i 30 dagar.',
+	},
+	'claude.costs': {
+		en: 'A page costs about 5 US cents, reckoned from Anthropic’s prices. One with much text costs more. Here you see what your pages have cost.',
+		sv: 'En sida kostar ungefär 5 amerikanska cent, räknat på Anthropics priser. En med mycket text kostar mer. Här ser du vad dina sidor har kostat.',
+	},
+	'claude.key.about': {
+		en: 'The key is kept in this window until you close it, and is sent to nobody but Anthropic.',
+		sv: 'Nyckeln sparas i det här fönstret tills du stänger det, och skickas inte till någon annan än Anthropic.',
+	},
+	'claude.key.get': { en: 'Get a key', sv: 'Skaffa en nyckel' },
+	'claude.connect': { en: 'Read with Claude', sv: 'Läs med Claude' },
+	'claude.spent.none': { en: 'No page read yet', sv: 'Ingen sida läst än' },
+	'claude.spent.one': {
+		en: '1 page read on this visit, for about {cost}',
+		sv: '1 sida läst den här gången, för ungefär {cost}',
+	},
+	'claude.spent.many': {
+		en: '{n} pages read on this visit, for about {cost}',
+		sv: '{n} sidor lästa den här gången, för ungefär {cost}',
+	},
+	'claude.spent.about': {
+		en: 'By Anthropic’s prices. A page that you stop costs something too, and is not counted here.',
+		sv: 'Enligt Anthropics priser. En sida som du avbryter kostar också något, och räknas inte här.',
 	},
 	prompt: { en: 'Prompt', sv: 'Prompt' },
 	'prompt.changed': { en: 'your own', sv: 'din egen' },
@@ -1087,6 +1129,22 @@ const translations = {
 		en: 'Something answers at the address, but it offers no model that the app can use.',
 		sv: 'Något svarar på adressen, men det erbjuder ingen modell som appen kan använda.',
 	},
+	'trouble.claudeKey': {
+		en: 'Anthropic does not accept the API key',
+		sv: 'Anthropic godtar inte API-nyckeln',
+	},
+	'trouble.claudeKey.do': {
+		en: 'Check that all of it came along, and in the Claude Console that it is still valid and that the account has credit.',
+		sv: 'Kontrollera att hela nyckeln kom med, och i Claude Console att den fortfarande gäller och att det finns pengar på kontot.',
+	},
+	'trouble.claudeAway': {
+		en: 'Anthropic does not answer right now',
+		sv: 'Anthropic svarar inte just nu',
+	},
+	'trouble.claudeAway.do': {
+		en: 'Check your internet connection. Anthropic may also have too much to do, or want fewer pages at a time from your account. Try again in a while.',
+		sv: 'Kontrollera din internetanslutning. Anthropic kan också ha för mycket att göra, eller vilja ha färre sidor åt gången från ditt konto. Försök igen om en stund.',
+	},
 	'trouble.graphics': {
 		en: 'No graphics card that this browser can use',
 		sv: 'Inget grafikkort som webbläsaren kan använda',
@@ -1161,6 +1219,7 @@ const translations = {
 	'read.step.finding': { en: 'Finding the lines', sv: 'Letar efter raderna' },
 	'read.step.left.one': { en: 'Reading, {n} line left', sv: 'Läser, {n} rad kvar' },
 	'read.step.left.many': { en: 'Reading, {n} lines left', sv: 'Läser, {n} rader kvar' },
+	'read.step.claude': { en: 'Claude reads', sv: 'Claude läser' },
 	'read.step.server': { en: 'The server reads', sv: 'Servern läser' },
 	'read.step.busy': {
 		en: 'The server cannot read right now, and is asked again soon',

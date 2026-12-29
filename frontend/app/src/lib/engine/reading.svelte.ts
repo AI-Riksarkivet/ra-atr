@@ -252,9 +252,15 @@ class Reading {
 		if (this.statusOf(page) !== 'reading') return null;
 		if (this.#settling.has(page)) return t('scan.found.looking');
 		// One answers with the whole page at once, and the other says nothing until it begins to write.
-		if (engine.served || engine.id === 'endpoint') {
+		if (engine.served || engine.id === 'endpoint' || engine.id === 'claude') {
 			if (this.#isWritten(page)) return t('reader.readStep.write');
-			return t(engine.serverIsBusy ? 'read.step.busy' : 'read.step.server');
+			return t(
+				engine.id === 'claude'
+					? 'read.step.claude'
+					: engine.serverIsBusy
+						? 'read.step.busy'
+						: 'read.step.server',
+			);
 		}
 		if (engine.gives === 'lines') {
 			const { linesLeft: n } = engine.lines;

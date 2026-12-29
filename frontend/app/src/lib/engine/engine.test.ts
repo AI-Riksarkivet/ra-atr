@@ -25,6 +25,8 @@ const {
 	forgetFormer,
 	watchScreen,
 	waits,
+	tryClaude,
+	claudeReader,
 } = vi.hoisted(() => {
 	const prompts = new Map<string, OwnPrompt | null>();
 	const keepPrompt = vi.fn((name: string, own: OwnPrompt | null | undefined) => {
@@ -43,6 +45,8 @@ const {
 			kind: 'openai',
 			models: [{ name: 'reader' }],
 		})),
+		tryClaude: vi.fn(async (_: string): Promise<void> => {}),
+		claudeReader: vi.fn((_: { key: string; onused: (used: object) => void }) => ({})),
 		asksFirst: vi.fn(async (_: string) => false),
 		askLeave: vi.fn(async (_: string): Promise<string | null> => null),
 		findGpuServer: vi.fn(async (_: string): Promise<string | null> => null),
@@ -51,6 +55,7 @@ const {
 		remembered: {
 			engine: null as string | null,
 			connection: null as object | null,
+			claudeKey: null as string | null,
 			promptFor: (name: string) => prompts.get(name),
 			keepPrompt,
 		},
@@ -91,6 +96,8 @@ vi.mock('@ra-atr/reading', async (original) => ({
 	protocolReader,
 	asksFirst,
 	askLeave,
+	tryClaude,
+	claudeReader,
 }));
 vi.mock('./engines.ts', async (original) => ({
 	...(await original<typeof import('./engines.ts')>()),
@@ -155,7 +162,9 @@ beforeEach(() => {
 		mock.mockReset();
 	for (const mock of [graphics, hasRoomFor, keptOf]) mock.mockReset();
 	const connection = { address: 'http://gpu.example', name: 'reader' };
-	Object.assign(remembered, { engine: 'endpoint', connection });
+	Object.assign(remembered, { engine: 'endpoint', connection, claudeKey: null });
+	tryClaude.mockReset();
+	claudeReader.mockClear();
 	prompts.clear();
 	for (const mock of [endpointReader, keepPrompt]) mock.mockClear();
 	isOurs.mockReset();
@@ -408,6 +417,64 @@ it('a server that the browser would ask about first is left until somebody wants
 	const engine = await started();
 	expect(servedAt).not.toHaveBeenCalled();
 	expect([engine.phase, engine.told]).toEqual(['off', 'off']);
+});
+
+describe('Claude', () => {
+	it('reads with the person’s key, and what was chosen before it is chosen again after it', async () => {
+		const engine = await started();
+		expect(await engine.connectClaude('secret')).toBeNull();
+		expect([engine.id, engine.phase, engine.gives]).toEqual(['claude', 'ready', 'blocks']);
+		expect(engine.recordName).toBe('claude-opus-5-6');
+		expect(remembered).toMatchObject({ claudeKey: 'secret', engine: 'endpoint' });
+		engine.leaveClaude();
+		expect([engine.id, engine.phase]).toEqual(['endpoint', 'off']);
+		expect(remembered.claudeKey).toBeNull();
+	});
+
+	it('leaves what reads in its place where Anthropic does not take the key', async () => {
+		const engine = await started();
+		const { EndpointError } = await import('@ra-atr/reading');
+		tryClaude.mockRejectedValue(new EndpointError('claudeKey'));
+		expect(await engine.connectClaude('wrong')).toBe('claudeKey');
+		expect([engine.id, engine.phase]).toEqual(['endpoint', 'ready']);
+		expect(remembered.claudeKey).toBeNull();
+	});
+
+	it('is there again when the app is loaded anew on the same visit', async () => {
+		remembered.claudeKey = 'secret';
+		const engine = await started();
+		expect([engine.id, engine.phase]).toEqual(['claude', 'ready']);
+		expect(claudeReader).toHaveBeenCalledWith(
+			expect.objectContaining({ key: 'secret' }),
+			expect.anything(),
+		);
+	});
+
+	it('gives way to a model on this computer, and its key is forgotten', async () => {
+		const engine = await started();
+		await engine.connectClaude('secret');
+		engine.select('page-reader');
+		expect(engine.id).toBe('page-reader');
+		expect(remembered.claudeKey).toBeNull();
+	});
+
+	it('counts what its pages have cost', async () => {
+		const engine = await started();
+		await engine.connectClaude('secret');
+		const { onused } = claudeReader.mock.lastCall![0];
+		onused({ input: 5000, output: 1500 });
+		onused({ input: 5000, output: 1500 });
+		expect(engine.spent.pages).toBe(2);
+		expect(engine.spent.dollars).toBeCloseTo(0.1);
+	});
+
+	it('puts nothing of its key in the app’s notes', async () => {
+		const engine = await started();
+		const notes = await notesOf();
+		await engine.connectClaude('a-secret-key');
+		expect(notes).not.toHaveLength(0);
+		expect(JSON.stringify(notes)).not.toContain('a-secret-key');
+	});
 });
 
 describe('a model on this computer', () => {

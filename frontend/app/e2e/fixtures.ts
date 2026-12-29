@@ -16,7 +16,9 @@ const OF_THE_NETWORK = /Failed to load resource|Cross-Origin Request Blocked/;
  * In every test the browser finds no fault in the app, and the app asks nobody but its own site, this computer, and
  * Hugging Face for its models.
  */
-export const test = base.extend<{ server: ModelServer }>({
+export const test = base.extend<{ server: ModelServer; mayAsk: string[] }>({
+	/** Whom else a test lets the app ask. */
+	mayAsk: [[], { option: true }],
 	// WebKit keeps no files in a window that forgets everything when it is closed. A person's own does not forget.
 	context: async ({ context, playwright, browserName }, use) => {
 		if (browserName !== 'webkit') return use(context);
@@ -24,7 +26,7 @@ export const test = base.extend<{ server: ModelServer }>({
 		await use(own);
 		await own.close();
 	},
-	page: async ({ page, baseURL }, use) => {
+	page: async ({ page, baseURL, mayAsk }, use) => {
 		const own = new URL(baseURL!).origin;
 		const faults: string[] = [];
 		page.on('pageerror', (error) => faults.push(error.stack ?? String(error)));
@@ -35,7 +37,8 @@ export const test = base.extend<{ server: ModelServer }>({
 		});
 		page.on('request', (request) => {
 			const { protocol, origin, hostname } = new URL(request.url());
-			const isKnown = [own, 'https://huggingface.co'].includes(origin) || hostname === '127.0.0.1';
+			const known = [own, 'https://huggingface.co', ...mayAsk];
+			const isKnown = known.includes(origin) || hostname === '127.0.0.1';
 			if (protocol.startsWith('http') && !isKnown) {
 				faults.push(`Asked for ${request.url()}`);
 			}

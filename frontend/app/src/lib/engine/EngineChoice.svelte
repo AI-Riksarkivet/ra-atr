@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The choice of what reads: a model that runs in this browser, by the pages that it was made for, each with what it
-	// takes on this computer; or a server with a graphics card of the person's own.
+	// takes on this computer; or a server with a graphics card of the person's own; or Claude.
 	import { Badge } from '@ui-kit/core/badge';
 	import { StatusMark } from '@ui-kit/core/status-mark';
 	import * as ToggleGroup from '@ui-kit/core/toggle-group';
@@ -10,6 +10,7 @@
 	import { megabytes } from '#lib/amounts.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
+	import Claude from './Claude.svelte';
 	import { engine } from './engine.svelte.ts';
 	import { ENGINES_BY_KIND, type BrowserEngine } from './engines.ts';
 	import EngineState from './EngineState.svelte';
@@ -38,8 +39,10 @@
 	const locale = $derived(getLocale());
 	const { computer } = $derived(engine);
 
-	/** Which half is on show: the one that reads, until the person looks at the other. */
-	let where = $derived(engine.model ? 'here' : 'server');
+	/** Which part is on show: the one that reads, until the person looks at another. */
+	let where = $derived<'here' | 'server' | 'claude'>(
+		engine.model ? 'here' : engine.id === 'claude' ? 'claude' : 'server',
+	);
 
 	/** Pages that wait for a server which is away do not wait for it any longer. */
 	function choose({ id }: BrowserEngine): void {
@@ -53,14 +56,17 @@
 		<ToggleGroup.Root bind:value={where} label={t('engine.where')}>
 			<ToggleGroup.Item value="here">{t('engine.where.here')}</ToggleGroup.Item>
 			<ToggleGroup.Item value="server">{t('engine.where.server')}</ToggleGroup.Item>
+			<ToggleGroup.Item value="claude">{t('engine.where.claude')}</ToggleGroup.Item>
 		</ToggleGroup.Root>
 		<p class="text-muted-foreground text-sm">
-			{t(where === 'here' ? 'engine.where.here.about' : 'engine.where.server.about')}
+			{t(`engine.where.${where}.about`)}
 		</p>
 	</div>
 
 	{#if where === 'server'}
 		<OwnServer />
+	{:else if where === 'claude'}
+		<Claude />
 	{:else}
 		<fieldset class="flex min-w-0 flex-col gap-4">
 			<legend class="sr-only">{t('engine.title')}</legend>

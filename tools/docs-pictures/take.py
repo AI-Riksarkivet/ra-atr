@@ -1094,6 +1094,17 @@ def read_with(camera: Camera) -> None:
     show_models(camera, "card", 900)
 
 
+@shot()
+def claude(camera: Camera) -> None:
+    # High enough for all of it: in a lower window the title goes out of sight.
+    camera.page.set_viewport_size({**WINDOW, "height": 860})
+    camera.volumes()
+    camera.click("header button[data-engine]")
+    camera.page.get_by_role("radio", name="With Claude").click()
+    camera.settle()
+    camera.dialog()
+
+
 @shot(needs=("server",))
 def server(camera: Camera) -> None:
     # High enough for the message too: in a lower window the title goes out of sight.

@@ -15,10 +15,10 @@ import { forgetPack, howMuchOfPack, type HowMuch } from '#lib/reader/pack-files.
 
 /**
  * `server`: this project's GPU server; `endpoint`: any server with the page reader's model behind the OpenAI API;
- * `model-server`: any server that speaks the model protocol.
+ * `model-server`: any server that speaks the model protocol; `claude`: Anthropic, with a key of the person's own.
  */
 export type BrowserEngineId = PageModelId | ModelProfileId;
-export type EngineId = BrowserEngineId | 'server' | 'endpoint' | 'model-server';
+export type EngineId = BrowserEngineId | 'server' | 'endpoint' | 'model-server' | 'claude';
 
 export interface BrowserEngine {
 	id: BrowserEngineId;

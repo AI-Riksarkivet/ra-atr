@@ -90,6 +90,8 @@ const TROUBLES: Readonly<Record<Trouble, true>> = {
 	key: true,
 	busy: true,
 	answer: true,
+	claudeKey: true,
+	claudeAway: true,
 	graphics: true,
 	memory: true,
 	unfit: true,

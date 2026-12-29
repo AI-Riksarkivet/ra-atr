@@ -74,7 +74,7 @@ An engine gives one of two things, and the rest of the app is told which (`engin
 |---|---|---|
 | Read by | the line models: regions, then lines, then the text of each line | a page reader: the whole page at once |
 | In the browser | Swedish Lion, Tridis, MiniCPM-OCR | Swemotron-HTR and Nemotron |
-| On a server | one that speaks the workbench's model protocol (`model-protocol.ts` in `@ra-atr/reading`), or this project's own GPU server (`gpu-client.ts`) | one with OpenAI's API and a model that reads pictures (`endpoint.ts` in `@ra-atr/reading`) |
+| On a server | one that speaks the workbench's model protocol (`model-protocol.ts` in `@ra-atr/reading`), or this project's own GPU server (`gpu-client.ts`) | one with OpenAI's API and a model that reads pictures (`endpoint.ts` in `@ra-atr/reading`); or Anthropic (`claude.ts` there) |
 | Places | a box for every line | a box and a kind for every region; from some models on a server not even that |
 
 What asks a server is in `@ra-atr/reading`, which knows nothing of a window: a program without one can read pages with it
@@ -84,6 +84,9 @@ too.
   the model in a worker of its own (`reader/ahead.ts`). At most two are held ready, as each takes about 30 MB.
 - **A server with a page reader gets four pages at once** (`engine.atOnce`), because most of the time there is waiting. Each
   time that it answers that it is busy it gets one fewer.
+- **Claude is asked through Anthropic's own library**, which is loaded when somebody chooses Claude and not before. The key
+  is kept in `sessionStorage`, so that it goes with the window, and is sent to nobody else. Claude gives places in pixels
+  of the picture that it sees, so the picture is made small enough before it is sent.
 - **Text is not lost to a reading.** What stands on a page stays until the new text is there. A whole page that is read again
   keeps its former text as a version. A region or a line leaves none, so the app asks first if a person has corrected
   something there (`workspace/read.ts`, which every button that reads goes through).

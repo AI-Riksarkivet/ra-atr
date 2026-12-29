@@ -1,8 +1,8 @@
 # Choose What Reads
 
 Each model has learnt to read one kind of page, so take the one that fits yours. The button at the top right names the
-model that reads and what it runs on, **WebGPU** (your graphics card), **Processor** or **Server**, and opens the
-choice. While a page is being read, no other model can be chosen: wait until it is done, or press **Stop the reading**
+model that reads and what it runs on, **WebGPU** (your graphics card), **Processor**, **Server** or **Anthropic**, and
+opens the choice. While a page is being read, no other model can be chosen: wait until it is done, or press **Stop the reading**
 there.
 
 ![The window "Read with". Under "Swedish handwriting", "Printed and typed pages" and "Medieval manuscripts" stand the models, each with the time for a page, the size of the download, and a link](../images/read-with.webp){ width="712" height="832" loading=lazy }
@@ -38,6 +38,32 @@ in [two letters](readings.md) it got 9.4 % of the characters wrong, and Swemotro
 
 If you have a card and the browser does not use it, see [On Your Graphics Card](../getting-started/webgpu.md). To let
 another computer read, see [A Server That Reads](../getting-started/server.md).
+
+## Read with Claude
+
+Claude is a general model that Anthropic runs on its own computers. It needs neither a graphics card nor a server of
+yours, but it costs money, and your pages leave the computer. We have not tried how well it reads old handwriting, so
+begin with one page and [compare it](compare.md) with what Swemotron-HTR reads.
+
+1. Get an API key in the [Claude Console](https://platform.claude.com/settings/keys). You need an account there with
+   credit on it. A subscription to the Claude app is something else, and does not give you one.
+2. Press the button at the top right and choose **With Claude**.
+3. Paste the key and press **Read with Claude**.
+4. Read a page as always.
+
+![The window "Read with", with "With Claude" chosen. Three points say that the picture of each page goes to Anthropic, that it is kept there for 30 days, and that a page costs about 5 US cents. Below them the field for the API key and the button "Read with Claude"](../images/claude.webp){ width="712" height="797" loading=lazy }
+/// caption
+What leaves the computer and what a page costs is said before you give the key
+///
+
+- **What is sent:** the picture of each page that you have read, straight from your computer to Anthropic. The rest of the
+  volume stays with you. Only read pages that you may send there.
+- **What it costs:** about 5 US cents for a page, reckoned from Anthropic's prices and not measured. A page with much text
+  costs more. After each page the window says what your pages have cost on this visit.
+- **Your key** is kept until you close the window or press **Disconnect**. The next time ra-atr starts with the model that
+  you had before, so no page goes to Anthropic unless you choose it again.
+- **Words** and **Attention** cannot be chosen, because Claude does not say where a word stands. It does say where each
+  region stands. Look at the boxes before you rely on them.
 
 ## What a model takes of your computer
 

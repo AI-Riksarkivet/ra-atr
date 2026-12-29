@@ -27,11 +27,13 @@
 	let connecting = $state(false);
 	let problem = $state<EndpointProblem | null>(null);
 
-	const connected = $derived(!engine.model && engine.phase === 'ready');
-	const isAway = $derived(!engine.model && engine.phase === 'away');
+	/** A server is chosen, and neither a model on this computer nor Claude. */
+	const isChosen = $derived(!engine.model && engine.id !== 'claude');
+	const connected = $derived(isChosen && engine.phase === 'ready');
+	const isAway = $derived(isChosen && engine.phase === 'away');
 	/** What is wrong with the server that was just tried, or else with the one that read until now. */
 	const failure = $derived<Failure | null>(
-		problem ? { trouble: problem, detail: '' } : engine.model || isAway ? null : engine.failure,
+		problem ? { trouble: problem, detail: '' } : !isChosen || isAway ? null : engine.failure,
 	);
 	const mayWantKey = () => ['key', 'closed', 'unreachable'].includes(failure?.trouble ?? '');
 	/** Most servers want none, so it is asked for when one says so, or may want to. */

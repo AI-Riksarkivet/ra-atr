@@ -60,6 +60,7 @@ const SERVERS: Partial<Record<EngineId, string>> = {
 	server: 'the project’s own GPU server',
 	endpoint: 'a server with a page reader (OpenAI’s API)',
 	'model-server': 'a server with the model protocol',
+	claude: 'Claude, at Anthropic',
 };
 
 const PLACES: Readonly<Record<Place, string>> = {

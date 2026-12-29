@@ -1,3 +1,4 @@
+export { CLAUDE, claudeReader, costOf, tryClaude, type Used } from './claude.ts';
 export { boxToPixels, splitBlocks, type About, type Block, type Finish } from './answer.ts';
 export {
 	ArchiveError,

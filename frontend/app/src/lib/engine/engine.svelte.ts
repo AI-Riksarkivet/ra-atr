@@ -7,18 +7,23 @@ import { isTauri } from '@tauri-apps/api/core';
 import {
 	askLeave,
 	asksFirst,
+	CLAUDE,
+	claudeReader,
+	costOf,
 	EndpointError,
 	endpointReader,
 	mannerOf,
 	protocolReader,
 	readerAmong,
 	servedAt,
+	tryClaude,
 	wordsFor,
 	type EndpointProblem,
 	type EndpointReader,
 	type OwnPrompt,
 	type ProtocolReader,
 	type ServedModel,
+	type Used,
 	type Words,
 } from '@ra-atr/reading';
 import { getLocale, t } from '#lib/i18n.svelte.ts';
@@ -101,12 +106,14 @@ const OUTSIDE: ReadonlySet<string> = new Set<EndpointProblem | Trouble>([
 	'key',
 	'busy',
 	'answer',
+	'claudeKey',
+	'claudeAway',
 	'graphics',
 	'network',
 ]);
 
 /** What passes by itself: nobody has to change anything before it is tried again. */
-const PASSES: ReadonlySet<Trouble> = new Set(['unreachable', 'busy', 'network']);
+const PASSES: ReadonlySet<Trouble> = new Set(['unreachable', 'busy', 'claudeAway', 'network']);
 /** And what does with a server that has let the app in before: something in front of it answers while it is gone. */
 const STANDS_IN: ReadonlySet<Trouble> = new Set(['closed', 'answer']);
 
@@ -126,7 +133,7 @@ class Engine {
 		},
 	});
 
-	id = $state<EngineId>(remembered.engine ?? 'page-reader');
+	id = $state<EngineId>(remembered.claudeKey ? 'claude' : (remembered.engine ?? 'page-reader'));
 	phase = $state<EnginePhase>('off');
 	/** Why it cannot read, while `failed` or `away`. */
 	failure = $state.raw<Failure | null>(null);
@@ -155,6 +162,12 @@ class Engine {
 	 * know no words but their own, and for every other engine.
 	 */
 	asked = $state.raw<Asked | null>(null);
+
+	/** The pages that Claude has read to the end on this visit, and what they cost by Anthropic's prices, in dollars. */
+	spent = $state.raw({ pages: 0, dollars: 0 });
+
+	/** For a browser that keeps nothing, not even for the visit. */
+	#claudeKey = remembered.claudeKey ?? '';
 
 	/** What reads on a server that has OpenAI's API. */
 	#endpoint: EndpointReader | null = null;
@@ -194,10 +207,11 @@ class Engine {
 	);
 	/** Blocks in reading order, or lines with their places. */
 	readonly gives: 'blocks' | 'lines' = $derived(
-		this.model?.gives ?? (this.id === 'endpoint' ? 'blocks' : 'lines'),
+		this.model?.gives ?? (this.id === 'endpoint' || this.id === 'claude' ? 'blocks' : 'lines'),
 	);
 	readonly name: string = $derived(
-		this.model?.name[getLocale()] ?? (this.connection?.name || t('engine.server')),
+		this.model?.name[getLocale()] ??
+			(this.id === 'claude' ? CLAUDE.name : this.connection?.name || t('engine.server')),
 	);
 	/**
 	 * The name for the record of what it reads, in exports: one by which others find the model, or the one that the server
@@ -206,6 +220,7 @@ class Engine {
 	readonly recordName: string = $derived(
 		PAGE_MODELS[this.id as PageModelId]?.repo ??
 			this.model?.name.en ??
+			(this.id === 'claude' ? CLAUDE.model : undefined) ??
 			[(this.id === 'endpoint' && this.connection?.model) || this.name, this.served?.version]
 				.filter(Boolean)
 				.join(' '),
@@ -230,7 +245,7 @@ class Engine {
 		this.computer = await thisComputer();
 		if (!this.model) {
 			// A question from the browser is for when the person has asked for something.
-			if (await asksFirst(this.connection?.address ?? '')) return;
+			if (this.id !== 'claude' && (await asksFirst(this.connection?.address ?? ''))) return;
 			this.#unasked = true;
 			await this.#begin();
 		} else if (!remembered.engine) await this.#findLocalServer();
@@ -244,6 +259,7 @@ class Engine {
 		this.unload();
 		this.id = id;
 		remembered.engine = id;
+		remembered.claudeKey = null;
 	}
 
 	get #reads(): boolean {
@@ -286,6 +302,11 @@ class Engine {
 	/** What is in the way of it, with what was thrown; null where it reads, or was given up. */
 	async #tryToLoad(): Promise<{ failure: Failure; error?: unknown } | null> {
 		const { model } = this;
+		if (this.id === 'claude') {
+			if (this.phase !== 'away') this.phase = 'loading';
+			const problem = await this.#connectClaude(this.#claudeKey, this.#holds);
+			return problem && { failure: { trouble: problem, detail: '' } };
+		}
 		if (!model) {
 			const { address = '', key, model: name } = this.connection ?? {};
 			if (this.phase !== 'away') this.phase = 'loading';
@@ -449,7 +470,44 @@ class Engine {
 		if (problem) return problem;
 		remembered.engine = this.id;
 		remembered.connection = this.connection;
+		remembered.claudeKey = null;
 		return null;
+	}
+
+	/**
+	 * Have Claude read from now on, with this key of the person's own. Null when it does, or when something else was
+	 * chosen before Anthropic answered; else what is in the way, and what was chosen stays.
+	 */
+	connectClaude(key: string): Promise<EndpointProblem | null> {
+		return this.#connectClaude(key, ++this.#choices);
+	}
+
+	async #connectClaude(key: string, choice: number): Promise<EndpointProblem | null> {
+		const problem = await tryClaude(key).then(
+			() => null,
+			(error: unknown) => (error instanceof EndpointError ? error.problem : ('answer' as const)),
+		);
+		if (choice < this.#holds) return null;
+		if (problem) return problem;
+		this.#holds = choice;
+		this.letGo();
+		this.id = 'claude';
+		this.#claudeKey = remembered.claudeKey = key;
+		const onused = (used: Used) => {
+			const { pages, dollars } = this.spent;
+			this.spent = { pages: pages + 1, dollars: dollars + costOf(used) };
+		};
+		this.blocks.remote = claudeReader({ key, onused }, pictures);
+		this.#serves();
+		return null;
+	}
+
+	/** Claude reads no more, and its key is forgotten: what was chosen before it is chosen again. */
+	leaveClaude(): void {
+		this.unload();
+		this.#claudeKey = '';
+		remembered.claudeKey = null;
+		this.id = remembered.engine ?? 'page-reader';
 	}
 
 	async #connect(

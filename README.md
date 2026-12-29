@@ -27,6 +27,7 @@ Archives.
 
 - **Reads in the browser** — the page never leaves the computer: on its graphics card (WebGPU), or on its processor (WebAssembly)
 - **Or on your own server** — connect a server with a graphics card: [one that serves Swemotron-HTR or Nemotron](https://AI-Riksarkivet.github.io/ra-atr/getting-started/server/) or [another model that reads pictures](https://AI-Riksarkivet.github.io/ra-atr/getting-started/other-models/) behind OpenAI's API, as vLLM, llama.cpp and Ollama do, or one that speaks the [workbench's model protocol](https://github.com/AI-Riksarkivet/workbench/blob/main/docs/model-protocol.md)
+- **Or with Claude** — with an API key of your own, for whoever has neither a graphics card nor a server; what leaves the computer and what a page costs is said first
 - **Handwriting and print** — Swemotron-HTR for Swedish handwriting and Nemotron for print read a whole page at once, with headings and tables; line models where every line's place counts
 - **Whole volumes** — pictures, PDFs, TIFFs or a folder of them from the computer, or a volume from Riksarkivet by its reference code or image ID; a gallery of its pages shows what is read, and searches all of it; a volume saved as one file opens on another computer with its corrections
 - **Openings become pages** — an opening is cut at its gutter, a page on its side is turned, and covers are left out, by itself or by hand

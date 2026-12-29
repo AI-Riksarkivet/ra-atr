@@ -20,6 +20,7 @@ const ADDRESS = 'ra-atr-gpu-server-url';
 const MODEL = 'ra-atr-endpoint-model';
 const KEY = 'ra-atr-endpoint-key';
 const PROMPTS = 'ra-atr-prompts';
+const CLAUDE_KEY = 'ra-atr-claude-key';
 
 const SERVERS: readonly EngineId[] = ['server', 'endpoint', 'model-server'];
 
@@ -73,6 +74,16 @@ export const remembered = {
 	},
 	set engine(id: EngineId | null) {
 		keep(ENGINE, id ?? undefined);
+	},
+	/**
+	 * The person's key at Anthropic, while Claude reads. It goes with the visit, and Claude with it: on the next one no
+	 * page is sent there before somebody says so again.
+	 */
+	get claudeKey(): string | null {
+		return recall(CLAUDE_KEY, thisVisit);
+	},
+	set claudeKey(key: string | null) {
+		keep(CLAUDE_KEY, key ?? undefined, thisVisit);
 	},
 	get connection(): Connection | null {
 		const address = recall(ADDRESS) ?? DEFAULT_GPU_SERVER;
