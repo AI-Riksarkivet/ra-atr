@@ -4,6 +4,7 @@
  */
 import {
 	areSeen,
+	boundsOf,
 	cellOfWords,
 	certaintyOf,
 	certaintyOver,
@@ -584,6 +585,14 @@ export class TextView {
 		const from = cells.indexOf(chosenCell.cell);
 		return on(chosenCell.line, from < 0 ? null : [from, cells.lastIndexOf(chosenCell.cell) + 1]);
 	});
+
+	/** Round them on the page, where they are more than the one word that is chosen: a frame in each line. */
+	readonly markedPlaces: readonly Rect[] = $derived.by(() =>
+		this.marked.flatMap(({ line, words: [from, to] }) => {
+			const places = to - from > 1 && line.placed ? (line.words ?? []).slice(from, to) : [];
+			return boundsOf(places.map(({ bbox }) => bbox).filter(({ w }) => w > 0)) ?? [];
+		}),
+	);
 
 	/** What they say; '' for none. */
 	readonly markedText: string = $derived.by(() =>

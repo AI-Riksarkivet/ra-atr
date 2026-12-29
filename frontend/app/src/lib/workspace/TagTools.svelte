@@ -194,7 +194,9 @@
 			>
 		{/if}
 	</div>
-	<div class="flex min-h-7 items-center gap-2">
+	<!-- As high with a word as with the hint, whose two lines it takes the place of: the text below must not move while
+	     somebody draws over it. -->
+	<div class="flex min-h-8 items-center gap-2">
 		<p class="text-muted-foreground min-w-0 flex-1" aria-live="polite" data-tag-words>
 			{#if words}<span class="text-foreground line-clamp-1 break-all"
 					>{t('prompt.quote', { words })}</span
@@ -243,7 +245,11 @@
 			<p class="min-w-0 flex-1" role="status">{amountOf('tags.suggest', left)}</p>
 			<Button
 				size="sm"
-				onclick={() => leadingOn(() => onfollow(view.toSuggestion(0)))}
+				onclick={() => {
+					// The answers need less room than what was asked, and there are many of them to go through.
+					tall = undefined;
+					void leadingOn(() => onfollow(view.toSuggestion(0)));
+				}}
 				data-action="suggestions-begin">{t('tags.suggest.begin')}</Button
 			>
 			{@render all()}

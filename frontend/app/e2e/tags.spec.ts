@@ -28,7 +28,11 @@ test('words are tagged with the mouse, are listed for the volume, and stand in t
 }) => {
 	await openExample(page, 1);
 	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	const place = await word(page, 0, 0).boundingBox();
 	await word(page, 0, 0).click();
+	await expect(tools(page)).toContainText('“Mommouth”');
+	// The word has taken the hint's place, and the text has not moved under the pointer for it.
+	expect(await word(page, 0, 0).boundingBox()).toEqual(place);
 	await tools(page).getByRole('button', { name: 'Place' }).click();
 	await expect(tools(page).getByRole('button', { name: 'Place' })).toHaveAttribute(
 		'aria-pressed',

@@ -385,7 +385,7 @@
 				look={markLook}
 				wording={stageWording()}
 				nameOf={blockName}
-				marked={reading.pendingOn(page)}
+				marked={[...reading.pendingOn(page), ...(look.tagsOpen ? view.markedPlaces : [])]}
 				only={marks.length > 0 ? view.only : null}
 				found={largeTable.isOn && view.isCompared ? [] : view.found}
 				looked={look.marks.length > 0 ? reading.lookedOn(page) : []}

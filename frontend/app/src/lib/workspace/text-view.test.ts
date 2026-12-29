@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { boundsOf } from '@ra-atr/document';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PageFocus } from '@ra-atr/page-viewer';
 import { contentOf, type Content } from '#lib/library/content.ts';
@@ -1178,6 +1179,8 @@ describe('the words that are to be tagged', () => {
 	it('are the word that is chosen', () => {
 		view.choose({ group: 'text', line: 2, word: { line: 2, word: 0 } });
 		expect(view.markedText).toBe('Anno');
+		// The page shows by itself which word is chosen.
+		expect(view.markedPlaces).toEqual([]);
 		view.tagAs('date');
 		expect(tags(2)).toEqual([{ kind: 'date', from: 0, to: 1 }]);
 		expect([view.isTagged('date'), view.isTagged('place')]).toEqual([true, false]);
@@ -1187,6 +1190,9 @@ describe('the words that are to be tagged', () => {
 		view.choose({ group: 'text', line: 2 });
 		view.drawn = [{ line: 2, range: [6, 24] }];
 		expect(view.markedText).toBe('1750 den 14 Januarii');
+		expect(view.markedPlaces).toEqual([
+			boundsOf(page.lines[1].words!.slice(1, 5).map((w) => w.bbox)),
+		]);
 		view.tagAs('date');
 		view.drawn = [];
 		view.choose({ group: 'text', line: 2, word: { line: 2, word: 4 } });
