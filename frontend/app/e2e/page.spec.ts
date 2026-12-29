@@ -66,11 +66,16 @@ test('a notice leaves the buttons of a window free', async ({ page }) => {
 	await openExample(page, 1);
 	const notice = page.getByRole('region', { name: /^Notices/ }).getByRole('listitem');
 	/**
-	 * Not pressed: it only waits until it has come to rest and nothing lies over it. With the pointer over it a notice
-	 * stays, which else can be gone before a busy computer has drawn it at rest.
+	 * It comes in from below, and is measured once it is there. With the pointer over it a notice stays, which else can be
+	 * gone before a busy computer has drawn it at its place. It is not pressed, only looked whether it could be.
 	 */
 	const hasCome = async () => {
 		await notice.dispatchEvent('mousemove');
+		await expect(notice).toHaveAttribute('data-mounted', 'true');
+		// WebKit lists an animation that is finished until it draws again.
+		const moves = (it: HTMLElement) =>
+			it.getAnimations().some(({ playState }) => playState !== 'finished');
+		await expect.poll(() => notice.evaluate(moves)).toBe(false);
 		await notice.click({ trial: true });
 	};
 
