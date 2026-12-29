@@ -18,14 +18,12 @@ RA-415.
 
 As of 29 December 2026.
 
-**Being done now:** the whole app is gone through once more, in windows of other sizes, in both languages and with
-volumes of a person's own. What that finds is mended first.
-
-**After it:** the features, in this order.
+**Being done now:** the first of the features below, lines that can be written, split and joined. The rest follow in this
+order.
 
 | | What | Status |
 |---|---|---|
-| 1 | [Lines that can be written, split and joined](#1-lines-that-can-be-written-split-and-joined-ra-130) | Not begun |
+| 1 | [Lines that can be written, split and joined](#1-lines-that-can-be-written-split-and-joined-ra-130) | Being done |
 | 2 | [The kind of a region, and the order of reading](#2-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Not begun |
 | 3 | [The next unsure line in the whole volume](#3-the-next-unsure-line-in-the-whole-volume-ra-103) | Not begun |
 | 4 | [Claude as a reader](#4-claude-as-a-reader-ra-164) | Not begun |
@@ -36,10 +34,14 @@ volumes of a person's own. What that finds is mended first.
 | 9 | [Pictures of other libraries](#9-pictures-of-other-libraries-ra-131) | Not begun |
 | 10 | [A volume as a website](#10-a-volume-as-a-website-ra-173) | Not begun |
 
-Nothing under [Later](#later) has been begun. None of the ten waits for a [decision](#decisions).
+Nothing under [Later](#later) has been begun, and none of the ten waits for a [decision](#decisions).
 
 **Finished lately** (26 to 29 December):
 
+- The whole app was gone through once more, in windows of several sizes, in both languages, in the desktop window and with
+  volumes of a person's own. A volume of a few scans now fills the gallery with large pictures. A volume is named after
+  its numbered files: "Släkten 01–06". Notices no longer lie over the buttons of an open window. In the desktop window
+  the menus over a page open again, and the last lines of a region are not cut off beside a narrow text.
 - At every change the built app is used as a person uses it: the tour, corrections, drawn frames, comparing, saving in
   every format, the gallery with the keyboard alone, and windows of three sizes. This runs in Chromium with WebGPU and
   without, in Firefox and in WebKit. Two faults that it found are mended: several files chosen together were opened in
@@ -86,8 +88,8 @@ Nothing under [Later](#later) has been begun. None of the ten waits for a [decis
 
 ## Next
 
-First what makes the app safe to rely on (1), then what everybody needs who works through a volume (2 to 4), then new
-uses for what is read (5 to 7), and what saves time or reaches more pictures and people (8 to 11).
+First what everybody needs who works through a volume (1 to 3), then new uses for what is read (4 to 6), and what saves
+time or reaches more pictures and people (7 to 10).
 
 ### 1. Lines that can be written, split and joined (RA-130)
 
