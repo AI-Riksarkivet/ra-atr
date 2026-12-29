@@ -2583,7 +2583,7 @@ request without it. So the app's address keeps it (<code>private-space.ts</code>
 </tr>
 <tr>
 <td><code>/search</code></td>
-<td>A search through all volumes, the pages that fit best first</td>
+<td>A search through all volumes, the pages that fit best first, and beside them the picture of the chosen one</td>
 </tr>
 <tr>
 <td><code>/catalogue</code></td>
@@ -2598,7 +2598,7 @@ request without it. So the app's address keeps it (<code>private-space.ts</code>
 <li><code>i18n.svelte.ts</code> holds every text in English and Swedish. A text that lacks one of them does not compile.</li>
 <li><code>library/examples.ts</code> is the volume that a first visit finds. <code>static/examples/examples.json</code> says what each page is and
   what to try on it, and <code>tools/sample-reading/README.md</code> how to add one.</li>
-<li><code>tour/</code> is "Show me round", on the first of these pages. <code>round.svelte.ts</code> holds its steps, each with what counts as done.
+<li><code>tour/</code> is "Take a tour", on the first of these pages. <code>round.svelte.ts</code> holds its steps, each with what counts as done.
   All but the button is fetched when somebody presses it. The box finds its place beside the text by CSS alone (anchor
   positioning), and stands in the corner where a browser does not know that or the text leaves no room.</li>
 </ul>
