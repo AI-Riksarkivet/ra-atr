@@ -880,6 +880,23 @@ def region(camera: Camera) -> None:
     camera.window()
 
 
+def from_menu(camera: Camera, region: int, *entries: str) -> None:
+    """Opens the menu of a region in the text, and goes to an entry, or by that to one of the menu beside it."""
+    camera.page.locator("[data-text-list]").get_by_role("button", name=f"More for {region} ").click()
+    for entry in entries:
+        camera.page.locator("[role=menu] [role^=menuitem]", has_text=entry).hover()
+        camera.page.wait_for_timeout(800)
+
+
+@shot()
+def kind(camera: Camera) -> None:
+    """The note in the margin, which the model took for plain text, and the kinds that it can be given."""
+    camera.example("2-right")
+    camera.click("[data-testid=block-chips] button >> nth=1")
+    from_menu(camera, 2, "Kind of region", "Marginal note")
+    camera.window()
+
+
 @shot()
 def read_part(camera: Camera) -> None:
     """The region tool, and a frame that is being drawn with it round the first lines of a letter."""
@@ -939,6 +956,14 @@ def table(camera: Camera) -> None:
     read_in_print(camera, "start/own-pages", "5-watch-it-read", format="A5")
     camera.page.locator("[data-cell]", has_text="1 to 2 minutes").hover()
     camera.page.wait_for_timeout(1200)
+    camera.window()
+
+
+@shot(needs=("models", "card"))
+def order(camera: Camera) -> None:
+    """The same page: the model writes the table after the paragraph that stands below it."""
+    read_in_print(camera, "start/own-pages", "5-watch-it-read", format="A5")
+    from_menu(camera, 4, "Earlier in the text")
     camera.window()
 
 

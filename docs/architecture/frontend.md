@@ -52,7 +52,9 @@ flowchart LR
 - **`library/edits.svelte.ts`** makes a person's changes and takes them back. Plain functions beside it say what becomes of
   a line's words, their places and their certainty when it is corrected (`changed-lines.ts`), divided or joined
   (`line-parts.ts`). While a page is read again, its former text is held beside the new one, and comes back with its
-  corrections if the reading fails.
+  corrections if the reading fails. The order of a page's regions (`page.groups`) is the order in which they are read, and
+  that of all files. If a person has said what a region is, it says so (`kindByHand`), and a model that reads the region
+  again does not change it.
 - **`library/versions.ts`** knows the other texts of a page. The page's record lists them, and each text is fetched when it
   is compared or used.
 - **`engine/reading.svelte.ts`** is the queue. It takes what a person asks for (a page, a volume, a drawn region) and gives

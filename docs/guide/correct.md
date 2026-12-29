@@ -37,8 +37,8 @@ Once you have saved a new line, ra-atr looks for its words on the page, so that 
 It may miss some that are squeezed in between two lines.
 
 If the line is missing at the end of a region, or the region has no text at all, choose **Write a line** in the region's
-menu. If you have the text already, paste it: each line of it becomes a line of its own. For the rows of a table there are
-[tools of their own](tables.md#put-rows-and-columns-in-order).
+menu (:lucide-ellipsis-vertical:). If you have the text already, paste it: each line of it becomes a line of its own. For
+the rows of a table there are [tools of their own](tables.md#put-rows-and-columns-in-order).
 
 ## Go to the lines that the model was unsure of
 
@@ -68,11 +68,11 @@ not send it, and then it is not known.
 
 ## Regions that are not right
 
-Click on a region's name in the picture, and it gets a frame. Pull an edge or a corner to resize it. The small bar at the
-frame moves it, reads it again in its new place, or removes it. With the keyboard, choose **Move or resize** in the
-region's menu in the text.
+Click on a region's name in the picture, and it gets a frame. Pull an edge or a corner to resize it. With the small bar at
+the frame you move it, say what it is, read it again in its new place, or remove it. With the keyboard, choose **Move or
+resize** in the region's menu in the text.
 
-![A small region in the margin of a page has a blue frame with eight grips, and a bar with three buttons](../images/region.webp){ width="1080" height="680" loading=lazy }
+![A small region in the margin of a page has a blue frame with eight grips. Above it a small bar with its name and four buttons](../images/region.webp){ width="1080" height="680" loading=lazy }
 /// caption
 The note in the margin is a region of its own. Its frame is open to be changed
 ///
@@ -80,3 +80,32 @@ The note in the margin is a region of its own. Its frame is open to be changed
 ++delete++ removes what is chosen: a region, a line, or what stands in a cell. Undo brings it back.
 
 A line that a line model has found has a frame of its own, and can be changed in the same way.
+
+## What a region is, and what is read first
+
+A model says of each region what it is, such as a heading, a text or a table, and it numbers them in the order in which
+they are read. Now and then it is wrong about the one or the other. You put both right in the region's menu
+(:lucide-ellipsis-vertical:) in the text.
+
+**Kind of region** says what it is. The files that you export follow: in Word, a heading becomes a heading, a caption
+stands in italics, and a note in the margin in smaller letters.
+
+![A page of a police report with a note in its margin. The menu of that region is open, and beside "Kind of region" a list with sixteen kinds. "Text" is chosen, and the pointer is on "Marginal note"](../images/kind.webp){ width="1080" height="680" loading=lazy }
+/// caption
+The model took the note in the margin for plain text. **Marginal note** says what it is
+///
+
+**Earlier in the text** and **Later in the text** move the region by one place. The numbers on the page show the order.
+The text is shown, copied and exported in that order.
+
+![A printed page. The table in its middle has number 4, and the paragraph below it number 3. The table's menu is open, and the pointer is on "Earlier in the text"](../images/order.webp){ width="1080" height="680" loading=lazy }
+/// caption
+The model wrote the table (4) after the paragraph that stands below it (3). One press on **Earlier in the text** puts it
+where it belongs
+///
+
+The keys do it too: ++alt+arrow-up++ and ++alt+arrow-down++ move the chosen region. If you have chosen a line, they move
+that line within its region.
+
+If you read a region again, it keeps the kind that you have given it, unless the model finds a table there, or several
+regions.

@@ -19,6 +19,7 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++plus++ ++minus++ ++0++ ++1++ | Zoom in, out, the whole page, the picture's own size |
 | ++ctrl+p++ | Print the page and its text |
 | ++arrow-up++ ++arrow-down++ | The line before, the next one |
+| ++alt+arrow-up++ ++alt+arrow-down++ | Move the chosen region or line earlier in the text, later |
 | ++e++ | Correct the chosen line |
 | ++k++ | On to the next unsure line; the one you leave is right |
 | ++shift+k++ | The whole page is right |

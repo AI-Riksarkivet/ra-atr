@@ -3,7 +3,7 @@
 What we intend to add to ra-atr, and why.
 
 - **[Status](#status):** what is being done now, what was finished lately, and what comes after it.
-- **[Next](#next):** nine things, in the order in which they are to be done.
+- **[Next](#next):** eight things, in the order in which they are to be done.
 - **[Not planned](#not-planned):** what has been decided against, and why.
 - **[Decisions](#decisions)** that are the owner's. What waits for one names it (`D-…`).
 - **[Later](#later):** everything else, by subject. Within each, what helps most comes first.
@@ -11,32 +11,35 @@ What we intend to add to ra-atr, and why.
 
 To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
 finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
-entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-184, RA-241, RA-314 and
+entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-186, RA-241, RA-314 and
 RA-415.
 
 ## Status
 
 As of 29 December 2026.
 
-**Being done now:** the first of the features below, the kind of a region and the order of reading. The rest follow in
-this order.
+**Being done now:** the first of the features below, the next unsure line in the whole volume. The rest follow in this
+order.
 
 | | What | Status |
 |---|---|---|
-| 1 | [The kind of a region, and the order of reading](#1-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Being done |
-| 2 | [The next unsure line in the whole volume](#2-the-next-unsure-line-in-the-whole-volume-ra-103) | Not begun |
-| 3 | [Claude as a reader](#3-claude-as-a-reader-ra-164) | Not begun |
-| 4 | [A table filled in from the text](#4-a-table-filled-in-from-the-text-ra-171) | Not begun |
-| 5 | [Tags](#5-tags-ra-172) | Not begun |
-| 6 | [A word replaced in the whole volume](#6-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
-| 7 | [A search through all volumes](#7-a-search-through-all-volumes-ra-139) | Not begun |
-| 8 | [Pictures of other libraries](#8-pictures-of-other-libraries-ra-131) | Not begun |
-| 9 | [A volume as a website](#9-a-volume-as-a-website-ra-173) | Not begun |
+| 1 | [The next unsure line in the whole volume](#1-the-next-unsure-line-in-the-whole-volume-ra-103) | Being done |
+| 2 | [Claude as a reader](#2-claude-as-a-reader-ra-164) | Not begun |
+| 3 | [A table filled in from the text](#3-a-table-filled-in-from-the-text-ra-171) | Not begun |
+| 4 | [Tags](#4-tags-ra-172) | Not begun |
+| 5 | [A word replaced in the whole volume](#5-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
+| 6 | [A search through all volumes](#6-a-search-through-all-volumes-ra-139) | Not begun |
+| 7 | [Pictures of other libraries](#7-pictures-of-other-libraries-ra-131) | Not begun |
+| 8 | [A volume as a website](#8-a-volume-as-a-website-ra-173) | Not begun |
 
-Nothing under [Later](#later) has been begun, and none of the nine waits for a [decision](#decisions).
+Nothing under [Later](#later) has been begun, and none of the eight waits for a [decision](#decisions).
 
 **Finished lately** (26 to 29 December):
 
+- A person can say what a region is, such as a heading or a note in the margin, and what is read first: a region, or a
+  line in it, is moved earlier or later in the text. The numbers on the page follow, and so does every file that is
+  exported.
+- Undo shows what it changes, also when the text has been moved away from it.
 - A line that the model left out can be written, one that holds two can be split, and two halves can be joined, as in any
   other text. While it is written, the piece of the page where it is missing stands above the field, and afterwards
   ra-atr finds its words on the page: 94 of 100 on the example pages.
@@ -92,19 +95,10 @@ Nothing under [Later](#later) has been begun, and none of the nine waits for a [
 
 ## Next
 
-First what everybody needs who works through a volume (1 and 2), then new uses for what is read (3 to 5), and what saves
-time or reaches more pictures and people (6 to 9).
+First what everybody needs who works through a volume (1), then new uses for what is read (2 to 4), and what saves time
+or reaches more pictures and people (5 to 8).
 
-### 1. The kind of a region, and the order of reading (RA-124)
-
-A person can say that a region is a heading, and which region is read first.
-
-**Why:** A model takes a heading for plain text, reads the right column before the left one, or writes a table after
-the paragraph that stands below it. Correcting letters does not put that right, and every exported file has it.
-
-**Done when:** both can be changed by hand, and the exports follow.
-
-### 2. The next unsure line in the whole volume (RA-103)
+### 1. The next unsure line in the whole volume (RA-103)
 
 One key leads through everything that is left to check.
 
@@ -113,7 +107,7 @@ opened to see whether there is anything to check on it.
 
 **Done when:** `K` goes on to the next page that has an unsure line, and says so when the volume has none left.
 
-### 3. Claude as a reader (RA-164)
+### 2. Claude as a reader (RA-164)
 
 A page can be read by Claude, with an API key of the person's own.
 
@@ -123,7 +117,7 @@ Swemotron-HTR and Nemotron only read. How well Claude reads old handwriting has 
 **Done when:** it reads with a key that is kept for the visit only. Before the first page it is said that the picture
 goes to Anthropic, and about what a page costs.
 
-### 4. A table filled in from the text (RA-171)
+### 3. A table filled in from the text (RA-171)
 
 A person names columns, such as name, date and parish, and fills in one row as an example. A book of deaths then becomes
 a table with a row for each person.
@@ -139,7 +133,7 @@ as they are written, so it does not find "Kerstin" where the page has "Kierstin"
 place on the page where it was found. A value that is not in the text is marked, for the model may have made it up. The
 table is saved as a spreadsheet. The guide says how often such a cell is right, which nobody has measured yet.
 
-### 5. Tags (RA-172)
+### 4. Tags (RA-172)
 
 A person can mark a word as a person, a place or a date, or as a kind of their own, such as *ship*.
 
@@ -149,7 +143,7 @@ an index or a scholarly edition needs.
 **Done when:** each kind has a name and a colour, a list shows all of a kind in the volume and leads to each, and TEI,
 PAGE and CSV hold them.
 
-### 6. A word replaced in the whole volume (RA-128)
+### 5. A word replaced in the whole volume (RA-128)
 
 **Why:** A model often makes the same mistake on many pages, in a name for example. Today each place has to be corrected
 by itself.
@@ -157,20 +151,20 @@ by itself.
 **Done when:** what the search finds is replaced in all places or in those that a person picks, and one Undo takes it
 back.
 
-### 7. A search through all volumes (RA-139)
+### 6. A search through all volumes (RA-139)
 
 **Why:** The search goes through one volume. Whoever looks for a name in twenty has to open each of them.
 
 **Done when:** a search on the start page names the volumes and pages that a word is on, and leads to each.
 
-### 8. Pictures of other libraries (RA-131)
+### 7. Pictures of other libraries (RA-131)
 
 **Why:** ra-atr opens files, and volumes of Riksarkivet. Pictures of another library have to be downloaded first. Many
 libraries offer theirs in a common form, [IIIF](https://iiif.io/).
 
 **Done when:** the address of an IIIF manifest opens as a volume, with its title and what may be done with the pictures.
 
-### 9. A volume as a website (RA-173)
+### 8. A volume as a website (RA-173)
 
 **Why:** Only ra-atr shows a page beside its text. Whoever does not have it gets the text alone, or a PDF in which the
 text lies unseen over the picture.
@@ -234,6 +228,7 @@ None of these has been begun.
 |---|---|---|---|
 | RA-115 | Begin with the pages that need it most | The gallery can filter by how sure a page is on average. How many unsure lines it has does not show there, nor that a table on it went wrong | The gallery shows both for each page, and sorts by them |
 | RA-183 | Transcribe by hand, without a model | Whoever draws a frame round a part of the page has it read, whether they want that or not. On a page that no model has read, nothing can be written at all, so a text that is to serve as the ground truth has to begin with a model's | What is drawn can be left empty, to be written by hand line by line |
+| RA-184 | Put many regions in order at once | Each region is moved by one place at a time. If a model has read the columns of a newspaper in the wrong order, a dozen regions have to be moved a dozen places each | The regions are pressed on the page one after the other, in the order in which they are read, or are sorted by where they stand |
 | RA-144 | Have replacements of one's own made in every new text | What a model always gets wrong has to be corrected anew in every volume | A list of them is applied to every new text, says how often it did, and can be taken back. **Waits for RA-128** |
 | RA-158 | Compare any two texts of a page | One of the two is always the text that the page has now. So the corrected text cannot be held against what the model had read, nor one earlier reading against another | The text as the model had read it can be chosen as well. In **Compare readings**, the figure of each reading opens that reading beside the ground truth |
 | RA-166 | Work in an enlarged table as in a spreadsheet | Cells are copied, pasted and emptied one at a time, which is slow in a large table | Several cells are chosen at once, copied, pasted and emptied, also to and from a spreadsheet. Empty columns go in one step, and a word is found without leaving the table |
@@ -263,6 +258,7 @@ None of these has been begun.
 | RA-138 | Export a word in one piece that is written over two lines | Where one line ends in `un¬` or `un-` and the next begins with `der`, a search in the exported file does not find `under` | An export can write the word in one piece, as the search in ra-atr reads it already |
 | RA-157 | Take a transcription from Transkribus along and back again | A PAGE XML file from there has a baseline for each line. ra-atr drops them, so they are missing when the file goes back | They are there in the file that is exported, for the lines whose places are still the same |
 | RA-119 | Keep what a model writes besides the letters | Nemotron writes what was printed bold or slanted, and formulas. The first is taken out today, and a formula stands there as LaTeX | Bold and slanted words are so in Markdown, Word and TEI, and a formula is shown as one |
+| RA-185 | Have the TEI file say what a region is in TEI's own way | A heading, a note in the margin or a page number stands there as a plain block with a word for its kind. TEI has an element for each, and that is what a program for editions looks for | They are `head`, `note` with its place and `fw`, and the file is checked against TEI's rules |
 | RA-120 | Take the certainty of each word into other programs | They could then show which words are in doubt, as ra-atr does | ALTO's `WC` and PAGE's `conf` are filled for words. **Waits for D-4** |
 
 ### Many pages without a person
@@ -304,13 +300,13 @@ None of these has been begun.
 | RA-205 | Every model in the app has a known origin, a licence and a fixed version | The finders of regions and of lines are the only ones without: [nobody has recorded](docs/getting-started/configuration.md#source-models-and-licences) where they come from, so nobody can say whether they may be used. They and Tridis can also change from one day to the next, for their addresses name `main` | Each names all three. Riksarkivet has finders with a licence, `rtmdet_regions` (MIT) and `yolo26s-handwritten-lines-2` (CC BY 4.0), which could take their place once they are tried on the same pages |
 | RA-303 | The built site and the MCP server carry the licence texts of what is bundled into them | Most of these licences ask for it | The site's build writes them to a file beside `licences/OpenMDW-1.1.txt`, and the settings menu links to it. `ra-atr-mcp --licences` prints those of the executable |
 | RA-145 | Whoever chooses a model sees under which licence it may be used | Swedish Lion 2026 asks for a credit (CC BY 4.0), and the app does not say so | Each model in the dialog names its licence, and the one that asks for a credit says how to give it. **Waits for RA-205** |
-| RA-312 | Small faults that were seen on the way are put right | None is worth an entry of its own, but each is in somebody's way | Swedish Lion 2024 has one name in the Swedish interface instead of two. A text whose model gives no confidence has the whole width of its panel, not the empty column beside it. The note that ra-atr is open in another window moves nothing. A page's fault is told in the language that is chosen now. The desktop app says that it passes over links in a folder. A mouse reaches the tip of a line's percentage |
+| RA-312 | Small faults that were seen on the way are put right | None is worth an entry of its own, but each is in somebody's way | Swedish Lion 2024 has one name in the Swedish interface instead of two. A text whose model gives no confidence has the whole width of its panel, not the empty column beside it. The note that ra-atr is open in another window moves nothing. A page's fault is told in the language that is chosen now. The desktop app says that it passes over links in a folder. A mouse reaches the tip of a line's percentage. A region keeps the name that a person gave it while it is read again |
 | RA-305 | The updates that wait are in, or are turned down | Three pull requests of Dependabot are open, and none can go in as it is | #32 (bun 1.5.0), #33 (TruffleHog 3.101.0) and #35 (the frontend's packages) are settled. A step of bun is made in five files at once, as `tool-versions.test.ts` says. #35 brings TypeScript 7, with which `svelte-check` finds none of the page viewer's components |
 | RA-310 | The image runs without root by itself | With `docker run`, its server starts as root. Only the chart sees to it that it does not | `docker run` of the site's image runs as a user of its own on a read-only file system |
 | RA-309 | The site says what may run on it | Nothing holds back a script that has got into the page. The desktop app has such a rule already | The web server sends a content security policy, and the page readers still load and compute under it |
 | RA-304 | The site has no files that nothing uses | `flying-papers.mp4`, `lejonet-bg.jpg` and `head-logo-lion.svg` in `frontend/app/static` are 4 MB in every build. `frontend/public` holds a picture, and a link to a folder on somebody's computer | They are gone, or used. **Waits for the owner's word** |
 | RA-311 | The app works with a screen reader, not only by the rules for one | The automatic checks find nothing, but nobody has used it with one | Someone who uses NVDA and someone who uses VoiceOver have opened a page, read it, corrected a line and exported it, and what stopped them is put right |
-| RA-307 | The design system has what was made here and knows nothing of ra-atr | Riksarkivet's other apps could use these parts, and a fault in one would be mended for all | These are in `@ui-kit/core`, with their stories and tests: the drop zone, the step track, the tree with rows of one's own, the filter over a distribution, the panes, the one tooltip of an app and the scrolling that leaves the focus alone (`frontend/app/src/lib/ui`), and the styles for high contrast (`frontend/app/src/app.css`). So is the change to the menus of Bits UI (`frontend/patches`), which the workbench needs as well. Its appearance menu and its colour picker take their words from the app, and the picker also the colours a person keeps and ready ones that are no single colour; the app has its own of both only for want of that (`shell/AppearanceItems.svelte`, and `look/ColourPicker.svelte` in `packages/page-viewer`) |
+| RA-307 | The design system has what was made here and knows nothing of ra-atr | Riksarkivet's other apps could use these parts, and a fault in one would be mended for all | These are in `@ui-kit/core`, with their stories and tests: the drop zone, the step track, the menu beside an entry of another menu, the tree with rows of one's own, the filter over a distribution, the panes, the one tooltip of an app and the scrolling that leaves the focus alone (`frontend/app/src/lib/ui`), and the styles for high contrast (`frontend/app/src/app.css`). So is the change to the menus of Bits UI (`frontend/patches`), which the workbench needs as well. Its appearance menu and its colour picker take their words from the app, and the picker also the colours a person keeps and ready ones that are no single colour; the app has its own of both only for want of that (`shell/AppearanceItems.svelte`, and `look/ColourPicker.svelte` in `packages/page-viewer`) |
 | RA-308 | The viewer is one package for all of Riksarkivet's projects | ra-atr has a copy of the workbench's viewer. What is mended in one has to be carried over to the other | Both draw pages with the same package. **Waits for D-3** |
 
 ## If somebody asks for it

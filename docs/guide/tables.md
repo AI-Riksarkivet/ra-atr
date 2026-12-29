@@ -11,6 +11,9 @@ brings the lines back. A closely ruled ledger with many narrow columns is still 
 A page of this guide in print, read by Nemotron. The pointer is on a cell, and its place on the page is marked
 ///
 
+Here the model wrote the table last, though a paragraph stands below it. [What is read
+first](correct.md#what-a-region-is-and-what-is-read-first) is easily changed.
+
 ## Give it the whole window
 
 **Enlarge**, or ++shift+t++, gives a table the whole window, with the page above it. The page moves along and marks the
