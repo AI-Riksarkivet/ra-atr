@@ -37,14 +37,31 @@
 		if (replace.isOpen && !volume) replace.close();
 	});
 
+	/** Replace was pressed before it was known in which volume: the volumes, or what is found in them, are still to come. */
+	let isWanted = $state(false);
+	const isKnown = $derived.by(() => {
+		if (!library.restored || library.volumes.length === 0) return false;
+		const query = find.query.trim();
+		if (find.within !== null || query === '') return true;
+		return find.found?.query === query && find.found.searched === library.volumes.length;
+	});
+
 	function turnReplace(): void {
 		if (volume) return replace.close();
-		const [latest] = opened.latestFirst(library.volumes);
-		const its = library.volume(find.within ?? '') ?? chosen?.volume ?? latest;
-		if (!its) return;
-		replace.open(its);
-		if (find.query.trim() === '') field?.focus();
+		isWanted = !isWanted;
 	}
+
+	$effect(() => {
+		if (!isWanted || !isKnown) return;
+		untrack(() => {
+			isWanted = false;
+			const [latest] = opened.latestFirst(library.volumes);
+			const its = library.volume(find.within ?? '') ?? chosen?.volume ?? latest;
+			if (!its) return;
+			replace.open(its);
+			if (find.query.trim() === '') field?.focus();
+		});
+	});
 
 	$effect(() => {
 		// What is to stand there instead is typed first.
@@ -89,8 +106,8 @@
 		<Button
 			variant="ghost"
 			size="sm"
-			class={volume ? CHOSEN : ''}
-			aria-expanded={volume !== undefined}
+			class={volume || isWanted ? CHOSEN : ''}
+			aria-expanded={volume !== undefined || isWanted}
 			{...tip(t('replace.open.how'))}
 			onclick={turnReplace}
 			data-action="replace-open"><ReplaceIcon data-icon="inline-start" />{t('replace')}</Button

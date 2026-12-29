@@ -46,6 +46,8 @@ export interface Found {
 	pages: readonly FoundPage[];
 	/** Those that are called so. */
 	volumes: readonly Volume[];
+	/** How many volumes were searched. */
+	searched: number;
 }
 
 /** With one of these a person says just what they want: only that spelling, one of several, similar words too. */
@@ -291,7 +293,7 @@ class Find {
 		const isCalledSo = (volume: Volume): boolean =>
 			query !== '' &&
 			[titleOf(volume), volume.reference].some((name) => name?.toLocaleLowerCase().includes(low));
-		return { query, pages, volumes: among.filter(isCalledSo) };
+		return { query, pages, volumes: among.filter(isCalledSo), searched: among.length };
 	}
 }
 

@@ -265,6 +265,25 @@ test('the places begin at the page that the person came from, however many stand
 	await expect(its.getByRole('checkbox').first()).toBeInViewport();
 });
 
+test('Replace that is pressed before the volumes are there begins as soon as they are', async ({
+	page,
+}) => {
+	let come = (): void => {};
+	const wait = new Promise<void>((done) => (come = done));
+	await page.route(/examples\/.*\.json/, async (route) => {
+		await wait;
+		await route.continue();
+	});
+	await page.goto('/search');
+	await page.getByRole('searchbox', { name: 'Search in all volumes' }).fill('zink');
+	const button = page.locator('[data-action=replace-open]');
+	await button.click();
+	await expect(button).toHaveAttribute('aria-expanded', 'true');
+	await expect(places(page)).toHaveCount(0);
+	come();
+	await expect(places(page)).toHaveCount(7);
+});
+
 test('without a word that is searched for, that is asked for first', async ({ page }) => {
 	await page.goto('/search');
 	await page.locator('[data-action=replace-open]').click();
