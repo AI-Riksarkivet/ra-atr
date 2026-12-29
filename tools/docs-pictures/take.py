@@ -209,6 +209,8 @@ class Camera:
 
     def tag(self, kind: str, line: str, first: int, last: int) -> None:
         """Draw over the words of the line that holds these ones, from one place to another, and say what they name."""
+        # Not only into the list: the heading of a region stays at its top, over the first line.
+        self.line(line).evaluate("line => line.scrollIntoView({ block: 'center' })")
         words = self.line(line).locator("[data-word]")
         start, end = self._box(words.nth(first)), self._box(words.nth(last))
         mouse = self.page.mouse
@@ -690,10 +692,15 @@ def gallery(camera: Camera) -> None:
 
 @shot()
 def search_all(camera: Camera) -> None:
-    """A search through all volumes."""
+    """A search through all volumes, where only lines with a person in them are asked for."""
+    camera.example("2-left")
+    camera.click("[data-action=tags]")
+    camera.tag("person", "Tobias Johansson", 1, 2)
+    camera.tag("person", "A. Svensson", 1, 2)
     camera.open("/search", "[data-search-all]")
     camera.settle(2000)
-    camera.search("Johansson smedja")
+    camera.search("Johansson")
+    camera.page.locator("[data-find-filter]").get_by_role("button", name=re.compile(r"^Person")).click()
     camera.settle(3000)
     camera.window(680)
 
@@ -713,11 +720,11 @@ def replace(camera: Camera) -> None:
     camera.search("zink")
     camera.settle(2000)
     camera.page.get_by_role("button", name="Replace…").click()
-    dialog = camera.page.get_by_role("dialog")
-    dialog.get_by_role("textbox").fill("zinc")
-    camera.settle()
+    camera.page.locator("[data-replace-by]").fill("zinc")
+    camera.page.locator("[data-replace-crop=here]").first.wait_for()
+    camera.settle(2000)
     camera.window()
-    dialog.get_by_role("button", name=re.compile(r"^Replace \d")).click()
+    camera.click("[data-action=replace]")
     camera.settle()
     camera.window(part="done")
 

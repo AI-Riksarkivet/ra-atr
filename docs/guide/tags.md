@@ -28,10 +28,12 @@ A name that begins on one line and ends on the next gets a tag on each of them, 
 
 A small model can look for the names, so that you only have to say yes or no.
 
-1. Press **Tags** (:lucide-tag:), and then **Suggest tags** (:lucide-text-search:). The first time, the model is
-   downloaded: 126 MB. It runs on your computer, also without a graphics card, and your text stays there.
-2. What it finds gets a dashed line under it, in the colour of its kind. Press **Go through them**.
-3. The first suggestion is chosen, in the text and on the page. Press **Yes, person** (or place, or date) if it is right,
+1. Press **Tags** (:lucide-tag:). After **Look for**, tick what you want to find: people, places and dates are ticked from
+   the start, and you can add trades and titles, organisations and money.
+2. Press **Suggest tags** (:lucide-text-search:). The first time, the model is downloaded: 126 MB. It runs on your
+   computer, also without a graphics card, and your text stays there.
+3. What it finds gets a dashed line under it, in the colour of its kind. Press **Go through them**.
+4. The first suggestion is chosen, in the text and on the page. Press **Yes, person** (or place, or date) if it is right,
    and **No tag** if it is not a name. If it is something else, press the right kind. The next suggestion comes by itself.
 
 ![Suggestions on a police report: dashed lines under the names in the text, and above it the buttons "Yes, person", "No tag" and "Accept all"](../images/tags-suggested.webp){ width="1080" height="680" loading=lazy }
@@ -39,8 +41,9 @@ A small model can look for the names, so that you only have to say yes or no.
 The first name has got its tag, and the next suggestion is chosen
 ///
 
-Above the text you see how many suggestions are left. With the keyboard, ++1++, ++2++ and ++3++ say what it is, and ++0++ that it is nothing. **Accept all** takes everything that is
-left as it is suggested, and ++ctrl+z++ takes that back in one step.
+Above the text you see how many suggestions are left. With the keyboard, ++1++, ++2++ and ++3++ say what it is, and ++0++
+that it is nothing. **Accept all** takes everything that is left as it is suggested, and ++ctrl+z++ takes that back in one
+step.
 
 A suggestion is not a tag. It is not saved, and it stands in no file, until you have said yes.
 
@@ -53,19 +56,19 @@ is read wrongly, and in texts of the 1600s and before: there it misses names tha
 ## A kind of your own
 
 **Your own** adds a kind, such as *ship* or *occupation*. It gets a colour and a number like the others, and it is there in
-all your volumes, in this browser. **Suggest tags** looks for it, too, by its name alone. It finds *occupation* and *money* well,
-because it has learned them. For a kind that it has not learned, such as *ship*, expect more mistakes. As long as no word on the page has it, the cross beside it takes it out of the row. Words that
-are tagged with it on other pages stay so.
+all your volumes, in this browser. Tick it after **Look for**, and **Suggest tags** looks for it too, by its name alone. The
+model has not learned such a kind, so expect more mistakes. As long as no word on the page has it, the cross beside it
+takes it out of the row. Words that are tagged with it on other pages stay so.
 
 ## See everybody in the volume
 
 **All tags in the volume**, below the kinds and in the menu beside the volume's name, lists every name once, in alphabetical
 order, with the pages that it stands on. Press on a page to go to the word there.
 
-![The list "Tags in the volume": persons, places and dates by their names, each with links to its pages](../images/tags-list.webp){ width="712" height="438" loading=lazy }
+![The list "Tags in the volume": persons, places and dates by their names, each with links to its pages](../images/tags-list.webp){ width="712" height="494" loading=lazy }
 
-Names count as the same if they are spelled alike. *Johansson* and *Tobias Johansson* are two entries, though they may be one man.
-**Save as CSV** writes the list to a file for a spreadsheet, with a row for each place.
+Names count as the same if they are spelled alike. *Johansson* and *Tobias Johansson* are two entries, though they may
+be one man. **Save as CSV** writes the list to a file for a spreadsheet, with a row for each place.
 
 ## What happens to your tags
 

@@ -12,7 +12,7 @@ What we intend to add to ra-atr, and why.
 To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
 finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
 entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-188, RA-241, RA-314 and
-RA-423.
+RA-431.
 
 ## Status
 
@@ -29,8 +29,11 @@ But for RA-169, nothing under [Later](#later) has been begun, and the one above 
 **Finished lately** (26 to 29 December):
 
 - A word that the search finds is replaced in the whole volume (RA-128), such as a name that the model misread on many
-  pages. Each place is shown first with its line and page, a person picks all or some of them, and one Undo takes all of
-  it back.
+  pages. Each place is shown first in the handwriting, with its line and, if asked for, its page. A person picks all or
+  some of them, and one Undo takes all of it back. It goes by the filter that the word was searched with, such as
+  marginal notes alone.
+- In the desktop app, a file that is saved over another one takes its place only when it is whole. Before, a full disk or a
+  memory stick that was pulled out left neither of them.
 - Volumes of other libraries open by the address of their IIIF manifest (RA-131), with the names of their pages and what may
   be done with the pictures. A library that lets no other web page fetch from it is named, with what to do instead.
 - Of a large volume of Riksarkivet's or another library's, a person may open only some pages: by their numbers, `12–40, 55`,
@@ -43,8 +46,8 @@ But for RA-169, nothing under [Later](#later) has been begun, and the one above 
 - Words are tagged as a person, a place, a date or a kind of one's own (RA-172). A list has everybody who is named in a
   volume and leads to each, and TEI, PAGE XML, Excel, CSV and JSON hold the tags.
 - A model suggests what to tag (RA-416): it finds people, places and dates on a page, and the person says yes or no to each.
-  It was trained on SWENER-1800 and runs on the person's own computer. On texts that it had not seen, it found 98 in 100
-  persons, 91 places and 93 dates.
+  It looks for a kind that the person has made, too. It is a GLiNER2.5 that was trained further on old Swedish texts, and it runs
+  on the person's own computer. On texts that it had not seen, it found 96 in 100 persons, 87 places and 91 dates.
 - The app reads with the Swemotron-HTR of 26 December 2026 (RA-235). It makes fewer mistakes, above all in Danish, German
   and Norwegian hands, and is as fast. The examples have been read anew with it.
 - A computer without a graphics card shows where each word stands, too, and what the model looked at. Before, this was
@@ -194,6 +197,7 @@ None of these has been begun.
 |---|---|---|---|
 | RA-115 | Begin with the pages that need it most | The gallery can filter by how sure a page is on average. How many unsure lines it has does not show there, nor that a table on it went wrong | The gallery shows both for each page, and sorts by them |
 | RA-183 | Transcribe by hand, without a model | Whoever draws a frame round a part of the page has it read, whether they want that or not. On a page that no model has read, nothing can be written at all, so a text that is to serve as the ground truth has to begin with a model's | What is drawn can be left empty, to be written by hand line by line |
+| RA-427 | See what else a word may be | Where the page reader is unsure of a word it had another one in mind, and the app throws that away. Words with similar letters are no help: on 31 pages with known text, 1 in 10 of those that a search brought up was a misreading | An unsure word shows the reader's second choice, and one press takes it. Measured first: how often that is the right one |
 | RA-184 | Put many regions in order at once | Each region is moved by one place at a time. If a model has read the columns of a newspaper in the wrong order, a dozen regions have to be moved a dozen places each | The regions are pressed on the page one after the other, in the order in which they are read, or are sorted by where they stand |
 | RA-418 | Tags are suggested for a whole volume at once | Today it is done page by page | One press looks through all pages, and the person goes from suggestion to suggestion over them |
 | RA-420 | The parts that show tags are shared with the workbench | Both have coloured words in a text, a row of labels and keys for them, built twice | They come from the `ui` repository, and look and work the same in both. How each app keeps its tags stays its own matter. **Decided on 29 December 2026** |
@@ -209,6 +213,8 @@ None of these has been begun.
 |---|---|---|---|
 | RA-421 | A single letter on parchment is not taken for a cover | The app looks at every scan first, and leaves covers and film cards out when a volume is read. A charter on a black ground looks like one to it, so it has to be read by hand | Charters of Riksarkivet's are looked at as pages, and covers and cards are found as well as before |
 | RA-422 | Send somebody a link to a library's volume | A link to a volume of Riksarkivet's opens it in any browser. One of another library opens only where it has been opened before | The link has the manifest's address in it, and opens the volume |
+| RA-424 | Add pages from the volume itself | Who opened ten pages of 638 has to open the same volume once more for others, and nothing in its menu says so | The volume's menu has **Add pages**, which shows the pages that are not open yet |
+| RA-425 | Say what becomes of an opening before it is opened | Five chosen scans become ten pages where each shows two, and the button says five | It is clear before or right after opening that a scan was cut in two |
 | RA-127 | See what ra-atr keeps on the computer, and remove it all | Volumes and models stay there until somebody removes them one by one, also on a computer that others use. A model alone takes 1.4 GB or more | The settings name every volume and model with the space it takes, and one button leaves nothing behind |
 | RA-167 | Go on with a reading that was broken off | A reading of many pages ends when ra-atr is closed or crashes. Opened again, it does not say so, nor which pages had been picked | It says which pages were still to be read, and one press goes on with them |
 | RA-165 | Go on with a model's download that was cut off | A file that has not come whole begins anew, and the largest has 880 MB. On a slow connection that can take many tries | What has come of a file is kept, and only the rest of it is fetched |
@@ -250,12 +256,16 @@ None of these has been begun.
 | RA-161 | Trust that a picture from the archive is whole, in the desktop app on Linux, too | When a connection breaks off between two pieces of a picture, WebKitGTK takes what has come for all of it | Such a scan is asked for again. A JPEG says itself where it ends |
 | RA-136 | Open a saved volume by a double click on its file | One has to open ra-atr first, and the file from there | With the desktop app installed, a `.ra-atr` file opens in it on each of the three systems |
 | RA-151 | Find what was just saved | After saving, one has to go and look for the file | The notice after an export or a saved volume has a button that shows the file in its folder |
+| RA-428 | The desktop app says why it does not start, and comes back by itself on Windows | Without a working WebView2 a double click does nothing, and nobody is told. If the page's process ends on Windows, as when a model needs too much memory, the window stays empty | A window of the system's says what is missing. On Windows the page is loaded again, as on Linux and macOS |
+| RA-429 | Open a large folder on a slow network drive without the window standing still | The size of each file is asked for one by one, on the thread that draws the window. The page may also still write to files that were opened to be read, if somebody got a script into it | A command of the app's own lists a folder with its sizes, and another one reads: 12,000 scans on a slow drive open while the window answers, and `fs:allow-open` is gone from the capabilities |
 | RA-135 | Have the newest desktop app | A website is always the newest version. The desktop app stays as it was installed, and does not tell | The app says that there is a newer version, and where it is. **Waits for RA-150** |
 
 ### Speed and memory
 
 | | What | Why | Done when |
 |---|---|---|---|
+| RA-426 | Suggest tags better in texts of the 1600s | In a royal letter of 1613 it finds the places, but misses names that stand among long titles, such as Gustaf Adolph, and takes “Drotning” for a person. The model has seen few texts of that age | Pages of the 1600s that people have tagged are found nearly as well as those of the 1800s. It needs such pages, for training and for the test |
+| RA-423 | Suggest tags faster | On a graphics card a page takes about two seconds, and it has not been measured on a weak computer | It is measured on one, and is faster with the same suggestions |
 | RA-229 | A page takes less than a minute on the graphics of a laptop | On an Intel Iris Xe, measured by the model's author, it takes 76 to 101 s, 53 to 75 of them before the first word: the picture's encoder, and most of that its attention | It is measured at less than that. Tried by the author and given up: strips, 8 bits, windows without training, the processor. Not tried: the attention for Intel's graphics that the coming ONNX Runtime has ([#32702](https://github.com/microsoft/onnxruntime/pull/32702)) |
 | RA-239 | Know whether a reader inside the desktop program is worth it | The web views of Linux, and of Macs before macOS 26, have no WebGPU: a page takes minutes there, although the computer may have a graphics card. A runtime in the program itself (ONNX Runtime, or MLX on a Mac) could use the card. It would make the program larger, and be a second way of reading that has to give the same text | One page is read with it on one system, and it is known how long that takes, how much larger the program gets, and whether the text is the same. Then it is decided |
 | RA-240 | A page is read faster on the processor | It takes minutes, and that is all that a computer without a graphics card has. Two things have not been tried: the drafter, which on a graphics card makes the writing 1.4 to 4.3 times as fast, and a cache that stays in the runtime. Today about 100 MB are copied in and out for every token | Both are measured on four cores, and what helps is in the app |
@@ -278,6 +288,7 @@ None of these has been begun.
 | RA-304 | The site has no files that nothing uses | `flying-papers.mp4`, `lejonet-bg.jpg` and `head-logo-lion.svg` in `frontend/app/static` are 4 MB in every build. `frontend/public` holds a picture, and a link to a folder on somebody's computer | They are gone, or used. **Waits for the owner's word** |
 | RA-311 | The app works with a screen reader, not only by the rules for one | The automatic checks find nothing, but nobody has used it with one | Someone who uses NVDA and someone who uses VoiceOver have opened a page, read it, corrected a line and exported it, and what stopped them is put right |
 | RA-307 | The design system has what was made here and knows nothing of ra-atr | Riksarkivet's other apps could use these parts, and a fault in one would be mended for all | These are in `@ui-kit/core`, with their stories and tests: the drop zone, the step track, the menu beside an entry of another menu, the tree with rows of one's own, the filter over a distribution, the panes, the one tooltip of an app and the scrolling that leaves the focus alone (`frontend/app/src/lib/ui`), and the styles for high contrast (`frontend/app/src/app.css`). So is the change to the menus of Bits UI (`frontend/patches`), which the workbench needs as well. Its appearance menu and its colour picker take their words from the app, and the picker also the colours a person keeps and ready ones that are no single colour; the app has its own of both only for want of that (`shell/AppearanceItems.svelte`, and `look/ColourPicker.svelte` in `packages/page-viewer`) |
+| RA-430 | The largest files of the app are easier to change | Six of them have 700 to 1,600 lines, `library.svelte.ts` and `text-view.svelte.ts` among them, and the small button that is on or off is written in five places | `text-view.svelte.ts` is split into the tables, the tags and the comparison, `Gallery.svelte` into its toolbar and its keys, and the button is one component. Nothing looks or works otherwise |
 | RA-308 | The viewer is one package for all of Riksarkivet's projects | ra-atr has a copy of the workbench's viewer. What is mended in one has to be carried over to the other | Both draw pages with the same package. **Waits for D-3** |
 
 ## If somebody asks for it
