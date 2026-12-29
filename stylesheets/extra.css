@@ -10,3 +10,19 @@
 .md-typeset figcaption {
   max-width: 32rem;
 }
+
+/* A word that is explained stands out, and what it means stands right below it. */
+.md-typeset dt {
+  font-weight: 700;
+}
+
+.md-typeset dd {
+  margin-top: 0.2em;
+}
+
+/* Four cards stand two by two, not three and one. */
+@media screen and (min-width: 45em) {
+  .md-typeset .grid.two-by-two {
+    grid-template-columns: 1fr 1fr;
+  }
+}

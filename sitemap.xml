@@ -10,7 +10,7 @@
         <loc>https://AI-Riksarkivet.github.io/ra-atr/architecture/frontend/</loc>
       </url>
       <url>
-        <loc>https://AI-Riksarkivet.github.io/ra-atr/architecture/mcp/</loc>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/architecture/readers/</loc>
       </url>
       <url>
         <loc>https://AI-Riksarkivet.github.io/ra-atr/development/adding-a-model/</loc>
@@ -28,9 +28,6 @@
         <loc>https://AI-Riksarkivet.github.io/ra-atr/getting-started/desktop/</loc>
       </url>
       <url>
-        <loc>https://AI-Riksarkivet.github.io/ra-atr/getting-started/mcp/</loc>
-      </url>
-      <url>
         <loc>https://AI-Riksarkivet.github.io/ra-atr/getting-started/other-models/</loc>
       </url>
       <url>
@@ -44,5 +41,62 @@
       </url>
       <url>
         <loc>https://AI-Riksarkivet.github.io/ra-atr/getting-started/webgpu/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/guide/compare/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/guide/correct/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/guide/export/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/guide/import/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/guide/keys/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/guide/look/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/guide/models/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/guide/open/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/guide/read/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/guide/readings/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/guide/tables/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/guide/trouble/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/guide/volumes/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/start/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/start/examples/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/start/first-page/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/start/own-pages/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/start/questions/</loc>
+      </url>
+      <url>
+        <loc>https://AI-Riksarkivet.github.io/ra-atr/start/words/</loc>
       </url>
 </urlset>
