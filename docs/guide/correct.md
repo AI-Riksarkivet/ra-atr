@@ -98,7 +98,7 @@ stands in italics, and a note in the margin in smaller letters.
 
 **A note in the margin** is often called plain text by the model. When a page is read, ra-atr therefore looks at where each
 region stands. A small one with words in it, at the side of a broad text, becomes a **Marginal note**. ra-atr leaves it as
-it is when it is not sure: a number, a short word, or a note beside a table or on a page with two columns. If it was
+it is when it is not sure: a number, an abbreviation, or a note beside a table or on a page with two columns. If it was
 wrong, give the region another kind in the same way: what you have chosen stays. Pages that were read before ra-atr could do
 this, such as the example pages, keep the kinds that they have until you read them again.
 

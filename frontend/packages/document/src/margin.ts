@@ -16,11 +16,11 @@ const NARROW = 0.4;
 /** All that stands in the same margin is at most so high, as a share of the text beside it: a column runs down the page. */
 const SHORT = 0.5;
 /** So much of its own breadth may a note reach into the text: the boxes that models draw are not exact. */
-const REACH = 0.15;
+const REACH = 0.3;
 /** At least so much of a note's height has text beside it. */
 const BESIDE = 0.6;
-/** Fewer letters may be a page number or the number of a sheet. */
-const LETTERS = 8;
+/** Fewer letters may be a page number, the number of a sheet, or a sign. */
+const LETTERS = 4;
 
 interface Placed {
 	group: LineGroup;

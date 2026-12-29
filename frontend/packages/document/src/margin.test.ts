@@ -62,7 +62,13 @@ describe('a note in the margin', () => {
 			second: { at: [85, 695, 700, 800] },
 		} satisfies Record<string, Region>;
 		expect(notesOn(regions)).toEqual(['note']);
+		// Over a quarter of its breadth, as where a long word of the note runs into the text.
+		expect(notesOn({ ...regions, note: note([730, 620, 210, 190]) })).toEqual(['note']);
 		expect(notesOn({ ...regions, note: note([700, 620, 210, 190]) })).toEqual([]);
+	});
+
+	it.each(['Uprop:', 'Copia'])('may be a single word: %j', (text) => {
+		expect(notesOn({ text: LEFT, note: note([780, 600, 190, 150], { text }) })).toEqual(['note']);
 	});
 
 	it('is found wherever there is more than one, on both sides', () => {
