@@ -69,6 +69,7 @@ TypeGPU and Bits UI are patched as in the workbench, Bits UI with one change mor
 
 ## Taking a newer workbench
 
-Copy the unchanged files again, carry the changes in the table over to the changed ones, and update the commit above.
-Then run `bun run check` and `bun run test` in this package, and look at a page in a browser with WebGPU and in one
-without.
+Copy the unchanged files again (some of their tests are left out here: those of what no page of ra-atr draws, as circles,
+paths, brush masks and shapes that are being edited), carry the changes in the table over to the changed ones, and update
+the commit above. Then run `bun run check` and `bun run test` in this package, and look at a page in a browser with
+WebGPU and in one without.

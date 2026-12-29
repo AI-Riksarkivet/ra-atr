@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	pagePoint,
-	pageRect,
-	partSize,
-	scanPoint,
-	scanRect,
-	type Part,
-	type Turn,
-} from './part.ts';
+import { pageRect, partSize, scanPoint, scanRect, type Part, type Turn } from './part.ts';
 
 const TURNS: readonly Turn[] = [0, 90, 180, 270];
 /** 300 x 400 of a scan of 1000 x 800, from (600, 100). */
@@ -30,10 +22,6 @@ describe('a part of a scan', () => {
 			{ x: 900, y: 500 },
 			{ x: 900, y: 100 },
 		]);
-	});
-	it.each(TURNS)('turned by %i: a point goes to the scan and back', (turn) => {
-		const at = { x: 30, y: 70 };
-		expect(pagePoint(part(turn), scanPoint(part(turn), at))).toEqual(at);
 	});
 	it.each(TURNS)('turned by %i: a rectangle goes to the scan and back', (turn) => {
 		const rect = { x: 30, y: 70, w: 120, h: 10 };

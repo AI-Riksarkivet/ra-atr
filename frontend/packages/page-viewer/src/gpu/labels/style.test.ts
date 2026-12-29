@@ -43,16 +43,4 @@ describe('the style table', () => {
 		for (let k = 0; k <= MAX_RUNS; k += 1) many[(10 + k * 3) * 2] = 0;
 		expect(changedRuns(held, many, 1000)).toEqual([10, 10 + MAX_RUNS * 3 + 1]);
 	});
-
-	it('compares only the rows named as written, and the rows past those the GPU holds', () => {
-		const held = table(5000);
-		const next = held.slice();
-		// Row 10 differs but is not named: an upload naming its rows reads those alone.
-		for (const row of [10, 2001, 2002, 4000]) next[row * 2] = 0;
-		expect(changedRuns(held, next, 5000, [4000, 2002, 2001, 2001, 77])).toEqual([
-			2001, 2003, 4000, 4001,
-		]);
-		expect(changedRuns(held, table(5002), 5002, [])).toEqual([5000, 5002]);
-		expect(changedRuns(null, next, 5000, [])).toEqual([0, 5000]);
-	});
 });

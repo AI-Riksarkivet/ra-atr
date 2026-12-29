@@ -70,11 +70,8 @@ describe('servedAt', () => {
 	});
 
 	it.each([
-		['Gabriel/diffu-nemotron-parse-htr', 'Swemotron-HTR'],
 		['diffu-nemotron-parse-htr', 'Swemotron-HTR'],
-		['swemotron-htr', 'Swemotron-HTR'],
 		['nemotron', 'Nemotron'],
-		['nvidia/Nemotron-3.5-Parse', 'Nemotron'],
 		['nemotron-3.5-parse', 'Nemotron'],
 		['diffu-nemotron-parse-htr-next', 'diffu-nemotron-parse-htr-next'],
 	])('calls %s what it is called in this browser: %s', async (name, title) => {

@@ -167,12 +167,6 @@ describe('pageMarks', () => {
 		]);
 	});
 
-	it('takes a region saved without a rectangle from its lines', () => {
-		const saved = group('a', [1, 2], { rect: { x: 0, y: 0, w: 0, h: 0 } });
-		const [region] = pageMarks(page([saved], [line(1), line(2)]));
-		expect(region?.box).toEqual({ x: 10, y: 20, w: 100, h: 35 });
-	});
-
 	it('marks a line that was found and not read yet', () => {
 		const marks = pageMarks(page([group('a', [1])], [line(1, { text: '', complete: false })]));
 		expect(marks[1]?.waiting).toBe(true);

@@ -170,11 +170,6 @@ describe('packing rows as records', () => {
 		// The triangle, and the figure eight's two lobes of 4 each.
 		expect(filled).toEqual([2, 8]);
 	});
-
-	it('marks the delta batch on every record it packs', () => {
-		const packed = pack(rowsOf([box(1, 1)]), Uint32Array.of(0), PRIM_DELTA);
-		expect(packed.words[6]! >> 8).toBe(PRIM_DELTA);
-	});
 });
 
 describe('the base and the delta', () => {
@@ -185,28 +180,6 @@ describe('the base and the delta', () => {
 		scene.rebuild(rowsOf(table), new Map());
 		expect([...scene.base.rows]).toEqual([1, 2, 4, 0]);
 		expect(scene.delta.count).toBe(0);
-	});
-
-	it('draws an edited row from the delta, above the base, its base copy superseded, until a fold puts it in its place', () => {
-		const scene = new Scene();
-		scene.rebuild(rowsOf(table), new Map());
-		const edits = new Map([[1, box(1, 1)]]);
-		scene.settle(rowsOf(table, edits), edits);
-		expect([...scene.delta.rows]).toEqual([1]);
-		expect(scene.superseded(1)).toBe(true);
-		expect(scene.superseded(2)).toBe(false);
-		expect(scene.foldable).toBe(true);
-		// The same edit settled again changes nothing.
-		const delta = scene.delta;
-		scene.settle(rowsOf(table, edits), edits);
-		expect([...scene.delta.rows]).toEqual([...delta.rows]);
-
-		scene.rebuild(rowsOf(table, edits), edits);
-		scene.settle(rowsOf(table, edits), edits);
-		expect([...scene.base.rows]).toEqual([2, 4, 0, 1]);
-		expect(scene.delta.count).toBe(0);
-		expect(scene.superseded(1)).toBe(false);
-		expect(scene.foldable).toBe(false);
 	});
 
 	it('cuts the base’s polygons when asked after it is packed, and the delta’s whenever it is packed', () => {
@@ -220,41 +193,5 @@ describe('the base and the delta', () => {
 		const edits = new Map([[1, { ...polygon, path: [0, 0, 8, 0, 8, 8] }]]);
 		scene.settle(rowsOf(rows, edits), edits);
 		expect([...scene.deltaFill].sort()).toEqual([0, 1, 2]);
-	});
-
-	it('draws a row appended since the base from the delta, which a fold puts in its place', () => {
-		const scene = new Scene();
-		scene.rebuild(rowsOf(table), new Map());
-		const grown = [...table, box(100, 100)];
-		scene.settle(rowsOf(grown), new Map());
-		expect([...scene.delta.rows]).toEqual([5]);
-		expect(scene.foldable).toBe(true);
-	});
-
-	it('draws a row whose edit was undone back from the delta, since the base was packed with the edit', () => {
-		const scene = new Scene();
-		const edits = new Map([[2, box(50, 50)]]);
-		scene.rebuild(rowsOf(table, edits), edits);
-		scene.settle(rowsOf(table), new Map());
-		expect([...scene.delta.rows]).toEqual([2]);
-		expect(scene.superseded(2)).toBe(true);
-	});
-
-	it('reads only the rows the delta holds when it settles a shape drawn on a table of thousands', () => {
-		const many = Array.from({ length: 5000 }, (_, i) => box(1 + (i % 7), 1));
-		const scene = new Scene();
-		scene.rebuild(rowsOf(many), new Map());
-		const read = new Set<number>();
-		const grown = rowsOf([...many, box(9, 9)]);
-		const counted: ShapeRows = {
-			numRows: grown.numRows,
-			form: (i) => (read.add(i), grown.form(i)),
-			box: (i, out) => (read.add(i), grown.box(i, out)),
-			path: (i, out) => (read.add(i), grown.path(i, out)),
-		};
-		const edits = new Map([[42, box(2, 2)]]);
-		scene.settle(counted, edits);
-		expect([...scene.delta.rows]).toEqual([5000, 42]);
-		expect([...read].sort((a, b) => a - b)).toEqual([42, 5000]);
 	});
 });

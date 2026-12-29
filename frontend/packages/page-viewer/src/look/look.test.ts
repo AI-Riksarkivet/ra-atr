@@ -99,7 +99,8 @@ describe('what was kept', () => {
 		undefined,
 		'no object',
 		7,
-		[],
+		// In a row of its own: a bare list is taken for the test's arguments.
+		[[]],
 		{ areas: 'red', words: 7, own: '#00ff00' },
 		{ areas: { hidden: 'table', kinds: '#00ff00' } },
 	])('takes nothing from %j', (kept) => {
