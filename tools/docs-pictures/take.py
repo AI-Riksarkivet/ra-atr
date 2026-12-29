@@ -711,7 +711,7 @@ def overview(camera: Camera) -> None:
     camera.page.wait_for_timeout(600)
     camera.number(
         ("[data-trail] a", "left"),
-        ("header button[data-engine]", "left"),
+        ("header button[data-engine]", "below"),
         ("[data-tool=layers]", "below"),
         ("[role=toolbar] [data-action=transcribe]", "below"),
         ("[data-action=export]", "below"),
