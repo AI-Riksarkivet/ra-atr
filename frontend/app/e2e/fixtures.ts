@@ -57,7 +57,7 @@ export const test = base.extend<{ server: ModelServer }>({
 	},
 });
 
-interface Box {
+export interface Box {
 	x: number;
 	y: number;
 	w: number;

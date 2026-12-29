@@ -1,5 +1,15 @@
 import type { Locator, Page } from '@playwright/test';
-import { chosenLine, expect, lines, numbers, openExample, test, theLetter } from './fixtures.ts';
+import {
+	chosenLine,
+	expect,
+	lines,
+	numbers,
+	openExample,
+	saveAs,
+	test,
+	theLetter,
+	type Box,
+} from './fixtures.ts';
 
 const regions = (page: Page) =>
 	page.getByRole('tree', { name: 'What was read' }).locator('[role=treeitem][aria-level="1"]');
@@ -97,19 +107,24 @@ test('each page has its own regions over it, also when it is turned before its p
 	}
 });
 
-test('a word that is pressed on the page chooses its line in the text', async ({ page }) => {
-	const { lines: read, groups } = await theLetter();
-	const { bbox: word } = read[4]!.words.find(({ text }) => text === 'sända')!;
-	const region = groups[0]!.rect;
-	await openExample(page, 1);
+/** Presses on the letter's page where this is on its scan. */
+async function pressOnLetter(page: Page, { x, y, w, h }: Box): Promise<void> {
+	const region = (await theLetter()).groups[0]!.rect;
 	// The frame of the region, which is chosen by its number, tells where on the screen the picture is.
 	await numbers(page).click();
 	const frame = (await page.getByTestId('box-frame').boundingBox())!;
 	const scale = frame.width / region.w;
 	await page.mouse.click(
-		frame.x + (word.x + word.w / 2 - region.x) * scale,
-		frame.y + (word.y + word.h / 2 - region.y) * scale,
+		frame.x + (x + w / 2 - region.x) * scale,
+		frame.y + (y + h / 2 - region.y) * scale,
 	);
+}
+
+test('a word that is pressed on the page chooses its line in the text', async ({ page }) => {
+	const { lines: read } = await theLetter();
+	const { bbox: word } = read[4]!.words.find(({ text }) => text === 'sända')!;
+	await openExample(page, 1);
+	await pressOnLetter(page, word);
 	await expect(chosenLine(page)).toHaveCount(1);
 	await expect(chosenLine(page)).toContainText('sända eder bref');
 });
@@ -180,6 +195,63 @@ test('the Tab key leads out of the text after its last button, and nothing bring
 		return document.activeElement === document.body;
 	});
 	expect(hasNothing).toBe(true);
+});
+
+test('a line is divided at the cursor, and joined again, as in any other text', async ({
+	page,
+}) => {
+	await openExample(page, 1);
+	await lines(page).nth(4).getByText('jag', { exact: true }).dblclick();
+	await page.keyboard.press('ArrowLeft');
+	await page.keyboard.press('Shift+Enter');
+	await expect(lines(page)).toHaveCount(18);
+	await expect(lines(page).nth(4)).toContainText('att sända eder bref,');
+	const field = page.getByRole('textbox', { name: 'Correct the line' });
+	await expect(field).toHaveValue('jag har');
+	await page.keyboard.press('Backspace');
+	await expect(field).toHaveValue('att sända eder bref, jag har');
+	// The cursor is where the two meet.
+	await page.keyboard.type('och ');
+	await page.keyboard.press('Enter');
+	await expect(lines(page)).toHaveCount(17);
+	await expect(lines(page).nth(4)).toContainText('att sända eder bref, och jag har');
+});
+
+test('a line that is missing is written, found on the page and saved', async ({ page }) => {
+	const { lines: read } = await theLetter();
+	const missing = read[3]!;
+	await openExample(page, 1);
+	await lines(page).nth(3).click();
+	await page.keyboard.press('Delete');
+	await expect(lines(page)).toHaveCount(16);
+
+	await lines(page).nth(2).dblclick();
+	await page.keyboard.press('End');
+	await page.getByRole('button', { name: 'Start a new line here' }).click();
+	await expect(page.getByRole('img', { name: 'The line on the page' })).toBeVisible();
+	await page.keyboard.type(missing.text);
+	await page.keyboard.press('Enter');
+	await expect(lines(page)).toHaveCount(17);
+	await expect(lines(page).nth(3)).toContainText(missing.text);
+
+	// Its words are looked for on the scan once it is written. Those that are found lead there from the text, and back.
+	await expect(lines(page).nth(3).locator('[data-word]')).toHaveCount(missing.words.length);
+	await pressOnLetter(page, missing.words.find(({ text }) => text === 'göra')!.bbox);
+	await page.keyboard.press('e');
+	await page.keyboard.type('göra om');
+	await page.keyboard.press('Enter');
+	const written = 'jag får återigen göra om försöket';
+	await expect(lines(page).nth(3)).toContainText(written);
+
+	const { content } = await saveAs(page, 'Plain text');
+	expect(content.toString()).toContain(`${read[2]!.text}\n${written}\n${read[4]!.text}`);
+	await page.keyboard.press('Escape');
+	// The word, the line, and what was taken away before.
+	for (const count of [17, 16, 17]) {
+		await page.keyboard.press('Control+z');
+		await expect(lines(page)).toHaveCount(count);
+	}
+	await expect(lines(page).nth(3)).toContainText(missing.text);
 });
 
 test('a correction is undone and done again', async ({ page }) => {
