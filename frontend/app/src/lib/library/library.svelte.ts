@@ -289,7 +289,8 @@ class Library {
 		try {
 			const kept = (await this.#shelf?.volumes()) ?? [];
 			// The last opened one comes last here, too.
-			for (const volume of kept.toSorted((a, b) => a.addedAt - b.addedAt)) await this.#open(volume);
+			for (const volume of kept.toSorted((a, b) => a.addedAt - b.addedAt))
+				await this.#open(volume, true);
 		} catch (error) {
 			note('error', 'shelf.read', 'What this browser kept could not be read', { error });
 		}
@@ -314,14 +315,36 @@ class Library {
 		this.keeps = false;
 	}
 
-	/** Open a volume that is on the shelf. */
-	async #open(kept: KeptVolume): Promise<void> {
+	/** Open a volume that is on the shelf. `isAtStart`: no other window has told of it just now. */
+	async #open(kept: KeptVolume, isAtStart = false): Promise<void> {
 		const [scans, thumbs] = await Promise.all([
 			this.#shelf!.scans(kept.id),
 			this.#shelf!.thumbs(kept.id),
 		]);
+		const left = isAtStart && kept.kind === 'examples' ? await this.#examplesLeft(kept, scans) : [];
 		if (this.volume(kept.id)) return;
-		void this.#lookForFiles(this.#add(kept, pagesOf(kept, scans, thumbs)));
+		const volume = this.#add(kept, pagesOf(kept, [...scans, ...left], thumbs));
+		for (const { pageNumber } of left)
+			for (const page of volume.pages) if (page.pageNumber === pageNumber) this.keep(page);
+		void this.#lookForFiles(volume);
+	}
+
+	/** The examples whose text was not kept: whoever leaves the first visit at once has the volume and not its pages. */
+	async #examplesLeft(kept: KeptVolume, scans: readonly KeptScan[]): Promise<KeptScan[]> {
+		const has = new Set(scans.map(({ pageNumber }) => pageNumber));
+		const left = kept.pages.filter(({ number }) => !has.has(number) && EXAMPLES[number - 1]);
+		return this.#readExamples(left.map(({ number }) => number));
+	}
+
+	/** What was read on the examples with these numbers. One whose text cannot be had is left out, and opens unread. */
+	async #readExamples(numbers: readonly number[]): Promise<KeptScan[]> {
+		const read = await Promise.all(
+			numbers.map(async (number) => {
+				const reading = await fetchReading(EXAMPLES[number - 1]);
+				return reading && { ...examplePage(EXAMPLES_ID, number), ...reading };
+			}),
+		);
+		return read.filter((scan) => scan !== null);
 	}
 
 	/** Find out which files of a volume from the shelf are not there. */
@@ -568,8 +591,7 @@ class Library {
 		const open = this.volume(id);
 		if (open) return open;
 		this.examplesComing = true;
-		// Without its reading a page opens unread.
-		const readings = await Promise.all(EXAMPLES.map(fetchReading));
+		const scans = await this.#readExamples(EXAMPLES.map((_, i) => i + 1));
 		this.examplesComing = false;
 		const meanwhile = this.volume(id);
 		if (meanwhile) return meanwhile;
@@ -580,14 +602,11 @@ class Library {
 			addedAt: Date.now(),
 			pages: EXAMPLES.map(({ size }, i) => ({ number: i + 1, size })),
 		};
-		const scans = readings.flatMap((reading, i) =>
-			reading ? { ...examplePage(id, i + 1), ...reading } : [],
-		);
 		const volume = this.#add(about, pagesOf(about, scans, new Map()));
-		keep(EXAMPLES_GIVEN, 'given');
 		void this.#takeIn(volume);
-		// Not in a while: whoever leaves before that would have them as unread for good.
-		void this.keepNow();
+		await this.keepNow();
+		// Only now: whoever leaves before that is given them again.
+		keep(EXAMPLES_GIVEN, 'given');
 		return volume;
 	}
 

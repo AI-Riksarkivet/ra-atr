@@ -4,20 +4,24 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ImageDocument } from '#lib/types.ts';
 import { EXAMPLES, EXAMPLES_ID, readingIn } from './examples.ts';
 import { asScan } from './saved-shape.ts';
-import type { KeptVolume } from './shelf.ts';
+import type { KeptScan, KeptVolume } from './shelf.ts';
 
 /** What the browser has kept from the visits before. */
 const { kept, shelf } = vi.hoisted(() => {
-	const kept = { volumes: [] as KeptVolume[], notes: new Map<string, string>() };
+	const kept = {
+		volumes: [] as KeptVolume[],
+		scans: [] as KeptScan[],
+		notes: new Map<string, string>(),
+	};
 	return {
 		kept,
 		shelf: {
 			volumes: async () => kept.volumes,
-			scans: async () => [],
+			scans: async () => kept.scans,
 			thumbs: async () => new Map(),
 			files: async () => [],
 			keepVolume: async () => {},
-			keepScans: async () => {},
+			keepScans: async (scans: KeptScan[]) => void kept.scans.push(...structuredClone(scans)),
 			remove: async () => {},
 		},
 	};
@@ -150,6 +154,7 @@ describe('the volume of examples', () => {
 
 	beforeEach(() => {
 		kept.volumes = [];
+		kept.scans = [];
 		kept.notes.clear();
 		vi.stubGlobal('addEventListener', () => {});
 		vi.stubGlobal('localStorage', {
@@ -193,6 +198,20 @@ describe('the volume of examples', () => {
 		kept.volumes = [{ id: 'files-1', title: 'Mine', kind: 'files', addedAt: 0, pages: [] }];
 		const { library } = await visit();
 		expect(library.volumes.map(({ id }) => id)).toEqual(['files-1']);
+	});
+
+	it('is read at the next visit where the first was left before its text was kept', async () => {
+		const first = await visit();
+		kept.volumes = [first.library.keptVolume(first.library.volumes[0])];
+		// The volume and one page of it were kept, and what a person did there stays.
+		kept.scans = kept.scans.filter(({ pageNumber }) => pageNumber === 1).slice(0, 1);
+		kept.scans[0].lines[0].text = 'Corrected by hand';
+		const { library } = await visit();
+		const [volume] = library.volumes;
+		expect(volume.pages.filter((page) => textOn(page) === '')).toEqual([]);
+		expect(volume.pages[0].lines[0].text).toBe('Corrected by hand');
+		await library.keepNow();
+		expect(new Set(kept.scans.map(({ pageNumber }) => pageNumber)).size).toBe(6);
 	});
 
 	it('comes unread where its readings cannot be had', async () => {

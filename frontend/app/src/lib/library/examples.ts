@@ -82,8 +82,8 @@ const AGAIN = 400;
 
 /**
  * What was read on it, with nothing corrected; null where that cannot be had. It is asked for twice: a page that is left
- * or loaded anew has its requests broken off, and its examples would be kept as unread for good. It never gets so far as
- * the second.
+ * or loaded anew has its requests broken off, and its examples would be kept as unread. It rarely gets so far as the
+ * second.
  */
 export async function fetchReading({ name }: Example): Promise<ExampleReading | null> {
 	const ask = (): Promise<Response> => fetch(fileAt(`${name}.json`));
