@@ -72,7 +72,7 @@ class Look {
 		this.#keep({ filter });
 	}
 
-	/** How many scans stand side by side in the gallery; null: as many as fit. */
+	/** How many scans stand side by side in the gallery; null: the app chooses. */
 	get columns(): number | null {
 		return this.#kept.columns;
 	}

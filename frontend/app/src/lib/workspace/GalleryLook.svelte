@@ -19,7 +19,7 @@
 		now: number;
 		/** Those that fit. */
 		choices: readonly number[];
-		/** null: as many as fit by themselves. */
+		/** null: the app chooses. */
 		onchoose: (columns: number | null) => void;
 	} = $props();
 

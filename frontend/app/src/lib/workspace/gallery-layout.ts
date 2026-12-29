@@ -1,4 +1,4 @@
-/** How the gallery lays out its scans: in as many columns as the person says, or as fit, and how large each is then. */
+/** How the gallery lays out its scans: in as many columns as the person says, or as suit it, and how large each is. */
 import type { Size } from '@ra-atr/document';
 
 /** What they can say, as far as it fits. */
@@ -47,49 +47,70 @@ export const nextTo = (now: number, larger: boolean, choices: readonly number[])
 /** How wide each of `n` tiles beside each other is. */
 const tileIn = (width: number, n: number, rem: number): number => (width - (n + 1) * GAP * rem) / n;
 
-/** As many as fit with pictures of the usual height. */
-function fitting({ width, rem }: View, shape: number): number {
-	const tile = Math.min(Math.max(USUAL.high * shape, USUAL.narrowest), USUAL.widest);
-	return Math.max(1, Math.floor((width / rem - GAP) / (tile + GAP)));
+interface Asked {
+	/** What was chosen, perhaps in a wider window; null: the app chooses. */
+	columns: number | null;
+	/** How wide the volume's scans are for their height. */
+	shape: number;
+	/** How many it has. */
+	scans: number;
+	/** They have names. */
+	named: boolean;
+	/** Something was found in their text. */
+	finds: boolean;
 }
 
-export function layoutOf(
-	view: View,
-	{
-		columns,
-		shape,
-		named,
-		finds,
-	}: {
-		/** What was chosen, perhaps in a wider window; null: as many as fit. */
-		columns: number | null;
-		/** How wide the volume's scans are for their height. */
-		shape: number;
-		/** They have names. */
-		named: boolean;
-		/** Something was found in their text. */
-		finds: boolean;
-	},
-): Layout {
-	const { width, height, rem } = view;
-	const n = columns === null ? fitting(view, shape) : Math.min(columns, choicesFor(view).at(-1)!);
-	const beneath = [CAPTION, named ? NAME : 0, finds ? FINDS : 0].map((high) => high * rem);
-	const around = 2 * GAP * rem + 2 * BORDER;
-	const highest = Math.floor(
-		Math.max(LOWEST_VIEW * rem, height) - beneath.reduce((a, b) => a + b, around),
+/** So high a picture may be for `rows` rows to be in view at once, with `beneath` under each. */
+const highestIn = ({ height, rem }: View, rows: number, beneath: number): number =>
+	Math.floor(
+		(Math.max(LOWEST_VIEW * rem, height) - (rows + 1) * GAP * rem) / rows - beneath - 2 * BORDER,
 	);
 
-	const inside = Math.max(0, tileIn(width, n, rem) - 2 * BORDER);
-	const picture =
-		inside / shape > highest
-			? { width: highest * shape, height: highest }
-			: { width: inside, height: Math.round(inside / shape) };
-	const [caption, name, lines] = beneath;
+/** What a picture has in one of `columns` columns, where it may be `highest` high. */
+function pictureIn({ width, rem }: View, columns: number, shape: number, highest: number): Size {
+	const inside = Math.max(0, tileIn(width, columns, rem) - 2 * BORDER);
+	return inside / shape > highest
+		? { width: highest * shape, height: highest }
+		: { width: inside, height: Math.round(inside / shape) };
+}
+
+/**
+ * A few scans stand in the columns in which their pictures are largest with all of them in view. Where they would be
+ * smaller than usual, there are as many columns as fit with pictures of the usual height, and the person scrolls.
+ */
+function byThemselves(view: View, { shape, scans }: Asked, beneath: number) {
+	const { width, rem } = view;
+	const tile = Math.min(Math.max(USUAL.high * shape, USUAL.narrowest), USUAL.widest);
+	const most = Math.max(1, Math.floor((width / rem - GAP) / (tile + GAP)));
+	let best = { columns: most, highest: Infinity };
+	let largest = (tile * rem) / shape;
+	for (let columns = 1; columns <= most; columns++) {
+		const highest = highestIn(view, Math.ceil(scans / columns), beneath);
+		const { height } = pictureIn(view, columns, shape, highest);
+		if (height <= largest) continue;
+		best = { columns, highest };
+		largest = height;
+	}
+	return best;
+}
+
+export function layoutOf(view: View, asked: Asked): Layout {
+	const { columns, shape, named, finds } = asked;
+	const [caption, name, lines] = [CAPTION, named ? NAME : 0, finds ? FINDS : 0].map(
+		(high) => high * view.rem,
+	);
+	// What a search has found makes the tiles higher, and changes nothing else.
+	const { columns: n, highest } =
+		columns === null
+			? byThemselves(view, asked, caption + name)
+			: { columns: Math.min(columns, choicesFor(view).at(-1)!), highest: Infinity };
+	const one = highestIn(view, 1, caption + name + lines);
+	const picture = pictureIn(view, n, shape, Math.min(highest, one));
 	// The first two have the borders in them.
 	const rows: Layout['rows'] = [picture.height + BORDER, caption + BORDER, name, lines];
 	return {
 		columns: n,
-		width: n * (picture.width + 2 * BORDER) + (n + 1) * GAP * rem,
+		width: n * (picture.width + 2 * BORDER) + (n + 1) * GAP * view.rem,
 		picture,
 		height: rows.reduce((a, b) => a + b),
 		rows,

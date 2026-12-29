@@ -66,7 +66,7 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++ctrl+a++ | Pick all pages shown |
 | ++esc++ | Let go of the picked pages |
 | ++plus++ ++minus++ | Larger pictures in fewer columns, smaller ones in more |
-| ++0++ | As many columns as fit |
+| ++0++ | The app chooses the number of columns |
 
 | On the picture, after a press on it | |
 |---|---|

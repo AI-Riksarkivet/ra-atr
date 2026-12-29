@@ -5,7 +5,7 @@ import { keep, recallJson } from '#lib/kept.ts';
 export interface KeptLook extends KeptMarks {
 	/** Whether the text's filter stands open. */
 	filter: boolean;
-	/** How many scans stand side by side in the gallery; null: as many as fit. */
+	/** How many scans stand side by side in the gallery; null: the app chooses. */
 	columns: number | null;
 	/** Whether the gallery's pictures have the regions on them. */
 	sketch: boolean;

@@ -153,7 +153,7 @@ const translations = {
 		en: 'Smaller pictures, in more columns',
 		sv: 'Mindre bilder, i fler kolumner',
 	},
-	'keys.fit': { en: 'As many columns as fit', sv: 'Så många kolumner som får plats' },
+	'keys.fit': { en: 'The app chooses the number of columns', sv: 'Appen väljer antalet kolumner' },
 	'keys.everywhere': { en: 'Everywhere', sv: 'Överallt' },
 	'keys.window.larger': { en: 'Everything larger', sv: 'Allt större' },
 	'keys.window.smaller': { en: 'Everything smaller', sv: 'Allt mindre' },

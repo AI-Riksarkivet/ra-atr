@@ -8,8 +8,9 @@ each of its pages (read, checked, not read, failed and so on), and how sure the 
 The gallery of the examples. Scans 2 and 5 are openings, and have a mark for each of their two pages
 ///
 
-- **Columns.** The button with the small squares says how many columns there are, and changes it. ++plus++ and ++minus++
-  do so as well, and ++0++ goes back to as many as fit. The regions can be switched off there.
+- **Columns.** A volume of a few scans is shown with large pictures, all in view, and a long one with as many columns as
+  fit. The button with the small squares says how many there are, and changes it. ++plus++ and ++minus++ do so as well,
+  and ++0++ leaves it to the app again. The regions can be switched off there.
 - **Search.** Type a page number, or a word [as on a page](look.md#search-the-text). It is looked for in everything that is
   read and marked on the pictures, and the lines that it stands in are shown beneath.
 - **Pick.** Tick pages, or click with ++shift++ for a range, to read or export only those. Pages stay picked while a search

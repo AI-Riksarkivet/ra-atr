@@ -5,8 +5,8 @@ const rem = 16;
 /** A laptop's, beneath the app's bars. */
 const VIEW: View = { width: 1440, height: 770, rem };
 const PHONE: View = { width: 360, height: 560, rem };
-/** What a volume of openings without names asks for. */
-const PLAIN = { columns: null, shape: 1.25, named: false, finds: false };
+/** What a large volume of openings without names asks for. */
+const PLAIN = { columns: null, shape: 1.25, scans: 100, named: false, finds: false };
 
 describe('the columns to choose from', () => {
 	it('are those that fit the view, and one always', () => {
@@ -49,6 +49,29 @@ describe('the layout', () => {
 	it('has as many columns by itself as fit with pictures of a usual height', () => {
 		expect([columns(VIEW, 1.25), columns(VIEW, 0.8)]).toEqual([5, 8]);
 		expect([columns(PHONE, 1.25), columns(PHONE, 0.7)]).toEqual([1, 2]);
+	});
+
+	it('has the columns by itself in which a few scans are largest with all of them in view', () => {
+		const of = (scans: number, more = {}) => layoutOf(VIEW, { ...PLAIN, scans, ...more });
+		const all = [1, 2, 3, 4, 5, 6, 8, 9, 12, 100].map((scans) => of(scans).columns);
+		expect(all).toEqual([1, 2, 3, 2, 3, 3, 4, 5, 4, 5]);
+		for (const scans of [1, 2, 3, 4, 5, 6, 8, 9, 12]) {
+			const { columns, height, width } = of(scans);
+			const rows = Math.ceil(scans / columns);
+			// With the gaps round them.
+			expect(rows * height + (rows + 1) * 12).toBeLessThanOrEqual(VIEW.height);
+			expect(width).toBeLessThanOrEqual(VIEW.width);
+		}
+		// Where the rows leave less room than the columns, the pictures are as high as the rows allow.
+		expect(of(6).picture.height).toBe(Math.floor((770 - 3 * 12) / 2 - 36 - 2));
+		expect(of(8, { columns: 8 }).columns).toBe(8);
+	});
+
+	it('keeps its pictures when a search has found something, and the tiles grow', () => {
+		const of = (finds: boolean) => layoutOf(VIEW, { ...PLAIN, scans: 6, finds });
+		expect(of(true).picture).toEqual(of(false).picture);
+		expect(of(true).columns).toBe(of(false).columns);
+		expect(of(true).height).toBeGreaterThan(of(false).height);
 	});
 
 	it('has one more as soon as there is room for it, with the gaps on both sides', () => {

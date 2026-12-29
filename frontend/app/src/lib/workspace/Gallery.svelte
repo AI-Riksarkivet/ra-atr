@@ -175,10 +175,13 @@
 		height,
 		rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
 	});
+	/** Of the whole volume, also while a search hides some: the pictures do not change their size with each letter. */
+	const howMany = $derived(byScan(volume.pages).length);
 	const layout = $derived(
 		layoutOf(view, {
 			columns: look.columns,
 			shape,
+			scans: howMany,
 			named: scanName(volume.pages[0], volume) !== undefined,
 			finds,
 		}),
