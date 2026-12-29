@@ -1,4 +1,4 @@
-import { expect, openFiles, pictureIsThere, scan, test } from './fixtures.ts';
+import { expect, openExample, openFiles, pictureIsThere, scan, test } from './fixtures.ts';
 
 test('a picture of one’s own is shown at once, and stands on the start page at the next visit', async ({
 	page,
@@ -34,4 +34,14 @@ test('a file that is no picture is refused by its name, and nothing is opened', 
 		'broken.jpg could not be opened',
 	);
 	await expect(page.getByRole('heading', { name: 'What do you want to read?' })).toBeVisible();
+});
+
+test('an example whose text could not be fetched at once is fetched again', async ({ page }) => {
+	let isFirst = true;
+	await page.route('**/examples/letter-1882.json', (route) => {
+		if (!isFirst) return route.continue();
+		isFirst = false;
+		return route.abort();
+	});
+	await openExample(page, 1);
 });

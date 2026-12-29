@@ -536,6 +536,8 @@ class Library {
 		const volume = this.#add(about, pagesOf(about, scans, new Map()));
 		keep(EXAMPLES_GIVEN, 'given');
 		void this.#takeIn(volume);
+		// Not in a while: whoever leaves before that would have them as unread for good.
+		void this.keepNow();
 		return volume;
 	}
 

@@ -77,10 +77,21 @@ export const readingIn = (file: string): ExampleReading =>
 		key === 'at' && Array.isArray(value) ? Float32Array.from(value as number[]) : value,
 	) as ExampleReading;
 
-/** What was read on it, with nothing corrected; null where that cannot be had. */
+/** So long after it failed a text is asked for again, in milliseconds. */
+const AGAIN = 400;
+
+/**
+ * What was read on it, with nothing corrected; null where that cannot be had. It is asked for twice: a page that is left
+ * or loaded anew has its requests broken off, and its examples would be kept as unread for good. It never gets so far as
+ * the second.
+ */
 export async function fetchReading({ name }: Example): Promise<ExampleReading | null> {
+	const ask = (): Promise<Response> => fetch(fileAt(`${name}.json`));
 	try {
-		const answer = await fetch(fileAt(`${name}.json`));
+		const answer = await ask().catch(async () => {
+			await new Promise((done) => setTimeout(done, AGAIN));
+			return ask();
+		});
 		return answer.ok ? readingIn(await answer.text()) : null;
 	} catch {
 		return null;
