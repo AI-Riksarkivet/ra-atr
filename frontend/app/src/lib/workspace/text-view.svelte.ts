@@ -745,12 +745,23 @@ export class TextView {
 		return this.goTo({ group, line: next ?? here });
 	}
 
+	/**
+	 * Where the page is to be compared and has no other text, nothing is shown of the one that it has. Once a line is asked
+	 * for its own is shown instead. Says whether it was so.
+	 */
+	#showOwn(): boolean {
+		const isHidden = this.isCompared && comparing.otherOf(this.page) === null;
+		if (isHidden) comparing.end();
+		return isHidden;
+	}
+
 	/** Correct a line, or none. Running text has no field for it, and a list only where the line's block is open. */
 	edit(line: number | null): void {
 		if (line === null || !edits.isBegun(this.page, line)) this.#letGo();
 		this.caret = null;
 		const group = this.groupOf(line);
 		if (group) {
+			this.#showOwn();
 			if (!this.isCompared) look.textAs = 'lines';
 			this.fold(group.id, false);
 			// The click has come to what it was for.
@@ -795,6 +806,8 @@ export class TextView {
 	 * them, the person has seen by then that it is right as it is.
 	 */
 	checkOn(): PageTarget | null {
+		// Nobody has seen that a line is right whose text was not shown.
+		if (this.#showOwn()) this.clear();
 		const at = this.order.findIndex(({ line }) => line === this.focus.chosenLine);
 		const here = this.order[at];
 		const next = [...this.order.slice(at + 1), ...this.order.slice(0, Math.max(at, 0))].find(

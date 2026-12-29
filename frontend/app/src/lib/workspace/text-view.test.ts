@@ -1131,6 +1131,18 @@ describe('beside another one of the page’s texts', () => {
 		expect(look.textAs).toBe('lines');
 	});
 
+	it('where the page has no other one its lines are shown once one of them is asked for', () => {
+		look.textAs = 'text';
+		comparing.start();
+		// It was pressed on the page, and nothing said what the model had read there.
+		view.choose({ group: 'text', line: 3 });
+		expect(view.checkOn()).toMatchObject({ line: 3 });
+		expect([comparing.isOn, page.lines[2].checked]).toEqual([false, undefined]);
+		comparing.start();
+		view.edit(3);
+		expect([comparing.isOn, look.textAs, view.editing]).toEqual([false, 'lines', 3]);
+	});
+
 	it('it stays as it is until the next one is there, and that is the one asked for last', async () => {
 		const first = await compare(usual);
 		const second = library.putVersion(page, contentOf(page))!;
