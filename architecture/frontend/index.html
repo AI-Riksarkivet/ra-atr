@@ -2582,6 +2582,10 @@ request without it. So the app's address keeps it (<code>private-space.ts</code>
 <td>One page (<code>workspace/PageView.svelte</code>): the picture, and the text beside it</td>
 </tr>
 <tr>
+<td><code>/search</code></td>
+<td>A search through all volumes, the pages that fit best first</td>
+</tr>
+<tr>
 <td><code>/catalogue</code></td>
 <td>The archive's catalogue, where the app runs with the search backend</td>
 </tr>
@@ -2619,11 +2623,20 @@ has been decided besides:</p>
 others in the frames after that. The gallery has a place for each scan from the start, all of one size
 (<code>workspace/gallery-layout.ts</code>), and only those near the view have something in them (<code>ui/near.ts</code>).</p>
 <h3 id="search">Search<a class="headerlink" href="#search" title="Permanent link">&para;</a></h3>
-<p>There is one search (<code>@ra-atr/document/src/search.ts</code>) for a page, the gallery and the catalogue. It goes through the text
+<p>One search (<code>@ra-atr/document/src/search.ts</code>) serves a page, the gallery and the catalogue. It goes through the text
 itself and needs no index. A region is searched as running text, so that a word is found over the end of its line. Old
 spellings are found by rules (<code>spelling.ts</code>), similar words by their letters (<code>alike.ts</code>). On 757 lines from 1654 to 1899, 94 %
 of what the rules found on top was right, but only 7 % of the similar words. So these are shown only when a person asks for
 them.</p>
+<p>The search through all volumes (<code>ranking.ts</code>, <code>search/find.svelte.ts</code>) ranks pages by BM25. It counts parts of words, four
+letters long, after the spelling rules, so that a misread letter costs a word only some of its parts. A page is ranked by its
+best passage of about 60 words, for a long page would else win by its length.</p>
+<p>It has no index and no library. On a text of about a million words, going through the text took 0.1 seconds a question and
+73 MB of memory. An index made with MiniSearch answered in 0.02 seconds, but took 335 MB and 2.9 seconds to make. The pages are
+made ready at the first search, in pieces of 12 milliseconds, and again only when they change.</p>
+<p>What it finds was measured on 1,421 passages of old Swedish, with 42 questions in today's words and 14 names. The right passage
+was among the first ten for 23 questions and all 14 names. With 6 % of the letters misread, it was so for 20 and 14. BM25 on
+whole words found 16 and 13, and with misread letters 15 and 9.</p>
 <h3 id="tables">Tables<a class="headerlink" href="#tables" title="Permanent link">&para;</a></h3>
 <p>A row is a line with tabs between its cells, and <code>cellOfWords</code> in <code>@ra-atr/document</code> says for all of the app which cell a word
 stands in. No model gives the places of cells: on the page a cell is the box round its words.</p>
