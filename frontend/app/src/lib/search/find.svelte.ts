@@ -14,11 +14,14 @@ import { amountOf } from '#lib/amounts.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { library, titleOf, type Volume } from '#lib/library/library.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
+import { countOf, EVERYTHING, partOf, type Only, type Part, type Tally } from './searched.ts';
 
 /** A page that fits, and what of it. */
 export interface FoundPage {
 	page: ImageDocument;
 	volume: Volume;
+	/** What of the page was searched. */
+	part: Part;
 	/** The lines that say why, the one with the most of what was asked for first: looked up when the page is shown. */
 	lines: () => readonly FoundLine[];
 	/** For the search on the page itself, which goes on from here. */
@@ -50,16 +53,52 @@ const rest = (): Promise<void> =>
 		? scheduler.yield()
 		: new Promise((done) => setTimeout(done));
 
-/** The pages as they were made ready last, with the count of their changes at that time. */
-const ready = new WeakMap<ImageDocument, { changes: number; text: ReadyPage }>();
+interface Readied {
+	/** The count of the page's changes at that time. */
+	changes: number;
+	part: Part;
+	text: ReadyPage;
+}
 
-function readied(page: ImageDocument): ReadyPage {
+/** The pages as they were made ready last: whole, and what a filter leaves of them. */
+const whole = new WeakMap<ImageDocument, Readied>();
+let filtered = { only: EVERYTHING, pages: new WeakMap<ImageDocument, Readied>() };
+
+function readied(page: ImageDocument, only: Only): Readied {
+	const isWhole = only.kinds.length + only.states.length === 0;
+	if (!isWhole && filtered.only !== only) filtered = { only, pages: new WeakMap() };
+	const kept = isWhole ? whole : filtered.pages;
 	const changes = library.changesOf(page);
-	const known = ready.get(page);
-	if (known?.changes === changes) return known.text;
-	const text = readyPage(page);
-	ready.set(page, { changes, text });
-	return text;
+	const known = kept.get(page);
+	if (known?.changes === changes) return known;
+	const part = isWhole ? page : partOf(page, only);
+	const made = { changes, part, text: readyPage(part) };
+	kept.set(page, made);
+	return made;
+}
+
+/** How much a page has of each that can be asked for, as it was counted last. */
+const tallies = new WeakMap<ImageDocument, { changes: number; tally: Tally }>();
+
+function tallyOf(page: ImageDocument): Tally {
+	const changes = library.changesOf(page);
+	const known = tallies.get(page);
+	if (known?.changes === changes) return known.tally;
+	const tally = countOf(page);
+	tallies.set(page, { changes, tally });
+	return tally;
+}
+
+/** Adds up what the pages have. */
+class Sum implements Tally {
+	readonly kinds = new Map<string, number>();
+	readonly states = { unsure: 0, corrected: 0 };
+
+	add({ kinds, states }: Tally): void {
+		for (const [kind, n] of kinds) this.kinds.set(kind, (this.kinds.get(kind) ?? 0) + n);
+		this.states.unsure += states.unsure;
+		this.states.corrected += states.corrected;
+	}
 }
 
 /** What is marked in these lines, as it is typed into the search of a page. */
@@ -91,11 +130,36 @@ class Find {
 	query = $state('');
 	/** The volume that alone is searched; null for all of them. */
 	within = $state<string | null>(null);
+	/** What of the pages alone is searched. */
+	only = $state.raw<Only>(EVERYTHING);
+	/** The filter stands open. */
+	filterOpen = $state(true);
+	/** Of what is searched; null until it is counted. */
+	tally = $state.raw<Tally | null>(null);
 	/** Of the last search that came to its end; null where nothing is asked for. */
 	found = $state.raw<Found | null>(null);
+	/** The page among them that the person looks at, by its id. */
+	chosen = $state<string | null>(null);
 	/** It takes long. */
 	isLong = $state(false);
 	#last = 0;
+
+	/** How many things the filter asks for. */
+	get asked(): number {
+		return this.only.kinds.length + this.only.states.length + (this.within === null ? 0 : 1);
+	}
+
+	/** Search everything again. */
+	clearFilter(): void {
+		this.only = EVERYTHING;
+		this.within = null;
+	}
+
+	/** The volumes that are searched. The one that was chosen may have been closed. */
+	get #among(): readonly Volume[] {
+		const chosen = library.volumes.filter(({ id }) => id === this.within);
+		return chosen.length > 0 ? chosen : library.volumes;
+	}
 
 	/** Says after each piece of work whether the one that began it is still wanted, once the window had its turn. */
 	#turns(): () => Promise<boolean> {
@@ -112,12 +176,18 @@ class Find {
 
 	/** Makes the pages ready while the person types their first question. */
 	async prepare(): Promise<void> {
+		const { only } = this;
 		const goesOn = this.#turns();
-		for (const { pages } of library.volumes)
+		const sum = new Sum();
+		for (const { pages } of this.#among)
 			for (const page of pages) {
-				if (page.lines.length > 0) readied(page);
+				if (page.lines.length > 0) {
+					readied(page, only);
+					sum.add(tallyOf(page));
+				}
 				if (!(await goesOn())) return;
 			}
+		this.tally = sum;
 	}
 
 	/** Looks for what is typed. A search that is under way gives way to it. */
@@ -135,6 +205,8 @@ class Find {
 		// Where another has taken its place, that one says how it goes.
 		if (!found) return;
 		this.isLong = false;
+		// Another question begins with the page that fits it best.
+		if (found.query !== this.found?.query) this.chosen = null;
 		this.found = found;
 	}
 
@@ -143,39 +215,42 @@ class Find {
 		const isExact = EXACT.test(query);
 		const question = questionOf(query);
 		const ranking = new Ranking(question);
-		const searched: { page: ImageDocument; volume: Volume }[] = [];
-		const volumes = library.volumes.filter(({ id }) => id === this.within);
-		// The one that was chosen may have been closed.
-		const among = volumes.length > 0 ? volumes : library.volumes;
+		const { only } = this;
+		const sum = new Sum();
+		const searched: { page: ImageDocument; volume: Volume; part: Part }[] = [];
+		const among = this.#among;
 		for (const volume of among)
 			for (const page of volume.pages) {
 				if (page.lines.length === 0) continue;
-				if (isExact ? new PageText(page).has(query) : true) {
-					ranking.add(readied(page));
-					searched.push({ page, volume });
+				sum.add(tallyOf(page));
+				const { part, text } = readied(page, only);
+				if (!isExact || new PageText(part).has(query)) {
+					ranking.add(text);
+					searched.push({ page, volume, part });
 				}
 				if (!(await goesOn())) return null;
 			}
+		this.tally = sum;
 		const pages: FoundPage[] = [];
 		if (isExact)
-			for (const { page, volume } of searched) {
-				const lines = () => foundLines(page, findsIn(page, query)).slice(0, LINES);
-				pages.push({ page, volume, lines, words: query });
+			for (const { page, volume, part } of searched) {
+				const lines = () => foundLines(part, findsIn(part, query)).slice(0, LINES);
+				pages.push({ page, volume, part, lines, words: query });
 				if (!(await goesOn())) return null;
 			}
 		else {
 			const telling = ranking.telling(question);
 			for (const { page: at, lines: ids } of ranking.fits()) {
-				const { page, volume } = searched[at];
-				const best = linesThatFit(page, ids, telling);
+				const { page, volume, part } = searched[at];
+				const best = linesThatFit(part, ids, telling);
 				if (best.length > 0) {
 					const lines = () => {
 						// What else of it stands on the page.
-						const others = page.lines.flatMap(({ id }) => (ids.includes(id) ? [] : id));
-						const more = best.length < LINES ? linesThatFit(page, others, telling) : [];
+						const others = part.lines.flatMap(({ id }) => (ids.includes(id) ? [] : id));
+						const more = best.length < LINES ? linesThatFit(part, others, telling) : [];
 						return [...best, ...more].slice(0, LINES);
 					};
-					pages.push({ page, volume, lines, words: markedIn(best) });
+					pages.push({ page, volume, part, lines, words: markedIn(best) });
 				}
 				if (!(await goesOn())) return null;
 			}

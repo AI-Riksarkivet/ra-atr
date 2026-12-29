@@ -26,12 +26,26 @@ A search in the gallery leaves the pages that have the word
 ## Search in all volumes
 
 You look for a person and do not know which volume names them. Press **Search** at the top of the window and type the name:
-ra-atr searches everything that is read, in all of them. The list beside the field searches one volume alone.
+ra-atr searches everything that is read, in all of them.
 
-![The search for "Johansson": a list of pages, each with its picture and the lines in which the words are marked](../images/search-all.webp){ width="1080" height="400" loading=lazy }
+![The search for "Johansson smedja": at the left a list of pages with the lines that fit, at the right the picture of one of them, on which both words are marked](../images/search-all.webp){ width="1080" height="680" loading=lazy }
 /// caption
-Each page is shown with its picture and the lines that fit. A click opens the page, with the words marked on it
+At the left the pages that were found, with the lines that fit. At the right the chosen one, with the words marked on it
 ///
+
+Click on a page in the list, or go through them with ++arrow-down++ and ++arrow-up++, to see it at the right. **Open the
+page** leads to it, with its whole text and all tools; so does a double click.
+
+**Filter**, beside the field, narrows down what is searched:
+
+| What you choose | What is searched | An example |
+| --- | --- | --- |
+| **All volumes**, or one of them | Only that volume | You know that it is in the court book of 1874 |
+| A kind of region, such as **Table** | Only regions of that kind, where there are several | You look for a sum, and it stands in a table |
+| **Unsure** | Only lines with words that the model was unsure of | You want to check how a name was read wherever it is in doubt |
+| **Corrected** | Only lines that you have changed | You look for something that you wrote yourself |
+
+**Show all**, the cross beside **Filter**, takes all of it back.
 
 - **The page that fits best comes first.** One that has all your words comes before one that has a single one, and a rare
   word counts for more than one that is on every page.
@@ -41,7 +55,10 @@ Each page is shown with its picture and the lines that fit. A click opens the pa
   [signs of the search on a page](look.md#search-the-text) work here as well.
 - **Volumes are found by their names**, and stand above the pages.
 
-When you go back from a page, the list is still there. The search runs on your own computer, and nothing you type is sent
+On a page that you opened from here, **Search** stands first in the path at the top of the window. It leads back to the
+list as you left it.
+
+The search runs on your own computer, and nothing you type is sent
 anywhere. Pages that have not been read cannot be found.
 
 ## From page to page

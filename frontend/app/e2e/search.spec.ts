@@ -3,6 +3,7 @@ import { expect, lines, openExample, openFiles, scan, test } from './fixtures.ts
 
 const field = (page: Page) => page.getByRole('searchbox', { name: 'Search in all volumes' });
 const found = (page: Page) => page.locator('[data-found-page]');
+const beside = (page: Page) => page.getByRole('region', { name: 'The page that was found' });
 const amount = (page: Page) => page.getByRole('search').getByRole('status');
 
 test('a search through all volumes leads to the page that fits best, and back to what was found', async ({
@@ -16,12 +17,34 @@ test('a search through all volumes leads to the page that fits best, and back to
 	await expect(found(page).first()).toContainText('den Tobias Johansson i huset');
 	await expect(found(page).first().locator('mark').first()).toHaveText('Tobias');
 
-	await found(page).first().click();
+	await beside(page).getByRole('button', { name: 'Open the page' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Page 2');
 	await expect(lines(page).first()).toContainText('den Tobias Johansson');
-	await page.goBack();
+	const trail = page.getByRole('navigation', { name: 'Where you are' });
+	await expect(trail.getByRole('link', { name: 'Volumes' })).toHaveCount(0);
+	await trail.getByRole('link', { name: 'Search' }).click();
 	await expect(field(page)).toHaveValue('Tobias Johanson');
 	await expect(found(page).first()).toContainText('den Tobias Johansson');
+});
+
+test('the page that is chosen in the list is shown beside it', async ({ page }) => {
+	await page.goto('/search');
+	await field(page).fill('Johansson smedja');
+	await expect(found(page)).toHaveCount(2);
+	// The best one at once, and the arrows go on to the next.
+	await expect(found(page).first()).toHaveAttribute('aria-current', 'true');
+	await expect(beside(page).getByRole('heading')).toContainText('Page 2 left');
+	await found(page).first().click();
+	await page.keyboard.press('ArrowDown');
+	await expect(found(page).nth(1)).toBeFocused();
+	await expect(beside(page).getByRole('heading')).toContainText('Page 2 right');
+	await found(page).nth(1).dblclick();
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('Page 2 right');
+	await page.goBack();
+	// The one that was looked at is still chosen, until something else is searched for.
+	await expect(found(page).nth(1)).toHaveAttribute('aria-current', 'true');
+	await field(page).fill('Johansson');
+	await expect(found(page).first()).toHaveAttribute('aria-current', 'true');
 });
 
 test('what fits nothing is said', async ({ page }) => {
@@ -40,6 +63,19 @@ test('one volume alone can be searched', async ({ page }) => {
 	await page.getByRole('combobox', { name: 'Where to search' }).click();
 	await page.getByRole('option', { name: 'royal-letter.jpg' }).click();
 	await expect(found(page)).toHaveCount(0);
+});
+
+test('a filter searches only what it asks for', async ({ page }) => {
+	await page.goto('/search');
+	await field(page).fill('Johansson smedja');
+	await expect(found(page)).toHaveCount(2);
+	// The model was sure of these lines.
+	const unsure = page.getByRole('button', { name: /^Unsure/ });
+	await unsure.click();
+	await expect(amount(page)).toHaveText(/^Nothing/);
+	await page.getByRole('button', { name: 'Show all' }).click();
+	await expect(found(page)).toHaveCount(2);
+	await expect(unsure).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('what a person has corrected is what is found', async ({ page }) => {

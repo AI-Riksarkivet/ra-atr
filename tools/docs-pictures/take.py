@@ -663,9 +663,9 @@ def search_all(camera: Camera) -> None:
     """A search through all volumes."""
     camera.open("/search", "[data-search-all]")
     camera.settle(2000)
-    camera.search("Johansson")
-    camera.settle(1500)
-    camera.window(400)
+    camera.search("Johansson smedja")
+    camera.settle(3000)
+    camera.window(680)
 
 
 @shot()

@@ -1,24 +1,46 @@
 <script lang="ts">
-	// What a search through all volumes has found, in place of the volumes: the pages that fit best come first.
-	import { resolve } from '$app/paths';
+	// What a search through all volumes has found: the pages that fit best come first.
 	import { Button } from '@ui-kit/core/button';
 	import { cardVariants } from '@ui-kit/core/card';
-	import { pagePath } from '#lib/addresses.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { titleOf } from '#lib/library/library.svelte.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import MarkedText from '#lib/ui/MarkedText.svelte';
-	import { look } from '#lib/workspace/look.svelte.ts';
-	import type { Found } from './find.svelte.ts';
+	import type { Found, FoundPage } from './find.svelte.ts';
 	import PageFace from '#lib/start/PageFace.svelte';
 	import VolumeCard from '#lib/start/VolumeCard.svelte';
 
-	let { found }: { found: Found } = $props();
+	let {
+		found,
+		chosen,
+		onchoose,
+		onopen,
+	}: {
+		found: Found;
+		/** The page that is shown beside them. */
+		chosen: FoundPage | undefined;
+		onchoose: (one: FoundPage) => void;
+		onopen: () => void;
+	} = $props();
 
 	/** So many are shown at a time. */
 	const MANY = 30;
 	let shown = $state(MANY);
 	const rest = $derived(found.pages.length - shown);
+
+	/** With the arrows to the one below and the one above, which is shown then. */
+	function onkeydown(e: KeyboardEvent): void {
+		const by = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+		if (!by) return;
+		const all = [
+			...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[data-found-page]'),
+		];
+		const to = all[all.indexOf(e.target as HTMLElement) + by];
+		if (!to) return;
+		e.preventDefault();
+		to.focus();
+		to.click();
+	}
 </script>
 
 <div class="flex flex-col gap-4" data-found>
@@ -32,21 +54,25 @@
 			{/each}
 		</ul>
 	{/if}
-	<ol class="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
-		{#each found.pages.slice(0, shown) as { page, volume, lines, words } (page.id)}
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+	<ol class="flex flex-col gap-2" {onkeydown}>
+		{#each found.pages.slice(0, shown) as one (one.page.id)}
+			{const { page, volume, lines } = $derived(one)}
 			<li class="min-w-0">
-				<a
-					href={resolve(pagePath(page))}
+				<button
+					type="button"
 					class={cardVariants({
 						interactive: true,
 						class:
-							'focus-visible:ring-ring focus-visible:ring-offset-background flex h-28 outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+							'focus-visible:ring-ring aria-[current=true]:border-primary aria-[current=true]:bg-accent flex h-24 w-full text-left outline-none focus-visible:ring-2',
 					})}
-					onclick={() => (look.sought = { page: page.id, words })}
+					aria-current={one === chosen}
+					onclick={() => onchoose(one)}
+					ondblclick={onopen}
 					data-found-page
 				>
-					<span class="flex w-28 shrink-0"><PageFace {page} /></span>
-					<span class="flex min-w-0 flex-1 flex-col gap-1 px-3 py-2">
+					<span class="flex w-20 shrink-0"><PageFace {page} /></span>
+					<span class="flex min-w-0 flex-1 flex-col gap-0.5 px-3 py-1.5">
 						<span class="flex min-w-0 items-baseline gap-2">
 							<span class="truncate text-sm font-medium">{titleOf(volume)}</span>
 							<span class="text-muted-foreground text-xs whitespace-nowrap tabular-nums"
@@ -59,7 +85,7 @@
 							{/each}
 						</span>
 					</span>
-				</a>
+				</button>
 			</li>
 		{/each}
 	</ol>

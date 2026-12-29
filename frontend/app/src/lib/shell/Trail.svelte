@@ -1,6 +1,7 @@
 <script lang="ts">
-	// Where the person is: the volumes, the one that is open, the page of it. What stands before the last leads back up,
+	// Where the person is: the volumes or the search that led here, the volume that is open, the page of it. What stands before the last leads back up,
 	// and the menu beside the volume's name leads to the others. The last has a button that tells what it is.
+	import { afterNavigate } from '$app/navigation';
 	import { page as visited } from '$app/state';
 	import { resolve } from '$app/paths';
 	import * as Breadcrumb from '@ui-kit/core/breadcrumb';
@@ -19,6 +20,11 @@
 	const page = $derived(volume && volume.pages.length > 1 ? opened.page : undefined);
 	const isIn = (path: '/' | '/catalogue' | '/search'): boolean =>
 		visited.url.pathname === resolve(path);
+	/** The volume was opened from a search, until the person has been among the volumes again. */
+	const isFound = $derived(volume !== undefined && opened.fromSearch === volume.id);
+	afterNavigate(() => {
+		if (isIn('/') || isIn('/catalogue')) opened.fromSearch = null;
+	});
 </script>
 
 <Breadcrumb.Root label={t('trail.label')} data-trail>
@@ -26,6 +32,16 @@
 		{#if isIn('/catalogue')}
 			<Breadcrumb.Item>
 				<Breadcrumb.Page class="font-medium">{t('nav.catalogue')}</Breadcrumb.Page>
+			</Breadcrumb.Item>
+		{:else if isIn('/search')}
+			<Breadcrumb.Item>
+				<Breadcrumb.Page class="font-medium">{t('nav.search')}</Breadcrumb.Page>
+			</Breadcrumb.Item>
+		{:else if isFound}
+			<Breadcrumb.Item class="shrink-0">
+				<Breadcrumb.Link href={resolve('/search')} class="py-1" {...tip(t('trail.found'))}
+					>{t('nav.search')}</Breadcrumb.Link
+				>
 			</Breadcrumb.Item>
 		{:else}
 			<!-- On a phone the lion alone leads home. -->
@@ -35,12 +51,6 @@
 				{:else}
 					<Breadcrumb.Link href={resolve('/')} class="py-1">{t('volumes.title')}</Breadcrumb.Link>
 				{/if}
-			</Breadcrumb.Item>
-		{/if}
-		{#if isIn('/search')}
-			<Breadcrumb.Separator class="max-md:hidden" />
-			<Breadcrumb.Item>
-				<Breadcrumb.Page class="font-medium">{t('nav.search')}</Breadcrumb.Page>
 			</Breadcrumb.Item>
 		{/if}
 		{#if volume}

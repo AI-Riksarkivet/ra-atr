@@ -272,7 +272,7 @@ request without it. So the app's address keeps it (`private-space.ts`), and work
 | `/` | One field to open pictures or an archive volume, and below it the volumes as cards |
 | `/viewer?volume=…` | A volume's pages side by side (`workspace/Gallery.svelte`) |
 | `/viewer?volume=…&page=…` | One page (`workspace/PageView.svelte`): the picture, and the text beside it |
-| `/search` | A search through all volumes, the pages that fit best first |
+| `/search` | A search through all volumes, the pages that fit best first, and beside them the picture of the chosen one |
 | `/catalogue` | The archive's catalogue, where the app runs with the search backend |
 
 - `shell/` is the frame round every page, `start/`, `workspace/` and `catalogue/` hold the parts of the routes above.
