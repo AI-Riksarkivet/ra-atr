@@ -68,7 +68,8 @@ Look at the page, and decide:
 - **The line is wrong.** Double-click the word and type the right one. Line 6 is such a case: the page says *men ej
   erhollitt*, "but not received".
 
-When no unsure line is left, ra-atr says so and offers to mark the whole page as checked.
+When no unsure line is left, ra-atr says so and offers to mark the whole page as checked. It also names the next page that
+has one. Leave that for later, and stay with the letter.
 
 ??? success "What the page says in the lines that the model was unsure of"
 

@@ -3,7 +3,7 @@
 What we intend to add to ra-atr, and why.
 
 - **[Status](#status):** what is being done now, what was finished lately, and what comes after it.
-- **[Next](#next):** eight things, in the order in which they are to be done.
+- **[Next](#next):** seven things, in the order in which they are to be done.
 - **[Not planned](#not-planned):** what has been decided against, and why.
 - **[Decisions](#decisions)** that are the owner's. What waits for one names it (`D-…`).
 - **[Later](#later):** everything else, by subject. Within each, what helps most comes first.
@@ -18,24 +18,27 @@ RA-415.
 
 As of 29 December 2026.
 
-**Being done now:** the first of the features below, the next unsure line in the whole volume. The rest follow in this
-order.
+**Being done now:** the first of the features below, Claude as a reader. The rest follow in this order.
 
 | | What | Status |
 |---|---|---|
-| 1 | [The next unsure line in the whole volume](#1-the-next-unsure-line-in-the-whole-volume-ra-103) | Being done |
-| 2 | [Claude as a reader](#2-claude-as-a-reader-ra-164) | Not begun |
-| 3 | [A table filled in from the text](#3-a-table-filled-in-from-the-text-ra-171) | Not begun |
-| 4 | [Tags](#4-tags-ra-172) | Not begun |
-| 5 | [A word replaced in the whole volume](#5-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
-| 6 | [A search through all volumes](#6-a-search-through-all-volumes-ra-139) | Not begun |
-| 7 | [Pictures of other libraries](#7-pictures-of-other-libraries-ra-131) | Not begun |
-| 8 | [A volume as a website](#8-a-volume-as-a-website-ra-173) | Not begun |
+| 1 | [Claude as a reader](#1-claude-as-a-reader-ra-164) | Being done |
+| 2 | [A table filled in from the text](#2-a-table-filled-in-from-the-text-ra-171) | Not begun |
+| 3 | [Tags](#3-tags-ra-172) | Not begun |
+| 4 | [A word replaced in the whole volume](#4-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
+| 5 | [A search through all volumes](#5-a-search-through-all-volumes-ra-139) | Not begun |
+| 6 | [Pictures of other libraries](#6-pictures-of-other-libraries-ra-131) | Not begun |
+| 7 | [A volume as a website](#7-a-volume-as-a-website-ra-173) | Not begun |
 
-Nothing under [Later](#later) has been begun, and none of the eight waits for a [decision](#decisions).
+Nothing under [Later](#later) has been begun, and none of the seven waits for a [decision](#decisions).
 
 **Finished lately** (26 to 29 December):
 
+- One key, `K`, leads through everything that is left to check in a volume. When a page has no unsure line left, ra-atr
+  names the next page that has one, and the same key goes there. Before, each page had to be opened to see whether there
+  was anything to check on it.
+- A large volume takes a quarter of the memory: 142 MB for a trial volume of 1,000 pages instead of 565. When all of it is
+  exported as text, the window stands still for less than half a second. Before, it was almost four.
 - A person can say what a region is, such as a heading or a note in the margin, and what is read first: a region, or a
   line in it, is moved earlier or later in the text. The numbers on the page follow, and so does every file that is
   exported.
@@ -95,19 +98,9 @@ Nothing under [Later](#later) has been begun, and none of the eight waits for a 
 
 ## Next
 
-First what everybody needs who works through a volume (1), then new uses for what is read (2 to 4), and what saves time
-or reaches more pictures and people (5 to 8).
+First new uses for what is read (1 to 3), then what saves time or reaches more pictures and people (4 to 7).
 
-### 1. The next unsure line in the whole volume (RA-103)
-
-One key leads through everything that is left to check.
-
-**Why:** `K` goes from one unsure line to the next, but only within a page. In a volume of 300 pages, each has to be
-opened to see whether there is anything to check on it.
-
-**Done when:** `K` goes on to the next page that has an unsure line, and says so when the volume has none left.
-
-### 2. Claude as a reader (RA-164)
+### 1. Claude as a reader (RA-164)
 
 A page can be read by Claude, with an API key of the person's own.
 
@@ -117,7 +110,7 @@ Swemotron-HTR and Nemotron only read. How well Claude reads old handwriting has 
 **Done when:** it reads with a key that is kept for the visit only. Before the first page it is said that the picture
 goes to Anthropic, and about what a page costs.
 
-### 3. A table filled in from the text (RA-171)
+### 2. A table filled in from the text (RA-171)
 
 A person names columns, such as name, date and parish, and fills in one row as an example. A book of deaths then becomes
 a table with a row for each person.
@@ -133,7 +126,7 @@ as they are written, so it does not find "Kerstin" where the page has "Kierstin"
 place on the page where it was found. A value that is not in the text is marked, for the model may have made it up. The
 table is saved as a spreadsheet. The guide says how often such a cell is right, which nobody has measured yet.
 
-### 4. Tags (RA-172)
+### 3. Tags (RA-172)
 
 A person can mark a word as a person, a place or a date, or as a kind of their own, such as *ship*.
 
@@ -143,7 +136,7 @@ an index or a scholarly edition needs.
 **Done when:** each kind has a name and a colour, a list shows all of a kind in the volume and leads to each, and TEI,
 PAGE and CSV hold them.
 
-### 5. A word replaced in the whole volume (RA-128)
+### 4. A word replaced in the whole volume (RA-128)
 
 **Why:** A model often makes the same mistake on many pages, in a name for example. Today each place has to be corrected
 by itself.
@@ -151,20 +144,20 @@ by itself.
 **Done when:** what the search finds is replaced in all places or in those that a person picks, and one Undo takes it
 back.
 
-### 6. A search through all volumes (RA-139)
+### 5. A search through all volumes (RA-139)
 
 **Why:** The search goes through one volume. Whoever looks for a name in twenty has to open each of them.
 
 **Done when:** a search on the start page names the volumes and pages that a word is on, and leads to each.
 
-### 7. Pictures of other libraries (RA-131)
+### 6. Pictures of other libraries (RA-131)
 
 **Why:** ra-atr opens files, and volumes of Riksarkivet. Pictures of another library have to be downloaded first. Many
 libraries offer theirs in a common form, [IIIF](https://iiif.io/).
 
 **Done when:** the address of an IIIF manifest opens as a volume, with its title and what may be done with the pictures.
 
-### 8. A volume as a website (RA-173)
+### 7. A volume as a website (RA-173)
 
 **Why:** Only ra-atr shows a page beside its text. Whoever does not have it gets the text alone, or a PDF in which the
 text lies unseen over the picture.

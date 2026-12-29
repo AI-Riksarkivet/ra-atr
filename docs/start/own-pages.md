@@ -83,8 +83,9 @@ reads one after the other.
 
 ![Four pages side by side, and the number 1 at the button "Read all 6 pages"](../images/own-volume.webp){ width="760" height="440" loading=lazy }
 
-You need not sit and wait. Open a page that is done and check it while the others are read. If you close the window, the
-pages that are done are kept. The next time the button offers to read those that are left.
+You need not sit and wait. Open a page that is done and check it while the others are read. When it has no unsure line left,
+++k++ takes you to the next page that has one. If you close the window, the pages that are done are kept. The next time the
+button offers to read those that are left.
 
 ## Keep your work safe
 

@@ -21,7 +21,7 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++arrow-up++ ++arrow-down++ | The line before, the next one |
 | ++alt+arrow-up++ ++alt+arrow-down++ | Move the chosen region or line earlier in the text, later |
 | ++e++ | Correct the chosen line |
-| ++k++ | On to the next unsure line; the one you leave is right |
+| ++k++ | On to the next unsure line, and then to the next page with one; the line you leave is right |
 | ++shift+k++ | The whole page is right |
 | ++delete++ | Remove the chosen region or line, or empty the cell |
 | ++ctrl+z++ ++ctrl+shift+z++ | Undo, redo |

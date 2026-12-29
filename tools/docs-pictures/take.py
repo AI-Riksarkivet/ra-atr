@@ -490,14 +490,18 @@ def first_unsure(camera: Camera) -> None:
     camera.over("[data-line] >> nth=0", "[data-line] >> nth=7", margin=1)
 
 
-@shot()
-def first_export(camera: Camera) -> None:
+def correct_letter(camera: Camera) -> None:
     """The letter, once somebody has corrected all of it."""
     camera.example("1")
     camera.write("Mommouth", "Monmouth den 29/1 1882.")
     camera.write("Ölstrade", "Älskade Syster samt Svåger")
     camera.write("Hå godt", "Må godt är min önskan")
     camera.write("förut skrifvitt", "förut skrifvitt men ej erhollitt")
+
+
+@shot()
+def first_export(camera: Camera) -> None:
+    correct_letter(camera)
     camera.click("[data-action=export]")
     camera.page.locator("[data-export] input[value=docx]").check(force=True)
     camera.settle()
@@ -859,6 +863,22 @@ def layers(camera: Camera) -> None:
 def picture(camera: Camera) -> None:
     camera.example("2")
     camera.click("[data-tool=picture]")
+    camera.settle()
+    camera.window()
+
+
+@shot()
+def next_page(camera: Camera) -> None:
+    """The other lines that the model was unsure of are right, and the notice names the next page that has some."""
+    correct_letter(camera)
+    told = camera.page.locator("[data-sonner-toast]", has_text="page 2")
+    # One press for each line that is left, and one more that says that there is none.
+    for _ in range(6):
+        if told.is_visible():
+            break
+        camera.page.keyboard.press("k")
+        camera.page.wait_for_timeout(300)
+    told.wait_for()
     camera.settle()
     camera.window()
 
