@@ -77,7 +77,7 @@ But for RA-169, nothing under [Later](#later) has been begun, and none of the th
   server.
 - The numbers of regions stand in the margin where they would cover words. The keys for the zoom work wherever the
   keyboard is.
-- "Show me round" leads through the example letter in the app itself, in five steps. It begins only when it is asked
+- "Take a tour" leads through the example letter in the app itself, in five steps. It begins only when it is asked
   for.
 - The guide begins for people who are not technical, with a page to try and a picture at each step. Every task has a
   page of its own. What was no longer true is gone, and the technical pages are half as long.

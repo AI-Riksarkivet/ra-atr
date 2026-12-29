@@ -281,7 +281,7 @@ request without it. So the app's address keeps it (`private-space.ts`), and work
 - `i18n.svelte.ts` holds every text in English and Swedish. A text that lacks one of them does not compile.
 - `library/examples.ts` is the volume that a first visit finds. `static/examples/examples.json` says what each page is and
   what to try on it, and `tools/sample-reading/README.md` how to add one.
-- `tour/` is "Show me round", on the first of these pages. `round.svelte.ts` holds its steps, each with what counts as done.
+- `tour/` is "Take a tour", on the first of these pages. `round.svelte.ts` holds its steps, each with what counts as done.
   All but the button is fetched when somebody presses it. The box finds its place beside the text by CSS alone (anchor
   positioning), and stands in the corner where a browser does not know that or the text leaves no room.
 

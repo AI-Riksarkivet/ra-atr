@@ -4,7 +4,7 @@ test('the tour goes from pointing at a word to a page of one’s own, and waits 
 	page,
 }) => {
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Show me round' }).click();
+	await page.getByRole('button', { name: 'Take a tour' }).click();
 	const tour = page.getByRole('region', { name: 'Tour' });
 	// It is called "Skip" until the step is done.
 	const next = tour.getByRole('button', { name: 'Next' });

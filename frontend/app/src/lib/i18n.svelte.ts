@@ -2362,7 +2362,7 @@ const translations = {
 
 	// The tour, on the app's own letter. What it says of the word that was misread stands in the examples' own file.
 	tour: { en: 'Tour', sv: 'Rundtur' },
-	'tour.begin': { en: 'Show me round', sv: 'Visa mig runt' },
+	'tour.begin': { en: 'Take a tour', sv: 'Ta en rundtur' },
 	'tour.point': {
 		en: 'Point at a word in the text: it lights up on the page. It works the other way round as well.',
 		sv: 'Peka på ett ord i texten, så lyser det upp på sidan. Det fungerar åt andra hållet också.',

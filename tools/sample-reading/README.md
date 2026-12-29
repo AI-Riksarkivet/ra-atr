@@ -75,5 +75,5 @@ After a new model revision, or when the shape of what the browser keeps has chan
 
 4. Put the files in `frontend/app/static/examples/`, open the app in a new private window, and look at each page: every
    word that is pointed at must be lit where it stands in the picture.
-5. Go through what is told of the letter: its hint in `examples.json`, "Show me round" in the app
+5. Go through what is told of the letter: its hint in `examples.json`, "Take a tour" in the app
    (`frontend/app/src/lib/tour/`), and `docs/start/first-page.md`. All three send people to a word that the model misread.
