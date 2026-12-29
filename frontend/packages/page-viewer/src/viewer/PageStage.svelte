@@ -200,7 +200,7 @@
 		const isChosen = (mark: Mark): boolean =>
 			line === null
 				? mark.kind === 'region' && mark.group === group
-				: mark.kind === 'line' && mark.line === line;
+				: mark.kind === 'line' && mark.line === line && !mark.isThought;
 		return onPage.find(isChosen) ?? null;
 	});
 	/** What a box would be if it was let go of now. */

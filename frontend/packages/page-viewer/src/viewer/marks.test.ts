@@ -97,6 +97,47 @@ describe('pageMarks', () => {
 		]);
 	});
 
+	it('draws a line that a person has written about where it stands, until its words have a place', () => {
+		const word = (y: number, w = 40) => ({ text: 'Anno', bbox: { x: 5, y, w, h: 12 } });
+		const read = (id: number, y: number) => line(id, { placed: true, words: [word(y)] });
+		const written = line(3, { text: '' });
+		const lines = [read(1, 20), read(2, 60), written, line(4)];
+		const doc = page([group('a', [1, 3, 2, 4], { reader: true })], lines);
+		const drawn = (): unknown[] =>
+			pageMarks(doc).flatMap((mark) => (mark.line === 3 ? [[mark.key, mark.box]] : []));
+		const about = [['line:3', { x: 0, y: 32, w: 200, h: 28 }]];
+		expect(drawn()).toEqual(about);
+		// Of one that a model has read, and that has no place, nobody knows that it follows the one before it.
+		expect(kinds(pageMarks(doc))).not.toContain('line:4');
+		Object.assign(written, { text: 'Anno', edited: true });
+		expect(drawn()).toEqual(about);
+		// It was looked for on the ink, and is not there.
+		Object.assign(written, { placed: true, words: [word(40, 0)] });
+		expect(drawn()).toEqual(about);
+		written.words = [word(41)];
+		expect(drawn()).toEqual([['word:3:0', { x: 5, y: 41, w: 40, h: 12 }]]);
+	});
+
+	it('says which places are only thought: nobody can move a line that has none of its own yet', () => {
+		const found = line(1, { placed: true, words: [at(5)] });
+		const nobody = { x: 10, y: 40, w: 100, h: 15, confidence: 0 };
+		const begun = line(2, { text: '', edited: true, bbox: nobody });
+		const thought = (reader: boolean): unknown[] =>
+			pageMarks(page([group('a', [1, 2], { reader })], [found, begun])).flatMap((mark) =>
+				mark.kind === 'line' ? [[mark.line, mark.isThought]] : [],
+			);
+		expect(thought(true)).toEqual([[2, true]]);
+		expect(thought(false)).toEqual([
+			[1, false],
+			[2, true],
+		]);
+		begun.text = 'Anno';
+		expect(thought(false)).toEqual([
+			[1, false],
+			[2, false],
+		]);
+	});
+
 	const at = (x: number, w = 40) => ({ text: 'x', bbox: { x, y: 10, w, h: 10 } });
 
 	it("draws the cells of a table's row round their words, where these have a place", () => {

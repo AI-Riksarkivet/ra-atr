@@ -16,7 +16,9 @@ import {
 	boundsOf,
 	cellOfWords,
 	classKey,
+	placeBetween,
 	type Line,
+	type LineGroup,
 	type Looked,
 	type Page,
 	type Rect,
@@ -45,6 +47,8 @@ export interface Mark {
 	readonly isAlone: boolean;
 	/** Found on the page and not read yet. */
 	readonly waiting: boolean;
+	/** Nobody has said that the line stands there, only that it stands between those beside it. */
+	readonly isThought: boolean;
 	/** Where the model looked while it wrote the word; null for what is no word, and where it does not say. */
 	readonly looked: Looked | null;
 }
@@ -159,6 +163,7 @@ const PLAIN = {
 	word: null,
 	isAlone: false,
 	waiting: false,
+	isThought: false,
 	looked: null,
 } as const satisfies Partial<Mark>;
 
@@ -185,8 +190,18 @@ function wordMarks({ text, words = [] }: Line, about: Omit<Mark, 'key' | 'kind' 
 	return [...inCells, ...marks];
 }
 
+/** What the marks are made of. */
+type Marked = Pick<Page, 'groups' | 'lines' | 'imageSize'>;
+
+/** About where a line stands that a person has written, while no word of it has a place; null for any other line. */
+function thoughtPlace(doc: Marked, group: LineGroup, line: Line): Rect | null {
+	const isPersons = line.complete && (line.edited === true || line.text === '');
+	if (!isPersons || line.words?.some(({ bbox }) => drawable(bbox))) return null;
+	return placeBetween(doc, group, line.id);
+}
+
 /** Every mark of a page, blocks in their order, each followed by its lines with their cells and words. */
-export function pageMarks(doc: Pick<Page, 'groups' | 'lines'>): Mark[] {
+export function pageMarks(doc: Marked): Mark[] {
 	const marks: Mark[] = [];
 	const lines = new Map(doc.lines.map((line) => [line.id, line]));
 	for (const group of doc.groups) {
@@ -201,14 +216,16 @@ export function pageMarks(doc: Pick<Page, 'groups' | 'lines'>): Mark[] {
 		if (box) marks.push({ ...inGroup, key: `region:${group.id}`, kind: 'region', box });
 		for (const line of own) {
 			const about = { ...inGroup, line: line.id };
-			if (!group.reader && drawable(line.bbox))
+			const place = group.reader ? thoughtPlace(doc, group, line) : line.bbox;
+			if (place && drawable(place))
 				marks.push({
 					...about,
 					key: `line:${line.id}`,
 					kind: 'line',
-					box: line.bbox,
+					box: place,
 					outline: outlineOf(line),
 					waiting: !line.complete && line.text === '',
+					isThought: group.reader || (line.text === '' && line.bbox.confidence === 0),
 				});
 			if (line.placed) marks.push(...wordMarks(line, about));
 		}
