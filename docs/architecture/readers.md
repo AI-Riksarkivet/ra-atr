@@ -191,6 +191,12 @@ The interface can show any word on the page, whichever model read it. Two things
   needs its rows and columns found first (`rows.ts`, `divide.ts`, `table.ts`), as Nemotron writes a paragraph as one line. A
   worker does it when a page is read or opened, in 0.3 to 2 seconds.
 
+No model has looked for a line that a person has written because it was missing. What is known of it is the room that the lines
+beside it leave free (`roomFor` in `@ra-atr/document`). It is laid on the first row of writing in that room, so that several
+missing lines can be written one after the other. On the eight example pages, each line was taken out and written again by
+itself: 94 % of the words came back to where they had stood. Most of the others are squeezed in between two lines, or share
+their row with another line.
+
 On four sets of pages, 95 to 99 % of the words landed in the right line, and the middle of 94 to 97 % in the right word. It does
 worst where text does not run in rows, as on a chart, and in headings over several columns. These places are **estimates**, so
 only a PDF has them, for its search.

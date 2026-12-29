@@ -3,7 +3,7 @@
 What we intend to add to ra-atr, and why.
 
 - **[Status](#status):** what is being done now, what was finished lately, and what comes after it.
-- **[Next](#next):** ten things, in the order in which they are to be done.
+- **[Next](#next):** nine things, in the order in which they are to be done.
 - **[Not planned](#not-planned):** what has been decided against, and why.
 - **[Decisions](#decisions)** that are the owner's. What waits for one names it (`D-…`).
 - **[Later](#later):** everything else, by subject. Within each, what helps most comes first.
@@ -11,33 +11,35 @@ What we intend to add to ra-atr, and why.
 
 To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
 finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
-entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-183, RA-241, RA-314 and
+entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-184, RA-241, RA-314 and
 RA-415.
 
 ## Status
 
 As of 29 December 2026.
 
-**Being done now:** the first of the features below, lines that can be written, split and joined. The rest follow in this
-order.
+**Being done now:** the first of the features below, the kind of a region and the order of reading. The rest follow in
+this order.
 
 | | What | Status |
 |---|---|---|
-| 1 | [Lines that can be written, split and joined](#1-lines-that-can-be-written-split-and-joined-ra-130) | Being done |
-| 2 | [The kind of a region, and the order of reading](#2-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Not begun |
-| 3 | [The next unsure line in the whole volume](#3-the-next-unsure-line-in-the-whole-volume-ra-103) | Not begun |
-| 4 | [Claude as a reader](#4-claude-as-a-reader-ra-164) | Not begun |
-| 5 | [A table filled in from the text](#5-a-table-filled-in-from-the-text-ra-171) | Not begun |
-| 6 | [Tags](#6-tags-ra-172) | Not begun |
-| 7 | [A word replaced in the whole volume](#7-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
-| 8 | [A search through all volumes](#8-a-search-through-all-volumes-ra-139) | Not begun |
-| 9 | [Pictures of other libraries](#9-pictures-of-other-libraries-ra-131) | Not begun |
-| 10 | [A volume as a website](#10-a-volume-as-a-website-ra-173) | Not begun |
+| 1 | [The kind of a region, and the order of reading](#1-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Being done |
+| 2 | [The next unsure line in the whole volume](#2-the-next-unsure-line-in-the-whole-volume-ra-103) | Not begun |
+| 3 | [Claude as a reader](#3-claude-as-a-reader-ra-164) | Not begun |
+| 4 | [A table filled in from the text](#4-a-table-filled-in-from-the-text-ra-171) | Not begun |
+| 5 | [Tags](#5-tags-ra-172) | Not begun |
+| 6 | [A word replaced in the whole volume](#6-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
+| 7 | [A search through all volumes](#7-a-search-through-all-volumes-ra-139) | Not begun |
+| 8 | [Pictures of other libraries](#8-pictures-of-other-libraries-ra-131) | Not begun |
+| 9 | [A volume as a website](#9-a-volume-as-a-website-ra-173) | Not begun |
 
-Nothing under [Later](#later) has been begun, and none of the ten waits for a [decision](#decisions).
+Nothing under [Later](#later) has been begun, and none of the nine waits for a [decision](#decisions).
 
 **Finished lately** (26 to 29 December):
 
+- A line that the model left out can be written, one that holds two can be split, and two halves can be joined, as in any
+  other text. While it is written, the piece of the page where it is missing stands above the field, and afterwards
+  ra-atr finds its words on the page: 94 of 100 on the example pages.
 - The whole app was gone through once more, in windows of several sizes, in both languages, in the desktop window and with
   volumes of a person's own. A volume of a few scans now fills the gallery with large pictures. A volume is named after
   its numbered files: "Släkten 01–06". Notices no longer lie over the buttons of an open window. In the desktop window
@@ -88,20 +90,10 @@ Nothing under [Later](#later) has been begun, and none of the ten waits for a [d
 
 ## Next
 
-First what everybody needs who works through a volume (1 to 3), then new uses for what is read (4 to 6), and what saves
-time or reaches more pictures and people (7 to 10).
+First what everybody needs who works through a volume (1 and 2), then new uses for what is read (3 to 5), and what saves
+time or reaches more pictures and people (6 to 9).
 
-### 1. Lines that can be written, split and joined (RA-130)
-
-A person can put right where a line begins and ends, not only its letters.
-
-**Why:** A line that the model passed over cannot be written by hand today, it can only come from another reading. And
-two lines that the model ran together stay one.
-
-**Done when:** a missing line is written, one that holds two is split, and two halves are joined, each with Undo, and
-the exports follow.
-
-### 2. The kind of a region, and the order of reading (RA-124)
+### 1. The kind of a region, and the order of reading (RA-124)
 
 A person can say that a region is a heading, and which region is read first.
 
@@ -110,7 +102,7 @@ the paragraph that stands below it. Correcting letters does not put that right, 
 
 **Done when:** both can be changed by hand, and the exports follow.
 
-### 3. The next unsure line in the whole volume (RA-103)
+### 2. The next unsure line in the whole volume (RA-103)
 
 One key leads through everything that is left to check.
 
@@ -119,7 +111,7 @@ opened to see whether there is anything to check on it.
 
 **Done when:** `K` goes on to the next page that has an unsure line, and says so when the volume has none left.
 
-### 4. Claude as a reader (RA-164)
+### 3. Claude as a reader (RA-164)
 
 A page can be read by Claude, with an API key of the person's own.
 
@@ -129,7 +121,7 @@ Swemotron-HTR and Nemotron only read. How well Claude reads old handwriting has 
 **Done when:** it reads with a key that is kept for the visit only. Before the first page it is said that the picture
 goes to Anthropic, and about what a page costs.
 
-### 5. A table filled in from the text (RA-171)
+### 4. A table filled in from the text (RA-171)
 
 A person names columns, such as name, date and parish, and fills in one row as an example. A book of deaths then becomes
 a table with a row for each person.
@@ -145,7 +137,7 @@ as they are written, so it does not find "Kerstin" where the page has "Kierstin"
 place on the page where it was found. A value that is not in the text is marked, for the model may have made it up. The
 table is saved as a spreadsheet. The guide says how often such a cell is right, which nobody has measured yet.
 
-### 6. Tags (RA-172)
+### 5. Tags (RA-172)
 
 A person can mark a word as a person, a place or a date, or as a kind of their own, such as *ship*.
 
@@ -155,7 +147,7 @@ an index or a scholarly edition needs.
 **Done when:** each kind has a name and a colour, a list shows all of a kind in the volume and leads to each, and TEI,
 PAGE and CSV hold them.
 
-### 7. A word replaced in the whole volume (RA-128)
+### 6. A word replaced in the whole volume (RA-128)
 
 **Why:** A model often makes the same mistake on many pages, in a name for example. Today each place has to be corrected
 by itself.
@@ -163,20 +155,20 @@ by itself.
 **Done when:** what the search finds is replaced in all places or in those that a person picks, and one Undo takes it
 back.
 
-### 8. A search through all volumes (RA-139)
+### 7. A search through all volumes (RA-139)
 
 **Why:** The search goes through one volume. Whoever looks for a name in twenty has to open each of them.
 
 **Done when:** a search on the start page names the volumes and pages that a word is on, and leads to each.
 
-### 9. Pictures of other libraries (RA-131)
+### 8. Pictures of other libraries (RA-131)
 
 **Why:** ra-atr opens files, and volumes of Riksarkivet. Pictures of another library have to be downloaded first. Many
 libraries offer theirs in a common form, [IIIF](https://iiif.io/).
 
 **Done when:** the address of an IIIF manifest opens as a volume, with its title and what may be done with the pictures.
 
-### 10. A volume as a website (RA-173)
+### 9. A volume as a website (RA-173)
 
 **Why:** Only ra-atr shows a page beside its text. Whoever does not have it gets the text alone, or a PDF in which the
 text lies unseen over the picture.
@@ -239,6 +231,7 @@ None of these has been begun.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-115 | Begin with the pages that need it most | The gallery can filter by how sure a page is on average. How many unsure lines it has does not show there, nor that a table on it went wrong | The gallery shows both for each page, and sorts by them |
+| RA-183 | Transcribe by hand, without a model | Whoever draws a frame round a part of the page has it read, whether they want that or not. On a page that no model has read, nothing can be written at all, so a text that is to serve as the ground truth has to begin with a model's | What is drawn can be left empty, to be written by hand line by line |
 | RA-144 | Have replacements of one's own made in every new text | What a model always gets wrong has to be corrected anew in every volume | A list of them is applied to every new text, says how often it did, and can be taken back. **Waits for RA-128** |
 | RA-158 | Compare any two texts of a page | One of the two is always the text that the page has now. So the corrected text cannot be held against what the model had read, nor one earlier reading against another | The text as the model had read it can be chosen as well. In **Compare readings**, the figure of each reading opens that reading beside the ground truth |
 | RA-166 | Work in an enlarged table as in a spreadsheet | Cells are copied, pasted and emptied one at a time, which is slow in a large table | Several cells are chosen at once, copied, pasted and emptied, also to and from a spreadsheet. Empty columns go in one step, and a word is found without leaving the table |

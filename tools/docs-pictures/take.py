@@ -732,6 +732,22 @@ def correct(camera: Camera) -> None:
 
 
 @shot()
+def missing_line(camera: Camera) -> None:
+    """A line of the letter is taken away, as if the model had left it out, and is being written."""
+    camera.example("1")
+    camera.line("jag får återigen").click()
+    camera.page.keyboard.press("Delete")
+    camera.click("[data-sonner-toast] [data-close-button]")
+    camera.line("Hå godt").click()
+    camera.page.keyboard.press("e")
+    camera.page.keyboard.press("End")
+    camera.page.keyboard.press("Shift+Enter")
+    camera.page.keyboard.type("jag får åter")
+    camera.settle()
+    camera.window()
+
+
+@shot()
 def marks(camera: Camera) -> None:
     """A piece of a page, once with each layer that a page reader's text can have."""
     camera.example("1")

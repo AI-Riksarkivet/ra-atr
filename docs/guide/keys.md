@@ -37,6 +37,14 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++shift+arrow-right++ | In a table: word by word |
 | ++enter++ or ++f2++ | Correct the line |
 
+| While you correct a line | |
+|---|---|
+| ++enter++ | Save it |
+| ++tab++ ++shift+tab++ | Save it and take the next one, the one before; in a table's row the cell beside |
+| ++shift+enter++ | Start a new line at the cursor |
+| ++backspace++ at the beginning | Join the line with the one above |
+| ++esc++ | Leave it as it was |
+
 | In an enlarged table | |
 |---|---|
 | ++shift+t++ | Enlarge the table of the page |

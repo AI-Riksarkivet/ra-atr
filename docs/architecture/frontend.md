@@ -49,8 +49,10 @@ flowchart LR
 - **`library/library.svelte.ts`** holds the open volumes. A page is one reactive object for as long as its volume is open.
   Whoever changes it says so with `library.changed(page)`, which keeps it in IndexedDB. All windows of the app tell each
   other what they have written, so that none writes over another's corrections (`library/other-windows.ts`).
-- **`library/edits.svelte.ts`** makes a person's changes and takes them back. While a page is read again, its former text
-  is held beside the new one, and comes back with its corrections if the reading fails.
+- **`library/edits.svelte.ts`** makes a person's changes and takes them back. Plain functions beside it say what becomes of
+  a line's words, their places and their certainty when it is corrected (`changed-lines.ts`), divided or joined
+  (`line-parts.ts`). While a page is read again, its former text is held beside the new one, and comes back with its
+  corrections if the reading fails.
 - **`library/versions.ts`** knows the other texts of a page. The page's record lists them, and each text is fetched when it
   is compared or used.
 - **`engine/reading.svelte.ts`** is the queue. It takes what a person asks for (a page, a volume, a drawn region) and gives

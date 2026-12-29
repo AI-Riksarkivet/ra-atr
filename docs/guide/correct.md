@@ -14,6 +14,32 @@ takes the next line, ++esc++ leaves it as it was.
 *zing* was double-clicked. It is selected in the field, and marked in the strip above it and on the page
 ///
 
+## A line that is missing, or two in one
+
+Now and then a model leaves a line out, runs two lines together, or breaks one in two. You put that right as in any other
+text. Open a line for correction, then:
+
+- **To write a line that is missing**, open the line above it, go to its end and press ++shift+enter++. Write it in the
+  new field.
+- **To split a line that holds two**, put the cursor where the second one begins, and press ++shift+enter++.
+- **To join two halves of a line**, open the second one, go to its beginning, and press ++backspace++.
+
+The buttons **New line** (:lucide-corner-down-left:) and **Join with above** (:lucide-corner-left-up:) below the field do
+the same. Undo takes each step back.
+
+![Line 4 of a letter is being written: "jag får åter". Above its field stands the piece of the page between lines 3 and 5, and on the page a blue frame marks the same place](../images/missing-line.webp){ width="1080" height="680" loading=lazy }
+/// caption
+For this picture, line 4 was taken out of the letter's text. It is being written again: the strip above the field shows
+what stands on the page between lines 3 and 5
+///
+
+Once you have saved a new line, ra-atr looks for its words on the page, so that they light up there like all the others.
+It may miss some that are squeezed in between two lines.
+
+If the line is missing at the end of a region, or the region has no text at all, choose **Write a line** in the region's
+menu. If you have the text already, paste it: each line of it becomes a line of its own. For the rows of a table there are
+[tools of their own](tables.md#put-rows-and-columns-in-order).
+
 ## Go to the lines that the model was unsure of
 
 ++k++ goes from one unsure line to the next, and marks the one that you leave as right. The check mark beside a line does
