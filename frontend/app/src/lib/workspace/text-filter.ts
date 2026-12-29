@@ -8,7 +8,7 @@ import {
 	wordRanges,
 	type Range,
 } from '@ra-atr/document';
-import type { Line, LineGroup } from '#lib/types.ts';
+import type { ImageDocument, Line, LineGroup, LineWord } from '#lib/types.ts';
 import { holds, isOpen, OPEN, type Range as Between } from '#lib/ui/range-filter/range.ts';
 
 /** What a line asks of the person who goes through a page: the model doubted it, they changed it, it is not read. */
@@ -31,8 +31,11 @@ export const ALL_TEXT: TextFilter = { kinds: [], states: [], certainty: OPEN, le
 export function doubtsIn(line: Line): Range[] {
 	const { words = [], confidence, complete } = line;
 	if (!complete || isSeen(line)) return [];
-	if (words.some(({ certainty }) => certainty !== undefined))
-		return wordRanges(line).filter((_, i) => (words[i].certainty ?? 1) < UNSURE_WORD);
+	if (words.some(({ certainty }) => certainty !== undefined)) {
+		// Of most lines there is none: then nobody needs to know where the words stand in the text.
+		const isDoubted = ({ certainty = 1 }: LineWord): boolean => certainty < UNSURE_WORD;
+		return words.some(isDoubted) ? wordRanges(line).filter((_, i) => isDoubted(words[i])) : [];
+	}
 	return confidence > 0 && confidence < UNSURE_LINE ? [[0, line.text.length]] : [];
 }
 
@@ -74,3 +77,15 @@ export const passes = (
 	(states.length === 0 || states.some((state) => isIn(line, state))) &&
 	(but === 'certainty' || holds(certainty, certaintyOf(line))) &&
 	(but === 'length' || holds(length, lengthOf(line)));
+
+/** How many of a page's lines the model was unsure of that nobody has seen to since, of those that are asked for. */
+export function unsureOn(
+	{ groups, lines }: Pick<ImageDocument, 'groups' | 'lines'>,
+	only: TextFilter = ALL_TEXT,
+): number {
+	const unsure = lines.filter((line) => stateOf(line) === 'unsure' && passes(line, only));
+	if (unsure.length === 0) return 0;
+	const ofKind = groups.filter((group) => isOfKind(group, only));
+	const asked = new Set(ofKind.flatMap(({ lineIds }) => lineIds));
+	return unsure.filter(({ id }) => asked.has(id)).length;
+}

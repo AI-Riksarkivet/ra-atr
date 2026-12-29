@@ -15,7 +15,7 @@
 	import { opened } from '#lib/opened.ts';
 	import { byScan, faceOf } from '#lib/scans/pages.ts';
 	import VolumeItems from '#lib/shell/VolumeItems.svelte';
-	import { stateOf } from '#lib/workspace/text-filter.ts';
+	import { unsureOn } from '#lib/workspace/text-filter.ts';
 	import PageFace from './PageFace.svelte';
 
 	let { volume, isLast = false }: { volume: Volume; isLast?: boolean } = $props();
@@ -26,7 +26,7 @@
 	const place = $derived(isLast ? opened.lastOf(volume) : undefined);
 	const face = $derived(place ? [place] : faceOf(volume.pages, 2));
 	const { read, partly, isAll } = $derived(reading.tallyOf(volume.pages));
-	const unsure = $derived(place?.lines.filter((line) => stateOf(line) === 'unsure').length ?? 0);
+	const unsure = $derived(place ? unsureOn(place) : 0);
 	const about = $derived(
 		[volume.reference, volume.date].filter(Boolean).join(' · ') ||
 			new Date(volume.addedAt).toLocaleDateString(getLocale(), { dateStyle: 'medium' }),

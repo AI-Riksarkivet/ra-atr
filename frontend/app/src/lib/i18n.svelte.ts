@@ -1774,6 +1774,31 @@ const translations = {
 		en: 'No unsure line is left on this page',
 		sv: 'Ingen osäker rad är kvar på sidan',
 	},
+	'unsure.none.volume': {
+		en: 'No unsure line is left in this volume',
+		sv: 'Ingen osäker rad är kvar i volymen',
+	},
+	/** Below one of these: `page` is the number of the next page that has unsure lines. */
+	'unsure.next.one': {
+		en: 'Press {key} again to go on to page {page}, where {n} line is unsure.',
+		sv: 'Tryck på {key} igen för att gå vidare till sida {page}, där {n} rad är osäker.',
+	},
+	'unsure.next.many': {
+		en: 'Press {key} again to go on to page {page}, where {n} lines are unsure.',
+		sv: 'Tryck på {key} igen för att gå vidare till sida {page}, där {n} rader är osäkra.',
+	},
+	'unsure.hidden': {
+		en: 'The filter hides unsure lines on other pages.',
+		sv: 'Filtret döljer osäkra rader på andra sidor.',
+	},
+	'unsure.unread.one': {
+		en: '{n} page is not read yet, so there can be more.',
+		sv: '{n} sida är inte läst än, så det kan finnas fler.',
+	},
+	'unsure.unread.many': {
+		en: '{n} pages are not read yet, so there can be more.',
+		sv: '{n} sidor är inte lästa än, så det kan finnas fler.',
+	},
 	'unsure.none.shown': {
 		en: 'None of the lines shown is unsure',
 		sv: 'Ingen av raderna som visas är osäker',

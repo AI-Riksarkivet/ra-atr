@@ -32,7 +32,7 @@
 	import { wordPlaces } from '#lib/word-places/word-places.svelte.ts';
 	import { isArrangeable, type Step } from './arrangeable.ts';
 	import BoxActions from './BoxActions.svelte';
-	import { checkOn } from './check-on.ts';
+	import { arrive, checkOn } from './check-on.ts';
 	import { checkPage } from './check-page.ts';
 	import { comparing } from './comparing.svelte.ts';
 	import ExportDialog from './ExportDialog.svelte';
@@ -114,13 +114,14 @@
 		await library.picture(next);
 	}
 
-	// Another page is open, or its scan was made into other pages: nothing on it is chosen.
+	// Another page is open, or its scan was made into other pages: nothing on it is chosen, but where `K` led there.
 	$effect(() => {
 		const open = page;
 		void open.part;
 		untrack(() => {
 			arranging = null;
 			focus.clear();
+			arrive(view);
 			opened.remember(volume, open);
 			void show(open);
 		});

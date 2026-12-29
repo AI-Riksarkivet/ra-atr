@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from 'vitest';
-import { PageFocus } from '@ra-atr/page-viewer';
 import { isChecked } from '#lib/engine/page-status.ts';
 import { setLocale } from '#lib/i18n.svelte.ts';
 import { library } from '#lib/library/library.svelte.ts';
@@ -22,9 +21,7 @@ vi.mock('#lib/engine/outcome.svelte.ts', () => ({
 	outcomeOf: (page: ImageDocument) => (isChecked(page) ? 'checked' : 'read'),
 }));
 
-const { checkOn } = await import('./check-on.ts');
 const { checkPage, mayCheck } = await import('./check-page.ts');
-const { TextView } = await import('./text-view.svelte.ts');
 
 const line = (id: number, confidence: number): Line => ({
 	id,
@@ -71,17 +68,4 @@ it('not while the page is read, nor where something is missing', () => {
 	page.lines[1].complete = false;
 	checkPage(page);
 	expect([mayCheck(page), seen(), toast.mock.calls]).toEqual([false, [false, false], []]);
-});
-
-it('whoever has seen to the last unsure line is asked whether the page is right', () => {
-	const view = new TextView(page, new PageFocus());
-	checkOn(view);
-	expect(toast).not.toHaveBeenCalled();
-	checkOn(view);
-	expect(said()[0]).toBe('No unsure line is left on this page');
-	expect(said()[1].action?.label).toBe('Mark the page as checked');
-	said()[1].action?.onClick();
-	expect(seen()).toEqual([true, true]);
-	checkOn(view);
-	expect(said()[1].action).toBeUndefined();
 });

@@ -225,6 +225,29 @@ test('K held down says of one line only that it is right', async ({ page }) => {
 	await expect(chosenLine(page)).toHaveAccessibleName(/, line 3$/);
 });
 
+test('K goes through the unsure lines of a volume, and says so before it leaves a page', async ({
+	page,
+}) => {
+	await openExample(page, 1);
+	const notices = page.getByRole('region', { name: /^Notices/ });
+	for (const number of [1, 2, 3, 4, 6, 7, 10, 14]) {
+		await page.keyboard.press('k');
+		await expect(chosenLine(page)).toHaveAccessibleName(new RegExp(`, line ${number}$`));
+	}
+	await page.keyboard.press('k');
+	await expect(notices).toContainText('No unsure line is left on this page');
+	await expect(notices).toContainText(
+		'Press K again to go on to page 2, where 6 lines are unsure.',
+	);
+	await expect(page).toHaveURL(/page=1$/);
+
+	await page.keyboard.press('k');
+	await expect(page).toHaveURL(/page=2$/);
+	await expect(chosenLine(page)).toContainText('pits omkring 300');
+	await expect(chosenLine(page)).toBeInViewport();
+	await expect(notices).not.toContainText('No unsure line');
+});
+
 test('a line is divided at the cursor, and joined again, as in any other text', async ({
 	page,
 }) => {
