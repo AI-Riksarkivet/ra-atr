@@ -784,6 +784,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#read-with-claude" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Read with Claude
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-a-model-takes-of-your-computer" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1598,6 +1609,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#read-with-claude" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Read with Claude
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-a-model-takes-of-your-computer" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1702,8 +1724,8 @@
 
 <h1 id="choose-what-reads">Choose What Reads<a class="headerlink" href="#choose-what-reads" title="Permanent link">&para;</a></h1>
 <p>Each model has learnt to read one kind of page, so take the one that fits yours. The button at the top right names the
-model that reads and what it runs on, <strong>WebGPU</strong> (your graphics card), <strong>Processor</strong> or <strong>Server</strong>, and opens the
-choice. While a page is being read, no other model can be chosen: wait until it is done, or press <strong>Stop the reading</strong>
+model that reads and what it runs on, <strong>WebGPU</strong> (your graphics card), <strong>Processor</strong>, <strong>Server</strong> or <strong>Anthropic</strong>, and
+opens the choice. While a page is being read, no other model can be chosen: wait until it is done, or press <strong>Stop the reading</strong>
 there.</p>
 <figure>
 <p><a class="glightbox" data-type="image" href="../../images/read-with.webp"><img alt="The window &quot;Read with&quot;. Under &quot;Swedish handwriting&quot;, &quot;Printed and typed pages&quot; and &quot;Medieval manuscripts&quot; stand the models, each with the time for a page, the size of the download, and a link" height="832" loading="lazy" src="../../images/read-with.webp" width="712" /></a></p>
@@ -1778,6 +1800,33 @@ computer:</p>
 in <a href="../readings/">two letters</a> it got 9.4 % of the characters wrong, and Swemotron-HTR 5.8 %.</p>
 <p>If you have a card and the browser does not use it, see <a href="../../getting-started/webgpu/">On Your Graphics Card</a>. To let
 another computer read, see <a href="../../getting-started/server/">A Server That Reads</a>.</p>
+<h2 id="read-with-claude">Read with Claude<a class="headerlink" href="#read-with-claude" title="Permanent link">&para;</a></h2>
+<p>Claude is a general model that Anthropic runs on its own computers. It needs neither a graphics card nor a server of
+yours, but it costs money, and your pages leave the computer. We have not tried how well it reads old handwriting, so
+begin with one page and <a href="../compare/">compare it</a> with what Swemotron-HTR reads.</p>
+<ol>
+<li>Get an API key in the <a href="https://platform.claude.com/settings/keys">Claude Console</a>. You need an account there with
+   credit on it. A subscription to the Claude app is something else, and does not give you one.</li>
+<li>Press the button at the top right and choose <strong>With Claude</strong>.</li>
+<li>Paste the key and press <strong>Read with Claude</strong>.</li>
+<li>Read a page as always.</li>
+</ol>
+<figure>
+<p><a class="glightbox" data-type="image" href="../../images/claude.webp"><img alt="The window &quot;Read with&quot;, with &quot;With Claude&quot; chosen. Three points say that the picture of each page goes to Anthropic, that it is kept there for 30 days, and that a page costs about 5 US cents. Below them the field for the API key and the button &quot;Read with Claude&quot;" height="797" loading="lazy" src="../../images/claude.webp" width="712" /></a></p>
+<figcaption>
+<p>What leaves the computer and what a page costs is said before you give the key</p>
+</figcaption>
+</figure>
+<ul>
+<li><strong>What is sent:</strong> the picture of each page that you have read, straight from your computer to Anthropic. The rest of the
+  volume stays with you. Only read pages that you may send there.</li>
+<li><strong>What it costs:</strong> about 5 US cents for a page, reckoned from Anthropic's prices and not measured. A page with much text
+  costs more. After each page the window says what your pages have cost on this visit.</li>
+<li><strong>Your key</strong> is kept until you close the window or press <strong>Disconnect</strong>. The next time ra-atr starts with the model that
+  you had before, so no page goes to Anthropic unless you choose it again.</li>
+<li><strong>Words</strong> and <strong>Attention</strong> cannot be chosen, because Claude does not say where a word stands. It does say where each
+  region stands. Look at the boxes before you rely on them.</li>
+</ul>
 <h2 id="what-a-model-takes-of-your-computer">What a model takes of your computer<a class="headerlink" href="#what-a-model-takes-of-your-computer" title="Permanent link">&para;</a></h2>
 <p>A model is downloaded once, 1.4 to 2.6 GB. Use an ordinary window for that: a private one forgets the model when it is
 closed, and Chrome's already after some ten minutes without use. When the app has moved to a new version of a model that

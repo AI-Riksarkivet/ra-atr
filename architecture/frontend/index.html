@@ -2302,7 +2302,7 @@ to build between a change in one and the app.</p>
 <tr>
 <td>On a server</td>
 <td>one that speaks the workbench's model protocol (<code>model-protocol.ts</code> in <code>@ra-atr/reading</code>), or this project's own GPU server (<code>gpu-client.ts</code>)</td>
-<td>one with OpenAI's API and a model that reads pictures (<code>endpoint.ts</code> in <code>@ra-atr/reading</code>)</td>
+<td>one with OpenAI's API and a model that reads pictures (<code>endpoint.ts</code> in <code>@ra-atr/reading</code>); or Anthropic (<code>claude.ts</code> there)</td>
 </tr>
 <tr>
 <td>Places</td>
@@ -2318,6 +2318,9 @@ too.</p>
   the model in a worker of its own (<code>reader/ahead.ts</code>). At most two are held ready, as each takes about 30 MB.</li>
 <li><strong>A server with a page reader gets four pages at once</strong> (<code>engine.atOnce</code>), because most of the time there is waiting. Each
   time that it answers that it is busy it gets one fewer.</li>
+<li><strong>Claude is asked through Anthropic's own library</strong>, which is loaded when somebody chooses Claude and not before. The key
+  is kept in <code>sessionStorage</code>, so that it goes with the window, and is sent to nobody else. Claude gives places in pixels
+  of the picture that it sees, so the picture is made small enough before it is sent.</li>
 <li><strong>Text is not lost to a reading.</strong> What stands on a page stays until the new text is there. A whole page that is read again
   keeps its former text as a version. A region or a line leaves none, so the app asks first if a person has corrected
   something there (<code>workspace/read.ts</code>, which every button that reads goes through).</li>
