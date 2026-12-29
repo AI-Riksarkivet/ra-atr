@@ -55,8 +55,9 @@
 	import { remove } from './remove.ts';
 	import RunningText from './RunningText.svelte';
 	import SimilarWords from './SimilarWords.svelte';
+	import { CHOSEN } from '#lib/ui/chosen.ts';
 	import TagTools from './TagTools.svelte';
-	import { drawnIn } from './drawn-words.ts';
+	import { drawnIn, drawOver } from './drawn-words.ts';
 	import { ALL_TEXT, askedFor } from './text-filter.ts';
 	import type { ShownBlock, TextView } from './text-view.svelte.ts';
 	import TextFilterPanel from './TextFilterPanel.svelte';
@@ -185,11 +186,27 @@
 		else onshow(id);
 	}
 
-	/** Right and left go along the chosen line, with Shift by its words also where it is a table's row. */
+	/** One word more to tag, or one less. */
+	function grow(by: 1 | -1): boolean {
+		const next = view.grown(by);
+		const line = next && list?.querySelector(`[data-line="${next.line}"]`);
+		if (line) drawOver(line, next.text, next.words);
+		return !!line;
+	}
+
+	/**
+	 * Right and left go along the chosen line. With Shift they go by its words where it is a table's row; elsewhere they
+	 * draw over more of them, which can be tagged then.
+	 */
 	function onkey({ key, shiftKey }: KeyboardEvent, id: string): boolean {
 		const along = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : null;
 		if (along === null || id !== selected || focus.chosenLine === null) return false;
 		if (along < 0 && !focus.chosenCell && !focus.chosenWord) return false;
+		if (shiftKey && look.tagsOpen && focus.chosenWord && grow(along)) return true;
+		if (view.drawn.length > 0) {
+			getSelection()?.removeAllRanges();
+			view.drawn = [];
+		}
 		const next = shiftKey ? view.stepWord(along) : view.stepAlong(along);
 		if (next) onfollow(next);
 		return next !== null;
@@ -486,7 +503,7 @@
 	<p class="sr-only" aria-live="polite">{view.said}</p>
 </aside>
 
-{#snippet replacing(where?: string)}
+{#snippet replaceButton(where?: string)}
 	<Button
 		variant="secondary"
 		size="sm"
@@ -510,7 +527,7 @@
 	{:else}
 		<span class="text-muted-foreground shrink-0 px-1 text-xs tabular-nums" data-text-amount
 			>{view.narrowed
-				? t('lines.some', { n: view.order.length, total: lineCount })
+				? t('lines.some', { n: view.asked, total: lineCount })
 				: `${amountOf('regions', page.groups.length)} · ${amountOf('lines', lineCount)}`}</span
 		>
 	{/if}
@@ -544,7 +561,9 @@
 					class="text-muted-foreground shrink-0 pl-1 text-xs whitespace-nowrap tabular-nums"
 					data-finds
 					>{view.at < 0
-						? view.finds.length
+						? sought
+							? view.finds.length
+							: amountOf('replace.places', view.finds.length)
 						: t('n.of', { n: view.at + 1, total: view.finds.length })}</span
 				>
 				{@render tool(
@@ -561,7 +580,7 @@
 				)}
 			{/if}
 			{#if sought && view.finds.length > 0 && !view.isWritten}
-				{@render replacing('@max-lg/text:hidden')}
+				{@render replaceButton('@max-lg/text:hidden')}
 			{/if}
 			<FilterButton
 				bind:open={() => look.filterOpen && !view.isWritten, (isOpen) => (look.filterOpen = isOpen)}
@@ -571,8 +590,9 @@
 				onclear={() => (look.only = ALL_TEXT)}
 			/>
 			<Button
-				variant={look.tagsOpen && !view.isWritten ? 'secondary' : 'ghost'}
+				variant="ghost"
 				size="sm"
+				class={look.tagsOpen && !view.isWritten ? CHOSEN : ''}
 				aria-expanded={look.tagsOpen && !view.isWritten}
 				aria-controls={look.tagsOpen ? tagsId : undefined}
 				aria-keyshortcuts={keyOf(PAGE_KEYS.tags)}
@@ -685,7 +705,7 @@
 			<SimilarWords bind:query={view.query} finds={view.finds.length > 0} />
 			{#if view.finds.length > 0 && !view.isWritten}
 				<!-- Where the text is narrow there is no room for it beside the search. -->
-				<div class="flex justify-center pb-4 @lg/text:hidden">{@render replacing()}</div>
+				<div class="flex justify-center pb-4 @lg/text:hidden">{@render replaceButton()}</div>
 			{/if}
 		{/if}
 	</div>

@@ -95,6 +95,8 @@ Each of these is a trace of one span, from when the work began until it was done
 | Both, on a graphics card | `ra_atr.screen.still_time`: the longest time in seconds for which the screen stood still, if it was half a second or more |
 | `open archive volume` | `ra_atr.outcome`: `opened`, `none` (there is no such volume), or why the archive gave none |
 | `open files` | `ra_atr.file_count`, `ra_atr.page_count` |
+| `suggest tags` | `ra_atr.outcome`: `found`, `nothing` or `failed`. `ra_atr.line_count`, and in `ra_atr.place_count` how many names were suggested, never which |
+| `replace words` | `ra_atr.outcome`: `replaced`, `incomplete` (some lines were changed meanwhile) or `nothing`. `ra_atr.place_count`, `ra_atr.page_count`. The words are not sent |
 | `save volume`, `export pages` | `ra_atr.outcome`, `ra_atr.page_count`, `ra_atr.missing_page_count`, `ra_atr.export.format`. `ra_atr.volume.kind`: `files`, `archive` or `examples` |
 
 Reading and starting also say which model (`ra_atr.engine`) and on what it ran (`ra_atr.device`: `card`, `builtIn` for
@@ -118,6 +120,7 @@ Work that failed has the status `ERROR` and says why in `error.type`, in the app
 | `ra_atr.engine.rest` | info | A model left the memory, as nothing had been read for ten minutes |
 | `ra_atr.page.read` | warning | A page, a region or a line could not be read |
 | `ra_atr.page.picture`, `ra_atr.page.words`, `ra_atr.scan.look` | warning | A page had no picture, the places of its words were not found, or a scan was not searched for pages |
+| `ra_atr.page.tags` | warning | The model that suggests tags could not be fetched or run, or went on without the graphics card |
 | `ra_atr.archive.open`, `ra_atr.files.open` | info or warning | A volume or a file could not be opened. Info if there is no such volume, or, with the outcome `imported`, that transcriptions were put on pages |
 | `ra_atr.volume.save`, `ra_atr.volume.export` | error | A volume could not be saved or exported |
 | `ra_atr.shelf.read`, `ra_atr.shelf.keep`, `ra_atr.model.keep` | error or warning | The browser could not read or keep something |

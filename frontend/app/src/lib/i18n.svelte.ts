@@ -392,8 +392,8 @@ const translations = {
 	'choose.field': { en: 'Pages', sv: 'Sidor' },
 	'choose.such': { en: 'Such as 12–40, 55', sv: 'Till exempel 12–40, 55' },
 	'choose.how': {
-		en: 'Write their numbers or press their pictures. You can add more pages later.',
-		sv: 'Skriv deras nummer eller tryck på bilderna. Du kan lägga till fler sidor senare.',
+		en: 'Write their numbers or press their pictures. For more pages later, open the same volume again.',
+		sv: 'Skriv deras nummer eller tryck på bilderna. Vill du ha fler sidor senare öppnar du samma volym igen.',
 	},
 	'choose.page': { en: 'Page {n}', sv: 'Sida {n}' },
 	'choose.none': { en: 'No page chosen', sv: 'Ingen sida vald' },
@@ -402,6 +402,15 @@ const translations = {
 	'choose.open.already': { en: '{n}, open', sv: '{n}, öppen' },
 	'choose.here.one': { en: '{n} of them is open already', sv: '{n} av dem är redan öppen' },
 	'choose.here.many': { en: '{n} of them are open already', sv: '{n} av dem är redan öppna' },
+	'choose.already.one': { en: 'Page {pages} is open already', sv: 'Sida {pages} är redan öppen' },
+	'choose.already.many': {
+		en: 'Pages {pages} are open already',
+		sv: 'Sidorna {pages} är redan öppna',
+	},
+	'choose.past': {
+		en: 'The volume ends with page {n}',
+		sv: 'Volymen slutar med sida {n}',
+	},
 	'choose.unknown': {
 		en: 'The volume has no page “{what}”',
 		sv: 'Volymen har ingen sida ”{what}”',
@@ -429,6 +438,10 @@ const translations = {
 	'archive.not.unknown': {
 		en: 'Riksarkivet’s catalogue has nothing called {name}.',
 		sv: 'Riksarkivets katalog har inget som heter {name}.',
+	},
+	'archive.not.unclear': {
+		en: '“{name}” is no reference code (they begin with SE/), image ID or address. To look for a volume by its name, use the National Archives’ own search.',
+		sv: '”{name}” är ingen referenskod (de börjar med SE/), inget bild-ID och ingen adress. Leta efter en volym med dess namn i Riksarkivets egen sökning.',
 	},
 	'archive.not.none': {
 		en: 'Riksarkivet has no pictures of {name}.',
@@ -1562,6 +1575,11 @@ const translations = {
 		en: 'There is no page {typed}. The pages are 1 to {n}',
 		sv: 'Det finns ingen sida {typed}. Sidorna är 1 till {n}',
 	},
+	'pager.none.some': {
+		en: 'There is no page {typed} here. {n} pages are open, from {first} to {last}',
+		sv: 'Det finns ingen sida {typed} här. {n} sidor är öppnade, från {first} till {last}',
+	},
+	'pager.place': { en: '({n} of {total})', sv: '({n} av {total})' },
 	'strip.label': { en: 'The volume’s pages', sv: 'Volymens sidor' },
 	'panes.pages.width': { en: 'Width of the pages', sv: 'Sidornas bredd' },
 	'panes.pages.show': { en: 'Show the pages', sv: 'Visa sidorna' },
@@ -1596,6 +1614,9 @@ const translations = {
 	'tag.person': { en: 'Person', sv: 'Person' },
 	'tag.place': { en: 'Place', sv: 'Plats' },
 	'tag.date': { en: 'Date', sv: 'Datum' },
+	'tag.occupation': { en: 'Trade or title', sv: 'Yrke eller titel' },
+	'tag.organisation': { en: 'Organisation', sv: 'Organisation' },
+	'tag.money': { en: 'Money', sv: 'Pengar' },
 	'tags.kind.new': { en: 'Your own', sv: 'Egen' },
 	'tags.kind.name': { en: 'What your own tag is called', sv: 'Vad din egen tagg heter' },
 	'tags.kind.like': { en: 'Such as: ship', sv: 'Till exempel: skepp' },
@@ -1614,8 +1635,13 @@ const translations = {
 	'tags.maybe': { en: '{kind}?', sv: '{kind}?' },
 	'tags.suggest': { en: 'Suggest tags', sv: 'Föreslå taggar' },
 	'tags.suggest.how': {
-		en: 'A small model looks for people, places and dates on this page. It runs on this computer.',
-		sv: 'En liten modell letar efter personer, platser och datum på sidan. Den körs på den här datorn.',
+		en: 'A small model looks for these on the page. It runs on this computer.',
+		sv: 'En liten modell letar efter dem på sidan. Den körs på den här datorn.',
+	},
+	'tags.suggest.for': { en: 'Look for', sv: 'Leta efter' },
+	'tags.suggest.own': {
+		en: 'It has not learned your own kinds, only their names, and finds them less surely.',
+		sv: 'Dina egna slag har den inte lärt sig, den går bara på namnet, och den hittar dem inte lika säkert.',
 	},
 	'tags.suggest.fetch': {
 		en: 'It is downloaded the first time: {size}.',
@@ -1623,9 +1649,17 @@ const translations = {
 	},
 	'tags.suggest.fetching': { en: 'Downloading the model', sv: 'Laddar ner modellen' },
 	'tags.suggest.looking': { en: 'Looking for names …', sv: 'Letar efter namn …' },
-	'tags.suggest.failed': {
-		en: 'The model could not be used. Check that the computer is online, and try again.',
-		sv: 'Modellen gick inte att använda. Kontrollera att datorn är uppkopplad och försök igen.',
+	'tags.suggest.away': {
+		en: 'The model could not be downloaded. Check that the computer is online, and try again: what has come already is kept.',
+		sv: 'Modellen gick inte att hämta. Kontrollera att datorn är uppkopplad och försök igen: det som redan har kommit finns kvar.',
+	},
+	'tags.suggest.broken': {
+		en: 'The model is on this computer but could not run. It may be short of memory: close other tabs or programs, and try again.',
+		sv: 'Modellen finns på datorn men gick inte att köra. Det kan vara ont om minne: stäng andra flikar eller program och försök igen.',
+	},
+	'tags.suggest.nothing': {
+		en: 'The model found none of these on this page.',
+		sv: 'Modellen hittade inget av detta på den här sidan.',
 	},
 	'tags.suggest.none': {
 		en: 'The model has no more suggestions for this page.',
@@ -1633,7 +1667,8 @@ const translations = {
 	},
 	'tags.suggest.one': { en: '{n} suggestion', sv: '{n} förslag' },
 	'tags.suggest.many': { en: '{n} suggestions', sv: '{n} förslag' },
-	'tags.suggest.at': { en: 'Suggestion {n} of {total}', sv: 'Förslag {n} av {total}' },
+	'tags.suggest.left.one': { en: '{n} suggestion left', sv: '{n} förslag kvar' },
+	'tags.suggest.left.many': { en: '{n} suggestions left', sv: '{n} förslag kvar' },
 	'tags.suggest.begin': { en: 'Go through them', sv: 'Gå igenom dem' },
 	'tags.suggest.all': { en: 'Accept all', sv: 'Godta alla' },
 	'tags.suggest.yes': { en: 'Yes, {kind}', sv: 'Ja, {kind}' },
@@ -2199,6 +2234,7 @@ const translations = {
 	'search.all.open': { en: 'Open the page', sv: 'Öppna sidan' },
 	'search.all.looking': { en: 'Searching…', sv: 'Söker…' },
 	'search.all.within': { en: 'Where to search', sv: 'Var du söker' },
+	'search.all.only': { en: 'Search only in', sv: 'Sök bara i' },
 	'search.all.kinds': {
 		en: 'Search only in regions of these kinds',
 		sv: 'Sök bara i regioner av dessa typer',
@@ -2251,6 +2287,15 @@ const translations = {
 
 	// A word replaced in the whole volume
 	replace: { en: 'Replace', sv: 'Ersätt' },
+	'replace.title': {
+		en: 'Replace “{query}” in the whole volume',
+		sv: 'Ersätt ”{query}” i hela volymen',
+	},
+	'replace.within': { en: '{written} in a longer word', sv: '{written} i ett längre ord' },
+	'replace.picked': {
+		en: 'To begin with, whole words are chosen that are spelled as you typed them, but not in lines that you have marked as right.',
+		sv: 'Från början är hela ord valda som är stavade som du skrev dem, men inte på rader som du har markerat som rätt.',
+	},
 	'replace.open': { en: 'Replace…', sv: 'Ersätt…' },
 	'replace.open.how': {
 		en: 'Put another word in place of what the search has found, in the whole volume. You see each place first.',
@@ -2260,22 +2305,40 @@ const translations = {
 		en: 'Search for a word first: it can then be replaced in the whole volume.',
 		sv: 'Sök först efter ett ord: sedan kan det ersättas i hela volymen.',
 	},
-	'replace.title': {
-		en: 'Replace “{query}” in the whole volume',
-		sv: 'Ersätt ”{query}” i hela volymen',
+	'replace.search': {
+		en: 'Search for the word to replace',
+		sv: 'Sök efter ordet som ska ersättas',
+	},
+	'replace.in': { en: 'Replace in {volume}', sv: 'Ersätt i {volume}' },
+	'replace.back.page': { en: 'Back to the page', sv: 'Tillbaka till sidan' },
+	'replace.back.volume': { en: 'Back to the pages', sv: 'Tillbaka till sidorna' },
+	'replace.show': { en: 'Show on page', sv: 'Visa på sidan' },
+	'replace.hide': { en: 'Hide the page', sv: 'Dölj sidan' },
+	'replace.pick.forms': { en: 'Select many at once', sv: 'Välj många på en gång' },
+	'replace.nocrop': {
+		en: 'Where the word stands in the picture is not known',
+		sv: 'Var ordet står i bilden är inte känt',
 	},
 	'replace.by': { en: 'Replace with', sv: 'Ersätt med' },
+	'replace.case': { en: 'Match case', sv: 'Skilj på stora och små bokstäver' },
+	'replace.case.how': {
+		en: 'Search for Berg, and only Berg is listed, not berg or BERG',
+		sv: 'Sök efter Berg, så listas bara Berg, inte berg eller BERG',
+	},
+	'replace.filtered': {
+		en: 'Only where the filter that you came with shows it',
+		sv: 'Bara där filtret som du kom med visar det',
+	},
 	'replace.how': {
 		en: 'Only the marked letters are changed. Where a place has a capital letter and you searched without one, the new word gets it too.',
 		sv: 'Bara de markerade bokstäverna ändras. Där ett ställe har stor bokstav och du sökte utan, får det nya ordet det också.',
 	},
-	'replace.pick': { en: 'Choose the places', sv: 'Välj ställen' },
+	'replace.pick': { en: 'Select the places', sv: 'Välj ställen' },
 	'replace.all': { en: 'All places', sv: 'Alla ställen' },
-	'replace.within': { en: '{written} in a longer word', sv: '{written} i ett längre ord' },
-	'replace.picked': {
-		en: 'To begin with, whole words are chosen that are spelled as you typed them, but not in lines that you have marked as right.',
-		sv: 'Från början är hela ord valda som är stavade som du skrev dem, men inte på rader som du har markerat som rätt.',
-	},
+	'replace.form.word': { en: 'Exact word', sv: 'Precis ordet' },
+	'replace.form.spelling': { en: 'Other spellings', sv: 'Andra stavningar' },
+	'replace.form.within': { en: 'Inside longer words', sv: 'Inuti längre ord' },
+	'replace.form.such': { en: 'Such as {words}', sv: 'Till exempel {words}' },
 	'replace.pick.one': {
 		en: '{written}, page {page}, line {line}',
 		sv: '{written}, sida {page}, rad {line}',
@@ -2306,33 +2369,32 @@ const translations = {
 		sv: 'Sidorna {pages} håller på att läsas och är inte med.',
 	},
 	'replace.most': {
-		en: 'The first {n} of {total} places are shown. Replace these, and then search again for the others.',
-		sv: 'De första {n} av {total} ställen visas. Ersätt dem, och sök sedan igen efter resten.',
+		en: 'First {n} of {total} places. Replace these, then search again.',
+		sv: 'De första {n} av {total} ställen. Ersätt dem och sök sedan igen.',
 	},
 	'replace.why.cut': { en: 'goes over two lines', sv: 'går över två rader' },
 	'replace.why.cells': { en: 'stands in two cells', sv: 'står i två celler' },
 	'replace.why.same': { en: 'says so already', sv: 'står så redan' },
-	'replace.show': { en: 'Show on its page', sv: 'Visa på sidan' },
-	'replace.none': { en: 'Nothing is found any more', sv: 'Inget hittas längre' },
+	'replace.none': { en: 'Nothing is found here', sv: 'Inget hittas här' },
 	'replace.nothing': {
-		en: 'No place is chosen. Tick those that are to be changed.',
+		en: 'No place is selected. Tick those that are to be changed.',
 		sv: 'Inget ställe är valt. Kryssa för dem som ska ändras.',
 	},
 	'replace.nothing.open': {
 		en: 'There is nothing here that can be replaced.',
 		sv: 'Här finns inget som kan ersättas.',
 	},
-	'replace.some': { en: '{n} of {total} places chosen', sv: '{n} av {total} ställen valda' },
-	'replace.every.one': { en: 'The only place is chosen', sv: 'Det enda stället är valt' },
-	'replace.every.many': { en: 'All {n} places chosen', sv: 'Alla {n} ställen valda' },
+	'replace.some': { en: '{n} of {total} places selected', sv: '{n} av {total} ställen valda' },
+	'replace.every.one': { en: 'The only place is selected', sv: 'Det enda stället är valt' },
+	'replace.every.many': { en: 'All {n} places selected', sv: 'Alla {n} ställen valda' },
 	'replace.on.one': { en: 'on {n} page', sv: 'på {n} sida' },
 	'replace.on.many': { en: 'on {n} pages', sv: 'på {n} sidor' },
 	'replace.missing': {
 		en: '· Write above what is to stand there instead.',
 		sv: '· Skriv ovan vad som ska stå där i stället.',
 	},
-	'replace.do.one': { en: 'Replace {n} place', sv: 'Ersätt {n} ställe' },
-	'replace.do.many': { en: 'Replace {n} places', sv: 'Ersätt {n} ställen' },
+	'replace.do.one': { en: 'Replace {n} selected', sv: 'Ersätt {n} valt' },
+	'replace.do.many': { en: 'Replace {n} selected', sv: 'Ersätt {n} valda' },
 	'replace.places.one': { en: '{n} place', sv: '{n} ställe' },
 	'replace.places.many': { en: '{n} places', sv: '{n} ställen' },
 	'replace.done.none': { en: 'Nothing was replaced', sv: 'Inget ersattes' },

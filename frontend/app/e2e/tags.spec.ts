@@ -110,13 +110,13 @@ const suggested = (line: Locator): Promise<string[]> =>
 		);
 
 /**
- * In place of the model, one of a kilobyte that is asked and answers in the same way: it knows the words of
- * `tagger-vocab.txt`, and takes Mommouth for a place, and den for the beginning of a date that goes on with a 2.
+ * In place of the model, one of a few kilobytes that is asked and answers in the same way: it knows the words of
+ * `tagger-vocabulary.json`, and takes Mommouth for a place, and what begins with den and ends with 1882 for a date.
  */
 async function withSmallTagger(page: Page): Promise<void> {
 	await page.context().route('https://huggingface.co/**/*-ner-onnx/**', (route) => {
 		const isModel = route.request().url().endsWith('.onnx');
-		const file = isModel ? './tagger-model.bin' : './tagger-vocab.txt';
+		const file = isModel ? './tagger-model.bin' : './tagger-vocabulary.json';
 		return route.fulfill({
 			path: fileURLToPath(new URL(file, import.meta.url)),
 			headers: { 'access-control-allow-origin': '*' },
@@ -128,7 +128,7 @@ test('a model suggests tags, and nothing is tagged before a person says so', asy
 	await withSmallTagger(page);
 	await openExample(page, 1);
 	await page.getByRole('button', { name: 'Tags', exact: true }).click();
-	await expect(tools(page)).toContainText('downloaded the first time: 136 MB');
+	await expect(tools(page)).toContainText('downloaded the first time: 126 MB');
 	await tools(page).getByRole('button', { name: 'Suggest tags' }).click();
 	const begin = tools(page).getByRole('button', { name: 'Go through them' });
 	await expect(begin).toBeVisible();
@@ -166,6 +166,35 @@ test('a model suggests tags, and nothing is tagged before a person says so', asy
 	expect((await saveAs(page, 'TEI')).content.toString()).toContain(date);
 });
 
+test('the model looks for what the person has chosen', async ({ page }) => {
+	await withSmallTagger(page);
+	await openExample(page, 1);
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	const lookFor = tools(page).getByRole('group', { name: 'Look for' });
+	await lookFor.getByRole('checkbox', { name: 'Date' }).click();
+	await tools(page).getByRole('button', { name: 'Suggest tags' }).click();
+	await expect(tools(page)).toContainText('1 suggestion');
+	expect(await suggested(lines(page).first())).toEqual(['place Mommouth']);
+	await tools(page).getByRole('button', { name: 'Accept all' }).click();
+
+	// Asked again for more; with nothing chosen there is nothing to ask for.
+	await lookFor.getByRole('checkbox', { name: 'Date' }).click();
+	await tools(page).getByRole('button', { name: 'Suggest tags' }).click();
+	await expect.poll(() => suggested(lines(page).first())).toContain('date den');
+	await tools(page).getByRole('button', { name: 'Accept all' }).click();
+	for (const name of ['Person', 'Place', 'Date'])
+		await lookFor.getByRole('checkbox', { name }).click();
+	await expect(tools(page).getByRole('button', { name: 'Suggest tags' })).toBeDisabled();
+
+	// Where it finds nothing at all, it does not speak of more; and that holds for the kinds that were asked for alone.
+	await lookFor.getByRole('checkbox', { name: 'Money' }).click();
+	await tools(page).getByRole('button', { name: 'Suggest tags' }).click();
+	const nothing = tools(page).getByRole('status').filter({ hasText: 'found none of these' });
+	await expect(nothing).toBeVisible();
+	await lookFor.getByRole('checkbox', { name: 'Organisation' }).click();
+	await expect(nothing).toHaveCount(0);
+});
+
 test('says so when the model cannot be had, and can be asked again', async ({ page }) => {
 	await openExample(page, 1);
 	await page.getByRole('button', { name: 'Tags', exact: true }).click();
@@ -175,4 +204,39 @@ test('says so when the model cannot be had, and can be asked again', async ({ pa
 	await withSmallTagger(page);
 	await ask.click();
 	await expect(tools(page).getByRole('button', { name: 'Go through them' })).toBeVisible();
+});
+
+test('the suggestions are gone through with the keys alone', async ({ page }) => {
+	await openExample(page, 1);
+	await withSmallTagger(page);
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	await tools(page).getByRole('button', { name: 'Suggest tags' }).focus();
+	const before = (await lines(page).first().boundingBox())!.y;
+	await page.keyboard.press('Enter');
+	const begin = tools(page).getByRole('button', { name: 'Go through them' });
+	await expect(begin).toBeFocused();
+	// The text has not moved.
+	expect((await lines(page).first().boundingBox())!.y).toBe(before);
+	await page.keyboard.press('Enter');
+	await expect(tools(page).locator('[data-action="suggestion-yes"]')).toBeFocused();
+	await expect(tools(page)).toContainText(/\d+ suggestions? left/);
+	await tools(page).getByRole('button', { name: 'Accept all' }).focus();
+	await page.keyboard.press('Enter');
+	await expect(tools(page).getByRole('button', { name: 'Suggest tags' })).toBeFocused();
+});
+
+test('several words are chosen for one tag with the keys alone', async ({ page }) => {
+	await openExample(page, 1);
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	await word(page, 0, 1).click();
+	await expect(tools(page)).toContainText('“den”');
+	await page.keyboard.press('Shift+ArrowRight');
+	await expect(tools(page)).toContainText('“den 29/1882.”');
+	await page.keyboard.press('Shift+ArrowLeft');
+	await expect(tools(page)).toContainText('“den”');
+	await page.keyboard.press('Shift+ArrowRight');
+	await tools(page).getByRole('button', { name: 'Date' }).click();
+	await expect
+		.poll(() => tagged(lines(page).first()))
+		.toEqual(['date den', 'date  ', 'date 29/1882']);
 });

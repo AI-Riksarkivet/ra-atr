@@ -201,6 +201,28 @@ describe('downloadAndCacheModel', () => {
 		expect(progress.at(-1)?.loaded).toBe(LARGE.length);
 	});
 
+	it('asks for a part again when nothing more comes of it', async () => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		server({ [URL_]: file(20) });
+		const answer = vi.mocked(fetch).getMockImplementation()!;
+		let isSilent = true;
+		vi.mocked(fetch).mockImplementation(async (url, init) => {
+			if (init?.method === 'HEAD' || !isSilent) return answer(url, init);
+			isSilent = false;
+			const body = new ReadableStream({
+				start(to) {
+					to.enqueue(new Uint8Array(5));
+					init!.signal!.addEventListener('abort', () => to.error(init!.signal!.reason));
+				},
+			});
+			return new Response(body, { status: 206 });
+		});
+		const got = downloadAndCacheModel(URL_, 'decoder', () => {});
+		await vi.advanceTimersByTimeAsync(40_000);
+		vi.useRealTimers();
+		expect(same(await got, file(20))).toBe(true);
+	});
+
 	it('does not mix the parts of two versions of a file', async () => {
 		const state = server({ [URL_]: LARGE });
 		state.broken = async (range) => {

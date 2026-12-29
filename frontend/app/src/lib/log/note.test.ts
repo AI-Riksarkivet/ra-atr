@@ -165,7 +165,11 @@ describe('a worker', () => {
 		const worker = new StandIn();
 		overhear(worker as unknown as Worker, 'lines');
 		worker.breaks({ message: 'out of memory', filename: 'https://a.example/w.js', lineno: 7 });
+		vi.useFakeTimers();
 		worker.breaks({});
+		expect(heard).toHaveLength(1);
+		vi.runAllTimers();
+		vi.useRealTimers();
 		expect(heard.map(({ name, facts, fault }) => [name, facts, fault?.message])).toEqual([
 			['worker.fault', { worker: 'lines' }, 'out of memory (https://a.example/w.js:7)'],
 			['worker.fault', { worker: 'lines' }, 'Its script did not load'],

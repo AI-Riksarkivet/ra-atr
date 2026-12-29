@@ -17,6 +17,7 @@ const AMOUNTS: Readonly<Record<Amount, string>> = {
 	lines: 'lines',
 	missing: 'missing',
 	pages: 'pages',
+	places: 'places',
 	stillSeconds: 's with the screen at a standstill',
 };
 

@@ -4,10 +4,11 @@
  */
 import { SvelteMap } from 'svelte/reactivity';
 import type { Tag } from '@ra-atr/document';
-import { TAGGER_FILES } from '@ra-atr/reading';
+import { TAGGER_FILES, wantedOf } from '@ra-atr/reading';
 import { linesInOrder } from '#lib/library/content.ts';
 import { howMuchIsKept } from '#lib/model-cache.ts';
 import type { ImageDocument } from '#lib/types.ts';
+import type { TaggerFailure } from '../../worker-tagger.ts';
 import { tagger } from './tagger.ts';
 
 export interface Suggested {
@@ -18,8 +19,8 @@ export interface Suggested {
 	readonly tag: Tag;
 }
 
-/** How it stands with a page: `percent` of the model is here; the names are looked for; that failed. */
-export type Asked = { readonly percent: number } | 'looking' | 'failed' | 'done';
+/** How it stands with a page: `percent` of the model is here; the names are looked for; that failed; there were none. */
+export type Asked = { readonly percent: number } | 'looking' | TaggerFailure | 'nothing' | 'done';
 
 class Suggestions {
 	#found = new SvelteMap<string, readonly Suggested[]>();
@@ -47,7 +48,8 @@ class Suggestions {
 		});
 	}
 
-	async ask(page: ImageDocument): Promise<void> {
+	/** Look for names of these kinds on a page. What was suggested there before gives way to it. */
+	async ask(page: ImageDocument, kinds: readonly string[]): Promise<void> {
 		const { id } = page;
 		const asked = this.#asked.get(id);
 		if (asked === 'looking' || typeof asked === 'object') return;
@@ -55,16 +57,25 @@ class Suggestions {
 		const lines = linesInOrder(page).map(({ id, text }) => ({ line: id, text }));
 		const found = await tagger.find(
 			lines.map(({ text }) => text),
+			kinds.map(wantedOf),
 			(percent) => this.#asked.set(id, percent < 100 ? { percent } : 'looking'),
 		);
-		if (found) {
-			this.isHere = true;
-			this.#found.set(
-				id,
-				found.map(({ line, kind, from, to }) => ({ ...lines[line]!, tag: { kind, from, to } })),
-			);
+		if (typeof found === 'string') {
+			this.#asked.set(id, found);
+			return;
 		}
-		this.#asked.set(id, found ? 'done' : 'failed');
+		this.isHere = true;
+		this.#found.set(
+			id,
+			found.map(({ line, kind, from, to }) => ({ ...lines[line]!, tag: { kind, from, to } })),
+		);
+		this.#asked.set(id, found.length > 0 ? 'done' : 'nothing');
+	}
+
+	/** The kinds to look for are others now: what was said of the former ones no longer holds. */
+	forgetAnswer({ id }: ImageDocument): void {
+		const asked = this.#asked.get(id);
+		if (typeof asked === 'string' && asked !== 'looking') this.#asked.delete(id);
 	}
 
 	/** It is no name. */

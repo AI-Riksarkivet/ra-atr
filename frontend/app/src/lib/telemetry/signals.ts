@@ -48,6 +48,7 @@ const NAMES: Readonly<Record<keyof Facts, string | null>> = {
 	outcome: 'ra_atr.outcome',
 	pack: 'ra_atr.model.pack',
 	pages: 'ra_atr.page_count',
+	places: 'ra_atr.place_count',
 	stillSeconds: 'ra_atr.screen.still_time',
 	trouble: 'error.type',
 	version: null,
@@ -61,7 +62,9 @@ const WORK: Readonly<Partial<Record<Name, (facts: Facts) => string>>> = {
 	'engine.start': () => 'start model',
 	'files.open': () => 'open files',
 	'page.read': ({ of }) => `read ${of}`,
+	'page.tags': () => 'suggest tags',
 	'volume.export': () => 'export pages',
+	'volume.replace': () => 'replace words',
 	'volume.save': () => 'save volume',
 };
 

@@ -90,10 +90,10 @@ for cutting and cropping (++c++).
 
 ## Suggesting Tags
 
-[Tags are suggested](../guide/tags.md#have-tags-suggested) by a model of 136 MB, which is downloaded when somebody first asks
+[Tags are suggested](../guide/tags.md#have-tags-suggested) by a model of 126 MB, which is downloaded when somebody first asks
 for it. It comes from
-[Gabriel/bert-base-cased-swe-historical-ner-onnx](https://huggingface.co/Gabriel/bert-base-cased-swe-historical-ner-onnx),
-under the [MIT licence](https://opensource.org/license/mit).
+[Gabriel/gliner2.5-swe-historical-ner-onnx](https://huggingface.co/Gabriel/gliner2.5-swe-historical-ner-onnx),
+under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 ## Search Backend
 

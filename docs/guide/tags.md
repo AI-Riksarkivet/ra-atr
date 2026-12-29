@@ -8,7 +8,7 @@ nothing on its own.
 
 1. Press **Tags** (:lucide-tag:) above the text. The kinds of tag appear below it.
 2. Choose a word: press on it in the text, or on the page. For a name of several words, draw over them in the text with
-   the mouse.
+   the mouse, or choose the first and press ++shift+arrow-right++ for each word more.
 3. Press **Person**, **Place** or **Date**.
 
 ![Tags is open above the text of a police report. Names such as "Tobias Johansson" are blue and dates brown, and below the kinds stands the name that is chosen](../images/tags.webp){ width="1080" height="680" loading=lazy }
@@ -29,7 +29,7 @@ A name that begins on one line and ends on the next gets a tag on each of them, 
 A small model can look for the names, so that you only have to say yes or no.
 
 1. Press **Tags** (:lucide-tag:), and then **Suggest tags** (:lucide-text-search:). The first time, the model is
-   downloaded: 136 MB. It runs on your computer, also without a graphics card, and your text stays there.
+   downloaded: 126 MB. It runs on your computer, also without a graphics card, and your text stays there.
 2. What it finds gets a dashed line under it, in the colour of its kind. Press **Go through them**.
 3. The first suggestion is chosen, in the text and on the page. Press **Yes, person** (or place, or date) if it is right,
    and **No tag** if it is not a name. If it is something else, press the right kind. The next suggestion comes by itself.
@@ -39,21 +39,22 @@ A small model can look for the names, so that you only have to say yes or no.
 The first name has got its tag, and the next suggestion is chosen
 ///
 
-With the keyboard, ++1++, ++2++ and ++3++ say what it is, and ++0++ that it is nothing. **Accept all** takes everything that is
+Above the text you see how many suggestions are left. With the keyboard, ++1++, ++2++ and ++3++ say what it is, and ++0++ that it is nothing. **Accept all** takes everything that is
 left as it is suggested, and ++ctrl+z++ takes that back in one step.
 
 A suggestion is not a tag. It is not saved, and it stands in no file, until you have said yes.
 
 The model has learned from Swedish texts, most of them old. It was tested on 170 texts that it had not seen. Of the names
-that experts had marked there, it found 98 in 100 persons, 91 places and 93 dates. Of its own suggestions, 96 in 100
-persons, 88 places and 84 dates were such a name. Where a name begins and ends it says differently more often: it
-takes *Constable Larsson* with the title, as the experts did. It makes more mistakes in other languages, and where the text
-is read wrongly.
+that experts had marked there, it found 96 in 100 persons, 87 places and 91 dates. Of its own suggestions, 96 in 100
+persons, 87 places and 85 dates were such a name. Where a name begins and ends it says differently more often: it
+takes *Constable Larsson* with the title, as the experts did. It makes more mistakes in other languages, where the text
+is read wrongly, and in texts of the 1600s and before: there it misses names that stand among long titles.
 
 ## A kind of your own
 
 **Your own** adds a kind, such as *ship* or *occupation*. It gets a colour and a number like the others, and it is there in
-all your volumes, in this browser. As long as no word on the page has it, the cross beside it takes it out of the row. Words that
+all your volumes, in this browser. **Suggest tags** looks for it, too, by its name alone. It finds *occupation* and *money* well,
+because it has learned them. For a kind that it has not learned, such as *ship*, expect more mistakes. As long as no word on the page has it, the cross beside it takes it out of the row. Words that
 are tagged with it on other pages stay so.
 
 ## See everybody in the volume

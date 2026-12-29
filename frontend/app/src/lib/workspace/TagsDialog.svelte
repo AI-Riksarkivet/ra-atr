@@ -63,7 +63,7 @@
 		class="flex max-h-[85svh] max-w-2xl flex-col gap-0 overflow-hidden p-0"
 		data-tag-index
 	>
-		<div class="flex flex-col gap-1 px-5 pt-5 pr-12 pb-3">
+		<div class="flex flex-col gap-1 px-5 pt-5 pb-3">
 			<Dialog.Title>{t('tags.index.title')}</Dialog.Title>
 			<Dialog.Description>{titleOf(volume)}</Dialog.Description>
 		</div>
@@ -125,5 +125,8 @@
 				{/each}
 			</ul>
 		{/if}
+		<div class="border-border flex justify-end border-t px-5 py-3">
+			<Button variant="secondary" onclick={() => (open = false)}>{t('close')}</Button>
+		</div>
 	</Dialog.Content>
 </Dialog.Root>

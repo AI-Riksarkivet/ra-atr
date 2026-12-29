@@ -27,6 +27,7 @@ export type Name =
 	| 'shelf.keep'
 	| 'shelf.read'
 	| 'volume.export'
+	| 'volume.replace'
 	| 'volume.save'
 	| 'worker.fault';
 
@@ -45,7 +46,14 @@ type Word =
 	| 'while'
 	| 'worker';
 
-export type Amount = 'files' | 'imageSeconds' | 'lines' | 'missing' | 'pages' | 'stillSeconds';
+export type Amount =
+	| 'files'
+	| 'imageSeconds'
+	| 'lines'
+	| 'missing'
+	| 'pages'
+	| 'places'
+	| 'stillSeconds';
 
 /**
  * What is known beside the sentence. Nothing of what is on a page, of what a file is called or of where a server is: what
@@ -113,6 +121,9 @@ export function onNote(listener: Listener): () => void {
 	return () => void listeners.delete(listener);
 }
 
+/** A page that is being left is gone after this long, in milliseconds. */
+const LEAVING = 1000;
+
 /** Take over what a worker notes, and note where it breaks off. `name`: what it does. */
 export function overhear(worker: Worker, name: string): Worker {
 	worker.addEventListener('message', (e: MessageEvent<{ noted?: Note } | undefined>) => {
@@ -123,9 +134,12 @@ export function overhear(worker: Worker, name: string): Worker {
 		hand(noted);
 	});
 	worker.addEventListener('error', ({ message, filename, lineno }) => {
-		// Nothing is said of a worker whose own script could not be had.
-		const error = message ? `${message} (${filename}:${lineno})` : 'Its script did not load';
-		note('error', 'worker.fault', 'A worker broke off', { facts: { worker: name }, error });
+		const say = (error: string): void =>
+			note('error', 'worker.fault', 'A worker broke off', { facts: { worker: name }, error });
+		if (message) say(`${message} (${filename}:${lineno})`);
+		// It says nothing of itself where its own script could not be had. That is a fault only if the page is still here a
+		// moment later: Safari breaks off what is being fetched for a page that a person leaves.
+		else setTimeout(() => say('Its script did not load'), LEAVING);
 	});
 	return worker;
 }

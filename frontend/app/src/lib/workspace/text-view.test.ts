@@ -14,7 +14,7 @@ import { TextView } from './text-view.svelte.ts';
 const { state } = vi.hoisted(() => ({
 	state: { result: 'read' as string | null, pages: [] as unknown[] },
 }));
-const { found } = vi.hoisted(() => ({ found: { names: [] as unknown[] | null } }));
+const { found } = vi.hoisted(() => ({ found: { names: [] as unknown[] | string } }));
 vi.mock('#lib/tagger/tagger.ts', () => ({ tagger: { find: async () => found.names } }));
 vi.mock('#lib/engine/reading.svelte.ts', () => ({
 	reading: {
@@ -166,6 +166,11 @@ describe('a part of the text', () => {
 			[1, [1]],
 			[2, [3]],
 		]);
+		// It is not counted as if it had been found.
+		expect(view.asked).toBe(1);
+		view.query = 'finns inte';
+		expect(shown()).toEqual([]);
+		view.query = 'hustru';
 		focus.clear();
 		expect(shown()).toEqual([[2, [3]]]);
 	});
@@ -1224,7 +1229,7 @@ describe('what a model suggests to tag', () => {
 			{ line: 1, kind: 'date', from: 0, to: 5 },
 			{ line: 2, kind: 'person', from: 1, to: 2 },
 		];
-		await suggestions.ask(page);
+		await suggestions.ask(page, ['person']);
 	});
 
 	it('is no tag until a person says so, and is then gone from the suggestions', () => {
@@ -1266,8 +1271,8 @@ describe('what a model suggests to tag', () => {
 	});
 
 	it('is what there was before where the model fails', async () => {
-		found.names = null;
-		await suggestions.ask(page);
-		expect([maybe().length, suggestions.of(page)]).toEqual([3, 'failed']);
+		found.names = 'broken';
+		await suggestions.ask(page, ['person']);
+		expect([maybe().length, suggestions.of(page)]).toEqual([3, 'broken']);
 	});
 });

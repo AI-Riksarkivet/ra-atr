@@ -43,10 +43,11 @@ carries it too. The models' tokenizer is not copied here; it is under the MIT Li
 them after the repository's own Python code. The weights are not in them; the app downloads those from there. Both are
 under the Apache License 2.0, as this repository.
 
-[Gabriel/bert-base-cased-swe-historical-ner-onnx](https://huggingface.co/Gabriel/bert-base-cased-swe-historical-ner-onnx),
-revision `a25c9036ef03a0209a46f77138167555fbee2074`, MIT: which words name a person, a place or a date. It was trained from
-Riksarkivet/bert-base-cased-swe-historical (MIT) on SWENER-1800 (CC BY 4.0, Språkbanken, Uppsala University and
-Riksarkivet).
+[Gabriel/gliner2.5-swe-historical-ner-onnx](https://huggingface.co/Gabriel/gliner2.5-swe-historical-ner-onnx),
+revision `7326311d44e7591612da4739a56a23e06230d839`, Apache License 2.0: which words name a person, a place, a date or
+another kind that is asked for. It was trained from fastino/gliner2.5-multi-v1 (Apache License 2.0) on SWENER-1800 (CC BY 4.0,
+Språkbanken, Uppsala University and Riksarkivet), SUC 3.0 (CC BY 4.0, KBLab), charters tagged by Pontus Henningsson from
+Riksarkivet's SDHK (CC BY 4.0), and older Swedish texts of Riksarkivet's (MIT).
 
 ## Schemas
 

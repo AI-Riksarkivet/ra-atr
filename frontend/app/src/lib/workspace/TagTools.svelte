@@ -3,13 +3,15 @@
 	// in one place while they go from word to word, and each has a number to press.
 	import { onMount, tick, untrack } from 'svelte';
 	import { Button } from '@ui-kit/core/button';
+	import { cn } from '@ui-kit/core/utils';
+	import { Checkbox } from '@ui-kit/core/checkbox';
 	import { Input } from '@ui-kit/core/input';
 	import { Kbd } from '@ui-kit/core/kbd';
 	import { Progress } from '@ui-kit/core/progress';
 	import { BookUser, Plus, TextSearch, X } from '@lucide/svelte';
 	import { TAG_KINDS } from '@ra-atr/document';
 	import type { PageTarget } from '@ra-atr/page-viewer';
-	import { TAGGER_SIZE } from '@ra-atr/reading';
+	import { LEARNED_KINDS, TAGGER_SIZE } from '@ra-atr/reading';
 	import { amountOf, megabytes } from '#lib/amounts.ts';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { takesKeys } from '#lib/keys.ts';
@@ -17,7 +19,7 @@
 	import { volumeActions } from '#lib/shell/volume-actions.svelte.ts';
 	import { suggestions } from '#lib/tagger/suggestions.svelte.ts';
 	import { canChangeLines } from './remove.ts';
-	import { inTagOrder, kindCalled, ownKinds, tagName } from './tags.svelte.ts';
+	import { inTagOrder, kindCalled, lookedFor, ownKinds, tagName } from './tags.svelte.ts';
 	import TagMark from './TagMark.svelte';
 	import type { TextView } from './text-view.svelte.ts';
 
@@ -37,7 +39,8 @@
 	const used = $derived(
 		new Set(view.page.lines.flatMap(({ tags = [] }) => tags.map(({ kind }) => kind))),
 	);
-	const kinds = $derived(inTagOrder([...TAG_KINDS, ...ownKinds.all, ...used]));
+	const found = $derived(view.suggested.map(({ tag }) => tag.kind));
+	const kinds = $derived(inTagOrder([...TAG_KINDS, ...ownKinds.all, ...used, ...found]));
 	const words = $derived(view.markedText);
 
 	let isNaming = $state(false);
@@ -45,15 +48,37 @@
 	let plus = $state<HTMLElement | null>(null);
 
 	const asked = $derived(suggestions.of(view.page));
+	const isAnswered = $derived(asked === 'done' || asked === 'nothing');
 	const left = $derived(view.suggested.length);
 	const inHand = $derived(view.inHand);
 	const yes = (kind: string): string =>
 		t('tags.suggest.yes', { kind: tagName(kind).toLowerCase() });
+	/** What to look for is being chosen: nothing is under way, and nothing is left to say yes to. */
+	const isAsking = $derived(asked !== 'looking' && typeof asked !== 'object' && left === 0);
 	const percent = $derived(typeof asked === 'object' ? asked.percent : null);
 
 	onMount(() => void suggestions.check());
 
-	const decide = (kind: string | null): void => onfollow(view.decide(kind));
+	let tools: HTMLElement;
+	let row: HTMLElement;
+	/** As high as the row was when the person asked, in pixels: the text below stays where it is while the answer comes. */
+	let tall = $state<number>();
+	/** What there is to press on once something else has taken the place of what was pressed. */
+	const NEXT = ['suggestion-yes', 'suggestions-begin', 'suggest-tags'];
+
+	/** Does it, and leads the keyboard on where it was on a button that is gone then. */
+	async function leadingOn(act: () => void | Promise<void>): Promise<void> {
+		const had = tools.contains(document.activeElement);
+		await act();
+		await tick();
+		if (!had || document.activeElement !== document.body) return;
+		const next = NEXT.map((action) =>
+			tools.querySelector<HTMLElement>(`[data-action="${action}"]:not(:disabled)`),
+		);
+		next.find((button) => button !== null)?.focus();
+	}
+
+	const decide = (kind: string | null): void => void leadingOn(() => onfollow(view.decide(kind)));
 
 	function press(kind: string): void {
 		if (inHand) decide(kind);
@@ -90,8 +115,11 @@
 </script>
 
 {#snippet all()}
-	<Button variant="outline" size="sm" onclick={() => view.acceptAll()} data-action="suggestions-all"
-		>{t('tags.suggest.all')}</Button
+	<Button
+		variant="outline"
+		size="sm"
+		onclick={() => leadingOn(() => view.acceptAll())}
+		data-action="suggestions-all">{t('tags.suggest.all')}</Button
 	>
 {/snippet}
 
@@ -100,6 +128,7 @@
 <!-- A press here leaves the words chosen that were drawn over. -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (nothing is done by the press itself) -->
 <div
+	bind:this={tools}
 	{id}
 	class="flex flex-col gap-1.5 px-3 pb-2 text-xs"
 	role="group"
@@ -117,13 +146,12 @@
 					aria-pressed={words !== '' && view.isTagged(kind)}
 					aria-disabled={words === ''}
 					aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
-					class="border-border text-foreground hover:bg-control aria-pressed:bg-secondary aria-pressed:text-secondary-foreground aria-pressed:border-primary/75 focus-visible:ring-ring inline-flex h-7 items-center gap-1.5 rounded-sm border px-2 whitespace-nowrap outline-none focus-visible:ring-2 aria-disabled:cursor-default aria-disabled:opacity-60 aria-disabled:hover:bg-transparent"
+					class="border-border text-foreground hover:bg-control aria-pressed:bg-secondary aria-pressed:text-secondary-foreground aria-pressed:border-primary/75 focus-visible:ring-ring inline-flex h-7 items-center gap-1.5 rounded-sm border px-2 whitespace-nowrap outline-none focus-visible:ring-2 aria-disabled:cursor-default aria-disabled:border-transparent aria-disabled:hover:bg-transparent"
 					onclick={() => press(kind)}
 					data-tag-kind={kind}
 				>
-					<TagMark {kind} />{tagName(kind)}{#if i < 9}<Kbd class="-mr-0.5" aria-hidden="true"
-						>{i + 1}</Kbd
-					>{/if}
+					<TagMark {kind} />{tagName(kind)}{#if i < 9}<!-- Beside a tag the figure would look like how many there are; and the key does nothing until then. -->
+						<Kbd class={cn('-mr-0.5', words === '' && 'invisible')} aria-hidden="true">{i + 1}</Kbd>{/if}
 				</button>
 				{#if ownKinds.all.includes(kind) && !used.has(kind)}
 					<Button
@@ -168,7 +196,9 @@
 	</div>
 	<div class="flex min-h-7 items-center gap-2">
 		<p class="text-muted-foreground min-w-0 flex-1" aria-live="polite" data-tag-words>
-			{#if words}<span class="text-foreground line-clamp-1 break-all">“{words}”</span>{:else}{t('tags.how')}{/if}
+			{#if words}<span class="text-foreground line-clamp-1 break-all"
+					>{t('prompt.quote', { words })}</span
+				>{:else}{t('tags.how')}{/if}
 		</p>
 		<Button
 			variant="ghost"
@@ -179,6 +209,8 @@
 		>
 	</div>
 	<div
+		bind:this={row}
+		style:min-height={isAsking || !tall ? undefined : `${tall}px`}
 		class="border-border flex min-h-9 flex-wrap items-center gap-2 border-t pt-2"
 		data-suggestions
 	>
@@ -190,7 +222,7 @@
 			<p class="text-muted-foreground" role="status">{t('tags.suggest.looking')}</p>
 		{:else if inHand}
 			<p class="text-muted-foreground min-w-0 flex-1" aria-live="polite">
-				{t('tags.suggest.at', { n: view.suggested.indexOf(inHand) + 1, total: left })}
+				{amountOf('tags.suggest.left', left)}
 			</p>
 			<Button size="sm" onclick={() => decide(inHand.tag.kind)} data-action="suggestion-yes"
 				><TagMark kind={inHand.tag.kind} />{yes(inHand.tag.kind)}<Kbd
@@ -211,27 +243,48 @@
 			<p class="min-w-0 flex-1" role="status">{amountOf('tags.suggest', left)}</p>
 			<Button
 				size="sm"
-				onclick={() => onfollow(view.toSuggestion(0))}
+				onclick={() => leadingOn(() => onfollow(view.toSuggestion(0)))}
 				data-action="suggestions-begin">{t('tags.suggest.begin')}</Button
 			>
 			{@render all()}
-		{:else if asked === 'done'}
-			<p class="text-muted-foreground" role="status">{t('tags.suggest.none')}</p>
 		{:else}
+			<fieldset class="flex w-full flex-wrap items-center gap-x-3 gap-y-1.5">
+				<legend class="text-muted-foreground float-left mr-1">{t('tags.suggest.for')}</legend>
+				{#each lookedFor.choices as kind (kind)}
+					<label class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap">
+						<Checkbox
+							checked={lookedFor.has(kind)}
+							onCheckedChange={(on) => {
+								lookedFor.turn(kind, on);
+								suggestions.forgetAnswer(view.page);
+							}}
+							data-look-for={kind}
+						/>{tagName(kind)}
+					</label>
+				{/each}
+			</fieldset>
 			<Button
 				variant="outline"
 				size="sm"
 				class="shrink-0"
-				disabled={!canChangeLines(view.page)}
-				onclick={() => void suggestions.ask(view.page)}
+				disabled={!canChangeLines(view.page) || lookedFor.chosen.length === 0}
+				onclick={() => {
+					tall = row.offsetHeight;
+					void leadingOn(() => suggestions.ask(view.page, lookedFor.chosen));
+				}}
 				data-action="suggest-tags"
 				><TextSearch data-icon="inline-start" />{t('tags.suggest')}</Button
 			>
 			<p
 				class="text-muted-foreground min-w-0 flex-1"
-				role={asked === 'failed' ? 'alert' : undefined}
+				role={asked === 'away' || asked === 'broken' ? 'alert' : isAnswered ? 'status' : undefined}
 			>
-				{#if asked === 'failed'}{t('tags.suggest.failed')}{:else}{t('tags.suggest.how')}
+				{#if asked === 'away' || asked === 'broken'}{t(`tags.suggest.${asked}`)}{:else if asked === 'done'}{t(
+						'tags.suggest.none',
+					)}{:else if asked === 'nothing'}{t('tags.suggest.nothing')}{:else}{t(
+						'tags.suggest.how',
+					)}
+					{#if lookedFor.chosen.some((kind) => !LEARNED_KINDS.includes(kind))}{t('tags.suggest.own')}{/if}
 					{#if suggestions.isHere === false}{t('tags.suggest.fetch', {
 							size: megabytes(TAGGER_SIZE, getLocale()),
 						})}{/if}{/if}

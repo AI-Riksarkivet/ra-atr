@@ -40,3 +40,25 @@ export function drawnIn(
 		return from < to ? [{ line: Number(line.getAttribute('data-line')), range: [from, to] }] : [];
 	});
 }
+
+/** Draws over these words of a line, as a person would with the mouse. */
+export function drawOver(line: Element, text: string, [from, to]: Range): void {
+	const words = [...text.matchAll(/\S+/g)];
+	const [first, last] = [words[from], words[to - 1]];
+	if (!first || !last) return;
+	const start = placeAt(line, first.index);
+	const end = placeAt(line, last.index + last[0].length);
+	if (start && end) getSelection()?.setBaseAndExtent(...start, ...end);
+}
+
+/** The place in the document that so many letters of the line stand before. */
+function placeAt(line: Element, letters: number): [node: Node, offset: number] | null {
+	const texts = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+	let left = letters;
+	for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+		const { length } = node.textContent!;
+		if (left <= length) return [node, left];
+		left -= length;
+	}
+	return null;
+}

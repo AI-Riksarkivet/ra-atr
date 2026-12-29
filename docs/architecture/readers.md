@@ -209,10 +209,18 @@ only a PDF has them, for its search.
 
 ## Names in the text
 
-The suggestions for tags come from a BERT of 136 MB with 8-bit weights, run on the processor by `worker-tagger.ts`. It was
-trained from [Riksarkivet's historical Swedish BERT](https://huggingface.co/Riksarkivet/bert-base-cased-swe-historical) on
-[SWENER-1800](https://huggingface.co/datasets/Riksarkivet/swener_1800). For each piece of a word it says for six kinds
-whether a name begins or goes on there. Three of them are used: person, place and date.
+The suggestions for tags come from a GLiNER2.5 of 125 MB with 4-bit weights, run by `worker-tagger.ts` on the graphics card, or
+on the processor where there is none or where the card is a part of it. What it was trained on, and how well it does, stands
+with [the model](https://huggingface.co/Gabriel/gliner2.5-swe-historical-ner-onnx). It is asked for kinds by their names, so it
+also looks for a kind that a person has made. For each stretch of up to 24 words it says how sure it is of each kind.
+
+It also says of each place between two words how likely a name begins or ends there. Only what lies between the 32 likeliest
+beginnings and the 32 likeliest ends is suggested (`likeliest` in `tagger.ts`). It was trained to judge no other stretches.
+Asked of all of them, it took whole phrases for names in a letter of 1613: 59 suggestions on that page in place of 43.
+
+On a graphics card, each piece of text is filled up to the same size. WebGPU then prepares its programs once, and not anew for
+each length: a page of 410 words took 0.6 seconds in place of 1.7 (NVIDIA Blackwell, 29 December 2026). On four threads of a
+processor it took about 4.4 seconds.
 
 `tagger.ts` in `@ra-atr/reading` cuts the lines into words and the words into pieces, joins a word that a line's end divides,
 and makes whole words of the answer. It cuts by itself, because the package for tokenizers does not know this model's

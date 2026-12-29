@@ -23,6 +23,8 @@ export const PART = 32 * 2 ** 20;
 const pool = new Pool(4);
 /** How often a part is asked for before the download is given up. */
 const TRIES = 4;
+/** How long nothing at all may come of a part, in milliseconds, before it is asked for again. */
+const SILENCE = 30_000;
 
 /** What stands beside the parts of a file as soon as its download begins: their names, in the order of their bytes. */
 interface Index {
@@ -307,13 +309,22 @@ async function fetchPart(
 	const Range = `bytes=${from}-${from + part.length - 1}`;
 	for (let attempt = 1; ; attempt++) {
 		let at = 0;
+		const silent = new AbortController();
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const listen = () => {
+			clearTimeout(timer);
+			timer = setTimeout(() => silent.abort(new Error('nothing more came')), SILENCE);
+		};
 		try {
-			const response = await fetch(url, { headers: { ...headers, Range }, cache, signal });
+			listen();
+			const either = AbortSignal.any([signal, silent.signal]);
+			const response = await fetch(url, { headers: { ...headers, Range }, cache, signal: either });
 			if (response.status !== 206) throw new Refused(response.status);
 			for await (const chunk of chunksOf(response)) {
 				part.set(chunk, at);
 				at += chunk.length;
 				count(chunk.length);
+				listen();
 			}
 			if (at < part.length) throw new Error('the connection broke off');
 			return;
@@ -322,6 +333,8 @@ async function fetchPart(
 			const hopeless = error instanceof Refused && !error.passing;
 			if (signal.aborted || hopeless || attempt === TRIES) throw error;
 			await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** attempt));
+		} finally {
+			clearTimeout(timer);
 		}
 	}
 }

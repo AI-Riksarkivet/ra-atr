@@ -46,12 +46,21 @@ export {
 	type RunFinder,
 } from './finder.ts';
 export {
+	LEARNED_KINDS,
 	suggestionsIn,
+	type TaggerAnswers,
 	TAGGER_FILES,
+	TAGGER_KINDS,
 	TAGGER_SIZE,
+	TAGGER_SIZES,
+	taggerInputs,
 	taggerPieces,
+	wantedOf,
 	WordCutter,
 	type Suggestion,
+	type TaggerPiece,
+	type Vocabulary,
+	type Wanted,
 } from './tagger.ts';
 export { arrangementFor, isOpening, type Automatic, type Finding } from './finding.ts';
 export {

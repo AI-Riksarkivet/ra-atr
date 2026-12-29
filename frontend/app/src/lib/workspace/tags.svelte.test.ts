@@ -52,3 +52,32 @@ describe('the kinds of tag', () => {
 		expect(new Set(['person', 'place', 'date'].map(tagColour)).size).toBe(3);
 	});
 });
+
+describe('what the model looks for', () => {
+	it('is people, places and dates, until the person chooses otherwise', async () => {
+		const { lookedFor } = await load();
+		expect(lookedFor.chosen).toEqual(['person', 'place', 'date']);
+		lookedFor.turn('date', false);
+		lookedFor.turn('money', true);
+		expect(lookedFor.chosen).toEqual(['person', 'place', 'money']);
+		vi.resetModules();
+		expect((await load()).lookedFor.chosen).toEqual(['person', 'place', 'money']);
+	});
+
+	it('can be a kind of the person’s own, for as long as they have it', async () => {
+		const { lookedFor, ownKinds } = await load();
+		ownKinds.add('ship');
+		expect(lookedFor.choices.at(-1)).toBe('ship');
+		lookedFor.turn('ship', true);
+		expect(lookedFor.chosen).toContain('ship');
+		ownKinds.remove('ship');
+		expect(lookedFor.chosen).not.toContain('ship');
+	});
+
+	it('knows a learned kind by its name in the person’s language', async () => {
+		const { ownKinds, tagName } = await load();
+		(await import('#lib/i18n.svelte.ts')).setLocale('sv');
+		expect(ownKinds.add('Pengar')).toBe('money');
+		expect(tagName('money')).toBe('Pengar');
+	});
+});

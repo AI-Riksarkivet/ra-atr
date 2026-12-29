@@ -73,6 +73,8 @@ export interface ShownBlock {
 	number: number;
 	/** The lines that are shown. */
 	lines: Line[];
+	/** How many of them are asked for: what the person has before them is shown also where it is not. */
+	asked: number;
 	/** How many lines it has. */
 	all: number;
 	/** How sure the model was of its words (`certaintyOver`); null where it does not say, and while the page is read. */
@@ -186,27 +188,33 @@ export class TextView {
 		const only = this.#asked;
 		const { chosenLine, chosenGroup } = this.focus;
 		const edited = this.#edited?.by === this.#asking ? this.#edited.line : null;
-		/** What the person has before them stays there. */
-		const held = new Set([this.editing, edited, chosenLine]);
+		/** What the person has before them stays there; but where the search finds nothing, that is what they see. */
+		const isKept = !this.wanted || this.#sought.length > 0;
+		const held = new Set([this.editing, edited, isKept ? chosenLine : null]);
 		const isWanted = (line: Line): boolean =>
 			(!this.wanted || this.#soughtIn.has(line.id)) && passes(line, only);
 		return this.page.groups.flatMap((group, i) => {
 			const all = group.lineIds.flatMap((id) => this.#lines.get(id) ?? []);
 			const ofKind = isOfKind(group, only);
 			const lines = all.filter((line) => held.has(line.id) || (ofKind && isWanted(line)));
-			const isShown = lines.length > 0 || group.id === chosenGroup || (ofKind && !this.#part);
+			const isShown =
+				lines.length > 0 || (isKept && group.id === chosenGroup) || (ofKind && !this.#part);
 			if (!isShown) return [];
 			const certainty = this.isWritten ? null : certaintyOver(all);
 			return {
 				group,
 				number: i + 1,
 				lines,
+				asked: ofKind ? lines.filter(isWanted).length : 0,
 				all: all.length,
 				certainty,
 				isSeen: !this.isWritten && areSeen(all),
 			};
 		});
 	});
+
+	/** How many lines are asked for. */
+	readonly asked: number = $derived(this.blocks.reduce((sum, { asked }) => sum + asked, 0));
 
 	/** How many blocks the page has of each kind. */
 	readonly kinds: ReadonlyMap<string, number> = $derived.by(() => kindsOn(this.page));
@@ -583,6 +591,16 @@ export class TextView {
 			.map(({ line: { text }, words }) => (text.match(/\S+/g) ?? []).slice(...words).join(' '))
 			.join(' '),
 	);
+
+	/** The words of the chosen line that are marked once there is one more of them, or one less; null where that cannot be. */
+	grown(by: 1 | -1): { line: number; text: string; words: Range } | null {
+		const [first, ...more] = this.marked;
+		if (!first || more.length > 0 || this.#table) return null;
+		const { line, words } = first;
+		const to = words[1] + by;
+		const isThere = to > words[0] && to <= (line.text.match(/\S+/g) ?? []).length;
+		return isThere ? { line: line.id, text: line.text, words: [words[0], to] } : null;
+	}
 
 	/** Whether all of them are of that kind. */
 	isTagged = (kind: string): boolean =>
