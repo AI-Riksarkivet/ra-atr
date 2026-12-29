@@ -24,16 +24,20 @@
 	import { cn } from '@ui-kit/core/utils';
 	import { ChevronRight, EllipsisVertical, Pencil } from '@lucide/svelte';
 	import { classKey } from '@ra-atr/document';
+	import type { PageTarget } from '@ra-atr/page-viewer';
 	import { partOf } from '#lib/amounts.ts';
 	import { blockName, foundWith } from '#lib/block-names.ts';
 	import { copy } from '#lib/clipboard.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
+	import { keyOf, PAGE_KEYS, type Key } from '#lib/keys.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
 	import { library } from '#lib/library/library.svelte.ts';
 	import { cutOut } from '#lib/library/pictures.ts';
+	import MenuKeys from '#lib/ui/menu-keys.svelte';
+	import Submenu from '#lib/ui/submenu.svelte';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import EnlargeTable from './EnlargeTable.svelte';
+	import KindItems from './KindItems.svelte';
 	import { look } from './look.svelte.ts';
 	import { canBeTable, readBlock } from './read.ts';
 	import type { ShownBlock, TextView } from './text-view.svelte.ts';
@@ -45,6 +49,7 @@
 		selected,
 		active,
 		ontoggle,
+		onfollow,
 		onshow,
 		onwrite,
 		onreshape,
@@ -58,6 +63,8 @@
 		/** Its controls can be tabbed to. */
 		active: boolean;
 		ontoggle: () => void;
+		/** Bring what was changed into view on the page. */
+		onfollow: (to: PageTarget | null) => void;
 		/** Show the block whole on the page. */
 		onshow: () => void;
 		/** Write a line as its last one; null while that cannot be done. */
@@ -94,12 +101,24 @@
 		return cutOut(whole, group.rect);
 	}
 
+	/** What is moved is chosen: the keys that do the same go on with it. */
+	function move(by: 1 | -1): void {
+		view.choose({ group: group.id, line: null });
+		onfollow(view.moveChosen(by));
+	}
+
 	function rename(): void {
 		if (renaming) edits.rename(page, group, draft);
 		renaming = false;
 		onacted();
 	}
 </script>
+
+{#snippet place(label: 'block.earlier' | 'block.later', by: 1 | -1, key: Key, isLast: boolean)}
+	<DropdownMenu.Item disabled={isLast} aria-keyshortcuts={keyOf(key)} onSelect={() => move(by)}
+		>{t(label)}<MenuKeys {key} /></DropdownMenu.Item
+	>
+{/snippet}
 
 <div
 	class={cn('flex h-9 items-center gap-2 px-1', hovered && !selected && 'bg-accent/50')}
@@ -192,6 +211,30 @@
 				<DropdownMenu.Separator />
 			{/if}
 			<DropdownMenu.Item onSelect={onshow}>{t('block.show')}</DropdownMenu.Item>
+			<DropdownMenu.Item onSelect={() => copy({ text: text() })}
+				>{t('block.copy')}</DropdownMenu.Item
+			>
+			{#if group.rect}
+				<DropdownMenu.Item onSelect={() => copy({ text: text(), picture: picture() })}
+					>{t('block.copyBoth')}</DropdownMenu.Item
+				>
+			{/if}
+			<DropdownMenu.Separator />
+			{#if view.canArrange}
+				<Submenu label={t('block.kind')}>
+					<KindItems {group} onpick={(blockClass) => onfollow(view.setKind(group, blockClass))} />
+				</Submenu>
+			{/if}
+			<DropdownMenu.Item
+				onSelect={() => {
+					draft = name;
+					renaming = true;
+				}}>{t('block.rename')}</DropdownMenu.Item
+			>
+			{#if view.canArrange}
+				{@render place('block.earlier', -1, PAGE_KEYS.earlier, number === 1)}
+				{@render place('block.later', 1, PAGE_KEYS.later, number === page.groups.length)}
+			{/if}
 			{#if onwrite}
 				<DropdownMenu.Item
 					onSelect={() => {
@@ -200,14 +243,8 @@
 					}}>{t('line.write')}</DropdownMenu.Item
 				>
 			{/if}
-			<DropdownMenu.Item onSelect={() => copy({ text: text() })}
-				>{t('block.copy')}</DropdownMenu.Item
-			>
+			<DropdownMenu.Separator />
 			{#if group.rect}
-				<DropdownMenu.Item onSelect={() => copy({ text: text(), picture: picture() })}
-					>{t('block.copyBoth')}</DropdownMenu.Item
-				>
-				<DropdownMenu.Separator />
 				<DropdownMenu.Item onSelect={() => readBlock(page, group)}
 					>{t('block.again')}</DropdownMenu.Item
 				>
@@ -224,13 +261,8 @@
 						}}>{t('block.reshape')}</DropdownMenu.Item
 					>
 				{/if}
+				<DropdownMenu.Separator />
 			{/if}
-			<DropdownMenu.Item
-				onSelect={() => {
-					draft = name;
-					renaming = true;
-				}}>{t('block.rename')}</DropdownMenu.Item
-			>
 			<DropdownMenu.Item onSelect={onremove}>{t('remove')}</DropdownMenu.Item>
 		</DropdownMenu.Content>
 	</DropdownMenu.Root>

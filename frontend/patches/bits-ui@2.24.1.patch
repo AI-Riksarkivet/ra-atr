@@ -17,10 +17,32 @@ index defdf959f6b74c00851d42f35cdab65cb7832bca..e976e78b2e5330b58b36ddb03ce62772
          /**
           * Synchronize the placeholder value with the current start value
 diff --git a/dist/bits/menu/menu.svelte.js b/dist/bits/menu/menu.svelte.js
-index 0c2068a4ff9cd8ab5f0b15c80a11f5d9f52a5660..9459eb115894ccc997bb1d38fd941a2f52426982 100644
+index 0c2068a4ff9cd8ab5f0b15c80a11f5d9f52a5660..91b1b9e9225f5d0be89d0234f89ea708370bfa54 100644
 --- a/dist/bits/menu/menu.svelte.js
 +++ b/dist/bits/menu/menu.svelte.js
-@@ -995,6 +995,12 @@ export class MenuContentState {
+@@ -733,6 +733,10 @@ export class MenuMenuState {
+         this.opts.open.current = !this.opts.open.current;
+     }
+     onOpen() {
++        // ra-atr patch: a pointer that moves over a closing menu opened a submenu in it, which was seen for a moment
++        // beside what the menu had led to.
++        if (this.parentMenu && !this.parentMenu.opts.open.current)
++            return;
+         this.opts.open.current = true;
+     }
+     onClose() {
+@@ -982,6 +986,10 @@ export class MenuContentState {
+             e.preventDefault();
+             return;
+         }
++        // ra-atr patch: a press in a submenu is not outside. It closes both menus, and the flag below, when it was still
++        // set by then, left the focus nowhere.
++        if (e.target.closest(`[${this.parentMenu.root.getBitsAttr("sub-content")}]`))
++            return;
+         /**
+          * when the menu closes due to an outside pointer interaction (for example,
+          * clicking another dropdown trigger), avoid focusing this menu's trigger
+@@ -995,6 +1003,12 @@ export class MenuContentState {
      clearPressedItem = () => {
          this.pressedItem = null;
      };
@@ -33,7 +55,7 @@ index 0c2068a4ff9cd8ab5f0b15c80a11f5d9f52a5660..9459eb115894ccc997bb1d38fd941a2f
      get shouldRender() {
          return this.parentMenu.contentPresence.shouldRender;
      }
-@@ -1011,6 +1017,7 @@ export class MenuContentState {
+@@ -1011,6 +1025,7 @@ export class MenuContentState {
          onfocus: this.onfocus,
          // every press starts fresh, so a press that ended off an item isn't reused
          onpointerdowncapture: this.clearPressedItem,
@@ -41,7 +63,7 @@ index 0c2068a4ff9cd8ab5f0b15c80a11f5d9f52a5660..9459eb115894ccc997bb1d38fd941a2f
          dir: this.parentMenu.root.opts.dir.current,
          style: {
              pointerEvents: "auto",
-@@ -1041,6 +1048,10 @@ class MenuItemSharedState {
+@@ -1041,6 +1056,10 @@ class MenuItemSharedState {
              return;
          if (!isMouseEvent(e))
              return;
@@ -52,7 +74,7 @@ index 0c2068a4ff9cd8ab5f0b15c80a11f5d9f52a5660..9459eb115894ccc997bb1d38fd941a2f
          if (this.opts.disabled.current) {
              this.content.onItemLeave(e);
          }
-@@ -1112,6 +1123,9 @@ export class MenuItemState {
+@@ -1112,6 +1131,9 @@ export class MenuItemState {
      #handleSelect() {
          if (this.item.opts.disabled.current)
              return;

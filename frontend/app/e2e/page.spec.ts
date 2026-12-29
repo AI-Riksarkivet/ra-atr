@@ -284,6 +284,92 @@ test('a line is written at the end of a region, from its menu', async ({ page })
 	await expect(lines(page).last()).toContainText('Eder tillgifne');
 });
 
+test('a region is given a name, from its menu', async ({ page }) => {
+	await openExample(page, 1);
+	await regions(page)
+		.first()
+		.getByRole('button', { name: /^More for/ })
+		.click();
+	await page.addStyleTag({ content: '[role=menu] { animation-duration: 1s !important }' });
+	// While the menu fades out the pointer goes over the entry that leads to another one, and rests there.
+	const { x, y } = (await page.getByRole('menuitem', { name: 'Kind of region' }).boundingBox())!;
+	await page.getByRole('menuitem', { name: 'Rename' }).click();
+	await page.mouse.move(x + 20, y + 10);
+	await page.mouse.move(x + 24, y + 12);
+	const other = page.getByRole('menuitemradio').first();
+	await expect(other.waitFor({ timeout: 500 })).rejects.toThrow('Timeout');
+	await expect(page.getByRole('menu')).toHaveCount(0);
+	await expect(page.getByRole('textbox', { name: 'Rename' })).toBeFocused();
+	await page.keyboard.type('To my sister');
+	await page.keyboard.press('Enter');
+	await expect(regions(page).first()).toHaveAccessibleName(/^1 To my sister/);
+});
+
+test('a person says what a region is and when it is read, and the file has it so', async ({
+	page,
+}) => {
+	await openExample(page, '2-right');
+	const more = regions(page)
+		.nth(1)
+		.getByRole('button', { name: /^More for/ });
+	await more.click();
+	await page.getByRole('menuitem', { name: 'Kind of region' }).click();
+	await page.getByRole('menuitemradio', { name: 'Marginal note' }).click();
+	await expect(regions(page).nth(1)).toHaveAccessibleName(/^2 Marginal note/);
+	await expect(page.getByTestId('box-bar')).toContainText('2 · Marginal note');
+
+	await more.click();
+	await page.getByRole('menuitem', { name: 'Earlier in the text' }).click();
+	await expect(regions(page).first()).toHaveAccessibleName(/^1 Marginal note/);
+	await expect(page.getByTestId('box-bar')).toContainText('1 · Marginal note');
+
+	const { content } = await saveAs(page, 'PAGE XML');
+	const [first, second] = content.toString().split('<TextRegion ').slice(1);
+	expect(first).toContain('type="marginalia"');
+	expect(first).toContain('No 7.');
+	expect(second).toContain('Svensson,');
+	await page.keyboard.press('Control+z');
+	await expect(regions(page).nth(1)).toHaveAccessibleName(/^2 Marginal note/);
+	await page.keyboard.press('Control+z');
+	await expect(regions(page).nth(1)).toHaveAccessibleName(/^2 Text/);
+});
+
+test('the keys move a region, or a line in it, and go on with it', async ({ page }) => {
+	await openExample(page, '2-right');
+	const inTurn = () =>
+		regions(page).evaluateAll((all) => all.map((row) => /, (\d+) line/.exec(row.ariaLabel!)![1]));
+	await expect.poll(inTurn).toEqual(['19', '4', '17']);
+	// The menu gives the keyboard back to its button, which opens it with the same arrow but for the Alt key.
+	await regions(page)
+		.first()
+		.getByRole('button', { name: /^More for/ })
+		.click();
+	await page.getByRole('menuitem', { name: 'Later in the text' }).click();
+	await expect.poll(inTurn).toEqual(['4', '19', '17']);
+	await expect(page.getByRole('menu')).toHaveCount(0);
+	await page.keyboard.press('Alt+ArrowDown');
+	await expect.poll(inTurn).toEqual(['4', '17', '19']);
+	await expect(regions(page).nth(2)).toBeFocused();
+	await page.keyboard.press('Alt+ArrowUp');
+	await page.keyboard.press('Alt+ArrowUp');
+	await expect.poll(inTurn).toEqual(['19', '4', '17']);
+	await expect(regions(page).first()).toBeFocused();
+
+	await lines(page).nth(1).click();
+	await page.keyboard.press('Alt+ArrowUp');
+	await expect(lines(page).first()).toContainText('som jemväl');
+	await expect(lines(page).nth(1)).toContainText('Svensson,');
+	await expect(chosenLine(page)).toContainText('som jemväl');
+	await expect(chosenLine(page)).toBeFocused();
+
+	// The buttons for how the text is shown move with the arrows as well, but not with Alt.
+	await page.getByRole('radio', { name: 'Running text' }).click();
+	const text = page.locator('[data-text-list]');
+	await expect(text).toHaveText(/^\s*som jemväl/);
+	await page.keyboard.press('Alt+ArrowDown');
+	await expect(text).toHaveText(/^\s*Svensson,/);
+});
+
 test('a correction that is undone comes into view, wherever the text has been moved to', async ({
 	page,
 }) => {

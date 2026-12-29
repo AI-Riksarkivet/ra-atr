@@ -80,6 +80,14 @@ const translations = {
 	'keys.bare': { en: 'Hide or show the marks', sv: 'Dölj eller visa markeringarna' },
 	'keys.line.before': { en: 'The line before', sv: 'Föregående rad' },
 	'keys.line.after': { en: 'The next line', sv: 'Nästa rad' },
+	'keys.earlier': {
+		en: 'Move the chosen region or line earlier in the text',
+		sv: 'Flytta den valda regionen eller raden tidigare i texten',
+	},
+	'keys.later': {
+		en: 'Move it later in the text',
+		sv: 'Flytta den senare i texten',
+	},
 	'keys.along': {
 		en: 'In the text: the next word, or cell of a table',
 		sv: 'I texten: nästa ord, eller cell i en tabell',
@@ -1753,6 +1761,7 @@ const translations = {
 	'line.write': { en: 'Write a line', sv: 'Skriv en rad' },
 	'line.remove': { en: 'Remove this line', sv: 'Ta bort den här raden' },
 	'line.removed': { en: 'Line {n} is removed', sv: 'Rad {n} är borttagen' },
+	'line.moved': { en: 'It is line {n} now', sv: 'Den är rad {n} nu' },
 	'line.check': { en: 'Right as it is', sv: 'Stämmer som den är' },
 	'page.check': { en: 'Mark the page as checked', sv: 'Markera sidan som granskad' },
 	'page.check.about': {
@@ -1932,6 +1941,13 @@ const translations = {
 	'block.asTable': { en: 'Read it as a table', sv: 'Läs den som en tabell' },
 	'block.reshape': { en: 'Move or resize', sv: 'Flytta eller ändra storlek' },
 	'block.rename': { en: 'Rename', sv: 'Byt namn' },
+	'block.kind': { en: 'Kind of region', sv: 'Typ av region' },
+	'block.earlier': { en: 'Earlier in the text', sv: 'Tidigare i texten' },
+	'block.later': { en: 'Later in the text', sv: 'Senare i texten' },
+	'block.moved': {
+		en: '{name} is region {n} of {total} now',
+		sv: '{name} är region {n} av {total} nu',
+	},
 	'block.remove': { en: 'Remove this region', sv: 'Ta bort den här regionen' },
 	'box.move': { en: 'Move', sv: 'Flytta' },
 	'box.move.how': {

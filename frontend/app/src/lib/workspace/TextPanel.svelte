@@ -615,6 +615,7 @@
 							{selected}
 							{active}
 							ontoggle={toggle}
+							{onfollow}
 							onshow={() => onshow(block.group.id)}
 							onwrite={view.canWriteIn(block.group.id) ? () => writeIn(block.group) : null}
 							onreshape={onreshape && (() => onreshape(block.group.id))}

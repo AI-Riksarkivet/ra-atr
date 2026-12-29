@@ -42,6 +42,8 @@ const MARKS = {
 const TEXT = {
 	lineBefore: { press: ['ArrowUp'], does: 'keys.line.before' },
 	lineAfter: { press: ['ArrowDown'], does: 'keys.line.after' },
+	earlier: { press: ['Alt+ArrowUp'], does: 'keys.earlier' },
+	later: { press: ['Alt+ArrowDown'], does: 'keys.later' },
 	edit: { press: ['E'], does: 'line.edit' },
 	check: { press: ['K'], does: 'keys.check' },
 	checkPage: { press: ['Shift+K'], does: 'page.check' },

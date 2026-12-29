@@ -250,6 +250,8 @@
 		actualSize: () => stage?.actualSize(),
 		lineBefore: () => follow(view.stepLine(-1)),
 		lineAfter: () => follow(view.stepLine(1)),
+		earlier: () => follow(view.moveChosen(-1)),
+		later: () => follow(view.moveChosen(1)),
 		edit: () => view.edit(focus.chosenLine),
 		check: () => follow(checkOn(view)),
 		checkPage: () => checkPage(page),
@@ -290,7 +292,7 @@
 	/** What is left of the keys while a table has it, where a letter is typed into a cell. */
 	const OVER_TABLE: readonly (keyof typeof PAGE_KEYS)[] = ['leave', 'undo', 'redo'];
 
-	/** What the keys that move something move by themselves. */
+	/** What the keys that move something move by themselves. With Alt they are the page's there as well. */
 	const MOVED = '[role=slider], [role=radiogroup]';
 
 	function onkeydown(e: KeyboardEvent): void {
@@ -298,18 +300,31 @@
 		const key = keyIn(PAGE_KEYS, e);
 		if (!key || (comparing.isFull && BY_TOOLS.includes(key))) return;
 		if (largeTable.isOn && !OVER_TABLE.includes(key)) return;
-		if (/^(Arrow|Page)/.test(e.key) && (e.target as Element).closest?.(MOVED)) return;
+		const isMove = /^(Arrow|Page)/.test(e.key) && !e.altKey;
+		if (isMove && (e.target as Element).closest?.(MOVED)) return;
 		e.preventDefault();
 		does[key]();
+	}
+
+	/**
+	 * A menu's button opens its menu with the arrow down whatever is held with it: with Alt the key is the page's first.
+	 * At the document, so that the text beside the page has noted at the window what has the keyboard, to give it back.
+	 */
+	function onkeydowncapture(e: KeyboardEvent): void {
+		if (!e.altKey) return;
+		onkeydown(e);
+		if (e.defaultPrevented) e.stopPropagation();
 	}
 </script>
 
 <svelte:window {onkeydown} />
+<svelte:document {onkeydowncapture} />
 
 {#snippet boxActions(target: PageTarget)}
 	<BoxActions
-		{page}
+		{view}
 		{target}
+		onfollow={follow}
 		onread={() => stage?.takeKeys()}
 		onremove={() => {
 			remove(view, target);

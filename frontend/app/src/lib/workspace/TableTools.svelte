@@ -3,12 +3,11 @@
 	// button on a cell opens the same menu there.
 	import { Button } from '@ui-kit/core/button';
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
-	import { Kbd } from '@ui-kit/core/kbd';
 	import { ArrowLeftToLine, ArrowRightFromLine, Check, ChevronDown, Table2 } from '@lucide/svelte';
 	import type { PageTarget } from '@ra-atr/page-viewer';
-	import { printed } from '@ra-atr/page-viewer/light';
 	import { t, type TranslationKey } from '#lib/i18n.svelte.ts';
 	import { keyOf, TABLE_KEYS, type Key } from '#lib/keys.ts';
+	import MenuKeys from '#lib/ui/menu-keys.svelte';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import { tellChange } from './change-notice.svelte.ts';
 	import type { TableChange } from './table-changes.ts';
@@ -91,11 +90,7 @@
 		}}
 	>
 		{t(name)}
-		{#if key}
-			<span class="ml-auto flex gap-1 pl-6" aria-hidden="true">
-				{#each printed(key)[0] as cap (cap)}<Kbd>{cap}</Kbd>{/each}
-			</span>
-		{/if}
+		{#if key}<MenuKeys {key} />{/if}
 	</DropdownMenu.Item>
 {/snippet}
 

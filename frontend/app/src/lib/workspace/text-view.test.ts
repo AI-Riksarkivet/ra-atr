@@ -355,6 +355,68 @@ it('has what was changed shown each time, though it was chosen before', () => {
 	expect(view.changes).toBe(2);
 });
 
+describe('what a person says of a region', () => {
+	it('is what it is, and it is chosen then', () => {
+		const chosen = { group: 'text', line: null, cell: null, word: null };
+		expect(view.setKind(page.groups[1], 'Marginalia')).toEqual(chosen);
+		expect(view.changes).toBe(1);
+		expect(page.groups[1].blockClass).toBe('Marginalia');
+		expect(focus.chosenGroup).toBe('text');
+		expect(view.setKind(page.groups[1], 'Marginalia')).toBeNull();
+	});
+
+	it('is where it comes in the text, which a screen reader hears', () => {
+		view.choose({ group: 'text', line: null });
+		expect(view.moveChosen(1)).toMatchObject({ group: 'text', line: null });
+		expect(shown().map(([, lines]) => lines)).toEqual([[1], [4], [2, 3]]);
+		expect(view.said).toBe('text is region 3 of 3 now');
+		expect(view.moveChosen(1)).toBeNull();
+		view.moveChosen(-1);
+		expect(view.said).toBe('text is region 2 of 3 now');
+		view.choose({ group: 'title', line: null });
+		expect(view.said).toBe('');
+	});
+
+	it('is of the whole page, also while only a part of that is shown', () => {
+		asked({ kinds: ['text', 'page-footer'] });
+		view.choose({ group: 'text', line: null });
+		view.moveChosen(-1);
+		expect(shown()).toEqual([
+			[1, [2, 3]],
+			[3, [4]],
+		]);
+	});
+
+	it('is where a line of it comes, too, within the region', () => {
+		view.choose({ group: 'text', line: 3 });
+		expect(view.moveChosen(-1)).toMatchObject({ group: 'text', line: 3 });
+		expect(shown()[1]).toEqual([2, [3, 2]]);
+		expect(view.said).toBe('It is line 2 now');
+		expect(view.moveChosen(-1)).toBeNull();
+	});
+
+	it('is where the region comes that a line is alone in', () => {
+		const chosen = view.choose({ group: 'title', line: 1 });
+		expect(view.moveChosen(1)).toEqual(chosen);
+		expect(shown().map(([, lines]) => lines)).toEqual([[2, 3], [1], [4]]);
+		expect(view.said).toBe('title is region 2 of 3 now');
+	});
+
+	it('is nothing while the page is read, where nothing is chosen, or beside another text', () => {
+		expect(view.moveChosen(1)).toBeNull();
+		view.choose({ group: 'text', line: null });
+		state.pages = [page];
+		expect(view.canArrange).toBe(false);
+		expect(view.moveChosen(1)).toBeNull();
+		expect(view.setKind(page.groups[1], 'Title')).toBeNull();
+		state.pages = [];
+		expect(view.canArrange).toBe(true);
+		comparing.start();
+		expect(view.moveChosen(1)).toBeNull();
+		expect(page.groups.map(({ id }) => id)).toEqual(['title', 'text', 'foot']);
+	});
+});
+
 describe('a table', () => {
 	const at = (line: number, cell: number) => ({ line, cell });
 	/** What is chosen: the line, its cell, its word. */
@@ -479,6 +541,19 @@ describe('a table', () => {
 		view.goBack('undo');
 		view.goBack('undo');
 		expect(page.lines[1].text).toBe('Anders Persson\t12\tdaler');
+	});
+
+	it('has a row in another place with the person in the same cell of it', () => {
+		const [first, second] = page.groups.find(({ id }) => view.tables.has(id))!.lineIds;
+		const { id: group } = view.groupOf(second)!;
+		view.choose({ group, line: second, cell: { line: second, cell: 1 } });
+		expect(view.moveChosen(-1)).toMatchObject({ line: second, cell: { line: second, cell: 1 } });
+		expect(
+			view
+				.rowsOf(group)
+				.map(({ id }) => id)
+				.slice(0, 2),
+		).toEqual([second, first]);
 	});
 
 	it('has all its rows there, whichever of them are shown in the list', () => {

@@ -27,6 +27,7 @@ import {
 	type WordRef,
 } from '@ra-atr/page-viewer';
 import { sureOfLine } from '@ra-atr/reading';
+import { blockName } from '#lib/block-names.ts';
 import { reading } from '#lib/engine/reading.svelte.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { edits, type Changed } from '#lib/library/edits.svelte.ts';
@@ -122,6 +123,8 @@ export class TextView {
 	#folded = $state.raw<{ by: string; ids: ReadonlySet<string> }>({ by: '', ids: new Set() });
 	/** Goes up with each change that ends where something is chosen: that is to be shown, though it was chosen before. */
 	changes = $state(0);
+	/** Where a region or a line is that was moved, for a screen reader; '' once something is chosen. */
+	#movedTo = $state('');
 
 	constructor(page: ImageDocument, focus: PageFocus, query = '') {
 		this.page = page;
@@ -566,6 +569,7 @@ export class TextView {
 		if (line !== null) this.fold(group, false);
 		const target = { group, line, cell: cell ?? (word && this.#cellOf(word)), word };
 		this.#extra = null;
+		this.#movedTo = '';
 		this.focus.choose(target);
 		return target;
 	}
@@ -576,12 +580,44 @@ export class TextView {
 		return text.includes('\t') ? { line, cell: cellOfWords(text)[word] } : null;
 	}
 
+	/** Whether a person can say what a region is, and where it comes: not while the page is read, nor beside another text. */
+	get canArrange(): boolean {
+		return canChangeLines(this.page) && !this.isCompared;
+	}
+
+	/** Say of what kind a region is, and choose it; null where that is nothing new. */
+	setKind(group: LineGroup, blockClass: string): PageTarget | null {
+		const isNew = this.canArrange && edits.setKind(this.page, group, blockClass);
+		return isNew ? this.#chooseWhere({ group: group.id, line: null }) : null;
+	}
+
+	/** Have the chosen region one place earlier in the text, or later; a line so within its region, if it has others. */
+	moveChosen(by: 1 | -1): PageTarget | null {
+		const { page } = this;
+		const { chosenGroup, chosenLine, chosenCell } = this.focus;
+		const group = this.groupOf(chosenLine) ?? page.groups.find(({ id }) => id === chosenGroup);
+		if (!group || !this.canArrange) return null;
+		const line = group.lineIds.length > 1 ? this.#lines.get(chosenLine ?? -1) : undefined;
+		if (line ? !edits.moveLine(page, line, by) : !edits.move(page, group, by)) return null;
+		const where = { group: group.id, line: chosenLine, cell: chosenCell?.cell };
+		const target = this.#chooseWhere(where);
+		this.#movedTo = line
+			? t('line.moved', { n: this.places.get(line.id)! })
+			: t('block.moved', {
+					name: blockName(group),
+					n: page.groups.findIndex(({ id }) => id === group.id) + 1,
+					total: page.groups.length,
+				});
+		return target;
+	}
+
 	/**
 	 * What is chosen in a line, for a screen reader: a cell with its column, or a word; and how sure the model was. A
 	 * cell that is being corrected is a field, which says it itself.
 	 */
 	readonly said: string = $derived.by(() => {
 		if (this.editing !== null) return '';
+		if (this.#movedTo) return this.#movedTo;
 		const { chosenCell, chosenWord } = this.focus;
 		const line = this.#lines.get((chosenWord ?? chosenCell)?.line ?? -1);
 		if (!line) return '';

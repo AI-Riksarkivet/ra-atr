@@ -14,9 +14,10 @@ package's published `dist`, and every change carries its reason in a comment bes
 - **`use-dismissable-layer.svelte.js`** and **`internal/events.js`**: a press outside a layer is judged by where its
   target was at the press. A press whose own click replaces its target had left the document by the time of the check,
   and the layer stayed open.
-- **`menu.svelte.js`** (ours): a menu that fades out takes neither the focus nor a press. When an item opened a field,
-  a pointer that moved on took the focus back from the field, and the field closed. A double click on an item did the
-  same thing twice.
+- **`menu.svelte.js`** (ours): a menu that fades out takes neither the focus nor a press, and opens no submenu. When an
+  item opened a field, a pointer that moved on took the focus back from the field, and the field closed. A double click on
+  an item did the same thing twice. And a submenu whose item the pointer came over flashed up beside the field. A press
+  in a submenu is not outside its menu either: after a very short one the focus did not go back to the menu's button.
 
 ## `typegpu@0.12.12.patch`
 
