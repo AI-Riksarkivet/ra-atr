@@ -91,6 +91,9 @@ export default defineConfig({
 	},
 	test: {
 		environment: './src/test-environment.ts',
+		// The first test of a file has what it tests loaded, too. On a busy computer that alone took longer than the usual
+		// five seconds.
+		testTimeout: 20_000,
 	},
 	optimizeDeps: {
 		exclude: ['onnxruntime-web'],
