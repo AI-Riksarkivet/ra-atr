@@ -46,6 +46,53 @@ describe('placeOnPage', () => {
 		expect(check(drawn, placeOnPage(drawn.page, lines))).toBeGreaterThan(0.8);
 	});
 
+	describe('finds the words of a line of which only the room between two others is known', () => {
+		const drawn = draw({ reaching: true, pitch: 60 });
+		const block = { id: 'g', rect: { x: 40, y: 20, w: 1100, h: 360 }, lines: TEXT.length };
+		/** How well the lines of `rows` are found that a person has written, `count` words of each, while those are missing. */
+		const found = (rows: readonly number[], missing = rows, count = 9) => {
+			const [first, last] = [missing[0]!, missing.at(-1)!];
+			const room = { x: 40, y: 60 + 60 * first, w: 1100, h: 40 + 60 * (last - first) };
+			const lines = drawn.lines.flatMap(({ words, boxes }, i): LineToPlace[] => {
+				if (!missing.includes(i)) return [{ words, near: boxes, block }];
+				const about = { room, nth: rows.indexOf(i), of: rows.length, high: 40 };
+				return rows.includes(i) ? [{ words: words.slice(0, count), about, block }] : [];
+			});
+			const written = rows.map((i) => {
+				const { words, boxes, outline } = drawn.lines[i]!;
+				return { words: words.slice(0, count), boxes: boxes.slice(0, count), outline };
+			});
+			const at = lines.findIndex(({ about }) => about);
+			const got = placeOnPage(drawn.page, lines).slice(at, at + rows.length);
+			return check({ ...drawn, lines: written }, got);
+		};
+
+		it('also where the rest of its row is another line', () => {
+			expect(found([2])).toBeGreaterThan(0.6);
+			expect(found([2], [2], 3)).toBeGreaterThan(0.6);
+		});
+
+		it('after a wide space into which the row above it hangs down', () => {
+			const hand = { reaching: true, pitch: 60 };
+			const apart = draw(
+				{ text: TEXT.slice(0, 2), ...hand },
+				{ text: TEXT.slice(2), y: 290, ...hand },
+			);
+			const own = { ...block, rect: { ...block.rect, h: 440 } };
+			const about = { room: { x: 40, y: 160, w: 1100, h: 170 }, nth: 0, of: 1, high: 40 };
+			const lines = apart.lines.map(({ words, boxes }, i): LineToPlace => {
+				return { words, block: own, ...(i === 2 ? { about } : { near: boxes }) };
+			});
+			const got = placeOnPage(apart.page, lines).slice(2, 3);
+			expect(check({ ...apart, lines: apart.lines.slice(2, 3) }, got)).toBeGreaterThan(0.6);
+		});
+
+		it('on the first row of writing there where several are missing, and the next on the next', () => {
+			expect(found([1], [1, 2, 3])).toBeGreaterThan(0.6);
+			expect(found([1, 2], [1, 2, 3])).toBeGreaterThan(0.6);
+		});
+	});
+
 	/** The boxes of a text that was read as one line, by the lines it was drawn in. */
 	const byLine = ({ lines }: Drawn, boxes: (Rect | null)[]) => {
 		let at = 0;

@@ -2,6 +2,7 @@
 import {
 	cellOfWords,
 	classKey,
+	roomFor,
 	type Line,
 	type LineGroup,
 	type LineWord,
@@ -13,11 +14,13 @@ import type { LineToPlace } from './page.ts';
 
 const drawn = ({ w, h }: { w: number; h: number }) => w > 0 && h > 0;
 
+type Lines = Pick<Page, 'lines' | 'imageSize'>;
+
 /** What is known of a line; null where nothing is: a block read by a server that says no more. */
-function lineToPlace(line: Line, group: LineGroup): LineToPlace | null {
+function lineToPlace(page: Lines, line: Line, group: LineGroup): LineToPlace | null {
 	if (!line.complete || line.text.trim() === '') return null;
-	const { x, y, w, h, polygon } = line.bbox;
-	if (!group.reader && drawn(line.bbox)) {
+	const { x, y, w, h, polygon, confidence } = line.bbox;
+	if (!group.reader && confidence > 0 && drawn(line.bbox)) {
 		const corners = [
 			{ x, y },
 			{ x: x + w, y },
@@ -26,11 +29,17 @@ function lineToPlace(line: Line, group: LineGroup): LineToPlace | null {
 		];
 		return { words: wordsIn(line.text), outline: polygon?.length ? polygon : corners };
 	}
-	const near = carry(line.text, line.words ?? []).map(({ bbox }) => (drawn(bbox) ? bbox : null));
-	if (!near.some(Boolean)) return null;
 	const kind = classKey(group.blockClass);
+	const words = wordsIn(line.text);
+	const looked = carry(line.text, line.words ?? []).map(({ bbox }) => (drawn(bbox) ? bbox : null));
+	const isLooked = looked.some(Boolean);
+	/** Where only a person has written it, no model has looked for its words anywhere: it follows the line before it. */
+	const follows = !isLooked && kind !== 'picture' && kind !== 'table';
+	const about = follows ? roomFor(page, group, line.id) : null;
+	if (!isLooked && !about) return null;
 	// What is written in a picture may stand anywhere in it: how large the picture is says nothing of it.
-	const block = kind !== 'picture' &&
+	const block = group.reader &&
+		kind !== 'picture' &&
 		group.rect && {
 			id: group.id,
 			rect: group.rect,
@@ -38,17 +47,18 @@ function lineToPlace(line: Line, group: LineGroup): LineToPlace | null {
 			table: kind === 'table',
 		};
 	const columns = block && block.table && { columns: cellOfWords(line.text) };
-	return { words: wordsIn(line.text), near, ...(block && { block }), ...columns };
+	return { words, ...(about ? { about } : { near: looked }), ...(block && { block }), ...columns };
 }
 
 /** The page's lines whose words could be placed, with what is known of them. */
-export const placeable = ({ groups, lines }: Pick<Page, 'groups' | 'lines'>) => {
+export const placeable = ({ groups, ...page }: Pick<Page, 'groups'> & Lines) => {
+	const { lines } = page;
 	const byId = new Map(lines.map((line) => [line.id, line]));
 	return groups.flatMap((group) =>
 		group.lineIds.flatMap((id) => {
 			const line = byId.get(id);
-			const known = line && lineToPlace(line, group);
-			return known ? [{ line, known }] : [];
+			const known = line && lineToPlace(page, line, group);
+			return known ? [{ line, group, known }] : [];
 		}),
 	);
 };

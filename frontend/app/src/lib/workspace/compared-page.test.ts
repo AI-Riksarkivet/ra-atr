@@ -307,9 +307,9 @@ describe('a line that only the other text has', () => {
 		own.lines[5].bbox.y = 1950;
 		compare(own, other);
 		const placeOf = (id: string) => compared.asOwn(compared.pair(id)!)!.line.bbox;
-		// On the page still, and not outside of it.
-		expect(placeOf('other-0')).toMatchObject({ x: 0, y: 0, w: 200, h: 40 });
-		expect(placeOf('other-7')).toMatchObject({ x: 0, y: 1960, w: 200, h: 40 });
+		// On the page still, and not outside of it. Nobody has found it there: its words are looked for.
+		expect(placeOf('other-0')).toEqual({ x: 0, y: 0, w: 200, h: 40, confidence: 0 });
+		expect(placeOf('other-7')).toEqual({ x: 0, y: 1960, w: 200, h: 40, confidence: 0 });
 	});
 
 	it('has the box of its block where the page knows no more of the lines there', () => {

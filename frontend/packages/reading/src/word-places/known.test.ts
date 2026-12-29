@@ -60,6 +60,36 @@ describe('placeable', () => {
 		]);
 	});
 
+	describe('of a line that only a person has written', () => {
+		const rect = { x: 0, y: 0, w: 390, h: 300 };
+		/** Three lines of a block, of which the second says nothing of its place. */
+		const written = (blockClass = 'Text') => {
+			const { lines, groups } = page({ text: 'ab cdef gh' }, { reader: true, rect, blockClass });
+			const beside = (id: number, y: number): Line => ({
+				...lines[0]!,
+				id,
+				text: 'rad',
+				words: [{ text: 'rad', bbox: { x: 50, y, w: 60, h: 30 } }],
+			});
+			groups[0]!.lineIds = [1, 4, 2];
+			return placeable({ lines: [...lines, beside(1, 20), beside(2, 120)], groups });
+		};
+
+		it('says what is free between the two beside it, and nothing of its words', () => {
+			const { known } = written().find(({ line }) => line.id === 4)!;
+			expect(known).toEqual({
+				words: ['ab', 'cdef', 'gh'],
+				about: { room: { x: 0, y: 50, w: 390, h: 70 }, nth: 0, of: 1, high: 30 },
+				block: { id: 'g', rect, lines: 3, table: false },
+			});
+		});
+
+		it('knows nothing in a picture or a table, where a line need not stand under the one before', () => {
+			for (const kind of ['Picture', 'Table'])
+				expect(written(kind).map(({ line }) => line.id)).toEqual([1, 2]);
+		});
+	});
+
 	it('says which column of a table each word stands in', () => {
 		const words = ['en', 'rad', 'text'].map((text) => ({ text, bbox: { x: 9, y: 9, w: 9, h: 9 } }));
 		const group = { reader: true, rect: { x: 0, y: 0, w: 400, h: 300 }, blockClass: 'Table' };

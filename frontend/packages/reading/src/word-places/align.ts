@@ -32,7 +32,7 @@ const COSTS = {
 	touching: 1.35,
 	/** Ink left out, a letter's width of it. */
 	left: 1.7,
-	/** The same before the first word and after the last, where places are thought of: a neighbouring page, a stain. */
+	/** The same before the first word and after the last, where a line is thought to run: a neighbouring page, a stain. */
 	ends: 0.3,
 	/** A word with hardly any ink: its letters are somewhere else, and this is a ruled line or shines through the paper. */
 	faint: 2,
@@ -151,11 +151,15 @@ function wrongPlace(near: Asked['near'], from: number, to: number): number {
 	return COSTS.away * (off(from - near.range[0]) + off(to - near.range[1]));
 }
 
-/** The columns each word stands in; null for all where the line has no ink to cut. */
+/**
+ * The columns each word stands in; null for all where the line has no ink to cut. `isThought`: the line is only thought
+ * to run there, so that ink before its first word and after its last may be another's.
+ */
 export function alignWords(
 	columns: Columns,
 	words: readonly Asked[],
 	hand: Hand,
+	isThought: boolean,
 ): (Range | null)[] {
 	const { letter, space, full } = hand;
 	const cuts = cutsOf(columns, letter, full);
@@ -167,7 +171,7 @@ export function alignWords(
 	const before = sumsOf(ink.map((v, x) => (level[x] ? 0.12 : Math.min(1, v / (full * 0.3)))));
 	const leftOut = (a: Cut, b: Cut, cost = COSTS.left) =>
 		((before[Math.max(a.start, b.end)]! - before[a.start]!) / letter) * cost;
-	const ends = words.some(({ near }) => near !== null) ? COSTS.ends : COSTS.left;
+	const ends = isThought ? COSTS.ends : COSTS.left;
 	const after = (i: number) => (i === n - 1 ? ends : COSTS.left);
 	const widths = words.map(({ text }) => lettersOf(text) * letter);
 	// A dash is as long as its writer liked.

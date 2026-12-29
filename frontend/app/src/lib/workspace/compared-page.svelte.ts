@@ -264,7 +264,9 @@ export class ComparedPage {
 				// A page reader's lines all have the box of their block.
 				bbox: beside.group.reader
 					? bbox
-					: { confidence: 1, ...(place ?? nextTo(bbox, isFirst ? -1 : 1, height)) },
+					: place
+						? { confidence: 1, ...place }
+						: { ...nextTo(bbox, isFirst ? -1 : 1, height), confidence: 0 },
 				...(line.words && { words: line.words, placed: line.placed }),
 				confidence: 0,
 				complete: true,

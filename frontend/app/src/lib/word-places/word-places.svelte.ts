@@ -3,6 +3,7 @@
  * other way round, whichever model read it. It is done in a worker, when the page has been read or opened, again for a
  * line that has been corrected, and for every page that is saved as a PDF.
  */
+import { placeOfLine } from '@ra-atr/document';
 import { boxed, placeable, type LineToPlace } from '@ra-atr/reading';
 import { library } from '#lib/library/library.svelte.ts';
 import { overhear } from '#lib/log/note.ts';
@@ -51,11 +52,15 @@ class WordPlaces {
 					lines.map(({ known }) => known),
 				));
 			if (!places) return;
-			lines.forEach(({ line }, i) => {
+			lines.forEach(({ line, group }, i) => {
 				if (isDone(line) || line.text !== texts[i]) return;
 				line.words = boxed(line, places[i]);
 				line.placed = true;
 				line.stale = undefined;
+				// No model has found it: a person has written it.
+				const isWritten = !group.reader && line.bbox.confidence === 0;
+				const place = isWritten ? placeOfLine(line, group) : null;
+				if (place) line.bbox = { ...place, confidence: 0 };
 			});
 			library.keepFound(page);
 		}

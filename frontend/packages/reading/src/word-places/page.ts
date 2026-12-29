@@ -2,8 +2,8 @@
  * Where each word of a page stands, taken from the page's ink. A model says at most about where it looked for a word,
  * and a line detector only where the line is; the ink says where the words begin and end.
  */
-import { boundsOf } from '@ra-atr/document';
-import type { Point, Rect } from '@ra-atr/document';
+import { boundsOf, shareOf } from '@ra-atr/document';
+import type { Point, Rect, Room } from '@ra-atr/document';
 import { lettersOf } from './align.ts';
 import { divide, type Part } from './divide.ts';
 import { placeRows, type Block, type Row } from './hand.ts';
@@ -21,6 +21,8 @@ export interface LineToPlace {
 	readonly outline?: readonly Point[];
 	/** For a line without an outline: about where each word is; null for one that nothing is known of. */
 	readonly near?: readonly (Rect | null)[];
+	/** For a line of whose words nothing is known: the room that it stands in. */
+	readonly about?: Room;
 	/** The block it lies in. */
 	readonly block?: Block;
 	/** In a table: the column that each word stands in. */
@@ -135,6 +137,7 @@ function* rowsOf(lines: readonly LineToPlace[], inkAt: (pitch: number) => Ink): 
 					return { text: words[word]!, near: near?.[word] ?? null, line: i, word, share: 1 };
 				}),
 				outline: line.outline,
+				about: line.about,
 				block: line.block,
 				...place,
 			},
@@ -150,12 +153,13 @@ const OF_OUTLINE = 0.8;
 function placeOf({
 	words,
 	outline,
-	near,
+	near = [],
+	about,
 	block,
 }: LineToPlace): Pick<Row, 'y' | 'from' | 'to' | 'high'> | null {
 	const known = outline
 		? outline.map(({ x, y }) => ({ x, y, w: 0, h: 0 }))
-		: (near?.filter((rect) => rect !== null) ?? []);
+		: [about && shareOf(about), ...near].filter((rect) => !!rect);
 	const bounds = boundsOf(known);
 	if (!bounds) return null;
 	if (outline) {
@@ -168,7 +172,7 @@ function placeOf({
 		? pitchOfRow(block.rect, lettersIn(words))
 		: block
 			? block.rect.h / block.lines
-			: median(known.map(({ h }) => h));
+			: (about?.high ?? median(known.map(({ h }) => h)));
 	return { ...runOf(known), high };
 }
 

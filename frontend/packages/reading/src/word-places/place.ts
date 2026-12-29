@@ -15,6 +15,8 @@ import { median } from './strip.ts';
 export interface Line {
 	readonly columns: Columns;
 	readonly words: readonly Asked[];
+	/** Whether it is only thought to run there. */
+	readonly isThought: boolean;
 }
 
 /** The white between words, in letters, before any word is placed. */
@@ -44,7 +46,9 @@ export function* placeWords(lines: readonly Line[], pitch: number): Steps<(Range
 	);
 	const ink = aLetter((columns) => strokesOf(columns, full).at(-1)!);
 	let hand: Hand = { letter, ink, space: SPACE * letter, full };
-	let placed = yield* each(lines, ({ columns, words }) => alignWords(columns, words, hand));
+	const align = ({ columns, words, isThought }: Line) =>
+		alignWords(columns, words, hand, isThought);
+	let placed = yield* each(lines, align);
 	for (let again = 0; again < 2; again++) {
 		const letters = placed.flatMap((ranges, i) =>
 			ranges.flatMap((range, k) => {
@@ -69,7 +73,7 @@ export function* placeWords(lines: readonly Line[], pitch: number): Steps<(Range
 			space: Math.min(Math.max(median(spaces), 0.4 * letter), 2.5 * letter),
 			full,
 		};
-		placed = yield* each(lines, ({ columns, words }) => alignWords(columns, words, hand));
+		placed = yield* each(lines, align);
 	}
 	return placed;
 }

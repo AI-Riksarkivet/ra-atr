@@ -59,6 +59,28 @@ export function smooth(rows: Float32Array, reach: number): Float32Array {
 	});
 }
 
+/** The least from one row to the next, as a share of what it mostly is, and the least ink of a row beside the others'. */
+export const LEAST_APART = 0.6;
+const LEAST_INK = 0.04;
+
+/** The highest places of a profile within [first, last], none of them as near to a higher one as `apart`. */
+export function peaksOf(
+	profile: Float32Array,
+	first: number,
+	last: number,
+	apart: number,
+): number[] {
+	const peaks: number[] = [];
+	for (let i = Math.max(1, first); i <= Math.min(last, profile.length - 2); i++)
+		if (profile[i]! > profile[i - 1]! && profile[i]! >= profile[i + 1]!) peaks.push(i);
+	peaks.sort((a, b) => profile[b]! - profile[a]!);
+	const least = LEAST_INK * (profile[peaks[Math.floor(peaks.length / 10)]!] ?? 0);
+	const taken: number[] = [];
+	for (const i of peaks)
+		if (profile[i]! > least && taken.every((k) => Math.abs(k - i) > apart)) taken.push(i);
+	return taken.sort((a, b) => a - b);
+}
+
 /** How unlike each other rows are: the more, the clearer lines stand out. */
 export const energy = (rows: Float32Array) => rows.reduce((sum, v) => sum + v * v, 0);
 
@@ -137,13 +159,39 @@ export interface Thought {
 	readonly from: number;
 	readonly to: number;
 	readonly points: readonly (readonly [number, number])[];
+	/** Of one that nothing was looked at of: between which heights it stands, and on which row of writing there. */
+	readonly room?: { readonly top: number; readonly bottom: number; readonly nth: number };
 }
 
 /** Lines whose stretches share this much of the shorter one stand one under the other. */
 const STACKED = 0.4;
-/** The least from one such line to the next, in pitches. */
-const LEAST_APART = 0.6;
 const ROUNDS = 4;
+/** A row of writing in a room has this much of the ink that a row beside it has: less is what hangs down from there. */
+const WRITTEN = 0.4;
+
+/** The middle of that row of writing in a room; undefined where there are not so many. */
+function rowIn(
+	ink: Ink,
+	{ from, to, room }: Thought,
+	pitch: number,
+	slope: number,
+): number | undefined {
+	if (!room) return undefined;
+	const top = Math.round(room.top - pitch);
+	const rows = smooth(
+		rowsAlong(ink, from, to, top, Math.round(room.bottom + pitch), slope),
+		pitch * LETTERS,
+	);
+	const least = WRITTEN * Math.max(...rows);
+	const written = peaksOf(
+		rows,
+		Math.ceil(room.top) - top,
+		Math.floor(room.bottom) - top,
+		LEAST_APART * pitch,
+	).filter((row) => rows[row]! > least);
+	const row = written[room.nth];
+	return row === undefined ? undefined : top + row;
+}
 
 /**
  * The strips of lines that are only thought to be somewhere, all in pixels of the ink: each on the row of ink nearest
@@ -164,9 +212,10 @@ export function* stripsNear(lines: readonly Thought[], ink: Ink, pitch: number):
 		value *= 1 - 2 * Math.abs(s - guess);
 		if (value > most) [most, slope] = [value, s];
 	}
-	const found = yield* each(lines, ({ from, to, points }) => {
+	const found = yield* each(lines, (line) => {
+		const { from, to, points } = line;
 		const middle = (from + to) / 2;
-		const thought = rowAt(points, slope, middle);
+		const thought = rowIn(ink, line, pitch, slope) ?? rowAt(points, slope, middle);
 		const top = Math.round(thought - 1.2 * pitch);
 		const rows = smooth(
 			rowsAlong(ink, from, to, top, Math.round(thought + 1.2 * pitch), slope),

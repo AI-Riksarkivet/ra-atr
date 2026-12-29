@@ -5,7 +5,16 @@
 import type { Rect } from '@ra-atr/document';
 import type { Ink } from './ink.ts';
 import type { Steps } from './steps.ts';
-import { energy, LETTERS, median, rowsAlong, smooth, type Strip } from './strip.ts';
+import {
+	energy,
+	LEAST_APART,
+	LETTERS,
+	median,
+	peaksOf,
+	rowsAlong,
+	smooth,
+	type Strip,
+} from './strip.ts';
 
 /** A letter's width, in rows from one row of writing to the next. */
 export const LETTER = 0.42;
@@ -48,9 +57,6 @@ export interface Rows {
 
 /** A row begins at least so far inside its block, in pitches: at the edge stand the feet of the letters above it. */
 const EDGE = 0.15;
-/** The least from one row to the next, as a share of what it mostly is, and the least ink of a row beside the others'. */
-const LEAST_APART = 0.6;
-const LEAST_INK = 0.04;
 /** The ink left between two rows of print, as a share of theirs. A hand's letters reach over it. */
 const CLEAR = 0.04;
 
@@ -95,19 +101,6 @@ function stepOf(profile: Float32Array, thought: number): number {
 		if (value > most) [best, most] = [step, value];
 	}
 	return best;
-}
-
-/** The highest places of a profile within [first, last], none of them as near to a higher one as `apart`. */
-function peaksOf(profile: Float32Array, first: number, last: number, apart: number): number[] {
-	const peaks: number[] = [];
-	for (let i = Math.max(1, first); i <= Math.min(last, profile.length - 2); i++)
-		if (profile[i]! > profile[i - 1]! && profile[i]! >= profile[i + 1]!) peaks.push(i);
-	peaks.sort((a, b) => profile[b]! - profile[a]!);
-	const least = LEAST_INK * (profile[peaks[Math.floor(peaks.length / 10)]!] ?? 0);
-	const taken: number[] = [];
-	for (const i of peaks)
-		if (profile[i]! > least && taken.every((k) => Math.abs(k - i) > apart)) taken.push(i);
-	return taken.sort((a, b) => a - b);
 }
 
 /** Whether next to no ink is left between most rows. */

@@ -1,5 +1,5 @@
 /** Rows of writing in one hand and one size, their words laid on the ink. */
-import type { Point, Rect } from '@ra-atr/document';
+import { shareOf, type Point, type Rect, type Room } from '@ra-atr/document';
 import type { Asked } from './align.ts';
 import type { Ink } from './ink.ts';
 import { placeWords } from './place.ts';
@@ -21,6 +21,8 @@ export interface Row {
 	readonly words: readonly RowWord[];
 	/** Round it, as a detector drew it. */
 	readonly outline?: readonly Point[];
+	/** The room that it stands in, if nothing is known of its words. */
+	readonly about?: Room;
 	readonly block?: Block;
 	/** Where it runs, if it was found on its block's ink. */
 	readonly strip?: Strip;
@@ -73,6 +75,7 @@ export function* placeRows(
 			];
 			return { text, near: { range: [from, to], within: SURE * near.h * scale } };
 		}),
+		isThought: !!row.about || row.words.some(({ near }) => near),
 	}));
 	const placed = yield* placeWords(asked, pitch);
 	return placed.map((ranges, i) =>
@@ -102,12 +105,13 @@ function* stripsOf(rows: readonly Row[], ink: Ink, pitch: number): Steps<Strip[]
 	const { scale } = ink;
 	const thought = rows.filter(({ outline, strip }) => !outline && !strip);
 	const near = yield* stripsNear(
-		thought.map(({ words, block, from, to }) => {
-			const known = words.flatMap(({ near }) => near ?? []);
+		thought.map(({ words, about, block, from, to }) => {
+			const known = about ? [shareOf(about)] : words.flatMap(({ near }) => near ?? []);
 			const reach = 1.5 * SURE * median(known.map(({ h }) => h));
 			// Past its block's edge a row has none of its ink: there the next page begins, or the table under it.
-			const least = block ? Math.max(0, block.rect.x - pitch / scale / 2) : 0;
-			const most = block ? block.rect.x + block.rect.w + pitch / scale / 2 : Infinity;
+			const edges = block?.rect ?? about?.room;
+			const least = edges ? Math.max(0, edges.x - pitch / scale / 2) : 0;
+			const most = edges ? edges.x + edges.w + pitch / scale / 2 : Infinity;
 			// Words that nothing is known of may stand anywhere before the first known one and after the last.
 			const start = words[0]!.near ? Math.max(least, from - reach) : least;
 			const end = words.at(-1)?.near ? Math.min(most, to + reach) : most;
@@ -116,6 +120,13 @@ function* stripsOf(rows: readonly Row[], ink: Ink, pitch: number): Steps<Strip[]
 				from: first,
 				to: Math.max(first + 1, Math.min(ink.width, Math.ceil(end * scale))),
 				points: known.map(({ x, y, w, h }) => [(x + w / 2) * scale, (y + h / 2) * scale] as const),
+				...(about && {
+					room: {
+						top: about.room.y * scale,
+						bottom: (about.room.y + about.room.h) * scale,
+						nth: about.nth,
+					},
+				}),
 			};
 		}),
 		ink,

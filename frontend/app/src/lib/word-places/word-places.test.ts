@@ -108,6 +108,21 @@ it('lays a corrected line on the ink again, and the others stay where they are',
 	]);
 });
 
+it('says where a line stands that a person has written, once its words are found', async () => {
+	const nobody = { x: 0, y: 18, w: 100, h: 2, confidence: 0 };
+	const written = (): Line => line(2, 'och ? Broder', { edited: true, bbox: { ...nobody } });
+	const doc = page(line(1, 'Kära Syster'), written(), line(3, 'Kära Syster'));
+	await wordPlaces.place(doc);
+	expect(doc.lines[1].bbox).toEqual({ x: 0, y: 1, w: 29, h: 5, confidence: 0 });
+	// What a detector has drawn stays, and in the block of a page reader a line has the block's box.
+	expect(doc.lines[0].bbox).toEqual({ x: 0, y: 10, w: 100, h: 8, confidence: 1 });
+	const read = page(written());
+	Object.assign(read.groups[0], { reader: true, rect: { x: 0, y: 0, w: 100, h: 100 } });
+	read.lines[0].words = [{ text: 'och', bbox: { x: 5, y: 5, w: 5, h: 5 } }];
+	await wordPlaces.place(read);
+	expect([read.lines[0].placed, read.lines[0].bbox]).toEqual([true, nobody]);
+});
+
 it('goes over a line once more that was corrected while it was at work', async () => {
 	const doc = page(line(1, 'Kära Svster'));
 	library.picture.mockImplementationOnce(async () => {
