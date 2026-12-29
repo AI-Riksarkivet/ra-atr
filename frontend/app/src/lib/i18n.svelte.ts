@@ -2126,9 +2126,21 @@ const translations = {
 		sv: 'Gammal stavning hittas också: kvarn hittar qwarn. Inom citattecken hittar "kvarn" bara det. kvarn | bro hittar båda, och kvarn~ även liknande ord.',
 	},
 	'search.all': { en: 'Search in all volumes', sv: 'Sök i alla volymer' },
+	'tags.only.what': {
+		en: 'Only lines with words tagged as {kind}',
+		sv: 'Bara rader med ord som är taggade som {kind}',
+	},
+	'tags.only.none': {
+		en: 'Tag people, places and dates on a page to filter by them here',
+		sv: 'Tagga personer, platser och datum på en sida för att filtrera på dem här',
+	},
+	'search.all.none.filter': {
+		en: 'Nothing in your volumes matches the filter',
+		sv: 'Inget i dina volymer matchar filtret',
+	},
 	'search.all.how': {
-		en: 'The pages that fit best come first. Old spellings and misread letters are allowed for: Växjö finds Wexiö. In quotation marks, "kvarn" finds only that.',
-		sv: 'Sidorna som passar bäst kommer först. Gammal stavning och fellästa bokstäver räknas in: Växjö hittar Wexiö. Inom citattecken hittar "kvarn" bara det.',
+		en: 'The pages that fit best come first. Old spellings and misread letters are allowed for: Växjö finds Wexiö. In quotation marks, "kvarn" finds only that. The filter alone works too: Table shows every table.',
+		sv: 'Sidorna som passar bäst kommer först. Gammal stavning och fellästa bokstäver räknas in: Växjö hittar Wexiö. Inom citattecken hittar "kvarn" bara det. Filtret fungerar även ensamt: Tabell visar alla tabeller.',
 	},
 	'search.all.page': { en: 'The page that was found', sv: 'Sidan som hittades' },
 	'search.all.open': { en: 'Open the page', sv: 'Öppna sidan' },

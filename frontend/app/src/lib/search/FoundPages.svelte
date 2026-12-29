@@ -44,7 +44,7 @@
 </script>
 
 <div class="flex flex-col gap-4" data-found>
-	{#if found.pages.length === 0 && found.volumes.length === 0}
+	{#if found.query !== '' && found.pages.length === 0 && found.volumes.length === 0}
 		<p class="text-muted-foreground text-sm">{t('search.all.none.why')}</p>
 	{/if}
 	{#if found.volumes.length > 0}

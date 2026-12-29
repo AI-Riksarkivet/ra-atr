@@ -7,6 +7,7 @@ import {
 	questionOf,
 	Ranking,
 	readyPage,
+	type Find as Place,
 	type FoundLine,
 	type ReadyPage,
 } from '@ra-atr/document';
@@ -14,7 +15,17 @@ import { amountOf } from '#lib/amounts.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { library, titleOf, type Volume } from '#lib/library/library.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
-import { countOf, EVERYTHING, partOf, type Only, type Part, type Tally } from './searched.ts';
+import {
+	countOf,
+	EVERYTHING,
+	findsOf,
+	firstLines,
+	isNarrow,
+	partOf,
+	type Only,
+	type Part,
+	type Tally,
+} from './searched.ts';
 
 /** A page that fits, and what of it. */
 export interface FoundPage {
@@ -24,6 +35,8 @@ export interface FoundPage {
 	part: Part;
 	/** The lines that say why, the one with the most of what was asked for first: looked up when the page is shown. */
 	lines: () => readonly FoundLine[];
+	/** All places on it that are to be marked. */
+	finds: () => readonly Place[];
 	/** For the search on the page itself, which goes on from here. */
 	words: string;
 }
@@ -65,7 +78,7 @@ const whole = new WeakMap<ImageDocument, Readied>();
 let filtered = { only: EVERYTHING, pages: new WeakMap<ImageDocument, Readied>() };
 
 function readied(page: ImageDocument, only: Only): Readied {
-	const isWhole = only.kinds.length + only.states.length === 0;
+	const isWhole = !isNarrow(only);
 	if (!isWhole && filtered.only !== only) filtered = { only, pages: new WeakMap() };
 	const kept = isWhole ? whole : filtered.pages;
 	const changes = library.changesOf(page);
@@ -94,8 +107,11 @@ class Sum implements Tally {
 	readonly kinds = new Map<string, number>();
 	readonly states = { unsure: 0, corrected: 0 };
 
-	add({ kinds, states }: Tally): void {
+	readonly tags = new Map<string, number>();
+
+	add({ kinds, states, tags }: Tally): void {
 		for (const [kind, n] of kinds) this.kinds.set(kind, (this.kinds.get(kind) ?? 0) + n);
+		for (const [kind, n] of tags) this.tags.set(kind, (this.tags.get(kind) ?? 0) + n);
 		this.states.unsure += states.unsure;
 		this.states.corrected += states.corrected;
 	}
@@ -116,13 +132,13 @@ export function amountFound({ query, pages, volumes }: Found): string {
 	if (pages.length === 0)
 		return volumes.length > 0
 			? amountOf('volumes.count', volumes.length)
-			: t('search.all.none', { query });
+			: t(query === '' ? 'search.all.none.filter' : 'search.all.none', { query });
 	const inThem = new Set(pages.map(({ volume }) => volume)).size;
 	const said = t('search.all.found', {
 		pages: amountOf('pages', pages.length),
 		volumes: amountOf('volumes.count', inThem),
 	});
-	return pages.length > 1 ? `${said}, ${t('search.all.first')}` : said;
+	return pages.length > 1 && query !== '' ? `${said}, ${t('search.all.first')}` : said;
 }
 
 class Find {
@@ -146,7 +162,8 @@ class Find {
 
 	/** How many things the filter asks for. */
 	get asked(): number {
-		return this.only.kinds.length + this.only.states.length + (this.within === null ? 0 : 1);
+		const { kinds, states, tags } = this.only;
+		return kinds.length + states.length + tags.length + (this.within === null ? 0 : 1);
 	}
 
 	/** Search everything again. */
@@ -193,7 +210,7 @@ class Find {
 	/** Looks for what is typed. A search that is under way gives way to it. */
 	async look(): Promise<void> {
 		const query = this.query.trim();
-		if (query === '') {
+		if (query === '' && !isNarrow(this.only)) {
 			this.found = null;
 			this.isLong = false;
 			return this.prepare();
@@ -224,7 +241,9 @@ class Find {
 				if (page.lines.length === 0) continue;
 				sum.add(tallyOf(page));
 				const { part, text } = readied(page, only);
-				if (!isExact || new PageText(part).has(query)) {
+				if (query === '') {
+					if (part.lines.length > 0) searched.push({ page, volume, part });
+				} else if (!isExact || new PageText(part).has(query)) {
 					ranking.add(text);
 					searched.push({ page, volume, part });
 				}
@@ -232,10 +251,15 @@ class Find {
 			}
 		this.tally = sum;
 		const pages: FoundPage[] = [];
-		if (isExact)
+		if (query === '')
+			for (const { page, volume, part } of searched) {
+				const lines = () => firstLines(part, only, LINES);
+				pages.push({ page, volume, part, lines, finds: () => findsOf(part, only), words: '' });
+			}
+		else if (isExact)
 			for (const { page, volume, part } of searched) {
 				const lines = () => foundLines(part, findsIn(part, query)).slice(0, LINES);
-				pages.push({ page, volume, part, lines, words: query });
+				pages.push({ page, volume, part, lines, finds: () => findsIn(part, query), words: query });
 				if (!(await goesOn())) return null;
 			}
 		else {
@@ -250,13 +274,15 @@ class Find {
 						const more = best.length < LINES ? linesThatFit(part, others, telling) : [];
 						return [...best, ...more].slice(0, LINES);
 					};
-					pages.push({ page, volume, part, lines, words: markedIn(best) });
+					const words = markedIn(best);
+					pages.push({ page, volume, part, lines, finds: () => findsIn(part, words), words });
 				}
 				if (!(await goesOn())) return null;
 			}
 		}
 		const low = query.toLocaleLowerCase();
 		const isCalledSo = (volume: Volume): boolean =>
+			query !== '' &&
 			[titleOf(volume), volume.reference].some((name) => name?.toLocaleLowerCase().includes(low));
 		return { query, pages, volumes: among.filter(isCalledSo) };
 	}

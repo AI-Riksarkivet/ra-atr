@@ -1,11 +1,12 @@
 <script lang="ts">
-	// What is searched: one volume or all of them, regions of some kinds, lines that ask for a look.
+	// What is searched: one volume or all of them, regions of some kinds, lines that ask for a look or name somebody.
 	import { Select } from '@ui-kit/core/select';
 	import { amountOf } from '#lib/amounts.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { library, titleOf } from '#lib/library/library.svelte.ts';
 	import { opened } from '#lib/opened.ts';
 	import KindChips from '#lib/workspace/KindChips.svelte';
+	import TagChips from '#lib/workspace/TagChips.svelte';
 	import StateChips from '#lib/workspace/StateChips.svelte';
 	import type { LineState } from '#lib/workspace/text-filter.ts';
 	import { find } from './find.svelte.ts';
@@ -50,6 +51,14 @@
 		/>
 	</div>
 	<StateChips {states} onpress={press} />
+	{#if find.tally && (find.tally.tags.size > 0 || find.only.tags.length > 0)}
+		<TagChips
+			found={find.tally.tags}
+			bind:asked={() => find.only.tags, (tags) => (find.only = { ...find.only, tags })}
+		/>
+	{:else if find.tally}
+		<p class="text-muted-foreground text-xs">{t('tags.only.none')}</p>
+	{/if}
 	<!-- One kind alone is no choice. -->
 	{#if find.tally && (find.tally.kinds.size > 1 || find.only.kinds.length > 0)}
 		<div class="max-w-full min-w-0 grow basis-96">

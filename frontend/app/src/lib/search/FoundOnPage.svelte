@@ -5,7 +5,6 @@
 	import { resolve } from '$app/paths';
 	import { ArrowRight } from '@lucide/svelte';
 	import { Button } from '@ui-kit/core/button';
-	import { findsIn } from '@ra-atr/document';
 	import { foundOn, PageFocus, PageStage } from '@ra-atr/page-viewer';
 	import { shownOn } from '@ra-atr/page-viewer/light';
 	import { pagePath } from '#lib/addresses.ts';
@@ -21,10 +20,10 @@
 
 	let { found }: { found: FoundPage } = $props();
 
-	const { page, volume, part, words } = $derived(found);
+	const { page, volume, finds, words } = $derived(found);
 	const focus = new PageFocus();
 	let stage = $state<PageStage>();
-	const marked = $derived(foundOn(page, findsIn(part, words)));
+	const marked = $derived(foundOn(page, finds()));
 
 	$effect(() => {
 		const shown = page;

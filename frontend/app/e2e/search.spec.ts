@@ -68,6 +68,31 @@ test('what fits nothing is said', async ({ page }) => {
 	await expect(amount(page)).toBeEmpty();
 });
 
+test('the filter alone lists the pages, as with the people that are tagged on them', async ({
+	page,
+}) => {
+	await openExample(page, 1);
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	await lines(page).first().locator('[data-word="0"]').first().click();
+	await page
+		.getByRole('group', { name: 'Tags', exact: true })
+		.getByRole('button', { name: 'Place' })
+		.click();
+	await page.getByRole('link', { name: 'Search' }).click();
+	const places = page.locator('[data-tag-chips]').getByRole('button');
+	await expect(places).toHaveText(/Place\s*1/);
+	await places.click();
+	await expect(found(page)).toHaveCount(1);
+	await expect(found(page).locator('mark')).toHaveText('Mommouth');
+	await expect(beside(page).getByRole('heading')).toContainText('Page 1');
+	// With a word, only what is in those lines is found.
+	await field(page).fill('Johansson');
+	await expect(found(page)).toHaveCount(0);
+	await field(page).fill('');
+	await page.getByRole('button', { name: 'Show all' }).click();
+	await expect(amount(page)).toBeEmpty();
+});
+
 test('one volume alone can be searched', async ({ page }) => {
 	await openFiles(page, scan('royal-letter'));
 	await page.goto('/search');

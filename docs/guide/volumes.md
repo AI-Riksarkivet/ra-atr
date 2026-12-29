@@ -44,6 +44,11 @@ page** leads to it, with its whole text and all tools; so does a double click.
 | A kind of region, such as **Table** | Only regions of that kind, where there are several | You look for a sum, and it stands in a table |
 | **Unsure** | Only lines with words that the model was unsure of | You want to check how a name was read wherever it is in doubt |
 | **Corrected** | Only lines that you have changed | You look for something that you wrote yourself |
+| **Person**, **Place**, **Date**, or a kind of tag of your own | Only lines in which words are [tagged](tags.md) so | You look for *Berg* as a surname, not as a hill |
+
+You need not type anything: with **Table** alone you get every page that has a table, and with **Person** every page on
+which somebody is tagged, with the names marked. Several kinds of region, or several kinds of tag, widen the search; a kind
+of region together with a tag narrows it.
 
 **Show all**, the cross beside **Filter**, takes all of it back.
 
