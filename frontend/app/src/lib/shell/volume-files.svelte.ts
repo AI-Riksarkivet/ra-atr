@@ -77,7 +77,9 @@ export async function saveVolume(volume: Volume): Promise<void> {
 		if (without.length === 0)
 			toast.success(t('volume.saved'), {
 				...notice,
-				description: t(`volume.saved.${volume.kind}`),
+				description: t(`volume.saved.${volume.kind}`, {
+					host: volume.origin ? new URL(volume.origin.address).host : '',
+				}),
 				duration: 10_000,
 			});
 		else {

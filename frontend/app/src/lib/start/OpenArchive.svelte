@@ -1,5 +1,5 @@
 <script lang="ts">
-	// A volume of the National Archives', by whatever a person has of it. It takes the place where files are dropped.
+	// A volume of the National Archives' or of another library's, by whatever a person has of it. It takes the place where files are dropped.
 	import * as Alert from '@ui-kit/core/alert';
 	import { Button } from '@ui-kit/core/button';
 	import { Input } from '@ui-kit/core/input';

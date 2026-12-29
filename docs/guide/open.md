@@ -1,12 +1,14 @@
 # Open Pages
 
-Pages come into ra-atr in five ways:
+Pages come into ra-atr in six ways:
 
 - **From your computer.** Drop pictures, a PDF or a folder anywhere in the app. On the start page you can also choose them
   with a button, or paste a copied picture. JPEG, PNG, WebP, TIFF and PDF can be opened.
-- **From Riksarkivet.** Press **From Riksarkivet** and type a reference code, an image ID such as `R0001203`, or the address
-  of a page in the archive's image viewer. What you have copied there can be pasted on the start page without pressing
-  anything first.
+- **From Riksarkivet.** Press **From an archive or library** and type a reference code, an image ID such as `R0001203`, or
+  the address of a page in the archive's image viewer. What you have copied there can be pasted on the start page without
+  pressing anything first.
+- **From another library.** The same field takes the address of a volume's IIIF manifest
+  ([below](#a-volume-from-another-library)).
 - **With their transcriptions.** If the folder also holds the text of its pages, they open with it
   ([Import a transcription](import.md)).
 - **A saved volume.** A file that ends with `.ra-atr` opens as the volume that it was
@@ -25,6 +27,40 @@ be shown.
 
 The start page shows all volumes. **Go on where you were** opens the page that you had open last, and a volume's name leads
 to all of its pages. The path at the top brings you back to the start page from anywhere.
+
+## A volume from another library
+
+Many libraries, archives and museums publish their scans in a common form that is called *IIIF* (say "triple-eye-eff"). Each
+volume then has a *manifest*: a file that lists its pages. With its address, ra-atr opens the volume without your having to
+download any pictures.
+
+1. Find the volume on the library's own page, and look for a link that is called **IIIF** or **IIIF manifest**, often beside
+   **Share** or **Download**. Copy its address. Do not open it: it shows only code.
+2. On the start page, press **From an archive or library**, paste the address, and press **Open**.
+
+You can try it with a letter on parchment from 1423, at Riksarkivet:
+
+``` text
+https://lbiiif.riksarkivet.se/sdhk!20000/manifest
+```
+
+![A page of parchment with six seals hanging from it. Beside "Page 1" at the top a small window is open, with the page's name, its size in pixels, the licence and a link to the manifest](../images/open-library.webp){ width="1080" height="680" loading=lazy }
+/// caption
+The letter from 1423. The button beside the page's name says where the picture is from
+///
+
+The volume has the title that the library gave it, and its pages have the library's names, such as "f. 12r". Everything else
+works as with your own pages. Only your text is kept on your computer; the pictures are fetched from the library when you
+look at them, so you need to be online.
+
+**What may be done with the pictures** differs between libraries. Press the button with an *i* beside the name of the
+volume or page: there is the licence, and what the library wants to be named as. If it says nothing, ask the library before
+you publish the pictures.
+
+!!! note "If the library does not answer"
+
+    Some libraries do not let other web pages fetch their pictures. ra-atr cannot change that, and says so. Download the
+    pictures or a PDF from the library's own page instead, and open the files.
 
 ## How long a volume is kept
 

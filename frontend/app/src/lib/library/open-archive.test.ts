@@ -1,17 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ArchiveError, type ArchiveProblem } from '@ra-atr/reading';
+import { ArchiveError, LibraryError, type ArchiveProblem } from '@ra-atr/reading';
 import { hearNotes } from '#lib/log/note.fixtures.ts';
 
-const { findVolume, library, serverCopy } = vi.hoisted(() => ({
+const { findVolume, findLibraryVolume, library, serverCopy } = vi.hoisted(() => ({
 	findVolume: vi.fn(),
-	library: { volume: vi.fn(), addArchive: vi.fn((found: object) => ({ ...found, opened: true })) },
+	findLibraryVolume: vi.fn(),
+	library: {
+		volume: vi.fn(),
+		addArchive: vi.fn((found: object) => ({ ...found, opened: true })),
+		addLibrary: vi.fn((found: object) => ({ ...found, opened: true })),
+	},
 	serverCopy: { fill: vi.fn() },
 }));
-vi.mock('@ra-atr/reading', async (original) => ({ ...(await original<object>()), findVolume }));
+vi.mock('@ra-atr/reading', async (original) => ({
+	...(await original<object>()),
+	findVolume,
+	findLibraryVolume,
+}));
 vi.mock('./library.svelte.ts', () => ({ library }));
 vi.mock('./server-copy.svelte.ts', () => ({ serverCopy }));
 
-const { mayOpenLater, openArchive } = await import('./open-archive.ts');
+const { mayOpenLater, openArchive, whyNotOpened } = await import('./open-archive.ts');
 
 const found = { id: 'R0001203', title: 'Brev', pages: [{ number: 1 }, { number: 2 }] };
 beforeEach(() => {
@@ -80,4 +89,30 @@ it('is worth another try where the archive did not answer, and not where it has 
 		false,
 	]);
 	expect(mayOpenLater(new SyntaxError('no JSON'))).toBe(true);
+});
+
+describe('the address of a manifest', () => {
+	const address = 'https://library.example/iiif/12345678/manifest';
+
+	it('opens a volume of that library, also where its number looks like one of the archive’s', async () => {
+		findLibraryVolume.mockResolvedValue(found);
+		expect(await openArchive(address)).toEqual({ volume: { ...found, opened: true } });
+		expect(findVolume).not.toHaveBeenCalled();
+	});
+
+	it('of the archive’s opens the volume as its id does, and as any other library’s where there is none', async () => {
+		await openArchive('https://lbiiif.riksarkivet.se/arkis!R0001203/manifest');
+		expect(findVolume).toHaveBeenCalledOnce();
+		findLibraryVolume.mockResolvedValue(found);
+		await openArchive('https://lbiiif.riksarkivet.se/sdhk!85/manifest');
+		expect(findLibraryVolume).toHaveBeenCalledOnce();
+	});
+
+	it('may be tried again only where there was no answer', async () => {
+		const [away, none] = (['away', 'none'] as const).map((why) => new LibraryError(why, address));
+		expect([away, none].map(mayOpenLater)).toEqual([true, false]);
+		findLibraryVolume.mockRejectedValue(away);
+		await expect(openArchive(address)).rejects.toBe(away);
+		expect(whyNotOpened(away)).toContain('library.example');
+	});
 });

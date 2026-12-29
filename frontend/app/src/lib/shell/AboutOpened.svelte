@@ -7,7 +7,7 @@
 	import { plainName } from '@ra-atr/document';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { EXAMPLES, type Example } from '#lib/library/examples.ts';
-	import type { Volume } from '#lib/library/library.svelte.ts';
+	import { scanName, type Volume } from '#lib/library/library.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 
 	let {
@@ -36,12 +36,27 @@
 					['details.series', volume.info?.series_title],
 					['details.description', volume.info?.description],
 				] as const)
-			: ([
-					['details.file', page?.name],
-					['details.size', size && t('details.pixels', { ...size })],
-				] as const)
+			: volume.kind === 'library'
+				? ([
+						['details.pageName', page && scanName(page, volume)],
+						['details.size', size && t('details.pixels', { ...size })],
+						['details.credit', volume.origin?.credit],
+					] as const)
+				: ([
+						['details.file', page?.name],
+						['details.size', size && t('details.pixels', { ...size })],
+					] as const)
 		).filter(([, value]) => value),
 	);
+	/** `CC BY-NC 4.0` for the licences that all know; the address itself for others. */
+	const licenceName = (address: string): string => {
+		const [, name, version] =
+			/creativecommons\.org\/licenses\/([a-z-]+)\/([\d.]+)/.exec(address) ?? [];
+		if (name) return `CC ${name.toUpperCase()} ${version}`;
+		return /creativecommons\.org\/publicdomain\//.test(address)
+			? 'Public domain'
+			: address.replace(/^https:\/\//, '');
+	};
 	/** What the archive calls it: the page that is open, or the volume. */
 	const inArchive = $derived(page ? plainName(page.name) : volume.id);
 </script>
@@ -117,6 +132,16 @@
 								href: `https://sok.riksarkivet.se/bildvisning/${inArchive}`,
 							})}
 						</dd>
+					{:else if volume.origin}
+						{const { address, rights } = $derived(volume.origin)}
+						<dt class="text-muted-foreground text-xs leading-5">{t('details.licence.of')}</dt>
+						<dd>
+							{#if rights}{@render link({ text: licenceName(rights), href: rights })}{:else}{t(
+									'details.licence.unsaid',
+								)}{/if}
+						</dd>
+						<dt class="text-muted-foreground text-xs leading-5">{t('details.manifest')}</dt>
+						<dd>{@render link({ text: new URL(address).host, href: address })}</dd>
 					{/if}
 				</dl>
 			{/if}

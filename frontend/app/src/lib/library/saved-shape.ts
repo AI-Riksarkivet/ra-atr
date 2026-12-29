@@ -15,14 +15,15 @@ import {
 	type Size,
 	type Tag,
 } from '@ra-atr/document';
-import { pictureIdIn, type Finding, type OwnPrompt } from '@ra-atr/reading';
+import { pictureIdIn, webAddress, type Finding, type OwnPrompt } from '@ra-atr/reading';
 import type { CatalogResult } from '#lib/api.ts';
 import { count, flag, list, maybe, number, one, refuse, shape, text, type As } from '#lib/as.ts';
 import type { Failure, Trouble } from '#lib/engine/failure.ts';
 import type { Made, PageRead, TextVersion } from '#lib/types.ts';
 import type { Content } from './content.ts';
 import { EXAMPLES_ID } from './examples.ts';
-import type { KeptPage, KeptScan, KeptVolume } from './shelf.ts';
+import { libraryId } from './library-id.ts';
+import type { KeptPage, KeptScan, KeptVolume, Origin } from './shelf.ts';
 
 const point = shape<Point>({ x: number, y: number });
 const rect = shape<Rect>({ x: number, y: number, w: number, h: number });
@@ -232,17 +233,38 @@ const info = shape<CatalogResult>({
 });
 
 /** Whether a volume of each kind can have that id. It stands in addresses, and in those of the archive's pictures. */
-const CAN_BE: Readonly<Record<KeptVolume['kind'], (id: string) => boolean>> = {
-	files: (id) => /^files-\w{1,20}$/.test(id),
-	archive: (id) => pictureIdIn(id)?.id === id,
-	examples: (id) => id === EXAMPLES_ID,
+const CAN_BE: Readonly<Record<KeptVolume['kind'], (volume: KeptVolume) => boolean>> = {
+	files: ({ id }) => /^files-\w{1,20}$/.test(id),
+	archive: ({ id }) => pictureIdIn(id)?.id === id,
+	library: ({ id, origin }) => !!origin && id === libraryId(origin.address),
+	examples: ({ id }) => id === EXAMPLES_ID,
 };
+
+/** Of the web, and over https: a file says where to fetch from, and must not lead into the person's own network. */
+const address: As<string> = (value) =>
+	typeof value === 'string' && webAddress(value) === value ? value : refuse();
+
+const origin = shape<Origin>({
+	address,
+	rights: maybe(address),
+	credit: maybe(text),
+	pictures: list(
+		shape<Origin['pictures'][number]>({
+			number: count,
+			label: maybe(text),
+			image: address,
+			service: maybe(address),
+			largest: maybe(one('full', 'max')),
+		}),
+	),
+});
 
 export const asVolume: As<KeptVolume> = (value) => {
 	const volume = shape<KeptVolume>({
 		id: text,
 		title: text,
-		kind: one('files', 'archive', 'examples'),
+		kind: one('files', 'archive', 'library', 'examples'),
+		origin: maybe(origin),
 		reference: maybe(text),
 		date: maybe(text),
 		info: maybe(info),
@@ -250,6 +272,6 @@ export const asVolume: As<KeptVolume> = (value) => {
 		pages: list(shape<KeptVolume['pages'][number]>({ number: count, size: maybe(size) })),
 		documents: maybe(list(shape({ first: count, pages: count }))),
 	})(value);
-	const isOne = CAN_BE[volume.kind](volume.id);
+	const isOne = CAN_BE[volume.kind](volume);
 	return isOne && isSet(volume.pages.map((scan) => scan.number)) ? volume : refuse();
 };

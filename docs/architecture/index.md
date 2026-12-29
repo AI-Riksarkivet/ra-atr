@@ -15,7 +15,7 @@ flowchart LR
     app --- kept
   end
   app -.->|if one is connected| endpoint[A model server]
-  app -->|scans, if asked for| archive[(Riksarkivet)]
+  app -->|scans, if asked for| archive[(Riksarkivet and other libraries)]
 ```
 
 The app is complete by itself. It is a set of static files that runs from any web server, in the

@@ -3,16 +3,27 @@
  * from this computer (the others are fetched again from where they are published). Nothing of it leaves the browser.
  */
 import type { Size } from '@ra-atr/document';
+import type { LibraryVolume, PictureSource } from '@ra-atr/reading';
 import type { CatalogResult } from '#lib/api.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import type { Content } from './content.ts';
+
+/** What a library's manifest says of a volume. */
+export type Origin = Omit<LibraryVolume, 'title' | 'pages'> & {
+	readonly pictures: readonly (PictureSource & {
+		readonly number: number;
+		readonly label?: string;
+	})[];
+};
 
 export interface KeptVolume {
 	id: string;
 	/** Empty for the app's examples until a person names them: they are called what the app calls them. */
 	title: string;
-	/** Whether its pictures are this computer's, an archive's, or the app's own examples. */
-	kind: 'files' | 'archive' | 'examples';
+	/** Whether its pictures are this computer's, an archive's, another library's, or the app's own examples. */
+	kind: 'files' | 'archive' | 'library' | 'examples';
+	/** Where the volume of another library is, and its pictures: nothing of that can be told from its id. */
+	origin?: Origin;
 	/** What an archive calls it: `SE/RA/310187/1`. */
 	reference?: string;
 	date?: string;

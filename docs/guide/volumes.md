@@ -76,7 +76,8 @@ the right half of an opening. An opening that is still one page is cut when you 
 
 **Save the whole volume**, in the menu beside a volume's name, writes everything to one file that ends with `.ra-atr`: the
 text, your corrections, the [other texts](compare.md#all-texts-of-a-page) of each page, how the scans are cut, and the
-pictures that you opened. Pictures from Riksarkivet are not in the file; they are fetched from there again. Open it in
+pictures that you opened. Pictures from Riksarkivet or another library are not in the file; they are fetched from there
+again. Open it in
 ra-atr on any computer, in a browser or in the desktop app, and go on where you were.
 
 ![The menu beside the name of a volume: Rename, Import transcriptions, Compare readings, All tags in the volume, Export, Save the whole volume, Remove from this computer. Below them stands "Kept on this computer"](../images/volume-menu.webp){ width="620" height="460" loading=lazy }

@@ -925,3 +925,54 @@ it('a larger copy of an archive’s scan is asked of the archive, no larger than
 	// The archive knows no other name for it either.
 	expect(scanName(volume.pages[0], volume)).toBeUndefined();
 });
+
+describe('a volume of another library', () => {
+	const server = 'https://pictures.example/iiif/a1';
+	const found = {
+		address: 'https://library.example/iiif/1/manifest',
+		title: 'Cod. Sang. 390',
+		rights: 'https://creativecommons.org/licenses/by-nc/4.0/',
+		credit: 'A library',
+		pages: [
+			{
+				number: 1,
+				label: 'f. 1r',
+				size,
+				image: `${server}/full/full/0/default.jpg`,
+				service: server,
+			},
+			{ number: 2, size, image: 'https://pictures.example/2.png' },
+		],
+	};
+
+	it('is there at the next visit, with where its pictures are and what may be done with them', async () => {
+		const { library } = await open();
+		const { id } = library.addLibrary(found);
+		expect(id).toMatch(/^iiif-\w+$/);
+		expect(library.addLibrary(found)).toBe(library.volumes[0]);
+		await vi.waitFor(() => expect(db.volumes.has(id)).toBe(true));
+
+		const next = (await open()).library;
+		await vi.waitFor(() => expect(next.restored).toBe(true));
+		const volume = next.volume(id)!;
+		expect(volume).toMatchObject({ kind: 'library', title: found.title });
+		expect(volume.origin).toMatchObject({ rights: found.rights, credit: found.credit });
+		expect(volume.pages.map((page) => scanName(page, volume))).toEqual(['f. 1r', undefined]);
+		expect(volume.pages.map(({ source }) => source)).toEqual(found.pages.map((p) => p.image));
+		// The second one's server scales nothing.
+		expect(volume.pages.map(({ thumbUrl }) => thumbUrl)).toEqual([
+			expect.stringMatching(/a1\/full\/,\d+\/0\/default\.jpg$/),
+			found.pages[1].image,
+		]);
+	});
+
+	it('says who did not send a picture', async () => {
+		vi.stubGlobal('fetch', async () => new Response('', { status: 503 }));
+		const { library } = await open();
+		const [page] = library.addLibrary(found).pages;
+		expect(await library.picture(page)).toBeNull();
+		expect(page.imageError).toBe(t('page.library.unsent', { host: 'pictures.example' }));
+		// Riksarkivet's being away is waited for; another library is not asked again and again.
+		expect(await library.isStillToCome(page)).toBe(false);
+	});
+});

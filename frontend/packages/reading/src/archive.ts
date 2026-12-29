@@ -145,15 +145,8 @@ export const pageThumbUrl = (volumeId: string, page: number, height: number): st
 const isPicture = ({ ok, headers }: Response): boolean =>
 	ok && !!headers.get('content-type')?.startsWith('image/');
 
-/**
- * A page's picture, or a part of it; null when the archive has none there. Rejects with an `ArchiveError` when it does
- * not answer, has too much to do, or breaks off.
- */
-export async function fetchPageImage(
-	volumeId: string,
-	page: number,
-	part?: Part,
-): Promise<Blob | null> {
+/** The picture at that address; null when there is none. Rejects when the server is silent, busy, or breaks off. */
+export async function fetchPicture(address: string): Promise<Blob | null> {
 	const silent = new AbortController();
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const listen = (): void => {
@@ -162,7 +155,7 @@ export async function fetchPageImage(
 	};
 	try {
 		listen();
-		const res = await fetch(pageImageUrl(volumeId, page, part), { signal: silent.signal });
+		const res = await fetch(address, { signal: silent.signal });
 		if (res.status === 429 || res.status >= 500) throw new Error(`HTTP ${res.status}`);
 		if (!isPicture(res)) return null;
 		// Over a slow line it may take minutes, but not without a word.
@@ -173,12 +166,19 @@ export async function fetchPageImage(
 			pieces.push(read.value);
 		}
 		return new Blob(pieces, { type: res.headers.get('content-type')! });
-	} catch (cause) {
-		throw new ArchiveError('pictures', volumeId, { cause });
 	} finally {
 		clearTimeout(timer);
 	}
 }
+
+/**
+ * A page's picture, or a part of it; null when the archive has none there. Rejects with an `ArchiveError` when it does
+ * not answer, has too much to do, or breaks off.
+ */
+export const fetchPageImage = (volumeId: string, page: number, part?: Part): Promise<Blob | null> =>
+	fetchPicture(pageImageUrl(volumeId, page, part)).catch((cause: unknown) => {
+		throw new ArchiveError('pictures', volumeId, { cause });
+	});
 
 /** Whether the archive gives the picture of any of these pages now. No more than its beginning is fetched. */
 export async function givesPictures(volumeId: string, pages: readonly number[]): Promise<boolean> {

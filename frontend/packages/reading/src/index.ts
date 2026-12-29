@@ -3,6 +3,7 @@ export { boxToPixels, splitBlocks, type About, type Block, type Finish } from '.
 export {
 	ArchiveError,
 	fetchPageImage,
+	fetchPicture,
 	givesPictures,
 	findVolume,
 	pageImageUrl,
@@ -11,6 +12,19 @@ export {
 	type ArchiveProblem,
 	type ArchiveVolume,
 } from './archive.ts';
+export {
+	findLibraryVolume,
+	isWebAddress,
+	LibraryError,
+	libraryVolumeOf,
+	manifestIn,
+	pictureAddress,
+	smallAddress,
+	webAddress,
+	type LibraryProblem,
+	type LibraryVolume,
+	type PictureSource,
+} from './iiif.ts';
 export { apiRoot, EndpointError, reach, type EndpointProblem } from './asking.ts';
 export { carry, NO_PLACE, readWords, wordsIn } from './carry.ts';
 export { Certainty, logSumExp, sureOfLine } from './confidence.ts';

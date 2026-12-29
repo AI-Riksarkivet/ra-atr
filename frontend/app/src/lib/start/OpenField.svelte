@@ -1,10 +1,10 @@
 <script lang="ts">
 	// The one field that all is opened with: files of this computer, which are dropped, chosen or pasted, a folder of them,
-	// or a volume of the National Archives'.
+	// or a volume of the National Archives' or of another library's.
 	import * as Alert from '@ui-kit/core/alert';
 	import { Button } from '@ui-kit/core/button';
 	import { FolderOpen, Images, Landmark } from '@lucide/svelte';
-	import { pictureIdIn } from '@ra-atr/reading';
+	import { isWebAddress, pictureIdIn } from '@ra-atr/reading';
 	import { copiedPicture, pick } from '#lib/computer.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { DropZone } from '#lib/ui/drop-zone/index.ts';
@@ -18,11 +18,11 @@
 	const isForFiles = $derived(reference === null);
 	let archiveButton = $state<HTMLElement | null>(null);
 
-	/** The address of a page in the archive's viewer, or a reference code, that is pasted is what they want opened. */
+	/** The address of a page or a manifest, or a reference code, that is pasted is what they want opened. */
 	function takeReference({ clipboardData, target }: ClipboardEvent): void {
 		if ((target as Element).closest?.('input, textarea')) return;
 		const text = clipboardData?.getData('text/plain').trim() ?? '';
-		if (pictureIdIn(text) || /^SE\/\S/i.test(text)) reference = text;
+		if (pictureIdIn(text) || isWebAddress(text) || /^SE\/\S/i.test(text)) reference = text;
 	}
 </script>
 

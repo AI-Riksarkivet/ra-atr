@@ -571,6 +571,22 @@ def own_open(camera: Camera) -> None:
 
 
 @shot()
+def open_library(camera: Camera) -> None:
+    """A volume by its IIIF manifest: a charter of 1423, which Riksarkivet publishes as any library does."""
+    camera.volumes()
+    camera.click("[data-action=choose-archive]")
+    field = camera.page.locator("[data-open-archive] input")
+    field.fill("https://lbiiif.riksarkivet.se/sdhk!20000/manifest")
+    field.press("Enter")
+    camera.page.wait_for_url(re.compile(r"volume=iiif-"))
+    camera.page.goto(f"{camera.page.url.split('&')[0]}&page=1")
+    camera.settle(4000)
+    camera.click("[data-about]")
+    camera.settle()
+    camera.part(0, 0, 1080, 680)
+
+
+@shot()
 def own_read(camera: Camera) -> None:
     """A page that nobody has read, and what is shown while its model is downloaded."""
     camera.page.set_viewport_size({**WINDOW, "height": 560})

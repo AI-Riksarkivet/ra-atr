@@ -18,10 +18,15 @@ import { isSamePart, partSize, plainName, wholeOf, type Part, type Size } from '
 import {
 	ArchiveError,
 	fetchPageImage,
+	fetchPicture,
 	givesPictures,
+	LibraryError,
 	pageImageUrl,
 	pageThumbUrl,
+	pictureAddress,
+	smallAddress,
 	type ArchiveVolume,
+	type LibraryVolume,
 } from '@ra-atr/reading';
 import type { CatalogResult } from '#lib/api.ts';
 import { asBlob, isReadable, type AnyBlob, type AnyFile } from '#lib/disk-file.ts';
@@ -49,10 +54,11 @@ import {
 	fetchExample,
 	fetchReading,
 } from './examples.ts';
+import { libraryId } from './library-id.ts';
 import { otherWindows, type News } from './other-windows.ts';
 import { partOf, sizeOf, THUMB_HEIGHT } from './pictures.ts';
 import { plain } from './plain.ts';
-import { Shelf, type KeptPage, type KeptScan, type KeptVolume } from './shelf.ts';
+import { Shelf, type KeptPage, type KeptScan, type KeptVolume, type Origin } from './shelf.ts';
 import { isOn, versionOf } from './versions.ts';
 import type { SavedScan, SavedText, SavedVolume } from './volume-file.ts';
 import { volumeName } from './volume-name.ts';
@@ -85,6 +91,7 @@ export function scanName(
 	volume: Volume,
 ): string | undefined {
 	if (volume.kind === 'examples') return exampleTitle(pageNumber);
+	if (volume.origin) return pictureIn(volume.origin, pageNumber)?.label;
 	return source || isOneFile(volume) ? undefined : name;
 }
 
@@ -515,6 +522,22 @@ class Library {
 		return volume;
 	}
 
+	/** Open the volume of another library, or give the one that is open. */
+	addLibrary({ title, pages, ...about }: LibraryVolume): Volume {
+		const id = libraryId(about.address);
+		const open = this.volume(id);
+		if (open) return open;
+		const pictures = pages.map(({ size: _, ...picture }) => picture);
+		const origin: Origin = { ...about, pictures };
+		const volume = this.#add(
+			{ id, title, kind: 'library', origin, addedAt: Date.now() },
+			pages.map(({ number, size }, i) => libraryPage(id, number, size, pictures[i])),
+		);
+		this.#askToLast();
+		void this.#keepVolume(volume);
+		return volume;
+	}
+
 	/** Open the app's examples, which have been read already, or give them as they are open. */
 	async addExamples(): Promise<Volume> {
 		const id = EXAMPLES_ID;
@@ -883,6 +906,8 @@ class Library {
 		switch (this.volume(volumeId)?.kind) {
 			case 'archive':
 				return fetchPageImage(volumeId, pageNumber);
+			case 'library':
+				return this.#ofLibrary({ volumeId, pageNumber });
 			case 'examples':
 				return fetchExample(pageNumber);
 			default: {
@@ -897,6 +922,17 @@ class Library {
 				return picture;
 			}
 		}
+	}
+
+	/** A picture of a library's, or a part of it where the library's server cuts it out; else null. */
+	async #ofLibrary({ volumeId, pageNumber }: Scan, part?: Part): Promise<Blob | null> {
+		const { origin } = this.volume(volumeId) ?? {};
+		const picture = origin && pictureIn(origin, pageNumber);
+		const address = picture && pictureAddress(picture, part);
+		if (!address) return null;
+		return fetchPicture(address).catch((cause: unknown) => {
+			throw new LibraryError('away', address, { cause });
+		});
 	}
 
 	/** Where the scan is among the files that the person opened. */
@@ -918,6 +954,9 @@ class Library {
 		if (this.volumeOf(page)?.kind === 'archive') {
 			// The archive cuts it out itself, which is half as much to fetch.
 			const cut = await fetchPageImage(page.volumeId, page.pageNumber, part).catch(() => null);
+			if (cut && isSize(await sizeOf(cut), partSize(part))) return cut;
+		} else if (this.volumeOf(page)?.kind === 'library') {
+			const cut = await this.#ofLibrary(page, part).catch(() => null);
 			if (cut && isSize(await sizeOf(cut), partSize(part))) return cut;
 		}
 		const whole = await this.#whole(page);
@@ -961,6 +1000,13 @@ class Library {
 			case 'archive':
 				// It gives none that is larger than what it has.
 				return { src: pageThumbUrl(volumeId, pageNumber, Math.min(height, full)), free: () => {} };
+			case 'library': {
+				const { origin } = this.volume(volumeId)!;
+				const picture = origin && pictureIn(origin, pageNumber);
+				return picture
+					? { src: smallAddress(picture, Math.min(height, full)), free: () => {} }
+					: null;
+			}
 			case 'examples': {
 				const src = exampleUrl(pageNumber);
 				return src ? { src, free: () => {} } : null;
@@ -1369,6 +1415,23 @@ function archivePage(volumeId: string, number: number, size?: Size): ImageDocume
 	};
 }
 
+/** Where the picture of a library's scan is. */
+const pictureIn = (origin: Origin, number: number): Origin['pictures'][number] | undefined =>
+	origin.pictures.find((picture) => picture.number === number);
+
+/** `picture`: where the scan's is; a volume that was kept has one for each of its scans. */
+const libraryPage = (
+	volumeId: string,
+	number: number,
+	size?: Size,
+	picture?: Origin['pictures'][number],
+): ImageDocument => ({
+	...blankPage(volumeId, number, `${picture?.label ?? number}.jpg`),
+	source: picture?.image,
+	thumbUrl: picture && smallAddress(picture, THUMB_HEIGHT),
+	imageSize: size,
+});
+
 const examplePage = (volumeId: string, number: number, size?: Size): ImageDocument => ({
 	...blankPage(volumeId, number, `${EXAMPLES[number - 1]?.name ?? number}.jpg`),
 	thumbUrl: exampleThumbUrl(number),
@@ -1380,7 +1443,9 @@ const noPicture = (error: unknown): void =>
 
 /** Why a page has no picture, as the person is told it. */
 function whyNotFetched(error: unknown): string {
-	const isUnanswered = error instanceof ArchiveError;
+	if (error instanceof LibraryError && navigator.onLine !== false)
+		return t('page.library.unsent', { host: error.host });
+	const isUnanswered = error instanceof ArchiveError || error instanceof LibraryError;
 	// The browser knows it when the person's own network is gone.
 	if (isUnanswered && navigator.onLine !== false) return t('page.unsent');
 	return isUnanswered || error instanceof TypeError
@@ -1422,6 +1487,7 @@ async function copyTo(
 const PAGE_OF = {
 	files: (volumeId: string, number: number) => blankPage(volumeId, number, `${number}`),
 	archive: archivePage,
+	library: libraryPage,
 	examples: examplePage,
 };
 
@@ -1432,8 +1498,9 @@ function pagesOf(
 	thumbs: ReadonlyMap<number, Blob>,
 ): ImageDocument[] {
 	const byNumber = new Map(kept.map((scan) => [scan.pageNumber, scan]));
+	const pictures = new Map(volume.origin?.pictures.map((picture) => [picture.number, picture]));
 	const pages = volume.pages.flatMap(({ number, size }) => {
-		const page = PAGE_OF[volume.kind](volume.id, number, size);
+		const page = PAGE_OF[volume.kind](volume.id, number, size, pictures.get(number));
 		const { right, ...first }: Partial<KeptScan> = byNumber.get(number) ?? {};
 		Object.assign(page, first);
 		const thumb = thumbs.get(number);

@@ -378,13 +378,25 @@ const translations = {
 		en: 'The {n} pages have these texts already',
 		sv: 'De {n} sidorna har redan de här texterna',
 	},
-	'archive.title': { en: 'From Riksarkivet', sv: 'Från Riksarkivet' },
+	'archive.title': { en: 'From an archive or library', sv: 'Från arkiv eller bibliotek' },
 	'archive.how': {
-		en: 'Reference code, image ID, or the address of a page in the archive’s image viewer.',
-		sv: 'Referenskod, bild-ID eller adressen till en sida i arkivets bildvisare.',
+		en: 'Riksarkivet: a reference code, an image ID, or the address of a page in its image viewer. Another library: the address of the volume’s IIIF manifest.',
+		sv: 'Riksarkivet: referenskod, bild-ID eller adressen till en sida i bildvisaren. Ett annat bibliotek: adressen till volymens IIIF-manifest.',
 	},
 	'archive.such': { en: 'Such as R0001203', sv: 'Till exempel R0001203' },
 	'archive.open': { en: 'Open', sv: 'Öppna' },
+	'library.not.away': {
+		en: '{host} does not answer, or does not let other web pages fetch from it. Save the pictures from its own page and open the files here instead.',
+		sv: '{host} svarar inte, eller låter inte andra webbsidor hämta därifrån. Spara bilderna från dess egen sida och öppna filerna här i stället.',
+	},
+	'library.not.notManifest': {
+		en: 'There is no IIIF manifest at that address. Libraries often show it as a link called “IIIF” or “Manifest” beside the volume.',
+		sv: 'Det finns inget IIIF-manifest på den adressen. Biblioteken visar det ofta som en länk som heter ”IIIF” eller ”Manifest” vid volymen.',
+	},
+	'library.not.none': {
+		en: 'The manifest from {host} has no pictures in it.',
+		sv: 'Manifestet från {host} innehåller inga bilder.',
+	},
 	'archive.not.catalogue': {
 		en: 'Riksarkivet’s catalogue, which knows the reference codes, does not answer. The image ID (such as R0001203) or the address of a page in the image viewer opens the volume without it.',
 		sv: 'Riksarkivets katalog, som känner till referenskoderna, svarar inte. Bild-ID (till exempel R0001203) eller adressen till en sida i bildvisaren öppnar volymen utan den.',
@@ -460,6 +472,10 @@ const translations = {
 		en: 'The file holds the text and your corrections; the pictures are at Riksarkivet. Open it in ra-atr on any computer to go on there.',
 		sv: 'Filen innehåller texten och dina rättelser; bilderna finns hos Riksarkivet. Öppna den i ra-atr på vilken dator som helst och fortsätt där.',
 	},
+	'volume.saved.library': {
+		en: 'The file holds the text and your corrections; the pictures are at {host}. Open it in ra-atr on any computer to go on there.',
+		sv: 'Filen innehåller texten och dina rättelser; bilderna finns hos {host}. Öppna den i ra-atr på vilken dator som helst och fortsätt där.',
+	},
 	'volume.saved.examples': {
 		en: 'The file holds the text and your corrections. Open it in ra-atr on any computer to go on there.',
 		sv: 'Filen innehåller texten och dina rättelser. Öppna den i ra-atr på vilken dator som helst och fortsätt där.',
@@ -526,6 +542,10 @@ const translations = {
 		en: 'Riksarkivet did not send the picture. Try again in a while.',
 		sv: 'Riksarkivet skickade inte bilden. Försök igen om en stund.',
 	},
+	'page.library.unsent': {
+		en: '{host} did not send the picture. Try again in a while.',
+		sv: '{host} skickade inte bilden. Försök igen om en stund.',
+	},
 	'page.status.unread': { en: 'Not read', sv: 'Inte läst' },
 	'page.status.cover': { en: 'Cover or card', sv: 'Omslag eller kort' },
 	'page.status.waiting': { en: 'Waiting', sv: 'Väntar' },
@@ -538,6 +558,14 @@ const translations = {
 	'details.page': { en: 'About this page', sv: 'Om sidan' },
 	'details.try': { en: 'Try this:', sv: 'Prova:' },
 	'details.licence': { en: 'Licence:', sv: 'Licens:' },
+	'details.licence.of': { en: 'Licence', sv: 'Licens' },
+	'details.licence.unsaid': {
+		en: 'The library does not say. Ask it before you publish the pictures.',
+		sv: 'Biblioteket säger inget. Fråga det innan du publicerar bilderna.',
+	},
+	'details.credit': { en: 'The library says', sv: 'Biblioteket säger' },
+	'details.manifest': { en: 'Manifest', sv: 'Manifest' },
+	'details.pageName': { en: 'Page', sv: 'Sida' },
 	'details.reference': { en: 'Reference code', sv: 'Referenskod' },
 	'details.date': { en: 'Date', sv: 'Tid' },
 	'details.creator': { en: 'Creator', sv: 'Arkivbildare' },

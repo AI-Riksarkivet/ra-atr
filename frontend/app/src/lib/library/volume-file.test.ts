@@ -5,6 +5,7 @@ import type { AnyFile } from '#lib/disk-file.ts';
 import type { TextVersion } from '#lib/types.ts';
 import { contentOf } from './content.ts';
 import type { KeptPage, KeptScan, KeptVolume } from './shelf.ts';
+import { libraryId } from './library-id.ts';
 import {
 	readVolume,
 	VOLUME_FILE,
@@ -321,6 +322,22 @@ describe('a file that something has happened to', () => {
 		const head = await jsonOf('volume.json');
 		const file = await changed({ 'volume.json': { ...head, volume: { ...volume, kind, id } } });
 		expect(await failureOf(file)).toEqual(['VolumeFileError', 'other', 'Brev.ra-atr']);
+	});
+
+	it('of another library says where its pictures are, and nowhere but on the web', async () => {
+		const address = 'https://library.example/iiif/1/manifest';
+		const head = await jsonOf('volume.json');
+		const from = async (image: string, id = libraryId(address)) => {
+			const pictures = volume.pages.map(({ number }) => ({ number, image }));
+			const origin = { address, pictures };
+			const its = { ...volume, kind: 'library', id, origin };
+			return changed({ 'volume.json': { ...head, volume: its } });
+		};
+		const image = 'https://library.example/1.jpg';
+		const { volume: read } = await readVolume(await from(image));
+		expect(read.origin?.pictures[0]).toMatchObject({ image });
+		for (const wrong of [from('http://192.168.1.1/1.jpg'), from(image, 'iiif-other')])
+			expect(await failureOf(await wrong)).toEqual(['VolumeFileError', 'other', 'Brev.ra-atr']);
 	});
 
 	it('is opened with a trouble that this version has no words for, in the program’s own', async () => {

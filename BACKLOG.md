@@ -24,12 +24,13 @@ As of 29 December 2026.
 |---|---|---|
 | 1 | [A word replaced in the whole volume](#1-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
 | 2 | [A search by meaning](#2-a-search-by-meaning-ra-139) | Measured |
-| 3 | [Pictures of other libraries](#3-pictures-of-other-libraries-ra-131) | Not begun |
 
-But for RA-169, nothing under [Later](#later) has been begun, and none of the three waits for a [decision](#decisions).
+But for RA-169, nothing under [Later](#later) has been begun, and neither of the two waits for a [decision](#decisions).
 
 **Finished lately** (26 to 29 December):
 
+- Volumes of other libraries open by the address of their IIIF manifest (RA-131), with the names of their pages and what may
+  be done with the pictures. A library that lets no other web page fetch from it is named, with what to do instead.
 - **Search** goes through all volumes by words (RA-139). The pages that fit best come first, each with the lines that fit,
   and old spellings and misread letters are allowed for.
 - Words are tagged as a person, a place, a date or a kind of one's own (RA-172). A list has everybody who is named in a
@@ -109,7 +110,7 @@ But for RA-169, nothing under [Later](#later) has been begun, and none of the th
 
 ## Next
 
-First what saves time (1 and 2), then what reaches more pictures (3).
+First what is asked for most when a text is corrected, then a search that also finds what is said in other words.
 
 ### 1. A word replaced in the whole volume (RA-128)
 
@@ -131,13 +132,6 @@ four threads of a processor, about 96,000 words took two minutes to make ready.
 
 **Done when:** with the switch on, a question in a person's own words leads to pages that have none of them. What was made
 ready is kept, and the download and the time are told beforehand.
-
-### 3. Pictures of other libraries (RA-131)
-
-**Why:** ra-atr opens files, and volumes of Riksarkivet. Pictures of another library have to be downloaded first. Many
-libraries offer theirs in a common form, [IIIF](https://iiif.io/).
-
-**Done when:** the address of an IIIF manifest opens as a volume, with its title and what may be done with the pictures.
 
 ## Not planned
 
@@ -214,6 +208,8 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
+| RA-421 | A single letter on parchment is not taken for a cover | The app looks at every scan first, and leaves covers and film cards out when a volume is read. A charter on a black ground looks like one to it, so it has to be read by hand | Charters of Riksarkivet's are looked at as pages, and covers and cards are found as well as before |
+| RA-422 | Send somebody a link to a library's volume | A link to a volume of Riksarkivet's opens it in any browser. One of another library opens only where it has been opened before | The link has the manifest's address in it, and opens the volume |
 | RA-127 | See what ra-atr keeps on the computer, and remove it all | Volumes and models stay there until somebody removes them one by one, also on a computer that others use. A model alone takes 1.4 GB or more | The settings name every volume and model with the space it takes, and one button leaves nothing behind |
 | RA-167 | Go on with a reading that was broken off | A reading of many pages ends when ra-atr is closed or crashes. Opened again, it does not say so, nor which pages had been picked | It says which pages were still to be read, and one press goes on with them |
 | RA-165 | Go on with a model's download that was cut off | A file that has not come whole begins anew, and the largest has 880 MB. On a slow connection that can take many tries | What has come of a file is kept, and only the rest of it is fetched |
