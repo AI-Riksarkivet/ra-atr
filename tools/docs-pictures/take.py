@@ -707,6 +707,22 @@ def gallery_search(camera: Camera) -> None:
 
 
 @shot()
+def replace(camera: Camera) -> None:
+    """A word replaced in a volume: before, with every place it stands in, and after."""
+    camera.gallery()
+    camera.search("zink")
+    camera.settle(2000)
+    camera.page.get_by_role("button", name="Replace…").click()
+    dialog = camera.page.get_by_role("dialog")
+    dialog.get_by_role("textbox").fill("zinc")
+    camera.settle()
+    camera.window()
+    dialog.get_by_role("button", name=re.compile(r"^Replace \d")).click()
+    camera.settle()
+    camera.window(part="done")
+
+
+@shot()
 def volume_menu(camera: Camera) -> None:
     camera.gallery()
     camera.click("[data-volume-menu]")

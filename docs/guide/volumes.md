@@ -35,7 +35,17 @@ itself:
 4. Look through the list. Take the tick away where the word is right as it is.
 5. Press **Replace 12 places**. The button always says how many, and nothing else is changed.
 
+![A window with the title "Replace zink in the whole volume". Seven lines are listed under two pages. In three of them a tick stands, the old word is struck out, and "zinc" stands beside it in blue. The button says "Replace 3 places"](../images/replace.webp){ width="1080" height="680" loading=lazy }
+/// caption
+Every place is shown before anything is changed. Only the lines with a tick will be
+///
+
 **Undo**, in the notice or above the pages, takes all of it back at once, on every page. So does ++ctrl+z++.
+
+![The pages of the volume again, now with the new word in the lines below them. A notice says "Replaced in 3 places on 2 pages", with the button "Undo"](../images/replace-done.webp){ width="1080" height="680" loading=lazy }
+/// caption
+Afterwards a notice says what was done. The two arrows above the pages go back and forward as well
+///
 
 **What is chosen to begin with.** The search finds more than the very word: old spellings, similar words, and longer words
 that contain it. So only whole words that are spelled as you typed them have a tick at first. The boxes above the list pick
@@ -60,7 +70,7 @@ ra-atr says so. Undo on that page then goes back step by step. A page that you h
 keeps the new word as well, and there you have to correct it by hand. As with every change, the way back is there until
 you close ra-atr or load it anew.
 
-**Replace…** is also beside the search on an open page. It goes for the whole volume there, too.
+On an open page, **Replace…** stands below what the search has found. It goes for the whole volume there, too.
 
 ## Search in all volumes
 
