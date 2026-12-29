@@ -291,9 +291,10 @@
 						'tags.suggest.how',
 					)}
 					{#if lookedFor.chosen.some((kind) => !LEARNED_KINDS.includes(kind))}{t('tags.suggest.own')}{/if}
-					{#if suggestions.isHere === false}{t('tags.suggest.fetch', {
-							size: megabytes(TAGGER_SIZE, getLocale()),
-						})}{/if}{/if}
+					{#if !suggestions.isHere}<!-- Its room is kept until that is known: the text below must not move. -->
+						<span class={suggestions.isHere === null ? 'invisible' : ''}
+							>{t('tags.suggest.fetch', { size: megabytes(TAGGER_SIZE, getLocale()) })}</span
+						>{/if}{/if}
 			</p>
 		{/if}
 	</div>

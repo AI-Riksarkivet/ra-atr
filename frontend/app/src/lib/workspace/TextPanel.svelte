@@ -5,7 +5,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { pagePath } from '#lib/addresses.ts';
-	import { tick, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { Button } from '@ui-kit/core/button';
 	import * as Empty from '@ui-kit/core/empty';
 	import type { FileTreeNode } from '@ui-kit/core/file-tree';
@@ -59,6 +59,7 @@
 	import RunningText from './RunningText.svelte';
 	import SimilarWords from './SimilarWords.svelte';
 	import { CHOSEN } from '#lib/ui/chosen.ts';
+	import { suggestions } from '#lib/tagger/suggestions.svelte.ts';
 	import TagTools from './TagTools.svelte';
 	import { drawnIn, drawOver } from './drawn-words.ts';
 	import { ALL_TEXT, askedFor } from './text-filter.ts';
@@ -82,6 +83,9 @@
 		/** Have its box moved and resized there; null while that cannot be done. */
 		onreshape: ((group: string) => void) | null;
 	} = $props();
+
+	// Known before Tags is opened: what stands there depends on it.
+	onMount(() => void suggestions.check());
 
 	const WAYS = [
 		{ as: 'lines', Icon: ListOrdered },

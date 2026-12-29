@@ -210,6 +210,30 @@ test('says so when the model cannot be had, and can be asked again', async ({ pa
 	await expect(tools(page).getByRole('button', { name: 'Go through them' })).toBeVisible();
 });
 
+test('the text does not move when it is known that the model is still to be fetched', async ({
+	page,
+}) => {
+	// The browser takes its time to say what it keeps.
+	await page.addInitScript(() => {
+		const { match } = CacheStorage.prototype;
+		CacheStorage.prototype.match = async function (...asked) {
+			await new Promise((done) => addEventListener('says-what-it-keeps', done, { once: true }));
+			return match.apply(this, asked);
+		};
+	});
+	await openExample(page, 1);
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	const size = tools(page).getByText('126 MB');
+	await expect(tools(page).getByRole('button', { name: 'Suggest tags' })).toBeVisible();
+	await expect(size).not.toBeVisible();
+	const before = (await lines(page).first().boundingBox())!.y;
+	await expect(async () => {
+		await page.evaluate(() => dispatchEvent(new Event('says-what-it-keeps')));
+		await expect(size).toBeVisible({ timeout: 100 });
+	}).toPass();
+	expect((await lines(page).first().boundingBox())!.y).toBe(before);
+});
+
 test('the suggestions are gone through with the keys alone', async ({ page }) => {
 	await openExample(page, 1);
 	await withSmallTagger(page);
