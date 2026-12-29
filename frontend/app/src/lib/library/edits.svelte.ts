@@ -7,12 +7,21 @@
  * While a page is read again its former text is there still (`library.formerOf`), and is what stands on the page if the
  * reading comes to nothing. A change of something that both have is made in both.
  */
-import { isSamePart, isWorkedOn, placeBetween, type Part, type Rect } from '@ra-atr/document';
+import {
+	classKey,
+	isSamePart,
+	isTable,
+	isWorkedOn,
+	placeBetween,
+	type Part,
+	type Rect,
+} from '@ra-atr/document';
+import { hasOwnName } from '#lib/block-names.ts';
 import { resize } from '#lib/engine/regions.ts';
 import { keep, recall, recallJson } from '#lib/kept.ts';
-import { removeGroups } from '#lib/reader-document.ts';
+import { readerName, removeGroups } from '#lib/reader-document.ts';
 import type { ImageDocument, Line, LineGroup, TextVersion } from '#lib/types.ts';
-import { builtWith, canBeRight, movedTo, newRow, writtenFor } from './changed-lines.ts';
+import { asLine, builtWith, canBeRight, movedTo, newRow, writtenFor } from './changed-lines.ts';
 import { contentOf, putBack, type Content } from './content.ts';
 import { library } from './library.svelte.ts';
 import { divided, joined } from './line-parts.ts';
@@ -94,6 +103,10 @@ const linesOf = ({ lines }: Content, { lineIds }: LineGroup): Line[] => {
 	const own = new Set(lineIds);
 	return lines.filter(({ id }) => own.has(id));
 };
+
+/** Where the one at that place is so many places on, or before: no further than the last one, or the first. */
+const placeOn = (from: number, by: number, { length }: readonly unknown[]): number =>
+	Math.max(0, Math.min(from + by, length - 1));
 
 /** Have a line in that place of its block. */
 function putLine(on: Content, group: string, at: number, line: Line): Changed | null {
@@ -321,6 +334,18 @@ class Edits {
 		});
 	}
 
+	/** Have a line so many places later in its block, or earlier. Says where it is; null where it goes no further. */
+	moveLine(page: ImageDocument, { id }: Line, by: number): Changed | null {
+		const group = page.groups.find(({ lineIds }) => lineIds.includes(id));
+		if (!group) return null;
+		return this.#changeLines(page, { group: group.id, line: id }, (before) => {
+			const from = before.findIndex((line) => line.id === id);
+			const to = placeOn(from, by, before);
+			if (from < 0 || to === from) return null;
+			return { lines: before.toSpliced(from, 1).toSpliced(to, 0, before[from]!), at: { line: id } };
+		});
+	}
+
 	/**
 	 * Have a block's lines otherwise, in one step: `changeOf` them says which they are then, and where the person is, who
 	 * was at `from`. Says that too; null where nothing changes.
@@ -391,6 +416,52 @@ class Edits {
 				};
 			return { undo: call(before), redo: call(after) };
 		});
+	}
+
+	/**
+	 * Say of what kind a block is: a class of the page readers. Where it is no table any more its rows are lines. Says
+	 * whether that is new.
+	 */
+	setKind(page: ImageDocument, { id }: LineGroup, blockClass: string): boolean {
+		const isKept = this.#make(page, (on) => {
+			const group = groupOn(on, id);
+			if (!group || classKey(group.blockClass) === classKey(blockClass)) return null;
+			const name = hasOwnName(group) ? group.name : readerName(blockClass, id);
+			const { name: oldName, blockClass: oldClass, kindByHand } = group;
+			const before = group.lineIds.flatMap((line) => plain(lineOn(on, line)) ?? []);
+			const after = isTable({ blockClass }) ? before : before.flatMap((row) => asLine(row) ?? []);
+			const put =
+				(is: Partial<LineGroup>, now: readonly Line[], was: readonly Line[]) =>
+				(on: Content): Changed | null => {
+					const group = groupOn(on, id);
+					if (group) Object.assign(group, is);
+					return putLines(id, now, was, { group: id, line: null })(on);
+				};
+			return {
+				undo: put({ name: oldName, blockClass: oldClass, kindByHand }, before, after),
+				redo: put({ name, blockClass, kindByHand: true }, after, before),
+			};
+		});
+		return isKept !== undefined;
+	}
+
+	/** Have a block so many places later in the text, or earlier. Says whether it went anywhere. */
+	move(page: ImageDocument, { id }: LineGroup, by: number): boolean {
+		const isKept = this.#make(page, (on) => {
+			const from = on.groups.findIndex((group) => group.id === id);
+			const to = placeOn(from, by, on.groups);
+			if (from < 0 || to === from) return null;
+			const put =
+				(at: number) =>
+				(on: Content): Changed | null => {
+					const group = groupOn(on, id);
+					if (!group) return null;
+					on.groups = on.groups.filter((other) => other !== group).toSpliced(at, 0, group);
+					return { group: id, line: null };
+				};
+			return { undo: put(from), redo: put(to) };
+		});
+		return isKept !== undefined;
 	}
 
 	/** Take a block and its lines from the page. */
@@ -652,7 +723,10 @@ class Edits {
 		const again = undone.some(({ former }) => former) ? [] : undone;
 		if (former.groups.length > 0) {
 			// A person's work is never the same again.
-			const isOther = former.lines.some(isWorkedOn) || !isSameAgain(former, page);
+			const isOther =
+				former.lines.some(isWorkedOn) ||
+				former.groups.some(({ kindByHand }) => kindByHand) ||
+				!isSameAgain(former, page);
 			const isKept = isWhole && isOther;
 			const version = isKept ? library.putVersion(page, former) : undefined;
 			const step = exchange(page, { text: former, isKept, ...(version && { version }) }, isKept);

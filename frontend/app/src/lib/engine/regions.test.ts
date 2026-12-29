@@ -460,6 +460,29 @@ describe('what a region brought', () => {
 			expect(named({ name: 'Region 7' }, lines)).toBe('Region 7');
 		});
 
+		it('stays of the kind that a person has said, unless several blocks come of it, or a table', () => {
+			const read = (is: Partial<LineGroup>, ids = [100], name = 'Caption 7') => {
+				const own = page();
+				const said = { blockClass: 'Caption', kindByHand: true, name };
+				Object.assign(own.groups[1], { id: 'group-7', ...said });
+				readRegion(own, margin, () => {
+					for (const id of ids) bring(own, [id], margin, is);
+				});
+				return own.groups
+					.filter(({ id }) => id.startsWith('group-5'))
+					.map(({ blockClass, kindByHand, name }) => [blockClass, kindByHand, name]);
+			};
+			expect(read({})).toEqual([['Caption', true, 'Caption 50']]);
+			expect(read(lines)).toEqual([['Caption', true, 'Caption 50']]);
+			expect(read({}, [100], 'Address')).toEqual([['Caption', true, 'Address']]);
+			expect(read({}, [100, 101])).toEqual([
+				['Text', undefined, 'Text 50'],
+				['Text', undefined, 'Text 50'],
+			]);
+			const table = { blockClass: 'Table', name: 'Table 50' };
+			expect(read(table)).toEqual([['Table', undefined, 'Table 50']]);
+		});
+
 		it('keeps its size where one block comes of it, and the lines of a page reader with it', () => {
 			const read = (
 				blocks: [number, Rect][],

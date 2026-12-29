@@ -138,8 +138,10 @@ export interface LineGroup {
 	 * may draw or export it as the place of a single line.
 	 */
 	reader?: boolean;
-	/** A reader block's class as the model named it (Text, Title, Table, ...), once the block is closed. */
-	blockClass?: string;
+	/** A block's class as the page reader named it (Text, Title, Table, ...), once the block is closed; or a person. */
+	blockClass?: string | undefined;
+	/** A person has said of what class it is. A model that reads it again does not know that. */
+	kindByHand?: boolean | undefined;
 	/** The read that wrote this group (`PageRead.id`). */
 	readId?: string;
 	/** The model that read it, by the name people know it by. */

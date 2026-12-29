@@ -18,12 +18,14 @@ export function foundWith(group: Pick<LineGroup, 'name'>): number | null {
 /** What a kind of block (`classKey`) is called; one that only the model has a word for, by that word. */
 export const kindName = (kind: string): string => nameOfKind(kind, getLocale());
 
-/** A block's name without its number, which says where it comes in the reading and is written beside it. */
-export function blockName(group: Named): string {
+/** Whether it has a name of its own, and is not called by its kind. */
+export function hasOwnName(group: Named): boolean {
 	const { id, name, blockClass } = group;
-	if (blockClass && name === readerName(blockClass, id)) return kindName(classKey(blockClass));
+	if (blockClass && name === readerName(blockClass, id)) return false;
 	// One that a layout model found, that a person drew, or that a file has no word for.
-	const isNameless =
-		foundWith(group) !== null || name === t('group.name', { n: id.replace('group-', '') });
-	return isNameless ? kindName('') : name;
+	return foundWith(group) === null && name !== t('group.name', { n: id.replace('group-', '') });
 }
+
+/** A block's name without its number, which says where it comes in the reading and is written beside it. */
+export const blockName = (group: Named): string =>
+	hasOwnName(group) ? group.name : kindName(classKey(group.blockClass));

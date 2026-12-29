@@ -232,12 +232,19 @@ function divide(page: ImageDocument, { block, at, instead }: Within): (added: Li
 	};
 }
 
-/** What was read again of a block keeps the name that a person gave it, and the number that a region of lines is called by. */
+/**
+ * What was read again of a block keeps the name that a person gave it, and the number that a region of lines is called by;
+ * and it is of the kind that a person has said, where it is one block still.
+ */
 function takeOver(page: ImageDocument, was: LineGroup, added: LineGroup[], inBox: boolean): void {
 	const [first] = added;
 	if (!first) return;
 	const isNamed = renamed(was, first.id) === was.name;
+	// What came of it as a table has rows, which only a table has.
+	const isOfKind = was.kindByHand && added.length === 1 && !isTable(first);
+	if (isOfKind) Object.assign(first, { blockClass: was.blockClass, kindByHand: true });
 	if (isNamed && (was.blockClass || !first.blockClass)) first.name = was.name;
+	else if (isOfKind) first.name = renamed(was, first.id);
 	// A model ends a block a little inside of what it was shown: with that box it would be smaller each time.
 	if (added.length === 1 && inBox) resize(first, linesOf(page, first), was.rect!);
 }

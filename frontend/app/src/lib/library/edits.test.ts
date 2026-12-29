@@ -913,6 +913,12 @@ describe('the other texts of a page', () => {
 		expect(library.versionsOf(page)[0].seen).toBe(1);
 	});
 
+	it('have the one of which a person has said what a block is, though the same model says the same again', () => {
+		edits.setKind(page, page.groups[0], 'Title');
+		read(page, 'First model', ['line 0', 'line 1', 'line 2'], 2);
+		expect(versions()).toEqual(['First model,']);
+	});
+
 	it('change places with the text of the page where one of them is used, there and back', async () => {
 		read(page, 'Second model', ['two'], 2);
 		edits.write(page, page.lines[0], 'TWO');
@@ -1127,6 +1133,109 @@ describe('a block that is removed', () => {
 		expect(contentOf(page)).toMatchObject({ groups: before.groups });
 		expect(texts(page).toSorted()).toEqual(['line 0', 'line 1', 'line 2']);
 	});
+});
+
+describe('what kind of block it is', () => {
+	const kinds = () => page.groups.map(({ blockClass, name }) => [blockClass, name]);
+
+	it('is what a person says of it, and is taken back and made again', () => {
+		Object.assign(page.groups[0], { name: 'Text 1', blockClass: 'Text' });
+		const before = contentOf(page);
+		expect(edits.setKind(page, page.groups[0], 'Section-header')).toBe(true);
+		// It is called by its kind still.
+		expect(page.groups[0]).toMatchObject({
+			blockClass: 'Section-header',
+			name: 'Section-header 1',
+			kindByHand: true,
+		});
+		const after = contentOf(page);
+		expect(edits.undo(page)).toEqual({ group: 'group-1', line: null });
+		expect(contentOf(page)).toEqual(before);
+		edits.redo(page);
+		expect(contentOf(page)).toEqual(after);
+	});
+
+	it('leaves the name that a person gave it, and takes that of a region that has none', () => {
+		page.groups[1].name = 'Region 2';
+		for (const group of page.groups) edits.setKind(page, group, 'Marginalia');
+		expect(kinds()).toEqual([
+			['Marginalia', 'left'],
+			['Marginalia', 'Marginalia 2'],
+		]);
+	});
+
+	it('is no change where it is of that kind already, however its model writes it', () => {
+		page.groups[0].blockClass = 'Section_Header';
+		expect(edits.setKind(page, page.groups[0], 'Section-header')).toBe(false);
+		expect(edits.canUndo(page)).toBe(false);
+	});
+
+	it('makes lines of the rows of what is no table, with their words, and leaves out the empty ones', () => {
+		const word = (text: string, x: number) => ({ text, bbox: { x, y: 100, w: 90, h: 40 } });
+		const table = { name: 'Table 1', blockClass: 'Table', lineIds: [0, 1, 3, 4] };
+		Object.assign(page.groups[0], table);
+		Object.assign(page.lines[0], {
+			text: 'Forsa\t\t12 tunnor',
+			words: [word('Forsa', 0), word('12', 100), word('tunnor', 200)],
+			edited: true,
+			read: 'Forsa\t21\t\ntunnor',
+		});
+		page.lines.push({ ...line(3, 100), text: '\t' }, { ...line(4, 100), text: 'Hög\t8' });
+		page.lineCounter = 5;
+		const before = contentOf(page);
+		edits.setKind(page, page.groups[0], 'Text');
+		const lines = linesInOrder(page).slice(0, 3);
+		expect(lines.map(({ text, read }) => [text, read])).toEqual([
+			['Forsa 12 tunnor', 'Forsa 21 tunnor'],
+			['line 1', undefined],
+			['Hög 8', undefined],
+		]);
+		expect(lines[0].words?.map(({ bbox }) => bbox.x)).toEqual([0, 100, 200]);
+		// Nothing of what they say was corrected.
+		expect(lines.map(({ edited }) => edited)).toEqual([true, undefined, undefined]);
+		edits.undo(page);
+		expect(contentOf(page)).toEqual({ ...before, lines: expect.arrayContaining(before.lines) });
+	});
+});
+
+describe('a block that has another place in the text', () => {
+	const order = () => page.groups.map(({ id }) => id);
+
+	beforeEach(() => {
+		page.groups.push({ id: 'group-3', name: 'below', lineIds: [], collapsed: false });
+	});
+
+	it('comes so many blocks earlier or later, and is taken back and moved again', () => {
+		expect(edits.move(page, page.groups[0], 1)).toBe(true);
+		expect(order()).toEqual(['group-2', 'group-1', 'group-3']);
+		edits.move(page, page.groups[2], -2);
+		expect(order()).toEqual(['group-3', 'group-2', 'group-1']);
+		expect(edits.undo(page)).toEqual({ group: 'group-3', line: null });
+		expect(edits.undo(page)).toEqual({ group: 'group-1', line: null });
+		expect(order()).toEqual(['group-1', 'group-2', 'group-3']);
+		for (const _ of [1, 2]) edits.redo(page);
+		expect(order()).toEqual(['group-3', 'group-2', 'group-1']);
+	});
+
+	it('goes no further than the first place and the last one', () => {
+		expect(edits.move(page, page.groups[0], -1)).toBe(false);
+		expect(edits.canUndo(page)).toBe(false);
+		edits.move(page, page.groups[1], 9);
+		expect(order()).toEqual(['group-1', 'group-3', 'group-2']);
+		expect(edits.move(page, page.groups[2], 1)).toBe(false);
+	});
+});
+
+it('a line that has another place in its block stays in that, and is taken back', () => {
+	const inBlock = () => page.groups.map(({ lineIds }) => lineIds);
+	expect(edits.moveLine(page, page.lines[1], -1)).toEqual({ group: 'group-1', line: 1 });
+	expect(inBlock()).toEqual([[1, 0], [2]]);
+	expect(edits.moveLine(page, page.lines[1], -1)).toBeNull();
+	expect(edits.moveLine(page, page.lines[2], 1)).toBeNull();
+	expect(edits.undo(page)).toEqual({ group: 'group-1', line: 1 });
+	expect(inBlock()).toEqual([[0, 1], [2]]);
+	// Where it comes says nothing of what it says.
+	expect(page.lines.map(({ edited, checked }) => edited ?? checked)).toEqual(Array(3));
 });
 
 describe('a line that is removed', () => {

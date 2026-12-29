@@ -76,6 +76,7 @@ function opening(): KeptScan {
 	});
 	const taken = { edited: true, read: 'Elskade Systir', takenFrom: 'Nemotron' };
 	Object.assign(first.lines[1], taken);
+	Object.assign(first.groups[0], { blockClass: 'Section-header', kindByHand: true });
 	const right: KeptPage = { ...pageOf(1, ['samt Swåger']), ...halfOf('right', 1000) };
 	right.lines[0].checked = true;
 	return { ...first, right };

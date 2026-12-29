@@ -84,6 +84,21 @@ export const newRow = (
 	...rowOf({ words, checked: areRight(cells) }, cells, false),
 });
 
+/** The row as the line that it is in what is no table: its cells one after the other. An empty one is no line; null. */
+export function asLine(row: Line): Line | null {
+	const inOne = (text: string): string =>
+		text
+			.split(/[\t\n]/)
+			.map((cell) => cell.trim())
+			.filter(Boolean)
+			.join(' ');
+	const text = isRow(row.text) ? inOne(row.text) : row.text;
+	if (!text) return null;
+	if (!row.edited) return { ...row, text };
+	const { read, edited } = readFor(row.read === undefined ? undefined : inOne(row.read), text);
+	return { ...row, text, read, edited, takenFrom: edited ? row.takenFrom : undefined };
+}
+
 /** A line's box where a person has put it, in another place or size; the outline in it goes along. */
 export function movedTo({ polygon, ...from }: BBox, to: Rect): BBox {
 	const outline = polygon?.map(({ x, y }) => ({

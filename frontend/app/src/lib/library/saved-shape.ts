@@ -72,6 +72,7 @@ const group = shape<LineGroup>({
 	rect: maybe(rect),
 	reader: maybe(flag),
 	blockClass: maybe(text),
+	kindByHand: maybe(flag),
 	readId: maybe(text),
 	model: maybe(text),
 	drawn: maybe(flag),
