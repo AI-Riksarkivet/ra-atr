@@ -746,6 +746,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#a-volume-from-another-library" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A volume from another library
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#only-some-of-the-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Only some of the pages
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-long-a-volume-is-kept" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1625,6 +1647,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#a-volume-from-another-library" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A volume from another library
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#only-some-of-the-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Only some of the pages
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-long-a-volume-is-kept" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1750,13 +1794,15 @@
 
 
 <h1 id="open-pages">Open Pages<a class="headerlink" href="#open-pages" title="Permanent link">&para;</a></h1>
-<p>Pages come into ra-atr in five ways:</p>
+<p>Pages come into ra-atr in six ways:</p>
 <ul>
 <li><strong>From your computer.</strong> Drop pictures, a PDF or a folder anywhere in the app. On the start page you can also choose them
   with a button, or paste a copied picture. JPEG, PNG, WebP, TIFF and PDF can be opened.</li>
-<li><strong>From Riksarkivet.</strong> Press <strong>From Riksarkivet</strong> and type a reference code, an image ID such as <code>R0001203</code>, or the address
-  of a page in the archive's image viewer. What you have copied there can be pasted on the start page without pressing
-  anything first.</li>
+<li><strong>From Riksarkivet.</strong> Press <strong>From an archive or library</strong> and type a reference code, an image ID such as <code>R0001203</code>, or
+  the address of a page in the archive's image viewer. What you have copied there can be pasted on the start page without
+  pressing anything first.</li>
+<li><strong>From another library.</strong> The same field takes the address of a volume's IIIF manifest
+  (<a href="#a-volume-from-another-library">below</a>).</li>
 <li><strong>With their transcriptions.</strong> If the folder also holds the text of its pages, they open with it
   (<a href="../import/">Import a transcription</a>).</li>
 <li><strong>A saved volume.</strong> A file that ends with <code>.ra-atr</code> opens as the volume that it was
@@ -1775,6 +1821,54 @@ gives it another one. A damaged picture among the others keeps its place and its
 be shown.</p>
 <p>The start page shows all volumes. <strong>Go on where you were</strong> opens the page that you had open last, and a volume's name leads
 to all of its pages. The path at the top brings you back to the start page from anywhere.</p>
+<h2 id="a-volume-from-another-library">A volume from another library<a class="headerlink" href="#a-volume-from-another-library" title="Permanent link">&para;</a></h2>
+<p>Many libraries, archives and museums publish their scans in a common form that is called <em>IIIF</em> (say "triple-eye-eff"). Each
+volume then has a <em>manifest</em>: a file that lists its pages. With its address, ra-atr opens the volume without your having to
+download any pictures.</p>
+<ol>
+<li>Find the volume on the library's own page, and look for a link that is called <strong>IIIF</strong> or <strong>IIIF manifest</strong>, often beside
+   <strong>Share</strong> or <strong>Download</strong>. Copy its address. Do not open it: it shows only code.</li>
+<li>On the start page, press <strong>From an archive or library</strong>, paste the address, and press <strong>Open</strong>.</li>
+</ol>
+<p>You can try it with a letter on parchment from 1423, at Riksarkivet:</p>
+<div class="highlight"><pre><span></span><code>https://lbiiif.riksarkivet.se/sdhk!20000/manifest
+</code></pre></div>
+<figure>
+<p><a class="glightbox" data-type="image" href="../../images/open-library.webp"><img alt="A page of parchment with six seals hanging from it. Beside &quot;Page 1&quot; at the top a small window is open, with the page's name, its size in pixels, the licence and a link to the manifest" height="680" loading="lazy" src="../../images/open-library.webp" width="1080" /></a></p>
+<figcaption>
+<p>The letter from 1423. The button beside the page's name says where the picture is from</p>
+</figcaption>
+</figure>
+<p>The volume has the title that the library gave it, and its pages have the library's names, such as "f. 12r". Everything else
+works as with your own pages. Only your text is kept on your computer; the pictures are fetched from the library when you
+look at them, so you need to be online.</p>
+<p><strong>What may be done with the pictures</strong> differs between libraries. Press the button with an <em>i</em> beside the name of the
+volume or page: there is the licence, and what the library wants to be named as. If it says nothing, ask the library before
+you publish the pictures.</p>
+<div class="admonition note">
+<p class="admonition-title">If the library does not answer</p>
+<p>Some libraries do not let other web pages fetch their pictures. ra-atr cannot change that, and says so. Download the
+pictures or a PDF from the library's own page instead, and open the files.</p>
+</div>
+<h2 id="only-some-of-the-pages">Only some of the pages<a class="headerlink" href="#only-some-of-the-pages" title="Permanent link">&para;</a></h2>
+<p>A volume can hold many hundred pages, of which you may need ten. When ra-atr has found a volume of more than ten pages, at
+Riksarkivet or at another library, it therefore asks how much of it you want:</p>
+<ul>
+<li><strong>Open all pages</strong> opens the whole volume. Press <span class="keys"><kbd class="key-enter">Enter</kbd></span> for the same.</li>
+<li><strong>Choose pages</strong> shows a small picture of each page. Press those that you want, or write their numbers: <code>12–40, 55</code> is the
+  pages 12 to 40 and page 55.</li>
+<li><strong>Cancel</strong> opens nothing.</li>
+</ul>
+<figure>
+<p><a class="glightbox" data-type="image" href="../../images/choose-pages.webp"><img alt="A volume of 638 pages has been found. In the field &quot;Pages&quot; stands 12–15, 18, and below it these pages are marked in blue among the small pictures. The button says &quot;Open 5 pages&quot;" height="800" loading="lazy" src="../../images/choose-pages.webp" width="1080" /></a></p>
+<figcaption>
+<p>What you write and what you press is the same: the pages in blue are those in the field</p>
+</figcaption>
+</figure>
+<p>The pages keep the numbers that they have in the volume. To add more of them later, open the volume in the same way once
+more: the pages that you have already are marked as open, and their text stays as it is.</p>
+<p>No picture is fetched before you choose. In a volume that is open, the small pictures come as you scroll to them, and a
+whole picture only when you open or read its page.</p>
 <h2 id="how-long-a-volume-is-kept">How long a volume is kept<a class="headerlink" href="#how-long-a-volume-is-kept" title="Permanent link">&para;</a></h2>
 <p>A volume stays in this browser with its text and your corrections until you remove it, and is the same in every window
 that you have ra-atr open in. The menu beside its name says where it is kept. A browser can also clear it by itself:

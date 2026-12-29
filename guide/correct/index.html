@@ -887,6 +887,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-same-mistake-on-many-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The same mistake on many pages
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-the-percentages-say" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1691,6 +1702,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-same-mistake-on-many-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The same mistake on many pages
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-the-percentages-say" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1868,6 +1890,10 @@ to lines that it shows.</p>
 </figure>
 <p>When the rest of the page is right as well, choose <strong>Mark the page as checked</strong> below the text, or press <span class="keys"><kbd class="key-shift">Shift</kbd><span>+</span><kbd class="key-k">K</kbd></span>. The
 page then has a green check mark beside its number, and the gallery says <strong>Checked</strong> there.</p>
+<h2 id="the-same-mistake-on-many-pages">The same mistake on many pages<a class="headerlink" href="#the-same-mistake-on-many-pages" title="Permanent link">&para;</a></h2>
+<p>If the model has misread a name again and again, you can correct it everywhere at once. Search for it, and press
+<strong>Replace…</strong>. You see every place before it is changed: <a href="../volumes/#replace-a-word-in-the-whole-volume">Replace a word in the whole
+volume</a>.</p>
 <h2 id="what-the-percentages-say">What the percentages say<a class="headerlink" href="#what-the-percentages-say" title="Permanent link">&para;</a></h2>
 <p>The words that the model was unsure of are underlined, and a dot marks the lines with such words. The percentages on the
 right say how sure it was, its <strong>confidence</strong>: each line has the average of its words, and the region's row above them
@@ -1893,10 +1919,16 @@ they are read. Now and then it is wrong about the one or the other. You put both
 (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-ellipsis-vertical" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></span>) in the text.</p>
 <p><strong>Kind of region</strong> says what it is. The files that you export follow: in Word, a heading becomes a heading, a caption
 stands in italics, and a note in the margin in smaller letters.</p>
+<p><strong>A note in the margin</strong> is often called plain text by the model. When a page is read, ra-atr therefore looks at where each
+region stands. A small one with words in it, at the side of a broad text, becomes a <strong>Marginal note</strong>. ra-atr leaves it as
+it is when it is not sure: a number, an abbreviation, or a note beside a table or on a page with two columns. If it was
+wrong, give the region another kind in the same way: what you have chosen stays. Pages that were read before ra-atr could do
+this, such as the example pages, keep the kinds that they have until you read them again.</p>
 <figure>
 <p><a class="glightbox" data-type="image" href="../../images/kind.webp"><img alt="A page of a police report with a note in its margin. The menu of that region is open, and beside &quot;Kind of region&quot; a list with sixteen kinds. &quot;Text&quot; is chosen, and the pointer is on &quot;Marginal note&quot;" height="680" loading="lazy" src="../../images/kind.webp" width="1080" /></a></p>
 <figcaption>
-<p>The model took the note in the margin for plain text. <strong>Marginal note</strong> says what it is</p>
+<p>This page was read before ra-atr looked for notes in the margin, and the note is called plain text. <strong>Marginal note</strong> says
+what it is</p>
 </figcaption>
 </figure>
 <p><strong>Earlier in the text</strong> and <strong>Later in the text</strong> move the region by one place. The numbers on the page show the order.
