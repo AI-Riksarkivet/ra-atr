@@ -12,14 +12,42 @@
 /* What a search found in a text, and what two texts do not have alike: the mark of a highlighter, in no other use. */
 :root {
 	--highlight: oklch(0.72 0.15 75);
+	/* The old paper that the start page begins with, and the ink on it. */
+	--paper: linear-gradient(
+		115deg,
+		oklch(0.955 0.024 90),
+		oklch(0.93 0.027 82) 55%,
+		oklch(0.905 0.032 72)
+	);
+	--ink: oklch(0.32 0.075 262 / 0.36);
 }
 
 .dark {
 	--highlight: oklch(0.82 0.15 85);
+	--paper: linear-gradient(115deg, oklch(0.26 0.018 80), oklch(0.23 0.016 70));
+	--ink: oklch(0.86 0.04 85 / 0.22);
 }
 
 @theme inline {
 	--color-highlight: var(--highlight);
+	--color-ink: var(--ink);
+
+	/* Two lines are written, from the left to the right, one after the other. */
+	--animate-written: written 3.2s linear;
+
+	@keyframes written {
+		from {
+			clip-path: polygon(0 0, 0 0, 0 50%, 0 50%, 0 100%, 0 100%);
+		}
+
+		50% {
+			clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%, 0 100%, 0 100%);
+		}
+
+		to {
+			clip-path: polygon(0 0, 100% 0, 100% 50%, 100% 50%, 100% 100%, 0 100%);
+		}
+	}
 }
 
 @layer base {

@@ -4,6 +4,7 @@
 	import * as Alert from '@ui-kit/core/alert';
 	import { Button } from '@ui-kit/core/button';
 	import { Compass } from '@lucide/svelte';
+	import { asset } from '$app/paths';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { EXAMPLES, EXAMPLES_ID } from '#lib/library/examples.ts';
 	import { library } from '#lib/library/library.svelte.ts';
@@ -40,6 +41,13 @@
 				]}
 			>
 				<Handwriting />
+				<img
+					src={asset('lion-letter.svg')}
+					alt=""
+					width="112"
+					height="112"
+					class="relative -mb-3 size-28 [@media(max-height:50rem)]:size-18 [@media(max-height:43rem)]:hidden"
+				/>
 				<h1 class="relative text-center text-2xl font-medium text-balance @4xl:text-3xl">
 					{t('start.question')}
 				</h1>
