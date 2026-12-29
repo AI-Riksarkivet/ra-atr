@@ -13,9 +13,11 @@
 	import { serverCopy } from '#lib/library/server-copy.svelte.ts';
 	import AppShell from '#lib/shell/AppShell.svelte';
 	import { tellLost } from '#lib/shell/lost-files.ts';
-	import { noticeRoom } from '#lib/shell/notice-room.svelte.ts';
+	import { noticePlace, windowOver } from '#lib/shell/notice-room.svelte.ts';
 
 	let { children }: { children: Snippet } = $props();
+
+	const over = $derived(windowOver());
 
 	$effect(() => appearance.start(APPEARANCE));
 	$effect(() => {
@@ -32,7 +34,7 @@
 
 <AppShell>{@render children()}</AppShell>
 <Toaster
-	offset={{ bottom: `calc(2.75rem + ${noticeRoom.taken}px)`, right: '1.5rem' }}
+	offset={noticePlace(over)}
 	containerAriaLabel={t('notices')}
 	closeButtonAriaLabel={t('notices.close')}
 />

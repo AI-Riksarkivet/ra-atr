@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { chosenLine, expect, lines, numbers, openExample, test, theLetter } from './fixtures.ts';
 
 const regions = (page: Page) =>
@@ -43,6 +43,39 @@ for (const [window, opener, role, name, tip] of [
 		await shown.click({ trial: true });
 	});
 }
+
+const meet = async (one: Locator, other: Locator): Promise<boolean> => {
+	const [a, b] = await Promise.all([one.boundingBox(), other.boundingBox()]);
+	if (!a || !b) return false;
+	const beside = a.x + a.width <= b.x || b.x + b.width <= a.x;
+	return !beside && a.y < b.y + b.height && b.y < a.y + a.height;
+};
+
+test('a notice leaves the buttons of a window free', async ({ page }) => {
+	await page.setViewportSize({ width: 1366, height: 768 });
+	await openExample(page, 1);
+	const notice = page.getByRole('region', { name: /^Notices/ }).getByRole('listitem');
+	/** Not pressed: it only waits until it has come to rest and nothing lies over it. */
+	const hasCome = () => notice.click({ trial: true });
+
+	await page.getByRole('button', { name: 'Copy all the text' }).click();
+	await hasCome();
+	await page.getByRole('button', { name: 'Export' }).click();
+	const save = page.getByRole('button', { name: 'Save the file' });
+	await expect(save).toBeVisible();
+	await hasCome();
+	expect(await meet(notice, save)).toBe(false);
+
+	await page.keyboard.press('Escape');
+	await page.getByRole('button', { name: 'Close the notice' }).click();
+	await expect(notice).toBeHidden();
+	await page.getByRole('button', { name: 'Help' }).click();
+	await page.getByRole('menuitem', { name: 'Log' }).click();
+	const log = page.getByRole('dialog', { name: 'Log' });
+	await log.getByRole('button', { name: 'Copy' }).click();
+	await hasCome();
+	expect(await meet(notice, log.getByRole('button', { name: 'Report a problem' }))).toBe(false);
+});
 
 test('each page has its own regions over it, also when it is turned before its picture has come', async ({
 	page,
