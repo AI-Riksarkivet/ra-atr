@@ -25,10 +25,10 @@ A search in the gallery leaves the pages that have the word
 
 ## Search in all volumes
 
-You look for a person and do not know which volume names them. Type the name into the field on the start page, above your
-volumes: ra-atr searches everything that is read, in all of them.
+You look for a person and do not know which volume names them. Press **Search** at the top of the window and type the name:
+ra-atr searches everything that is read, in all of them. The list beside the field searches one volume alone.
 
-![The start page after a search for "Johansson": a list of pages, each with its picture and the lines in which the words are marked](../images/search-all.webp){ width="1080" height="400" loading=lazy }
+![The search for "Johansson": a list of pages, each with its picture and the lines in which the words are marked](../images/search-all.webp){ width="1080" height="400" loading=lazy }
 /// caption
 Each page is shown with its picture and the lines that fit. A click opens the page, with the words marked on it
 ///
@@ -46,8 +46,8 @@ anywhere. Pages that have not been read cannot be found.
 
 ## From page to page
 
-On an open page the other pages stand at the left. The arrows below them turn to the next page and to the one before. To
-jump to another, click on the number between the arrows, or press ++p++, and type the one you want: `212`, or `7 right` for
+On an open page the other pages stand at the left. The arrows in the toolbar over the picture turn to the next page and to
+the one before. To jump to another, click on the number between the arrows, or press ++p++, and type the one you want: `212`, or `7 right` for
 the right half of an opening. An opening that is still one page is cut when you ask for one of its halves.
 
 ## Take a volume along

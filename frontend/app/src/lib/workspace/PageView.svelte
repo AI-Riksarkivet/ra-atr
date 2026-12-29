@@ -353,8 +353,15 @@
 {#snippet strip()}
 	<div class="border-border bg-card flex h-full flex-col overflow-hidden rounded-lg border">
 		<PageStrip {volume} {page} />
-		<Pager {volume} {page} place="strip" />
 	</div>
+{/snippet}
+
+{#snippet beforeZoom()}
+	<!-- A table or a comparison that has the window to itself has it in its bar. -->
+	{#if volume.pages.length > 1 && !comparing.isFull && !largeTable.isOn}
+		<Pager {volume} {page} place="toolbar" />
+		<div class="bg-border mx-0.5 h-4 w-px" aria-hidden="true"></div>
+	{/if}
 {/snippet}
 
 {#snippet besideZoom()}
@@ -364,8 +371,7 @@
 	{/if}
 {/snippet}
 
-<!-- It has the pager where the volume's pages are not to be seen beside it. -->
-{#snippet picture(hasPager = false)}
+{#snippet picture()}
 	<div class="border-border h-full overflow-hidden md:rounded-lg md:border">
 		<!-- It is made anew to measure, or to stop measuring, how fast it draws. -->
 		{#key look.measured}
@@ -394,9 +400,9 @@
 					return library.show(page);
 				}}
 				onshown={() => follow(view.chosen)}
+				{beforeZoom}
 				{besideZoom}
 			>
-				{#if hasPager}<Pager {volume} {page} place="page" />{/if}
 				{#if arrangeable}<ScanOffer {page} />{/if}
 				{#if tool === 'region'}
 					<p
@@ -466,8 +472,8 @@
 				}}
 				wording={{ size: (n) => t('panes.pixels', { n }), shut: t('panes.shut') }}
 			>
-				{#snippet children({ before })}
-					{@render picture(!before && volume.pages.length > 1)}
+				{#snippet children()}
+					{@render picture()}
 				{/snippet}
 			</Panes>
 		</div>

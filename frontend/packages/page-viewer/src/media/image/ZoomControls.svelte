@@ -13,6 +13,7 @@
 		wording,
 		keys = true,
 		class: className,
+		before,
 		children,
 	}: {
 		target: Zoomable;
@@ -21,7 +22,8 @@
 		 *  recording's frame those keys move in time, and the buttons name none. */
 		keys?: boolean;
 		class?: string;
-		/** Buttons of the holder's own, after these. */
+		/** What the holder has of its own before these, and after them. */
+		before?: Snippet;
 		children?: Snippet;
 	} = $props();
 
@@ -32,7 +34,7 @@
 
 <div
 	class={cn(
-		'border-border bg-card/90 text-card-foreground pointer-events-auto absolute right-2 bottom-2 z-10 flex items-center gap-0.5 rounded-lg border p-1 shadow-sm backdrop-blur',
+		'border-border bg-card/90 text-card-foreground pointer-events-auto absolute right-2 bottom-2 z-10 flex max-w-[calc(100%-1rem)] flex-wrap items-center justify-end gap-0.5 rounded-lg border p-1 shadow-sm backdrop-blur',
 		className,
 	)}
 	role="toolbar"
@@ -40,6 +42,7 @@
 	data-testid="zoom-controls"
 	data-over-canvas
 >
+	{@render before?.()}
 	<Button
 		variant="ghost"
 		size="icon-xs"

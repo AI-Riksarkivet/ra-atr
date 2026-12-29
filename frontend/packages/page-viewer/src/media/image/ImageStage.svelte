@@ -71,6 +71,7 @@
 		perfName = 'image stage',
 		perfRebuilds = false,
 		wording,
+		beforeZoom,
 		besideZoom,
 		children,
 	}: {
@@ -113,6 +114,7 @@
 		/** What the stage says. */
 		wording: StageWording;
 		/** Buttons of the holder's own, in the box of the zoom controls. */
+		beforeZoom?: Snippet;
 		besideZoom?: Snippet;
 		/** Drawn over the stage, inside its box. */
 		children?: Snippet;
@@ -366,6 +368,7 @@
 			keys={keyboard}
 			wording={wording.zoom}
 			class={controlsClass}
+			before={beforeZoom}
 			children={besideZoom}
 		/>
 	{/if}

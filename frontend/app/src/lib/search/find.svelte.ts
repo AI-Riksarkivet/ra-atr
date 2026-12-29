@@ -1,4 +1,4 @@
-/** A search through every volume that is open, from the start page: the pages that fit best come first. */
+/** A search through every volume that is open, or one of them: the pages that fit best come first. */
 import {
 	findsIn,
 	foundLines,
@@ -80,6 +80,8 @@ export function amountFound({ query, pages, volumes }: Found): string {
 class Find {
 	/** It stays while the person looks at what was found, and comes back. */
 	query = $state('');
+	/** The volume that alone is searched; null for all of them. */
+	within = $state<string | null>(null);
 	/** Of the last search that came to its end; null where nothing is asked for. */
 	found = $state.raw<Found | null>(null);
 	#last = 0;
@@ -105,7 +107,10 @@ class Find {
 		const question = questionOf(query);
 		const ranking = new Ranking(question);
 		const searched: { page: ImageDocument; volume: Volume }[] = [];
-		for (const volume of library.volumes)
+		const volumes = library.volumes.filter(({ id }) => id === this.within);
+		// The one that was chosen may have been closed.
+		const among = volumes.length > 0 ? volumes : library.volumes;
+		for (const volume of among)
 			for (const page of volume.pages) {
 				if (page.lines.length === 0) continue;
 				if (isExact ? new PageText(page).has(query) : true) {
@@ -139,7 +144,7 @@ class Find {
 		const low = query.toLocaleLowerCase();
 		const isCalledSo = (volume: Volume): boolean =>
 			[titleOf(volume), volume.reference].some((name) => name?.toLocaleLowerCase().includes(low));
-		this.found = { query, pages, volumes: library.volumes.filter(isCalledSo) };
+		this.found = { query, pages, volumes: among.filter(isCalledSo) };
 	}
 }
 

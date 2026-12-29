@@ -7,15 +7,16 @@
 	import { Button } from '@ui-kit/core/button';
 	import { Separator } from '@ui-kit/core/separator';
 	import * as Tooltip from '@ui-kit/core/tooltip';
-	import { Library } from '@lucide/svelte';
+	import { Library, Search } from '@lucide/svelte';
 	import { holdBack } from '#lib/held-key.ts';
 	import { t } from '#lib/i18n.svelte.ts';
+	import { library } from '#lib/library/library.svelte.ts';
 	import { serverCopy } from '#lib/library/server-copy.svelte.ts';
 	import LogSheet from '#lib/log/LogSheet.svelte';
 	import ReportDialog from '#lib/log/ReportDialog.svelte';
 	import { opened } from '#lib/opened.ts';
 	import DropAnywhere from '#lib/start/DropAnywhere.svelte';
-	import { Tips } from '#lib/ui/tips/index.ts';
+	import { Tips, tip } from '#lib/ui/tips/index.ts';
 	import AtWork from './AtWork.svelte';
 	import EngineButton from './EngineButton.svelte';
 	import EngineDialog from './EngineDialog.svelte';
@@ -32,7 +33,7 @@
 
 	let { children }: { children: Snippet } = $props();
 
-	const at = (path: '/' | '/catalogue') =>
+	const at = (path: '/' | '/catalogue' | '/search') =>
 		visited.url.pathname === resolve(path) ? 'page' : undefined;
 </script>
 
@@ -73,6 +74,16 @@
 			{#if opened.volume}<SaveState volume={opened.volume} />{/if}
 			<!-- Below them are the buttons that read and export a volume, which a tip would cover. -->
 			<div class="ml-auto flex shrink-0 items-center gap-1" data-tip-side="left">
+				{#if library.volumes.length > 0}
+					<Button
+						variant="ghost"
+						href={resolve('/search')}
+						aria-current={at('/search')}
+						{...tip(t('search.all'))}
+					>
+						<Search data-icon="inline-start" /><span class="max-md:sr-only">{t('nav.search')}</span>
+					</Button>
+				{/if}
 				{#if serverCopy.on}
 					<!-- The catalogue is searched on this app's own server. -->
 					<Button variant="ghost" href={resolve('/catalogue')} aria-current={at('/catalogue')}>

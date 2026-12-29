@@ -97,6 +97,7 @@
 		onregion,
 		onretry,
 		onshown,
+		beforeZoom,
 		besideZoom,
 		children,
 	}: {
@@ -134,6 +135,7 @@
 		/** The picture of this address is on the stage now. */
 		onshown?: (picture: string) => void;
 		/** Buttons in the box of the zoom controls, after those. */
+		beforeZoom?: Snippet;
 		besideZoom?: Snippet;
 		/** Floats over the stage. */
 		children?: Snippet;
@@ -528,6 +530,7 @@
 				keyboard
 				fitPadding={16}
 				{flat}
+				{beforeZoom}
 				{besideZoom}
 				canPan={() => tool === 'hand'}
 				{onready}

@@ -1,18 +1,18 @@
 import type { Page } from '@playwright/test';
-import { expect, lines, openExample, test } from './fixtures.ts';
+import { expect, lines, openExample, openFiles, scan, test } from './fixtures.ts';
 
 const field = (page: Page) => page.getByRole('searchbox', { name: 'Search in all volumes' });
 const found = (page: Page) => page.locator('[data-found-page]');
+const amount = (page: Page) => page.getByRole('search').getByRole('status');
 
-test('a search on the start page leads to the page that fits best, and back to what was found', async ({
+test('a search through all volumes leads to the page that fits best, and back to what was found', async ({
 	page,
 }) => {
 	await page.goto('/');
-	await expect(field(page)).toBeVisible();
-	await page.keyboard.press('/');
+	await page.getByRole('link', { name: 'Search' }).click();
 	await expect(field(page)).toBeFocused();
 	await page.keyboard.type('Tobias Johanson');
-	await expect(page.getByRole('heading', { name: /^\d pages? in 1 volume/ })).toBeVisible();
+	await expect(amount(page)).toHaveText(/^\d pages? in 1 volume/);
 	await expect(found(page).first()).toContainText('den Tobias Johansson i huset');
 	await expect(found(page).first().locator('mark').first()).toHaveText('Tobias');
 
@@ -24,22 +24,28 @@ test('a search on the start page leads to the page that fits best, and back to w
 	await expect(found(page).first()).toContainText('den Tobias Johansson');
 });
 
-test('what fits nothing is said, and the volumes come back when the field is cleared', async ({
-	page,
-}) => {
-	await page.goto('/');
+test('what fits nothing is said', async ({ page }) => {
+	await page.goto('/search');
 	await field(page).fill('zeppelin');
-	await expect(
-		page.getByRole('heading', { name: 'Nothing in your volumes fits “zeppelin”' }),
-	).toBeVisible();
+	await expect(amount(page)).toHaveText('Nothing in your volumes fits “zeppelin”');
 	await field(page).fill('');
-	await expect(page.getByRole('heading', { name: 'Try one of these' })).toBeVisible();
+	await expect(amount(page)).toBeEmpty();
+});
+
+test('one volume alone can be searched', async ({ page }) => {
+	await openFiles(page, scan('royal-letter'));
+	await page.goto('/search');
+	await field(page).fill('Johansson');
+	await expect(found(page)).not.toHaveCount(0);
+	await page.getByRole('combobox', { name: 'Where to search' }).click();
+	await page.getByRole('option', { name: 'royal-letter.jpg' }).click();
+	await expect(found(page)).toHaveCount(0);
 });
 
 test('what a person has corrected is what is found', async ({ page }) => {
-	await page.goto('/');
+	await page.goto('/search');
 	await field(page).fill('"zeppelinare"');
-	await expect(page.getByRole('heading', { name: /^Nothing/ })).toBeVisible();
+	await expect(amount(page)).toHaveText(/^Nothing/);
 	await openExample(page, 1);
 	await lines(page).nth(1).click();
 	await page.keyboard.press('e');
@@ -47,7 +53,7 @@ test('what a person has corrected is what is found', async ({ page }) => {
 	await page.keyboard.press('End');
 	await page.keyboard.type(' zeppelinare');
 	await page.keyboard.press('Enter');
-	await page.getByRole('link', { name: 'Volumes' }).first().click();
+	await page.getByRole('link', { name: 'Search' }).click();
 	await field(page).fill('zeppelinare');
 	await expect(found(page)).toHaveCount(1);
 	await expect(found(page)).toContainText('zeppelinare');

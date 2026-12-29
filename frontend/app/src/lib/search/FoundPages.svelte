@@ -10,8 +10,8 @@
 	import MarkedText from '#lib/ui/MarkedText.svelte';
 	import { look } from '#lib/workspace/look.svelte.ts';
 	import type { Found } from './find.svelte.ts';
-	import PageFace from './PageFace.svelte';
-	import VolumeCard from './VolumeCard.svelte';
+	import PageFace from '#lib/start/PageFace.svelte';
+	import VolumeCard from '#lib/start/VolumeCard.svelte';
 
 	let { found }: { found: Found } = $props();
 

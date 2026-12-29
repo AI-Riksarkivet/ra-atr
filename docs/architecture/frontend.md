@@ -272,6 +272,7 @@ request without it. So the app's address keeps it (`private-space.ts`), and work
 | `/` | One field to open pictures or an archive volume, and below it the volumes as cards |
 | `/viewer?volume=…` | A volume's pages side by side (`workspace/Gallery.svelte`) |
 | `/viewer?volume=…&page=…` | One page (`workspace/PageView.svelte`): the picture, and the text beside it |
+| `/search` | A search through all volumes, the pages that fit best first |
 | `/catalogue` | The archive's catalogue, where the app runs with the search backend |
 
 - `shell/` is the frame round every page, `start/`, `workspace/` and `catalogue/` hold the parts of the routes above.
@@ -313,7 +314,7 @@ spellings are found by rules (`spelling.ts`), similar words by their letters (`a
 of what the rules found on top was right, but only 7 % of the similar words. So these are shown only when a person asks for
 them.
 
-The search through all volumes (`ranking.ts`, `start/find.svelte.ts`) ranks pages by BM25. It counts parts of words, four
+The search through all volumes (`ranking.ts`, `search/find.svelte.ts`) ranks pages by BM25. It counts parts of words, four
 letters long, after the spelling rules, so that a misread letter costs a word only some of its parts. A page is ranked by its
 best passage of about 60 words, for a long page would else win by its length.
 

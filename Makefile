@@ -60,9 +60,11 @@ deploy:
 	VITE_DISABLE_BACKEND=true bun --cwd=frontend run build
 	@# Everything of the build before this one; the Space's own README stays.
 	find space -mindepth 1 -maxdepth 1 ! -name README.md -exec rm -rf {} +
-	mkdir -p space/viewer
+	mkdir -p space/viewer space/search
 	rsync -a --exclude='models' frontend/app/build/ space/
 	@# A static Space serves only files: /viewer is viewer.html there, and /viewer/ the index of the folder.
+	cp space/index.html space/search/index.html
+	cp space/index.html space/search.html
 	cp space/index.html space/viewer/index.html
 	cp space/index.html space/viewer.html
 	cp space/index.html space/200.html

@@ -17,7 +17,8 @@
 	const volume = $derived(opened.volume);
 	/** A volume of one page is that page. */
 	const page = $derived(volume && volume.pages.length > 1 ? opened.page : undefined);
-	const isIn = (path: '/' | '/catalogue'): boolean => visited.url.pathname === resolve(path);
+	const isIn = (path: '/' | '/catalogue' | '/search'): boolean =>
+		visited.url.pathname === resolve(path);
 </script>
 
 <Breadcrumb.Root label={t('trail.label')} data-trail>
@@ -34,6 +35,12 @@
 				{:else}
 					<Breadcrumb.Link href={resolve('/')} class="py-1">{t('volumes.title')}</Breadcrumb.Link>
 				{/if}
+			</Breadcrumb.Item>
+		{/if}
+		{#if isIn('/search')}
+			<Breadcrumb.Separator class="max-md:hidden" />
+			<Breadcrumb.Item>
+				<Breadcrumb.Page class="font-medium">{t('nav.search')}</Breadcrumb.Page>
 			</Breadcrumb.Item>
 		{/if}
 		{#if volume}

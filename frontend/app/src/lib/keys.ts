@@ -130,8 +130,8 @@ const ALONG_KEYS = {
 	words: { press: ['Shift+ArrowRight'], does: 'keys.along.words' },
 } as const satisfies Record<string, Key>;
 
-/** On the start page. */
-export const START_KEYS = {
+/** On the page that searches all volumes. */
+export const SEARCH_ALL_KEYS = {
 	search: { press: SEARCH, does: 'keys.search.all' },
 } as const satisfies Record<string, Key>;
 
@@ -190,7 +190,7 @@ export const KEY_GROUPS: readonly {
 	{ heading: 'compare', keys: COMPARED },
 	{ heading: 'keys.table', keys: { ...TABLES, ...TABLE_KEYS } },
 	{ heading: 'keys.pages', keys: GALLERY_KEYS },
-	{ heading: 'keys.start', keys: START_KEYS },
+	{ heading: 'nav.search', keys: SEARCH_ALL_KEYS },
 	{ heading: 'keys.everywhere', keys: isTauri() ? { ...EVERYWHERE, ...WINDOW_KEYS } : EVERYWHERE },
 ];
 

@@ -30,7 +30,7 @@ But for RA-169, nothing under [Later](#later) has been begun, and none of the th
 
 **Finished lately** (26 to 29 December):
 
-- The start page searches all volumes by words (RA-139). The pages that fit best come first, each with the lines that fit,
+- **Search** goes through all volumes by words (RA-139). The pages that fit best come first, each with the lines that fit,
   and old spellings and misread letters are allowed for.
 - Words are tagged as a person, a place, a date or a kind of one's own (RA-172). A list has everybody who is named in a
   volume and leads to each, and TEI, PAGE XML, Excel, CSV and JSON hold the tags.
@@ -124,7 +124,7 @@ back.
 **Why:** The search through all volumes goes by words. Whoever looks for *theft* does not find the page about a stolen
 horse.
 
-**How:** a switch beside the search on the start page, off until a person turns it on. EmbeddingGemma 2 runs in the
+**How:** a switch beside the field on the search page, off until a person turns it on. EmbeddingGemma 2 runs in the
 browser, after a download of about 206 MB. The two lists are merged into one. Measured on 1,421 passages of old Swedish
 with 42 questions in today's words: the right one was among the first ten for 25 by meaning alone, and for 30 by both. On
 four threads of a processor, about 96,000 words took two minutes to make ready.
