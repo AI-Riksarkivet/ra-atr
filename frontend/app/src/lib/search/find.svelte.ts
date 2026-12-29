@@ -144,8 +144,7 @@ export function amountFound({ query, pages, volumes }: Found): string {
 class Find {
 	/** It stays while the person looks at what was found, and comes back. */
 	query = $state('');
-	/** The volume that alone is searched; null for all of them. */
-	within = $state<string | null>(null);
+	#within = $state<string | null>(null);
 	/** What of the pages alone is searched. */
 	only = $state.raw<Only>(EVERYTHING);
 	/** The filter stands open. */
@@ -160,6 +159,14 @@ class Find {
 	isLong = $state(false);
 	#last = 0;
 
+	/** The volume that alone is searched; null for all of them, also once it has been closed. */
+	get within(): string | null {
+		return library.volume(this.#within ?? '')?.id ?? null;
+	}
+	set within(id: string | null) {
+		this.#within = id;
+	}
+
 	/** How many things the filter asks for. */
 	get asked(): number {
 		const { kinds, states, tags } = this.only;
@@ -172,10 +179,10 @@ class Find {
 		this.within = null;
 	}
 
-	/** The volumes that are searched. The one that was chosen may have been closed. */
+	/** The volumes that are searched. */
 	get #among(): readonly Volume[] {
-		const chosen = library.volumes.filter(({ id }) => id === this.within);
-		return chosen.length > 0 ? chosen : library.volumes;
+		const chosen = library.volume(this.within ?? '');
+		return chosen ? [chosen] : library.volumes;
 	}
 
 	/** Says after each piece of work whether the one that began it is still wanted, once the window had its turn. */

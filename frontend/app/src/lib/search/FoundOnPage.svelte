@@ -18,7 +18,14 @@
 	import { look, stageWording } from '#lib/workspace/look.svelte.ts';
 	import type { FoundPage } from './find.svelte.ts';
 
-	let { found }: { found: FoundPage } = $props();
+	let {
+		found,
+		onclose,
+	}: {
+		found: FoundPage;
+		/** Where the page can be put away. */
+		onclose?: () => void;
+	} = $props();
 
 	const { page, volume, finds, words } = $derived(found);
 	const focus = new PageFocus();
@@ -34,14 +41,17 @@
 		});
 	});
 
+	const best = $derived(found.lines()[0]);
 	/** To the line that fits best, large enough to read. */
 	function toBest(): void {
-		const line = found.lines()[0]?.id;
+		const line = best?.id;
 		const group = page.groups.find(({ lineIds }) => line !== undefined && lineIds.includes(line));
 		if (group && line !== undefined) stage?.follow({ group: group.id, line });
 	}
+	/** The same place, found again, does not take the person back to it. */
+	const place = $derived(JSON.stringify([page.id, words, best?.id, best?.ranges]));
 	$effect(() => {
-		void found;
+		void place;
 		untrack(toBest);
 	});
 
@@ -63,6 +73,11 @@
 		<Button size="sm" class="ml-auto" onclick={open} data-action="open-found"
 			>{t('search.all.open')}<ArrowRight class="size-4" /></Button
 		>
+		{#if onclose}
+			<Button variant="secondary" size="sm" onclick={onclose} data-action="replace-hide"
+				>{t('replace.hide')}</Button
+			>
+		{/if}
 	</header>
 	<div class="border-border min-h-0 flex-1 overflow-hidden rounded-lg border">
 		<PageStage

@@ -52,7 +52,11 @@ it('says how much was replaced, with the way back from all of it', () => {
 	replace('zing', 'zink');
 	const [what, { action }] = toast.mock.calls[0];
 	expect(what).toBe('Replaced in 2 places on 2 pages');
+	const focus = vi.fn();
+	vi.stubGlobal('document', { querySelector: () => ({ focus }) });
 	action!.onClick();
+	vi.unstubAllGlobals();
+	expect(focus).toHaveBeenCalled();
 	expect(texts()).toEqual(['zing', 'zing']);
 	expect(toast.mock.calls[1][0]).toBe('Taken back in 2 places on 2 pages');
 	expect(toast.mock.calls[1][1].action).toBeUndefined();

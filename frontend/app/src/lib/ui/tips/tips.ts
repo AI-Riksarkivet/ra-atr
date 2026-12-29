@@ -71,18 +71,18 @@ export const SAY = 'tip';
 
 /**
  * What may have something to say: whatever can be pressed, a divider, and a text that can be cut off. `data-tip="none"`
- * is for a link that shows what it goes to: a tip would only be in the way of the picture.
+ * is for what shows already what its tip would say, such as a link with the picture that it goes to.
  */
-const SPEAKING = [
+const SPEAKING = `:is(${[
 	'[aria-description]',
 	'[aria-keyshortcuts]',
 	'button',
-	'a[href]:not([data-tip=none])',
+	'a[href]',
 	'label',
 	'input:is([type=checkbox], [type=radio])',
 	'[role=separator][aria-label]',
 	'.truncate',
-].join();
+].join()}):not([data-tip=none])`;
 /** What the keyboard can stand on with a text in it that is cut off. */
 const HOLDING = 'a, button, [role=treeitem]';
 

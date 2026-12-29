@@ -15,7 +15,6 @@
 	import { opened } from '#lib/opened.ts';
 	import ImportDialog from '#lib/transcriptions/ImportDialog.svelte';
 	import ExportDialog from '#lib/workspace/ExportDialog.svelte';
-	import ReplaceDialog from '#lib/workspace/ReplaceDialog.svelte';
 	import TagsDialog from '#lib/workspace/TagsDialog.svelte';
 	import { volumeActions as actions } from './volume-actions.svelte.ts';
 	import { saveVolume } from './volume-files.svelte.ts';
@@ -60,11 +59,6 @@
 	<AccuracyDialog bind:open={() => actions.asking === 'accuracy', () => actions.done()} {volume} />
 	<ExportDialog bind:open={() => actions.asking === 'export', () => actions.done()} {volume} />
 	<TagsDialog bind:open={() => actions.asking === 'tags', () => actions.done()} {volume} />
-	<ReplaceDialog
-		bind:open={() => actions.asking === 'replace', () => actions.done()}
-		{volume}
-		query={actions.sought}
-	/>
 {/if}
 
 <AlertDialog.Root bind:open={() => actions.asking === 'remove', () => actions.done()}>

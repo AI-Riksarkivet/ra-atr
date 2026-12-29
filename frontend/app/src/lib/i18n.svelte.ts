@@ -2287,15 +2287,6 @@ const translations = {
 
 	// A word replaced in the whole volume
 	replace: { en: 'Replace', sv: 'Ersätt' },
-	'replace.title': {
-		en: 'Replace “{query}” in the whole volume',
-		sv: 'Ersätt ”{query}” i hela volymen',
-	},
-	'replace.within': { en: '{written} in a longer word', sv: '{written} i ett längre ord' },
-	'replace.picked': {
-		en: 'To begin with, whole words are chosen that are spelled as you typed them, but not in lines that you have marked as right.',
-		sv: 'Från början är hela ord valda som är stavade som du skrev dem, men inte på rader som du har markerat som rätt.',
-	},
 	'replace.open': { en: 'Replace…', sv: 'Ersätt…' },
 	'replace.open.how': {
 		en: 'Put another word in place of what the search has found, in the whole volume. You see each place first.',

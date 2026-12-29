@@ -321,8 +321,13 @@ them.
 
 To replace what was found (`workspace/replacing.ts`), more has to be known than where it stands: whether it is a whole word,
 and whether it goes over the end of a line (`PageText.words`). At most 2,000 places are listed at once, as nobody looks
-through more. In a volume of 1,000 pages with 40,000 lines, 2,000 places were found in 0.14 seconds, replaced in 0.18, and
-taken back in 0.07.
+through more. In a volume of 1,000 pages with 40,000 lines, 2,000 places were found in 0.14 seconds and
+replaced in 0.18. With the page that shows them it takes about 2 seconds, and so does taking them back: a page is given its
+lines all at once (`edits.replace`), for one after the other took 11.
+
+It is done on the search page (`search/ReplacePlaces.svelte`). Each place shows the word in the handwriting
+(`search/crops.ts`): the scan is opened once for all places on a page, only when the person scrolls near that page, and one
+page after the other. What is kept is a small JPEG for each word.
 
 The search through all volumes (`ranking.ts`, `search/find.svelte.ts`) ranks pages by BM25. It counts parts of words, four
 letters long, after the spelling rules, so that a misread letter costs a word only some of its parts. A page is ranked by its

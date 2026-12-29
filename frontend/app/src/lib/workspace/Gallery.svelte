@@ -1,22 +1,25 @@
 <script lang="ts">
 	// A volume's pages side by side: what was read on each, which are left, and where a word was found. Pages picked
 	// here are read or exported together.
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { volumePath } from '#lib/addresses.ts';
 	import { flushSync, tick, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { Button } from '@ui-kit/core/button';
 	import * as Empty from '@ui-kit/core/empty';
 	import { SearchInput } from '@ui-kit/core/search-input';
 	import { StateStrip } from '@ui-kit/core/state-strip';
-	import { Download, Redo2, ScanText, Square, Undo2 } from '@lucide/svelte';
+	import { Download, ScanText, Square } from '@lucide/svelte';
 	import { amountOf, partOf } from '#lib/amounts.ts';
 	import type { Outcome } from '#lib/engine/outcome.svelte.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { GALLERY_KEYS, isCovered, keyIn, keyOf, takesKeys } from '#lib/keys.ts';
+	import { GALLERY_KEYS, isCovered, keyIn, takesKeys } from '#lib/keys.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
 	import { scanName, titleOf, type Volume } from '#lib/library/library.svelte.ts';
 	import { opened } from '#lib/opened.ts';
-	import { volumeActions } from '#lib/shell/volume-actions.svelte.ts';
+	import { replace as replacing } from '#lib/search/replace.svelte.ts';
 	import { byScan, tellShape, usualShape } from '#lib/scans/pages.ts';
 	import { scans } from '#lib/scans/scans.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
@@ -39,7 +42,9 @@
 	import ScansMenu from './ScansMenu.svelte';
 	import ScanTile from './ScanTile.svelte';
 	import SimilarWords from './SimilarWords.svelte';
+	import { ALL_TEXT } from './text-filter.ts';
 	import TextRanges from './TextRanges.svelte';
+	import TurnBack from './TurnBack.svelte';
 
 	let { volume }: { volume: Volume } = $props();
 
@@ -116,6 +121,21 @@
 	/** A word that was replaced on several pages is taken back here as well, and replaced again. */
 	const back = $derived(edits.togetherIn(volume.id, 'undo'));
 	const forth = $derived(edits.togetherIn(volume.id, 'redo'));
+
+	/** On the pages that the filter leaves, and there in regions of the kinds that it names. */
+	function replace(): void {
+		if (!finds) return;
+		const isNarrowed =
+			gallery.show.length > 0 || Object.values(gallery.ranges).some((range) => !isOpen(range));
+		replacing.begin(
+			wanted,
+			volume,
+			{ path: volumePath(volume.id), page: null },
+			{ ...ALL_TEXT, kinds: gallery.kinds },
+			isNarrowed ? new Set(pages.map(({ id }) => id)) : null,
+		);
+		void goto(resolve('/search'));
+	}
 
 	/** Those that its range lets through. Unless it is set, what it is about is not worked out for the whole volume. */
 	function within(what: 'certainty' | 'length', facts: PageFacts[]): PageFacts[] {
@@ -383,7 +403,7 @@
 				size="sm"
 				aria-disabled={!finds}
 				{...tip(t(finds ? 'replace.open.how' : 'replace.open.none'))}
-				onclick={() => finds && volumeActions.replace(wanted, volume)}
+				onclick={replace}
 				data-action="replace-open">{t('replace.open')}</Button
 			>
 			<FilterButton
@@ -432,30 +452,7 @@
 						chosen.length === 0 && 'shrink-0',
 					]}
 				>
-					{#if back || forth}
-						<div class="flex">
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								aria-label={t('undo')}
-								aria-keyshortcuts={keyOf(GALLERY_KEYS.undo)}
-								aria-disabled={!back}
-								{...tip(t('replace.undo.about'))}
-								onclick={() => turn('undo')}
-								data-action="undo"><Undo2 /></Button
-							>
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								aria-label={t('redo')}
-								aria-keyshortcuts={keyOf(GALLERY_KEYS.redo)}
-								aria-disabled={!forth}
-								{...tip(t('replace.redo.about'))}
-								onclick={() => turn('redo')}
-								data-action="redo"><Redo2 /></Button
-							>
-						</div>
-					{/if}
+					<TurnBack canUndo={!!back} canRedo={!!forth} onturn={turn} />
 					<GalleryLook
 						now={layout.columns}
 						choices={choicesFor(view)}

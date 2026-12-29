@@ -29,39 +29,45 @@ A model often makes the same mistake again and again, in a name for example. You
 itself:
 
 1. Type the word into the search above the pages, as the model wrote it: `Johanson`.
-2. Press **Replace…** beside the search. A window lists every place, page by page, with its whole line.
-3. Write under **Replace with** what is to stand there: `Johansson`. Each chosen line now shows the old word struck out,
-   and the new one in blue beside it.
-4. Look through the list. Take the tick away where the word is right as it is.
-5. Press **Replace 12 places**. The button always says how many, and nothing else is changed.
+2. Press **Replace…** beside the search. The search page opens with every place of the word. Each
+   shows the word **in the handwriting**, with a blue frame round it, and the line that was read below.
+3. Write in the field on the left what is to stand there: `Johansson`. Each selected line now shows the old word struck
+   out, and the new one in blue beside it.
+4. Look through the places. Press one to take its tick away, where the word is right as it is. If you are in doubt, press
+   **Show on page**: the whole page opens beside the places, with the word marked. With the keyboard, the arrow keys go
+   from place to place, and ++space++ ticks one or takes the tick away.
+5. Press **Replace 12 selected**. The button always says how many, and nothing else is changed.
 
-![A window with the title "Replace zink in the whole volume". Seven lines are listed under two pages. In three of them a tick stands, the old word is struck out, and "zinc" stands beside it in blue. The button says "Replace 3 places"](../images/replace.webp){ width="1080" height="680" loading=lazy }
+![The search page with "Replace in Examples" on the left, where "zinc" is written. Beside it stand seven strips of handwriting, each with a blue frame round the word that was found, and the line below. In three of them there is a tick, the old word is struck out, and "zinc" stands beside it in blue. The button says "Replace 3 selected"](../images/replace.webp){ width="1080" height="680" loading=lazy }
 /// caption
 Every place is shown before anything is changed. Only the lines with a tick will be
 ///
 
-**Undo**, in the notice or above the pages, takes all of it back at once, on every page. So does ++ctrl+z++.
+**Undo**, in the notice, on the left or above the pages, takes all of it back at once, on every page. So does ++ctrl+z++.
 
-![The pages of the volume again, now with the new word in the lines below them. A notice says "Replaced in 3 places on 2 pages", with the button "Undo"](../images/replace-done.webp){ width="1080" height="680" loading=lazy }
+![The same places after the word was replaced: only the places without a tick are left. A notice says "Replaced in 3 places on 2 pages", with the button "Undo"](../images/replace-done.webp){ width="1080" height="680" loading=lazy }
 /// caption
-Afterwards a notice says what was done. The two arrows above the pages go back and forward as well
+Afterwards a notice says what was done. The two arrows on the left go back and forward as well
 ///
 
-**What is chosen to begin with.** The search finds more than the very word: old spellings, similar words, and longer words
-that contain it. So only whole words that are spelled as you typed them have a tick at first. The boxes above the list pick
-all places that are written in the same way, or let go of them, and **All places** picks everything. At the bottom it says
-how many are chosen, or that none is.
+**What is selected to begin with.** The search finds more than the very word: old spellings, similar words, and longer words
+that contain it. So only whole words that are spelled as you typed them have a tick at first. With the boxes on
+the left you select many at once, or let go of them: **Exact word**, **Other spellings**, **Inside longer words** (a search
+for `och` also finds the letters *ok* in *bok*), or **All places**. Point at a box to see some of the words it stands for.
+Below them it says how many are selected, or that none is.
 
 Some more things to know:
 
 - **Only the marked letters are changed.** If you search for `Johanson` and choose *Johansons* too, it becomes
   *Johanssons*.
+- **Match case** lists only the places with the same capitals as in your search. Tick it to change the name *Berg* and
+  leave *berg*, a hill, alone.
 - **Capitals follow the place.** If you search for `zing` in small letters, *Zing* becomes *Zink* and *ZING* becomes
   *ZINK*. If you type a capital in the search, the new word stands there just as you write it.
-- **Lines that you have marked as right** are in the list, but without a tick. It is for you to say that they change.
-- **A word that is cut over two lines is left alone**, and so is one that stands in two cells of a table. The list says so,
-  and **Show on its page** leads there, so that you can correct it by hand.
-- **A page that is being read is left out**, and the window says which. Replace the word there when it is done.
+- **Lines that you have marked as right** are shown, but without a tick. It is for you to say that they change.
+- **A word that is cut over two lines is left alone**, and so is one that stands in two cells of a table. It says so there.
+  Press **Show on page** and then **Open the page** to correct it by hand.
+- **A page that is being read is left out**, and it says which on the left. Replace the word there when it is done.
 - **[Tags](tags.md) stay on their words**, also when the new word is longer or shorter.
 - **The other words of the line stay in doubt** if the model was unsure of them. ++k++ still leads to them.
 
@@ -70,11 +76,18 @@ ra-atr says so. Undo on that page then goes back step by step. A page that you h
 keeps the new word as well, and there you have to correct it by hand. As with every change, the way back is there until
 you close ra-atr or load it anew.
 
-On an open page, **Replace…** stands below what the search has found. It goes for the whole volume there, too.
+**Replace…** goes by your filter. If you have narrowed the text down to marginal notes, or to unsure lines, only the places
+there are listed. You see it under **Filter** on the search page, and can change it there. Some filters are only above the
+pages or on a page, such as how long a line is. Then there is a tick at **Only where the filter that you came with shows
+it**: take it away to see every place.
+
+On an open page, **Replace…** stands beside the search, too. It goes for the whole volume, and begins at that page.
+On the search page itself, press **Replace** beside the search. It goes for one volume at a time, which you choose under
+**Filter**.
 
 ## Search in all volumes
 
-You look for a person and do not know which volume names them. Press **Search** at the top of the window and type the name:
+You look for a person and do not know which volume names them. Press **Search in all volumes** at the top of the window and type the name:
 ra-atr searches everything that is read, in all of them.
 
 ![The search for "Johansson smedja": at the left a list of pages with the lines that fit, at the right the picture of one of them, on which both words are marked](../images/search-all.webp){ width="1080" height="680" loading=lazy }
@@ -90,7 +103,7 @@ page** leads to it, with its whole text and all tools; so does a double click.
 | What you choose | What is searched | An example |
 | --- | --- | --- |
 | **All volumes**, or one of them | Only that volume | You know that it is in the court book of 1874 |
-| A kind of region, such as **Table** | Only regions of that kind, where there are several | You look for a sum, and it stands in a table |
+| **Search only in**: **Text**, **Table**, **Marginal note**, or another kind of region | Only regions of that kind. The number says how many there are; a kind that you have none of is dimmed | You look for a sum, and it stands in a table |
 | **Unsure** | Only lines with words that the model was unsure of | You want to check how a name was read wherever it is in doubt |
 | **Corrected** | Only lines that you have changed | You look for something that you wrote yourself |
 | **Person**, **Place**, **Date**, or a kind of tag of your own | Only lines in which words are [tagged](tags.md) so | You look for *Berg* as a surname, not as a hill |

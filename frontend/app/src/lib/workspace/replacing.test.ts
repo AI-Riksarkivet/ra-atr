@@ -5,14 +5,17 @@ import { library, type Volume } from '#lib/library/library.svelte.ts';
 import type { Line } from '#lib/types.ts';
 import {
 	formsOf,
+	hasCaseOf,
 	isMeant,
 	placesOf,
+	placesWithin,
 	replacementsFor,
 	typedAs,
 	whyNot,
 	writtenIn,
 	type Place,
 } from './replacing.ts';
+import { ALL_TEXT, type TextFilter } from './text-filter.ts';
 
 let volume: Volume;
 
@@ -49,6 +52,20 @@ beforeEach(() => {
 });
 
 describe('the places of a word in a volume', () => {
+	it('are only those that the filter lets through', () => {
+		write(['silver', { text: 'silver', edited: true }], ['silver']);
+		volume.pages[1]!.groups = [{ ...volume.pages[1]!.groups[0]!, blockClass: 'marginalia' }];
+		const within = (only: Partial<TextFilter>) =>
+			placesWithin(find('silver'), { ...ALL_TEXT, ...only }).map(({ page, line }) => [
+				page.pageNumber,
+				line,
+			]);
+		expect(within({})).toHaveLength(3);
+		expect(within({ kinds: ['marginalia'] })).toEqual([[2, 0]]);
+		expect(within({ states: ['corrected'] })).toEqual([[1, 1]]);
+		expect(within({ kinds: ['marginalia'], states: ['corrected'] })).toEqual([]);
+	});
+
 	it('are told one by one, with what each is written as', () => {
 		write(['en zing', 'zing och Zing'], [], ['zink zing']);
 		expect(
@@ -100,20 +117,35 @@ describe('the places of a word in a volume', () => {
 		expect(now[1]).toBe(before[1]);
 	});
 
-	it('are together by how they are written, what is meant first', () => {
+	it('are together by how near they come to what was typed, each with what stands there', () => {
 		write(['qwarn qwarn kvarnen', 'Kvarn kvarn kvarn']);
 		expect(
-			formsOf(find('kvarn')).map(({ written, isWhole, places }) => [
-				written,
-				isWhole,
-				places.length,
-			]),
+			formsOf(find('kvarn')).map(({ how, places, such }) => [how, places.length, such]),
 		).toEqual([
-			['kvarn', true, 2],
-			['Kvarn', true, 1],
-			['kvarn', false, 1],
-			['qwarn', true, 2],
+			['word', 3, ['Kvarn', 'kvarn']],
+			['spelling', 2, ['qwarn']],
+			['within', 1, ['kvarnen']],
 		]);
+	});
+});
+
+describe('the capitals of a place', () => {
+	const those = (query: string) =>
+		find(query)
+			.filter((place) => hasCaseOf(place, query))
+			.map(({ written }) => written);
+
+	it('are those of the search, or not', () => {
+		write(['Berg berg BERG']);
+		expect(find('Berg')).toHaveLength(3);
+		expect(those('Berg')).toEqual(['Berg']);
+		expect(those('berg')).toEqual(['berg']);
+		expect(those('BERG')).toEqual(['BERG']);
+	});
+
+	it('are told in other spellings by how the word begins', () => {
+		write(['Wexiö wexiö WEXIÖ Växjö']);
+		expect(those('Växjö')).toEqual(['Wexiö', 'Växjö']);
 	});
 });
 

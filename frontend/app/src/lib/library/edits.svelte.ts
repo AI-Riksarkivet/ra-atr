@@ -23,6 +23,7 @@ import { hasOwnName } from '#lib/block-names.ts';
 import { resize } from '#lib/engine/regions.ts';
 import { keep, recall, recallJson } from '#lib/kept.ts';
 import { readerName, removeGroups } from '#lib/reader-document.ts';
+import { note } from '#lib/log/note.ts';
 import type { ImageDocument, Line, LineGroup, TextVersion } from '#lib/types.ts';
 import { asLine, builtWith, canBeRight, movedTo, newRow, writtenFor } from './changed-lines.ts';
 import { contentOf, putBack, type Content } from './content.ts';
@@ -203,10 +204,11 @@ function replacing(
 	const put =
 		(states: typeof before) =>
 		(on: Content): Changed | null => {
-			for (const line of on.lines) {
+			// All at once: whatever shows a line is told of each single change, and a volume has thousands of them.
+			on.lines = on.lines.map((line) => {
 				const state = states.get(line.id);
-				if (state) Object.assign(line, plain(state));
-			}
+				return state ? { ...plain(line), ...plain(state) } : line;
+			});
 			const group = on.groups.find(({ lineIds }) => lineIds.includes(first));
 			return group ? { group: group.id, line: first } : null;
 		};
@@ -306,6 +308,7 @@ class Edits {
 	 * than the person has seen is left alone, and so is a page that is being read.
 	 */
 	replace(volumeId: string, all: readonly Replacement[]): void {
+		const began = performance.now();
 		const byPage = Map.groupBy(all, ({ page }) => page);
 		const steps = new Map<ImageDocument, Step & { places: number }>();
 		for (const [page, own] of byPage) {
@@ -324,6 +327,15 @@ class Edits {
 			this.#together = [...this.#together, together].slice(-KEPT);
 			void library.keepNow();
 		}
+		// Neither the word nor what stands there now.
+		note('info', 'volume.replace', 'A word was replaced in a volume', {
+			facts: {
+				outcome: places === asked ? 'replaced' : places > 0 ? 'incomplete' : 'nothing',
+				places,
+				pages: steps.size,
+			},
+			took: performance.now() - began,
+		});
 		this.ontogether?.({
 			how: 'made',
 			of: together,

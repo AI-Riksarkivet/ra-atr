@@ -2,6 +2,9 @@
 	// What was read on the open page, beside it: its blocks in reading order with their lines, as a tree, or running text;
 	// and the way through it, from one find of a search or one doubt of the model's to the next. What is pointed at here
 	// is lit on the page, and the other way round, through the view's `focus`.
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { pagePath } from '#lib/addresses.ts';
 	import { tick, untrack } from 'svelte';
 	import { Button } from '@ui-kit/core/button';
 	import * as Empty from '@ui-kit/core/empty';
@@ -33,7 +36,7 @@
 	import type { Volume } from '#lib/library/library.svelte.ts';
 	import { hasPlaces } from '#lib/transcriptions/content.ts';
 	import type { Line, LineGroup, Rect } from '#lib/types.ts';
-	import { volumeActions } from '#lib/shell/volume-actions.svelte.ts';
+	import { replace as replacing } from '#lib/search/replace.svelte.ts';
 	import { Along } from '#lib/ui/along.ts';
 	import { beginAtTop } from '#lib/ui/from-top.svelte.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
@@ -235,7 +238,9 @@
 
 	function replace(): void {
 		view.edit(null);
-		volumeActions.replace(sought, volume);
+		const from = { path: pagePath(page), page: page.id };
+		replacing.begin(sought, volume, from, look.only);
+		void goto(resolve('/search'));
 	}
 
 	let list = $state<HTMLElement>();

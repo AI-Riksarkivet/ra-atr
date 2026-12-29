@@ -1,5 +1,8 @@
 <script lang="ts">
 	// A search through every volume that is open here: the pages that fit best come first.
+	import { untrack } from 'svelte';
+	import { Replace as ReplaceIcon } from '@lucide/svelte';
+	import { Button } from '@ui-kit/core/button';
 	import { SearchInput } from '@ui-kit/core/search-input';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyIn, SEARCH_ALL_KEYS, takesKeys } from '#lib/keys.ts';
@@ -8,7 +11,12 @@
 	import FindFilter from '#lib/search/FindFilter.svelte';
 	import FoundOnPage from '#lib/search/FoundOnPage.svelte';
 	import FoundPages from '#lib/search/FoundPages.svelte';
+	import { replace } from '#lib/search/replace.svelte.ts';
+	import ReplacePlaces from '#lib/search/ReplacePlaces.svelte';
 	import PageTitle from '#lib/shell/PageTitle.svelte';
+	import { opened } from '#lib/opened.ts';
+	import { CHOSEN } from '#lib/ui/chosen.ts';
+	import { tip } from '#lib/ui/tips/index.ts';
 	import FilterButton from '#lib/workspace/FilterButton.svelte';
 
 	/** Not at every letter of a word that is typed fast, in milliseconds. */
@@ -22,13 +30,34 @@
 		find.found?.pages.find(({ page }) => page.id === find.chosen) ?? find.found?.pages[0],
 	);
 
-	$effect(() => field?.focus());
+	/** The volume that a word is replaced in. */
+	const volume = $derived(replace.isOpen ? library.volume(find.within ?? '') : undefined);
+	$effect(() => {
+		// It was closed: replacing ends with it, and does not begin by itself in the next one that is chosen.
+		if (replace.isOpen && !volume) replace.close();
+	});
+
+	function turnReplace(): void {
+		if (volume) return replace.close();
+		const [latest] = opened.latestFirst(library.volumes);
+		const its = library.volume(find.within ?? '') ?? chosen?.volume ?? latest;
+		if (!its) return;
+		replace.open(its);
+		if (find.query.trim() === '') field?.focus();
+	}
+
+	$effect(() => {
+		// What is to stand there instead is typed first.
+		if (untrack(() => !replace.isOpen || find.query.trim() === '')) field?.focus();
+	});
 	$effect(() => {
 		// Asked again when a volume comes or goes, too.
 		const wait = find.query.trim() === '' || library.volumes.length === 0 ? 0 : PAUSE;
 		void find.within;
 		void find.only;
-		const timer = setTimeout(() => void find.look(), wait);
+		// While a word is replaced its places are looked for there, and here only what the filter can offer.
+		const work = volume ? () => find.prepare() : () => find.look();
+		const timer = setTimeout(() => void work(), wait);
 		return () => clearTimeout(timer);
 	});
 
@@ -52,26 +81,41 @@
 		<SearchInput
 			bind:ref={field}
 			bind:value={find.query}
-			label={t('search.all')}
+			label={t(volume ? 'replace.search' : 'search.all')}
 			clearLabel={t('search.clear')}
 			class="w-96"
 			data-search-all
 		/>
+		<Button
+			variant="ghost"
+			size="sm"
+			class={volume ? CHOSEN : ''}
+			aria-expanded={volume !== undefined}
+			{...tip(t('replace.open.how'))}
+			onclick={turnReplace}
+			data-action="replace-open"><ReplaceIcon data-icon="inline-start" />{t('replace')}</Button
+		>
 		<FilterButton
 			bind:open={find.filterOpen}
 			controls={filterId}
-			asked={find.asked}
-			onclear={() => find.clearFilter()}
+			asked={find.asked - (volume ? 1 : 0)}
+			onclear={() => {
+				const kept = volume?.id ?? null;
+				find.clearFilter();
+				find.within = kept;
+			}}
 		/>
 		<p class="text-muted-foreground ml-1 min-w-0 truncate text-sm" role="status">
-			{#if find.isLong}{t('search.all.looking')}{:else if find.found}{amountFound(
+			{#if volume}{:else if find.isLong}{t('search.all.looking')}{:else if find.found}{amountFound(
 					find.found,
 				)}{/if}
 		</p>
 	</div>
-	{#if find.filterOpen}<FindFilter id={filterId} />{/if}
+	{#if find.filterOpen}<FindFilter id={filterId} one={volume !== undefined} />{/if}
 	<div class="flex min-h-0 w-full flex-1">
-		{#if find.found}
+		{#if volume}
+			{#key volume.id}<ReplacePlaces {volume} />{/key}
+		{:else if find.found}
 			<div class="w-[26rem] shrink-0 overflow-y-auto p-3">
 				{#key find.found}
 					<FoundPages
