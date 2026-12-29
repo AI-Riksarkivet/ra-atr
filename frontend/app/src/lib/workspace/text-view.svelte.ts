@@ -15,6 +15,7 @@ import {
 	wordsWithin,
 	type Find,
 	type Range,
+	type Tag,
 } from '@ra-atr/document';
 import {
 	foundOn,
@@ -35,6 +36,7 @@ import { edits, type Changed } from '#lib/library/edits.svelte.ts';
 import { library } from '#lib/library/library.svelte.ts';
 import { cellsIn, rowIn, type Row } from '#lib/library/table-rows.ts';
 import { textOn } from '#lib/library/versions.ts';
+import { suggestions, type Suggested } from '#lib/tagger/suggestions.svelte.ts';
 import { textName } from '#lib/text-names.ts';
 import type { ImageDocument, Line, LineGroup, Rect, TextVersion } from '#lib/types.ts';
 import { InView } from '#lib/ui/in-view.svelte.ts';
@@ -564,7 +566,9 @@ export class TextView {
 			);
 		if (chosenWord) {
 			const { line, word } = chosenWord;
-			const tag = this.#lines.get(line)?.tags?.find(({ from, to }) => from <= word && word < to);
+			const tag =
+				this.#lines.get(line)?.tags?.find(({ from, to }) => from <= word && word < to) ??
+				this.inHand?.tag;
 			return on(line, tag ? [tag.from, tag.to] : [word, word + 1]);
 		}
 		if (!chosenCell) return [];
@@ -591,6 +595,50 @@ export class TextView {
 	tagAs(kind: string | null): void {
 		if (!canChangeLines(this.page)) return;
 		for (const { line, words } of this.marked) edits.tag(this.page, line, words, kind);
+	}
+
+	/** What a model takes for names on this page, where nobody has said yet whether they are: in the order of the text. */
+	readonly suggested: readonly Suggested[] = $derived.by(() => suggestions.on(this.page));
+	readonly #suggested: ReadonlyMap<number, readonly Tag[]> = $derived(
+		new Map(
+			[...Map.groupBy(this.suggested, ({ line }) => line)].map(([line, all]) => [
+				line,
+				all.map(({ tag }) => tag),
+			]),
+		),
+	);
+	suggestedIn = (line: number): readonly Tag[] | undefined => this.#suggested.get(line);
+
+	/** The suggestion that the chosen word is of. */
+	readonly inHand: Suggested | undefined = $derived.by(() => {
+		const { chosenWord } = this.focus;
+		return this.suggested.find(
+			({ line, tag }) =>
+				line === chosenWord?.line && tag.from <= chosenWord.word && chosenWord.word < tag.to,
+		);
+	});
+
+	/** Choose the suggestion at that place among them; after the last comes the first. */
+	toSuggestion(at: number): PageTarget | null {
+		const next = this.suggested[at] ?? this.suggested[0];
+		if (!next) return null;
+		this.drawn = [];
+		return this.#chooseIn(next.line, { word: next.tag.from });
+	}
+
+	/** Say what the suggestion in hand is, or with null that it is nothing, and have the next one. */
+	decide(kind: string | null): PageTarget | null {
+		const { inHand } = this;
+		if (!inHand) return null;
+		const at = this.suggested.indexOf(inHand);
+		if (kind === null) suggestions.drop(this.page, inHand);
+		else this.tagAs(kind);
+		return this.toSuggestion(at);
+	}
+
+	/** Take all that is left as it is suggested. */
+	acceptAll(): void {
+		if (canChangeLines(this.page)) edits.tagAll(this.page, this.suggested);
 	}
 
 	/** The block that a line is in. */

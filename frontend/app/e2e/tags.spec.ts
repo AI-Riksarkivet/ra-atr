@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 import { expect, lines, openExample, saveAs, test } from './fixtures.ts';
 
 const word = (page: Page, line: number, n: number): Locator =>
@@ -98,4 +99,80 @@ test('words of running text are tagged, over the end of a line too', async ({ pa
 	await tools(page).getByRole('button', { name: 'Person' }).click();
 	await expect.poll(() => tagged(text.locator('[data-line]').nth(1))).toContain('person Svåger');
 	await expect.poll(() => tagged(text.locator('[data-line]').nth(2))).toEqual(['person Må']);
+});
+
+/** What a model suggests, piece by piece. */
+const suggested = (line: Locator): Promise<string[]> =>
+	line
+		.locator('[data-suggested]')
+		.evaluateAll((parts) =>
+			parts.map((part) => `${(part as HTMLElement).dataset.suggested} ${part.textContent}`),
+		);
+
+/**
+ * In place of the model, one of a kilobyte that is asked and answers in the same way: it knows the words of
+ * `tagger-vocab.txt`, and takes Mommouth for a place, and den for the beginning of a date that goes on with a 2.
+ */
+async function withSmallTagger(page: Page): Promise<void> {
+	await page.context().route('https://huggingface.co/**/*-ner-onnx/**', (route) => {
+		const isModel = route.request().url().endsWith('.onnx');
+		const file = isModel ? './tagger-model.bin' : './tagger-vocab.txt';
+		return route.fulfill({
+			path: fileURLToPath(new URL(file, import.meta.url)),
+			headers: { 'access-control-allow-origin': '*' },
+		});
+	});
+}
+
+test('a model suggests tags, and nothing is tagged before a person says so', async ({ page }) => {
+	await withSmallTagger(page);
+	await openExample(page, 1);
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	await expect(tools(page)).toContainText('downloaded the first time: 136 MB');
+	await tools(page).getByRole('button', { name: 'Suggest tags' }).click();
+	const begin = tools(page).getByRole('button', { name: 'Go through them' });
+	await expect(begin).toBeVisible();
+	const first = lines(page).first();
+	const names = ['place Mommouth', 'date den', 'date  ', 'date 29/1882'];
+	expect(await suggested(first)).toEqual(names);
+	expect(await tagged(first)).toEqual([]);
+
+	// Yes, with the button; the next is in hand then, and is something else, with a key.
+	await begin.click();
+	await tools(page).getByRole('button', { name: 'Yes, place' }).click();
+	await expect.poll(() => tagged(first)).toEqual(['place Mommouth']);
+	await expect(tools(page)).toContainText('“den 29/1882.”');
+	const inHand = await first.locator('[data-in-hand]').allTextContents();
+	expect(inHand.join('')).toBe('den 29/1882');
+	await page.keyboard.press('1');
+	await expect
+		.poll(() => tagged(first))
+		.toEqual(names.map((name) => name.replace('date', 'person')));
+
+	// Undone, both are suggestions again; one is refused.
+	await page.keyboard.press('ControlOrMeta+z');
+	await page.keyboard.press('ControlOrMeta+z');
+	await expect.poll(() => suggested(first)).toEqual(names);
+	await word(page, 0, 0).click();
+	await page.keyboard.press('0');
+	await expect.poll(() => suggested(first)).toEqual(names.slice(1));
+	expect(await tagged(first)).toEqual([]);
+
+	// What is only suggested is in no file.
+	const date = '<date>den 29/1882</date>.';
+	expect((await saveAs(page, 'TEI')).content.toString()).not.toContain(date);
+	await tools(page).getByRole('button', { name: 'Accept all' }).click();
+	await expect(tools(page)).toContainText('no more suggestions');
+	expect((await saveAs(page, 'TEI')).content.toString()).toContain(date);
+});
+
+test('says so when the model cannot be had, and can be asked again', async ({ page }) => {
+	await openExample(page, 1);
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	const ask = tools(page).getByRole('button', { name: 'Suggest tags' });
+	await ask.click();
+	await expect(tools(page)).toContainText('Check that the computer is online');
+	await withSmallTagger(page);
+	await ask.click();
+	await expect(tools(page).getByRole('button', { name: 'Go through them' })).toBeVisible();
 });

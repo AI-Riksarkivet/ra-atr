@@ -201,6 +201,21 @@ On four sets of pages, 95 to 99 % of the words landed in the right line, and the
 worst where text does not run in rows, as on a chart, and in headings over several columns. These places are **estimates**, so
 only a PDF has them, for its search.
 
+## Names in the text
+
+The suggestions for tags come from a BERT of 136 MB with 8-bit weights, run on the processor by `worker-tagger.ts`. It was
+trained from [Riksarkivet's historical Swedish BERT](https://huggingface.co/Riksarkivet/bert-base-cased-swe-historical) on
+[SWENER-1800](https://huggingface.co/datasets/Riksarkivet/swener_1800). For each piece of a word it says for six kinds
+whether a name begins or goes on there. Three of them are used: person, place and date.
+
+`tagger.ts` in `@ra-atr/reading` cuts the lines into words and the words into pieces, joins a word that a line's end divides,
+and makes whole words of the answer. It cuts by itself, because the package for tokenizers does not know this model's
+rules, and because it has to know which word each piece is of. A word has one tag at most: where a place or a date ends a
+person's name, the name stops before it.
+
+`tagger/suggestions.svelte.ts` holds the suggestions for the visit. One is gone as soon as its line says something else or
+a word of it is tagged. The model leaves the memory after a minute without work.
+
 ## How sure a reading is
 
 A word's certainty is the probability of all its tokens together, and a line's the mean of its words' (`confidence.ts` in

@@ -59,6 +59,21 @@ describe('a tag', () => {
 		edits.undo(page);
 		expect(named()).toEqual(['ship: 1']);
 	});
+	it('is one of many that are put on at once, and are taken back at once', () => {
+		edits.tag(page, page.lines[1], [0, 1], 'ship');
+		edits.tagAll(page, [
+			{ line: 1, tag: { kind: 'date', from: 1, to: 2 } },
+			{ line: 2, tag: { kind: 'person', from: 0, to: 1 } },
+			{ line: 2, tag: { kind: 'place', from: 1, to: 2 } },
+			{ line: 99, tag: { kind: 'place', from: 0, to: 1 } },
+		]);
+		const all = ['ship: line', 'date: 1', 'person: line', 'place: 2'];
+		expect(named()).toEqual(all);
+		edits.undo(page);
+		expect(named()).toEqual(['ship: line']);
+		edits.redo(page);
+		expect(named()).toEqual(all);
+	});
 	it('goes with its cell in a table', () => {
 		page.lines[0].text = 'Rye\tAnna Berg\t12';
 		page.lines[1].text = 'Oats\tErik\t9';

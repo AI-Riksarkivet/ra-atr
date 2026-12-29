@@ -30,7 +30,9 @@
 	} = $props();
 
 	const found = $derived(view.foundIn(line.id));
-	const pieces = $derived(piecesOf(line, found.ranges));
+	const pieces = $derived(piecesOf(line, found.ranges, [], view.suggestedIn(line.id)));
+	/** The words of the suggestion that is to be answered. */
+	const inHand = $derived(view.inHand?.line === line.id ? view.inHand.tag : undefined);
 	/** By word: the cell it stands in. */
 	const cellOf = $derived(cells === undefined ? [] : cellOfWords(line.text));
 
@@ -55,17 +57,24 @@
 </script>
 
 {#snippet written(all: readonly Piece[], isAlone = false)}
-	{#each all as { text, word, placed, unsure, tag, found: find }, i (i)}
+	{#each all as { text, word, placed, unsure, tag, suggested, found: find }, i (i)}
+		{const kind = $derived(tag ?? suggested)}
+		<!-- The space between two words is of the word before it. -->
+		{const at = $derived(word ?? all[i - 1]?.word ?? -1)}
+		{const isInHand = $derived(!!suggested && !!inHand && inHand.from <= at && at < inHand.to)}
 		{const isCurrent = $derived(find !== undefined && find === found.current)}
 		{const isLit = $derived(placed && !isAlone)}
-		{#if word === undefined && find === undefined && !tag}{text}{:else}<svelte:element
+		{#if word === undefined && find === undefined && !kind}{text}{:else}<svelte:element
 				this={find === undefined ? 'span' : 'mark'}
 				data-word={placed ? word : undefined}
 				data-tag={tag}
-				style:--tag={tag && tagColour(tag)}
+				data-suggested={suggested}
+				data-in-hand={isInHand || undefined}
+				style:--tag={kind && tagColour(kind)}
 				{...tip(
 					[
 						tag && tagName(tag),
+						suggested && t('tags.maybe', { kind: tagName(suggested) }),
 						unsure !== undefined && t('word.sure', { n: Math.round(unsure * 100) }),
 					]
 						.filter(Boolean)
@@ -76,6 +85,8 @@
 					unsure !== undefined &&
 						'decoration-warning underline decoration-dotted decoration-2 underline-offset-4',
 					tag && 'border-b-2 border-(--tag) bg-(--tag)/15',
+					suggested && 'border-b-2 border-dashed border-(--tag)',
+					isInHand && 'bg-(--tag)/25',
 					placed && 'cursor-pointer',
 					cells !== undefined && 'scroll-mr-24 scroll-ml-12',
 					isLit && word === chosenWord

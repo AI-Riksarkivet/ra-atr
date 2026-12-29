@@ -88,6 +88,13 @@ Two small networks look at every scan before it is read, cut openings and turn p
 [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0). A person switches either step off in the gallery, or in the view
 for cutting and cropping (++c++).
 
+## Suggesting Tags
+
+[Tags are suggested](../guide/tags.md#have-tags-suggested) by a model of 136 MB, which is downloaded when somebody first asks
+for it. It comes from
+[Gabriel/bert-base-cased-swe-historical-ner-onnx](https://huggingface.co/Gabriel/bert-base-cased-swe-historical-ner-onnx),
+under the [MIT licence](https://opensource.org/license/mit).
+
 ## Search Backend
 
 Optional. With it, a person can search the archive's catalogue in the app, and what is read on an archive volume line by

@@ -1,21 +1,38 @@
 <script lang="ts">
 	// What the chosen words name: somebody, a place, a day, or what the person has a kind of their own for. The kinds stand
 	// in one place while they go from word to word, and each has a number to press.
-	import { tick, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { Button } from '@ui-kit/core/button';
 	import { Input } from '@ui-kit/core/input';
 	import { Kbd } from '@ui-kit/core/kbd';
-	import { BookUser, Plus, X } from '@lucide/svelte';
+	import { Progress } from '@ui-kit/core/progress';
+	import { BookUser, Plus, TextSearch, X } from '@lucide/svelte';
 	import { TAG_KINDS } from '@ra-atr/document';
-	import { t } from '#lib/i18n.svelte.ts';
+	import type { PageTarget } from '@ra-atr/page-viewer';
+	import { TAGGER_SIZE } from '@ra-atr/reading';
+	import { amountOf, megabytes } from '#lib/amounts.ts';
+	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { takesKeys } from '#lib/keys.ts';
 	import type { Volume } from '#lib/library/library.svelte.ts';
 	import { volumeActions } from '#lib/shell/volume-actions.svelte.ts';
+	import { suggestions } from '#lib/tagger/suggestions.svelte.ts';
+	import { canChangeLines } from './remove.ts';
 	import { inTagOrder, kindCalled, ownKinds, tagName } from './tags.svelte.ts';
 	import TagMark from './TagMark.svelte';
 	import type { TextView } from './text-view.svelte.ts';
 
-	let { id, volume, view }: { id: string; volume: Volume; view: TextView } = $props();
+	let {
+		id,
+		volume,
+		view,
+		onfollow,
+	}: {
+		id: string;
+		volume: Volume;
+		view: TextView;
+		/** Something was chosen that the page is to show. */
+		onfollow: (to: PageTarget | null) => void;
+	} = $props();
 
 	const used = $derived(
 		new Set(view.page.lines.flatMap(({ tags = [] }) => tags.map(({ kind }) => kind))),
@@ -27,13 +44,30 @@
 	let name = $state('');
 	let plus = $state<HTMLElement | null>(null);
 
+	const asked = $derived(suggestions.of(view.page));
+	const left = $derived(view.suggested.length);
+	const inHand = $derived(view.inHand);
+	const yes = (kind: string): string =>
+		t('tags.suggest.yes', { kind: tagName(kind).toLowerCase() });
+	const percent = $derived(typeof asked === 'object' ? asked.percent : null);
+
+	onMount(() => void suggestions.check());
+
+	const decide = (kind: string | null): void => onfollow(view.decide(kind));
+
 	function press(kind: string): void {
-		if (words) view.tagAs(view.isTagged(kind) ? null : kind);
+		if (inHand) decide(kind);
+		else if (words) view.tagAs(view.isTagged(kind) ? null : kind);
 	}
 
 	/** Before the page hears it, which has a use of its own for `1`. */
 	function onkeydowncapture(e: KeyboardEvent): void {
 		if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || takesKeys(e.target)) return;
+		if (inHand && e.key === '0') {
+			e.preventDefault();
+			if (!e.repeat) decide(null);
+			return;
+		}
 		const kind = /^[1-9]$/.test(e.key) ? kinds[Number(e.key) - 1] : undefined;
 		if (!kind || !words) return;
 		e.preventDefault();
@@ -54,6 +88,12 @@
 		void stopNaming();
 	}
 </script>
+
+{#snippet all()}
+	<Button variant="outline" size="sm" onclick={() => view.acceptAll()} data-action="suggestions-all"
+		>{t('tags.suggest.all')}</Button
+	>
+{/snippet}
 
 <svelte:document {onkeydowncapture} />
 
@@ -137,5 +177,65 @@
 			onclick={() => volumeActions.ask('tags', volume)}
 			data-action="tag-index"><BookUser data-icon="inline-start" />{t('tags.index')}</Button
 		>
+	</div>
+	<div
+		class="border-border flex min-h-9 flex-wrap items-center gap-2 border-t pt-2"
+		data-suggestions
+	>
+		{#if percent !== null}
+			<p class="text-muted-foreground whitespace-nowrap">{t('tags.suggest.fetching')}</p>
+			<Progress value={percent} class="flex-1" aria-label={t('tags.suggest.fetching')} />
+			<span class="text-muted-foreground tabular-nums">{percent} %</span>
+		{:else if asked === 'looking'}
+			<p class="text-muted-foreground" role="status">{t('tags.suggest.looking')}</p>
+		{:else if inHand}
+			<p class="text-muted-foreground min-w-0 flex-1" aria-live="polite">
+				{t('tags.suggest.at', { n: view.suggested.indexOf(inHand) + 1, total: left })}
+			</p>
+			<Button size="sm" onclick={() => decide(inHand.tag.kind)} data-action="suggestion-yes"
+				><TagMark kind={inHand.tag.kind} />{yes(inHand.tag.kind)}<Kbd
+					class="bg-primary-foreground/20 text-primary-foreground -mr-0.5"
+					aria-hidden="true">{kinds.indexOf(inHand.tag.kind) + 1}</Kbd
+				></Button
+			>
+			<Button
+				variant="outline"
+				size="sm"
+				aria-keyshortcuts="0"
+				onclick={() => decide(null)}
+				data-action="suggestion-no"
+				>{t('tags.suggest.no')}<Kbd class="-mr-0.5" aria-hidden="true">0</Kbd></Button
+			>
+			{@render all()}
+		{:else if left > 0}
+			<p class="min-w-0 flex-1" role="status">{amountOf('tags.suggest', left)}</p>
+			<Button
+				size="sm"
+				onclick={() => onfollow(view.toSuggestion(0))}
+				data-action="suggestions-begin">{t('tags.suggest.begin')}</Button
+			>
+			{@render all()}
+		{:else if asked === 'done'}
+			<p class="text-muted-foreground" role="status">{t('tags.suggest.none')}</p>
+		{:else}
+			<Button
+				variant="outline"
+				size="sm"
+				class="shrink-0"
+				disabled={!canChangeLines(view.page)}
+				onclick={() => void suggestions.ask(view.page)}
+				data-action="suggest-tags"
+				><TextSearch data-icon="inline-start" />{t('tags.suggest')}</Button
+			>
+			<p
+				class="text-muted-foreground min-w-0 flex-1"
+				role={asked === 'failed' ? 'alert' : undefined}
+			>
+				{#if asked === 'failed'}{t('tags.suggest.failed')}{:else}{t('tags.suggest.how')}
+					{#if suggestions.isHere === false}{t('tags.suggest.fetch', {
+							size: megabytes(TAGGER_SIZE, getLocale()),
+						})}{/if}{/if}
+			</p>
+		{/if}
 	</div>
 </div>

@@ -77,6 +77,15 @@ describe('piecesOf', () => {
 });
 
 describe("a table's row", () => {
+	it('says what a model takes for a name, apart from what a person has tagged', () => {
+		const row = { text: 'Anna i Rye', tags: [{ kind: 'person', from: 0, to: 1 }] };
+		expect(piecesOf(row, [], [], [{ kind: 'place', from: 2, to: 3 }])).toEqual([
+			{ text: 'Anna', tag: 'person' },
+			{ text: ' i ' },
+			{ text: 'Rye', suggested: 'place' },
+		]);
+	});
+
 	it('is cut at its tabs, and what goes over one is in both cells', () => {
 		const row = { text: 'Anders\t\t12 daler' };
 		expect(cellsOf(piecesOf(row, rangesOf(row.text, 's\t\t12')))).toEqual([

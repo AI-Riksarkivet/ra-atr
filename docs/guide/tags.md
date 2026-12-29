@@ -1,7 +1,8 @@
 # Tag People, Places and Dates
 
 The search finds a name that you know. With tags you find everybody who is named in a volume, also those you did not know
-of, and you get an index with the page of each. You do the tagging: ra-atr does not guess who is a person.
+of, and you get an index with the page of each. You tag the words yourself, or have a model suggest what to tag. It tags
+nothing on its own.
 
 ## Tag a word
 
@@ -22,6 +23,32 @@ It is quicker with the keyboard: ++shift+n++ opens the tags, the arrow keys go f
 and ++1++, ++2++ and ++3++ tag the chosen word as a person, a place or a date.
 
 A name that begins on one line and ends on the next gets a tag on each of them, and the list has it as two names.
+
+## Have tags suggested
+
+A small model can look for the names, so that you only have to say yes or no.
+
+1. Press **Tags** (:lucide-tag:), and then **Suggest tags** (:lucide-text-search:). The first time, the model is
+   downloaded: 136 MB. It runs on your computer, also without a graphics card, and your text stays there.
+2. What it finds gets a dashed line under it, in the colour of its kind. Press **Go through them**.
+3. The first suggestion is chosen, in the text and on the page. Press **Yes, person** (or place, or date) if it is right,
+   and **No tag** if it is not a name. If it is something else, press the right kind. The next suggestion comes by itself.
+
+![Suggestions on a police report: dashed lines under the names in the text, and above it the buttons "Yes, person", "No tag" and "Accept all"](../images/tags-suggested.webp){ width="1080" height="680" loading=lazy }
+/// caption
+The first name has got its tag, and the next suggestion is chosen
+///
+
+With the keyboard, ++1++, ++2++ and ++3++ say what it is, and ++0++ that it is nothing. **Accept all** takes everything that is
+left as it is suggested, and ++ctrl+z++ takes that back in one step.
+
+A suggestion is not a tag. It is not saved, and it stands in no file, until you have said yes.
+
+The model has learned from Swedish texts, most of them old. It was tested on 170 texts that it had not seen. Of the names
+that experts had marked there, it found 98 in 100 persons, 91 places and 93 dates. Of its own suggestions, 96 in 100
+persons, 88 places and 84 dates were such a name. Where a name begins and ends it says differently more often: it
+takes *Constable Larsson* with the title, as the experts did. It makes more mistakes in other languages, and where the text
+is read wrongly.
 
 ## A kind of your own
 

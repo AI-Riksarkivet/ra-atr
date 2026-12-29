@@ -118,6 +118,7 @@ What takes long runs beside the window, so that it stays usable:
 | `worker-page-finder.ts` | Which pages a scan shows, and which way up they stand |
 | `worker-prepare.ts` | The next page's picture, cut up for the model |
 | `worker-word-places.ts` | Where each word stands on the page |
+| `worker-tagger.ts` | Which words name a person, a place or a date |
 | `worker-tiff.ts` | TIFF files |
 
 ## When something breaks

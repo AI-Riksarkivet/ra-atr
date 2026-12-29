@@ -31,6 +31,14 @@ export {
 	type FinderNetwork,
 	type RunFinder,
 } from './finder.ts';
+export {
+	suggestionsIn,
+	TAGGER_FILES,
+	TAGGER_SIZE,
+	taggerPieces,
+	WordCutter,
+	type Suggestion,
+} from './tagger.ts';
 export { arrangementFor, isOpening, type Automatic, type Finding } from './finding.ts';
 export {
 	protocolReader,

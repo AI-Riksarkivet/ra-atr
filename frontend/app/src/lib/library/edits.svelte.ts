@@ -17,6 +17,7 @@ import {
 	withTag,
 	type Range,
 	type Rect,
+	type Tag,
 } from '@ra-atr/document';
 import { hasOwnName } from '#lib/block-names.ts';
 import { resize } from '#lib/engine/regions.ts';
@@ -271,6 +272,27 @@ class Edits {
 			return JSON.stringify(tags) === JSON.stringify(line.tags) ? null : { tags };
 		});
 		return isKept !== undefined;
+	}
+
+	/** Tag all of these at once, by the lines that they are in: one step to take back. */
+	tagAll(page: ImageDocument, all: readonly { line: number; tag: Tag }[]): void {
+		void this.#make(page, (on) => {
+			const lines = on.lines.filter(({ id }) => all.some(({ line }) => line === id)).map(plain);
+			if (lines.length === 0) return null;
+			const before = new Map(lines.map(({ id, tags }) => [id, tags]));
+			const after = new Map(before);
+			for (const { id, text } of lines)
+				for (const { line, tag } of all)
+					if (line === id)
+						after.set(id, withTag({ text, tags: after.get(id) }, [tag.from, tag.to], tag.kind));
+			const put =
+				(tags: typeof before) =>
+				(on: Content): null => {
+					for (const line of on.lines) if (tags.has(line.id)) line.tags = plain(tags.get(line.id));
+					return null;
+				};
+			return { undo: put(before), redo: put(after) };
+		});
 	}
 
 	/** Take a cell of a table's row as right that a person has left as it was read. Says whether that is new. */

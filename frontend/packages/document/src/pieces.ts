@@ -3,7 +3,7 @@ import { UNSURE_WORD } from './certainty.ts';
 import type { Apart } from './compare/compare.ts';
 import { isSeen, type Line } from './page.ts';
 import { wordRanges, type Range } from './search.ts';
-import { taggedIn } from './tags.ts';
+import { taggedIn, type Tag } from './tags.ts';
 
 export interface Piece {
 	text: string;
@@ -17,6 +17,8 @@ export interface Piece {
 	found?: number;
 	/** A person has said what it names: the kind of the tag. */
 	tag?: string;
+	/** A model takes it for a name of this kind, and nobody has said yet whether it is one. */
+	suggested?: string;
 	/** It is of a word that the other text has otherwise; `letters`: these letters of it are others there. */
 	apart?: 'word' | 'letters';
 }
@@ -29,6 +31,7 @@ export function piecesOf(
 	line: Pick<Line, 'text' | 'read' | 'words' | 'placed' | 'edited' | 'checked' | 'tags'>,
 	found: readonly Range[] = [],
 	apart: readonly Apart[] = [],
+	suggested: readonly Tag[] = [],
 ): Piece[] {
 	const isSure = isSeen(line);
 	const words = wordRanges(line).flatMap((range, word) => {
@@ -41,19 +44,22 @@ export function piecesOf(
 		return about.placed || about.unsure !== undefined ? [{ range, about }] : [];
 	});
 	const tagged = taggedIn(line);
-	const marked = [...found, ...[...words, ...tagged].map(({ range }) => range)];
+	const maybe = taggedIn({ text: line.text, tags: suggested });
+	const marked = [...found, ...[...words, ...tagged, ...maybe].map(({ range }) => range)];
 	for (const { range, letters } of apart) marked.push(range, ...letters);
 	const cuts = [...new Set([0, line.text.length, ...marked.flat()])].sort((a, b) => a - b);
 	return cuts.slice(1).map((to, i) => {
 		const within = ([from, end]: Range) => from <= cuts[i]! && to <= end;
 		const at = found.findIndex(within);
 		const tag = tagged.find(({ range }) => within(range))?.kind;
+		const name = maybe.find(({ range }) => within(range))?.kind;
 		const word = apart.find(({ range }) => within(range));
 		return {
 			text: line.text.slice(cuts[i], to),
 			...words.find(({ range }) => within(range))?.about,
 			...(at >= 0 && { found: at }),
 			...(tag && { tag }),
+			...(name && { suggested: name }),
 			...(word && { apart: word.letters.some(within) ? 'letters' : 'word' }),
 		};
 	});

@@ -925,6 +925,19 @@ def tags(camera: Camera) -> None:
 
 
 @shot()
+def tags_suggested(camera: Camera) -> None:
+    """What the model takes for names on the police report. It is downloaded for this."""
+    camera.example("2-left")
+    camera.click("[data-action=tags]")
+    camera.click("[data-action=suggest-tags]")
+    camera.page.locator("[data-action=suggestions-begin]").click(timeout=90_000)
+    camera.settle()
+    camera.click("[data-action=suggestion-yes]")
+    camera.settle()
+    camera.window()
+
+
+@shot()
 def region(camera: Camera) -> None:
     camera.example("2-right")
     camera.click("[data-testid=block-chips] button >> nth=1")

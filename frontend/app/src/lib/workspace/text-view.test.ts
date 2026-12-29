@@ -8,11 +8,14 @@ import type { ImageDocument, Line, LineGroup, TextVersion } from '#lib/types.ts'
 import { comparing } from './comparing.svelte.ts';
 import { look } from './look.svelte.ts';
 import { ALL_TEXT, type TextFilter } from './text-filter.ts';
+import { suggestions } from '#lib/tagger/suggestions.svelte.ts';
 import { TextView } from './text-view.svelte.ts';
 
 const { state } = vi.hoisted(() => ({
 	state: { result: 'read' as string | null, pages: [] as unknown[] },
 }));
+const { found } = vi.hoisted(() => ({ found: { names: [] as unknown[] | null } }));
+vi.mock('#lib/tagger/tagger.ts', () => ({ tagger: { find: async () => found.names } }));
 vi.mock('#lib/engine/reading.svelte.ts', () => ({
 	reading: {
 		resultOf: () => state.result,
@@ -1207,5 +1210,64 @@ describe('the words that are to be tagged', () => {
 		state.pages = [page];
 		view.tagAs('date');
 		expect(tags(2)).toBeUndefined();
+	});
+});
+
+describe('what a model suggests to tag', () => {
+	const tags = (line: number) => page.lines.find(({ id }) => id === line)!.tags;
+	const maybe = () =>
+		view.suggested.map(({ line, tag }) => `${line} ${tag.kind} ${tag.from}-${tag.to}`);
+
+	beforeEach(async () => {
+		found.names = [
+			{ line: 0, kind: 'place', from: 0, to: 1 },
+			{ line: 1, kind: 'date', from: 0, to: 5 },
+			{ line: 2, kind: 'person', from: 1, to: 2 },
+		];
+		await suggestions.ask(page);
+	});
+
+	it('is no tag until a person says so, and is then gone from the suggestions', () => {
+		expect(maybe()).toEqual(['1 place 0-1', '2 date 0-5', '3 person 1-2']);
+		expect(page.lines.some(({ tags }) => tags)).toBe(false);
+		view.toSuggestion(1);
+		expect(view.markedText).toBe('Anno 1750 den 14 Januarii');
+		view.decide('date');
+		expect(tags(2)).toEqual([{ kind: 'date', from: 0, to: 5 }]);
+		expect(maybe()).toEqual(['1 place 0-1', '3 person 1-2']);
+		expect(view.markedText).toBe('hustru');
+		edits.undo(page);
+		expect(maybe()).toHaveLength(3);
+	});
+
+	it('can be something else, or nothing', () => {
+		view.toSuggestion(0);
+		view.decide('person');
+		expect(tags(1)).toEqual([{ kind: 'person', from: 0, to: 1 }]);
+		view.decide(null);
+		expect([tags(2), maybe()]).toEqual([undefined, ['3 person 1-2']]);
+		expect(view.decide(null)).toBeNull();
+		expect([maybe(), suggestions.of(page)]).toEqual([[], 'done']);
+	});
+
+	it('is accepted all at once, and taken back so', () => {
+		view.acceptAll();
+		expect([tags(1), tags(2), tags(3)].every((all) => all?.length === 1)).toBe(true);
+		expect(maybe()).toEqual([]);
+		edits.undo(page);
+		expect(maybe()).toHaveLength(3);
+	});
+
+	it('holds no longer for a line that is corrected, or a word that is tagged by hand', () => {
+		edits.write(page, page.lines[1], 'Anno 1751');
+		view.choose({ group: 'text', line: 3, word: { line: 3, word: 1 } });
+		edits.tag(page, page.lines[2], [1, 2], 'ship');
+		expect(maybe()).toEqual(['1 place 0-1']);
+	});
+
+	it('is what there was before where the model fails', async () => {
+		found.names = null;
+		await suggestions.ask(page);
+		expect([maybe().length, suggestions.of(page)]).toEqual([3, 'failed']);
 	});
 });

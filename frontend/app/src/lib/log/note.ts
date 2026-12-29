@@ -23,6 +23,7 @@ export type Name =
 	| 'page.read'
 	| 'page.words'
 	| 'scan.look'
+	| 'page.tags'
 	| 'shelf.keep'
 	| 'shelf.read'
 	| 'volume.export'

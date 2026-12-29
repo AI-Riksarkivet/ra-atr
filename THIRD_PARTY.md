@@ -43,6 +43,11 @@ carries it too. The models' tokenizer is not copied here; it is under the MIT Li
 them after the repository's own Python code. The weights are not in them; the app downloads those from there. Both are
 under the Apache License 2.0, as this repository.
 
+[Gabriel/bert-base-cased-swe-historical-ner-onnx](https://huggingface.co/Gabriel/bert-base-cased-swe-historical-ner-onnx),
+revision `a25c9036ef03a0209a46f77138167555fbee2074`, MIT: which words name a person, a place or a date. It was trained from
+Riksarkivet/bert-base-cased-swe-historical (MIT) on SWENER-1800 (CC BY 4.0, Språkbanken, Uppsala University and
+Riksarkivet).
+
 ## Schemas
 
 `frontend/packages/document/schemas` holds the published schemas of ALTO and PAGE, which the tests check the exports

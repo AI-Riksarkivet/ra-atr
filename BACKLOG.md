@@ -31,7 +31,10 @@ But for RA-169, nothing under [Later](#later) has been begun, and none of the th
 **Finished lately** (26 to 29 December):
 
 - Words are tagged as a person, a place, a date or a kind of one's own (RA-172). A list has everybody who is named in a
-  volume and leads to each, and TEI, PAGE XML, Excel, CSV and JSON hold the tags. A person does the tagging: no model does.
+  volume and leads to each, and TEI, PAGE XML, Excel, CSV and JSON hold the tags.
+- A model suggests what to tag (RA-416): it finds people, places and dates on a page, and the person says yes or no to each.
+  It was trained on SWENER-1800 and runs on the person's own computer. On texts that it had not seen, it found 98 in 100
+  persons, 91 places and 93 dates.
 - The app reads with the Swemotron-HTR of 26 December 2026 (RA-235). It makes fewer mistakes, above all in Danish, German
   and Norwegian hands, and is as fast. The examples have been read anew with it.
 - A computer without a graphics card shows where each word stands, too, and what the model looked at. Before, this was
@@ -194,6 +197,8 @@ None of these has been begun.
 | RA-115 | Begin with the pages that need it most | The gallery can filter by how sure a page is on average. How many unsure lines it has does not show there, nor that a table on it went wrong | The gallery shows both for each page, and sorts by them |
 | RA-183 | Transcribe by hand, without a model | Whoever draws a frame round a part of the page has it read, whether they want that or not. On a page that no model has read, nothing can be written at all, so a text that is to serve as the ground truth has to begin with a model's | What is drawn can be left empty, to be written by hand line by line |
 | RA-184 | Put many regions in order at once | Each region is moved by one place at a time. If a model has read the columns of a newspaper in the wrong order, a dozen regions have to be moved a dozen places each | The regions are pressed on the page one after the other, in the order in which they are read, or are sorted by where they stand |
+| RA-417 | Two tags are linked, such as a person with the place that they live in | A list of names does not say who belongs to whom, and that is what many look for | A person links two tags, and the TEI file has the link. A model that suggests links comes after that: one that was tried missed a whole sentence of four and made up two links |
+| RA-418 | Tags are suggested for a whole volume at once | Today it is done page by page | One press looks through all pages, and the person goes from suggestion to suggestion over them |
 | RA-144 | Have replacements of one's own made in every new text | What a model always gets wrong has to be corrected anew in every volume | A list of them is applied to every new text, says how often it did, and can be taken back. **Waits for RA-128** |
 | RA-158 | Compare any two texts of a page | One of the two is always the text that the page has now. So the corrected text cannot be held against what the model had read, nor one earlier reading against another | The text as the model had read it can be chosen as well. In **Compare readings**, the figure of each reading opens that reading beside the ground truth |
 | RA-166 | Work in an enlarged table as in a spreadsheet | Cells are copied, pasted and emptied one at a time, which is slow in a large table | Several cells are chosen at once, copied, pasted and emptied, also to and from a spreadsheet. Empty columns go in one step, and a word is found without leaving the table |

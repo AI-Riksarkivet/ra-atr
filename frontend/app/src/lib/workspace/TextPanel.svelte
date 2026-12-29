@@ -558,7 +558,7 @@
 			<TextFilterPanel id={filterId} {view} {underWay} />
 		{/if}
 		{#if look.tagsOpen && !view.isWritten}
-			<TagTools id={tagsId} {volume} {view} />
+			<TagTools id={tagsId} {volume} {view} {onfollow} />
 		{/if}
 	{/if}
 
