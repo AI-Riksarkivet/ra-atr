@@ -145,6 +145,9 @@ libraries offer theirs in a common form, [IIIF](https://iiif.io/).
   2026: ra-atr keeps nothing outside the person's own computer, and no server of its own holds volumes or a queue. So it
   stays light enough to be a static site, a desktop app and a Hugging Face Space.
   [The architecture](docs/architecture/index.md#no-server-of-its-own) says how a person gets along without such a server.
+- **A table read a second time, close up (RA-419).** Measured on 29 December 2026 on some 600 tables, cut out as they
+  are and enlarged. The second reading was no better on any kind of page, and worse for the smallest tables. A person can
+  still have a region read again.
 - **Links between two tags (RA-417)**, such as a person and the place that they live in. Decided on 29 December 2026: the
   workbench has them already, and two tools that do the same would be double work. What ra-atr exports says from which
   letter to which a tag stands, so the workbench can go on from there.
@@ -183,7 +186,6 @@ None of these has been begun.
 |---|---|---|---|
 | RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
 | RA-169 | A table that came back as lines is offered as a table | The newest Swemotron-HTR writes fewer tables as tables. A person has to notice, and to choose "Read it as a table" for each | The app sees by where the model looked that the lines stand in columns, and offers it beside the region's name. For running text it does not. **Built, and waits for a yes** |
-| RA-419 | A table is read a second time by itself, close up | On a whole page the cells of a table are small, and come out beside where they stand. Today a person has to mark the table and choose "Read it as a table" | Wherever the model finds a table, the app cuts it out, reads it again larger, and takes the better of the two. It says that it does so, with a switch. First it is measured whether that gains anything, above all on large sheets: if not, it is not built. A table that came out worse stays as it was read first. **Decided on 29 December 2026** |
 | RA-214 | A person is told when a reading passed over a part of the page | It is rare, but the page is shown as read and nothing tells. Of 233 handwritten pages with tables, four had five lines or more left out. On page 6 right of volume `A0065848`, a server left out 32 of 37 | A page with writing that no block covers says so beside its text, and offers to read that part |
 | RA-238 | A person is told when a general model's boxes are wrong | Its regions can lie beside the writing, and the text then leads to the wrong place. On 33 printed pages, Qwen3.5-9B put at least nine words in ten into the right region on 22, and Qwen3.5-4B on 12 | The app sees by the ink that is under the regions, or is not, and says so on the page |
 | RA-231 | Notes in the margin stand apart from the text beside them | The page reader writes a third of such notes' lines in between the lines of the text, and neither can be read then | A margin note is a block of its own, before or after the paragraph it belongs to. The authors of Swemotron-HTR set them apart by the places of the words (`serving/margin_notes.py` in its repository) |
