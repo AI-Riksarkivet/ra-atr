@@ -1,7 +1,7 @@
 # ──────────────────────────────────────────────────────────────────────
 #  ra-atr — Development commands
 # ──────────────────────────────────────────────────────────────────────
-.PHONY: setup dev build mcp desktop desktop-dev desktop-check desktop-trial desktop-icons deploy lint fmt quality test telemetry telemetry-check docs-dev docs-build docs-pictures claude-bootstrap clean help
+.PHONY: setup dev build mcp desktop desktop-dev desktop-check desktop-trial desktop-icons deploy lint fmt quality test test-browser telemetry telemetry-check docs-dev docs-build docs-pictures claude-bootstrap clean help
 
 # The tools of mise.toml, where mise is installed; else those on the PATH.
 ifneq ($(shell command -v mise 2>/dev/null),)
@@ -89,6 +89,10 @@ quality:
 ## test: run tests
 test:
 	bun --cwd=frontend run test
+
+## test-browser: build the app and use it in Chromium, Firefox and WebKit (once before: cd frontend/app && bunx playwright install)
+test-browser:
+	bun --cwd=frontend/app run test:browser $(ARGS)
 
 ## telemetry: try what the app says of itself: the app on 8080, a collector, and Grafana on 3000 (needs Docker)
 telemetry:

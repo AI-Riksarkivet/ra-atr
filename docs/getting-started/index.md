@@ -111,7 +111,8 @@ The models and the pages stay in your browser there too.
 | `make deploy` | Build and deploy to Riksarkivet's public Space, or to [your own](#in-a-space-of-your-own) with `SPACE=you/ra-atr` |
 | `make fmt` | Format the frontend in place |
 | `make quality` | Check types, lint, format and unused code |
-| `make test` | Run tests |
+| `make test` | Run the unit tests |
+| `make test-browser` | Build the app and use it [in the browsers](../development/contributing.md#tests-in-a-browser), as a person does |
 | `make telemetry` | Start the app with a collector and Grafana ([Telemetry](telemetry.md#try-it), needs Docker) |
 | `make telemetry-check` | The same, and check that what a visit sends arrives |
 | `make docs-dev` | Serve documentation locally |

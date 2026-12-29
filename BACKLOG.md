@@ -3,7 +3,7 @@
 What we intend to add to ra-atr, and why.
 
 - **[Status](#status):** what is being done now, what was finished lately, and what comes after it.
-- **[Next](#next):** eleven things, in the order in which they are to be done.
+- **[Next](#next):** ten things, in the order in which they are to be done.
 - **[Not planned](#not-planned):** what has been decided against, and why.
 - **[Decisions](#decisions)** that are the owner's. What waits for one names it (`D-…`).
 - **[Later](#later):** everything else, by subject. Within each, what helps most comes first.
@@ -18,28 +18,33 @@ RA-415.
 
 As of 29 December 2026.
 
-**Being done now: [a test that uses the app at every change](#1-a-test-that-uses-the-app-at-every-change-ra-301).**
+**Being done now:** the whole app is gone through once more, in windows of other sizes, in both languages and with
+volumes of a person's own. What that finds is mended first.
 
 **After it:** the features, in this order.
 
 | | What | Status |
 |---|---|---|
-| 1 | [A test that uses the app at every change](#1-a-test-that-uses-the-app-at-every-change-ra-301) | **In progress** since 28 December: some fifty walks through the app are written, and have to become tests that run on GitHub |
-| 2 | [Lines that can be written, split and joined](#2-lines-that-can-be-written-split-and-joined-ra-130) | Not begun |
-| 3 | [The kind of a region, and the order of reading](#3-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Not begun |
-| 4 | [The next unsure line in the whole volume](#4-the-next-unsure-line-in-the-whole-volume-ra-103) | Not begun |
-| 5 | [Claude as a reader](#5-claude-as-a-reader-ra-164) | Not begun |
-| 6 | [A table filled in from the text](#6-a-table-filled-in-from-the-text-ra-171) | Not begun |
-| 7 | [Tags](#7-tags-ra-172) | Not begun |
-| 8 | [A word replaced in the whole volume](#8-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
-| 9 | [A search through all volumes](#9-a-search-through-all-volumes-ra-139) | Not begun |
-| 10 | [Pictures of other libraries](#10-pictures-of-other-libraries-ra-131) | Not begun |
-| 11 | [A volume as a website](#11-a-volume-as-a-website-ra-173) | Not begun |
+| 1 | [Lines that can be written, split and joined](#1-lines-that-can-be-written-split-and-joined-ra-130) | Not begun |
+| 2 | [The kind of a region, and the order of reading](#2-the-kind-of-a-region-and-the-order-of-reading-ra-124) | Not begun |
+| 3 | [The next unsure line in the whole volume](#3-the-next-unsure-line-in-the-whole-volume-ra-103) | Not begun |
+| 4 | [Claude as a reader](#4-claude-as-a-reader-ra-164) | Not begun |
+| 5 | [A table filled in from the text](#5-a-table-filled-in-from-the-text-ra-171) | Not begun |
+| 6 | [Tags](#6-tags-ra-172) | Not begun |
+| 7 | [A word replaced in the whole volume](#7-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
+| 8 | [A search through all volumes](#8-a-search-through-all-volumes-ra-139) | Not begun |
+| 9 | [Pictures of other libraries](#9-pictures-of-other-libraries-ra-131) | Not begun |
+| 10 | [A volume as a website](#10-a-volume-as-a-website-ra-173) | Not begun |
 
-Nothing under [Later](#later) has been begun. None of the eleven waits for a [decision](#decisions).
+Nothing under [Later](#later) has been begun. None of the ten waits for a [decision](#decisions).
 
 **Finished lately** (26 to 29 December):
 
+- At every change the built app is used as a person uses it: the tour, corrections, drawn frames, comparing, saving in
+  every format, the gallery with the keyboard alone, and windows of three sizes. This runs in Chromium with WebGPU and
+  without, in Firefox and in WebKit. Two faults that it found are mended: several files chosen together were opened in
+  the dialog's order and not in that of their names, and in the gallery a quick Enter after an arrow key opened the page
+  before.
 - A frame drawn round a line or two is read far better. The models know whole pages only and often wrote such a line
   twice, so now they are shown it on a blank page.
 - The start page asks what to read. One field takes files, a folder or a page of the archive, and below it a person goes
@@ -84,19 +89,7 @@ Nothing under [Later](#later) has been begun. None of the eleven waits for a [de
 First what makes the app safe to rely on (1), then what everybody needs who works through a volume (2 to 4), then new
 uses for what is read (5 to 7), and what saves time or reaches more pictures and people (8 to 11).
 
-### 1. A test that uses the app at every change (RA-301)
-
-GitHub opens the app in a browser whenever something is changed, and goes through it as a person would.
-
-**Why:** It is not a feature, but it guards all the others. The tests that run today check the code piece by piece, and
-none of them opens the app. What goes wrong between the pieces is found only if somebody looks: in December 2026, tips
-lay hidden behind the windows that they belong to.
-
-**Done when:** it goes through the tour, pages turned before their pictures have come (each must have its marks), a drawn
-region, a comparison opened and left, a prompt changed and the page read with it on a stand-in for a server, the tip in
-front of each window, an export and the gallery, with WebGPU in software and without.
-
-### 2. Lines that can be written, split and joined (RA-130)
+### 1. Lines that can be written, split and joined (RA-130)
 
 A person can put right where a line begins and ends, not only its letters.
 
@@ -106,7 +99,7 @@ two lines that the model ran together stay one.
 **Done when:** a missing line is written, one that holds two is split, and two halves are joined, each with Undo, and
 the exports follow.
 
-### 3. The kind of a region, and the order of reading (RA-124)
+### 2. The kind of a region, and the order of reading (RA-124)
 
 A person can say that a region is a heading, and which region is read first.
 
@@ -115,7 +108,7 @@ the paragraph that stands below it. Correcting letters does not put that right, 
 
 **Done when:** both can be changed by hand, and the exports follow.
 
-### 4. The next unsure line in the whole volume (RA-103)
+### 3. The next unsure line in the whole volume (RA-103)
 
 One key leads through everything that is left to check.
 
@@ -124,7 +117,7 @@ opened to see whether there is anything to check on it.
 
 **Done when:** `K` goes on to the next page that has an unsure line, and says so when the volume has none left.
 
-### 5. Claude as a reader (RA-164)
+### 4. Claude as a reader (RA-164)
 
 A page can be read by Claude, with an API key of the person's own.
 
@@ -134,7 +127,7 @@ Swemotron-HTR and Nemotron only read. How well Claude reads old handwriting has 
 **Done when:** it reads with a key that is kept for the visit only. Before the first page it is said that the picture
 goes to Anthropic, and about what a page costs.
 
-### 6. A table filled in from the text (RA-171)
+### 5. A table filled in from the text (RA-171)
 
 A person names columns, such as name, date and parish, and fills in one row as an example. A book of deaths then becomes
 a table with a row for each person.
@@ -150,7 +143,7 @@ as they are written, so it does not find "Kerstin" where the page has "Kierstin"
 place on the page where it was found. A value that is not in the text is marked, for the model may have made it up. The
 table is saved as a spreadsheet. The guide says how often such a cell is right, which nobody has measured yet.
 
-### 7. Tags (RA-172)
+### 6. Tags (RA-172)
 
 A person can mark a word as a person, a place or a date, or as a kind of their own, such as *ship*.
 
@@ -160,7 +153,7 @@ an index or a scholarly edition needs.
 **Done when:** each kind has a name and a colour, a list shows all of a kind in the volume and leads to each, and TEI,
 PAGE and CSV hold them.
 
-### 8. A word replaced in the whole volume (RA-128)
+### 7. A word replaced in the whole volume (RA-128)
 
 **Why:** A model often makes the same mistake on many pages, in a name for example. Today each place has to be corrected
 by itself.
@@ -168,20 +161,20 @@ by itself.
 **Done when:** what the search finds is replaced in all places or in those that a person picks, and one Undo takes it
 back.
 
-### 9. A search through all volumes (RA-139)
+### 8. A search through all volumes (RA-139)
 
 **Why:** The search goes through one volume. Whoever looks for a name in twenty has to open each of them.
 
 **Done when:** a search on the start page names the volumes and pages that a word is on, and leads to each.
 
-### 10. Pictures of other libraries (RA-131)
+### 9. Pictures of other libraries (RA-131)
 
 **Why:** ra-atr opens files, and volumes of Riksarkivet. Pictures of another library have to be downloaded first. Many
 libraries offer theirs in a common form, [IIIF](https://iiif.io/).
 
 **Done when:** the address of an IIIF manifest opens as a volume, with its title and what may be done with the pictures.
 
-### 11. A volume as a website (RA-173)
+### 10. A volume as a website (RA-173)
 
 **Why:** Only ra-atr shows a page beside its text. Whoever does not have it gets the text alone, or a PDF in which the
 text lies unseen over the picture.

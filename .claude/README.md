@@ -9,6 +9,7 @@ make dev      # Start dev server at http://localhost:5173
 make fmt      # Format the frontend in place
 make quality  # Types, lint, format, unused code
 make test     # Unit tests
+make test-browser  # The tests in frontend/app/e2e: the built app used in four browsers
 make mcp      # Build the MCP server as one file (on hold)
 make deploy   # Build and deploy to HF Space
 ```
@@ -25,7 +26,7 @@ What is to be added, and why, is in [`BACKLOG.md`](../BACKLOG.md).
 
 `.claude/settings.json` declares the plugins this project uses and the marketplaces they come from;
 `make claude-bootstrap` installs them. The Bun skills in `.claude/skills/` are copies, listed with their source commit
-in `skills-lock.json`. For browser tests use the `playwright-cli` skill.
+in `skills-lock.json`. To look at the app in a browser, or to write a test for one, use the `playwright-cli` skill.
 
 How to work comes from `agent-skills`: before each piece of work, load the skill that fits it, such as
 `agent-skills:test-driven-development`. Where a skill and this guide differ, this guide counts. Tasks go into

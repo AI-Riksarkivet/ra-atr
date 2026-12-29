@@ -19,6 +19,7 @@ make dev              # Start the dev server
 make fmt              # Format in place
 make quality          # Types, lint, format, unused code
 make test             # Run the unit tests
+make test-browser     # Build the app and use it in the browsers
 make docs-dev         # Show this documentation, and every change to it at once
 make telemetry-check  # Send a visit through collector and dashboard (needs Docker)
 ```
@@ -27,7 +28,8 @@ make telemetry-check  # Send a visit through collector and dashboard (needs Dock
 `mise exec -- <command>`, or in every shell once
 [mise is activated](https://mise.jdx.dev/getting-started.html). Without mise, `make` takes the tools on your `PATH`.
 
-The same checks run in CI on every pull request, and in a container with Dagger, which needs Docker:
+The same checks run in CI on every pull request, and all but those in a browser run in a container with Dagger, which
+needs Docker:
 
 ```bash
 mise exec -- dagger call checks --source=.
@@ -43,8 +45,26 @@ Bun's version stands in `frontend/package.json`, `mise.toml`, both dockerfiles a
 - **Every text of the interface in English and Swedish**, in `frontend/app/src/lib/i18n.svelte.ts`. One that lacks either does
   not compile.
 - **Copied source** is named in `THIRD_PARTY.md`, or in a `PROVENANCE.md` beside it, with its licence.
-- **Tests** run with Svelte as the browser has it, so that effects run, but without a DOM: see
-  `frontend/app/src/test-environment.ts`. What needs a browser is looked at in one.
+- **Unit tests** run with Svelte as the browser has it, so that effects run, but without a DOM: see
+  `frontend/app/src/test-environment.ts`.
+
+## Tests in a Browser
+
+What a person does with the app is tested as a person does it: the files in `frontend/app/e2e` open pages, correct lines,
+draw frames, compare, save and go through the tour. [Playwright](https://playwright.dev/) runs them in Chromium, with WebGPU
+and without, in Firefox, and in WebKit, which is also what the desktop app shows its pages with on Linux and macOS. They need
+neither a model nor a graphics card. A small server of their own stands in for the model.
+
+```bash
+(cd frontend/app && bunx playwright install --with-deps)  # Once: fetch the browsers
+make test-browser                                         # All tests in all browsers
+make test-browser ARGS="--project=firefox gallery"        # Those in e2e/gallery.spec.ts, in Firefox
+```
+
+With `APP=<address>` in front, an app is tried that runs already, such as a Space.
+
+A test fails also when the browser finds a fault on the way, or when the app asks a site that it has no business with. On
+GitHub, a run that failed has a report with a picture of each step under **Artifacts**.
 
 ## Documentation
 

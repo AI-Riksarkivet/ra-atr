@@ -10,8 +10,10 @@ dist
 # Svelte
 .svelte-kit
 
-# What playwright-cli writes down where it is started
+# What playwright-cli writes down where it is started, and what the browser tests leave behind
 .playwright-cli/
+playwright-report/
+test-results/
 
 # Editor
 .vscode/*
