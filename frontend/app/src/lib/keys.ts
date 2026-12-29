@@ -139,6 +139,8 @@ export const EDIT_KEYS = {
 	next: { press: ['Tab'], does: 'keys.save.next' },
 	before: { press: ['Shift+Tab'], does: 'keys.save.before' },
 	leave: { press: ['Escape'], does: 'keys.save.not' },
+	divide: { press: ['Shift+Enter'], does: 'line.new' },
+	join: { press: ['Backspace'], does: 'keys.line.join' },
 } as const satisfies Record<string, Key>;
 
 export const EVERYWHERE = {

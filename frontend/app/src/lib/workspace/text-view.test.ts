@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PageFocus } from '@ra-atr/page-viewer';
 import { contentOf, type Content } from '#lib/library/content.ts';
+import { edits } from '#lib/library/edits.svelte.ts';
 import { library } from '#lib/library/library.svelte.ts';
 import type { ImageDocument, Line, LineGroup, TextVersion } from '#lib/types.ts';
 import { comparing } from './comparing.svelte.ts';
@@ -738,6 +739,105 @@ it('a line is corrected in the list of lines, in a block that is open', () => {
 	expect(look.textAs).toBe('text');
 	view.edit(2);
 	expect([look.textAs, view.editing, page.groups[1].collapsed]).toEqual(['lines', 2, false]);
+});
+
+describe('a line that is corrected', () => {
+	const texts = () => page.groups[1].lineIds.map((id) => view.textOf(id));
+
+	beforeEach(() => {
+		page.lineCounter = 5;
+		view.edit(3);
+	});
+
+	it('is divided at the cursor, and the person goes on at the beginning of the second', () => {
+		expect(view.breakLine(3, ['den hustru ', ' som den'])).toMatchObject({
+			group: 'text',
+			line: 5,
+		});
+		expect(texts()).toEqual(['Anno 1750 den 14 Januarii', 'den hustru', 'som den']);
+		expect([view.editing, view.caret, focus.chosenLine]).toEqual([5, 0, 5]);
+	});
+
+	it('is saved with the cursor at its end, and a new one is begun after it', () => {
+		view.breakLine(3, ['den hustru som der', '']);
+		expect(texts()).toEqual(['Anno 1750 den 14 Januarii', 'den hustru som der', '']);
+		expect([view.editing, focus.chosenLine]).toEqual([5, 5]);
+		// So a person writes line after line.
+		view.breakLine(5, ['ett', '']);
+		view.breakLine(6, ['två', '']);
+		view.save(7, '', 0);
+		expect(texts().slice(1)).toEqual(['den hustru som der', 'ett', 'två']);
+		expect([view.editing, focus.chosenLine]).toEqual([null, 6]);
+	});
+
+	it('has a new one before it with the cursor at its beginning', () => {
+		view.breakLine(3, ['', 'den hustru som den']);
+		expect(page.groups[1].lineIds).toEqual([2, 5, 3]);
+		expect(view.editing).toBe(5);
+		view.edit(null);
+		expect(page.groups[1].lineIds).toEqual([2, 3]);
+		view.breakLine(2, ['', 'Anno 1750 den 14 Januarii']);
+		expect(page.groups[1].lineIds).toEqual([6, 2, 3]);
+	});
+
+	it('takes each line of a text that is pasted into it as one', () => {
+		view.breakLine(3, ['den ett', '', 'två\ttre', 'fyra som den'], 4);
+		expect(texts().slice(1)).toEqual(['den ett', 'två tre', 'fyra som den']);
+		expect([view.editing, view.caret]).toEqual([6, 4]);
+	});
+
+	it('is joined with the one above it, and the person goes on where the two meet', () => {
+		expect([view.canJoin(3), view.canJoin(2), view.canJoin(4)]).toEqual([true, false, false]);
+		expect(view.joinAbove(3, 'den hustru')).toMatchObject({ group: 'text', line: 2 });
+		expect(texts()).toEqual(['Anno 1750 den 14 Januarii den hustru']);
+		expect([view.editing, view.caret]).toEqual([2, 'Anno 1750 den 14 Januarii '.length]);
+		expect(view.joinAbove(2, 'Anno')).toBeNull();
+		// What was changed in it meanwhile is no step of its own.
+		view.goBack('undo');
+		expect(texts()).toEqual(['Anno 1750 den 14 Januarii', 'den hustru som den']);
+		expect(edits.canUndo(page)).toBe(false);
+	});
+
+	it('that was begun and left empty is gone, and the one above it is corrected again', () => {
+		view.breakLine(3, ['den hustru som den', '']);
+		expect(view.joinAbove(5, '')).toMatchObject({ line: 3 });
+		expect([page.groups[1].lineIds, view.editing, view.caret]).toEqual([[2, 3], 3, 18]);
+		expect(edits.canUndo(page)).toBe(false);
+	});
+
+	it('that was begun is shown whatever is asked for, and written with what is in it', () => {
+		view.query = 'hustru';
+		view.breakLine(3, ['den hustru som den', '']);
+		expect(shown()).toEqual([[2, [3, 5]]]);
+		view.joinAbove(5, 'nytt');
+		expect(texts()).toEqual(['Anno 1750 den 14 Januarii', 'den hustru som den nytt']);
+	});
+
+	it('that was begun is gone when the person leaves the page, and what was written in it is not', () => {
+		view.begin({ group: 'foot', line: 4 });
+		view.keep(view.editing!, '', true);
+		expect(page.groups[2].lineIds).toEqual([4]);
+		view.begin({ group: 'foot', line: 4 });
+		view.keep(view.editing!, 'Anno', true);
+		expect(page.groups[2].lineIds).toHaveLength(2);
+		expect(edits.canUndo(page)).toBe(true);
+	});
+
+	it('leaves the person at its block where that has no other line', () => {
+		page.groups[2].lineIds = [];
+		view.begin({ group: 'foot', line: null });
+		expect(focus.chosenLine).toBe(5);
+		view.edit(null);
+		expect([focus.chosenLine, focus.chosenGroup]).toEqual([null, 'foot']);
+	});
+
+	it('stays one while the page is read, and in a table', () => {
+		page.lines[2].text = 'den\thustru';
+		expect([view.canBreak(3), view.breakLine(3, ['a', 'b'])]).toEqual([false, null]);
+		state.pages = [page];
+		expect([view.canBreak(1), view.breakLine(1, ['Proto', 'koll'])]).toEqual([false, null]);
+		expect(view.begin({ group: 'title', line: 1 })).toBeNull();
+	});
 });
 
 describe('the row whose editor is left by a press on another line', () => {

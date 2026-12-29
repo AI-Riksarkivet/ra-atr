@@ -1,7 +1,8 @@
 <script lang="ts">
 	// A line that is being corrected, where it stands, under what is written on the page; a table's row has a field for
 	// each of its cells. What was written is taken however the person leaves it: with a key, with a click anywhere else,
-	// or by closing the page. Escape alone leaves the line as it was.
+	// or by closing the page. Escape alone leaves the line as it was. Where a line ends is changed as in any other text:
+	// a new one begins at the cursor, and at the beginning of a line it is joined with the one above.
 	import { onDestroy, tick, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { on } from 'svelte/events';
@@ -9,14 +10,15 @@
 	import { Kbd } from '@ui-kit/core/kbd';
 	import { Textarea } from '@ui-kit/core/textarea';
 	import { cn } from '@ui-kit/core/utils';
-	import { Check, Trash2, X } from '@lucide/svelte';
+	import { Check, CornerDownLeft, CornerLeftUp, Trash2, X } from '@lucide/svelte';
 	import { wordRanges, type Range } from '@ra-atr/document';
 	import type { PageTarget } from '@ra-atr/page-viewer';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { EDIT_KEYS, keyIn } from '#lib/keys.ts';
+	import { EDIT_KEYS, keyIn, keyOf, type Key } from '#lib/keys.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
 	import type { Line } from '#lib/types.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
+	import { tip } from '#lib/ui/tips/index.ts';
 	import LinePicture from './LinePicture.svelte';
 	import { cellTexts, rowText, wordReadAt } from './pieces.ts';
 	import { canChangeLines, remove } from './remove.ts';
@@ -49,6 +51,7 @@
 	/** The cell that the person was at has the keyboard first, and the word is marked: what is typed takes its place. */
 	const first = untrack(() => view.focus.chosenCell?.cell ?? 0);
 	let marked = untrack((): Range | null => {
+		if (view.caret !== null) return [view.caret, view.caret];
 		const { chosenWord } = view.focus;
 		const range = chosenWord?.line === line.id ? wordRanges(line)[chosenWord.word] : undefined;
 		if (!range) return null;
@@ -93,26 +96,68 @@
 		if (!done) own.view.keep(own.id, written(), true);
 	}
 
+	/** Have these texts in lines of their own, and go on in the last of them. */
+	function breakInto(texts: readonly string[], caret?: number): void {
+		const next = own.view.breakLine(own.id, texts, caret);
+		if (!next) return;
+		done = true;
+		onfollow(next);
+	}
+
+	/** Begin a new line at the cursor. */
+	function breakHere(): void {
+		const { value, selectionStart, selectionEnd } = editor.querySelector('textarea')!;
+		breakInto([value.slice(0, selectionStart), value.slice(selectionEnd)]);
+	}
+
+	function joinAbove(): void {
+		const next = own.view.joinAbove(own.id, texts[0]);
+		if (!next) return;
+		done = true;
+		onfollow(next);
+	}
+
+	/** Several lines that were copied elsewhere are as many here. */
+	function onpaste(e: ClipboardEvent & { currentTarget: HTMLTextAreaElement }): void {
+		const copied = e.clipboardData?.getData('text/plain') ?? '';
+		const lines = copied.split(/[\r\n]+/).filter((line) => line.trim() !== '');
+		if (lines.length < 2 || !own.view.canBreak(own.id)) return;
+		e.preventDefault();
+		const { value, selectionStart, selectionEnd } = e.currentTarget;
+		const last = lines.at(-1)!.trimStart();
+		breakInto(
+			[
+				value.slice(0, selectionStart) + lines[0],
+				...lines.slice(1, -1),
+				last + value.slice(selectionEnd),
+			],
+			last.length,
+		);
+	}
+
 	const does: Readonly<Record<keyof typeof EDIT_KEYS, () => void>> = {
 		save: () => save(0),
 		next: () => save(1),
 		before: () => save(-1),
 		leave: cancel,
+		divide: breakHere,
+		join: joinAbove,
 	};
 
-	function onkeydown(e: KeyboardEvent & { currentTarget: Element }): void {
+	/** The keys that take the person from a row's cell to the one beside it. */
+	const BESIDE = { next: 'nextElementSibling', before: 'previousElementSibling' } as const;
+
+	function onkeydown(e: KeyboardEvent & { currentTarget: HTMLTextAreaElement }): void {
 		const key = keyIn(EDIT_KEYS, e);
-		// An input method is still composing a letter; and Shift+Enter begins a new line, as everywhere.
-		// It is saved as a blank.
-		if (!key || e.isComposing || (key === 'save' && e.shiftKey)) return;
-		const { nextElementSibling, previousElementSibling } = e.currentTarget;
+		// An input method is still composing a letter.
+		if (!key || e.isComposing) return;
+		const { selectionStart, selectionEnd } = e.currentTarget;
+		// Before the first letter Backspace has nothing to take away. A key that is held down stops there.
+		if (key === 'join' && (selectionStart > 0 || selectionEnd > 0 || e.repeat)) return;
+		// In a cell a new line is a blank once it is saved.
+		if (own.isRow && (key === 'divide' || key === 'join')) return;
 		/** The row's next cell, or the one before: past the last one the keys go on to another row. */
-		const cell = {
-			next: nextElementSibling,
-			before: previousElementSibling,
-			save: null,
-			leave: null,
-		}[key];
+		const cell = key === 'next' || key === 'before' ? e.currentTarget[BESIDE[key]] : null;
 		if (cell instanceof HTMLTextAreaElement) {
 			cell.focus();
 			cell.select();
@@ -167,9 +212,32 @@
 	$effect(() => on(document, 'visibilitychange', () => document.hidden && putAway()));
 </script>
 
+{#snippet tool(
+	{ label, short, about }: { label: string; short: string; about: string },
+	Icon: typeof CornerDownLeft,
+	key: Key,
+	onclick: () => void,
+	isOff = false,
+)}
+	<Button
+		size="xs"
+		variant="ghost"
+		class="@max-md/editor:w-6 @max-md/editor:px-0"
+		aria-label={label}
+		aria-keyshortcuts={keyOf(key)}
+		aria-disabled={isOff}
+		{...tip(about)}
+		onclick={() => !isOff && onclick()}
+		><Icon /><span class="@max-md/editor:sr-only">{short}</span></Button
+	>
+{/snippet}
+
 <div
 	bind:this={editor}
-	class={cn('flex flex-1 flex-col', own.isRow ? 'min-w-min' : 'min-w-0 gap-1.5 py-1 pr-4')}
+	class={cn(
+		'flex flex-1 flex-col',
+		own.isRow ? 'min-w-min' : '@container/editor min-w-0 gap-1.5 py-1 pr-4',
+	)}
 	onfocusout={({ currentTarget, relatedTarget }) => {
 		if (relatedTarget instanceof Node && currentTarget.contains(relatedTarget)) return;
 		// Another window has the keyboard for a while: the line is still being corrected.
@@ -221,6 +289,7 @@
 			class="field-sizing-content min-h-8 resize-none py-1 text-sm leading-6"
 			aria-label={t('line.edit')}
 			{onkeydown}
+			{onpaste}
 			{@attach takeFocus}
 		/>
 	{/if}
@@ -235,6 +304,21 @@
 	>
 		<Button size="xs" onclick={() => save(0)}><Check />{t('save')}</Button>
 		<Button size="xs" variant="ghost" onclick={cancel}><X />{t('cancel')}</Button>
+		{#if own.view.canBreak(own.id)}
+			{@render tool(
+				{ label: t('line.new'), short: t('line.new.short'), about: t('line.new.about') },
+				CornerDownLeft,
+				EDIT_KEYS.divide,
+				breakHere,
+			)}
+			{@render tool(
+				{ label: t('line.join'), short: t('line.join.short'), about: t('line.join.about') },
+				CornerLeftUp,
+				EDIT_KEYS.join,
+				joinAbove,
+				!own.view.canJoin(own.id),
+			)}
+		{/if}
 		{#if canChangeLines(own.view.page)}
 			<Button
 				size="icon-xs"

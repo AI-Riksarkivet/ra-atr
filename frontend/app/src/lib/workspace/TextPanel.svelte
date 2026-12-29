@@ -31,7 +31,7 @@
 	import { edits } from '#lib/library/edits.svelte.ts';
 	import type { Volume } from '#lib/library/library.svelte.ts';
 	import { hasPlaces } from '#lib/transcriptions/content.ts';
-	import type { Line, Rect } from '#lib/types.ts';
+	import type { Line, LineGroup, Rect } from '#lib/types.ts';
 	import { Along } from '#lib/ui/along.ts';
 	import { beginAtTop } from '#lib/ui/from-top.svelte.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
@@ -199,6 +199,12 @@
 		if (next) tree?.focusRow(next.group);
 	}
 
+	/** Write a line that is missing in a block, after its last one. */
+	function writeIn({ id, lineIds }: LineGroup): void {
+		const to = view.begin({ group: id, line: lineIds.at(-1) ?? null });
+		if (to) onfollow(to);
+	}
+
 	let list = $state<HTMLElement>();
 	/** The whole panel, which is scrolled in place of the list where it is low. */
 	let panel: HTMLElement;
@@ -212,8 +218,9 @@
 	async function giveBack(to?: string | HTMLElement): Promise<void> {
 		await tick();
 		if (document.activeElement !== document.body || view.editing !== null) return;
-		if (to instanceof HTMLElement) to.focus({ preventScroll: true });
-		else tree?.focusRow(to ?? selected);
+		// An item of a menu is gone with its menu.
+		if (to instanceof HTMLElement && to.isConnected) to.focus({ preventScroll: true });
+		else tree?.focusRow(typeof to === 'string' ? to : selected);
 	}
 
 	/** What had the keyboard when the person last pressed something; null: a row of the list, or a button in one. */
@@ -597,6 +604,7 @@
 							{active}
 							ontoggle={toggle}
 							onshow={() => onshow(block.group.id)}
+							onwrite={view.canWriteIn(block.group.id) ? () => writeIn(block.group) : null}
 							onreshape={onreshape && (() => onreshape(block.group.id))}
 							onremove={() => removeBlock(block)}
 							onacted={() => giveBack(block.group.id)}

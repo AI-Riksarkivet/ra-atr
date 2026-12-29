@@ -105,6 +105,10 @@ const translations = {
 		sv: 'Spara och ta föregående rad eller cell',
 	},
 	'keys.save.not': { en: 'Leave the line as it was', sv: 'Lämna raden som den var' },
+	'keys.line.join': {
+		en: 'At the beginning of a line: join it with the one above',
+		sv: 'I början av en rad: slå ihop den med raden ovanför',
+	},
 	'keys.pan': {
 		en: 'Move over the page after a press on it, with Shift faster',
 		sv: 'Flytta över sidan efter ett tryck på den, med Skift snabbare',
@@ -1734,6 +1738,19 @@ const translations = {
 	'line.next': { en: 'saves and takes the next', sv: 'sparar och tar nästa' },
 	'line.name': { en: 'Line {n}', sv: 'Rad {n}' },
 	'line.again': { en: 'Read this line again', sv: 'Läs den här raden igen' },
+	'line.new': { en: 'Start a new line here', sv: 'Börja en ny rad här' },
+	'line.new.short': { en: 'New line', sv: 'Ny rad' },
+	'line.new.about': {
+		en: 'What stands after the cursor goes along. At the end of a line you write one that is missing.',
+		sv: 'Det som står efter markören följer med. I slutet av en rad skriver du en som saknas.',
+	},
+	'line.join': { en: 'Join with the line above', sv: 'Slå ihop med raden ovanför' },
+	'line.join.short': { en: 'Join with above', sv: 'Slå ihop uppåt' },
+	'line.join.about': {
+		en: 'For one line on the page that became two in the text.',
+		sv: 'För en rad på sidan som blev två i texten.',
+	},
+	'line.write': { en: 'Write a line', sv: 'Skriv en rad' },
 	'line.remove': { en: 'Remove this line', sv: 'Ta bort den här raden' },
 	'line.removed': { en: 'Line {n} is removed', sv: 'Rad {n} är borttagen' },
 	'line.check': { en: 'Right as it is', sv: 'Stämmer som den är' },

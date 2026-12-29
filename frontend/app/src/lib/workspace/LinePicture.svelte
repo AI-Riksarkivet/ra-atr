@@ -2,7 +2,7 @@
 	// The writing that is being corrected, cut out of the page's picture right above its field: the line, or of a table's
 	// row the cell. The word that the person is at is lit in it, as on the page. Where there is not room for all of it at a
 	// size that can be read, it moves along with that word. Between two texts it shows what is written where they differ.
-	import { boundsOf, cellOfWords, placeOfLine } from '@ra-atr/document';
+	import { boundsOf, cellOfWords, placeBetween, placeOfLine } from '@ra-atr/document';
 	import { cssFilter } from '@ra-atr/page-viewer/light';
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { Line, Rect } from '#lib/types.ts';
@@ -35,14 +35,23 @@
 		view.focus.chosenCell?.line === line.id ? view.focus.chosenCell.cell : null,
 	);
 	const words = $derived((line.words ?? []).map(({ bbox }) => bbox));
-	/** Of a cell with nothing in it nobody knows more than its row. */
+	/**
+	 * Of a cell with nothing in it nobody knows more than its row, and a line that only a person has written is looked for
+	 * between the two beside it.
+	 */
 	const place = $derived.by((): Rect | null => {
 		if (known) return known;
 		const group = view.groupOf(line.id);
 		if (!group) return null;
 		const cells = cell === null ? [] : cellOfWords(line.text);
 		const own = cell === null ? [] : words.filter(({ w }, i) => w > 0 && cells[i] === cell);
-		return boundsOf(own) ?? placeOfLine(line, group);
+		const isAlone = group.lineIds.length === 1;
+		return (
+			boundsOf(own) ??
+			placeOfLine(line, group) ??
+			placeBetween(page, group, line.id) ??
+			(isAlone && group.rect ? group.rect : null)
+		);
 	});
 	const high = $derived(view.textHeight ?? place?.h ?? 1);
 

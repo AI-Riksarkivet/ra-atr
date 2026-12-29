@@ -105,6 +105,8 @@ export class TextView {
 	readonly inView = new InView();
 	/** The line that is being corrected. */
 	editing = $state<number | null>(null);
+	/** Before how many letters of it the cursor is to stand when its field opens; null: as the field has it. */
+	caret: number | null = null;
 	/** The columns of the table that is being written in, once what is written there asks for others than it has. */
 	#room = $state.raw<{ block: string; columns: string } | null>(null);
 	/**
@@ -229,7 +231,7 @@ export class TextView {
 		() =>
 			new Map(
 				this.page.groups.flatMap(({ id, lineIds }) => {
-					const table = tableOf(lineIds.map((line) => this.#textOf(line)));
+					const table = tableOf(lineIds.map((line) => this.textOf(line)));
 					return table ? [[id, table] as const] : [];
 				}),
 			),
@@ -249,7 +251,7 @@ export class TextView {
 		return new Map(tables.map((id) => [id, fitOf(this.rowsOf(id))]));
 	});
 
-	#textOf(line: number): string {
+	textOf(line: number): string {
 		return this.#lines.get(line)?.text ?? '';
 	}
 
@@ -270,7 +272,7 @@ export class TextView {
 		const table =
 			written !== null &&
 			group &&
-			tableOf(group.lineIds.map((id) => (id === line ? written : this.#textOf(id))));
+			tableOf(group.lineIds.map((id) => (id === line ? written : this.textOf(id))));
 		if (!table) this.#room = null;
 		// Not told at every letter: all the rows would be laid out anew.
 		else if (table.columns !== this.columnsOf(group.id))
@@ -568,7 +570,7 @@ export class TextView {
 
 	/** The cell that a word stands in, where its line is a table's row. */
 	#cellOf({ line, word }: WordRef): CellRef | null {
-		const text = this.#textOf(line);
+		const text = this.textOf(line);
 		return text.includes('\t') ? { line, cell: cellOfWords(text)[word] } : null;
 	}
 
@@ -687,7 +689,7 @@ export class TextView {
 	checkRow(): PageTarget | null {
 		const [here, group] = [this.focus.chosenCell?.line, this.#built];
 		if (here === undefined || group === undefined || !this.tables.has(group)) return null;
-		this.keep(here, this.#textOf(here));
+		this.keep(here, this.textOf(here));
 		const rows = this.rowsOf(group).map(({ id }) => id);
 		const at = rows.indexOf(here);
 		const odd = this.fits.get(group)?.odd;
@@ -699,6 +701,8 @@ export class TextView {
 
 	/** Correct a line, or none. Running text has no field for it, and a list only where the line's block is open. */
 	edit(line: number | null): void {
+		if (line === null || !edits.isBegun(this.page, line)) this.#letGo();
+		this.caret = null;
 		const group = this.groupOf(line);
 		if (group) {
 			if (!this.isCompared) look.textAs = 'lines';
@@ -753,6 +757,80 @@ export class TextView {
 		if (here && this.#isUnsure(here)) this.keep(here.line, this.#lines.get(here.line)!.text);
 		else if (!next) return null;
 		return this.choose(next ?? here);
+	}
+
+	/** Correct that line, with the cursor before so many letters of it. */
+	#goOnIn({ group, line }: Changed, caret: number): PageTarget {
+		this.edit(line);
+		this.caret = caret;
+		return this.choose({ group, line });
+	}
+
+	/** Whether the block of that line can have other lines: a table has rows, which are changed in another way. */
+	canBreak(id: number): boolean {
+		const group = this.groupOf(id);
+		return !!group && this.canWriteIn(group.id);
+	}
+
+	canWriteIn = (block: string): boolean => !this.tables.has(block) && canChangeLines(this.page);
+
+	/** Whether it has another line above it in its block. */
+	canJoin = (id: number): boolean => this.canBreak(id) && this.groupOf(id)!.lineIds[0] !== id;
+
+	/**
+	 * Begin a line in a block, after that one or as the first, for what stands on the page and is missing here. It is gone
+	 * again where nothing is written in it.
+	 */
+	begin(after: Changed): PageTarget | null {
+		const where = this.canWriteIn(after.group) ? edits.begin(this.page, after) : null;
+		return where && this.#goOnIn(where, 0);
+	}
+
+	/**
+	 * Have what a person has written for a line in several, and go on in the last with the cursor before so many letters.
+	 * Of one text beside an empty one they are at the end of the line, or at its beginning: a new one is begun there.
+	 */
+	breakLine(id: number, texts: readonly string[], caret = 0): PageTarget | null {
+		const [line, group] = [this.#lines.get(id), this.groupOf(id)];
+		const parts = texts.map((text) => lineText(text).trim());
+		const written = parts.filter(Boolean);
+		if (!line || !group || !this.canBreak(id) || written.length === 0) return null;
+		if (written.length === 1) {
+			this.keep(id, written[0]!, true);
+			const before = group.lineIds[group.lineIds.indexOf(id) - 1] ?? null;
+			return this.begin({ group: group.id, line: parts[0] ? id : before });
+		}
+		// One that was begun is a line of the page's first.
+		if (edits.isBegun(this.page, id)) this.keep(id, written.join(' '), true);
+		const where = edits.divide(this.page, line, written);
+		this.#edited = { line: id, by: this.#asking };
+		return where && this.#goOnIn(where, caret);
+	}
+
+	/** Join a line, with what is written in it by now, with the one above it, and go on where the two meet. */
+	joinAbove(id: number, written: string): PageTarget | null {
+		const [line, group] = [this.#lines.get(id), this.groupOf(id)];
+		if (!line || !group || !this.canJoin(id)) return null;
+		const above = group.lineIds[group.lineIds.indexOf(id) - 1]!;
+		const [upper, lower] = [this.textOf(above), lineText(written).trim()];
+		const isBegun = edits.isBegun(this.page, id);
+		if (isBegun) this.keep(id, lower, true);
+		// One that nothing was written in is gone already.
+		const isGone = isBegun && lower === '';
+		const where = isGone ? { group: group.id, line: above } : edits.join(this.page, line, lower);
+		return where && this.#goOnIn(where, upper.length + (upper && lower ? 1 : 0));
+	}
+
+	/** The person leaves the line that they have begun, and is at the one beside it again if nothing is written in it. */
+	#letGo(): void {
+		const { chosenLine } = this.focus;
+		const group = this.groupOf(chosenLine);
+		if (chosenLine !== null && group && edits.isBegun(this.page, chosenLine)) {
+			const at = group.lineIds.indexOf(chosenLine);
+			const beside = group.lineIds[at - 1] ?? group.lineIds[at + 1] ?? null;
+			this.focus.choose({ group: group.id, line: beside, cell: null, word: null });
+		}
+		edits.letGo();
 	}
 
 	/** Take what was written for a line, and correct the one that many places on; 0: none. */
@@ -814,7 +892,11 @@ export class TextView {
 	 */
 	keep(id: number, text: string, left = false): boolean {
 		const line = this.#lines.get(id);
-		if (!line || (left && text === line.text)) return false;
+		if (!line || (left && text === line.text && !edits.isBegun(this.page, id))) return false;
+		if (edits.isBegun(this.page, id) && text.trim() === '') {
+			this.#letGo();
+			return false;
+		}
 		this.#write(line, text);
 		return true;
 	}

@@ -22,7 +22,7 @@
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import { Input } from '@ui-kit/core/input';
 	import { cn } from '@ui-kit/core/utils';
-	import { ChevronRight, EllipsisVertical } from '@lucide/svelte';
+	import { ChevronRight, EllipsisVertical, Pencil } from '@lucide/svelte';
 	import { classKey } from '@ra-atr/document';
 	import { partOf } from '#lib/amounts.ts';
 	import { blockName, foundWith } from '#lib/block-names.ts';
@@ -46,6 +46,7 @@
 		active,
 		ontoggle,
 		onshow,
+		onwrite,
 		onreshape,
 		onremove,
 		onacted,
@@ -59,6 +60,8 @@
 		ontoggle: () => void;
 		/** Show the block whole on the page. */
 		onshow: () => void;
+		/** Write a line as its last one; null while that cannot be done. */
+		onwrite: (() => void) | null;
 		/** Have its box moved and resized there; null while that cannot be done. */
 		onreshape: (() => void) | null;
 		onremove: () => void;
@@ -157,6 +160,11 @@
 					>{` · ${t('block.confidence', { n: Math.round(certainty) })}`}</span
 				>{/if}</span
 		>
+		{#if all === 0 && onwrite}
+			<Button size="xs" variant="ghost" {tabindex} onclick={onwrite} data-action="write-line"
+				><Pencil />{t('line.write')}</Button
+			>
+		{/if}
 	{/if}
 	<DropdownMenu.Root>
 		<DropdownMenu.Trigger>
@@ -184,6 +192,14 @@
 				<DropdownMenu.Separator />
 			{/if}
 			<DropdownMenu.Item onSelect={onshow}>{t('block.show')}</DropdownMenu.Item>
+			{#if onwrite}
+				<DropdownMenu.Item
+					onSelect={() => {
+						isAway = true;
+						onwrite();
+					}}>{t('line.write')}</DropdownMenu.Item
+				>
+			{/if}
 			<DropdownMenu.Item onSelect={() => copy({ text: text() })}
 				>{t('block.copy')}</DropdownMenu.Item
 			>

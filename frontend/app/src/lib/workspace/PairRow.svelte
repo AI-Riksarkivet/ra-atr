@@ -89,13 +89,14 @@
 	data-line={line?.id}
 	{@attach view.inView.row(pair.id)}
 >
-	{#if cut}
+	<!-- A line that is only being written has no place yet: about where it is thought to stand is shown then. -->
+	{#if cut || isEdited}
 		<div class="pt-2.5 pr-3 pl-12" aria-hidden="true">
 			<LinePicture
 				{view}
 				line={line ?? extra!.line}
 				place={extra?.place ?? undefined}
-				found={cut.words}
+				found={cut?.words}
 				among={isFull ? view.compared?.widest : undefined}
 			/>
 		</div>
@@ -129,9 +130,11 @@
 			class={cn('col-start-3 row-start-1 flex justify-center pt-2', isWide && 'hidden')}
 			role="cell"
 		>
-			{#if !isEdited && view.canTake(pair)}
+			{#if isEdited}
+				<!-- What the person does with it is told by the field's own buttons. -->
+			{:else if view.canTake(pair)}
 				{@render way(t('compare.take'), ArrowLeft, 'take', () => view.takeOther(pair))}
-			{:else if !isEdited && isOnlyHere && canChangeLines(view.page)}
+			{:else if isOnlyHere && canChangeLines(view.page)}
 				{@render way(t('line.remove'), Trash2, 'drop', drop)}
 			{:else if isSettled}
 				<Check class="text-success mt-1 size-4" aria-hidden="true" />
