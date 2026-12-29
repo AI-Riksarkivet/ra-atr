@@ -11,8 +11,10 @@ const NAMES: Readonly<Record<string, string>> = {
 	Caption:
 		'caption image-caption table-caption figure-caption chart-caption figure-title table-title figcaption',
 	Footnote: 'footnote page-footnote table-footnote image-footnote vision-footnote',
+	Marginalia: 'marginalia marginal-note margin-note sidenote',
 	'Page-header': 'page-header header',
-	'Page-footer': 'page-footer footer page-number number',
+	'Page-footer': 'page-footer footer',
+	'Page-number': 'page-number number',
 	Picture:
 		'picture image figure diagram img header-image footer-image chemical-block logo seal stamp signature',
 	Chart: 'chart',

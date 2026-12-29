@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { exportPages, previewPage } from '../export.ts';
-import { linePage, partPages, readerPage, writtenPage } from '../fixtures.ts';
+import { everyKind, linePage, partPages, readerPage, writtenPage } from '../fixtures.ts';
 import type { Page } from '../page.ts';
 import type { Transcription } from './blocks.ts';
 import { readTranscription } from './import.ts';
@@ -42,6 +42,7 @@ describe('what this app has written itself', () => {
 	const pages: Record<string, Page> = {
 		'a page of a line model': linePage(),
 		'a page of a page reader': readerPage(),
+		'a page with a block of every kind': everyKind(),
 		'a page with lines that only a person has written': writtenPage(),
 		'a table': tablePage(),
 		'a table with an empty row': tablePage('\t\t'),

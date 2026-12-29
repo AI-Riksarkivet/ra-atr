@@ -1,4 +1,5 @@
 /** The pages the tests write: one read by the page reader, one by the line pipeline. */
+import { KINDS } from './kinds.ts';
 import type { Page } from './page.ts';
 
 /** A title, a text block of two lines, a picture, and a block that the read was cut off in. */
@@ -147,6 +148,31 @@ export function writtenPage(): Page {
 			},
 		],
 		groups: [{ ...group, lineIds: [1, 0, 2, 3] }],
+	};
+}
+
+/** A block of each kind that has a name, one below the other, with the name of its kind in it. */
+export function everyKind(): Page {
+	const page = readerPage();
+	const [, group] = page.groups;
+	const [, line] = page.lines;
+	if (!group || !line) throw new Error('no text');
+	const placeOf = (i: number) => ({ x: 100, y: 100 * i, w: 800, h: 90 });
+	return {
+		...page,
+		groups: KINDS.map((blockClass, i) => ({
+			...group,
+			blockClass,
+			id: `group-${i}`,
+			lineIds: [i],
+			rect: placeOf(i),
+		})),
+		lines: KINDS.map((text, id) => ({
+			...line,
+			id,
+			text,
+			bbox: { ...placeOf(id), confidence: 0 },
+		})),
 	};
 }
 

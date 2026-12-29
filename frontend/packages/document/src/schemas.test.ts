@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { validateXML } from 'xmllint-wasm';
 import { previewPage } from './export.ts';
-import { linePage, partPages, readerPage, writtenPage } from './fixtures.ts';
+import { everyKind, linePage, partPages, readerPage, writtenPage } from './fixtures.ts';
 import type { Page } from './page.ts';
 
 const schema = (name: string) =>
@@ -27,6 +27,7 @@ table.lines.push({ ...table.lines[2]!, id: 9, text: '\t' });
 const pages: Record<string, Page> = {
 	'a page of reader blocks': readerPage(),
 	'a page with a table that has an empty row': table,
+	'a page with a block of every kind': everyKind(),
 	'a page of measured lines': linePage(),
 	'a page whose lines a person has seen to': seen,
 	'a page with lines that only a person has written': writtenPage(),

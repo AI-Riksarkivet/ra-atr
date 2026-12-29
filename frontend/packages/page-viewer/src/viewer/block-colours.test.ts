@@ -7,6 +7,7 @@ describe('blockColour', () => {
 	it('tells the kinds of block apart, and draws one that it does not know as plain text', () => {
 		expect(blockColour('table', none)).toBe(HUES.violet);
 		expect(blockColour('text', none)).toBe(HUES.teal);
+		expect(blockColour('marginalia', none)).toBe(HUES.ochre);
 		expect(blockColour('', none)).toBe(HUES.teal);
 		expect(blockColour('constructor', none)).toBe(HUES.teal);
 	});

@@ -28,9 +28,11 @@ const BY_KIND: ReadonlyMap<string, string> = new Map([
 	['code', HUES.magenta],
 	['caption', HUES.ochre],
 	['footnote', HUES.ochre],
+	['marginalia', HUES.ochre],
 	['bibliography', HUES.ochre],
 	['page-header', HUES.ochre],
 	['page-footer', HUES.ochre],
+	['page-number', HUES.ochre],
 ]);
 
 /** The colours that blocks are drawn in. */

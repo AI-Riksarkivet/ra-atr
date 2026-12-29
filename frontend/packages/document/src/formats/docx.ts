@@ -30,8 +30,10 @@ const STYLES: ReadonlyMap<string, TextStyle> = new Map([
 	['list-item', 'ListParagraph'],
 	['caption', 'Caption'],
 	['footnote', 'Small'],
+	['marginalia', 'Small'],
 	['page-header', 'Small'],
 	['page-footer', 'Small'],
+	['page-number', 'Small'],
 	['code', 'Code'],
 ]);
 

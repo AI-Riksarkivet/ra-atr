@@ -299,6 +299,17 @@ describe('PAGE', () => {
 		expect(xml).toContain('<Unicode>Kära Syster\noch Svåger</Unicode>');
 		expect(xml).not.toContain('<TextLine');
 	});
+	it('has the word that PAGE has for each kind of region, and none where it has none', () => {
+		const typeOf = (blockClass: string): string | undefined => {
+			const page = readerPage();
+			Object.assign(page.groups[1]!, { blockClass });
+			return /id="region_1"(?: type="([^"]+)")?/.exec(written(page, 'page'))?.[1];
+		};
+		expect(typeOf('Section-header')).toBe('heading');
+		expect(typeOf('Marginalia')).toBe('marginalia');
+		expect(typeOf('Page-number')).toBe('page-number');
+		expect(typeOf('List-item')).toBeUndefined();
+	});
 	it('gives a block the outline of the page where nobody knows its place, and says so', () => {
 		expect(xml).toContain(
 			`<TextRegion id="region_3" custom="readingOrder {index:3;}">

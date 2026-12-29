@@ -21,8 +21,10 @@ const REGION_TYPE: Readonly<Record<string, string>> = {
 	'section-header': 'heading',
 	caption: 'caption',
 	footnote: 'footnote',
+	marginalia: 'marginalia',
 	'page-header': 'header',
 	'page-footer': 'footer',
+	'page-number': 'page-number',
 	toc: 'TOC-entry',
 };
 

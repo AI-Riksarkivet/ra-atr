@@ -222,15 +222,17 @@ Slut.`;
 			'list',
 			'image_caption',
 			'aside_text+',
+			'Marginal note',
 			'stamp duty',
 		];
 		const answer = kinds.map((kind) => `![${kind}](1,1,9,9) x`).join('\n\n');
 		expect(read(answer).map(({ cls }) => cls)).toEqual([
 			'Section-header',
-			'Page-footer',
+			'Page-number',
 			'List-item',
 			'Caption',
 			'Text',
+			'Marginalia',
 			'stamp duty',
 		]);
 	});

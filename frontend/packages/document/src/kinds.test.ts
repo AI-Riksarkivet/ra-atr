@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { byKind, kindName, kindsOn } from './kinds.ts';
+import { classKey } from './blocks.ts';
+import { byKind, KINDS, kindName, kindsOn } from './kinds.ts';
 
 it('calls a kind of block by a word of the language, else by the one that the model has for it', () => {
 	expect(kindName('section-header', 'en')).toBe('Heading');
@@ -20,6 +21,19 @@ it('lists the kinds in one order, whatever is on the page, and last those that o
 		'seal',
 		'stamp',
 	]);
+});
+
+it('has a name in each language for every kind that a person can choose, in the order that they are listed in', () => {
+	const kinds = KINDS.map(classKey);
+	expect(kinds).toEqual(kinds.toSorted(byKind));
+	expect(new Set(kinds).size).toBe(KINDS.length);
+	for (const locale of ['en', 'sv'] as const) {
+		const names = kinds.map((kind) => kindName(kind, locale));
+		expect(new Set(names).size).toBe(KINDS.length);
+	}
+	expect(KINDS).toContain('Section-header');
+	expect(kindName('marginalia', 'sv')).toBe('Marginalanteckning');
+	expect(kindName('page-number', 'en')).toBe('Page number');
 });
 
 it('counts the kinds of block on a page, but for one that is still being written', () => {

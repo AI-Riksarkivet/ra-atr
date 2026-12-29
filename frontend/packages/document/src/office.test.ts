@@ -242,11 +242,20 @@ describe('a Word file', () => {
 				'4',
 				['Caption', 'Kartan'],
 				['Footnote', '1. Se ovan'],
-				['Page_header', '12'],
+				['Page_header', 'Protokoll'],
+				['Page-number', '12'],
+				['Marginalia', 'N:o 4'],
 				['Code', 'a = 1'],
 			),
 		]);
-		expect(shown).toEqual(['Caption: Kartan', 'Small: 1. Se ovan', 'Small: 12', 'Code: a = 1']);
+		expect(shown).toEqual([
+			'Caption: Kartan',
+			'Small: 1. Se ovan',
+			'Small: Protokoll',
+			'Small: 12',
+			'Small: N:o 4',
+			'Code: a = 1',
+		]);
 	});
 	it('has every style that it uses', async () => {
 		const { parts } = await bodyOf([
