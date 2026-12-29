@@ -150,4 +150,7 @@ Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: credentialless
 ```
 
+  Safari [does not know the second one](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy#browser_compatibility)
+  yet. There these models use one core.
+
 - **Let the browser reach** `huggingface.co`, where the models are, and `lbiiif.riksarkivet.se` for the archive's scans.
