@@ -54,7 +54,7 @@
 							>
 						</span>
 						<span class="text-foreground min-w-0 text-sm leading-5">
-							{#each lines as { id, text, ranges } (id)}
+							{#each lines() as { id, text, ranges } (id)}
 								<span class="block truncate"><MarkedText {text} found={ranges} /></span>
 							{/each}
 						</span>

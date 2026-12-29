@@ -27,6 +27,9 @@ function partsOf(word: string): string[] {
 	return Array.from({ length: whole.length - PART + 1 }, (_, i) => whole.slice(i, i + PART));
 }
 
+/** How many those are. */
+const partsIn = (word: string): number => Math.max(1, word.length + 3 - PART);
+
 interface Passage {
 	/** Its lines, by their ids. */
 	readonly lines: readonly number[];
@@ -54,7 +57,7 @@ export function readyPage({ lines, groups }: Pick<Page, 'lines' | 'groups'>): Re
 		const close = (to: number, last: number): void => {
 			const inIt = evened(run.slice(from, to));
 			if (inIt.length > 0) {
-				const length = inIt.reduce((sum, word) => sum + partsOf(word).length, 0);
+				const length = inIt.reduce((sum, word) => sum + partsIn(word), 0);
 				passages.push({
 					lines: own.slice(begun, last).map(({ id }) => id),
 					from: text.length,
@@ -168,6 +171,25 @@ export class Ranking {
 /** So much of a word's parts another has that is taken for it, or for one that is made of it. */
 const SAME = 0.5;
 
+type Asked = Question['words'];
+
+/** By question: what each word of the texts is of it. The same words come again on every page. */
+const askedBy = new WeakMap<Question, Map<string, Asked>>();
+
+function askedIn(word: string, question: Question): Asked {
+	let known = askedBy.get(question);
+	if (!known) askedBy.set(question, (known = new Map()));
+	let asked = known.get(word);
+	if (!asked) {
+		const parts = new Set(evened(word).flatMap(partsOf));
+		asked = question.words.filter(
+			(one) => one.parts.filter((part) => parts.has(part)).length >= SAME * one.parts.length,
+		);
+		known.set(word, asked);
+	}
+	return asked;
+}
+
 /** So many letters of a line are shown before the first word that was found: a page that is found has a row's room. */
 const AHEAD = 40;
 
@@ -175,16 +197,13 @@ const AHEAD = 40;
 export function linesThatFit(
 	{ lines }: Pick<Page, 'lines'>,
 	ids: readonly number[],
-	{ words }: Question,
+	question: Question,
 ): FoundLine[] {
 	const own = ids.flatMap((id) => lines.find((line) => line.id === id) ?? []);
 	const run = runOf(own.map(({ text }) => text));
 	const found = new Map<number, { ranges: Range[]; asked: Set<string> }>();
 	for (const { 0: word, index } of run.text.matchAll(WORDS)) {
-		const parts = new Set(evened(word).flatMap(partsOf));
-		const asked = words.filter(
-			(one) => one.parts.filter((part) => parts.has(part)).length >= SAME * one.parts.length,
-		);
+		const asked = askedIn(word, question);
 		if (asked.length === 0) continue;
 		for (const [i, range] of inLines(run, [index, index + word.length])) {
 			const line = found.get(i) ?? { ranges: [], asked: new Set() };

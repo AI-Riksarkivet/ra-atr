@@ -2129,6 +2129,7 @@ const translations = {
 		en: 'The pages that fit best come first. Old spellings and misread letters are allowed for: Växjö finds Wexiö. In quotation marks, "kvarn" finds only that.',
 		sv: 'Sidorna som passar bäst kommer först. Gammal stavning och fellästa bokstäver räknas in: Växjö hittar Wexiö. Inom citattecken hittar "kvarn" bara det.',
 	},
+	'search.all.looking': { en: 'Searching…', sv: 'Söker…' },
 	'search.all.within': { en: 'Where to search', sv: 'Var du söker' },
 	'search.all.everywhere': { en: 'All volumes', sv: 'Alla volymer' },
 	'search.all.found': { en: '{pages} in {volumes}', sv: '{pages} i {volumes}' },

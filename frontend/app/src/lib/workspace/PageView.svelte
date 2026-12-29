@@ -472,9 +472,7 @@
 				}}
 				wording={{ size: (n) => t('panes.pixels', { n }), shut: t('panes.shut') }}
 			>
-				{#snippet children()}
-					{@render picture()}
-				{/snippet}
+				{@render picture()}
 			</Panes>
 		</div>
 	{/if}

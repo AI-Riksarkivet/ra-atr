@@ -65,7 +65,9 @@
 			</div>
 		{/if}
 		<p class="text-muted-foreground ml-1 min-w-0 truncate text-sm" role="status">
-			{#if find.found}{amountFound(find.found)}{/if}
+			{#if find.isLong}{t('search.all.looking')}{:else if find.found}{amountFound(
+					find.found,
+				)}{/if}
 		</p>
 	</div>
 	<div class="mx-auto flex w-full max-w-[100rem] flex-1 flex-col p-6">
