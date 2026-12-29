@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { asRead, isSeen, partsOf } from '@ra-atr/document';
 import type { ImageDocument, Line, TextVersion } from '#lib/types.ts';
-import { contentOf, putBack } from './content.ts';
+import { contentOf, linesInOrder, putBack } from './content.ts';
 import { edits } from './edits.svelte.ts';
 import { library, type Volume } from './library.svelte.ts';
 import { readBefore, type Cell, type Row } from './table-rows.ts';
@@ -638,6 +638,24 @@ describe('a correction that the window closes on', () => {
 		expect(texts(page)).toEqual(['line 0', 'line 1', 'line 2']);
 	});
 
+	it('in a line that was begun is taken up with its line', () => {
+		vi.spyOn(library, 'keepNow').mockReturnValue(new Promise(() => {}));
+		edits.begin(page, { group: 'group-1', line: 0 });
+		edits.write(
+			page,
+			page.lines.find(({ id }) => id === 3)!,
+			'what was missing',
+		);
+		page.groups[0].lineIds = [0, 1];
+		nextVisit([line(0, 100), line(1, 200), line(2, 1300)]);
+		expect(linesInOrder(page).map(({ text }) => text)).toEqual([
+			'line 0',
+			'what was missing',
+			'line 1',
+			'line 2',
+		]);
+	});
+
 	it('is known to be from another text by the next visit too', () => {
 		vi.spyOn(library, 'keepNow').mockReturnValue(new Promise(() => {}));
 		edits.write(page, page.lines[1], 'the other text', 'Nemotron');
@@ -748,6 +766,21 @@ describe('while the page is read', () => {
 		expect(edits.canRedo(page)).toBe(false);
 		// The reading itself is the only thing to take back, where it came to something.
 		expect(edits.canUndo(page)).toBe(!isBack);
+	});
+
+	it('a line that only one of the two has is divided and joined in that one', () => {
+		begin(page, ...structuredClone(read));
+		page.lineCounter = 5;
+		edits.divide(page, page.lines[0], ['line', '3']);
+		expect(linesInOrder(page).map(({ text }) => text)).toEqual(['line', '3', 'line 4']);
+		expect(library.formerOf(page)?.lines.map(({ text }) => text)).toEqual([
+			'line 0',
+			'line 1',
+			'line 2',
+		]);
+		const lower = page.lines.find(({ text }) => text === '3')!;
+		edits.join(page, lower, lower.text);
+		expect(linesInOrder(page).map(({ text }) => text)).toEqual(['line 3', 'line 4']);
 	});
 
 	it('a region that is removed from both comes back into each once', () => {
@@ -1156,6 +1189,123 @@ describe('a line that is added', () => {
 	});
 });
 
+describe('a line that is divided', () => {
+	const words = ['Kära', 'Syster', 'jag'].map((text, i) => ({
+		text,
+		bbox: { x: 100 + 100 * i, y: 100, w: 90, h: 40 },
+		certainty: 0.5,
+	}));
+
+	beforeEach(() => {
+		const text = 'Kära Syster jag';
+		Object.assign(page.lines[0], { text, words, confidence: 0.5, placed: true });
+	});
+
+	it('stands in two after each other, and goes back in one step', () => {
+		const before = contentOf(page);
+		const where = edits.divide(page, page.lines[0], ['Kära Syster', 'jag']);
+		expect(where).toEqual({ group: 'group-1', line: 3 });
+		expect(page.groups[0].lineIds).toEqual([0, 3, 1]);
+		expect(linesInOrder(page).map(({ text }) => text)).toEqual([
+			'Kära Syster',
+			'jag',
+			'line 1',
+			'line 2',
+		]);
+		// Each has its part of the box.
+		expect(page.lines.find(({ id }) => id === 3)!.bbox).toMatchObject({ x: 295, w: 205 });
+		const after = contentOf(page);
+		expect(edits.undo(page)).toEqual({ group: 'group-1', line: 0 });
+		expect(contentOf(page)).toMatchObject({ groups: before.groups, lines: before.lines });
+		expect(edits.redo(page)).toEqual({ group: 'group-1', line: 3 });
+		expect(contentOf(page)).toEqual(after);
+	});
+
+	it('of a page reader has the box of its block still', () => {
+		page.groups[0].reader = true;
+		const { bbox } = page.lines[0];
+		edits.divide(page, page.lines[0], ['Kära', 'Syster', 'jag']);
+		expect(page.groups[0].lineIds).toEqual([0, 3, 4, 1]);
+		for (const id of [0, 3, 4])
+			expect(page.lines.find((line) => line.id === id)!.bbox).toEqual({ ...bbox });
+	});
+
+	it('is one again when the lower is joined with it, as if nothing had been', () => {
+		const before = contentOf(page);
+		edits.divide(page, page.lines[0], ['Kära Syster', 'jag']);
+		const lower = page.lines.find(({ id }) => id === 3)!;
+		expect(edits.join(page, lower, lower.text)).toEqual({ group: 'group-1', line: 0 });
+		expect(contentOf(page)).toMatchObject({ groups: before.groups, lines: before.lines });
+		expect(edits.undo(page)).toEqual({ group: 'group-1', line: 3 });
+		expect(page.groups[0].lineIds).toEqual([0, 3, 1]);
+	});
+
+	it('is none where it is gone, and the first of a block has none above it', () => {
+		const [line] = page.lines;
+		expect(edits.join(page, line, line.text)).toBeNull();
+		edits.removeLine(page, line);
+		expect(edits.divide(page, line, ['a', 'b'])).toBeNull();
+	});
+});
+
+describe('a line that is begun', () => {
+	const begun = () => page.lines.find(({ id }) => id === 3);
+
+	it('is no change, and is gone when nothing is written in it', () => {
+		const before = contentOf(page);
+		expect(edits.begin(page, { group: 'group-1', line: 0 })).toEqual({ group: 'group-1', line: 3 });
+		expect([page.groups[0].lineIds, begun()?.text]).toEqual([[0, 3, 1], '']);
+		expect([edits.isBegun(page, 3), edits.isBegun(page, 0), edits.canUndo(page)]).toEqual([
+			true,
+			false,
+			false,
+		]);
+		edits.letGo();
+		expect(contentOf(page)).toMatchObject({ groups: before.groups, lines: before.lines });
+		expect([edits.isBegun(page, 3), edits.canUndo(page)]).toEqual([false, false]);
+	});
+
+	it('is a change of its own once it is written, and goes back in one step', () => {
+		const before = contentOf(page);
+		edits.begin(page, { group: 'group-1', line: null });
+		edits.write(page, begun()!, 'what was missing');
+		expect(page.groups[0].lineIds).toEqual([3, 0, 1]);
+		expect(begun()).toMatchObject({ text: 'what was missing', edited: true, stale: true });
+		expect(begun()!.read).toBeUndefined();
+		// Nothing lets go of it any more.
+		edits.letGo();
+		edits.write(page, begun()!, 'what was missing there');
+		expect(begun()!.text).toBe('what was missing there');
+		edits.undo(page);
+		expect(edits.undo(page)).toBeNull();
+		expect(contentOf(page)).toMatchObject({ groups: before.groups, lines: before.lines });
+		expect(edits.redo(page)).toEqual({ group: 'group-1', line: 3 });
+		expect([page.groups[0].lineIds, begun()?.text]).toEqual([[3, 0, 1], 'what was missing']);
+	});
+
+	it('stands in the room between the two beside it, where lines have places of their own', () => {
+		page.lines[1].bbox.y = 200;
+		edits.begin(page, { group: 'group-1', line: 0 });
+		// No model has found it there.
+		expect(begun()!.bbox).toMatchObject({ y: 140, h: 60, confidence: 0 });
+		// The one that was begun before is let go of.
+		edits.begin(page, { group: 'group-1', line: 1 });
+		expect(page.groups[0].lineIds).toEqual([0, 1, 4]);
+	});
+
+	it('has the box of its block otherwise, also as the only one in it', () => {
+		const rect = { x: 10, y: 20, w: 300, h: 400 };
+		page.groups.push({ id: 'r-9', name: '', lineIds: [], collapsed: false, reader: true, rect });
+		expect(edits.begin(page, { group: 'r-9', line: null })).toEqual({ group: 'r-9', line: 3 });
+		expect(begun()!.bbox).toMatchObject({ ...rect, confidence: 0 });
+	});
+
+	it('is none where its block is gone', () => {
+		expect(edits.begin(page, { group: 'group-9', line: null })).toBeNull();
+		expect(page.lines).toHaveLength(3);
+	});
+});
+
 describe('a box that is changed', () => {
 	const box = { x: 90, y: 80, w: 500, h: 70 };
 
@@ -1227,6 +1377,12 @@ describe('a box that is changed', () => {
 		edits.undo(page);
 		expect(page.lines[0].bbox).toEqual(before.lines[0].bbox);
 		expect(page.lines[0].reshaped).toBeUndefined();
+	});
+
+	it('says where a line stands that no model had found', () => {
+		page.lines[0].bbox.confidence = 0;
+		edits.reshape(page, { group: 'group-1', line: 0 }, box);
+		expect(page.lines[0].bbox).toEqual({ ...box, confidence: 1 });
 	});
 });
 

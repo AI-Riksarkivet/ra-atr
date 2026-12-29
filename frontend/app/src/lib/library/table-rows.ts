@@ -35,10 +35,10 @@ export function cellsIn(line: Pick<Line, 'text' | 'words'>): Cell[] {
 }
 
 /** The model has said something of a word that no person has seen to. */
-const isLeft = ({ certainty }: LineWord): boolean => certainty !== undefined;
+export const isLeft = ({ certainty }: LineWord): boolean => certainty !== undefined;
 
 /** Words that a person has written, or found right: how sure the model was of them says nothing any more. */
-const seenTo = (words: readonly LineWord[]): LineWord[] =>
+export const seenTo = (words: readonly LineWord[]): LineWord[] =>
 	words.map(({ text, bbox, looked }) => ({ text, bbox, ...(looked && { looked }) }));
 
 export const hasText = ({ text }: Cell): boolean => text.trim() !== '';

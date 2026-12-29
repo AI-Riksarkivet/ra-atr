@@ -11,20 +11,24 @@ export const canBeRight = (line: Line): boolean =>
 	line.complete && !line.checked && (isRow(line.text) || !isSeen(line));
 
 /** What the model had read in the line; undefined where only a person has seen it. */
-const readIn = ({ text, read, edited }: Line): string | undefined =>
+export const readIn = ({ text, read, edited }: Line): string | undefined =>
 	edited ? read : text || undefined;
 
 /** The same of two rows that are one now, each in a line of its own. */
-function readInBoth(above: Line, below: Line): string | undefined {
+export function readInBoth(above: Line, below: Line): string | undefined {
 	const reads = [above, below].map(readIn).filter((read) => read !== undefined);
 	return reads.filter(Boolean).join('\n') || reads[0];
 }
 
 /** A line that could not be read is done when a person has written it. Its words are to be laid on the ink again. */
-const WRITTEN = { complete: true, failed: undefined, stale: true } as const satisfies Partial<Line>;
+export const WRITTEN = {
+	complete: true,
+	failed: undefined,
+	stale: true,
+} as const satisfies Partial<Line>;
 
 /** What the model had read where a person has another text now; that one again is no correction. */
-const readFor = (read: string | undefined, text: string): Pick<Line, 'read' | 'edited'> =>
+export const readFor = (read: string | undefined, text: string): Pick<Line, 'read' | 'edited'> =>
 	text === read ? { read: undefined, edited: undefined } : { read, edited: true };
 
 /**
@@ -80,11 +84,13 @@ export const newRow = (
 	...rowOf({ words, checked: areRight(cells) }, cells, false),
 });
 
-/** A line's box in another place or size; the outline in it goes along. */
+/** A line's box where a person has put it, in another place or size; the outline in it goes along. */
 export function movedTo({ polygon, ...from }: BBox, to: Rect): BBox {
 	const outline = polygon?.map(({ x, y }) => ({
 		x: Math.round(to.x + ((x - from.x) * to.w) / Math.max(1, from.w)),
 		y: Math.round(to.y + ((y - from.y) * to.h) / Math.max(1, from.h)),
 	}));
-	return { ...from, ...to, ...(outline && { polygon: outline }) };
+	// Where nobody knew that a line stands there, the person says it now.
+	const confidence = from.confidence || 1;
+	return { ...from, ...to, confidence, ...(outline && { polygon: outline }) };
 }

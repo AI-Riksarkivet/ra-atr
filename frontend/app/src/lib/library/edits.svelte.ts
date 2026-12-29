@@ -7,7 +7,7 @@
  * While a page is read again its former text is there still (`library.formerOf`), and is what stands on the page if the
  * reading comes to nothing. A change of something that both have is made in both.
  */
-import { isSamePart, isWorkedOn, type Part, type Rect } from '@ra-atr/document';
+import { isSamePart, isWorkedOn, placeBetween, type Part, type Rect } from '@ra-atr/document';
 import { resize } from '#lib/engine/regions.ts';
 import { keep, recall, recallJson } from '#lib/kept.ts';
 import { removeGroups } from '#lib/reader-document.ts';
@@ -15,6 +15,7 @@ import type { ImageDocument, Line, LineGroup, TextVersion } from '#lib/types.ts'
 import { builtWith, canBeRight, movedTo, newRow, writtenFor } from './changed-lines.ts';
 import { contentOf, putBack, type Content } from './content.ts';
 import { library } from './library.svelte.ts';
+import { divided, joined } from './line-parts.ts';
 import { OfPages } from './of-pages.svelte.ts';
 import { plain } from './plain.ts';
 import { cellsIn, foundRight, rowIn, rowOf, type Row } from './table-rows.ts';
@@ -58,6 +59,8 @@ interface Note {
 	was: string;
 	text: string;
 	takenFrom?: string | undefined;
+	/** It is a line that they have begun: where. */
+	begun?: Changed | undefined;
 }
 const NOTE = 'ra-atr-correction';
 
@@ -110,6 +113,26 @@ function dropLine(on: Content, group: string, id: number): null {
 	return null;
 }
 
+/** Have these lines in a block, in place of those that it had. `where`: where the person is then. */
+const putLines =
+	(group: string, now: readonly Line[], was: readonly Line[], where: Changed) =>
+	(on: Content): Changed | null => {
+		const block = groupOn(on, group);
+		if (!block) return null;
+		const [old, next] = [was, now].map((of) => new Map(of.map((line) => [line.id, line])));
+		on.lines = [
+			...on.lines.flatMap((line) => {
+				const to = next!.get(line.id);
+				// Also a line that is in no row of the table. The rows that stay as they are need not be drawn anew.
+				return to === old!.get(line.id) ? line : to ? plain(to) : [];
+			}),
+			...now.filter(({ id }) => !old!.has(id)).map(plain),
+		];
+		block.lineIds = now.map(({ id }) => id);
+		on.lineCounter = Math.max(on.lineCounter, ...block.lineIds.map((id) => id + 1));
+		return where;
+	};
+
 /** The changes since the scan was last made into other pages. */
 const sinceArranged = (steps: readonly Step[]): readonly Step[] =>
 	steps.slice(steps.findLastIndex(({ ofScan }) => ofScan) + 1);
@@ -156,6 +179,8 @@ function besides(page: ImageDocument, text: Content, version?: TextVersion) {
 
 class Edits {
 	#histories = new OfPages<History>();
+	/** The line that a person has begun and written nothing in yet: it is on the page, and is no change of it. */
+	#begun: { page: ImageDocument; line: number; where: Changed } | null = null;
 
 	constructor() {
 		// Its changes were of the text that was here.
@@ -207,10 +232,14 @@ class Edits {
 	 * Take what a person wrote for a line. The same text again says that the line is right as it was read. `takenFrom`: the
 	 * name of the page's other text that they have it from.
 	 */
-	write(page: ImageDocument, { id, text: was }: Line, text: string, takenFrom?: string): void {
-		const isKept = this.#change(page, id, (line) => writtenFor(line, text, takenFrom));
+	write(page: ImageDocument, line: Line, text: string, takenFrom?: string): void {
+		const { id, text: was } = line;
+		const begun = this.isBegun(page, id) ? this.#begun?.where : undefined;
+		const isKept = begun
+			? this.#writeBegun(page, line, text)
+			: this.#change(page, id, (line) => writtenFor(line, text, takenFrom));
 		if (!isKept) return;
-		const note: Note = { page: page.id, line: id, was, text, takenFrom };
+		const note: Note = { page: page.id, line: id, was, text, takenFrom, begun };
 		const noted = JSON.stringify(note);
 		keep(NOTE, noted);
 		void isKept.then((isThere) => isThere && recall(NOTE) === noted && keep(NOTE, undefined));
@@ -239,42 +268,82 @@ class Edits {
 		) => { rows: readonly Row[]; at: { row: number; cell: number } } | null,
 	): Changed | null {
 		const { lineCounter } = page;
-		let where: Changed | null = null;
-		void this.#make(page, (on) => {
-			const before = groupOn(on, group)?.lineIds.flatMap((id) => plain(lineOn(on, id)) ?? []);
-			const next = before && changeOf(before.map(rowIn));
+		return this.#changeLines(page, { group, ...from }, (before) => {
+			const next = changeOf(before.map(rowIn));
 			if (!next) return null;
 			let id = lineCounter;
-			const after: Line[] = [];
+			const lines: Line[] = [];
 			for (const row of next.rows) {
 				const [own, taken] = [row.line, row.joins].map((id) =>
 					before.find((line) => line.id === id),
 				);
-				after.push(
-					own ? builtWith(own, row, taken) : newRow(id++, row, after.at(-1) ?? before[0]!),
+				lines.push(
+					own ? builtWith(own, row, taken) : newRow(id++, row, lines.at(-1) ?? before[0]!),
 				);
 			}
-			const to: Changed = { group, line: after[next.at.row]!.id, cell: next.at.cell };
+			return { lines, at: { line: lines[next.at.row]!.id, cell: next.at.cell } };
+		});
+	}
+
+	/**
+	 * Have these texts for a line, each in one of its own: the first stays in it, the others come after it. Says where the
+	 * last of them is; null where the line is gone.
+	 */
+	divide(page: ImageDocument, { id }: Line, texts: readonly string[]): Changed | null {
+		const group = page.groups.find(({ lineIds }) => lineIds.includes(id));
+		if (!group) return null;
+		const { lineCounter } = page;
+		return this.#changeLines(page, { group: group.id, line: id }, (before) => {
+			const at = before.findIndex((line) => line.id === id);
+			const line = before[at];
+			if (!line) return null;
+			const parts = divided(line, texts, !group.reader).map((part, i) => ({
+				id: i === 0 ? id : lineCounter + i - 1,
+				...part,
+			}));
+			return { lines: before.toSpliced(at, 1, ...parts), at: { line: parts.at(-1)!.id } };
+		});
+	}
+
+	/**
+	 * Have a line and the one above it in its block as one. `written`: what a person has in it by now. Says where it is;
+	 * null where there is none above it.
+	 */
+	join(page: ImageDocument, { id }: Line, written: string): Changed | null {
+		const group = page.groups.find(({ lineIds }) => lineIds.includes(id));
+		if (!group) return null;
+		return this.#changeLines(page, { group: group.id, line: id }, (before) => {
+			const at = before.findIndex((line) => line.id === id);
+			const above = before[at - 1];
+			if (!above) return null;
+			const line = joined(above, before[at]!, written);
+			return { lines: before.toSpliced(at - 1, 2, line), at: { line: line.id } };
+		});
+	}
+
+	/**
+	 * Have a block's lines otherwise, in one step: `changeOf` them says which they are then, and where the person is, who
+	 * was at `from`. Says that too; null where nothing changes.
+	 */
+	#changeLines(
+		page: ImageDocument,
+		from: Changed,
+		changeOf: (
+			lines: readonly Line[],
+		) => { lines: readonly Line[]; at: Pick<Changed, 'line' | 'cell'> } | null,
+	): Changed | null {
+		const { group } = from;
+		let where: Changed | null = null;
+		void this.#make(page, (on) => {
+			const before = groupOn(on, group)?.lineIds.flatMap((id) => plain(lineOn(on, id)) ?? []);
+			const next = before && changeOf(before);
+			if (!next) return null;
+			const to: Changed = { group, ...next.at };
 			if (on === page) where = to;
-			const put =
-				(now: readonly Line[], was: readonly Line[], where: Changed) =>
-				(on: Content): Changed | null => {
-					const block = groupOn(on, group);
-					if (!block) return null;
-					const [old, next] = [was, now].map((of) => new Map(of.map((line) => [line.id, line])));
-					on.lines = [
-						...on.lines.flatMap((line) => {
-							const to = next!.get(line.id);
-							// Also a line that is in no row of the table. The rows that stay as they are need not be drawn anew.
-							return to === old!.get(line.id) ? line : to ? plain(to) : [];
-						}),
-						...now.filter(({ id }) => !old!.has(id)).map(plain),
-					];
-					block.lineIds = now.map(({ id }) => id);
-					on.lineCounter = Math.max(on.lineCounter, id);
-					return where;
-				};
-			return { undo: put(before, after, { group, ...from }), redo: put(after, before, to) };
+			return {
+				undo: putLines(group, before, next.lines, from),
+				redo: putLines(group, next.lines, before, to),
+			};
 		});
 		return where;
 	}
@@ -300,7 +369,12 @@ class Edits {
 		keep(NOTE, undefined);
 		const page = note && library.page(note.page);
 		const line = page?.lines.find(({ id }) => id === note?.line);
-		if (note && page && line?.text === note.was) this.write(page, line, note.text, note.takenFrom);
+		if (!note || !page) return;
+		if (note.begun && !line) {
+			this.begin(page, note.begun);
+			const begun = lineOn(page, this.#begun?.line ?? null);
+			if (begun) this.write(page, begun, note.text);
+		} else if (line?.text === note.was) this.write(page, line, note.text, note.takenFrom);
 	}
 
 	rename(page: ImageDocument, { id }: LineGroup, name: string): void {
@@ -362,13 +436,13 @@ class Edits {
 	 * Put a line on the page that it has not: in that block, after the line that is named, or as its first one. Says where
 	 * it is; null where the block is gone.
 	 */
-	addLine(
-		page: ImageDocument,
-		{ group, line: after }: Changed,
-		added: Omit<Line, 'id'>,
-	): Changed | null {
+	addLine(page: ImageDocument, after: Changed, added: Omit<Line, 'id'>): Changed | null {
 		const line = { ...plain(added), id: page.lineCounter };
-		const isMade = this.#make(page, (on) => {
+		return this.#addLine(page, after, line) ? { group: after.group, line: line.id } : null;
+	}
+
+	#addLine(page: ImageDocument, { group, line: after }: Changed, line: Line) {
+		return this.#make(page, (on) => {
 			const block = groupOn(on, group);
 			if (!block) return null;
 			const at = after === null ? 0 : block.lineIds.indexOf(after) + 1;
@@ -377,7 +451,55 @@ class Edits {
 				redo: (on) => putLine(on, group, at, line),
 			};
 		});
-		return isMade ? { group, line: line.id } : null;
+	}
+
+	/**
+	 * Have an empty line for a person to write in, after the one that is named or as the first of its block. Says where it
+	 * is; null where the block is gone. It is a change of the page only once something is written in it: until then `letGo`
+	 * has it no longer, and there is nothing to take back.
+	 */
+	begin(page: ImageDocument, { group: id, line: after }: Changed): Changed | null {
+		this.letGo();
+		const group = groupOn(page, id);
+		if (!group) return null;
+		const line = page.lineCounter;
+		const at = after === null ? 0 : group.lineIds.indexOf(after) + 1;
+		const block = group.rect ?? { x: 0, y: 0, w: 0, h: 0 };
+		putLine(page, id, at, {
+			id: line,
+			bbox: { ...$state.snapshot(block), confidence: 0 },
+			text: '',
+			confidence: 0,
+			complete: true,
+			edited: true,
+		});
+		const place = group.reader ? null : placeBetween(page, group, line);
+		if (place) Object.assign(lineOn(page, line)!.bbox, place);
+		this.#begun = { page, line, where: { group: id, line: after } };
+		return { group: id, line };
+	}
+
+	/** Whether that is the line that a person has begun, and written nothing in yet. */
+	isBegun = (page: ImageDocument, line: number): boolean =>
+		this.#begun?.page === page && this.#begun.line === line;
+
+	/** Have the line no longer that was begun, where nothing was written in it. */
+	letGo(): void {
+		const begun = this.#begun;
+		this.#begun = null;
+		if (!begun) return;
+		dropLine(begun.page, begun.where.group, begun.line);
+		// It may have been kept with something else that was found out about the page.
+		library.keep(begun.page);
+	}
+
+	/** Something is written in the line that was begun: from now on it is one of the page's, and can be taken back. */
+	#writeBegun(page: ImageDocument, line: Line, text: string): Promise<boolean> | undefined {
+		const { where } = this.#begun!;
+		this.#begun = null;
+		const written = { ...plain(line), ...writtenFor(line, text) };
+		dropLine(page, where.group, line.id);
+		return this.#addLine(page, where, written);
 	}
 
 	/**
