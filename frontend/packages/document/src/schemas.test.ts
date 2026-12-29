@@ -24,7 +24,11 @@ table.groups[1]!.blockClass = 'Table';
 table.groups[1]!.lineIds.push(9);
 table.lines[1]!.text = 'Mjöl\t12';
 table.lines.push({ ...table.lines[2]!, id: 9, text: '\t' });
+const named = linePage();
+named.lines[0]!.tags = [{ kind: 'person', from: 0, to: 1 }];
+named.lines[1]!.tags = [{ kind: 'fartygets namn', from: 0, to: 1 }];
 const pages: Record<string, Page> = {
+	'a page with words that a person has tagged': named,
 	'a page of reader blocks': readerPage(),
 	'a page with a table that has an empty row': table,
 	'a page with a block of every kind': everyKind(),

@@ -3,6 +3,7 @@ import { UNSURE_WORD } from './certainty.ts';
 import type { Apart } from './compare/compare.ts';
 import { isSeen, type Line } from './page.ts';
 import { wordRanges, type Range } from './search.ts';
+import { taggedIn } from './tags.ts';
 
 export interface Piece {
 	text: string;
@@ -14,6 +15,8 @@ export interface Piece {
 	unsure?: number;
 	/** It lies in this one of the ranges that were given. */
 	found?: number;
+	/** A person has said what it names: the kind of the tag. */
+	tag?: string;
 	/** It is of a word that the other text has otherwise; `letters`: these letters of it are others there. */
 	apart?: 'word' | 'letters';
 }
@@ -23,7 +26,7 @@ export interface Piece {
  * otherwise (`apart`), over the rest. What a person has written or seen is in no doubt.
  */
 export function piecesOf(
-	line: Pick<Line, 'text' | 'read' | 'words' | 'placed' | 'edited' | 'checked'>,
+	line: Pick<Line, 'text' | 'read' | 'words' | 'placed' | 'edited' | 'checked' | 'tags'>,
 	found: readonly Range[] = [],
 	apart: readonly Apart[] = [],
 ): Piece[] {
@@ -37,17 +40,20 @@ export function piecesOf(
 		};
 		return about.placed || about.unsure !== undefined ? [{ range, about }] : [];
 	});
-	const marked = [...found, ...words.map(({ range }) => range)];
+	const tagged = taggedIn(line);
+	const marked = [...found, ...[...words, ...tagged].map(({ range }) => range)];
 	for (const { range, letters } of apart) marked.push(range, ...letters);
 	const cuts = [...new Set([0, line.text.length, ...marked.flat()])].sort((a, b) => a - b);
 	return cuts.slice(1).map((to, i) => {
 		const within = ([from, end]: Range) => from <= cuts[i]! && to <= end;
 		const at = found.findIndex(within);
+		const tag = tagged.find(({ range }) => within(range))?.kind;
 		const word = apart.find(({ range }) => within(range));
 		return {
 			text: line.text.slice(cuts[i], to),
 			...words.find(({ range }) => within(range))?.about,
 			...(at >= 0 && { found: at }),
+			...(tag && { tag }),
 			...(word && { apart: word.letters.some(within) ? 'letters' : 'word' }),
 		};
 	});

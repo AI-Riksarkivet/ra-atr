@@ -44,6 +44,21 @@ describe('a line that is divided', () => {
 		}
 	});
 
+	it('has its tags on the words that they are of, in whichever part these are', () => {
+		const tags = [
+			{ kind: 'person', from: 1, to: 2 },
+			{ kind: 'place', from: 3, to: 4 },
+		];
+		const line = lineOf('Kära Anna i Norge', [], { tags });
+		const parts = divided(line, ['Kära Anna', 'i Norge'], false);
+		expect(parts.map(({ tags }) => tags)).toEqual([
+			[{ kind: 'person', from: 1, to: 2 }],
+			[{ kind: 'place', from: 1, to: 2 }],
+		]);
+		const [above, below] = parts.map((part, id) => ({ ...part, id }));
+		expect(joined(above!, below!, below!.text).tags).toEqual(tags);
+	});
+
 	it('may be more than two', () => {
 		const parts = divided(lineOf('ett två tre fyra'), ['ett', 'två', 'tre fyra'], false);
 		expect(texts(parts)).toEqual(['ett', 'två', 'tre fyra']);

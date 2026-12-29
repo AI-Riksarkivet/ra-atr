@@ -1,7 +1,39 @@
 /** TEI P5 (https://tei-c.org/), for editions: the text, and beside it where on which image every part stands. */
-import { blockRect, blockRows, classKey, modelsOf, onScan } from '../blocks.ts';
+import { blockRect, blockRows, classKey, modelsOf, onScan, type WrittenLine } from '../blocks.ts';
 import type { Page, Rect } from '../page.ts';
+import { cutTags, taggedIn, type Tag } from '../tags.ts';
 import { attributes, escapeXml } from '../xml.ts';
+
+const NAMES: Readonly<Record<string, string>> = {
+	person: 'persName',
+	place: 'placeName',
+	date: 'date',
+};
+
+/** The words of a line, those that a person has tagged in the element for it: `rs` for a kind of their own. */
+function tagged(text: string, tags: readonly Tag[] | undefined): string {
+	let at = 0;
+	const parts = taggedIn({ text, tags }).map(({ kind, text: words, range: [from, to] }) => {
+		const before = escapeXml(text.slice(at, from));
+		at = to;
+		const name = Object.hasOwn(NAMES, kind) ? NAMES[kind] : null;
+		// The value of an attribute that names a kind has no space in it.
+		const type = attributes({ type: name ? null : kind.replaceAll(' ', '_') });
+		return `${before}<${name ?? 'rs'}${type}>${escapeXml(words)}</${name ?? 'rs'}>`;
+	});
+	return parts.join('') + escapeXml(text.slice(at));
+}
+
+/** The same of a table's row, cell by cell. */
+function taggedCells({ text, tags }: WrittenLine, columns: number): string[] {
+	let at = 0;
+	const cells = text.split('\t').map((cell) => {
+		const from = at;
+		at += cell.match(/\S+/g)?.length ?? 0;
+		return tagged(cell, cutTags(tags, [from, at]));
+	});
+	return [...cells, ...Array<string>(columns - cells.length).fill('')];
+}
 
 const numberOf = ({ pageNumber, part }: Page): string | undefined =>
 	pageNumber === undefined ? undefined : [pageNumber, part?.side].filter(Boolean).join(' ');
@@ -47,16 +79,17 @@ ${zones.join('\n')}
 				const facs = blockRect(block) ? `#${id}_block_${b + 1}` : null;
 				const table = blockRows(block);
 				if (table) {
-					const rows = table.map((cells) => {
-						const inside = cells.map((words) => `<cell>${escapeXml(words)}</cell>`).join('');
+					const rows = block.lines.map((line) => {
+						const cells = taggedCells(line, table[0]!.length);
+						const inside = cells.map((words) => `<cell>${words}</cell>`).join('');
 						return `          <row>${inside}</row>`;
 					});
 					return `        <table${attributes({ facs })}>\n${rows.join('\n')}\n        </table>`;
 				}
 				const plain = ['', 'text'].includes(classKey(block.cls));
-				const lines = block.lines.map(({ text: words, place }, l) => {
+				const lines = block.lines.map(({ text: words, place, tags }, l) => {
 					const line = place ? `#${id}_block_${b + 1}_line_${l + 1}` : null;
-					return `          <lb${attributes({ facs: line, n: l + 1 })}/>${escapeXml(words)}`;
+					return `          <lb${attributes({ facs: line, n: l + 1 })}/>${tagged(words, tags)}`;
 				});
 				return `        <${plain ? 'p' : 'ab'}${attributes({ type: plain ? null : block.cls, facs })}>
 ${lines.join('\n')}

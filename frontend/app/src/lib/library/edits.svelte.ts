@@ -14,6 +14,8 @@ import {
 	isWorkedOn,
 	placeBetween,
 	type Part,
+	withTag,
+	type Range,
 	type Rect,
 } from '@ra-atr/document';
 import { hasOwnName } from '#lib/block-names.ts';
@@ -92,6 +94,7 @@ const FIELDS = [
 	'words',
 	'placed',
 	'stale',
+	'tags',
 ] as const satisfies (keyof Line)[];
 
 const groupOn = (on: Content, id: string): LineGroup | undefined =>
@@ -256,6 +259,18 @@ class Edits {
 		const noted = JSON.stringify(note);
 		keep(NOTE, noted);
 		void isKept.then((isThere) => isThere && recall(NOTE) === noted && keep(NOTE, undefined));
+	}
+
+	/**
+	 * Say what these words of a line name, by their places among its words: somebody, a place, a day, or what else a person
+	 * has a kind for; null: nothing any more. Says whether that is new.
+	 */
+	tag(page: ImageDocument, { id }: Line, words: Range, kind: string | null): boolean {
+		const isKept = this.#change(page, id, (line) => {
+			const tags = withTag(line, words, kind);
+			return JSON.stringify(tags) === JSON.stringify(line.tags) ? null : { tags };
+		});
+		return isKept !== undefined;
 	}
 
 	/** Take a cell of a table's row as right that a person has left as it was read. Says whether that is new. */

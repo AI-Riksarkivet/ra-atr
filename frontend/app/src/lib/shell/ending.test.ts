@@ -43,7 +43,7 @@ describe('the end of a reading', () => {
 	it('of one page that has its former text still says so, and why', () => {
 		const { kind, title, description } = endingOf([page({ setback: 'corrected' })]);
 		expect([kind, title]).toEqual(['warning', 'Page 3 was not read again']);
-		expect(description).toContain('you have corrected or checked');
+		expect(description).toContain('you have corrected, checked or tagged');
 	});
 
 	it('of several counts them, and says how many went otherwise', () => {

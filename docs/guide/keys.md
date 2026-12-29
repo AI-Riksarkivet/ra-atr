@@ -23,6 +23,8 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++e++ | Correct the chosen line |
 | ++k++ | On to the next unsure line, and then to the next page with one; the line you leave is right |
 | ++shift+k++ | The whole page is right |
+| ++shift+n++ | Open the tags, or close them |
+| ++1++ ++2++ ++3++ and on | While the tags are open: the chosen words name a person, a place, a date, and so on |
 | ++delete++ | Remove the chosen region or line, or empty the cell |
 | ++ctrl+z++ ++ctrl+shift+z++ | Undo, redo |
 | ++slash++ | Search the page; ++enter++ goes to the next find, ++shift+enter++ to the one before |

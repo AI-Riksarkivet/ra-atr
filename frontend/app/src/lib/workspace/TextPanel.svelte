@@ -18,6 +18,7 @@
 		Maximize2,
 		Minimize2,
 		Redo2,
+		Tag,
 		TextAlignStart,
 		Undo2,
 	} from '@lucide/svelte';
@@ -53,6 +54,8 @@
 	import { remove } from './remove.ts';
 	import RunningText from './RunningText.svelte';
 	import SimilarWords from './SimilarWords.svelte';
+	import TagTools from './TagTools.svelte';
+	import { drawnIn } from './drawn-words.ts';
 	import { ALL_TEXT, askedFor } from './text-filter.ts';
 	import type { ShownBlock, TextView } from './text-view.svelte.ts';
 	import TextFilterPanel from './TextFilterPanel.svelte';
@@ -83,6 +86,7 @@
 	type Way = (typeof WAYS)[number]['as'];
 
 	const filterId = $props.id();
+	const tagsId = `${filterId}-tags`;
 	const page = $derived(view.page);
 	const focus = $derived(view.focus);
 	const status = $derived(reading.statusOf(page));
@@ -206,6 +210,12 @@
 	}
 
 	let list = $state<HTMLElement>();
+	/** What is drawn over in the text can be tagged, and stays so while the person writes what their own tag is called. */
+	function ondraw(): void {
+		if (document.activeElement?.closest('[data-tags]')) return;
+		const drawn = look.tagsOpen && list ? drawnIn(list, getSelection()) : [];
+		if (drawn && (drawn.length > 0 || view.drawn.length > 0)) view.drawn = drawn;
+	}
 	/** The whole panel, which is scrolled in place of the list where it is low. */
 	let panel: HTMLElement;
 
@@ -316,6 +326,8 @@
 		if (row) along?.to(row);
 	});
 </script>
+
+<svelte:document onselectionchange={ondraw} />
 
 <!-- Before the press does anything: what it is pressed on can be gone with that. -->
 <svelte:window
@@ -530,9 +542,23 @@
 				asked={view.isWritten ? 0 : askedFor(look.only)}
 				onclear={() => (look.only = ALL_TEXT)}
 			/>
+			<Button
+				variant={look.tagsOpen && !view.isWritten ? 'secondary' : 'ghost'}
+				size="sm"
+				aria-expanded={look.tagsOpen && !view.isWritten}
+				aria-controls={look.tagsOpen ? tagsId : undefined}
+				aria-keyshortcuts={keyOf(PAGE_KEYS.tags)}
+				disabled={view.isWritten}
+				data-action="tags"
+				onclick={() => (look.tagsOpen = !look.tagsOpen)}
+				><Tag data-icon="inline-start" />{t('tags')}</Button
+			>
 		</div>
 		{#if look.filterOpen && !view.isWritten}
 			<TextFilterPanel id={filterId} {view} {underWay} />
+		{/if}
+		{#if look.tagsOpen && !view.isWritten}
+			<TagTools id={tagsId} {volume} {view} />
 		{/if}
 	{/if}
 

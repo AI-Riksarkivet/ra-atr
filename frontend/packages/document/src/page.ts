@@ -2,6 +2,7 @@
  * A page and what was read on it: its blocks in reading order, and their lines. All positions are in the pixels of the
  * page's picture: the scan, or the part of it that the page is.
  */
+import type { Tag } from './tags.ts';
 import type { Part } from './part.ts';
 
 export interface Point {
@@ -67,11 +68,16 @@ export interface Line {
 	placed?: boolean;
 	/** The text was corrected since: till they are laid on the ink again, its words stand where those before them stood. */
 	stale?: boolean | undefined;
+	/** What a person has said of words in it: whom they name, or what. In their order, and none lies over another. */
+	tags?: readonly Tag[] | undefined;
 }
 
-/** There is a person's work in the line: they have written in it, or found it right. */
-export const isWorkedOn = ({ edited, checked }: Pick<Line, 'edited' | 'checked'>): boolean =>
-	!!edited || !!checked;
+/** There is a person's work in the line: they have written in it, or found it right, or said what a word of it names. */
+export const isWorkedOn = ({
+	edited,
+	checked,
+	tags,
+}: Pick<Line, 'edited' | 'checked' | 'tags'>): boolean => !!edited || !!checked || !!tags?.length;
 
 /** It is a row of a table, or what is left of one, or a part of one. */
 const isOfRow = ({ text, read }: Pick<Line, 'text' | 'read'>): boolean =>

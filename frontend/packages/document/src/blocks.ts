@@ -10,6 +10,7 @@ import {
 	type Rect,
 	type Size,
 } from './page.ts';
+import type { Tag } from './tags.ts';
 import { scanPoint, scanRect, type Turn } from './part.ts';
 
 export interface WrittenLine {
@@ -21,6 +22,8 @@ export interface WrittenLine {
 	place: { rect: Rect; polygon: Point[] | null } | null;
 	/** 0 to 1; null where the engine does not say, and where a person has seen to the text. */
 	confidence: number | null;
+	/** What a person has said of words in it. */
+	tags?: readonly Tag[] | undefined;
 }
 
 export interface WrittenBlock {
@@ -114,6 +117,7 @@ export function writtenBlocks(page: Page): WrittenBlock[] {
 				text: line.text,
 				place: placeIn(line, group, size),
 				confidence: confidenceOf(line),
+				...(line.tags?.length && { tags: line.tags }),
 			})),
 		};
 	};

@@ -1,5 +1,5 @@
 /** How pages are shown and what a drag does on them: the same from page to page. */
-import type { MarkLook, StageWording, Tool } from '@ra-atr/page-viewer';
+import type { MarkLook, PageTarget, StageWording, Tool } from '@ra-atr/page-viewer';
 import {
 	AS_IT_IS,
 	AT_FIRST,
@@ -27,6 +27,9 @@ class Look {
 	only = $state.raw<TextFilter>(ALL_TEXT);
 	/** What was searched for where a page was opened from: the page goes on with it. */
 	sought = $state.raw<{ page: string; words: string } | null>(null);
+
+	/** What of a page the person is led to from elsewhere: it is chosen once that page is open. */
+	led = $state.raw<{ page: string; target: PageTarget } | null>(null);
 
 	/**
 	 * What is drawn over the page, where the page has it (`shownOn`). Where that is nothing, only what is pointed at, chosen
@@ -70,6 +73,14 @@ class Look {
 	}
 	set filterOpen(filter: boolean) {
 		this.#keep({ filter });
+	}
+
+	/** The kinds of tag stand open over the text. */
+	get tagsOpen(): boolean {
+		return this.#kept.tags;
+	}
+	set tagsOpen(tags: boolean) {
+		this.#keep({ tags });
 	}
 
 	/** How many scans stand side by side in the gallery; null: the app chooses. */

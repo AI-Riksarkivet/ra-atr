@@ -3,7 +3,7 @@
  * the page, and how sure the model was of each. Where a line ends is no matter of its letters: one that is only divided,
  * or joined with another, is no more corrected than it was.
  */
-import { boundsOf, compareTexts } from '@ra-atr/document';
+import { boundsOf, carryTags, compareTexts, cutTags, joinTags } from '@ra-atr/document';
 import { carry, sureOfLine, wordsIn } from '@ra-atr/reading';
 import type { BBox, Line, LineWord } from '#lib/types.ts';
 import { readFor, readIn, readInBoth, WRITTEN } from './changed-lines.ts';
@@ -66,14 +66,15 @@ export function divided(
 
 	const carried = known && carry(whole, known);
 	const words = carried && isCorrected ? seenTo(carried) : (carried ?? []);
+	const tags = carryTags(line.tags, line.text, whole);
 	let at = 0;
 	const parts = texts.map((text) => {
 		const from = at;
 		at += wordsIn(text).length;
-		return { text, words: words.slice(from, at) };
+		return { text, words: words.slice(from, at), tags: cutTags(tags, [from, at]) };
 	});
 	const boxes = hasPlace && cutBox(line.bbox, parts);
-	return parts.map(({ text, words }, i) => {
+	return parts.map(({ text, words, tags }, i) => {
 		const was = readFor(reads?.[i], text);
 		const isWhole = isCorrected || i < parts.length - 1;
 		return {
@@ -81,6 +82,7 @@ export function divided(
 			...was,
 			text,
 			...(known && { words }),
+			tags,
 			...(boxes && { bbox: boxes[i]! }),
 			confidence: sureOf(words, line.confidence),
 			// Whoever has corrected a line has left the rest of it as it is right.
@@ -113,6 +115,7 @@ export function joined(above: Line, below: Line, written: string): Line {
 			? { read: undefined, edited: undefined }
 			: { read: readInBoth(above, below), edited: true }),
 		...(hasWords && { words }),
+		tags: joinTags([above, { text: written, tags: carryTags(below.tags, below.text, written) }]),
 		bbox: {
 			...box,
 			...boundsOf([above.bbox, below.bbox]),

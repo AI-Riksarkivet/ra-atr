@@ -39,6 +39,7 @@ A page that has been read. This is page 2 of the examples that come with the app
 | find a word, or see where a line stands on the page | [See and Search](../guide/look.md) |
 | correct the text | [Check and Correct](../guide/correct.md) |
 | work on a table | [Tables](../guide/tables.md) |
+| find everybody who is named in a volume | [Tag People, Places and Dates](../guide/tags.md) |
 | see where two readings of a page differ | [Compare Two Texts of a Page](../guide/compare.md) |
 | use a transcription that you have already | [Import a Transcription](../guide/import.md) |
 | know how much a model gets wrong | [How Much a Model Gets Wrong](../guide/readings.md) |

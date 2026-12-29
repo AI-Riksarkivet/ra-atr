@@ -1,5 +1,5 @@
 /** A table's row as its cells, each with the words that stand in it. */
-import { wordRanges } from '@ra-atr/document';
+import { carryTags, cutTags, joinTags, wordRanges, type Tag } from '@ra-atr/document';
 import { carry, sureOfLine } from '@ra-atr/reading';
 import type { Line, LineWord } from '#lib/types.ts';
 
@@ -7,6 +7,8 @@ export interface Cell {
 	readonly text: string;
 	/** None where the row does not know its words. */
 	readonly words: readonly LineWord[];
+	/** What a person has said of words in it, counted from its first one. */
+	readonly tags?: readonly Tag[] | undefined;
 	/** A person had found the row right that it is from. */
 	readonly isRight?: boolean;
 }
@@ -24,13 +26,14 @@ export interface Row {
 /** Only a table's row has a tab in it. */
 export const isRow = (text: string): boolean => text.includes('\t');
 
-export function cellsIn(line: Pick<Line, 'text' | 'words'>): Cell[] {
+export function cellsIn(line: Pick<Line, 'text' | 'words' | 'tags'>): Cell[] {
 	const words = wordRanges(line).length > 0 ? line.words! : [];
 	let at = 0;
 	return line.text.split('\t').map((text) => {
 		const from = at;
 		at += text.match(/\S+/g)?.length ?? 0;
-		return { text, words: words.slice(from, at) };
+		const tags = cutTags(line.tags, [from, at]);
+		return { text, words: words.slice(from, at), ...(tags && { tags }) };
 	});
 }
 
@@ -46,8 +49,8 @@ export const hasText = ({ text }: Cell): boolean => text.trim() !== '';
 /** A row that is to be built otherwise. What was right of it is so in whatever row it comes to stand. */
 export const rowIn = (line: Line): Row => ({
 	line: line.id,
-	cells: cellsIn(line).map(({ text, words }) =>
-		line.checked ? { text, words: seenTo(words), isRight: true } : { text, words },
+	cells: cellsIn(line).map((cell) =>
+		line.checked ? { ...cell, words: seenTo(cell.words), isRight: true } : cell,
 	),
 });
 
@@ -56,16 +59,21 @@ export const areRight = (cells: readonly Cell[]): boolean =>
 	cells.some(hasText) && cells.every((cell) => cell.isRight || !hasText(cell));
 
 /** The cell once a person has found it right; null where they had, or where there is nothing to be right or wrong. */
-export const foundRight = ({ text, words }: Cell): Cell | null =>
-	words.some(isLeft) ? { text, words: seenTo(words) } : null;
+export const foundRight = (cell: Cell): Cell | null =>
+	cell.words.some(isLeft) ? { ...cell, words: seenTo(cell.words) } : null;
 
 /** The line's cells, one where it is no row, once a person has written this for it. One that they changed is theirs, with all the words in it. */
-export function cellsFor(line: Pick<Line, 'text' | 'words'>, text: string): Cell[] {
+export function cellsFor(line: Pick<Line, 'text' | 'words' | 'tags'>, text: string): Cell[] {
 	const [had, texts] = [cellsIn(line), text.split('\t')];
 	const written = (texts: readonly string[], before: readonly Cell[]): Cell[] => {
 		if (texts.length === 0) return [];
 		const words = before.flatMap(({ words }) => words);
-		return cellsIn({ text: texts.join('\t'), words: seenTo(carry(texts.join(' '), words)) });
+		const [text, was] = [texts.join('\t'), before.map((cell) => cell.text).join('\t')];
+		return cellsIn({
+			text,
+			words: seenTo(carry(texts.join(' '), words)),
+			tags: carryTags(joinTags(before), was, text),
+		});
 	};
 	if (had.length === texts.length)
 		return had.flatMap((cell, i) => (cell.text === texts[i] ? cell : written([texts[i]!], [cell])));
@@ -95,6 +103,7 @@ export function rowOf(
 	return {
 		text: cells.map(({ text }) => text).join('\t'),
 		...(line.words && { words }),
+		tags: joinTags(cells),
 		...(!isDone && { confidence: sureOfLine(words.map(({ certainty = 1 }) => certainty)) }),
 		checked: line.checked || (isDone && isRead) || undefined,
 	};

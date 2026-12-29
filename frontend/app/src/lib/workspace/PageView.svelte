@@ -127,6 +127,19 @@
 		});
 	});
 
+	// What a list of the volume's tags has led to, also where its page was open already.
+	$effect(() => {
+		const { led } = look;
+		if (led?.page !== page.id) return;
+		untrack(() => {
+			look.led = null;
+			if (view.isCompared) comparing.end();
+			view.showAll();
+			follow(view.choose(led.target));
+			view.changes++;
+		});
+	});
+
 	// Its picture may not have come while the archive was away, or while its file could not be read.
 	let wasAway = false;
 	$effect(() => {
@@ -259,6 +272,7 @@
 		remove: () => follow(removeChosen(view)),
 		undo: () => follow(view.goBack('undo')),
 		redo: () => follow(view.goBack('redo')),
+		tags: () => (look.tagsOpen = !look.tagsOpen),
 		search: () => area?.querySelector<HTMLElement>('[data-text-search]')?.focus(),
 		nextApart: () => follow(view.stepApart(1)),
 		beforeApart: () => follow(view.stepApart(-1)),

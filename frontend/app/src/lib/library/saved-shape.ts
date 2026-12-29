@@ -3,7 +3,18 @@
  * page that lacks something would break the window each time it is shown, and one with something more could have its
  * picture come from anywhere. Every field of the types has its rule here, or this does not compile.
  */
-import type { BBox, Line, LineGroup, LineWord, Part, Point, Rect, Size } from '@ra-atr/document';
+import {
+	tagKind,
+	type BBox,
+	type Line,
+	type LineGroup,
+	type LineWord,
+	type Part,
+	type Point,
+	type Rect,
+	type Size,
+	type Tag,
+} from '@ra-atr/document';
 import { pictureIdIn, type Finding, type OwnPrompt } from '@ra-atr/reading';
 import type { CatalogResult } from '#lib/api.ts';
 import { count, flag, list, maybe, number, one, refuse, shape, text, type As } from '#lib/as.ts';
@@ -39,6 +50,13 @@ const word = shape<LineWord>({
 	),
 });
 
+const tag = shape<Tag>({
+	// It stands in names of elements and attributes of the files that are written.
+	kind: (value) => tagKind(text(value)) ?? refuse(),
+	from: count,
+	to: count,
+});
+
 const line = shape<Line>({
 	id: count,
 	bbox: shape<BBox>({
@@ -61,6 +79,7 @@ const line = shape<Line>({
 	words: maybe(list(word)),
 	placed: maybe(flag),
 	stale: maybe(flag),
+	tags: maybe(list(tag)),
 });
 
 const group = shape<LineGroup>({

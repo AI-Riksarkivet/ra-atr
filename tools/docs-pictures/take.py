@@ -207,6 +207,17 @@ class Camera:
         self.page.keyboard.press("Enter")
         self.page.wait_for_timeout(300)
 
+    def tag(self, kind: str, line: str, first: int, last: int) -> None:
+        """Draw over the words of the line that holds these ones, from one place to another, and say what they name."""
+        words = self.line(line).locator("[data-word]")
+        start, end = self._box(words.nth(first)), self._box(words.nth(last))
+        mouse = self.page.mouse
+        mouse.move(start["x"] + 1, start["y"] + start["height"] / 2)
+        mouse.down()
+        mouse.move(end["x"] + end["width"] - 1, end["y"] + end["height"] / 2, steps=8)
+        mouse.up()
+        self.click(f"[data-tag-kind={kind}]")
+
     def search(self, words: str) -> None:
         self.page.get_by_role("searchbox").first.fill(words)
         self.page.keyboard.press("Enter")
@@ -889,6 +900,28 @@ def filter(camera: Camera) -> None:
     camera.page.get_by_role("button", name="Unsure").first.click()
     camera.settle()
     camera.window()
+
+
+@shot()
+def tags(camera: Camera) -> None:
+    """Who and what is named in the police report, and the list of the volume."""
+    camera.example("1")
+    camera.click("[data-action=tags]")
+    camera.tag("place", "Mommouth", 0, 0)
+    camera.tag("date", "Mommouth", 1, 2)
+    camera.example("2-right")
+    camera.tag("person", "Svensson,", 0, 0)
+    camera.tag("place", "Gtbg den 9", 3, 3)
+    camera.example("2-left")
+    camera.tag("date", "Larsson den 6", 3, 5)
+    camera.tag("person", "Larsson den 6", 2, 2)
+    camera.tag("person", "A. Svensson", 1, 2)
+    camera.tag("person", "Tobias Johansson", 1, 2)
+    camera.settle()
+    camera.window()
+    camera.click("[data-action=tag-index]")
+    camera.settle()
+    camera.dialog("list")
 
 
 @shot()

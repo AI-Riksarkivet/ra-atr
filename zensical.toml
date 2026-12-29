@@ -26,6 +26,7 @@ nav = [
     { "See and Search" = "guide/look.md" },
     { "Check and Correct" = "guide/correct.md" },
     { "Tables" = "guide/tables.md" },
+    { "Tag People, Places and Dates" = "guide/tags.md" },
     { "Compare Two Texts of a Page" = "guide/compare.md" },
     { "Import a Transcription" = "guide/import.md" },
     { "How Much a Model Gets Wrong" = "guide/readings.md" },

@@ -1163,3 +1163,49 @@ describe('beside another one of the page’s texts', () => {
 		expect(view.compared).toBeNull();
 	});
 });
+
+describe('the words that are to be tagged', () => {
+	const tags = (line: number) => page.lines.find(({ id }) => id === line)!.tags;
+
+	it('are the word that is chosen', () => {
+		view.choose({ group: 'text', line: 2, word: { line: 2, word: 0 } });
+		expect(view.markedText).toBe('Anno');
+		view.tagAs('date');
+		expect(tags(2)).toEqual([{ kind: 'date', from: 0, to: 1 }]);
+		expect([view.isTagged('date'), view.isTagged('place')]).toEqual([true, false]);
+	});
+
+	it('are all that are tagged with it, once it is', () => {
+		view.choose({ group: 'text', line: 2 });
+		view.drawn = [{ line: 2, range: [6, 24] }];
+		expect(view.markedText).toBe('1750 den 14 Januarii');
+		view.tagAs('date');
+		view.drawn = [];
+		view.choose({ group: 'text', line: 2, word: { line: 2, word: 4 } });
+		expect(view.markedText).toBe('1750 den 14 Januarii');
+		view.tagAs(null);
+		expect(tags(2)).toBeUndefined();
+	});
+
+	it('are those that were drawn over, in every line of them', () => {
+		view.drawn = [
+			{ line: 2, range: [17, Infinity] },
+			{ line: 3, range: [0, 2] },
+		];
+		expect(view.markedText).toBe('Januarii den');
+		view.tagAs('date');
+		expect([tags(2), tags(3)]).toEqual([
+			[{ kind: 'date', from: 4, to: 5 }],
+			[{ kind: 'date', from: 0, to: 1 }],
+		]);
+	});
+
+	it('are none where only a line is chosen, and are left alone while the page is read', () => {
+		view.choose({ group: 'text', line: 2 });
+		expect(view.markedText).toBe('');
+		view.choose({ group: 'text', line: 2, word: { line: 2, word: 0 } });
+		state.pages = [page];
+		view.tagAs('date');
+		expect(tags(2)).toBeUndefined();
+	});
+});

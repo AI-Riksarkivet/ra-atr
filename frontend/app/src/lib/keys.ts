@@ -47,6 +47,7 @@ const TEXT = {
 	edit: { press: ['E'], does: 'line.edit' },
 	check: { press: ['K'], does: 'keys.check' },
 	checkPage: { press: ['Shift+K'], does: 'page.check' },
+	tags: { press: ['Shift+N'], does: 'tags' },
 	remove: { press: ['Delete', 'Backspace'], does: 'keys.remove' },
 	undo: { press: ['Mod+Z'], does: 'undo' },
 	redo: { press: ['Mod+Shift+Z', 'Mod+Y'], does: 'redo' },
@@ -149,6 +150,11 @@ export const EVERYWHERE = {
 	sheet: { press: ['?'], does: 'keys.title' },
 } as const satisfies Record<string, Key>;
 
+/** While the kinds of tag stand open and words are chosen: `TagTools.svelte` hears them before the page does. */
+const TAG_KEYS = {
+	kind: { press: ['1', '2', '3'], does: 'keys.tag' },
+} as const satisfies Record<string, Key>;
+
 /** While a person is shown round. They are not in the list of all keys: the tour says them itself. */
 export const TOUR_KEYS = {
 	next: { press: ['N'], does: 'tour.next' },
@@ -174,7 +180,7 @@ export const KEY_GROUPS: readonly {
 		heading: 'zoom.controls',
 		keys: { ...ZOOM_KEYS, pan: { ...STAGE_KEYS.pan, does: 'keys.pan' } },
 	},
-	{ heading: 'text.title', keys: { ...TEXT, ...ALONG_KEYS, ...SEARCH_KEYS } },
+	{ heading: 'text.title', keys: { ...TEXT, ...TAG_KEYS, ...ALONG_KEYS, ...SEARCH_KEYS } },
 	{ heading: 'keys.editing', keys: EDIT_KEYS },
 	{ heading: 'compare', keys: COMPARED },
 	{ heading: 'keys.table', keys: { ...TABLES, ...TABLE_KEYS } },

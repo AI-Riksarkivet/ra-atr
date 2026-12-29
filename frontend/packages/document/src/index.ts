@@ -75,6 +75,18 @@ export {
 	type Turn,
 } from './part.ts';
 export { cellsOf, piecesOf, type Piece } from './pieces.ts';
+export {
+	carryTags,
+	cutTags,
+	joinTags,
+	TAG_KINDS,
+	taggedIn,
+	tagKind,
+	withTag,
+	wordsTouched,
+	type Tag,
+	type TaggedText,
+} from './tags.ts';
 export { readingOrder } from './reading-order.ts';
 export {
 	findsIn,

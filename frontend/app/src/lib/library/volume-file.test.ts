@@ -74,7 +74,8 @@ function opening(): KeptScan {
 			},
 		],
 	});
-	const taken = { edited: true, read: 'Elskade Systir', takenFrom: 'Nemotron' };
+	const tags = [{ kind: 'person', from: 1, to: 2 }];
+	const taken = { edited: true, read: 'Elskade Systir', takenFrom: 'Nemotron', tags };
 	Object.assign(first.lines[1], taken);
 	Object.assign(first.groups[0], { blockClass: 'Section-header', kindByHand: true });
 	const right: KeptPage = { ...pageOf(1, ['samt Swåger']), ...halfOf('right', 1000) };

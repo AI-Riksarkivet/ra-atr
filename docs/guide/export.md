@@ -56,3 +56,15 @@ If the picture of a page could not be fetched, the page has its text only, and t
   PAGE XML for programs such as Transkribus and eScriptorium, and hOCR is a web page.
 - **TEI** is for scholarly editions.
 - **JSON** has all that ra-atr knows about a page, for programs of your own.
+
+## Tags
+
+[What you have tagged](tags.md) stands in these formats:
+
+- **TEI** has names and dates as editions mark them: `persName`, `placeName` and `date`. A kind of your own is an `rs` with
+  the kind as its `type`.
+- **PAGE XML** has them in the way that Transkribus writes its tags. ra-atr reads them from there too, so that you can
+  [import](import.md) a page with its tags.
+- **Excel**, and **Lines** as CSV, have a column for each kind that you have used, such as `tag: person`, with the names in
+  each line.
+- **JSON** has them with each line.

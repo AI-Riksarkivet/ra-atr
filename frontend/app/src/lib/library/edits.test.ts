@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { asRead, isSeen, partsOf } from '@ra-atr/document';
+import { asRead, isSeen, partsOf, taggedIn } from '@ra-atr/document';
 import type { ImageDocument, Line, TextVersion } from '#lib/types.ts';
 import { contentOf, linesInOrder, putBack } from './content.ts';
 import { edits } from './edits.svelte.ts';
@@ -35,6 +35,44 @@ beforeEach(() => {
 
 const texts = ({ lines }: ImageDocument) => lines.map(({ text }) => text);
 const ids = () => volume.pages.map(({ id }) => id);
+
+describe('a tag', () => {
+	const named = () => page.lines.flatMap(taggedIn).map(({ kind, text }) => `${kind}: ${text}`);
+	it('is put on words, taken back, and made again', () => {
+		const before = contentOf(page);
+		expect(edits.tag(page, page.lines[1], [0, 1], 'person')).toBe(true);
+		expect(named()).toEqual(['person: line']);
+		expect(edits.tag(page, page.lines[1], [0, 1], 'person')).toBe(false);
+		// It says nothing of whether the text is right.
+		expect(isSeen(page.lines[1])).toBe(false);
+		edits.undo(page);
+		expect(contentOf(page)).toEqual(before);
+		edits.redo(page);
+		expect(named()).toEqual(['person: line']);
+	});
+	it('stays on its word when the line is corrected, and comes back with Undo when that is gone', () => {
+		edits.tag(page, page.lines[1], [1, 2], 'ship');
+		edits.write(page, page.lines[1], 'a long line 1');
+		expect(named()).toEqual(['ship: 1']);
+		edits.write(page, page.lines[1], 'a long line');
+		expect(named()).toEqual([]);
+		edits.undo(page);
+		expect(named()).toEqual(['ship: 1']);
+	});
+	it('goes with its cell in a table', () => {
+		page.lines[0].text = 'Rye\tAnna Berg\t12';
+		page.lines[1].text = 'Oats\tErik\t9';
+		edits.tag(page, page.lines[0], [1, 3], 'person');
+		edits.changeTable(page, 'group-1', { line: 0, cell: 0 }, (rows) => ({
+			rows: rows.map((row) => ({ ...row, cells: [row.cells[1]!, row.cells[0]!, row.cells[2]!] })),
+			at: { row: 0, cell: 0 },
+		}));
+		expect(page.lines[0].text).toBe('Anna Berg\tRye\t12');
+		expect(named()).toEqual(['person: Anna Berg']);
+		edits.write(page, page.lines[0], 'Anna Borg\tRye\t12');
+		expect(named()).toEqual(['person: Anna Borg']);
+	});
+});
 
 describe('a correction', () => {
 	it('is taken back and made again', () => {

@@ -246,8 +246,8 @@ describe('opening a file with a volume', () => {
 		expect(await openVolume(file)).toMatchObject({ opened: true });
 		const [{ body, warning }] = ask.mock.calls[0];
 		expect(warning).toBeUndefined();
-		expect(body).toMatch(/Here: 2 read pages, 1 line corrected or checked/);
-		expect(body).toMatch(/Dec 20, 2026.*: 2 read pages, 2 lines corrected or checked/);
+		expect(body).toMatch(/Here: 2 read pages, 1 line corrected, checked or tagged/);
+		expect(body).toMatch(/Dec 20, 2026.*: 2 read pages, 2 lines corrected, checked or tagged/);
 		// It is read no further.
 		expect(reading.leave).toHaveBeenCalledExactlyOnceWith(open);
 		ask.mockClear();

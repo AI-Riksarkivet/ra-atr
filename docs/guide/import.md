@@ -33,6 +33,7 @@ What comes along depends on the kind of file:
 | --- | --- | --- | --- |
 | Where the lines stand on the page | Yes | Yes | No, and "Place not known" stands above the text |
 | Regions | Yes | Yes | An empty line begins a new one |
+| Tags | Yes | No | No |
 | Tables | Yes | From ra-atr's own files | Lines with a tab between their cells |
 
 - Places of single words are not taken over.

@@ -106,7 +106,7 @@ export function isSameAgain(...both: [one: Content, other: Content]): boolean {
 		JSON.stringify([
 			modelsIn(text),
 			promptsIn(text).map(inText),
-			linesInOrder(text).map(({ text }) => text),
+			linesInOrder(text).map(({ text, tags }) => [text, tags ?? []]),
 		]),
 	);
 	return one === other;

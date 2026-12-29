@@ -58,7 +58,7 @@ window, to be enlarged and moved as usual.
 ## All texts of a page
 
 The button above the text names the model that has read it, and opens the list of the page's texts: which model read each
-of them and when, how many lines it has, and how many of these you have corrected or checked. If you had given the model a
+of them and when, how many lines it has, and how many of these you have corrected, checked or tagged. If you had given the model a
 prompt of your own, that stands there too. You can compare each text with the one on the page, put it there, or remove
 it. The last two entries add another text.
 

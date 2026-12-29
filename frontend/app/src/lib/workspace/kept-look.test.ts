@@ -10,6 +10,7 @@ describe('readLook', () => {
 		look: AS_DESIGNED,
 		own: [],
 		filter: false,
+		tags: false,
 		columns: null,
 		sketch: true,
 	};
@@ -34,6 +35,7 @@ describe('readLook', () => {
 			marks: ['regions', 'attention'],
 			own: ['#12ab9f'],
 			filter: true,
+			tags: true,
 			columns: 3,
 			sketch: false,
 		};

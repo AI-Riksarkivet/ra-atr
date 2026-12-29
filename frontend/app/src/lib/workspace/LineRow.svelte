@@ -17,6 +17,7 @@
 			stateOf(line) === 'unsure' && t('line.is.unsure'),
 			line.edited && t('is.corrected'),
 			line.checked && !line.edited && t('is.checked'),
+			...taggedIn(line).map(({ kind, text }) => `${tagName(kind)}: ${text}`),
 			t('line.is.number', { n: place }),
 		]
 			.filter(Boolean)
@@ -32,7 +33,7 @@
 	import { StatusMark } from '@ui-kit/core/status-mark';
 	import { cn } from '@ui-kit/core/utils';
 	import { Check, Copy, Pencil, RotateCcw, TriangleAlert } from '@lucide/svelte';
-	import { isHeading, isSeen } from '@ra-atr/document';
+	import { isHeading, isSeen, taggedIn } from '@ra-atr/document';
 	import type { PageTarget } from '@ra-atr/page-viewer';
 	import { copy } from '#lib/clipboard.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -45,6 +46,7 @@
 	import { correctedInWords } from './line-in-words.ts';
 	import LineEditor from './LineEditor.svelte';
 	import LineText from './LineText.svelte';
+	import { tagName } from './tags.svelte.ts';
 	import { stateOf } from './text-filter.ts';
 	import type { TextView } from './text-view.svelte.ts';
 

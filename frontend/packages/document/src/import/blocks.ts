@@ -34,7 +34,7 @@ export function pageOf(blocks: readonly ReadBlock[]): Pick<Transcription, 'group
 		const isWhole = written.every(({ place }) => !place);
 		const rect =
 			block.rect ?? boundsOf(written.flatMap(({ place }) => (place ? [place.rect] : [])));
-		const own = written.map(({ text, place, confidence }, i): Line => ({
+		const own = written.map(({ text, place, confidence, tags }, i): Line => ({
 			id: lines.length + i,
 			bbox: {
 				...(place?.rect ?? rect ?? { x: 0, y: 0, w: 0, h: 0 }),
@@ -44,6 +44,7 @@ export function pageOf(blocks: readonly ReadBlock[]): Pick<Transcription, 'group
 			text: isTable ? text.replace(/^ +| +$/g, '') : text.trim(),
 			confidence: confidence ?? 0,
 			complete: true,
+			...(tags?.length && { tags }),
 		}));
 		const group: LineGroup = {
 			id: '',

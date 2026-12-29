@@ -10,6 +10,7 @@ import {
 	type WrittenLine,
 } from '../blocks.ts';
 import type { Page, Point, Rect } from '../page.ts';
+import { taggedIn } from '../tags.ts';
 import { attributes, escapeXml } from '../xml.ts';
 
 const NAMESPACE = 'http://schema.primaresearch.org/PAGE/gts/pagecontent/2019-07-15';
@@ -42,15 +43,27 @@ const textEquiv = (text: string, confidence: number | null, indent: string) =>
 ${indent}  <Unicode>${escapeXml(text)}</Unicode>
 ${indent}</TextEquiv>`;
 
+/** What a person has said of words, as Transkribus writes it: from which letter of the text on, and how many. */
+function tagsIn(lines: readonly WrittenLine[]): string {
+	let start = 0;
+	return lines
+		.flatMap((line) => {
+			const own = taggedIn(line).map(
+				({ kind, range: [from, to] }) =>
+					` ${kind.replaceAll(' ', '_')} {offset:${start + from}; length:${to - from};}`,
+			);
+			start += line.text.length + 1;
+			return own;
+		})
+		.join('');
+}
+
 /** `region` is the outline of a line whose place is not known: PAGE requires one, and it is somewhere in it. */
-function textLine(
-	{ text, place, confidence }: WrittenLine,
-	region: Rect,
-	id: string,
-	index: number,
-): string {
+function textLine(line: WrittenLine, region: Rect, id: string, index: number): string {
+	const { text, place, confidence } = line;
+	const custom = `readingOrder {index:${index};}${tagsIn([line])}`;
 	const outline = place ? coords(place.polygon ?? corners(place.rect)) : coords(corners(region), 0);
-	return `      <TextLine id="${id}" custom="readingOrder {index:${index};}">
+	return `      <TextLine${attributes({ id, custom })}>
         ${outline}
 ${textEquiv(text, confidence, '        ')}
       </TextLine>`;
@@ -60,16 +73,16 @@ ${textEquiv(text, confidence, '        ')}
 function region(block: WrittenBlock, page: Rect, i: number): string {
 	const rect = blockRect(block);
 	const outline = rect ? coords(corners(rect)) : coords(corners(page), 0);
-	const custom = `readingOrder {index:${i};}${block.cls ? ` structure {type:${block.cls};}` : ''}`;
+	const hasPlaces = !!rect && block.lines.some(({ place }) => place);
+	const custom = `readingOrder {index:${i};}${block.cls ? ` structure {type:${block.cls};}` : ''}${hasPlaces ? '' : tagsIn(block.lines)}`;
 	if (block.lines.length === 0 && isPicture(block))
 		return `    <ImageRegion${attributes({ id: `region_${i}`, custom })}>
       ${outline}
     </ImageRegion>`;
 	// Where none of its lines has a place of its own, they are the region's text, a newline between two.
-	const content =
-		rect && block.lines.some(({ place }) => place)
-			? block.lines.map((line, l) => textLine(line, rect, `line_r${i}_l${l}`, l)).join('\n')
-			: textEquiv(blockText(block), null, '      ');
+	const content = hasPlaces
+		? block.lines.map((line, l) => textLine(line, rect, `line_r${i}_l${l}`, l)).join('\n')
+		: textEquiv(blockText(block), null, '      ');
 	return `    <TextRegion${attributes({ id: `region_${i}`, type: REGION_TYPE[classKey(block.cls)], custom })}>
       ${outline}
 ${content}

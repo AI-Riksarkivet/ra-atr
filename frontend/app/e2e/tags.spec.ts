@@ -1,0 +1,101 @@
+import type { Locator, Page } from '@playwright/test';
+import { expect, lines, openExample, saveAs, test } from './fixtures.ts';
+
+const word = (page: Page, line: number, n: number): Locator =>
+	lines(page).nth(line).locator(`[data-word="${n}"]`).first();
+const tools = (page: Page): Locator => page.getByRole('group', { name: 'Tags', exact: true });
+/** What is tagged in a line, piece by piece. */
+const tagged = (line: Locator): Promise<string[]> =>
+	line
+		.locator('[data-tag]')
+		.evaluateAll((parts) =>
+			parts.map((part) => `${(part as HTMLElement).dataset.tag} ${part.textContent}`),
+		);
+
+/** Draws over the text from one word to the end of another, as a person does with the mouse. */
+async function drawOver(page: Page, from: Locator, to: Locator): Promise<void> {
+	const [a, b] = [(await from.boundingBox())!, (await to.boundingBox())!];
+	await page.mouse.move(a.x + 1, a.y + a.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
+	await page.mouse.move(b.x + b.width - 1, b.y + b.height / 2, { steps: 4 });
+	await page.mouse.up();
+}
+
+test('words are tagged with the mouse, are listed for the volume, and stand in the files', async ({
+	page,
+}) => {
+	await openExample(page, 1);
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	await word(page, 0, 0).click();
+	await tools(page).getByRole('button', { name: 'Place' }).click();
+	await expect(tools(page).getByRole('button', { name: 'Place' })).toHaveAttribute(
+		'aria-pressed',
+		'true',
+	);
+	await drawOver(page, word(page, 0, 1), word(page, 0, 2));
+	await expect(tools(page)).toContainText('“den 29/1882.”');
+	await tools(page).getByRole('button', { name: 'Date' }).click();
+	// The full stop is not of the date.
+	await expect
+		.poll(() => tagged(lines(page).first()))
+		.toEqual(['place Mommouth', 'date den', 'date  ', 'date 29/1882']);
+
+	// A kind of one's own, for words that were drawn over before it was written.
+	await drawOver(page, word(page, 2, 0), word(page, 2, 1));
+	await tools(page).getByRole('button', { name: 'Your own' }).click();
+	await page.keyboard.type('Greeting');
+	await page.keyboard.press('Enter');
+	await expect(tools(page).getByRole('button', { name: 'Greeting', exact: true })).toBeVisible();
+	await expect.poll(() => tagged(lines(page).nth(2))).toContain('greeting godt');
+
+	const tei = (await saveAs(page, 'TEI')).content.toString();
+	expect(tei).toContain('<placeName>Mommouth</placeName>');
+	expect(tei).toContain('<date>den 29/1882</date>.');
+	expect(tei).toContain('<rs type="greeting">');
+
+	// From another page, the list leads back to the word.
+	await openExample(page, 3);
+	await page.getByRole('button', { name: 'All tags in the volume' }).click();
+	const list = page.getByRole('dialog', { name: 'Tags in the volume' });
+	await expect(list.getByRole('listitem')).toHaveCount(3);
+	await list.getByRole('button', { name: /^Place/ }).click();
+	await expect(list.getByRole('listitem')).toHaveCount(1);
+	const download = page.waitForEvent('download');
+	await list.getByRole('button', { name: 'Save as CSV' }).click();
+	expect((await download).suggestedFilename()).toMatch(/tags\.csv$/);
+	await list.getByRole('link', { name: 'page 1' }).click();
+	await expect(list).toBeHidden();
+	await expect(page).toHaveURL(/page=1$/);
+	await expect(tools(page)).toContainText('“Mommouth”');
+});
+
+test('a word is tagged with the keys alone, and that is undone', async ({ page }) => {
+	await openExample(page, 1);
+	await page.keyboard.press('Shift+N');
+	await lines(page)
+		.first()
+		.click({ position: { x: 5, y: 5 } });
+	await page.keyboard.press('ArrowRight');
+	await expect(tools(page)).toContainText('“Mommouth”');
+	await page.keyboard.press('2');
+	await expect.poll(() => tagged(lines(page).first())).toEqual(['place Mommouth']);
+	// The same key takes it away again.
+	await page.keyboard.press('2');
+	await expect.poll(() => tagged(lines(page).first())).toEqual([]);
+	await page.keyboard.press('ControlOrMeta+z');
+	await expect.poll(() => tagged(lines(page).first())).toEqual(['place Mommouth']);
+});
+
+test('words of running text are tagged, over the end of a line too', async ({ page }) => {
+	await openExample(page, 1);
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	await page.getByText('Running text', { exact: true }).click();
+	const text = page.getByRole('region', { name: 'Running text' });
+	const at = (line: number, n: number) =>
+		text.locator('[data-line]').nth(line).locator(`[data-word="${n}"]`).first();
+	await drawOver(page, at(1, 1), at(2, 0));
+	await tools(page).getByRole('button', { name: 'Person' }).click();
+	await expect.poll(() => tagged(text.locator('[data-line]').nth(1))).toContain('person Svåger');
+	await expect.poll(() => tagged(text.locator('[data-line]').nth(2))).toEqual(['person Må']);
+});

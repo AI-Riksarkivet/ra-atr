@@ -22,15 +22,16 @@ As of 29 December 2026.
 
 | | What | Status |
 |---|---|---|
-| 1 | [Tags](#1-tags-ra-172) | Not begun |
-| 2 | [A word replaced in the whole volume](#2-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
-| 3 | [A search through all volumes](#3-a-search-through-all-volumes-ra-139) | Not begun |
-| 4 | [Pictures of other libraries](#4-pictures-of-other-libraries-ra-131) | Not begun |
+| 1 | [A word replaced in the whole volume](#1-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
+| 2 | [A search through all volumes](#2-a-search-through-all-volumes-ra-139) | Not begun |
+| 3 | [Pictures of other libraries](#3-pictures-of-other-libraries-ra-131) | Not begun |
 
-But for RA-169, nothing under [Later](#later) has been begun, and none of the four waits for a [decision](#decisions).
+But for RA-169, nothing under [Later](#later) has been begun, and none of the three waits for a [decision](#decisions).
 
 **Finished lately** (26 to 29 December):
 
+- Words are tagged as a person, a place, a date or a kind of one's own (RA-172). A list has everybody who is named in a
+  volume and leads to each, and TEI, PAGE XML, Excel, CSV and JSON hold the tags. A person does the tagging: no model does.
 - The app reads with the Swemotron-HTR of 26 December 2026 (RA-235). It makes fewer mistakes, above all in Danish, German
   and Norwegian hands, and is as fast. The examples have been read anew with it.
 - A computer without a graphics card shows where each word stands, too, and what the model looked at. Before, this was
@@ -95,25 +96,17 @@ But for RA-169, nothing under [Later](#later) has been begun, and none of the fo
   their own rows and columns. A line that the model wrote beside a table's cells is kept.
 - Two texts of a page are compared side by side, and the readings of a whole volume by their mistakes. A page is read
   with another model from there.
+- A person tags words as a person, a place, a date or a kind of their own. A list has every name in the volume with its
+  pages, and TEI, PAGE XML, Excel, CSV and JSON hold the tags.
 - Transcriptions are imported from PAGE XML, ALTO and plain text.
 - The desktop app opens folders that are larger than the computer's memory. It was tried on Mac, Windows and Linux.
 - A slow graphics card reads a page in small steps, so that the computer stays usable meanwhile.
 
 ## Next
 
-First a new use for what is read (1), then what saves time (2 and 3) or reaches more pictures (4).
+First what saves time (1 and 2), then what reaches more pictures (3).
 
-### 1. Tags (RA-172)
-
-A person can mark a word as a person, a place or a date, or as a kind of their own, such as *ship*.
-
-**Why:** The search finds the names that one knows. With tags one finds everybody who is named in a volume, and has what
-an index or a scholarly edition needs.
-
-**Done when:** each kind has a name and a colour, a list shows all of a kind in the volume and leads to each, and TEI,
-PAGE and CSV hold them.
-
-### 2. A word replaced in the whole volume (RA-128)
+### 1. A word replaced in the whole volume (RA-128)
 
 **Why:** A model often makes the same mistake on many pages, in a name for example. Today each place has to be corrected
 by itself.
@@ -121,7 +114,7 @@ by itself.
 **Done when:** what the search finds is replaced in all places or in those that a person picks, and one Undo takes it
 back.
 
-### 3. A search through all volumes (RA-139)
+### 2. A search through all volumes (RA-139)
 
 **Why:** The search goes through one volume. Whoever looks for a name in twenty has to open each of them.
 
@@ -136,7 +129,7 @@ before it is built in.
 **Done when:** a search on the start page names the volumes and pages that a word is on, and leads to each. For the
 search by meaning there are figures, and a decision that rests on them.
 
-### 4. Pictures of other libraries (RA-131)
+### 3. Pictures of other libraries (RA-131)
 
 **Why:** ra-atr opens files, and volumes of Riksarkivet. Pictures of another library have to be downloaded first. Many
 libraries offer theirs in a common form, [IIIF](https://iiif.io/).

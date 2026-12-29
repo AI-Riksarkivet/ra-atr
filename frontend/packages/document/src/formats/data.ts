@@ -1,6 +1,7 @@
 /** What was read as data: JSON with everything that is known, CSV with a row for every line. */
 import { onScan } from '../blocks.ts';
 import type { Page } from '../page.ts';
+import { TAG_KINDS, taggedIn } from '../tags.ts';
 
 function record(page: Page) {
 	const { part } = page;
@@ -17,10 +18,17 @@ function record(page: Page) {
 			class: block.cls,
 			model: block.model ?? undefined,
 			rect: block.rect,
-			lines: block.lines.map(({ text, place, confidence }) => ({
+			lines: block.lines.map(({ text, place, confidence, tags }) => ({
 				text,
 				...(text.includes('\t') ? { cells: text.split('\t') } : {}),
 				...(confidence === null ? {} : { confidence }),
+				...(tags && {
+					tags: taggedIn({ text, tags }).map(({ kind, text, range: [from] }) => ({
+						kind,
+						text,
+						offset: from,
+					})),
+				}),
 				...(place ? { bbox: place.rect } : {}),
 				...(place?.polygon ? { polygon: place.polygon } : {}),
 			})),
@@ -66,12 +74,30 @@ function cell(value: Value): string {
 export const csvOf = (rows: readonly (readonly Value[])[]): string =>
 	`\ufeff${rows.map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
 
-/** A row for every line of the pages, below the names of the columns. */
-export const linesInRows = (pages: readonly Page[]): Value[][] => [
-	COLUMNS,
-	...pages.flatMap((page) =>
+/** The kinds of tag that there are on the pages: those that every edition has, and then a person's own by their names. */
+const kindsOfTags = (pages: readonly Page[]): string[] => {
+	const all = new Set(
+		pages.flatMap(({ lines }) => lines.flatMap(({ tags = [] }) => tags)).map(({ kind }) => kind),
+	);
+	const own = [...all].filter((kind) => !TAG_KINDS.some((each) => each === kind));
+	return [...TAG_KINDS.filter((kind) => all.has(kind)), ...own.sort()];
+};
+
+/**
+ * A row for every line of the pages, below the names of the columns. After these comes one for each kind of tag that a
+ * person has used, with the words that have it.
+ */
+export function linesInRows(pages: readonly Page[]): Value[][] {
+	const kinds = kindsOfTags(pages);
+	const taggedAs = (line: Parameters<typeof taggedIn>[0]): Value[] => {
+		const tagged = taggedIn(line);
+		return kinds.map(
+			(of) => tagged.flatMap(({ kind, text }) => (kind === of ? [text] : [])).join('; ') || null,
+		);
+	};
+	const rows = pages.flatMap((page) =>
 		onScan(page).blocks.flatMap((block, b) =>
-			block.lines.map(({ text, place, confidence }, l) => [
+			block.lines.map(({ text, place, confidence, tags }, l) => [
 				page.pageNumber,
 				page.part?.side,
 				page.name,
@@ -84,10 +110,12 @@ export const linesInRows = (pages: readonly Page[]): Value[][] => [
 				place?.rect.y,
 				place?.rect.w,
 				place?.rect.h,
+				...taggedAs({ text, tags }),
 			]),
 		),
-	),
-];
+	);
+	return [[...COLUMNS, ...kinds.map((kind) => `tag: ${kind}`)], ...rows];
+}
 
 export const joinCsv = (pages: readonly Page[]): string => csvOf(linesInRows(pages));
 

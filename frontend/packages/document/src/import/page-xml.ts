@@ -1,6 +1,7 @@
 /** Reads PAGE XML, all versions of it: what Transkribus, eScriptorium and other transcription tools write. */
 import { classKey } from '../blocks.ts';
 import { type Rect } from '../page.ts';
+import { tagKind, withTag, wordsTouched, type Tag } from '../tags.ts';
 import {
 	pageOf,
 	placeIn,
@@ -90,7 +91,10 @@ function blocksIn(region: XmlNode, model: string | null): ReadBlock[] {
 	const own = isWhole
 		? textOf(region)
 				.split('\n')
-				.map((text): ReadLine => ({ text, place: null, confidence: null }))
+				.map((text, i, all): ReadLine => {
+					const start = all.slice(0, i).reduce((sum, { length }) => sum + length + 1, 0);
+					return { text, place: null, confidence: null, tags: tagsIn(region, text, start) };
+				})
 		: lines;
 	return [
 		{ cls: classIn(region), rect: isWhole && isSomewhere(region) ? null : rect, model, lines: own },
@@ -107,14 +111,34 @@ function classIn({ attributes }: XmlNode): string | null {
 /** Its outline is that of what it is somewhere in: where it stands itself was not known when the file was written. */
 const isSomewhere = (node: XmlNode): boolean => first(node, 'Coords')?.attributes['conf'] === '0';
 
+/** The words that a tool has tagged in a text, which begins at the letter `start` of what the element has. */
+function tagsIn({ attributes }: XmlNode, text: string, start = 0): Tag[] | undefined {
+	let tags: Tag[] | undefined;
+	for (const [, name, said] of (attributes['custom'] ?? '').matchAll(/([^\s{}]+)\s*\{([^}]*)\}/g)) {
+		const [offset, length] = ['offset', 'length'].map((of) =>
+			Number(new RegExp(`(?:^|[\\s;])${of}:\\s*(\\d+)`).exec(said!)?.[1] ?? NaN),
+		);
+		const kind = tagKind(name!.replaceAll('_', ' '));
+		if (!kind || !(length! > 0) || !(offset! >= 0)) continue;
+		const [from, to] = [offset! - start, offset! - start + length!];
+		const words = to > 0 && from < text.length ? wordsTouched(text, [from, to]) : null;
+		if (words) tags = withTag({ text, tags }, words, kind);
+	}
+	return tags;
+}
+
 function linesIn(region: XmlNode): ReadLine[] {
 	const lines = all(region, 'TextLine');
 	const isIndexed = lines.every((line) => indexIn(line) !== undefined);
-	return (isIndexed ? lines.toSorted((a, b) => indexIn(a)! - indexIn(b)!) : lines).map((line) => ({
-		text: textOf(line).replaceAll('\n', ' '),
-		place: isSomewhere(line) ? null : placeIn(outlineOf(line)),
-		confidence: numberIn(bestIn(line), 'conf') ?? null,
-	}));
+	return (isIndexed ? lines.toSorted((a, b) => indexIn(a)! - indexIn(b)!) : lines).map((line) => {
+		const text = textOf(line).replaceAll('\n', ' ');
+		return {
+			text,
+			place: isSomewhere(line) ? null : placeIn(outlineOf(line)),
+			confidence: numberIn(bestIn(line), 'conf') ?? null,
+			tags: tagsIn(line, text),
+		};
+	});
 }
 
 /** The rows of a table, a tab between two cells. */

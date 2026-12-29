@@ -9,6 +9,7 @@
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import { leastWidth } from './pieces.ts';
+	import { tagColour, tagName } from './tags.svelte.ts';
 	import type { TextView } from './text-view.svelte.ts';
 
 	let {
@@ -54,17 +55,27 @@
 </script>
 
 {#snippet written(all: readonly Piece[], isAlone = false)}
-	{#each all as { text, word, placed, unsure, found: find }, i (i)}
+	{#each all as { text, word, placed, unsure, tag, found: find }, i (i)}
 		{const isCurrent = $derived(find !== undefined && find === found.current)}
 		{const isLit = $derived(placed && !isAlone)}
-		{#if word === undefined && find === undefined}{text}{:else}<svelte:element
+		{#if word === undefined && find === undefined && !tag}{text}{:else}<svelte:element
 				this={find === undefined ? 'span' : 'mark'}
 				data-word={placed ? word : undefined}
-				{...tip(unsure === undefined ? undefined : t('word.sure', { n: Math.round(unsure * 100) }))}
+				data-tag={tag}
+				style:--tag={tag && tagColour(tag)}
+				{...tip(
+					[
+						tag && tagName(tag),
+						unsure !== undefined && t('word.sure', { n: Math.round(unsure * 100) }),
+					]
+						.filter(Boolean)
+						.join('. ') || undefined,
+				)}
 				class={[
 					'transition-colors duration-(--duration-fast)',
 					unsure !== undefined &&
 						'decoration-warning underline decoration-dotted decoration-2 underline-offset-4',
+					tag && 'border-b-2 border-(--tag) bg-(--tag)/15',
 					placed && 'cursor-pointer',
 					cells !== undefined && 'scroll-mr-24 scroll-ml-12',
 					isLit && word === chosenWord

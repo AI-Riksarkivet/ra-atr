@@ -11,6 +11,7 @@ import {
 	PageText,
 	partsOfFind,
 	placeOfLine,
+	wordsTouched,
 	wordsWithin,
 	type Find,
 	type Range,
@@ -115,6 +116,8 @@ export class TextView {
 	 * (`by`), until something else is asked for.
 	 */
 	#edited = $state.raw<{ line: number; by: string } | null>(null);
+	/** The words that the person has drawn over in the text, by the letters of each line. */
+	drawn = $state.raw<readonly { line: number; range: Range }[]>([]);
 	#current = $state.raw<Find | null>(null);
 	/** The row whose editor a press outside of it closes keeps the height that it had until that press is over. */
 	held = $state.raw<{ line: number; height: number } | null>(null);
@@ -543,6 +546,51 @@ export class TextView {
 		let word = chosenWord ? chosenWord.word + by : by > 0 ? before : before - 1;
 		while (line.words[word]?.bbox.w === 0) word += by;
 		return word < line.words.length ? this.#chooseIn(line.id, word < 0 ? {} : { word }) : null;
+	}
+
+	/**
+	 * The words that are marked for a tag: those that were drawn over, else the chosen word with all that is tagged with it,
+	 * else what stands in the chosen cell. By their places in each line.
+	 */
+	readonly marked: readonly { line: Line; words: Range }[] = $derived.by(() => {
+		const { chosenWord, chosenCell } = this.focus;
+		const on = (id: number, words: Range | null) => {
+			const line = this.#lines.get(id);
+			return line && words ? [{ line, words }] : [];
+		};
+		if (this.drawn.length > 0)
+			return this.drawn.flatMap(({ line, range }) =>
+				on(line, wordsTouched(this.textOf(line), range)),
+			);
+		if (chosenWord) {
+			const { line, word } = chosenWord;
+			const tag = this.#lines.get(line)?.tags?.find(({ from, to }) => from <= word && word < to);
+			return on(line, tag ? [tag.from, tag.to] : [word, word + 1]);
+		}
+		if (!chosenCell) return [];
+		const cells = cellOfWords(this.textOf(chosenCell.line));
+		const from = cells.indexOf(chosenCell.cell);
+		return on(chosenCell.line, from < 0 ? null : [from, cells.lastIndexOf(chosenCell.cell) + 1]);
+	});
+
+	/** What they say; '' for none. */
+	readonly markedText: string = $derived.by(() =>
+		this.marked
+			.map(({ line: { text }, words }) => (text.match(/\S+/g) ?? []).slice(...words).join(' '))
+			.join(' '),
+	);
+
+	/** Whether all of them are of that kind. */
+	isTagged = (kind: string): boolean =>
+		this.marked.length > 0 &&
+		this.marked.every(({ line: { tags = [] }, words: [from, to] }) =>
+			tags.some((tag) => tag.kind === kind && tag.from <= from && tag.to >= to),
+		);
+
+	/** Say what they name; null: nothing any more. */
+	tagAs(kind: string | null): void {
+		if (!canChangeLines(this.page)) return;
+		for (const { line, words } of this.marked) edits.tag(this.page, line, words, kind);
 	}
 
 	/** The block that a line is in. */

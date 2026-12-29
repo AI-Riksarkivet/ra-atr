@@ -1,0 +1,48 @@
+# Tag People, Places and Dates
+
+The search finds a name that you know. With tags you find everybody who is named in a volume, also those you did not know
+of, and you get an index with the page of each. You do the tagging: ra-atr does not guess who is a person.
+
+## Tag a word
+
+1. Press **Tags** (:lucide-tag:) above the text. The kinds of tag appear below it.
+2. Choose a word: press on it in the text, or on the page. For a name of several words, draw over them in the text with
+   the mouse.
+3. Press **Person**, **Place** or **Date**.
+
+![Tags is open above the text of a police report. Names such as "Tobias Johansson" are blue and dates brown, and below the kinds stands the name that is chosen](../images/tags.webp){ width="1080" height="680" loading=lazy }
+/// caption
+A police report from 1874. The dealers, the constable and the suspect are tagged as persons
+///
+
+The words get the colour of their tag. When the pointer rests on them, they say which one it is. To take a tag away,
+choose the word and press the same button again. ++ctrl+z++ takes back the last thing you did.
+
+It is quicker with the keyboard: ++shift+n++ opens the tags, the arrow keys go from line to line and from word to word,
+and ++1++, ++2++ and ++3++ tag the chosen word as a person, a place or a date.
+
+A name that begins on one line and ends on the next gets a tag on each of them, and the list has it as two names.
+
+## A kind of your own
+
+**Your own** adds a kind, such as *ship* or *occupation*. It gets a colour and a number like the others, and it is there in
+all your volumes, in this browser. As long as no word on the page has it, the cross beside it takes it out of the row. Words that
+are tagged with it on other pages stay so.
+
+## See everybody in the volume
+
+**All tags in the volume**, below the kinds and in the menu beside the volume's name, lists every name once, in alphabetical
+order, with the pages that it stands on. Press on a page to go to the word there.
+
+![The list "Tags in the volume": persons, places and dates by their names, each with links to its pages](../images/tags-list.webp){ width="712" height="438" loading=lazy }
+
+Names count as the same if they are spelled alike. *Johansson* and *Tobias Johansson* are two entries, though they may be one man.
+**Save as CSV** writes the list to a file for a spreadsheet, with a row for each place.
+
+## What happens to your tags
+
+- If you correct a line, split it or join it, its tags stay with their words.
+- If you have a page read again, the new text has no tags. The old text is kept with them, among the
+  [other texts of the page](compare.md#all-texts-of-a-page).
+- They are saved with the volume, and stand in the files that you export as TEI, PAGE XML, Excel, CSV and JSON.
+  [Export](export.md#tags) says how.

@@ -3,6 +3,7 @@
  * writes one too many, has the rest of the row in the wrong columns, and one that misses the end of a row makes one of
  * two. The words of a cell go along with it: what is known of them, and where they stand on the page.
  */
+import { joinTags } from '@ra-atr/document';
 import { cellsFor, foundRight, hasText, type Cell, type Row } from '#lib/library/table-rows.ts';
 import { cellText } from './pieces.ts';
 import type { Spot } from './table-steps.ts';
@@ -47,6 +48,7 @@ const joined = (above: Cell = EMPTY, below: Cell = EMPTY): Cell => {
 	return {
 		text: both.map(({ text }) => text).join(' '),
 		words: both.flatMap(({ words }) => words),
+		tags: joinTags(both),
 		isRight: both.every(({ isRight }) => isRight),
 	};
 };
@@ -173,7 +175,7 @@ function writtenCell(cell: Cell, text: string): Cell {
 	const own =
 		text === cellText(cell.text)
 			? foundRight(cell)
-			: cellsFor({ text: cell.text, words: [...cell.words] }, text)[0]!;
+			: cellsFor({ ...cell, words: [...cell.words] }, text)[0]!;
 	return own ? { ...own, isRight: true } : cell;
 }
 

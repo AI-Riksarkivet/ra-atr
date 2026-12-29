@@ -1267,20 +1267,20 @@ const translations = {
 	'ended.page.kept': { en: 'Page {n} was not read again', sv: 'Sida {n} lästes inte om' },
 	'again.title': { en: 'Read it again?', sv: 'Läsa den igen?' },
 	'again.body.one': {
-		en: 'The line you corrected or checked gives way to the new text. You can take that back with Undo.',
-		sv: 'Raden du har rättat eller granskat ersätts av den nya texten. Du kan ta tillbaka det med Ångra.',
+		en: 'The line you corrected, checked or tagged gives way to the new text. You can take that back with Undo.',
+		sv: 'Raden du har rättat, granskat eller taggat ersätts av den nya texten. Du kan ta tillbaka det med Ångra.',
 	},
 	'again.body.many': {
-		en: 'The {n} lines you corrected or checked give way to the new text. You can take that back with Undo.',
-		sv: 'De {n} rader du har rättat eller granskat ersätts av den nya texten. Du kan ta tillbaka det med Ångra.',
+		en: 'The {n} lines you corrected, checked or tagged give way to the new text. You can take that back with Undo.',
+		sv: 'De {n} rader du har rättat, granskat eller taggat ersätts av den nya texten. Du kan ta tillbaka det med Ångra.',
 	},
 	'again.pages.body.one': {
-		en: 'The line you corrected or checked gives way to the new text. The page keeps its former text as a version.',
-		sv: 'Raden du har rättat eller granskat ersätts av den nya texten. Sidans förra text sparas som en version.',
+		en: 'The line you corrected, checked or tagged gives way to the new text. The page keeps its former text as a version.',
+		sv: 'Raden du har rättat, granskat eller taggat ersätts av den nya texten. Sidans förra text sparas som en version.',
 	},
 	'again.pages.body.many': {
-		en: 'The {n} lines you corrected or checked give way to the new text. Each page keeps its former text as a version.',
-		sv: 'De {n} rader du har rättat eller granskat ersätts av den nya texten. Varje sidas förra text sparas som en version.',
+		en: 'The {n} lines you corrected, checked or tagged give way to the new text. Each page keeps its former text as a version.',
+		sv: 'De {n} rader du har rättat, granskat eller taggat ersätts av den nya texten. Varje sidas förra text sparas som en version.',
 	},
 	'again.whole.title': { en: 'Replace {lines}?', sv: 'Ersätta {lines}?' },
 	'again.whole.body': {
@@ -1297,8 +1297,8 @@ const translations = {
 		sv: 'Ingen text hittades den här gången. Din text är kvar.',
 	},
 	'setback.corrected': {
-		en: 'This was not read again: you have corrected or checked lines since you asked for it.',
-		sv: 'Det här lästes inte om: du har rättat eller granskat rader sedan du bad om det.',
+		en: 'This was not read again: you have corrected, checked or tagged lines since you asked for it.',
+		sv: 'Det här lästes inte om: du har rättat, granskat eller taggat rader sedan du bad om det.',
 	},
 	'setback.stopped': {
 		en: 'Stopped. Your text is still here.',
@@ -1528,6 +1528,42 @@ const translations = {
 	'text.as.text': { en: 'Running text', sv: 'Löptext' },
 	'text.as.compare': { en: 'Compare', sv: 'Jämför' },
 	'text.search': { en: 'Search the page', sv: 'Sök på sidan' },
+
+	// What words name
+	tags: { en: 'Tags', sv: 'Taggar' },
+	'tags.how': {
+		en: 'Press on a word, or draw over several, and then on what it names.',
+		sv: 'Tryck på ett ord, eller dra över flera, och sedan på vad det är.',
+	},
+	'keys.tag': {
+		en: 'While the tags are open: the chosen words name a person, a place, a date, and so on',
+		sv: 'När taggarna är öppna: de valda orden är en person, en plats, ett datum och så vidare',
+	},
+	'tag.person': { en: 'Person', sv: 'Person' },
+	'tag.place': { en: 'Place', sv: 'Plats' },
+	'tag.date': { en: 'Date', sv: 'Datum' },
+	'tags.kind.new': { en: 'Your own', sv: 'Egen' },
+	'tags.kind.name': { en: 'What your own tag is called', sv: 'Vad din egen tagg heter' },
+	'tags.kind.like': { en: 'Such as: ship', sv: 'Till exempel: skepp' },
+	'tags.kind.add': { en: 'Add', sv: 'Lägg till' },
+	'tags.kind.remove': { en: 'Do not offer {name} any more', sv: 'Erbjud inte {name} längre' },
+	'tags.index': { en: 'All tags in the volume', sv: 'Alla taggar i volymen' },
+	'tags.index.title': { en: 'Tags in the volume', sv: 'Taggar i volymen' },
+	'tags.index.only': { en: 'Show only', sv: 'Visa bara' },
+	'tags.index.all': { en: 'All', sv: 'Alla' },
+	'tags.index.save': { en: 'Save as CSV', sv: 'Spara som CSV' },
+	'tags.none': { en: 'Nothing is tagged yet', sv: 'Inget är taggat än' },
+	'tags.none.how': {
+		en: 'Open a page that is read, press on Tags above its text, choose a word, and say whether it names a person, a place or a date.',
+		sv: 'Öppna en läst sida, tryck på Taggar ovanför texten, välj ett ord och säg om det är en person, en plats eller ett datum.',
+	},
+	'tags.at.page': { en: 'page {n}', sv: 'sida {n}' },
+	'tags.at.line': { en: 'page {n}, line {line}', sv: 'sida {n}, rad {line}' },
+	'tags.column.kind': { en: 'Kind', sv: 'Slag' },
+	'tags.column.name': { en: 'Name', sv: 'Namn' },
+	'tags.column.page': { en: 'Page', sv: 'Sida' },
+	'tags.column.line': { en: 'Line', sv: 'Rad' },
+
 	'text.copy': { en: 'Copy all the text', sv: 'Kopiera all text' },
 	'text.none': { en: 'The page is not read', sv: 'Sidan är inte läst' },
 	'text.none.how': {
@@ -1788,10 +1824,13 @@ const translations = {
 	'lines.one': { en: '{n} line', sv: '{n} rad' },
 	'lines.many': { en: '{n} lines', sv: '{n} rader' },
 	'lines.some': { en: '{n} of {total} lines', sv: '{n} av {total} rader' },
-	'lines.seen.one': { en: '{n} line corrected or checked', sv: '{n} rad rättad eller granskad' },
+	'lines.seen.one': {
+		en: '{n} line corrected, checked or tagged',
+		sv: '{n} rad rättad, granskad eller taggad',
+	},
 	'lines.seen.many': {
-		en: '{n} lines corrected or checked',
-		sv: '{n} rader rättade eller granskade',
+		en: '{n} lines corrected, checked or tagged',
+		sv: '{n} rader rättade, granskade eller taggade',
 	},
 	'line.is.sure': { en: '{n} % sure', sv: '{n} % säker' },
 	'line.is.unsure': { en: 'marked as unsure', sv: 'markerad som osäker' },
