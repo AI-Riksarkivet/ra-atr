@@ -14,6 +14,8 @@ function ofArchive({ problem, asked }: ArchiveError): string {
 			return 'The archive’s picture server does not answer just now. Try again in a while.';
 		case 'unknown':
 			return `The archive has no volume with the reference code "${asked}".`;
+		case 'unclear':
+			return `"${asked}" is neither a reference code such as SE/RA/420422/01 nor an image ID such as A0065848_00010.`;
 		case 'none':
 			return `The archive has no pictures of "${asked}". Many volumes are described in its catalogue and not photographed.`;
 	}

@@ -11,6 +11,7 @@ describe('what a caller is told of an error', () => {
 		const ask = (problem: ArchiveError['problem']) => inWords(new ArchiveError(problem, 'SE/X/1'));
 		expect(ask('unknown')).toContain('"SE/X/1"');
 		expect(ask('none')).toContain('"SE/X/1"');
+		expect(ask('unclear')).toContain('"SE/X/1" is neither a reference code');
 		expect(ask('catalogue')).toContain('an image ID such as A0065848_00010 works');
 		expect(ask('pictures')).toContain('picture server');
 	});

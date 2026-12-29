@@ -29,6 +29,15 @@ describe('the pages that a person writes', () => {
 		expect(numbersIn(text, all).unknown).toBe(unknown);
 	});
 
+	it.each([
+		['9-900', true],
+		['8–10', false],
+		['8–', false],
+		['900', false],
+	])('are told where a range goes on after the last one: %j', (text, isPast) => {
+		expect(numbersIn(text, all).isPast).toBe(isPast);
+	});
+
 	it('are written as short as can be, and read the same again', () => {
 		const text = asRanges(new Set([9, 1, 2, 3, 5, 7]), all);
 		expect(text).toBe('1–5, 7, 9');

@@ -29,13 +29,27 @@
 	};
 
 	const at = $derived(volume.pages.findIndex(({ id }) => id === page.id));
-	const count = $derived(byScan(volume.pages).length);
+	const scansThere = $derived(byScan(volume.pages));
+	const count = $derived(scansThere.length);
+	/** Only some pages of the volume were opened, or the archive has left some out: the last number says no more how many. */
+	const hasGaps = $derived(scansThere.some(([{ pageNumber }], i) => pageNumber !== i + 1));
+	const placeOf = (number: number): string =>
+		hasGaps
+			? t('pager.place', {
+					n: scansThere.findIndex(([{ pageNumber }]) => pageNumber === number) + 1,
+					total: count,
+				})
+			: `/ ${count}`;
 	const before = $derived(volume.pages[at - 1]);
 	const after = $derived(volume.pages[at + 1]);
 	const isCut = $derived(volume.pages.some(({ part }) => part?.side));
 	/** The field is as wide for every page, in characters: the arrows beside it stay where they are. */
 	const width = $derived(
-		Math.max(...volume.pages.map(({ pageNumber }) => `${pageNumber} / ${count}`.length)),
+		Math.max(
+			...[scansThere[0], scansThere.at(-1)!].map(
+				([{ pageNumber }]) => `${pageNumber} ${placeOf(pageNumber)}`.length,
+			),
+		),
 	);
 
 	/** What was typed in place of the open page's number. */
@@ -61,7 +75,14 @@
 		}
 		// The field was left meanwhile.
 		if (typed === null) return;
-		refused = t('pager.none', { typed: name.trim(), n: count });
+		refused = hasGaps
+			? t('pager.none.some', {
+					typed: name.trim(),
+					n: count,
+					first: scansThere[0][0].pageNumber,
+					last: scansThere.at(-1)![0].pageNumber,
+				})
+			: t('pager.none', { typed: name.trim(), n: count });
 		field.select();
 		if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
 			field.animate({ translate: ['0', '-4px', '4px', '-3px', '3px', '0'] }, 240);
@@ -115,7 +136,7 @@
 					if (e.key === 'Escape') e.currentTarget.blur();
 				}}
 			/>
-			<span class="text-muted-foreground shrink-0">/ {count}</span>
+			<span class="text-muted-foreground shrink-0">{placeOf(page.pageNumber)}</span>
 			{#if page.part?.side && typed === null}
 				<!-- Which of the opening's two pages it is. -->
 				<span

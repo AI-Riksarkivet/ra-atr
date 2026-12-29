@@ -23,6 +23,8 @@ export type ArchiveProblem =
 	| 'pictures'
 	/** The catalogue has no such reference code. */
 	| 'unknown'
+	/** It is neither a reference code nor anything else that names a volume. Nobody was asked. */
+	| 'unclear'
 	/** There are no pictures of the volume. */
 	| 'none';
 
@@ -118,7 +120,9 @@ export function volumeOf(id: string, manifest: Manifest): ArchiveVolume {
  */
 export async function findVolume(text: string): Promise<{ volume: ArchiveVolume; page?: number }> {
 	const named = pictureIdIn(text);
-	const id = named?.id ?? (await lookUp(text.trim()));
+	const said = text.trim();
+	if (!named && !REFERENCE_CODE.test(said)) throw new ArchiveError('unclear', said);
+	const id = named?.id ?? (await lookUp(said));
 	const res = await ask(`${IIIF_BASE}/arkis!${id}/manifest`, 'pictures', id);
 	if (!res.ok) throw new ArchiveError('none', id);
 	const volume = volumeOf(id, (await res.json()) as Manifest);

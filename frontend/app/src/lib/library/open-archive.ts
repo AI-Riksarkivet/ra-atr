@@ -67,7 +67,7 @@ const withOnly = <V extends { pages: readonly { number: number }[] }>(
 export async function findToOpen(text: string, info?: CatalogResult): Promise<FoundVolume> {
 	const began = performance.now();
 	const say = (outcome: Outcome, error?: unknown) => {
-		const isAway = !['opened', 'unknown', 'none', 'notManifest'].includes(outcome);
+		const isAway = !['opened', 'unknown', 'unclear', 'none', 'notManifest'].includes(outcome);
 		const what = `A volume of the archive ${error ? 'could not be' : 'was'} opened`;
 		const took = performance.now() - began;
 		note(isAway ? 'warning' : 'info', 'archive.open', what, { facts: { outcome }, took, error });
@@ -123,7 +123,7 @@ export async function openArchive(
 export const mayOpenLater = (error: unknown): boolean =>
 	error instanceof LibraryError
 		? error.problem === 'away'
-		: !(error instanceof ArchiveError) || !['unknown', 'none'].includes(error.problem);
+		: !(error instanceof ArchiveError) || !['unknown', 'unclear', 'none'].includes(error.problem);
 
 /** Why `openArchive` gave up, and what a person can do about it. */
 export const whyNotOpened = (error: unknown): string => {

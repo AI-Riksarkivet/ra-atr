@@ -90,6 +90,11 @@ test('only the pages that a person chooses are opened, and more of them later', 
 	await step.getByRole('button', { name: 'Page 4', exact: true }).click();
 	await step.getByRole('button', { name: 'Page 7', exact: true }).click();
 	await expect(field).toHaveValue('3, 5, 7');
+	// What is typed comes into view among the pictures, and a range past the end says where that is.
+	await field.fill('38-60');
+	await expect(step.getByRole('status')).toContainText('ends with page 40');
+	await expect(step.getByRole('button', { name: 'Page 38', exact: true })).toBeInViewport();
+	await field.fill('3, 5, 7');
 	await step.getByRole('button', { name: 'Open 3 pages' }).click();
 	const pages = page.getByRole('link', { name: /^Page \d+ / });
 	await expect(pages).toHaveCount(3);
@@ -98,10 +103,23 @@ test('only the pages that a person chooses are opened, and more of them later', 
 	await expect(step).toContainText('3 of them are open already');
 	await step.getByRole('button', { name: 'Choose pages' }).click();
 	await expect(step.getByRole('button', { name: 'Page 5', exact: true })).toBeDisabled();
+	await step.getByRole('textbox', { name: 'Pages' }).fill('5');
+	await expect(step.getByRole('status')).toContainText('Page 5 is open already');
 	await step.getByRole('textbox', { name: 'Pages' }).fill('4');
 	await step.getByRole('textbox', { name: 'Pages' }).press('Enter');
 	await expect(pages).toHaveCount(4);
 	await expect(pages.nth(1)).toHaveAccessibleName(/^Page 4 /);
+
+	// Page 5 is the third of those that are open, not "5 / 4".
+	await pages.nth(2).click();
+	await pictureIsThere(page);
+	const pager = page.getByRole('navigation', { name: 'Pages', exact: true });
+	await expect(pager).toContainText('(3 of 4)');
+	await pager.getByRole('textbox').fill('12');
+	await pager.getByRole('textbox').press('Enter');
+	await expect(pager.getByRole('alert')).toHaveText(
+		'There is no page 12 here. 4 pages are open, from 3 to 7',
+	);
 });
 
 test('a volume that was found need not be opened', async ({ page }) => {
@@ -124,4 +142,16 @@ test('a library that does not let the app in is named, with what to do instead',
 	await expect(page.getByRole('main').getByRole('status')).toContainText(
 		'library.example does not answer',
 	);
+});
+
+test('what is neither a code nor an address is told so at once, and nobody is asked', async ({
+	page,
+}) => {
+	const asked: string[] = [];
+	page.on('request', (request) => asked.push(new URL(request.url()).hostname));
+	await open(page, 'Johan Andersson');
+	await expect(page.getByRole('main').getByRole('status')).toContainText(
+		'“Johan Andersson” is no reference code',
+	);
+	expect(asked.filter((host) => host.endsWith('riksarkivet.se'))).toEqual([]);
 });

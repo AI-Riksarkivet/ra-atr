@@ -1,6 +1,7 @@
 <script lang="ts">
 	// All of a volume that was found, or only some of its pages. Their numbers are written or their pictures pressed: both
 	// say the same.
+	import { tick } from 'svelte';
 	import * as Alert from '@ui-kit/core/alert';
 	import { Button } from '@ui-kit/core/button';
 	import { Input } from '@ui-kit/core/input';
@@ -27,6 +28,17 @@
 	const all = $derived(found.pages.map(({ number }) => number));
 	const named = $derived(numbersIn(text, all));
 	const chosen = $derived(new Set([...named.numbers].filter((number) => !found.here.has(number))));
+
+	/** Those that are named, but need not be opened. */
+	const alreadyHere = $derived([...named.numbers].filter((number) => found.here.has(number)));
+
+	let pictures = $state<HTMLElement>();
+	/** The first of what is typed comes into view among the pictures. */
+	async function showFirst(): Promise<void> {
+		await tick();
+		const first = pictures?.querySelector<HTMLElement>('[aria-pressed="true"]')?.parentElement;
+		if (first && pictures) pictures.scrollTop = first.offsetTop - pictures.offsetTop;
+	}
 
 	function press(number: number): void {
 		const numbers = new Set(chosen);
@@ -58,12 +70,14 @@
 				bind:value={text}
 				placeholder={t('choose.such')}
 				aria-describedby="{id}-how"
+				oninput={showFirst}
 				autocomplete="off"
 				{@attach (field: HTMLElement) => field.focus()}
 			/>
 			<p id="{id}-how" class="text-muted-foreground text-xs">{t('choose.how')}</p>
 		</div>
 		<ul
+			bind:this={pictures}
 			class="grid max-h-80 grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2 overflow-y-auto p-1"
 			aria-label={t('choose.field')}
 		>
@@ -100,9 +114,20 @@
 				</li>
 			{/each}
 		</ul>
-		{#if named.unknown}
+		{#if named.unknown || named.isPast || alreadyHere.length > 0}
 			<Alert.Root variant="warning" size="sm" live="polite">
-				<Alert.Description>{t('choose.unknown', { what: named.unknown })}</Alert.Description>
+				<Alert.Description>
+					{#if named.unknown}{t('choose.unknown', { what: named.unknown })}{:else if named.isPast}{t(
+							'choose.past',
+							{
+								n: all.at(
+									-1,
+								)!,
+							},
+						)}{:else}{amountOf('choose.already', alreadyHere.length, {
+							pages: asRanges(new Set(alreadyHere), all),
+						})}{/if}
+				</Alert.Description>
 			</Alert.Root>
 		{/if}
 	{/if}

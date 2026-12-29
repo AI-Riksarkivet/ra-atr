@@ -319,6 +319,15 @@ describe('findVolume', () => {
 		expect(await problem('SE/RA/310187/1')).toBe('none SE/RA/310187/1');
 	});
 
+	it.each(['Johan Andersson', 'domböcker 1750', 'https://sok.riksarkivet.se/'])(
+		'asks nobody about what names no volume: %s',
+		async (text) => {
+			answers(async () => new Response('', { status: 404 }));
+			expect(await problem(text)).toBe(`unclear ${text}`);
+			expect(fetch).not.toHaveBeenCalled();
+		},
+	);
+
 	it('tells a catalogue that never answers from pictures that do not', async () => {
 		answers(() => new Promise(() => {}));
 		vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort());
