@@ -65,8 +65,14 @@ test('a notice leaves the buttons of a window free', async ({ page }) => {
 	await page.setViewportSize({ width: 1366, height: 768 });
 	await openExample(page, 1);
 	const notice = page.getByRole('region', { name: /^Notices/ }).getByRole('listitem');
-	/** Not pressed: it only waits until it has come to rest and nothing lies over it. */
-	const hasCome = () => notice.click({ trial: true });
+	/**
+	 * Not pressed: it only waits until it has come to rest and nothing lies over it. With the pointer over it a notice
+	 * stays, which else can be gone before a busy computer has drawn it at rest.
+	 */
+	const hasCome = async () => {
+		await notice.dispatchEvent('mousemove');
+		await notice.click({ trial: true });
+	};
 
 	await page.getByRole('button', { name: 'Copy all the text' }).click();
 	await hasCome();
