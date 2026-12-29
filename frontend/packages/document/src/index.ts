@@ -41,6 +41,7 @@ export { certaintyOf, certaintyOver, UNSURE_LINE, UNSURE_WORD } from './certaint
 export { csvOf } from './formats/data.ts';
 export type { PageImage } from './formats/pdf.ts';
 export { byKind, kindName, kindsOn, type Locale } from './kinds.ts';
+export { placeBetween, roomFor, shareOf, type Room } from './between.ts';
 export { writeMarkdown as pageMarkdown, writeText as pageText } from './formats/text.ts';
 export {
 	asRead,

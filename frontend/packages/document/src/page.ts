@@ -22,7 +22,7 @@ export interface Size {
 }
 
 export interface BBox extends Rect {
-	/** How sure the detector was that there is a line here, 0 to 1. It says nothing about the text. */
+	/** How sure the detector was that there is a line here, 0 to 1; 0 where none has found it. It says nothing about the text. */
 	confidence: number;
 	polygon?: Point[];
 }
@@ -180,9 +180,14 @@ export function pageName({ name, part }: Page): string {
 	return `${plain}_${part.side}${ending}`;
 }
 
-/** Where a line stands; null where nobody knows: a page reader says only where its block is, at most its words have places. */
+/**
+ * Where a line stands; null where nobody knows. A page reader says only where its block is, and of a line that a person
+ * has written no model has said it: at most its words have places.
+ */
 export function placeOfLine({ bbox, words = [] }: Line, { reader }: LineGroup): Rect | null {
-	return reader ? boundsOf(words.flatMap(({ bbox }) => (bbox.w > 0 ? [bbox] : []))) : bbox;
+	return reader || bbox.confidence === 0
+		? boundsOf(words.flatMap(({ bbox }) => (bbox.w > 0 ? [bbox] : [])))
+		: bbox;
 }
 
 /** The ids of the lines that belong to reader blocks: lines without a position of their own. */
