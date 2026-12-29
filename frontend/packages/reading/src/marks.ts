@@ -33,7 +33,7 @@ export interface Placed {
 
 /** A formula, and a letter that is written by its name or behind a `\`. */
 const AS_WRITTEN =
-	/(?<!\\)\\(?:\([^]*?\\\)|\[[^]*?\\\]|text(backslash|asciitilde|asciicircum|less|greater)\{\}|([&%$#_*{}<>~^|]))|&(?:(amp|lt|gt|quot|apos|nbsp)|#(\d+)|#x([\da-f]+));/gi;
+	/(?<!\\)\\(?:\([^]{0,2000}?\\\)|\[[^]{0,2000}?\\\]|text(backslash|asciitilde|asciicircum|less|greater)\{\}|([&%$#_*{}<>~^|]))|&(?:(amp|lt|gt|quot|apos|nbsp)|#(\d+)|#x([\da-f]+));/gi;
 const NAMED: Readonly<Record<string, string>> = {
 	backslash: '\\',
 	asciitilde: '~',
