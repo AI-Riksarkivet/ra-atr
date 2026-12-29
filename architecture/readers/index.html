@@ -844,6 +844,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guide/tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tag People, Places and Dates
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guide/compare/" class="md-nav__link">
         
   
@@ -1581,6 +1608,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#names-in-the-text" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Names in the text
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-sure-a-reading-is" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1823,6 +1861,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Where a word stands
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#names-in-the-text" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Names in the text
       </span>
     </span>
   </a>
@@ -2166,6 +2215,17 @@ their row with another line.</p>
 <p>On four sets of pages, 95 to 99 % of the words landed in the right line, and the middle of 94 to 97 % in the right word. It does
 worst where text does not run in rows, as on a chart, and in headings over several columns. These places are <strong>estimates</strong>, so
 only a PDF has them, for its search.</p>
+<h2 id="names-in-the-text">Names in the text<a class="headerlink" href="#names-in-the-text" title="Permanent link">&para;</a></h2>
+<p>The suggestions for tags come from a BERT of 136 MB with 8-bit weights, run on the processor by <code>worker-tagger.ts</code>. It was
+trained from <a href="https://huggingface.co/Riksarkivet/bert-base-cased-swe-historical">Riksarkivet's historical Swedish BERT</a> on
+<a href="https://huggingface.co/datasets/Riksarkivet/swener_1800">SWENER-1800</a>. For each piece of a word it says for six kinds
+whether a name begins or goes on there. Three of them are used: person, place and date.</p>
+<p><code>tagger.ts</code> in <code>@ra-atr/reading</code> cuts the lines into words and the words into pieces, joins a word that a line's end divides,
+and makes whole words of the answer. It cuts by itself, because the package for tokenizers does not know this model's
+rules, and because it has to know which word each piece is of. A word has one tag at most: where a place or a date ends a
+person's name, the name stops before it.</p>
+<p><code>tagger/suggestions.svelte.ts</code> holds the suggestions for the visit. One is gone as soon as its line says something else or
+a word of it is tagged. The model leaves the memory after a minute without work.</p>
 <h2 id="how-sure-a-reading-is">How sure a reading is<a class="headerlink" href="#how-sure-a-reading-is" title="Permanent link">&para;</a></h2>
 <p>A word's certainty is the probability of all its tokens together, and a line's the mean of its words' (<code>confidence.ts</code> in
 <code>@ra-atr/reading</code>). A word below 70 % and a line below 80 % are shown as unsure. How far to trust it was measured, and the
