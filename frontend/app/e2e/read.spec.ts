@@ -122,4 +122,8 @@ test('a reading that is stopped keeps what has come so far', async ({ page, serv
 	await expect(lines(page).filter({ hasText: 'Stockholm' })).toHaveCount(1);
 	await page.getByRole('button', { name: 'Stop', exact: true }).click();
 	await expect(page.getByRole('button', { name: /^Read/ }).first()).toBeEnabled();
+	await expect(lines(page).filter({ hasText: 'Stockholm' })).toHaveCount(1);
+	await expect(lines(page).filter({ hasText: 'Oluf Pehrsson' })).toHaveCount(0);
+	await page.reload();
+	await expect(lines(page).filter({ hasText: 'Stockholm' })).toHaveCount(1);
 });

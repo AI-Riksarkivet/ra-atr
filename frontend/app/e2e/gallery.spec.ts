@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures.ts';
+import { connect, expect, openExample, test } from './fixtures.ts';
 
 const tile = (page: Page, name: string) =>
 	page.getByRole('link', { name: new RegExp(`^Page ${name} `) });
@@ -28,9 +28,18 @@ test('a word is found in the whole volume, and leads to its page', async ({ page
 	await expect(page.getByRole('searchbox', { name: 'Search the page' })).toHaveValue('zink');
 });
 
-test('pages that were picked are read one after the other', async ({ page }) => {
+test('pages that were picked are read one after the other, and no others', async ({
+	page,
+	server,
+}) => {
+	await openExample(page, 1);
+	await connect(page, server);
 	await page.goto('/viewer?volume=examples');
 	await page.getByRole('checkbox', { name: 'Pick page 1' }).check();
 	await page.getByRole('checkbox', { name: 'Pick page 3' }).check();
-	await expect(page.getByRole('button', { name: 'Read 2 again' })).toBeVisible();
+	await page.getByRole('button', { name: 'Read 2 again' }).click();
+	await expect.poll(() => server.asked.length).toBe(2);
+	await page.getByRole('searchbox', { name: 'Page number or word' }).fill('Oluf Pehrsson');
+	await expect(page.getByRole('article')).toHaveCount(2);
+	expect(server.asked).toHaveLength(2);
 });

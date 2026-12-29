@@ -49,7 +49,7 @@ interface ByT5TokenizerFile {
  * Decoding follows the Python tokenizer: each run of byte tokens is decoded as UTF-8 on its own, bytes that do
  * not form a character are dropped, and an added token ends the run.
  */
-export class ByT5Tokenizer implements LineTokenizer {
+class ByT5Tokenizer implements LineTokenizer {
 	readonly startTokenId: number;
 	readonly eosTokenId: number;
 	readonly padTokenId: number;

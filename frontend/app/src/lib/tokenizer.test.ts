@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ByT5Tokenizer, ByteLevelDecoder, createTokenizer } from './tokenizer';
+import { ByteLevelDecoder, createTokenizer } from './tokenizer';
 // Token ids and the text Hugging Face's ByT5Tokenizer decodes them to: lines the model read, random ids
 // (bytes that form no character, special tokens) and encoded text. Written by tools/export-trocr.
 import fixture from './tokenizer.byt5.fixture.json';
@@ -9,10 +9,6 @@ import byteLevel from './tokenizer.bytelevel.fixture.json';
 
 describe('ByT5Tokenizer', () => {
 	const tokenizer = createTokenizer(JSON.stringify(fixture.tokenizer));
-
-	it('is chosen for a tokenizer.json of type byt5', () => {
-		expect(tokenizer).toBeInstanceOf(ByT5Tokenizer);
-	});
 
 	it('takes the ids that steer decoding from the file', () => {
 		expect(tokenizer.startTokenId).toBe(fixture.tokenizer.decoder_start_token_id);
@@ -58,14 +54,8 @@ describe('ByteLevelDecoder', () => {
 	it('decodes ids as the Python tokenizer does', () => {
 		expect(byteLevel.cases.length).toBeGreaterThan(5);
 		for (const { ids, text } of byteLevel.cases) expect(decoder.decode(ids)).toBe(text);
-	});
-
-	it('leaves the special tokens that end a reading out', () => {
-		const ended = byteLevel.cases.find((c) => c.ids.includes(248046));
-		expect(ended?.text).toBe('och then 3. Junij');
-	});
-
-	it('writes U+FFFD for half a character', () => {
+		// Among them: a reading with the special token that ends it, and half a character.
+		expect(byteLevel.cases.find((c) => c.ids.includes(248046))?.text).toBe('och then 3. Junij');
 		expect(byteLevel.cases.some((c) => c.text === '\uFFFD')).toBe(true);
 	});
 });
