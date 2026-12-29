@@ -19,7 +19,7 @@ the volume **Examples**.
     Press **Show me round** in the app. A small box leads you through the same letter in five steps. It says what to try,
     and waits until you go on.
 
-    ![The text of the letter with a frame round "Hå", and beside it a box: Line 3 begins with "Må" on the page, but the model read "Hå". Double-click that word, type the right one and press Enter](../images/show-me-round.webp){ width="671" height="290" loading=lazy }
+    ![The text of the letter with a frame round "Ålstrade", and beside it a box: Line 2 begins with "Älskade" on the page, an old way to say "dear", but the model read "Ålstrade". Double-click that word, type the right one and press Enter](../images/show-me-round.webp){ width="671" height="290" loading=lazy }
 
 ## 2. Look round
 
@@ -39,14 +39,17 @@ the page, and it is marked in the text.
 
 ## 3. Correct a word
 
-The model has misread the first word of line 3. It wrote *Hå*. Double-click that word.
+The model has misread the first word of line 2. It wrote *Ålstrade*. Double-click that word.
 
-![Line 3 is open for correction. The numbers 1 to 3 stand at a strip of handwriting, at a field with the word "Hå" selected, and at the button "Save"](../images/first-correct.webp){ width="489" height="148" loading=lazy }
+![Line 2 is open for correction. The numbers 1 to 3 stand at a strip of handwriting, at a field with the word "Ålstrade" selected, and at the button "Save"](../images/first-correct.webp){ width="489" height="148" loading=lazy }
 
-1. This is the line as it stands on the page: **Må** *godt är min önskan*, "I hope that you are well". The word that you
-   clicked is marked.
-2. The wrong word is selected. Type `Må`.
+1. This is the line as it stands on the page: **Älskade** *Syster samt Svåger*, "Dear sister and brother-in-law". The word
+   that you clicked is marked.
+2. The wrong word is selected. Type `Älskade`.
 3. Press **Save**, or the ++enter++ key.
+
+In the same line, *Syster* and *samt* became one word, for they stand close together on the page. If you like, double-click
+it and put the space in.
 
 A blue dot at the end of the line now says that you have corrected it. If you change your mind, press ++ctrl+z++.
 
@@ -55,7 +58,7 @@ A blue dot at the end of the line now says that you have corrected it. If you ch
 You do not have to compare every line. The model tells you where it was unsure. Press the ++k++ key: it takes you to the
 next line with an unsure word.
 
-![Eight lines of text. The numbers 1 to 3 stand at an underlined word, at "84 %" and at a blue dot](../images/first-unsure.webp){ width="476" height="258" loading=lazy }
+![Eight lines of text. The numbers 1 to 3 stand at an underlined word, at "90 %" and at a blue dot](../images/first-unsure.webp){ width="476" height="258" loading=lazy }
 
 1. A dotted line stands under each word that the model was unsure of.
 2. How sure it was of the whole line.
@@ -64,7 +67,7 @@ next line with an unsure word.
 Look at the page, and decide:
 
 - **The line is right.** Press ++k++ again. ra-atr remembers that you have checked the line, and goes on to the next one.
-  Line 4 is such a case: the page does say *försöket*.
+  Line 3 is such a case: the page does say *Må*.
 - **The line is wrong.** Double-click the word and type the right one. Line 6 is such a case: the page says *men ej
   erhollitt*, "but not received".
 
@@ -76,13 +79,10 @@ has one. Leave that for later, and stay with the letter.
     | Line | The model read | The page says |
     |---|---|---|
     | 1 | Mommouth den 29/1882. | **Monmouth** den **29/1 1882.** A town, and the 29th of January |
-    | 2 | Ölstrade Systersamt Svåger | **Älskade Syster samt** Svåger. "Dear sister and brother-in-law" |
-    | 3 | Hå godt är min önskan | **Må** godt är min önskan. "I hope that you are well" |
-    | 4 | jag får återigen göra försöket | The same |
+    | 2 | Ålstrade Systersamt Svåger | **Älskade Syster samt** Svåger. "Dear sister and brother-in-law" |
+    | 3 | Må godt är min önskan | The same. "I hope that you are well" |
+    | 4 | jag får återigen göra försöket | The same. "I shall try once more" |
     | 6 | förut skrifvitt menijerhollitt | förut skrifvitt **men ej erhollitt**. "Written before but not received" |
-    | 7 | någott svar från eder varför | någott svar från eder**,** varför. A comma is missing |
-    | 10 | jag har ennu den stora gåfvan | The same |
-    | 14 | eder vid samma goda gofva. | The same |
 
 ??? question "Can I trust it when it is sure?"
 
@@ -91,12 +91,13 @@ has one. Leave that for later, and stay with the letter.
     | The page says | The model read | How sure it was | Underlined | Right? |
     |---|---|---|---|---|
     | godt | godt | 100 % | No | Yes |
-    | försöket | försöket | 47 % | Yes | Yes |
-    | Må | Hå | 47 % | Yes | **No** |
-    | Syster samt | Systersamt | 72 % | No | **No** |
+    | Må | Må | 32 % | Yes | Yes |
+    | Älskade | Ålstrade | 56 % | Yes | **No** |
+    | eder, | eder | 100 % | No | **No** |
 
-    The letter has 82 words. 9 of them are underlined, and 5 of those are wrong. Of the 73 others one is wrong, and one has
-    lost its comma. So the ++k++ key finds most mistakes quickly. If every letter counts, read the whole text once as well.
+    The letter has 82 words. 5 of them are underlined, and 3 of those are wrong. Of the 77 others 3 are wrong as well: the
+    date, *Systersamt*, and *eder*, which has lost its comma. So the ++k++ key finds many mistakes quickly. If every letter
+    counts, read the whole text once as well.
 
 ## 5. Save it as a Word file
 

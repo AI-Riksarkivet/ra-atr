@@ -3,7 +3,7 @@
 What we intend to add to ra-atr, and why.
 
 - **[Status](#status):** what is being done now, what was finished lately, and what comes after it.
-- **[Next](#next):** six things, in the order in which they are to be done.
+- **[Next](#next):** four things, in the order in which they are to be done.
 - **[Not planned](#not-planned):** what has been decided against, and why.
 - **[Decisions](#decisions)** that are the owner's. What waits for one names it (`D-…`).
 - **[Later](#later):** everything else, by subject. Within each, what helps most comes first.
@@ -18,24 +18,25 @@ RA-415.
 
 As of 29 December 2026.
 
-- A page can be read by Claude, with an API key of one's own that is kept for the visit only. What leaves the computer
-  and what a page costs is said first. It was tried against a stand-in, and not yet with a real key (RA-186).
-**Being done now:** the first of the features below, Claude as a reader. The rest follow in this order.
+**Being done next**, in this order:
 
 | | What | Status |
 |---|---|---|
-| 1 | [Claude as a reader](#1-claude-as-a-reader-ra-164) | Being done |
-| 2 | [A table filled in from the text](#2-a-table-filled-in-from-the-text-ra-171) | Not begun |
-| 3 | [Tags](#3-tags-ra-172) | Not begun |
-| 4 | [A word replaced in the whole volume](#4-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
-| 5 | [A search through all volumes](#5-a-search-through-all-volumes-ra-139) | Not begun |
-| 6 | [Pictures of other libraries](#6-pictures-of-other-libraries-ra-131) | Not begun |
-| 7 | [A volume as a website](#7-a-volume-as-a-website-ra-173) | Not begun |
+| 1 | [Tags](#1-tags-ra-172) | Not begun |
+| 2 | [A word replaced in the whole volume](#2-a-word-replaced-in-the-whole-volume-ra-128) | Not begun |
+| 3 | [A search through all volumes](#3-a-search-through-all-volumes-ra-139) | Not begun |
+| 4 | [Pictures of other libraries](#4-pictures-of-other-libraries-ra-131) | Not begun |
 
-Nothing under [Later](#later) has been begun, and none of the six waits for a [decision](#decisions).
+But for RA-169, nothing under [Later](#later) has been begun, and none of the four waits for a [decision](#decisions).
 
 **Finished lately** (26 to 29 December):
 
+- The app reads with the Swemotron-HTR of 26 December 2026 (RA-235). It makes fewer mistakes, above all in Danish, German
+  and Norwegian hands, and is as fast. The examples have been read anew with it.
+- A computer without a graphics card shows where each word stands, too, and what the model looked at. Before, this was
+  missing there with Swemotron-HTR.
+- A page can be read by Claude, with an API key of one's own that is kept for the visit only. What leaves the computer
+  and what a page costs is said first. It was tried against a stand-in, and not yet with a real key (RA-186).
 - One key, `K`, leads through everything that is left to check in a volume. When a page has no unsure line left, ra-atr
   names the next page that has one, and the same key goes there. Before, each page had to be opened to see whether there
   was anything to check on it.
@@ -100,25 +101,9 @@ Nothing under [Later](#later) has been begun, and none of the six waits for a [d
 
 ## Next
 
-First new uses for what is read (1 and 2), then what saves time or reaches more pictures and people (3 to 6).
+First a new use for what is read (1), then what saves time (2 and 3) or reaches more pictures (4).
 
-### 1. A table filled in from the text (RA-171)
-
-A person names columns, such as name, date and parish, and fills in one row as an example. A book of deaths then becomes
-a table with a row for each person.
-
-**Why:** Whoever looks for facts in a volume has to pick them out of its text by hand.
-
-**How:** in TypeScript, after the example of [LangExtract](https://github.com/google/langextract): a model is given the
-example and the text in small pieces, and each value is looked for in the text again. The library itself is Python. It
-would add 170 MB to a desktop app of 32 MB, and could not run on the site or in a Space. It also looks for words exactly
-as they are written, so it does not find "Kerstin" where the page has "Kierstin". The search of ra-atr does.
-
-**Done when:** a general model or Claude fills in a row for each page, or for each entry on it. Each cell leads to the
-place on the page where it was found. A value that is not in the text is marked, for the model may have made it up. The
-table is saved as a spreadsheet. The guide says how often such a cell is right, which nobody has measured yet.
-
-### 2. Tags (RA-172)
+### 1. Tags (RA-172)
 
 A person can mark a word as a person, a place or a date, or as a kind of their own, such as *ship*.
 
@@ -128,7 +113,7 @@ an index or a scholarly edition needs.
 **Done when:** each kind has a name and a colour, a list shows all of a kind in the volume and leads to each, and TEI,
 PAGE and CSV hold them.
 
-### 3. A word replaced in the whole volume (RA-128)
+### 2. A word replaced in the whole volume (RA-128)
 
 **Why:** A model often makes the same mistake on many pages, in a name for example. Today each place has to be corrected
 by itself.
@@ -136,26 +121,27 @@ by itself.
 **Done when:** what the search finds is replaced in all places or in those that a person picks, and one Undo takes it
 back.
 
-### 4. A search through all volumes (RA-139)
+### 3. A search through all volumes (RA-139)
 
 **Why:** The search goes through one volume. Whoever looks for a name in twenty has to open each of them.
 
-**Done when:** a search on the start page names the volumes and pages that a word is on, and leads to each.
+**How:** by words first, with the pages that fit best at the top (BM25). Old spellings and similar words are found as
+they are today, for a plain word index would miss what a model misread. The index is made on the person's own computer.
 
-### 5. Pictures of other libraries (RA-131)
+Then by meaning, for whoever turns it on: *theft* finds a page about a stolen horse. EmbeddingGemma 2 runs in the
+browser, and its part for text is a download of about 170 MB. The two lists are merged into one. Nobody has measured
+how well it finds old Swedish with misread words, nor how long a volume takes on an ordinary laptop, so that comes
+before it is built in.
+
+**Done when:** a search on the start page names the volumes and pages that a word is on, and leads to each. For the
+search by meaning there are figures, and a decision that rests on them.
+
+### 4. Pictures of other libraries (RA-131)
 
 **Why:** ra-atr opens files, and volumes of Riksarkivet. Pictures of another library have to be downloaded first. Many
 libraries offer theirs in a common form, [IIIF](https://iiif.io/).
 
 **Done when:** the address of an IIIF manifest opens as a volume, with its title and what may be done with the pictures.
-
-### 6. A volume as a website (RA-173)
-
-**Why:** Only ra-atr shows a page beside its text. Whoever does not have it gets the text alone, or a PDF in which the
-text lies unseen over the picture.
-
-**Done when:** a volume is saved as a folder of plain files that any web server shows: its pages beside their text, with
-a search over all of them.
 
 ## Not planned
 
@@ -167,14 +153,15 @@ a search over all of them.
   a hosted app or API that an assistant can reach. The [MCP server](frontend/packages/mcp/README.md) that is there stays
   as it is, beside the app, and the guide does not speak of it. What was left to do, RA-401 to RA-414, stands in
   [its design](frontend/packages/mcp/DESIGN.md#what-is-left).
+- **A volume saved as a website (RA-173).** Decided on 29 December 2026. Whoever wants to share a text saves it as Word,
+  Excel or a searchable PDF.
 
 ## Decisions
 
 | | Question | Proposal, and why | Waits for it |
 |---|---|---|---|
 | D-13 | Does ra-atr keep the look that it shares with Riksarkivet's other apps, or does it get another? | The shared look stays until this is decided. Another was built and tried on the running app on 28 December 2026, and is kept aside: thin lines, square corners, black buttons, and one strong colour in few places. If it is chosen, it should become a theme of [the design system](https://github.com/AI-Riksarkivet/ui), so that the other apps can take it, too, and all go on looking alike | RA-182 |
-| D-12 | May the version that the documentation describes go to Riksarkivet's public Space? | Yes, together with the guide, whose first page leads there. [The Space](https://huggingface.co/spaces/Riksarkivet/ra-atr) has the version of 15 December 2026, which looks different. Until then nobody can use the new version without building it. `make deploy` fills the Space | — |
-| D-11 | May the app read with the Swemotron-HTR of 26 December 2026? | Yes, and RA-169 with it. It is as fast, and [its authors measured](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr/blob/d69f2d73dcf1a79c286910c00cc9df56a6e428d0/README.md#this-revision-26-dec-2026) 3.62 % wrong characters on running text against 3.77 % before, and far fewer in Danish, German and Norwegian hands. But it writes fewer tables as tables: each cell comes as a line, until a person has the region read as a table, which works about as well as before | RA-235 |
+| D-12 | May the version that the documentation describes go to Riksarkivet's public Space? | **Yes, once the owner has tried it in a private Space** (decided on 29 December 2026). The guide goes with it: its first page leads there. [The Space](https://huggingface.co/spaces/Riksarkivet/ra-atr) has the version of 15 December 2026, which looks different. Until then nobody can use the new version without building it. `make deploy` fills the Space | — |
 | D-8 | In whose name is the desktop app published? | `se.riksarkivet.ra-atr`, signed with Riksarkivet's certificates for Apple and Windows if there are any; without them each person has to allow the app by hand. It has to be settled before the first download: under another name the app no longer finds the volumes and models that a person has | RA-150 |
 | D-7 | Who builds and runs the server that offers the line models? vLLM cannot run them, and the repository that the documentation used to name for it cannot be found | A folder `serving/` in this repository with a Ray Serve application that speaks the workbench's model protocol, so that one server serves both apps | RA-212 |
 | D-9 | Should the app offer the line model of the National Archives of Finland, too? | Yes: on 757 Swedish lines from 1654 to 1899 it got 6.0 % of the characters wrong, against 5.7 % for the newer Swedish Lion and 11.4 % for the older. Nobody knows whether it was trained on some of these lines | RA-230 |
@@ -196,8 +183,7 @@ None of these has been begun.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
-| RA-235 | The newest Swemotron-HTR reads in the browser | It makes fewer mistakes than the version that the app has, above all in Danish, German and Norwegian hands, and is as fast ([D-11](#decisions) has the figures) | The app is moved to revision `d69f2d73` of its repository ([how](docs/development/adding-a-model.md#when-the-model-gets-a-new-version)), and the examples, the pictures and the figures in the docs are made anew with it. A reading says from then on which version of the model it is from. **Waits for D-11** |
-| RA-169 | A table that came back as lines is offered as a table | The newest Swemotron-HTR writes fewer tables as tables. A person has to notice, and to choose "Read it as a table" for each | The app sees by the places of a region's words that they stand in columns, and offers it beside the region's name. For running text it does not. Ruled columns stand closer than the model says where it looked: they need the words' places on the ink. **Waits for D-11** |
+| RA-169 | A table that came back as lines is offered as a table | The newest Swemotron-HTR writes fewer tables as tables. A person has to notice, and to choose "Read it as a table" for each | The app sees by where the model looked that the lines stand in columns, and offers it beside the region's name. For running text it does not. **Built, and waits for a yes** |
 | RA-214 | A person is told when a reading passed over a part of the page | It is rare, but the page is shown as read and nothing tells. Of 233 handwritten pages with tables, four had five lines or more left out. On page 6 right of volume `A0065848`, a server left out 32 of 37 | A page with writing that no block covers says so beside its text, and offers to read that part |
 | RA-238 | A person is told when a general model's boxes are wrong | Its regions can lie beside the writing, and the text then leads to the wrong place. On 33 printed pages, Qwen3.5-9B put at least nine words in ten into the right region on 22, and Qwen3.5-4B on 12 | The app sees by the ink that is under the regions, or is not, and says so on the page |
 | RA-231 | Notes in the margin stand apart from the text beside them | The page reader writes a third of such notes' lines in between the lines of the text, and neither can be read then | A margin note is a block of its own, before or after the paragraph it belongs to. The authors of Swemotron-HTR set them apart by the places of the words (`serving/margin_notes.py` in its repository) |
@@ -299,6 +285,7 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
+| RA-171 | A table is filled in from the text | Whoever looks for facts in a volume picks them out of its text by hand. A person would name columns, such as name, date and parish, and fill in one row, and a book of deaths became a table with a row for each person. The models in the browser cannot do it, and nobody has measured how often one on a server is wrong | Claude or a general model fills in a row for each entry. Each cell leads to its place on the page, and a value that is not in the text is marked. It is written in TypeScript after the example of [LangExtract](https://github.com/google/langextract), whose library is Python and too large |
 | RA-174 | Personal data can be blacked out before a page is passed on | A volume can hold what not everybody may see | Words that a person picks are covered in the picture and left out of the text of an export, and the volume keeps both |
 | RA-175 | A person can leave a note at a line or a page | A doubt or a find cannot be written down where it belongs | The note is in the saved volume and in TEI, and the gallery shows which pages have one |
 | RA-176 | Letters that no keyboard has can be written | `ſ`, `ꝑ` and `ā` have to be copied from somewhere else | The field for a line offers such letters, and those that a person adds |

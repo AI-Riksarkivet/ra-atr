@@ -11,8 +11,8 @@ picture**. We had the same letter read from four pictures:
 |---|---|---|
 | ![A line of clear handwriting](../images/quality-sharp.webp){ width="300" height="61" loading=lazy } | Sharp | 2 |
 | ![The same line on darker paper](../images/quality-shadow.webp){ width="300" height="61" loading=lazy } | In shadow | 2 |
-| ![The same line with soft edges](../images/quality-blurred.webp){ width="300" height="61" loading=lazy } | Blurred | 8 |
-| ![The same line, coarse](../images/quality-small.webp){ width="300" height="61" loading=lazy } | Too small, 378 pixels wide | 29 |
+| ![The same line with soft edges](../images/quality-blurred.webp){ width="300" height="61" loading=lazy } | Blurred | 12 |
+| ![The same line, coarse](../images/quality-small.webp){ width="300" height="61" loading=lazy } | Too small, 378 pixels wide | 13 |
 
 - **Take the page from straight above.** An open book may be in one picture: ra-atr cuts it into its two pages.
 - **Any of the usual kinds will do:** JPEG, PNG, WebP, TIFF or PDF.

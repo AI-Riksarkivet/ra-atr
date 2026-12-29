@@ -8,8 +8,8 @@ import { look } from '#lib/workspace/look.svelte.ts';
 import { stateOf } from '#lib/workspace/text-filter.ts';
 import type { TextView } from '#lib/workspace/text-view.svelte.ts';
 
-/** What the model read where the letter's third line begins with “Må”. */
-const MISREAD = 'Hå ';
+/** What the model read where the letter's second line begins with “Älskade”. */
+const MISREAD = 'Ålstrade ';
 /** A word that stands on the letter in several places, to be searched for. */
 export const SOUGHT = 'eder';
 
@@ -25,9 +25,9 @@ interface Step {
 	isDone: (view: TextView, since: Since) => boolean;
 }
 
-const third = ({ page, places }: TextView) => page.lines.find(({ id }) => places.get(id) === 3);
+const second = ({ page, places }: TextView) => page.lines.find(({ id }) => places.get(id) === 2);
 const hasText = ({ places }: TextView): boolean => places.size > 0;
-const isMisread = (view: TextView): boolean => !!third(view)?.text.startsWith(MISREAD);
+const isMisread = (view: TextView): boolean => !!second(view)?.text.startsWith(MISREAD);
 
 const STEPS = {
 	/** Point at the text: what the pointer is on is lit on the page, and the other way round. */
@@ -111,4 +111,4 @@ export class Round {
 
 /** The line that the first steps are about, by its id; undefined where the page has no text. */
 export const lineOf = (view: TextView): number | undefined =>
-	(third(view) ?? view.page.lines[0])?.id;
+	(second(view) ?? view.page.lines[0])?.id;

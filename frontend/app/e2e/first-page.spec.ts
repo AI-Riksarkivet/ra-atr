@@ -10,14 +10,14 @@ test('a first visit opens the letter, corrects it, finds the unsure lines and sa
 	await expect(lines(page)).toHaveCount(17);
 
 	await test.step('correct a word', async () => {
-		await lines(page).nth(2).getByText('Hå', { exact: true }).dblclick();
-		await page.keyboard.type('Må');
+		await lines(page).nth(1).getByText('Ålstrade', { exact: true }).dblclick();
+		await page.keyboard.type('Älskade');
 		await page.keyboard.press('Enter');
-		await expect(lines(page).nth(2)).toContainText('Må godt är min önskan');
+		await expect(lines(page).nth(1)).toContainText('Älskade Systersamt Svåger');
 	});
 
 	await test.step('find the other mistakes', async () => {
-		for (const number of [4, 6, 7, 10, 14, 1, 2]) {
+		for (const number of [3, 4, 6, 1]) {
 			await page.keyboard.press('k');
 			await expect(chosenLine(page)).toHaveAccessibleName(new RegExp(`, line ${number}$`));
 		}
@@ -29,12 +29,12 @@ test('a first visit opens the letter, corrects it, finds the unsure lines and sa
 		const word = await saveAs(page, 'Word');
 		expect(word.name).toMatch(/\.docx$/);
 		const text = await saveAs(page, 'Plain text');
-		expect(text.content.toString()).toContain('Må godt är min önskan');
+		expect(text.content.toString()).toContain('Älskade Systersamt Svåger');
 	});
 
 	await test.step('and find it again', async () => {
 		await page.goto('/');
 		await page.getByRole('link', { name: /^Letter, 1882/ }).click();
-		await expect(lines(page).nth(2)).toContainText('Må godt är min önskan');
+		await expect(lines(page).nth(1)).toContainText('Älskade Systersamt Svåger');
 	});
 });

@@ -14,9 +14,9 @@ vi.mock('#lib/engine/reading.svelte.ts', () => ({
 }));
 
 const LETTER = readFileSync('static/examples/letter-1882.json', 'utf8');
-/** The letter's third line: its first word was misread. */
-const THIRD = 2;
-const RIGHT = 'Må godt är min önskan';
+/** The letter's second line: its first word was misread. */
+const SECOND = 1;
+const RIGHT = 'Älskade Syster samt Svåger';
 
 let page: ImageDocument;
 let view: TextView;
@@ -54,7 +54,7 @@ it('leads from one step to the next, and each of them waits until the person has
 	round.next(view);
 	see();
 	expect(now()).toEqual([2, 5, 'correct', false]);
-	view.save(THIRD, RIGHT, 0);
+	view.save(SECOND, RIGHT, 0);
 	see();
 	expect(now()).toEqual([2, 5, 'correct', true]);
 
@@ -122,21 +122,21 @@ describe('the text that is pointed at', () => {
 describe('the word that was misread', () => {
 	beforeEach(() => goTo('correct'));
 
-	it('is the one that the letter’s own hint is about, in its third line', () => {
-		expect(lineOf(view)).toBe(THIRD);
-		expect(view.places.get(THIRD)).toBe(3);
-		expect(page.lines[THIRD].text).toMatch(/^Hå /);
+	it('is the one that the letter’s own hint is about, in its second line', () => {
+		expect(lineOf(view)).toBe(SECOND);
+		expect(view.places.get(SECOND)).toBe(2);
+		expect(page.lines[SECOND].text).toMatch(/^Ålstrade /);
 	});
 
 	it('is not put right by a change elsewhere, nor by finding the line right', () => {
 		view.save(4, 'att sända eder bref', 0);
-		view.save(THIRD, page.lines[THIRD].text, 0);
+		view.save(SECOND, page.lines[SECOND].text, 0);
 		see();
 		expect(round.isDone).toBe(false);
 	});
 
 	it('is left out where a person has put it right before', () => {
-		page.lines[THIRD].text = RIGHT;
+		page.lines[SECOND].text = RIGHT;
 		begin();
 		expect(round.total).toBe(4);
 		round.next(view);
@@ -147,19 +147,19 @@ describe('the word that was misread', () => {
 describe('the lines that the model was unsure of', () => {
 	it('are gone on to: the one that is chosen already does not count', () => {
 		goTo('correct');
-		view.goTo({ group: page.groups[0].id, line: THIRD });
+		view.goTo({ group: page.groups[0].id, line: SECOND });
 		goTo('unsure');
 		expect(round.isDone).toBe(false);
 		view.checkOn();
 		see();
-		expect([view.focus.chosenLine, round.isDone]).toEqual([3, true]);
+		expect([view.focus.chosenLine, round.isDone]).toEqual([2, true]);
 	});
 
 	it('are done when the last of them was found right', () => {
-		for (const { id } of page.lines) if (id !== THIRD) page.lines[id].checked = true;
+		for (const { id } of page.lines) if (id !== SECOND) page.lines[id].checked = true;
 		begin();
 		goTo('correct');
-		view.goTo({ group: page.groups[0].id, line: THIRD });
+		view.goTo({ group: page.groups[0].id, line: SECOND });
 		goTo('unsure');
 		expect(round.isDone).toBe(false);
 		view.checkOn();
@@ -177,10 +177,10 @@ describe('the lines that the model was unsure of', () => {
 	});
 
 	it('are left out, too, where the last one went with the word that was put right', () => {
-		for (const { id } of page.lines) if (id !== THIRD) page.lines[id].checked = true;
+		for (const { id } of page.lines) if (id !== SECOND) page.lines[id].checked = true;
 		begin();
 		goTo('correct');
-		view.save(THIRD, RIGHT, 0);
+		view.save(SECOND, RIGHT, 0);
 		round.next(view);
 		expect([round.number, round.total, round.step]).toEqual([4, 5, 'search']);
 	});
@@ -198,7 +198,7 @@ describe('the search', () => {
 		const lines = () => view.blocks.flatMap((block) => block.lines.map(({ id }) => id));
 		view = new TextView(page, new PageFocus());
 		round = new Round(view);
-		view.save(THIRD, RIGHT, 0);
+		view.save(SECOND, RIGHT, 0);
 		goTo('unsure');
 		view.checkOn();
 		goTo('search');

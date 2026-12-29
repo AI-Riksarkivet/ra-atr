@@ -55,7 +55,7 @@ from huggingface_hub.file_download import hf_hub_url
 from huggingface_hub.utils import get_session
 from onnx import TensorProto, helper, numpy_helper
 
-READER, READER_REVISION = "Gabriel/diffu-nemotron-parse-htr", "894043daec2b2d27270f0777138d9c083208149f"
+READER, READER_REVISION = "Gabriel/diffu-nemotron-parse-htr", "d69f2d73dcf1a79c286910c00cc9df56a6e428d0"
 CONVERSION, CONVERSION_REVISION = "XDcobra/Nemotron-3.5-Parse-ONNX", "eea0b570d3536f8097c244fd25f7fadbd34ed0c5"
 ORIGINAL, ORIGINAL_REVISION = "nvidia/Nemotron-3.5-Parse", "c06ae3d0360b0c7ad02dd2c8ca678eb8d379f423"
 PACK = "onnx/web/fast32w16d"

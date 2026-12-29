@@ -10,7 +10,7 @@ it:
 - **None, compare with** one of the models. This shows how far the other readings differ from that one. It does not say
   which of them is wrong.
 
-![The window "Compare readings". On two pages Swedish Lion 2024 has 9.4 % wrong characters, Swemotron-HTR 5.8 %. Below, each page has a bar for each of the two](../images/readings.webp){ width="936" height="534" loading=lazy }
+![The window "Compare readings". On two pages Swedish Lion 2024 has 9.4 % wrong characters, Swemotron-HTR 3.0 %. Below, each page has a bar for each of the two](../images/readings.webp){ width="936" height="534" loading=lazy }
 /// caption
 Two letters that two models have read, measured against transcriptions typed from the scans. Two pages are too few to
 choose a model by

@@ -71,10 +71,10 @@ export async function fetchExample(number: number): Promise<Blob | null> {
 /** A scan as it is kept, but for what says which one it is. */
 export type ExampleReading = Omit<KeptScan, 'volumeId' | 'pageNumber' | 'name'>;
 
-/** `Looked.at` is a list of plain numbers in the files. */
+/** `Looked.at` is a list of plain numbers in the files; `Made.at` is a time. */
 export const readingIn = (file: string): ExampleReading =>
 	JSON.parse(file, (key, value) =>
-		key === 'at' ? Float32Array.from(value as number[]) : value,
+		key === 'at' && Array.isArray(value) ? Float32Array.from(value as number[]) : value,
 	) as ExampleReading;
 
 /** What was read on it, with nothing corrected; null where that cannot be had. */

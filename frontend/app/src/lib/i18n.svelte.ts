@@ -2264,8 +2264,8 @@ const translations = {
 		sv: 'Med tangentbordet: ↓ går till en rad, N går vidare och Esc avslutar rundturen.',
 	},
 	'tour.correct.keys': {
-		en: 'With the keyboard: ↓ to line 3, then E.',
-		sv: 'Med tangentbordet: ↓ till rad 3 och sedan E.',
+		en: 'With the keyboard: ↓ to line 2, then E.',
+		sv: 'Med tangentbordet: ↓ till rad 2 och sedan E.',
 	},
 	'tour.unsure': {
 		en: 'Dots stand under the words that the model was unsure of. Press K to go to the next line with one. If the line is right, press K again.',

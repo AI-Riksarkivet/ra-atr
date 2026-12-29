@@ -68,8 +68,9 @@ from huggingface_hub import hf_hub_download
 from onnx import TensorProto, helper, numpy_helper
 
 REPO = "Gabriel/diffu-nemotron-parse-htr"
-REVISION = "894043daec2b2d27270f0777138d9c083208149f"
-PACKS = ("fast32w16d", "fast32w16", "q8v")
+REVISION = "d69f2d73dcf1a79c286910c00cc9df56a6e428d0"
+PACKS = ("fast32w16d", "fast32w16", "q8v", "fp16")
+FOLDERS = {"fp16": "onnx/fp16"}  # the processor's pack stands beside those of the browser
 WITH_DRAFT = ("fast32w16d",)
 GRAPH, DRAFT = "decoder_model_merged.onnx", "draft.onnx"
 WIDE = ".wide"
@@ -104,6 +105,10 @@ class Builder:
         outputs = [out, f"{out}_at"] if op == "TopK" else [out]
         self.graph.node.append(helper.make_node(op, list(inputs), outputs, name=f"{P}{self.count}", **attributes))
         return out
+
+
+def folder_of(pack: str) -> str:
+    return FOLDERS.get(pack, f"onnx/web/{pack}")
 
 
 def verifies(graph: onnx.GraphProto) -> bool:
@@ -162,7 +167,8 @@ def add_shares_to_plain(b: Builder) -> None:
     shares = []
     for layer in LAYERS:
         last = b.node("Slice", softmaxes[layer], minus, end, b.ints(f"2_{layer}", [2]), one)
-        shares.append(b.node("Slice", last, zero, "cell_count", three, one))
+        cells = b.node("Slice", last, zero, "cell_count", three, one)
+        shares.append(b.node("Cast", cells, to=TensorProto.FLOAT))  # one of the packs computes in half precision
     share = b.node("ReduceMax", b.node("Concat", *shares, axis=0), one, keepdims=0)  # [3, 1, cells]
     b.node("ReduceMean", share, zero, keepdims=1, out="row_shares")
 
@@ -275,7 +281,7 @@ def check(pack: str, published: onnx.ModelProto, made: onnx.ModelProto, threads:
     import onnxruntime as ort
 
     folder = Path(tempfile.gettempdir()) / "ra-atr-reader-decoder"
-    data = Path(hf_hub_download(REPO, f"onnx/web/{pack}/{GRAPH}_data", revision=REVISION, local_dir=folder))
+    data = Path(hf_hub_download(REPO, f"{folder_of(pack)}/{GRAPH}_data", revision=REVISION, local_dir=folder))
     write_wide(data)
     probe = onnx.ModelProto()
     probe.CopyFrom(published)
@@ -391,7 +397,7 @@ def main() -> None:
         if pack in WITH_DRAFT:
             ways.append((DRAFT, f"{pack}-draft.onnx", widened_by_the_page, check_draft))
         for graph, name, make, compare in ways:
-            path = hf_hub_download(REPO, f"onnx/web/{pack}/{graph}", revision=REVISION)
+            path = hf_hub_download(REPO, f"{folder_of(pack)}/{graph}", revision=REVISION)
             published = onnx.load(path, load_external_data=False)
             made = make(published)
             (args.out / name).write_bytes(without_notes(made).SerializeToString(deterministic=True))

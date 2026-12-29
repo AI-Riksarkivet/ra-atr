@@ -34,7 +34,7 @@ computer:
 | **The computer has little memory** | A model may not run here. While it reads, it takes 4 to 6 GB |
 
 Without a graphics card take Swemotron-HTR too. Swedish Lion 2024 needs less time for a page, but makes more mistakes:
-in [two letters](readings.md) it got 9.4 % of the characters wrong, and Swemotron-HTR 5.8 %.
+in [two letters](readings.md) it got 9.4 % of the characters wrong, and Swemotron-HTR 3.0 %.
 
 If you have a card and the browser does not use it, see [On Your Graphics Card](../getting-started/webgpu.md). To let
 another computer read, see [A Server That Reads](../getting-started/server.md).

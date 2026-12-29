@@ -53,7 +53,7 @@ import onnx
 from huggingface_hub import hf_hub_download
 from onnx import NodeProto, TensorProto, helper, numpy_helper
 
-READER, READER_REVISION = "Gabriel/diffu-nemotron-parse-htr", "894043daec2b2d27270f0777138d9c083208149f"
+READER, READER_REVISION = "Gabriel/diffu-nemotron-parse-htr", "d69f2d73dcf1a79c286910c00cc9df56a6e428d0"
 CONVERSION, CONVERSION_REVISION = "XDcobra/Nemotron-3.5-Parse-ONNX", "eea0b570d3536f8097c244fd25f7fadbd34ed0c5"
 STATIC = Path(__file__).parents[2] / "frontend/app/static"
 BLOCKS, HEADS, WIDTH = 27, 16, 1152

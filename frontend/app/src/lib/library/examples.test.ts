@@ -3,6 +3,7 @@ import type { Size } from '@ra-atr/document';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ImageDocument } from '#lib/types.ts';
 import { EXAMPLES, EXAMPLES_ID, readingIn } from './examples.ts';
+import { asScan } from './saved-shape.ts';
 import type { KeptVolume } from './shelf.ts';
 
 /** What the browser has kept from the visits before. */
@@ -31,6 +32,19 @@ function sizeOf(file: Buffer): Size {
 	while (![0xc0, 0xc1, 0xc2].includes(file[at + 1]!)) at += 2 + file.readUInt16BE(at + 2);
 	return { width: file.readUInt16BE(at + 7), height: file.readUInt16BE(at + 5) };
 }
+
+it.each(EXAMPLES.map(({ name }) => name))(
+	'%s can be saved in a volume and opened again',
+	(name) => {
+		const which = { volumeId: EXAMPLES_ID, pageNumber: 1, name };
+		const { right, ...left } = readingIn(fileOf(`examples/${name}.json`));
+		const scan = { ...left, ...which, ...(right && { right: { ...right, ...which } }) };
+		const saved = JSON.stringify(scan, (_, value: unknown) =>
+			value instanceof Float32Array ? Array.from(value) : value,
+		);
+		expect(asScan(JSON.parse(saved))).toEqual(scan);
+	},
+);
 
 describe('what is told of them (static/examples/examples.json)', () => {
 	const each = EXAMPLES.map((example) => [example.name, example] as const);
@@ -66,8 +80,9 @@ describe('what is told of them (static/examples/examples.json)', () => {
 	it('the word that is to be put right was read as they say', () => {
 		const { lines } = readingIn(fileOf('examples/letter-1882.json'));
 		const { en, sv } = EXAMPLES[0]!.try;
-		expect(lines[2]!.text).toMatch(/^Hå /);
-		for (const text of [en, sv]) expect(text).toMatch(/^(Line|Rad) 3 .+[“”]Må”.+[“”]Hå”/);
+		expect(lines[1]!.text).toMatch(/^Ålstrade /);
+		for (const text of [en, sv])
+			expect(text).toMatch(/^(Line|Rad) 2 .+[“”]Älskade”.+[“”]Ålstrade”/);
 	});
 });
 

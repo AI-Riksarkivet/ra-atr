@@ -76,10 +76,10 @@ good voice.
 
 **Try it:** look at how sure the model was of each line, and compare that with the first letter.
 
-![A letter of twelve lines and its text. Most words are underlined, and the lines have between 52 and 89 percent](../images/tour-danish.webp){ width="1080" height="680" loading=lazy }
+![A letter of twelve lines and its text. Ten lines have underlined words, and the lines have between 60 and 99 percent](../images/tour-danish.webp){ width="1080" height="680" loading=lazy }
 
-**What you see:** a model that is out of its depth. It has learnt to read Swedish, and this is Danish. It was 68 % sure of
-the page, against 92 % for the first letter. And of 100 characters it got 10 wrong here, but only 2 or 3 there. The
+**What you see:** a model that has a harder time. It has learnt to read Swedish above all, and this is Danish. It was 79 %
+sure of the page, against 96 % for the first letter. And of 100 characters it got 4 wrong here, but only 2 there. The
 percentages warn you of pages like this one.
 
 ## If you have removed them

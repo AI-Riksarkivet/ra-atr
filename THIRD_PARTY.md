@@ -26,7 +26,7 @@ not in it (but for a few hundred values), and the app downloads them from the re
 
 | Here | Made from | With |
 |---|---|---|
-| `frontend/app/static/decoders/` | The decoder graphs of [Gabriel/diffu-nemotron-parse-htr](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr), revision `894043daec2b2d27270f0777138d9c083208149f` | `tools/reader-decoder` |
+| `frontend/app/static/decoders/` | The decoder graphs of [Gabriel/diffu-nemotron-parse-htr](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr), revision `d69f2d73dcf1a79c286910c00cc9df56a6e428d0` | `tools/reader-decoder` |
 | `frontend/app/static/nemotron-parse/` | The graphs of that same revision, over the weights of [nvidia/Nemotron-3.5-Parse](https://huggingface.co/nvidia/Nemotron-3.5-Parse), revision `c06ae3d0360b0c7ad02dd2c8ca678eb8d379f423`, and of its conversion [XDcobra/Nemotron-3.5-Parse-ONNX](https://huggingface.co/XDcobra/Nemotron-3.5-Parse-ONNX), revision `eea0b570d3536f8097c244fd25f7fadbd34ed0c5` | `tools/original-reader` |
 | `frontend/app/static/encoders/` | The vision encoders of these two, each cut into four graphs | `tools/reader-encoder` |
 

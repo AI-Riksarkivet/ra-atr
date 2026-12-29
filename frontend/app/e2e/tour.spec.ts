@@ -14,8 +14,8 @@ test('the tour goes from pointing at a word to a page of one’s own, and waits 
 	await next.click();
 
 	await expect(tour).toContainText('Double-click that word');
-	await lines(page).nth(2).getByText('Hå', { exact: true }).dblclick();
-	await page.keyboard.type('Må');
+	await lines(page).nth(1).getByText('Ålstrade', { exact: true }).dblclick();
+	await page.keyboard.type('Älskade');
 	await page.keyboard.press('Enter');
 	await next.click();
 

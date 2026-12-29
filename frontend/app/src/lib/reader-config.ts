@@ -32,7 +32,7 @@ const at = (repo: string, revision: string) =>
 	`https://huggingface.co/${repo}/resolve/${revision}/`;
 
 const HANDWRITING = PAGE_READERS['page-reader'].repo;
-const HANDWRITING_ROOT = at(HANDWRITING, '894043daec2b2d27270f0777138d9c083208149f');
+const HANDWRITING_ROOT = at(HANDWRITING, 'd69f2d73dcf1a79c286910c00cc9df56a6e428d0');
 /** The CPU pack sits beside the browser packs on the repository. */
 const PACK_FOLDERS: Partial<Record<PackName, string>> = { fp16: '../fp16' };
 

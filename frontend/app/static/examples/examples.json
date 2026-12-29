@@ -10,8 +10,8 @@
 				"sv": "Ett brev från Monmouth till en syster och en svåger. Den som skriver har inte fått svar på tidigare brev och tror att de aldrig kom fram."
 			},
 			"try": {
-				"en": "Line 3 begins with “Må” on the page, but the model read “Hå”. Double-click that word, type the right one and press Enter.",
-				"sv": "Rad 3 börjar med ”Må” på sidan, men modellen läste ”Hå”. Dubbelklicka på ordet, skriv det rätta och tryck på Enter."
+				"en": "Line 2 begins with “Älskade” on the page, an old way to say “dear”, but the model read “Ålstrade”. Double-click that word, type the right one and press Enter.",
+				"sv": "Rad 2 börjar med ”Älskade” på sidan, men modellen läste ”Ålstrade”. Dubbelklicka på ordet, skriv det rätta och tryck på Enter."
 			},
 			"terms": {
 				"text": "Apache 2.0",

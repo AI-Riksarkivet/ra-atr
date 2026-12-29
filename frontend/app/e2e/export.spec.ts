@@ -29,8 +29,8 @@ test('a volume that was saved is opened in another browser with its corrections'
 	browser,
 }, testInfo) => {
 	await openExample(page, 1);
-	await lines(page).nth(2).getByText('Hå', { exact: true }).dblclick();
-	await page.keyboard.type('Må');
+	await lines(page).nth(1).getByText('Ålstrade', { exact: true }).dblclick();
+	await page.keyboard.type('Älskade');
 	await page.keyboard.press('Enter');
 	await page.getByRole('button', { name: 'Export' }).click();
 	const download = page.waitForEvent('download');
@@ -42,6 +42,6 @@ test('a volume that was saved is opened in another browser with its corrections'
 	const there = await elsewhere.newPage();
 	await openFiles(there, file);
 	await there.getByRole('link', { name: /^Page 1 / }).click();
-	await expect(lines(there).nth(2)).toContainText('Må godt är min önskan');
+	await expect(lines(there).nth(1)).toContainText('Älskade Systersamt Svåger');
 	await elsewhere.close();
 });

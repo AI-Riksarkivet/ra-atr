@@ -463,7 +463,7 @@ def first_look(camera: Camera) -> None:
 @shot()
 def first_correct(camera: Camera) -> None:
     camera.example("1")
-    camera.line("Hå godt").get_by_text("Hå").first.dblclick()
+    camera.line("Ålstrade").get_by_text("Ålstrade").first.dblclick()
     camera.settle()
     camera.number(
         ("[data-line-picture]", "edge"),
@@ -477,15 +477,15 @@ def first_correct(camera: Camera) -> None:
 def first_unsure(camera: Camera) -> None:
     """One line is corrected, and the next unsure one is chosen."""
     camera.example("1")
-    camera.line("Hå godt").get_by_text("Hå").first.dblclick()
-    camera.page.keyboard.type("Må")
+    camera.line("Ålstrade").get_by_text("Ålstrade").first.dblclick()
+    camera.page.keyboard.type("Älskade")
     camera.page.keyboard.press("Enter")
     camera.page.keyboard.press("k")
     camera.settle()
     camera.number(
-        ("[data-line] >> text=försöket", "right"),
-        ("[data-line] >> text='84 %'", "right"),
-        ("[data-line]:has-text('Må godt') span.p-1", "right"),
+        ("[data-line] >> text=Må", "right"),
+        ("[data-line] >> text='90 %'", "right"),
+        ("[data-line]:has-text('Älskade') span.p-1", "right"),
     )
     camera.over("[data-line] >> nth=0", "[data-line] >> nth=7", margin=1)
 
@@ -494,8 +494,7 @@ def correct_letter(camera: Camera) -> None:
     """The letter, once somebody has corrected all of it."""
     camera.example("1")
     camera.write("Mommouth", "Monmouth den 29/1 1882.")
-    camera.write("Ölstrade", "Älskade Syster samt Svåger")
-    camera.write("Hå godt", "Må godt är min önskan")
+    camera.write("Ålstrade", "Älskade Syster samt Svåger")
     camera.write("förut skrifvitt", "förut skrifvitt men ej erhollitt")
 
 
@@ -524,7 +523,7 @@ def steps(camera: Camera) -> None:
     camera.part(8, 124, width, height, part="open")
     camera.page.set_viewport_size(WINDOW)
     camera.example("1")
-    camera.line("Hå godt").get_by_text("Hå").first.dblclick()
+    camera.line("Ålstrade").get_by_text("Ålstrade").first.dblclick()
     camera.settle()
     camera.around("[data-line]:has(textarea)", width, height, part="check")
     camera.example("1")
@@ -609,7 +608,7 @@ def tour(camera: Camera) -> None:
     camera.window(part="danish")
     camera.example("4")
     camera.page.keyboard.press("a")
-    camera.page.locator("[data-line] >> nth=3").get_by_text("Norlanden").click()
+    camera.page.locator("[data-line] >> nth=1").get_by_text("Norlanden").click()
     camera.zoom_in(6, 0.35, 0.16)
     camera.window(part="attention")
 
@@ -706,7 +705,7 @@ def overview(camera: Camera) -> None:
 def words(camera: Camera) -> None:
     """A page with a note in its margin, and a number at each thing that has a name in the guide."""
     camera.example("2-right")
-    line, before = "[data-line]:has-text('August Anderson 79')", "[data-line]:has-text('dersson och')"
+    line, before = "[data-line]:has-text('August Anderson')", "[data-line]:has-text('dersson och')"
     camera.page.locator(line).first.hover()
     camera.page.wait_for_timeout(600)
     camera.number(
@@ -742,7 +741,7 @@ def missing_line(camera: Camera) -> None:
     camera.line("jag får återigen").click()
     camera.page.keyboard.press("Delete")
     camera.click("[data-sonner-toast] [data-close-button]")
-    camera.line("Hå godt").click()
+    camera.line("Må godt").click()
     camera.page.keyboard.press("e")
     camera.page.keyboard.press("End")
     camera.page.keyboard.press("Shift+Enter")

@@ -180,14 +180,14 @@ test('a frame that Escape has let go of is not read, and chooses nothing', async
 
 test('with Tab a person goes from line to line, and corrects each', async ({ page }) => {
 	await openExample(page, 1);
-	await lines(page).nth(2).getByText('Hå', { exact: true }).dblclick();
-	await page.keyboard.type('Må');
+	await lines(page).nth(1).getByText('Ålstrade', { exact: true }).dblclick();
+	await page.keyboard.type('Älskade');
 	await page.keyboard.press('Tab');
 	await page.keyboard.type(' ek');
 	await page.keyboard.press('Enter');
-	await expect(lines(page).nth(2)).toContainText('Må godt är min önskan');
-	const [next] = (await theLetter()).lines.slice(3);
-	await expect(lines(page).nth(3)).toContainText(`${next!.text} ek`);
+	await expect(lines(page).nth(1)).toContainText('Älskade Systersamt Svåger');
+	const [next] = (await theLetter()).lines.slice(2);
+	await expect(lines(page).nth(2)).toContainText(`${next!.text} ek`);
 });
 
 test('the Tab key leads out of the text after its last button, and nothing brings it back', async ({
@@ -230,20 +230,20 @@ test('K goes through the unsure lines of a volume, and says so before it leaves 
 }) => {
 	await openExample(page, 1);
 	const notices = page.getByRole('region', { name: /^Notices/ });
-	for (const number of [1, 2, 3, 4, 6, 7, 10, 14]) {
+	for (const number of [1, 2, 3, 4, 6]) {
 		await page.keyboard.press('k');
 		await expect(chosenLine(page)).toHaveAccessibleName(new RegExp(`, line ${number}$`));
 	}
 	await page.keyboard.press('k');
 	await expect(notices).toContainText('No unsure line is left on this page');
 	await expect(notices).toContainText(
-		'Press K again to go on to page 2, where 6 lines are unsure.',
+		'Press K again to go on to page 2, where 4 lines are unsure.',
 	);
 	await expect(page).toHaveURL(/page=1$/);
 
 	await page.keyboard.press('k');
 	await expect(page).toHaveURL(/page=2$/);
-	await expect(chosenLine(page)).toContainText('pits omkring 300');
+	await expect(chosenLine(page)).toContainText('pets omkring 300');
 	await expect(chosenLine(page)).toBeInViewport();
 	await expect(notices).not.toContainText('No unsure line');
 });
@@ -427,12 +427,12 @@ test('a correction that is undone comes into view, wherever the text has been mo
 
 test('a correction is undone and done again', async ({ page }) => {
 	await openExample(page, 1);
-	await lines(page).nth(2).getByText('Hå', { exact: true }).dblclick();
-	await page.keyboard.type('Må');
+	await lines(page).nth(1).getByText('Ålstrade', { exact: true }).dblclick();
+	await page.keyboard.type('Älskade');
 	await page.keyboard.press('Enter');
-	await expect(lines(page).nth(2)).toContainText('Må godt är min önskan');
+	await expect(lines(page).nth(1)).toContainText('Älskade Systersamt Svåger');
 	await page.keyboard.press('Control+z');
-	await expect(lines(page).nth(2)).toContainText('Hå godt är min önskan');
+	await expect(lines(page).nth(1)).toContainText('Ålstrade Systersamt Svåger');
 	await page.keyboard.press('Control+Shift+z');
-	await expect(lines(page).nth(2)).toContainText('Må godt är min önskan');
+	await expect(lines(page).nth(1)).toContainText('Älskade Systersamt Svåger');
 });

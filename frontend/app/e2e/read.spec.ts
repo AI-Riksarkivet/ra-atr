@@ -91,12 +91,12 @@ for (const [how, set] of [
 		Object.assign(server, set);
 		await openExample(page, 1);
 		await connect(page, server);
-		await lines(page).nth(2).getByText('Hå', { exact: true }).dblclick();
-		await page.keyboard.type('Må');
+		await lines(page).nth(1).getByText('Ålstrade', { exact: true }).dblclick();
+		await page.keyboard.type('Älskade');
 		await page.keyboard.press('Enter');
 		await page.getByRole('button', { name: 'Read again', exact: true }).click();
 		await expect(page.getByText('Nothing was changed: your text is still here.')).toBeVisible();
-		await expect(lines(page).nth(2)).toContainText('Må godt är min önskan');
+		await expect(lines(page).nth(1)).toContainText('Älskade Systersamt Svåger');
 	});
 }
 

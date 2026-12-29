@@ -44,8 +44,8 @@ export interface Rule {
 export const PLAIN: Rule = { repetitionPenalty: 1.0, noRepeatNgram: 0, forcedEos: false };
 /**
  * ra-atr: the rule the model's own server reads with since 15 December 2026 (`serving/serve.sh` of its repository): no
- * penalty, and a stop for a block that repeats itself. On its 172 test pages 3.77 % of the characters are wrong, with
- * the penalty of 1.1 that upstream's demo still has 4.05 %. At most MAX_NEW new tokens.
+ * penalty, and a stop for a block that repeats itself. On its 172 test pages the version of that day got 3.77 % of the
+ * characters wrong, and 4.05 % with the penalty of 1.1 that upstream's demo still has. At most MAX_NEW new tokens.
  *
  * The size for tables is not that server's: it is the one that the model's authors give their own model for tables, since
  * no row of twelve empty cells can be written with 10. On 233 handwritten pages with tables, 60 % of the cells that stand

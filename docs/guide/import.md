@@ -22,9 +22,9 @@ The dialog for a whole volume
 A page that has a text already keeps it, and the imported one becomes another [version](compare.md) of the
 page. For the page that you see, the comparison opens at once:
 
-![A letter and its text in two columns, under "Swemotron-HTR" and "letter-1882.txt". Five of the lines differ. A notice says that letter-1882.txt is imported, with a button "Undo"](../images/transcription.webp){ width="1080" height="680" loading=lazy }
+![A letter and its text in two columns, under "Swemotron-HTR" and "letter-1882.txt". Four of the lines differ. A notice says that letter-1882.txt is imported, with a button "Undo"](../images/transcription.webp){ width="1080" height="680" loading=lazy }
 /// caption
-What Swemotron-HTR read, beside a transcription that was typed from the scan. Five of the letter's 17 lines differ
+What Swemotron-HTR read, beside a transcription that was typed from the scan. Four of the letter's 17 lines differ
 ///
 
 What comes along depends on the kind of file:

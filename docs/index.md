@@ -75,7 +75,7 @@ A police report from 1874, read by Swemotron-HTR. The line under the pointer is 
 [Openings become pages](guide/open.md#openings-covers-and-pages-on-their-side)
 ///
 
-![A letter and its text in two columns, one under the name of a model and one under the name of a file. Five of the lines differ](images/transcription.webp){ width="1080" height="680" loading=lazy }
+![A letter and its text in two columns, one under the name of a model and one under the name of a file. Four of the lines differ](images/transcription.webp){ width="1080" height="680" loading=lazy }
 /// caption
 [Transcriptions that exist already](guide/import.md)
 ///

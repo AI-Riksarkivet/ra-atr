@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PAGE_MODELS } from '../reader-config';
 import type { EncoderWeights } from './encoder';
 import { decoderGraph, encoderGraphs } from './made-graphs';
+import { PACKS } from './types';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 const PUBLISHED = bytes('the published graph');
@@ -101,4 +102,16 @@ describe('the folders of this site', () => {
 				expect([typeof file, offset >= 0, length > 0]).toEqual(['string', true, true]);
 		}
 	});
+});
+
+it('every pack whose decoder the app may read with has its own graph, for the processor as well', () => {
+	const made = JSON.parse(readFileSync('static/decoders/graphs.json', 'utf8')) as Record<
+		string,
+		string
+	>;
+	const decoders = PACKS.map(({ name, sameFiles }) => sameFiles?.decoder_model_merged ?? name)
+		// The page does not choose it by itself: only its vision graph is used, by `fast16v`.
+		.filter((name) => name !== 'fast16');
+	for (const name of decoders) expect(Object.values(made), name).toContain(`${name}.onnx`);
+	for (const file of Object.values(made)) expect(existsSync(`static/decoders/${file}`)).toBe(true);
 });
