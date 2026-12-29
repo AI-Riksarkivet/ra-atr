@@ -165,6 +165,9 @@ trial on each system. It does so by hand, for a tag, and when the desktop app's 
   ([CVE-2025-13947](https://nvd.nist.gov/vuln/detail/CVE-2025-13947)).
 - Files are chosen in the computer's own dialog, not in the web view's: WebKitGTK's hides files of a kind that the computer
   does not know, such as saved volumes.
+- A file that is saved over another takes its place only when all of it is on the disk. If the disk is full or the
+  computer goes off, the former one is still there (`frontend/app/src-tauri/src/saving.rs`).
+- The window shows nobody's pages but the app's. A link to another site opens in the browser.
 - Closing the window while it reads or writes a file is asked about in the app's own words. A browser uses its own.
 - A model computes in several threads. On Windows these never get their script from the app's own files
   ([Tauri's issue](https://github.com/tauri-apps/tauri/issues/15755)), so there the runtime is handed it as a blob
@@ -172,7 +175,8 @@ trial on each system. It does so by hand, for a tag, and when the desktop app's 
 - The list of models says so if the computer has little memory. Chrome and Edge tell a page how much there is, but WebKit
   does not, so on Linux and macOS the app asks the system (`frontend/app/src-tauri/src/memory.rs`).
 - If the page's process ends, as when a model needs more memory than the computer has, the page is loaded again on Linux
-  and macOS, with everything that was kept.
+  and macOS, with everything that was kept. If it ends twice within ten seconds, the app on Linux says so instead. On
+  Windows nothing loads it again yet: close the window, twice if need be, and start the app anew.
 - `frontend/app/src/lib/computer.ts` holds what the window has to ask the computer for, `notify.ts` its notifications, and
   `desktop-window.ts` what a person knows from the browser and a web view does not have. Everything else is the site's.
 - The window sends the headers for cross-origin isolation and a content security policy itself.

@@ -5,11 +5,12 @@ use std::error::Error;
 
 use tauri::plugin::TauriPlugin;
 use tauri::webview::PageLoadEvent;
-use tauri::{App, Manager, WebviewWindow, WebviewWindowBuilder, Wry};
+use tauri::{App, Manager, Url, WebviewWindow, WebviewWindowBuilder, Wry};
 use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_window_state::StateFlags;
 
 use crate::closing::{self, Closing};
+use crate::saving::Saving;
 
 /// What tauri.conf.json calls it when it names none.
 const MAIN: &str = "main";
@@ -60,6 +61,7 @@ pub fn remembered() -> TauriPlugin<Wry> {
 
 pub fn open(app: &mut App) -> Result<(), Box<dyn Error>> {
     app.manage(Closing::default());
+    app.manage(Saving::default());
     let mut about = app.config().app.windows[0].clone();
     // macOS 26 writes the window's title in light letters where the window's background is dark, also on a title bar that
     // is light. Without a background of our own, the letters and the bar both follow the system's look.
@@ -74,8 +76,12 @@ pub fn open(app: &mut App) -> Result<(), Box<dyn Error>> {
         .on_page_load(|window, page| {
             if page.event() == PageLoadEvent::Started {
                 window.state::<Closing>().forget();
+                window.state::<Saving>().forget();
             }
         })
+        // A link to another site opens in the browser. Here it would have the memory that threads share, and there is no
+        // way back.
+        .on_navigation(|to| is_own(to, tauri::is_dev()))
         .build()?;
     closing::watch(&window);
     // Whoever presses a notification wants to see what it is about; the page leads there.
@@ -86,10 +92,26 @@ pub fn open(app: &mut App) -> Result<(), Box<dyn Error>> {
     page::loads_again(&window)?;
     #[cfg(target_os = "macos")]
     menu::asks_before_it_quits(app)?;
-    fit(&window)?;
+    // The app is of use in any size.
+    let _ = fit(&window);
     // Not before it has the size that it was left with.
     window.show()?;
     Ok(())
+}
+
+/// Whether a page is the app's, or an empty one that it makes itself. `is_dev`: it comes from the server that
+/// `bun run dev` starts.
+fn is_own(page: &Url, is_dev: bool) -> bool {
+    match page.scheme() {
+        "tauri" | "about" | "blob" => true,
+        "http" | "https" => match page.host_str() {
+            // So Windows calls what is `tauri://localhost` elsewhere.
+            Some("tauri.localhost") => true,
+            Some("localhost") => is_dev,
+            _ => false,
+        },
+        _ => false,
+    }
 }
 
 /// It may have been left on a larger screen than there is now.
@@ -112,12 +134,15 @@ mod page {
     use std::time::{Duration, Instant};
 
     use tauri::{Manager, WebviewWindow};
+    use tauri_plugin_dialog::DialogExt;
     use webkit2gtk::WebViewExt;
 
     use crate::closing::Closing;
 
     /// A page that has ended again so soon would only go on ending.
     const TOO_SOON: Duration = Duration::from_secs(10);
+    const ENDED: &str = "The page has ended twice, perhaps because the computer has too little memory for it. Close \
+         RA-ATR and start it again. Your volumes are kept.";
 
     pub fn loads_again(window: &WebviewWindow) -> tauri::Result<()> {
         let app = window.app_handle().clone();
@@ -128,6 +153,9 @@ mod page {
                 let before = ended.replace(Some(Instant::now()));
                 if before.is_none_or(|at| at.elapsed() > TOO_SOON) {
                     web.reload();
+                } else {
+                    // The window still shows the last picture, and nothing in it answers.
+                    app.dialog().message(ENDED).show(|_| {});
                 }
             });
         })
@@ -165,5 +193,31 @@ mod menu {
             }
         });
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stays_on_the_apps_own_pages() {
+        let is_own = |page: &str, is_dev| is_own(&Url::parse(page).unwrap(), is_dev);
+        for page in [
+            "tauri://localhost/viewer",
+            "http://tauri.localhost/",
+            "about:blank",
+        ] {
+            assert!(is_own(page, false), "{page}");
+        }
+        let near = [
+            "https://tauri.localhost.example.com/",
+            "http://localhost:5173/",
+            "file:///etc/passwd",
+        ];
+        for page in near {
+            assert!(!is_own(page, false), "{page}");
+        }
+        assert!(is_own("http://localhost:5173/", true));
     }
 }

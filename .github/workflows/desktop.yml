@@ -47,12 +47,15 @@ jobs:
       - name: Build
         working-directory: frontend/app
         run: bun run desktop -- ${{ runner.os == 'macOS' && '--target universal-apple-darwin' || '' }} -- --locked
-      # The folder for models is only in the Linux app, so all of the code is looked at there.
+      # Each system has some code of its own: the folder for models on Linux, the menu on a Mac.
       - name: Format, lint and test
-        if: runner.os == 'Linux'
+        working-directory: frontend/app/src-tauri
+        shell: bash
         run: |
           rustup component add clippy rustfmt
-          make desktop-check
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- --deny warnings
+          cargo test --locked
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ra-atr-${{ runner.os }}

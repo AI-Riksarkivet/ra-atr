@@ -8,6 +8,7 @@ mod closing;
 mod memory;
 #[cfg(target_os = "linux")]
 mod models;
+mod saving;
 mod window;
 
 fn main() {
@@ -31,7 +32,10 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             closing::ask_before_closing,
-            memory::computer_memory
+            memory::computer_memory,
+            saving::save_begin,
+            saving::save_piece,
+            saving::save_end
         ])
         .setup(window::open);
     // It listens only where TAURI_WEBDRIVER_PORT is set, and on this computer only.

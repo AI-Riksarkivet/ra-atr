@@ -41,10 +41,8 @@ export async function saveFile(
 	const made = async () =>
 		new Blob([typeof bytes === 'function' ? await bytes() : bytes], { type });
 	if (isTauri()) {
-		const { save } = await dialogs();
-		const path = await save({ defaultPath: name });
+		const path = await saveOnComputer(name, made);
 		if (path === null) return false;
-		await writeTo(path, await made());
 		if (!quietly) toast.success(t('file.saved'), { description: path });
 		return true;
 	}
@@ -55,12 +53,26 @@ export async function saveFile(
 	return true;
 }
 
-async function writeTo(path: string, file: Blob): Promise<void> {
-	const { writeFile } = await files();
-	for (let at = 0; at === 0 || at < file.size; at += PIECE) {
-		const piece = await file.slice(at, at + PIECE).arrayBuffer();
-		await writeFile(path, new Uint8Array(piece), { append: at > 0 });
+/**
+ * Where it is then; null when the person gave it up. A file that is there already stays whole until this one is
+ * (src-tauri/src/saving.rs).
+ */
+async function saveOnComputer(name: string, made: () => Promise<Blob>): Promise<string | null> {
+	const begun = await invoke<[id: number, path: string] | null>('save_begin', { name });
+	if (!begun) return null;
+	const [id, path] = begun;
+	try {
+		const file = await made();
+		for (let at = 0; at < file.size; at += PIECE) {
+			const piece = await file.slice(at, at + PIECE).arrayBuffer();
+			await invoke('save_piece', piece, { headers: { file: String(id) } });
+		}
+		await invoke('save_end', { id, isWhole: true });
+	} catch (error) {
+		await invoke('save_end', { id, isWhole: false }).catch(() => {});
+		throw error;
 	}
+	return path;
 }
 
 /** Reads the file that lies there and was so large, for a `DiskFile`. */

@@ -106,8 +106,10 @@ fn read(file: &Path, asked: Option<&str>) -> io::Result<Vec<u8>> {
     };
     let (from, to) = places(asked).ok_or(ErrorKind::InvalidInput)?;
     let mut file = File::open(file)?;
+    // No more than there is: the page says both numbers.
+    let some = to.min(file.metadata()?.len()).saturating_sub(from);
     file.seek(SeekFrom::Start(from))?;
-    let mut bytes = Vec::new();
+    let mut bytes = Vec::with_capacity(usize::try_from(some).unwrap_or(0));
     file.take(to.saturating_sub(from)).read_to_end(&mut bytes)?;
     Ok(bytes)
 }

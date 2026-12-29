@@ -5,6 +5,8 @@ description = "Reads handwritten and printed documents on this computer or on a 
 license = "Apache-2.0"
 repository = "https://github.com/AI-Riksarkivet/ra-atr"
 edition = "2024"
+# What the plugins below ask for.
+rust-version = "1.94"
 publish = false
 
 [features]
@@ -16,7 +18,7 @@ tauri-build = "2.8.1"
 
 [dependencies]
 tauri = "2.13.1"
-# Where to save an export, and writing it there.
+# Where to save an export, and the files that are opened.
 tauri-plugin-dialog = "2.9.0"
 tauri-plugin-fs = "2.8.0"
 # A person in another window hears that a reading is done.

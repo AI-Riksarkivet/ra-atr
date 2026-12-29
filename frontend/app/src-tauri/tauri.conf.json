@@ -41,7 +41,8 @@
 				"font-src": "'self' data:",
 				"connect-src": "'self' ipc: http://ipc.localhost models: blob: data: https: http:",
 				"object-src": "'none'",
-				"base-uri": "'self'"
+				"base-uri": "'self'",
+				"form-action": "'none'"
 			},
 			"dangerousDisableAssetCspModification": ["style-src"]
 		}

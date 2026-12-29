@@ -141,7 +141,11 @@ class App:
             if (globalThis.askedReally) return;
             globalThis.askedReally = globalThis.fetch;
             globalThis.fetch = (asked, how) => {
-                const name = /plugin:dialog\\|(\\w+)$/.exec(decodeURIComponent(asked?.url ?? asked))?.[1];
+                const what = decodeURIComponent(asked?.url ?? asked);
+                // The app names the file itself, and takes a whole path for the person's answer when it is tried.
+                if (what.endsWith('save_begin') && 'save' in answers)
+                    return askedReally(asked, { ...how, body: JSON.stringify({ name: answers.save }) });
+                const name = /plugin:dialog\\|(\\w+)$/.exec(what)?.[1];
                 return name in answers
                     ? Promise.resolve(Response.json(answers[name], { headers: { 'Tauri-Response': 'ok' } }))
                     : askedReally(asked, how);
@@ -527,6 +531,8 @@ class Trial:
     def saves_a_file(self) -> str:
         """As the export window offers it: a Word file."""
         saved = self._save("Sparat åäö.docx")
+        if left := list(FOLDER.glob("*.ra-atr-saving")):
+            raise Failed(f"{left[0].name} was left beside it")
         with zipfile.ZipFile(saved) as parts:
             text = "\n".join(ElementTree.fromstring(parts.read("word/document.xml")).itertext())
         if FROM_THE_SERVER[1] not in text:

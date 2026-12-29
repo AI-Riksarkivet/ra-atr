@@ -13,7 +13,9 @@ const computer = vi.hoisted(() => ({
 	/** The files that are not there any more. */
 	gone: new Set<string>(),
 	/** What was written, in its pieces. */
-	written: [] as { path: string; size: number; append?: boolean }[],
+	written: [] as (number | string)[],
+	/** The disk is full. */
+	isFull: false,
 	place: '/hem/ny.txt' as string | null,
 	/** What it was asked to let the person choose from, and what they chose. */
 	asked: [] as object[],
@@ -38,8 +40,20 @@ vi.mock('@ui-kit/core/toast', () => ({
 }));
 vi.mock('@tauri-apps/api/core', () => ({
 	isTauri: () => computer.isApp,
-	invoke: async (_: string, { on }: { on: boolean }) => {
-		computer.waits = on;
+	invoke: async (
+		command: string,
+		given: ArrayBuffer | { on?: boolean; isWhole?: boolean },
+		options?: { headers: { file: string } },
+	) => {
+		if (command === 'save_begin') return computer.place && [7, computer.place];
+		if (command === 'save_piece') {
+			if (computer.isFull) throw 'no space left';
+			expect(options).toEqual({ headers: { file: '7' } });
+			return void computer.written.push((given as ArrayBuffer).byteLength);
+		}
+		const { on, isWhole } = given as { on?: boolean; isWhole?: boolean };
+		if (command === 'save_end') return void computer.written.push(isWhole ? 'whole' : 'given up');
+		computer.waits = !!on;
 		computer.answers.push(on ? 'waits' : 'goes');
 	},
 }));
@@ -88,8 +102,6 @@ vi.mock('@tauri-apps/plugin-fs', () => {
 				close: async () => void computer.read.push('close'),
 			};
 		},
-		writeFile: async (path: string, bytes: Uint8Array, options?: { append?: boolean }) =>
-			void computer.written.push({ path, size: bytes.length, ...options }),
 	};
 });
 vi.mock('@tauri-apps/plugin-dialog', () => ({
@@ -97,7 +109,6 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({
 		computer.asked.push(options);
 		return computer.chosen;
 	},
-	save: async () => computer.place,
 }));
 vi.mock('@tauri-apps/api/webview', () => ({
 	getCurrentWebview: () => ({
@@ -122,6 +133,7 @@ beforeEach(() => {
 	Object.assign(computer, { isApp: true, read: [], written: [], stopped: 0, place: '/hem/ny.txt' });
 	Object.assign(computer, { said: [], asked: [], chosen: null, waits: false, answers: [] });
 	computer.sized = [];
+	computer.isFull = false;
 	computer.large.clear();
 	computer.gone.clear();
 	disk.clear();
@@ -397,16 +409,22 @@ describe('in the desktop app', () => {
 		const { saveFile } = await import('./computer.ts');
 		const bytes = async () => new Blob([new Uint8Array(2 ** 24 + 5)]);
 		expect(await saveFile({ name: 'ny.txt', type: 'text/plain', bytes })).toBe(true);
-		expect(computer.written).toEqual([
-			{ path: '/hem/ny.txt', size: 2 ** 24, append: false },
-			{ path: '/hem/ny.txt', size: 5, append: true },
-		]);
+		expect(computer.written).toEqual([2 ** 24, 5, 'whole']);
+	});
+
+	it('gives a file up that cannot be written, and says why', async () => {
+		computer.isFull = true;
+		const { saveFile } = await import('./computer.ts');
+		const file = { name: 'ny.txt', type: 'text/plain', bytes: new Uint8Array(1) };
+		await expect(saveFile(file)).rejects.toBe('no space left');
+		expect(computer.written).toEqual(['given up']);
+		expect(computer.said).toEqual([]);
 	});
 
 	it('writes a file with nothing in it too', async () => {
 		const { saveFile } = await import('./computer.ts');
 		await saveFile({ name: 'ny.txt', type: 'text/plain', bytes: new Uint8Array() });
-		expect(computer.written).toEqual([{ path: '/hem/ny.txt', size: 0, append: false }]);
+		expect(computer.written).toEqual(['whole']);
 	});
 
 	it('says where the file is, unless somebody else does', async () => {
