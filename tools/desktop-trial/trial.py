@@ -304,6 +304,14 @@ TOO_WIDE = """return [...document.querySelectorAll('[role=toolbar]')]
     .filter((row) => row.scrollWidth > row.clientWidth)
     .map((row) => row.getAttribute('aria-label'));"""
 
+# How much room a scroll bar has beside what it scrolls. None where it lies over it.
+ROOM_OF_A_BAR = """const box = document.createElement('div');
+box.style.cssText = 'position: fixed; width: 100px; height: 100px; overflow-y: scroll';
+document.body.append(box);
+const room = box.offsetWidth - box.clientWidth;
+box.remove();
+return room;"""
+
 # How high the lines of each region are, and the box round them, which has to follow: with the list of lines as narrow as
 # can be, where many of them break, and then as wide as can be.
 HEIGHTS = """const divider = document.querySelector('[data-divider=after]');
@@ -411,6 +419,9 @@ class Trial:
         # A scroll bar in a row of buttons lies over their lower half and takes the presses.
         if wide := self.app.js(TOO_WIDE):
             raise Failed(f"the buttons of {' and '.join(wide)} do not fit into their row")
+        # Beside the text it would do the same to the menus of the regions. On a Mac it is there only while one scrolls.
+        if sys.platform != "darwin" and not self.app.js(ROOM_OF_A_BAR):
+            raise Failed("scroll bars lie over the buttons at the edge of what is scrolled")
         colours = self._colours()
         # On this page the lines are long enough to break.
         self.app.click("[data-scan] a[href*='page=2']")

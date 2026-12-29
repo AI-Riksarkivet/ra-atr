@@ -13,10 +13,13 @@ mod window;
 fn main() {
     // WebKitGTK leaves out the memory that threads share, without which a model computes on one core. It is left out
     // for the sake of pages that lie beside strangers' pages; in this window there are only the app's own.
+    // It also lays its scroll bars over what is scrolled, where they take the presses that are for a button at the
+    // edge. With this they have room of their own, as in a browser.
     // SAFETY: the program has just begun, so that no other thread can be reading the environment.
     #[cfg(target_os = "linux")]
     unsafe {
         std::env::set_var("JSC_useSharedArrayBuffer", "1");
+        std::env::set_var("GTK_OVERLAY_SCROLLING", "0");
     }
     let app = tauri::Builder::default()
         // First, so that a second copy ends before it has opened anything that is the first one's.

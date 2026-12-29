@@ -57,7 +57,9 @@ A browser with WebGPU reads far faster there than the desktop app.
 
 WebKitGTK leaves out the memory that threads share, for the sake of pages that lie beside strangers' pages. Models would
 compute on one core, and the page above took Swemotron-HTR 351 seconds. In this window there are only the app's own pages,
-so it turns that memory on (`JSC_useSharedArrayBuffer`, in `frontend/app/src-tauri/src/main.rs`).
+so it turns that memory on (`JSC_useSharedArrayBuffer`, in `frontend/app/src-tauri/src/main.rs`). In the same place it turns
+off the scroll bars that lie over what they scroll (`GTK_OVERLAY_SCROLLING`): they took the presses that were for the
+buttons at the edge.
 
 A folder may be larger than the computer's memory: the app reads its files one after the other while it copies them.
 3,000 scans (2.1 GB) were open after 5 seconds and copied after 42, and the app took 1.8 GB of memory at most. 12,000
