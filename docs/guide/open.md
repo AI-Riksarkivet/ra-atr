@@ -18,10 +18,13 @@ Pages come into ra-atr in five ways:
 The start page. The volume that you were in last comes first
 ///
 
-What you open together is a *volume*, and a PDF or TIFF of several pages is one by itself. The start page shows all
-volumes. **Go on where you were** opens the page that you had open last, and a volume's name leads to all of its pages. The
-path at the top brings you back to the start page from anywhere. A damaged picture among the others keeps its place and its
-number, and its page says that it cannot be shown.
+What you open together is a *volume*, and a PDF or TIFF of several pages is one by itself. It is called as its folder is,
+or as its files are: `Letters 01.jpg` to `Letters 12.jpg` become `Letters 01–12`. **Rename** in the menu beside its name
+gives it another one. A damaged picture among the others keeps its place and its number, and its page says that it cannot
+be shown.
+
+The start page shows all volumes. **Go on where you were** opens the page that you had open last, and a volume's name leads
+to all of its pages. The path at the top brings you back to the start page from anywhere.
 
 ## How long a volume is kept
 

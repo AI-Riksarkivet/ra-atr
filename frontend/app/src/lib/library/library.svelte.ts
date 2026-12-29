@@ -55,6 +55,7 @@ import { plain } from './plain.ts';
 import { Shelf, type KeptPage, type KeptScan, type KeptVolume } from './shelf.ts';
 import { isOn, versionOf } from './versions.ts';
 import type { SavedScan, SavedText, SavedVolume } from './volume-file.ts';
+import { volumeName } from './volume-name.ts';
 
 export interface Volume extends Omit<KeptVolume, 'pages'> {
 	/** Those of an opening that was cut follow each other, the left one first. */
@@ -396,7 +397,10 @@ class Library {
 	}
 
 	/** Open files from this computer as one volume. A picture that cannot be shown becomes a page that says so. */
-	addFiles(opened: readonly OpenedFile[], title = nameOf(opened)): Volume {
+	addFiles(
+		opened: readonly OpenedFile[],
+		title = volumeName(opened.map(({ file }) => file.name)),
+	): Volume {
 		const id = this.#newId();
 		const files = new Map<number, AnyFile>();
 		const documents: NonNullable<Volume['documents']> = [];
@@ -1320,10 +1324,6 @@ class Library {
 		this.keeps = this.#shelf !== null && this.#unkept.size === 0;
 	}
 }
-
-/** `sida 1.jpg`, or `sida 1.jpg + 11`. */
-const nameOf = ([{ file }, ...others]: readonly OpenedFile[]): string =>
-	others.length === 0 ? file.name : `${file.name} + ${others.length}`;
 
 /** What a page of the file is called: `brev-07.jpg`, as programs name them that make pictures of a PDF. */
 const nameIn = ({ name }: AnyFile, page: number, pages: number): string =>
