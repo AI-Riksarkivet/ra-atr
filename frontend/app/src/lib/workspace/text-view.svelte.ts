@@ -120,6 +120,8 @@ export class TextView {
 	#release: ReturnType<typeof setTimeout> | undefined;
 	/** While a part of the text is shown its blocks are folded apart from how they are kept. */
 	#folded = $state.raw<{ by: string; ids: ReadonlySet<string> }>({ by: '', ids: new Set() });
+	/** Goes up with each change that ends where something is chosen: that is to be shown, though it was chosen before. */
+	changes = $state(0);
 
 	constructor(page: ImageDocument, focus: PageFocus, query = '') {
 		this.page = page;
@@ -635,17 +637,25 @@ export class TextView {
 		const cell = saidInCells(now).findIndex((said, i) => said !== had[i]);
 		// None of them, where the whole row was found right: the person stays in the column that they were in.
 		return cell < 0
-			? this.goTo({ group: where.group, line: now.id })
+			? this.#show(this.goTo({ group: where.group, line: now.id }))
 			: this.#chooseWhere({ ...where, cell });
+	}
+
+	/** Have it shown, though it was chosen before. */
+	#show(chosen: PageTarget): PageTarget {
+		this.changes++;
+		return chosen;
 	}
 
 	/** Choose what was changed. */
 	#chooseWhere({ group, line, cell }: Changed): PageTarget {
-		return this.choose({
-			group,
-			line,
-			cell: line === null || cell === undefined ? null : { line, cell },
-		});
+		return this.#show(
+			this.choose({
+				group,
+				line,
+				cell: line === null || cell === undefined ? null : { line, cell },
+			}),
+		);
 	}
 
 	/** The table that a cell is chosen in, and what a change of it begins with: the cells of its rows. */

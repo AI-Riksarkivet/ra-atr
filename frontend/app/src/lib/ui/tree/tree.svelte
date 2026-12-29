@@ -147,23 +147,34 @@
 		event.preventDefault();
 	}
 
+	/** Bring a row into view, a folder with its rows if the keyboard is not in the tree. */
+	function show(element: HTMLElement, folder: boolean): void {
+		const branch = element.parentElement!;
+		// A folder's row that is stuck to the top is in view though its place in the list is not.
+		const stuck = element.getBoundingClientRect().top > branch.getBoundingClientRect().top + 1;
+		if (stuck) bringIntoView(branch, 'start');
+		else bringIntoView(folder && !root?.contains(document.activeElement) ? branch : element);
+	}
+
+	/** Bring a row into view that was chosen before: it was changed, or has another place now. */
+	export function showRow(id: string): void {
+		const row = rows.find((row) => row.id === id);
+		const element = rowElement(id);
+		if (row && element) show(element, row.isFolder);
+	}
+
 	/**
-	 * A row that is chosen comes into view, a folder with its rows if it was not chosen here; and it takes the keyboard
-	 * with it when that is on another row, or in it. Only at that moment: what it reads must not have it done again when
-	 * the keyboard goes on to another row, as with the press of a mouse that is about to choose that one.
+	 * A row that is chosen comes into view; and it takes the keyboard with it when that is on another row, or in it. Only
+	 * at that moment: what it reads must not have it done again when the keyboard goes on to another row, as with the press
+	 * of a mouse that is about to choose that one.
 	 */
 	const chosen =
 		(id: string, folder: boolean): Attachment<HTMLElement> =>
 		(element) =>
 			untrack(() => {
-				const branch = element.parentElement!;
 				const holder = document.activeElement;
-				const isHere = !!root?.contains(holder);
-				// A folder's row that is stuck to the top is in view though its place in the list is not.
-				const stuck = element.getBoundingClientRect().top > branch.getBoundingClientRect().top + 1;
-				if (stuck) bringIntoView(branch, 'start');
-				else bringIntoView(folder && !isHere ? branch : element);
-				if (isHere && !element.contains(holder)) focusRow(id);
+				show(element, folder);
+				if (root?.contains(holder) && !element.contains(holder)) focusRow(id);
 			});
 </script>
 

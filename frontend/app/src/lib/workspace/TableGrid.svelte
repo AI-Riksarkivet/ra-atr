@@ -181,6 +181,13 @@
 	}
 
 	const comeIntoView = (cell: Element): void => bringIntoView(cell);
+	const chosenElement = (): HTMLElement | null =>
+		chosen && document.getElementById(idOf(rows[chosen.row].id, chosen.cell));
+	$effect(() => {
+		// What was changed can have been chosen before.
+		const cell = view.changes > 0 && untrack(chosenElement);
+		if (cell) comeIntoView(cell);
+	});
 
 	/** The text of the chosen cell, to be pasted elsewhere. Says whether there is one: a field copies for itself. */
 	function copy(e: ClipboardEvent): boolean {
@@ -205,8 +212,8 @@
 		if (!isByKey && (isField(e.target) || !grid.contains(e.target as Node))) return;
 		e.preventDefault();
 		if (!isByKey && press(e)) onmenu(new DOMRect(e.clientX, e.clientY));
-		else if (chosen) {
-			const cell = document.getElementById(idOf(rows[chosen.row].id, chosen.cell));
+		else {
+			const cell = chosenElement();
 			if (!cell) return;
 			comeIntoView(cell);
 			onmenu(cell.getBoundingClientRect());

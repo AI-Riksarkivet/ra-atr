@@ -344,6 +344,17 @@ describe('the step from a block', () => {
 	});
 });
 
+it('has what was changed shown each time, though it was chosen before', () => {
+	const chosen = view.choose({ group: 'text', line: 3 });
+	edits.write(page, page.lines[2], 'den hustrun som den');
+	expect(view.changes).toBe(0);
+	expect(view.goBack('undo')).toEqual(chosen);
+	expect(view.goBack('redo')).toEqual(chosen);
+	expect(view.changes).toBe(2);
+	expect(view.goBack('redo')).toBeNull();
+	expect(view.changes).toBe(2);
+});
+
 describe('a table', () => {
 	const at = (line: number, cell: number) => ({ line, cell });
 	/** What is chosen: the line, its cell, its word. */

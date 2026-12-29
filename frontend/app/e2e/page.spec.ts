@@ -279,6 +279,21 @@ test('a line is written at the end of a region, from its menu', async ({ page })
 	await expect(lines(page).last()).toContainText('Eder tillgifne');
 });
 
+test('a correction that is undone comes into view, wherever the text has been moved to', async ({
+	page,
+}) => {
+	await openExample(page, 2);
+	await lines(page).nth(1).dblclick();
+	await page.keyboard.type(' ');
+	await page.keyboard.press('Enter');
+	await lines(page)
+		.last()
+		.evaluate((line) => line.scrollIntoView());
+	await expect(lines(page).nth(1)).not.toBeInViewport();
+	await page.keyboard.press('Control+z');
+	await expect(lines(page).nth(1)).toBeInViewport();
+});
+
 test('a correction is undone and done again', async ({ page }) => {
 	await openExample(page, 1);
 	await lines(page).nth(2).getByText('Hå', { exact: true }).dblclick();

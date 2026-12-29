@@ -65,6 +65,8 @@
 	/** The line that was pressed in the list: it is where the person looks. */
 	let pressed: string | null = null;
 	$effect(() => {
+		// What was changed can have been chosen before.
+		void view.changes;
 		// While the mouse is pressed nothing moves under it.
 		if (view.held) return;
 		const row = view.chosenPair && list?.querySelector(`[data-pair="${view.chosenPair}"]`);

@@ -248,6 +248,18 @@
 		if (chosen) bringIntoView(chosen);
 	});
 
+	$effect(() => {
+		if (view.changes === 0) return;
+		untrack(() => {
+			const { chosenGroup, chosenLine } = focus;
+			if (tree) return selected && tree.showRow(selected);
+			const part =
+				chosenLine === null ? `[data-block="${chosenGroup}"]` : `[data-line="${chosenLine}"]`;
+			const element = list?.querySelector(part);
+			if (element) bringIntoView(element);
+		});
+	});
+
 	/** The line that is being corrected, and what the person came to it from, where they go back to then. */
 	let corrected: { of: TextView; line: number; from: HTMLElement | null } | null = null;
 	$effect(() => {
