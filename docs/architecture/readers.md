@@ -158,6 +158,12 @@ comes of it.
 - **A region replaces the lines that stand in it** (`engine/regions.ts`). Where no word has a place, as from some servers, the
   region goes as a whole, and the person is asked first.
 - **A model that does not say where it reads** gives a region without a rectangle, and the page says so.
+- **A note in the margin is told by where it stands** (`marginNotes` in `margin.ts` of `@ra-atr/document`), without a model,
+  once a reading has ended and whichever engine read. It is text that is narrow and short beside a broad column, has nothing
+  at its other side, and has words in it. Everything is measured against the page, not the scan. Where the rule cannot be
+  sure, it says nothing: beside a table, with two columns, and on a page wider than high that is not half of an opening. Only
+  regions that were read just now are looked at, and never one whose kind a person has said. A page reader's order stays; where
+  the order comes from the places alone (`readingOrder`), the note goes before the paragraph that it stands beside.
 - A reading that hits the length limit or breaks off is marked incomplete, and one that a person stopped is marked stopped.
 
 ## The line models

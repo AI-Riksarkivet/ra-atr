@@ -2188,6 +2188,73 @@ describe('what a person does to a page that waits to be read, or is read', () =>
 	);
 });
 
+describe('a note in the margin', () => {
+	const text = { ...BLOCK, box: [0.1, 0.1, 0.8, 0.9], lines: ['the text'] } satisfies Block;
+	const note = { ...BLOCK, box: [0.82, 0.3, 0.98, 0.4], lines: ['Olof Persson'] } satisfies Block;
+	const kinds = (page: ImageDocument) =>
+		page.groups.map(({ blockClass, name }) => [blockClass, name]);
+	/** Have the page reader find both on the page, or what is given. */
+	const find = (blocks: readonly Block[] = [text, note], status: PageRead['status'] = 'done') =>
+		vi.spyOn(engine.blocks, 'readDocument').mockImplementation(async (id) => {
+			const page = library.page(id)!;
+			const [{ rect, whole, replaces }] = rereadPlan(page, size);
+			const made = beginRead(page, rect, whole, replaces, { model: 'model' });
+			applyBlocks(page, made.id, blocks);
+			finishRead(page, made.id, { status });
+		});
+
+	it('is called so when the page has been read, in the order of the model', async () => {
+		const [page] = pages;
+		find([note, text]);
+		await read([page]);
+		expect(kinds(page)).toEqual([
+			['Marginalia', 'Marginalia 1'],
+			['Text', 'Text 2'],
+		]);
+		expect(page.groups[0].kindByHand).toBeUndefined();
+	});
+
+	it('is what a person says it is from then on, though the page beside it is read', async () => {
+		const [page] = pages;
+		find();
+		await read([page]);
+		edits.setKind(page, page.groups[1], 'Text');
+		answers.set(page.id, ['something else']);
+		reading.readRegion(page, { x: 100, y: 920, w: 600, h: 60 });
+		await vi.waitUntil(() => !reading.busy);
+		expect(page.groups).toHaveLength(3);
+		const said = page.groups.find(({ id }) => id === 'group-2');
+		expect(said).toMatchObject({ blockClass: 'Text', kindByHand: true });
+	});
+
+	it('is called so when it is read alone, and what stood on the page is left as it was', async () => {
+		const [page] = pages;
+		find();
+		await read([page]);
+		// As a page has it that was read before the app knew of notes.
+		Object.assign(page.groups[1], { blockClass: 'Text', name: 'Text 2' });
+		answers.set(page.id, ['Anders Olsson']);
+		reading.readRegion(page, { x: 820, y: 600, w: 160, h: 80 });
+		await vi.waitUntil(() => !reading.busy);
+		const kindOf = (words: string) => {
+			const line = page.lines.find((line) => line.text === words)!;
+			return page.groups.find(({ lineIds }) => lineIds.includes(line.id))!.blockClass;
+		};
+		expect([kindOf('Olof Persson'), kindOf('Anders Olsson')]).toEqual(['Text', 'Marginalia']);
+	});
+
+	it('goes with the text of its reading when that is taken back', async () => {
+		const [page] = pages;
+		find([text]);
+		await read([page]);
+		find();
+		await read([page]);
+		expect(page.groups.map(({ blockClass }) => blockClass)).toEqual(['Text', 'Marginalia']);
+		edits.undo(page);
+		expect(page.groups.map(({ blockClass }) => blockClass)).toEqual(['Text']);
+	});
+});
+
 describe('the line models', () => {
 	const { lines } = engine;
 	const rect = { x: 0, y: 0, w: 100, h: 100 };
@@ -2214,6 +2281,30 @@ describe('the line models', () => {
 		const regions = [0, 200].map((y) => ({ ...rect, y, label: 'Text', confidence: 1 }));
 		lines.onLayoutDetected(which[0].id, regions);
 	}
+
+	it('have a note in the margin called so, and read before the paragraph beside it', async () => {
+		const [page] = pages;
+		reading.readPages([page]);
+		await vi.waitUntil(() => lines.run.mock.calls.length > 0);
+		const region = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
+		const regions = [
+			region(100, 50, 680, 400),
+			region(100, 480, 680, 400),
+			region(800, 500, 180, 90),
+		].map((rect) => ({ ...rect, label: 'text_region', confidence: 0.93 }));
+		lines.onLayoutDetected(page.id, regions);
+		for (const [i, text] of ['first', 'second', 'Olof Persson'].entries()) {
+			const [id] = lines.onRegionDetected(page.id, `region-${i + 1}`, 0, found);
+			lines.onLineComplete(page.id, id, { text, confidence: 0.9 });
+		}
+		finish();
+		await idle();
+		expect(page.groups.map(({ blockClass, name }) => [blockClass, name])).toEqual([
+			[undefined, 'text_region (93%)'],
+			['Marginalia', 'Marginalia 3'],
+			[undefined, 'text_region (93%)'],
+		]);
+	});
 
 	it('leave a region that is removed while they are at its page', async () => {
 		const [page, other] = pages;

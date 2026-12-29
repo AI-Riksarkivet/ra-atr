@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { Size } from '@ra-atr/document';
+import { marginNotes, type Size } from '@ra-atr/document';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ImageDocument } from '#lib/types.ts';
 import { EXAMPLES, EXAMPLES_ID, readingIn } from './examples.ts';
@@ -45,6 +45,16 @@ it.each(EXAMPLES.map(({ name }) => name))(
 		expect(asScan(JSON.parse(saved))).toEqual(scan);
 	},
 );
+
+it('have one note in a margin, and nothing else is taken for one', () => {
+	const found = EXAMPLES.flatMap(({ name }) => {
+		const { right, ...left } = readingIn(fileOf(`examples/${name}.json`));
+		return [left, ...(right ? [right] : [])].flatMap((page) =>
+			marginNotes(page as ImageDocument).map(({ rect }) => [name, page.part?.side, rect]),
+		);
+	});
+	expect(found).toEqual([['police-reports-1874', 'right', { x: 1223, y: 1046, w: 331, h: 323 }]]);
+});
 
 describe('what is told of them (static/examples/examples.json)', () => {
 	const each = EXAMPLES.map((example) => [example.name, example] as const);

@@ -9,14 +9,17 @@ import {
 	isSamePart,
 	isWorkedOn,
 	isTable,
+	marginNotes,
 	pageRect,
 	readingOrder,
 	scanRect,
+	withNotesInPlace,
 	type Looked,
 	type Part,
 } from '@ra-atr/document';
 import { readWords, type FoundLine, type ProtocolReader } from '@ra-atr/reading';
 import { amountOf } from '#lib/amounts.ts';
+import { hasOwnName } from '#lib/block-names.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { freezeLists, putBack, type Content } from '#lib/library/content.ts';
 import { edits } from '#lib/library/edits.svelte.ts';
@@ -24,7 +27,13 @@ import { library, type Volume } from '#lib/library/library.svelte.ts';
 import { OfPages } from '#lib/library/of-pages.svelte.ts';
 import { frozen } from '#lib/library/plain.ts';
 import { note } from '#lib/log/note.ts';
-import { addGroup, clearFailedReads, removeGroups, rereadPlan } from '#lib/reader-document.ts';
+import {
+	addGroup,
+	clearFailedReads,
+	readerName,
+	removeGroups,
+	rereadPlan,
+} from '#lib/reader-document.ts';
 import { scans } from '#lib/scans/scans.svelte.ts';
 import type {
 	BBox,
@@ -725,7 +734,7 @@ class Reading {
 		if (setback) {
 			putBack(page, former);
 			this.#setbacks.set(page, setback);
-		}
+		} else nameNotes(page, former, lineCounter);
 		const [isBack, isWhole] = [!!setback, !rect];
 		const isFirst = former.groups.length === 0;
 		if (!isBack && page.groups.length > 0 && (isWhole || isFirst)) page.made = { at: Date.now() };
@@ -1026,6 +1035,30 @@ const UNREAD = {
 /** The regions of the page, where all its text was read in lines: they are read again as they are, with their names. */
 const regionsOf = ({ groups }: ImageDocument): LineGroup[] =>
 	groups.every(({ rect, reader }) => rect && !reader) ? [...groups] : [];
+
+/**
+ * Call the notes in the page's margin so, of the regions that were read just now: those with lines from `since` on. No
+ * other region changes, for a person has seen what the others are.
+ */
+function nameNotes(page: ImageDocument, former: Content, since: number): void {
+	const notes = marginNotes(page).filter(
+		(group) =>
+			group.lineIds.some((id) => id >= since) &&
+			// A server that has a word of its own for the region knows what it is.
+			(group.blockClass || !hasOwnName(group)),
+	);
+	for (const group of notes) {
+		if (!hasOwnName(group)) group.name = readerName('Marginalia', group.id);
+		group.blockClass = 'Marginalia';
+	}
+	// A page reader says itself in what order its regions are read. The others' are in that of their places, but for those
+	// that were there before, which a person may have moved.
+	const isInOrder = !engine.served && engine.gives === 'blocks';
+	if (isInOrder || edits.changedWhileRead(page)) return;
+	const known = new Set(former.groups.map(({ id }) => id));
+	const added = notes.filter(({ id }) => !known.has(id));
+	if (added.length > 0) page.groups = withNotesInPlace(page.groups, added);
+}
 
 /** Its reading broke off, and a person has stopped it before it was tried again: that is no failure of the page. */
 function endStopped(page: ImageDocument): void {
