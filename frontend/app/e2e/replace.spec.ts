@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, lines, openExample, openFiles, scan, test } from './fixtures.ts';
+import { expect, lines, openExample, openFiles, scan, test, turn } from './fixtures.ts';
 
 const gallerySearch = (page: Page) => page.getByRole('searchbox', { name: 'Page number or word' });
 const replaceWindow = (page: Page) => page.getByRole('region', { name: /^Replace in / });
@@ -158,12 +158,11 @@ test('it goes by the filter that the word was searched with, which can be change
 	await back(page).click();
 
 	await page.locator('[data-gallery] [data-action=filter]').click();
-	await page.locator(`[data-gallery-filter] [data-kind="${kind}"]`).click();
+	await turn(page, 'kinds', kind);
 	await page.getByRole('button', { name: 'Replace…' }).click();
-	const asked = page.locator(`[data-find-filter] [data-kind="${kind}"]`);
-	await expect(asked).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.locator('[data-find-filter] [data-many=kinds]')).toHaveText(/Marginal note/);
 	await expect.poll(() => places(page).count()).toBeLessThan(all);
-	await asked.click();
+	await turn(page, 'kinds', kind);
 	await expect(places(page)).toHaveCount(all);
 });
 
@@ -173,15 +172,11 @@ test('on a page it takes only the lines that the filter shows, until that is let
 	await openExample(page, 4);
 	await page.getByRole('searchbox', { name: 'Search the page' }).fill('och');
 	await page.locator('[data-action=filter]').click();
-	await page
-		.locator('[data-text-filter]')
-		.getByRole('button', { name: /^Unsure/ })
-		.click();
+	await turn(page, 'states', 'unsure');
 	await page.locator('[data-action=replace-open]').first().click();
-	const unsure = page.locator('[data-find-filter]').getByRole('button', { name: /^Unsure/ });
-	await expect(unsure).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.locator('[data-find-filter] [data-many=states]')).toHaveText(/Unsure/);
 	const some = await places(page).count();
-	await unsure.click();
+	await turn(page, 'states', 'unsure');
 	await expect.poll(() => places(page).count()).toBeGreaterThan(some);
 });
 
@@ -242,10 +237,7 @@ test('on the search page a word is replaced in one volume, which clearing the fi
 	await page.getByRole('searchbox', { name: 'Search in all volumes' }).fill('zink');
 	await page.locator('[data-action=replace-open]').click();
 	await expect(places(page)).toHaveCount(7);
-	await page
-		.locator('[data-find-filter]')
-		.getByRole('button', { name: /^Unsure/ })
-		.click();
+	await turn(page, 'states', 'unsure');
 	await page.locator('[data-action=filter-clear]').click();
 	await expect(places(page)).toHaveCount(7);
 	await back(page).click();
@@ -303,11 +295,10 @@ test('only what the filter shows is replaced, and the rest is selected again wit
 	await page.locator('[data-action=replace-open]').click();
 	await page.locator('[data-replace-by]').fill('koppar');
 	await expect(page.locator('[data-action=replace]')).toHaveText('Replace 3 selected');
-	const unsure = page.locator('[data-find-filter]').getByRole('button', { name: /^Unsure/ });
-	await unsure.click();
+	await turn(page, 'states', 'unsure');
 	await page.locator('[data-action=replace]').filter({ hasText: 'Replace 2 selected' }).click();
 	await expect(places(page)).toHaveCount(0);
-	await unsure.click();
+	await turn(page, 'states', 'unsure');
 	await expect(places(page)).toHaveCount(5);
 	await expect(page.locator('[data-action=replace]')).toHaveText('Replace 1 selected');
 });

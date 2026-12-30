@@ -13,6 +13,8 @@ class GalleryState {
 	ranges = $state.raw<Measures<Range>>({ certainty: OPEN, length: OPEN });
 	/** And by the kinds of block that are on them, any of these. */
 	kinds = $state.raw<readonly string[]>([]);
+	/** And by what is named on them, any of these kinds of tag. */
+	tags = $state.raw<readonly string[]>([]);
 	filterOpen = $state(false);
 	/** What is done with the tags of many pages stands open. */
 	tagsOpen = $state(false);
@@ -57,6 +59,7 @@ class GalleryState {
 	clearFilter(): void {
 		this.ranges = { certainty: OPEN, length: OPEN };
 		this.kinds = [];
+		this.tags = [];
 	}
 
 	/** Shows all of the pages again. */

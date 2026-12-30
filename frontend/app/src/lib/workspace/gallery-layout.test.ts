@@ -6,7 +6,7 @@ const rem = 16;
 const VIEW: View = { width: 1440, height: 770, rem };
 const PHONE: View = { width: 360, height: 560, rem };
 /** What a large volume of openings without names asks for. */
-const PLAIN = { columns: null, shape: 1.25, scans: 100, named: false, finds: false };
+const PLAIN = { columns: null, shape: 1.25, scans: 100, named: false, tagged: false, finds: false };
 
 describe('the columns to choose from', () => {
 	it('are those that fit the view, and one always', () => {
@@ -120,9 +120,10 @@ describe('the layout', () => {
 
 	it('has room beneath the pictures for what stands there', () => {
 		const rows = (more: object) => layoutOf(VIEW, { ...PLAIN, ...more }).rows.slice(1);
-		expect(rows({})).toEqual([37, 0, 0]);
-		expect(rows({ named: true })).toEqual([37, 24, 0]);
-		expect(rows({ finds: true })).toEqual([37, 0, 60]);
+		expect(rows({})).toEqual([37, 0, 0, 0]);
+		expect(rows({ named: true })).toEqual([37, 24, 0, 0]);
+		expect(rows({ tagged: true })).toEqual([37, 0, 24, 0]);
+		expect(rows({ finds: true })).toEqual([37, 0, 0, 60]);
 		const { rows: all, height } = layoutOf(VIEW, { ...PLAIN, named: true, finds: true });
 		expect(height).toBe(all.reduce((a, b) => a + b));
 	});

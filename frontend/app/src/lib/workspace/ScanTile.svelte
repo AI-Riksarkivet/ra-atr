@@ -62,6 +62,7 @@
 		share={shares[i]}
 		{high}
 		certainty={each.result === 'checked' ? null : each.certainty}
+		tags={each.tags}
 		{finds}
 		found={query ? foundLines(page, each.text.finds(query)) : []}
 		{query}

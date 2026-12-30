@@ -138,3 +138,18 @@ export async function saveAs(
 	const file = await download;
 	return { name: file.suggestedFilename(), content: await readFile(await file.path()) };
 }
+
+/** One of the choices in a list with ticks, by the names in the app: the list is open afterwards. */
+export async function openMany(page: Page, menu: string, value: string): Promise<Locator> {
+	const choice = page.locator(`[data-choices] [data-choice="${value}"]`);
+	if (!(await choice.isVisible())) await page.locator(`[data-many="${menu}"]:visible`).click();
+	await expect(choice).toBeVisible();
+	return choice;
+}
+
+/** Ticks one of the choices in such a list, or takes the tick away, and closes the list. */
+export async function turn(page: Page, menu: string, value: string): Promise<void> {
+	await (await openMany(page, menu, value)).click();
+	await page.keyboard.press('Escape');
+	await expect(page.locator('[data-choices]')).toHaveCount(0);
+}

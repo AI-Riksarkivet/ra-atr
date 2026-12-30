@@ -13,9 +13,10 @@ const USUAL = { high: 12.5, narrowest: 9.5, widest: 16 } as const;
 /** A picture is no higher than the view, which may be lower than that. */
 const LOWEST_VIEW = 8;
 const CAPTION = 2.25;
-/** The scan's name, and the lines that were found. */
+/** The scan's name, the lines that were found, and what the page names. */
 const NAME = 1.5;
 const FINDS = 3.75;
+const TAGS = 1.5;
 
 /** On each side of a tile, in pixels. */
 const BORDER = 1;
@@ -31,9 +32,9 @@ export interface Layout {
 	width: number;
 	/** The room that each scan's picture has. */
 	picture: Size;
-	/** How high a tile is, and what is in it: the picture, the caption, the scan's name and what was found. */
+	/** How high a tile is, and what is in it: the picture, the caption, the scan's name, what it names and what was found. */
 	height: number;
-	rows: [picture: number, caption: number, name: number, finds: number];
+	rows: [picture: number, caption: number, name: number, tags: number, finds: number];
 }
 
 /** The numbers of columns that fit into the view. */
@@ -56,6 +57,8 @@ interface Asked {
 	scans: number;
 	/** They have names. */
 	named: boolean;
+	/** Some of them name somebody or something. */
+	tagged: boolean;
 	/** Something was found in their text. */
 	finds: boolean;
 }
@@ -95,19 +98,22 @@ function byThemselves(view: View, { shape, scans }: Asked, beneath: number) {
 }
 
 export function layoutOf(view: View, asked: Asked): Layout {
-	const { columns, shape, named, finds } = asked;
-	const [caption, name, lines] = [CAPTION, named ? NAME : 0, finds ? FINDS : 0].map(
-		(high) => high * view.rem,
-	);
-	// What a search has found makes the tiles higher, and changes nothing else.
+	const { columns, shape, named, tagged, finds } = asked;
+	const [caption, name, tags, lines] = [
+		CAPTION,
+		named ? NAME : 0,
+		tagged ? TAGS : 0,
+		finds ? FINDS : 0,
+	].map((high) => high * view.rem);
+	// What the pages name and what a search has found makes the tiles higher, and changes nothing else.
 	const { columns: n, highest } =
 		columns === null
 			? byThemselves(view, asked, caption + name)
 			: { columns: Math.min(columns, choicesFor(view).at(-1)!), highest: Infinity };
-	const one = highestIn(view, 1, caption + name + lines);
+	const one = highestIn(view, 1, caption + name + tags + lines);
 	const picture = pictureIn(view, n, shape, Math.min(highest, one));
 	// The first two have the borders in them.
-	const rows: Layout['rows'] = [picture.height + BORDER, caption + BORDER, name, lines];
+	const rows: Layout['rows'] = [picture.height + BORDER, caption + BORDER, name, tags, lines];
 	return {
 		columns: n,
 		width: n * (picture.width + 2 * BORDER) + (n + 1) * GAP * view.rem,

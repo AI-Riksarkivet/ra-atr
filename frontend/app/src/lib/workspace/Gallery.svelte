@@ -34,7 +34,7 @@
 	import GalleryTags from './GalleryTags.svelte';
 	import { choicesFor, layoutOf, nextTo } from './gallery-layout.ts';
 	import { galleryOf } from './gallery-state.svelte.ts';
-	import KindChips from './KindChips.svelte';
+	import KindMenu from './KindMenu.svelte';
 	import { look } from './look.svelte.ts';
 	import { PageFacts } from './page-facts.svelte.ts';
 	import { TONES } from './PageMark.svelte';
@@ -44,6 +44,7 @@
 	import ScansMenu from './ScansMenu.svelte';
 	import ScanTile from './ScanTile.svelte';
 	import SimilarWords from './SimilarWords.svelte';
+	import TagMenu from './TagMenu.svelte';
 	import { ALL_TEXT } from './text-filter.ts';
 	import TextRanges from './TextRanges.svelte';
 	import TurnBack from './TurnBack.svelte';
@@ -79,12 +80,20 @@
 		for (const each of facts) for (const kind of each.kinds) on.set(kind, (on.get(kind) ?? 0) + 1);
 		return on;
 	});
+	/** On how many pages there is a tag of each kind, or one is suggested. */
+	const tags = $derived.by(() => {
+		const on = new Map<string, number>();
+		for (const each of facts)
+			for (const kind of each.tags.keys()) on.set(kind, (on.get(kind) ?? 0) + 1);
+		return on;
+	});
 	/** The pages that are asked for by what their reading has come to, by what is on them, and by the search. */
 	const found = $derived(
 		facts.filter(
 			(each) =>
 				(gallery.show.length === 0 || gallery.show.some((result) => result === each.result)) &&
 				(gallery.kinds.length === 0 || gallery.kinds.some((kind) => each.kinds.has(kind))) &&
+				(gallery.tags.length === 0 || gallery.tags.some((kind) => each.tags.has(kind))) &&
 				(!wanted || String(each.pageNumber) === wanted || each.text.has(wanted)),
 		),
 	);
@@ -129,7 +138,9 @@
 	function replace(): void {
 		if (!finds) return;
 		const isNarrowed =
-			gallery.show.length > 0 || Object.values(gallery.ranges).some((range) => !isOpen(range));
+			gallery.show.length > 0 ||
+			gallery.tags.length > 0 ||
+			Object.values(gallery.ranges).some((range) => !isOpen(range));
 		replacing.begin(
 			wanted,
 			volume,
@@ -212,6 +223,8 @@
 			shape,
 			scans: howMany,
 			named: scanName(volume.pages[0], volume) !== undefined,
+			// Also before there is any: the rows are not to move when the first one comes.
+			tagged: gallery.tagsOpen || tags.size > 0,
 			finds,
 		}),
 	);
@@ -413,7 +426,8 @@
 				bind:open={gallery.filterOpen}
 				controls={filterId}
 				asked={Object.values(gallery.ranges).filter((range) => !isOpen(range)).length +
-					gallery.kinds.length}
+					gallery.kinds.length +
+					gallery.tags.length}
 				onclear={() => gallery.clearFilter()}
 			/>
 			<Button
@@ -546,19 +560,12 @@
 				data-gallery-filter
 			>
 				<TextRanges of="page" {missing} {spread} bind:ranges={gallery.ranges} />
-				{#if kinds.size > 1 || gallery.kinds.length > 0}
-					<div class="col-span-2 flex flex-col gap-1 text-xs lg:col-span-1">
-						<span>{t('kinds')}</span>
-						<div class="-mx-1.5">
-							<KindChips
-								found={kinds}
-								bind:asked={gallery.kinds}
-								label={t('gallery.kinds')}
-								count={(n) => amountOf('pages', n)}
-							/>
-						</div>
-					</div>
-				{/if}
+				<div class="col-span-2 flex flex-wrap items-center gap-1.5 lg:col-span-1">
+					{#if kinds.size > 1 || gallery.kinds.length > 0}
+						<KindMenu label={t('kinds')} found={kinds} bind:asked={gallery.kinds} />
+					{/if}
+					<TagMenu found={tags} bind:asked={gallery.tags} />
+				</div>
 			</div>
 		{/if}
 

@@ -76,21 +76,21 @@ ra-atr says so. Undo on that page then goes back step by step. A page that you h
 keeps the new word as well, and there you have to correct it by hand. As with every change, the way back is there until
 you close ra-atr or load it anew.
 
-**Replace…** goes by your filter. If you have narrowed the text down to marginal notes, or to unsure lines, only the places
-there are listed. You see it under **Filter** on the search page, and can change it there. Some filters are only above the
+**Replace…** goes by your filter. If you have narrowed the text down to marginal notes, or to unsure lines, only the
+places there are listed. You see it beside the search field, and can change it there. Some filters are only above the
 pages or on a page, such as how long a line is. Then there is a tick at **Only where the filter that you came with shows
 it**: take it away to see every place.
 
-On an open page, **Replace…** stands beside the search, too. It goes for the whole volume, and begins at that page.
-On the search page itself, press **Replace** beside the search. It goes for one volume at a time, which you choose under
-**Filter**.
+On an open page, **Replace…** stands beside the search, too. It goes for the whole volume, and begins at that page. On
+the search page itself, press **Replace** beside the search. It goes for one volume at a time, which you choose beside
+the search field.
 
 ## Search in all volumes
 
 You look for a person and do not know which volume names them. Press **Search in all volumes** at the top of the window and type the name:
 ra-atr searches everything that is read, in all of them.
 
-![The search for "Johansson", with the filter set to words that are tagged as a person: at the left the page with the line that fits, at the right its picture, on which the name is marked](../images/search-all.webp){ width="1080" height="680" loading=lazy }
+![The search for "Johansson", with "Tags" set to Person: at the left the page with the line that fits, at the right its picture, on which the name is marked](../images/search-all.webp){ width="1080" height="680" loading=lazy }
 /// caption
 At the left the pages that were found, with the lines that fit. At the right the chosen one, with the words marked on it
 ///
@@ -98,21 +98,22 @@ At the left the pages that were found, with the lines that fit. At the right the
 Click on a page in the list, or go through them with ++arrow-down++ and ++arrow-up++, to see it at the right. **Open the
 page** leads to it, with its whole text and all tools; so does a double click.
 
-**Filter**, beside the field, narrows down what is searched:
+The buttons beside the field narrow down what is searched. Each opens a list in which you can tick several. At first
+everything is searched, and the button says **all**:
 
-| What you choose | What is searched | An example |
+| Button | What you can choose | An example |
 | --- | --- | --- |
-| **All volumes**, or one of them | Only that volume | You know that it is in the court book of 1874 |
-| **Search only in**: **Text**, **Table**, **Marginal note**, or another kind of region | Only regions of that kind. The number says how many there are; a kind that you have none of is dimmed | You look for a sum, and it stands in a table |
-| **Unsure** | Only lines with words that the model was unsure of | You want to check how a name was read wherever it is in doubt |
-| **Corrected** | Only lines that you have changed | You look for something that you wrote yourself |
-| **Person**, **Place**, **Date**, or a kind of tag of your own | Only lines in which words are [tagged](tags.md) so | You look for *Berg* as a surname, not as a hill |
+| **All volumes** | One of your volumes | You know that it is in the court book of 1874 |
+| **Search in** | **Text**, **Table**, **Marginal note**, or another kind of region. The number says how many there are; a kind that you have none of is dimmed | You look for a sum, and it stands in a table |
+| **Lines** | **Unsure**: lines with words that the model was unsure of | You want to check how a name was read wherever it is in doubt |
+| | **Corrected**: lines that you have changed | You look for something that you wrote yourself |
+| **Tags** | **Person**, **Place**, **Date**, or a tag of your own: lines in which words are [tagged](tags.md) so | You look for *Berg* as a surname, not as a hill |
 
 You need not type anything: with **Table** alone you get every page that has a table, and with **Person** every page on
 which somebody is tagged, with the names marked. Several kinds of region, or several kinds of tag, widen the search; a kind
 of region together with a tag narrows it.
 
-**Show all**, the cross beside **Filter**, takes all of it back.
+The cross after them, **Show all**, takes all of it back.
 
 - **The page that fits best comes first.** One that has all your words comes before one that has a single one, and a rare
   word counts for more than one that is on every page.
@@ -124,19 +125,20 @@ of region together with a tag narrows it.
 
 ### Search by meaning
 
-You look for thefts, but the page says that somebody has *taken* some zinc and sold it. No word is the same, so a search for
-the words does not find it. Turn on **Search by meaning**, below the filter: now pages about the same thing are found, too,
-whatever words they use.
+You look for thefts, but the page says that somebody has *taken* some zinc and sold it. No word is the same, so a search
+for the words does not find it. Turn on **Also by meaning**, beside the search field: now pages about the same thing are
+found, too, whatever words they use.
 
-![The search page with "Search by meaning" switched on and "stöld av metall" (theft of metal) in the field. Two pages of a police report about stolen zinc are found, both marked "by meaning"; on the picture of the first, the passage is marked](../images/search-meaning.webp){ width="1080" height="680" loading=lazy }
+![The search page with "Also by meaning" switched on and "stöld av metall" (theft of metal) in the field. Two pages of a police report about stolen zinc are found, both marked "by meaning"; on the picture of the first, the passage is marked](../images/search-meaning.webp){ width="1080" height="680" loading=lazy }
 /// caption
 *Stöld av metall*, theft of metal, leads to a police report of 1874 about stolen zinc. Neither word stands on the page
 ///
 
-1. **Turn it on.** The first time, a small model is downloaded: 135 MB. It runs on your computer, and your pages stay there.
-2. **Let it go through your pages.** It has to do that once. Beside the switch you see how many pages are ready, and soon
-   about how long the rest will take: a few seconds for the examples, some minutes for thousands of pages, and longer on an
-   old computer. You can search meanwhile. **Stop** ends it, and **Go on** takes it up again where it was.
+1. **Turn it on.** The first time, a small model is downloaded: 135 MB. It runs on your computer, and your pages stay
+   there.
+2. **Let it go through your pages.** It has to do that once. At the right you see how many pages are ready, and soon
+   about how long the rest will take: a few seconds for the examples, some minutes for thousands of pages, and longer on
+   an old computer. You can search meanwhile. **Stop** ends it, and **Go on** takes it up again where it was.
 3. **Ask in your own words**, for example *en sjuk man som ligger till sängs*, a sick man who lies in bed.
 
 A page with **by meaning** beside its number is there for what it is about. The passage that fits is marked as a whole, and the

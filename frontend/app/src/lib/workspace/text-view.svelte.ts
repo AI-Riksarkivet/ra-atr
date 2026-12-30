@@ -668,6 +668,13 @@ export class TextView {
 		if (canChangeLines(this.page)) edits.tagAll(this.page, this.suggested);
 	}
 
+	/** No words are marked for a tag any more; the line is still chosen. */
+	leaveWords(): void {
+		this.drawn = [];
+		const { chosenLine } = this.focus;
+		if (chosenLine !== null) this.#chooseIn(chosenLine, {});
+	}
+
 	/** The block that a line is in. */
 	groupOf(line: number | null): LineGroup | undefined {
 		return line === null

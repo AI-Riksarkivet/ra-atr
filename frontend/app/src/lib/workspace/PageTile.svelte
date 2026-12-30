@@ -18,8 +18,10 @@
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import PageMark from './PageMark.svelte';
+	import CardTags from './CardTags.svelte';
 	import PagePicture from './PagePicture.svelte';
 	import { look } from './look.svelte.ts';
+	import type { Named } from './page-facts.svelte.ts';
 
 	let {
 		page,
@@ -27,6 +29,7 @@
 		share,
 		high,
 		certainty,
+		tags,
 		finds,
 		found,
 		query,
@@ -46,6 +49,8 @@
 		high: number;
 		/** How sure the model was of its words, in percent; null where it does not say. */
 		certainty: number | null;
+		/** What it names, by the kind of tag. */
+		tags: ReadonlyMap<string, Named>;
 		/** What is searched for was found in a text, of this page or of another. */
 		finds: boolean;
 		/** The lines of this page that it stands in. */
@@ -167,9 +172,18 @@
 				>
 			{/if}
 		</span>
+		{#if tags.size > 0}
+			<span
+				class={[
+					'text-muted-foreground row-start-4 flex min-w-0 items-center justify-center gap-x-3 overflow-hidden px-2 text-xs',
+					joined && 'gap-x-2',
+				]}
+				data-card-tags><CardTags {tags} isHalf={joined} /></span
+			>
+		{/if}
 		{#if finds}
 			<span
-				class="text-muted-foreground row-start-4 mx-3 line-clamp-3 self-start text-xs leading-4 break-words"
+				class="text-muted-foreground row-start-5 mx-3 line-clamp-3 self-start text-xs leading-4 break-words"
 			>
 				{#each found.slice(0, 4) as { id, text, ranges }, i (id)}
 					{#if i > 0}<br />{/if}

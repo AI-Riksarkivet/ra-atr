@@ -152,8 +152,6 @@ class Find {
 	#within = $state<string | null>(null);
 	/** What of the pages alone is searched. */
 	only = $state.raw<Only>(EVERYTHING);
-	/** The filter stands open. */
-	filterOpen = $state(true);
 	/** Of what is searched; null until it is counted. */
 	tally = $state.raw<Tally | null>(null);
 	/** Of the last search that came to its end; null where nothing is asked for. */

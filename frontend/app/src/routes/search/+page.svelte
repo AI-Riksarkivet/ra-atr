@@ -12,6 +12,7 @@
 	import FindFilter from '#lib/search/FindFilter.svelte';
 	import FoundOnPage from '#lib/search/FoundOnPage.svelte';
 	import FoundPages from '#lib/search/FoundPages.svelte';
+	import MeaningProgress from '#lib/search/MeaningProgress.svelte';
 	import { meaning } from '#lib/search/meaning.svelte.ts';
 	import { replace } from '#lib/search/replace.svelte.ts';
 	import ReplacePlaces from '#lib/search/ReplacePlaces.svelte';
@@ -19,11 +20,9 @@
 	import { opened } from '#lib/opened.ts';
 	import { CHOSEN } from '#lib/ui/chosen.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
-	import FilterButton from '#lib/workspace/FilterButton.svelte';
 
 	/** Not at every letter of a word that is typed fast, in milliseconds. */
 	const PAUSE = 120;
-	const filterId = $props.id();
 
 	let field = $state<HTMLElement | null>(null);
 	let beside = $state<FoundOnPage>();
@@ -87,11 +86,20 @@
 		e.preventDefault();
 		field?.focus();
 	}
+
+	/** How much was found. */
+	const said = $derived(
+		find.isLong ? t('search.all.looking') : find.found ? amountFound(find.found) : '',
+	);
 </script>
 
 <svelte:window {onkeydown} />
 
 <PageTitle of={[t('nav.search')]} />
+
+{#snippet amount()}
+	<p class="text-muted-foreground min-h-5 text-sm" aria-hidden="true">{said}</p>
+{/snippet}
 
 <div class="@container flex w-full min-w-0 min-h-0 flex-1 flex-col" data-search-page>
 	<h1 class="sr-only">{t('search.all')}</h1>
@@ -99,46 +107,38 @@
 		class="border-sidebar-border bg-sidebar flex min-h-11 shrink-0 items-center gap-2 border-b px-2 py-1"
 		role="search"
 	>
+		<!-- It is seen above the list, which comes and goes; what a screen reader is to hear has to stay. -->
+		<p class="sr-only" role="status">{said}</p>
+		<!-- In a narrow window the field gives way first, and the names in the lists after it. -->
 		<SearchInput
 			bind:ref={field}
 			bind:value={find.query}
 			label={t(volume ? 'replace.search' : 'search.all')}
 			clearLabel={t('search.clear')}
-			class="w-96"
+			class="w-80 min-w-40 shrink-[99999]"
 			data-search-all
 		/>
-		<Button
-			variant="ghost"
-			size="sm"
-			class={volume || isWanted ? CHOSEN : ''}
-			aria-expanded={volume !== undefined || isWanted}
-			{...tip(t('replace.open.how'))}
-			onclick={turnReplace}
-			data-action="replace-open"><ReplaceIcon data-icon="inline-start" />{t('replace')}</Button
-		>
-		<FilterButton
-			bind:open={find.filterOpen}
-			controls={filterId}
-			asked={find.asked - (volume ? 1 : 0)}
-			onclear={() => {
-				const kept = volume?.id ?? null;
-				find.clearFilter();
-				find.within = kept;
-			}}
-		/>
-		<p class="text-muted-foreground ml-1 min-w-0 truncate text-sm" role="status">
-			{#if volume}{:else if find.isLong}{t('search.all.looking')}{:else if find.found}{amountFound(
-					find.found,
-				)}{/if}
-		</p>
+		{#if !volume}<ByMeaning />{/if}
+		<FindFilter one={volume !== undefined} />
+		<div class="ml-auto flex min-w-0 items-center gap-2">
+			{#if !volume}<MeaningProgress />{/if}
+			<Button
+				variant="ghost"
+				size="sm"
+				class={volume || isWanted ? CHOSEN : ''}
+				aria-expanded={volume !== undefined || isWanted}
+				{...tip(t('replace.open.how'))}
+				onclick={turnReplace}
+				data-action="replace-open"><ReplaceIcon data-icon="inline-start" />{t('replace')}</Button
+			>
+		</div>
 	</div>
-	{#if find.filterOpen}<FindFilter id={filterId} one={volume !== undefined} />{/if}
-	{#if !volume}<ByMeaning />{/if}
 	<div class="flex min-h-0 w-full flex-1">
 		{#if volume}
 			{#key volume.id}<ReplacePlaces {volume} />{/key}
 		{:else if find.found}
-			<div class="w-[26rem] shrink-0 overflow-y-auto p-3">
+			<div class="flex w-[26rem] shrink-0 flex-col gap-2 overflow-y-auto p-3">
+				{@render amount()}
 				{#key find.found}
 					<FoundPages
 						found={find.found}
@@ -152,7 +152,10 @@
 				{#if chosen}<FoundOnPage bind:this={beside} found={chosen} />{/if}
 			</div>
 		{:else}
-			<p class="text-muted-foreground max-w-prose p-6 text-sm">{t('search.all.how')}</p>
+			<div class="text-muted-foreground flex max-w-prose flex-col gap-2 p-6 text-sm">
+				{@render amount()}
+				<p>{t('search.all.how')}</p>
+			</div>
 		{/if}
 	</div>
 </div>

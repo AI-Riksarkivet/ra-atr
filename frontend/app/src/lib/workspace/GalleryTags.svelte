@@ -4,7 +4,7 @@
 	import { Button } from '@ui-kit/core/button';
 	import { Progress } from '@ui-kit/core/progress';
 	import { BookUser, Square, TextSearch } from '@lucide/svelte';
-	import { LEARNED_KINDS, TAGGER_SIZE } from '@ra-atr/reading';
+	import { TAGGER_SIZE } from '@ra-atr/reading';
 	import { amountOf, megabytes } from '#lib/amounts.ts';
 	import { leftInWords } from '#lib/engine/time-left.ts';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
@@ -44,80 +44,72 @@
 		return asked && typeof asked === 'object' ? asked.percent : null;
 	});
 
+	/** What stands in the way, or that there is nothing left to do. */
+	const said = $derived.by(() => {
+		if (failed) return t(`tags.suggest.${failed}`);
+		if (!hasText) return t('tags.suggest.pages.unread');
+		return todo.length === 0 && lookedFor.chosen.length > 0 ? t('tags.suggest.pages.done') : null;
+	});
+	const how = $derived(
+		[
+			t('tags.suggest.pages.how'),
+			picked.length > 0 && t('tags.suggest.pages.picked'),
+			suggestions.isHere === false &&
+				t('tags.suggest.fetch', { size: megabytes(TAGGER_SIZE, getLocale()) }),
+		]
+			.filter(Boolean)
+			.join(' '),
+	);
+
 	onMount(() => void suggestions.check());
 </script>
 
 <div
 	{id}
-	class="border-sidebar-border bg-sidebar flex shrink-0 flex-col gap-2 border-b px-3 py-2 text-xs"
+	class="border-sidebar-border bg-sidebar flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b px-2 py-1 text-xs"
 	role="group"
 	aria-label={t('tags')}
 	data-gallery-tags
 >
-	<div class="flex min-h-8 flex-wrap items-center gap-x-4 gap-y-2">
-		<LookFor disabled={run !== null} />
-		{#if run}
-			<div class="flex min-w-72 flex-1 items-center gap-2">
-				<p class="text-muted-foreground whitespace-nowrap tabular-nums" role="status">
-					{#if percent !== null}{t('tags.suggest.fetching')}, {percent} %{:else}{t(
-							'tags.suggest.pages.at',
-							{
-								n: run.at,
-								total:
-									run.of,
-							},
-						)}{#if run.left !== null}, {leftInWords(run.left)}{/if}{/if}
-				</p>
-				<Progress
-					value={percent ?? (100 * (run.at - 1)) / run.of}
-					class="max-w-64 flex-1"
-					aria-label={t(percent !== null ? 'tags.suggest.fetching' : 'tags.suggest.looking')}
-				/>
-				<Button
-					variant="secondary"
-					size="sm"
-					onclick={() => tagRun.stop()}
-					data-action="suggest-stop"
-					><Square data-icon="inline-start" fill="currentColor" />{t('read.stop')}</Button
-				>
-			</div>
-		{:else}
-			<Button
-				variant={left.size > 0 ? 'outline' : 'default'}
-				size="sm"
-				disabled={todo.length === 0 || lookedFor.chosen.length === 0 || tagRun.now !== null}
-				onclick={() => tagRun.start(volume, todo, lookedFor.chosen)}
-				data-action="suggest-pages"
-				><TextSearch data-icon="inline-start" />{todo.length > 0
-					? amountOf('tags.suggest.pages', todo.length)
-					: t('tags.suggest')}</Button
-			>
-			<p class="text-muted-foreground min-w-0 flex-1" role={failed ? 'alert' : undefined}>
-				{#if failed}{t(`tags.suggest.${failed}`)}{:else if !hasText}{t(
-						'tags.suggest.pages.unread',
-					)}{:else if todo.length === 0 && lookedFor.chosen.length > 0}{t('tags.suggest.pages.done')}{:else}{t(
-						'tags.suggest.pages.how',
-					)}
-					{#if picked.length > 0}{t('tags.suggest.pages.picked')}{/if}
-					{#if lookedFor.chosen.some((kind) => !LEARNED_KINDS.includes(kind))}{t('tags.suggest.own')}{/if}
-					{#if !suggestions.isHere}<!-- Its room is kept until that is known: the pictures below must not move. -->
-						<span class={suggestions.isHere === null ? 'invisible' : ''}
-							>{t('tags.suggest.fetch', { size: megabytes(TAGGER_SIZE, getLocale()) })}</span
-						>{/if}{/if}
-			</p>
-		{/if}
-		<Button
-			variant="ghost"
-			size="sm"
-			class="ml-auto shrink-0"
-			onclick={() => volumeActions.ask('tags', volume)}
-			data-action="tag-index"><BookUser data-icon="inline-start" />{t('tags.index')}</Button
+	<LookFor disabled={run !== null} />
+	{#if run}
+		<p class="text-muted-foreground pl-1 whitespace-nowrap tabular-nums" role="status">
+			{#if percent !== null}{t('tags.suggest.fetching')}, {percent} %{:else}{t(
+					'tags.suggest.pages.at',
+					{
+						n: run.at,
+						total:
+							run.of,
+					},
+				)}{#if run.left !== null}, {leftInWords(run.left)}{/if}{/if}
+		</p>
+		<Progress
+			value={percent ?? (100 * (run.at - 1)) / run.of}
+			class="w-32"
+			aria-label={t(percent !== null ? 'tags.suggest.fetching' : 'tags.suggest.looking')}
+		/>
+		<Button variant="secondary" size="sm" onclick={() => tagRun.stop()} data-action="suggest-stop"
+			><Square data-icon="inline-start" fill="currentColor" />{t('read.stop')}</Button
 		>
-	</div>
-	<!-- Also before there is any: the pictures below are not to move when the first one comes. -->
-	{#if first || run}
-		<div class="border-border flex items-center gap-2 border-t pt-2" data-suggested>
-			<p class="mr-2 font-medium" role="status">
+	{:else}
+		<Button
+			variant={left.size > 0 ? 'outline' : 'default'}
+			size="sm"
+			disabled={todo.length === 0 || lookedFor.chosen.length === 0 || tagRun.now !== null}
+			{...tip(how)}
+			onclick={() => tagRun.start(volume, todo, lookedFor.chosen)}
+			data-action="suggest-pages"
+			><TextSearch data-icon="inline-start" />{todo.length > 0
+				? amountOf('tags.suggest.pages', todo.length)
+				: t('tags.suggest')}</Button
+		>
+		{#if said}
+			<p class="text-muted-foreground min-w-0 pl-1" role={failed ? 'alert' : undefined}>{said}</p>
+		{/if}
+	{/if}
+	{#if first}
+		<div class="border-border ml-1 flex items-center gap-2 border-l pl-3" data-suggested>
+			<p class="font-medium whitespace-nowrap" role="status">
 				{t('tags.suggest.pages.left', {
 					suggestions: amountOf('tags.suggest', total),
 					pages: amountOf('pages', left.size),
@@ -125,8 +117,7 @@
 			</p>
 			<Button
 				size="sm"
-				disabled={!first}
-				onclick={() => first && openSuggested(first, left.get(first) ?? [], false)}
+				onclick={() => openSuggested(first, left.get(first) ?? [], false)}
 				data-action="suggestions-begin">{t('tags.suggest.begin')}</Button
 			>
 			<Button
@@ -139,4 +130,12 @@
 			>
 		</div>
 	{/if}
+	<Button
+		variant="ghost"
+		size="sm"
+		class="ml-auto shrink-0"
+		{...tip(t('tags.index'))}
+		onclick={() => volumeActions.ask('tags', volume)}
+		data-action="tag-index"><BookUser data-icon="inline-start" />{t('tags.index.short')}</Button
+	>
 </div>

@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
-import { expect, lines, openExample, saveAs, test } from './fixtures.ts';
+import { expect, lines, openExample, openMany, saveAs, test, turn } from './fixtures.ts';
 
 const word = (page: Page, line: number, n: number): Locator =>
 	lines(page).nth(line).locator(`[data-word="${n}"]`).first();
@@ -33,14 +33,14 @@ test('words are tagged with the mouse, are listed for the volume, and stand in t
 	await expect(tools(page)).toContainText('“Mommouth”');
 	// The word has taken the hint's place, and the text has not moved under the pointer for it.
 	expect(await word(page, 0, 0).boundingBox()).toEqual(place);
-	await tools(page).getByRole('button', { name: 'Place' }).click();
-	await expect(tools(page).getByRole('button', { name: 'Place' })).toHaveAttribute(
+	await tools(page).getByRole('button', { name: 'Place', exact: true }).click();
+	await expect(tools(page).getByRole('button', { name: 'Place', exact: true })).toHaveAttribute(
 		'aria-pressed',
 		'true',
 	);
 	await drawOver(page, word(page, 0, 1), word(page, 0, 2));
 	await expect(tools(page)).toContainText('“den 29/1882.”');
-	await tools(page).getByRole('button', { name: 'Date' }).click();
+	await tools(page).getByRole('button', { name: 'Date', exact: true }).click();
 	// The full stop is not of the date.
 	await expect
 		.poll(() => tagged(lines(page).first()))
@@ -53,6 +53,13 @@ test('words are tagged with the mouse, are listed for the volume, and stand in t
 	await page.keyboard.press('Enter');
 	await expect(tools(page).getByRole('button', { name: 'Greeting', exact: true })).toBeVisible();
 	await expect.poll(() => tagged(lines(page).nth(2))).toContain('greeting godt');
+	// The kinds are there for words; without any, the row is for what a model is to look for.
+	await expect(page.locator('[data-many=look-for]')).toBeHidden();
+	const below = (await lines(page).first().boundingBox())!.y;
+	await tools(page).getByRole('button', { name: 'Choose no words' }).click();
+	await expect(page.locator('[data-many=look-for]')).toBeVisible();
+	await expect(tools(page).getByRole('button', { name: 'Place', exact: true })).toBeHidden();
+	expect((await lines(page).first().boundingBox())!.y).toBe(below);
 
 	const tei = (await saveAs(page, 'TEI')).content.toString();
 	expect(tei).toContain('<placeName>Mommouth</placeName>');
@@ -61,7 +68,7 @@ test('words are tagged with the mouse, are listed for the volume, and stand in t
 
 	// From another page, the list leads back to the word.
 	await openExample(page, 3);
-	await page.getByRole('button', { name: 'All tags in the volume' }).click();
+	await page.getByRole('button', { name: 'All tags', exact: true }).click();
 	const list = page.getByRole('dialog', { name: 'Tags in the volume' });
 	await expect(list.getByRole('listitem')).toHaveCount(3);
 	await list.getByRole('button', { name: /^Place/ }).click();
@@ -100,7 +107,7 @@ test('words of running text are tagged, over the end of a line too', async ({ pa
 	const at = (line: number, n: number) =>
 		text.locator('[data-line]').nth(line).locator(`[data-word="${n}"]`).first();
 	await drawOver(page, at(1, 1), at(2, 0));
-	await tools(page).getByRole('button', { name: 'Person' }).click();
+	await tools(page).getByRole('button', { name: 'Person', exact: true }).click();
 	await expect.poll(() => tagged(text.locator('[data-line]').nth(1))).toContain('person Svåger');
 	await expect.poll(() => tagged(text.locator('[data-line]').nth(2))).toEqual(['person Må']);
 });
@@ -132,8 +139,9 @@ test('a model suggests tags, and nothing is tagged before a person says so', asy
 	await withSmallTagger(page);
 	await openExample(page, 1);
 	await page.getByRole('button', { name: 'Tags', exact: true }).click();
-	await expect(tools(page)).toContainText('downloaded the first time: 126 MB');
-	await tools(page).getByRole('button', { name: 'Suggest tags' }).click();
+	const ask = tools(page).getByRole('button', { name: 'Suggest tags' });
+	await expect(ask).toHaveAttribute('aria-description', /126 MB/);
+	await ask.click();
 	const begin = tools(page).getByRole('button', { name: 'Go through them' });
 	await expect(begin).toBeVisible();
 	const first = lines(page).first();
@@ -174,28 +182,26 @@ test('the model looks for what the person has chosen', async ({ page }) => {
 	await withSmallTagger(page);
 	await openExample(page, 1);
 	await page.getByRole('button', { name: 'Tags', exact: true }).click();
-	const lookFor = tools(page).getByRole('group', { name: 'Look for' });
-	await lookFor.getByRole('checkbox', { name: 'Date' }).click();
+	await turn(page, 'look-for', 'date');
 	await tools(page).getByRole('button', { name: 'Suggest tags' }).click();
 	await expect(tools(page)).toContainText('1 suggestion');
 	expect(await suggested(lines(page).first())).toEqual(['place Mommouth']);
 	await tools(page).getByRole('button', { name: 'Accept all' }).click();
 
 	// Asked again for more; with nothing chosen there is nothing to ask for.
-	await lookFor.getByRole('checkbox', { name: 'Date' }).click();
+	await turn(page, 'look-for', 'date');
 	await tools(page).getByRole('button', { name: 'Suggest tags' }).click();
 	await expect.poll(() => suggested(lines(page).first())).toContain('date den');
 	await tools(page).getByRole('button', { name: 'Accept all' }).click();
-	for (const name of ['Person', 'Place', 'Date'])
-		await lookFor.getByRole('checkbox', { name }).click();
+	for (const kind of ['person', 'place', 'date']) await turn(page, 'look-for', kind);
 	await expect(tools(page).getByRole('button', { name: 'Suggest tags' })).toBeDisabled();
 
 	// Where it finds nothing at all, it does not speak of more; and that holds for the kinds that were asked for alone.
-	await lookFor.getByRole('checkbox', { name: 'Money' }).click();
+	await turn(page, 'look-for', 'money');
 	await tools(page).getByRole('button', { name: 'Suggest tags' }).click();
-	const nothing = tools(page).getByRole('status').filter({ hasText: 'found none of these' });
+	const nothing = tools(page).getByText('found none of these');
 	await expect(nothing).toBeVisible();
-	await lookFor.getByRole('checkbox', { name: 'Organisation' }).click();
+	await turn(page, 'look-for', 'organisation');
 	await expect(nothing).toHaveCount(0);
 });
 
@@ -223,13 +229,13 @@ test('the text does not move when it is known that the model is still to be fetc
 	});
 	await openExample(page, 1);
 	await page.getByRole('button', { name: 'Tags', exact: true }).click();
-	const size = tools(page).getByText('126 MB');
-	await expect(tools(page).getByRole('button', { name: 'Suggest tags' })).toBeVisible();
-	await expect(size).not.toBeVisible();
+	const ask = tools(page).getByRole('button', { name: 'Suggest tags' });
+	await expect(ask).toBeVisible();
+	await expect(ask).not.toHaveAttribute('aria-description', /126 MB/);
 	const before = (await lines(page).first().boundingBox())!.y;
 	await expect(async () => {
 		await page.evaluate(() => dispatchEvent(new Event('says-what-it-keeps')));
-		await expect(size).toBeVisible({ timeout: 100 });
+		await expect(ask).toHaveAttribute('aria-description', /126 MB/, { timeout: 100 });
 	}).toPass();
 	expect((await lines(page).first().boundingBox())!.y).toBe(before);
 });
@@ -247,7 +253,7 @@ test('the suggestions are gone through with the keys alone', async ({ page }) =>
 	expect((await lines(page).first().boundingBox())!.y).toBe(before);
 	await page.keyboard.press('Enter');
 	await expect(tools(page).locator('[data-action="suggestion-yes"]')).toBeFocused();
-	await expect(tools(page)).toContainText(/\d+ suggestions? left/);
+	await expect(tools(page)).toContainText(/\d+ left/);
 	await tools(page).getByRole('button', { name: 'Accept all' }).focus();
 	await page.keyboard.press('Enter');
 	await expect(tools(page).getByRole('button', { name: 'Suggest tags' })).toBeFocused();
@@ -268,7 +274,7 @@ test('tags are suggested for a whole volume, gone through page by page, and acce
 	const row = tools(page);
 	await row.getByRole('button', { name: /^Suggest tags on \d+ pages$/ }).click();
 	const found = row.locator('[data-suggested]');
-	await expect(row).toContainText('have been looked for on every page');
+	await expect(row).toContainText('Every page is looked through');
 	await expect(found).toContainText(/\d+ suggestions? on \d+ pages?/);
 
 	// Into the first page with any, where the first is in hand; when nothing is left there, on to the next.
@@ -295,10 +301,14 @@ test('all suggestions of a volume are accepted in one step, and taken back in on
 	await gallery.getByRole('button', { name: 'Tags', exact: true }).click();
 	const row = tools(page);
 	await row.getByRole('button', { name: /^Suggest tags on/ }).click();
-	await expect(row).toContainText('have been looked for on every page');
+	await expect(row).toContainText('Every page is looked through');
 	const found = row.locator('[data-suggested]');
 	const said = await found.getByRole('status').textContent();
+	// Each card says what is named on its page, with a broken line while nobody has said yes.
+	const places = gallery.locator('[data-tile]').first().locator('[data-card-tag=place]');
+	await expect(places).toHaveAttribute('aria-description', /^Place: Mommouth.*only suggested$/);
 	await found.getByRole('button', { name: 'Accept all' }).click();
+	await expect(places).toHaveAttribute('aria-description', /^Place: Mommouth[^.]*$/);
 	await expect(page.getByText(/^Tagged in \d+ places? on \d+ pages?$/)).toBeVisible();
 	await expect(found).toHaveCount(0);
 	await gallery.getByRole('button', { name: 'Undo' }).click();
@@ -319,6 +329,37 @@ test('tags are suggested on the picked pages alone, and what fails is told', asy
 	await expect(tools(page).locator('[data-suggested]')).toContainText('on 1 page');
 });
 
+test('a tag of one’s own is made where the kinds are chosen, and is looked for at once', async ({
+	page,
+}) => {
+	await openGallery(page);
+	const gallery = page.locator('[data-gallery]');
+	await gallery.getByRole('button', { name: 'Tags', exact: true }).click();
+	await openMany(page, 'look-for', 'person');
+	await page.getByRole('textbox', { name: 'What your own tag is called' }).fill('Ship');
+	await page.keyboard.press('Enter');
+	await expect(await openMany(page, 'look-for', 'ship')).toBeChecked();
+	await expect(page.locator('[data-many=look-for]')).toHaveText(/Person, Place \+2/);
+	await page.getByRole('button', { name: 'Do not offer Ship any more' }).click();
+	await expect(page.locator('[data-choice=ship]')).toHaveCount(0);
+	await expect(page.locator('[data-many=look-for]')).toHaveText(/Person, Place, Date/);
+});
+
+test('the gallery shows only the pages with a tag of the kinds that are asked for', async ({
+	page,
+}) => {
+	await openExample(page, 1);
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	await word(page, 0, 0).click();
+	await tools(page).getByRole('button', { name: 'Place', exact: true }).click();
+	await openGallery(page);
+	await page.locator('[data-gallery] [data-action=filter]').click();
+	await turn(page, 'tags', 'place');
+	await expect(page.locator('[data-gallery] [data-tile]')).toHaveCount(1);
+	await turn(page, 'tags', 'place');
+	await expect(page.locator('[data-gallery] [data-tile]')).not.toHaveCount(1);
+});
+
 test('several words are chosen for one tag with the keys alone', async ({ page }) => {
 	await openExample(page, 1);
 	await page.getByRole('button', { name: 'Tags', exact: true }).click();
@@ -329,7 +370,7 @@ test('several words are chosen for one tag with the keys alone', async ({ page }
 	await page.keyboard.press('Shift+ArrowLeft');
 	await expect(tools(page)).toContainText('“den”');
 	await page.keyboard.press('Shift+ArrowRight');
-	await tools(page).getByRole('button', { name: 'Date' }).click();
+	await tools(page).getByRole('button', { name: 'Date', exact: true }).click();
 	await expect
 		.poll(() => tagged(lines(page).first()))
 		.toEqual(['date den', 'date  ', 'date 29/1882']);

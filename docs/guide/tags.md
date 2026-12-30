@@ -6,9 +6,10 @@ nothing on its own.
 
 ## Tag a word
 
-1. Press **Tags** (:lucide-tag:) above the text. The kinds of tag appear below it.
+1. Press **Tags** (:lucide-tag:) above the text.
 2. Choose a word: press on it in the text, or on the page. For a name of several words, draw over them in the text with
-   the mouse, or choose the first and press ++shift+arrow-right++ for each word more.
+   the mouse, or choose the first and press ++shift+arrow-right++ for each word more. The kinds of tag appear above the
+   text.
 3. Press **Person**, **Place** or **Date**.
 
 ![Tags is open above the text of a police report. Names such as "Tobias Johansson" are blue and dates brown, and below the kinds stands the name that is chosen](../images/tags.webp){ width="1080" height="680" loading=lazy }
@@ -28,13 +29,15 @@ A name that begins on one line and ends on the next gets a tag on each of them, 
 
 A small model can look for the names, so that you only have to say yes or no.
 
-1. Press **Tags** (:lucide-tag:). After **Look for**, tick what you want to find: people, places and dates are ticked from
-   the start, and you can add trades and titles, organisations and money.
+1. Press **Tags** (:lucide-tag:). **Look for** opens a list: tick what you want to find. People, places and dates are
+   ticked from the start, and you can add trades and titles, organisations, money, and a [tag of your
+   own](#a-kind-of-your-own).
 2. Press **Suggest tags** (:lucide-text-search:). The first time, the model is downloaded: 126 MB. It runs on your
    computer, also without a graphics card, and your text stays there.
 3. What it finds gets a dashed line under it, in the colour of its kind. Press **Go through them**.
-4. The first suggestion is chosen, in the text and on the page. Press **Yes, person** (or place, or date) if it is right,
-   and **No tag** if it is not a name. If it is something else, press the right kind. The next suggestion comes by itself.
+4. The first suggestion is chosen, in the text and on the page. Press **Yes, person** (or place, or date) if it is
+   right, and **No tag** if it is not a name. If it is something else, press the right kind. The next suggestion comes
+   by itself.
 
 ![Suggestions on a police report: dashed lines under the names in the text, and above it the buttons "Yes, person", "No tag" and "Accept all"](../images/tags-suggested.webp){ width="1080" height="680" loading=lazy }
 /// caption
@@ -57,15 +60,17 @@ is read wrongly, and in texts of the 1600s and before: there it misses names tha
 
 You do not have to open the pages one by one. The model can go through all that have been read, while you do something else.
 
-1. Open the volume, and press **Tags** (:lucide-tag:) above its pages. Tick what to look for, as on a page.
+1. Open the volume, and press **Tags** (:lucide-tag:) above its pages. **Look for** has the same list as on a page.
 2. Press **Suggest tags on 40 pages**; the button says how many there are. For some pages only, pick them first: then it
    says how many you have picked.
-3. You see which page it is at, and about how long is left. **Stop** ends it. What was found by then stays, and next time
-   it goes on with the pages that are left.
-4. Press **Go through them** to say yes or no to each. When a page is done, **Go on to page …** opens the next one that has
-   suggestions.
+3. You see which page it is at, and about how long is left. **Stop** ends it. What was found by then stays, and next
+   time it goes on with the pages that are left.
+4. Under each page you see how many names were found on it, by colour. A dashed square means that they are only
+   suggested. Point at one to see the names.
+5. Press **Go through them** to say yes or no to each. When a page is done, **Go on to page …** opens the next one that
+   has suggestions.
 
-![The pages of a volume, and above them the row Tags: the kinds to look for, how many suggestions there are on how many pages, and the buttons "Go through them" and "Accept all"](../images/tags-volume.webp){ width="1080" height="680" loading=lazy }
+![The pages of a volume, and above them the row Tags: the list "Look for", how many suggestions there are on how many pages, and the buttons "Go through them" and "Accept all". Under each page stand dashed squares in the colours of person, place and date, with how many were found](../images/tags-volume.webp){ width="1080" height="680" loading=lazy }
 /// caption
 The examples have been looked through. Nothing is tagged yet
 ///
@@ -79,14 +84,19 @@ close or reload the app. The tags are kept.
 
 ## A kind of your own
 
-**Your own** adds a kind, such as *ship* or *occupation*. It gets a colour and a number like the others, and it is there in
-all your volumes, in this browser. Tick it after **Look for**, and **Suggest tags** looks for it too, by its name alone. The
-model has not learned such a kind, so expect more mistakes. As long as no word on the page has it, the cross beside it
-takes it out of the row. Words that are tagged with it on other pages stay so.
+You can make a kind yourself, such as *ship*. There are two ways:
+
+- **To have it looked for**, open **Look for** and write its name at the bottom, under **Your own tag**. It is ticked at
+  once, and **Suggest tags** looks for it by its name alone. The model has not learned such a kind, so expect more
+  mistakes.
+- **To tag words with it yourself**, choose a word on a page and press **Your own**, after the other kinds.
+
+Either way it gets a colour and a number like the others, and it is there in all your volumes, in this browser. The
+cross beside it in **Look for** takes it out of the list. Words that are tagged with it stay so.
 
 ## See everybody in the volume
 
-**All tags in the volume**, below the kinds and in the menu beside the volume's name, lists every name once, in alphabetical
+**All tags**, beside **Suggest tags** on a page and above the pages of a volume, lists every name once, in alphabetical
 order, with the pages that it stands on. Press on a page to go to the word there.
 
 ![The list "Tags in the volume": persons, places and dates by their names, each with links to its pages](../images/tags-list.webp){ width="712" height="494" loading=lazy }

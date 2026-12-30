@@ -38,6 +38,9 @@ As of 30 December 2026.
   lacks more than one in ten of the lines' words, that is said, and Undo brings the lines back.
 - **Search** goes through all volumes by words (RA-139). The pages that fit best come first, each with the lines that fit,
   and old spellings and misread letters are allowed for.
+- What is searched, filtered or looked for is chosen in lists with several ticks, in which nothing ticked means all: one row
+  above the search in place of four, and the same list above the pages and on a page. Each page in the gallery shows
+  which tags it has, and a tag of one's own can be made where the kinds are chosen.
 - **Search by meaning** finds pages that say it in other words (RA-139): *theft of metal* leads to the page about stolen
   zinc. It is a switch on the search page, off at first, and its model of 135 MB runs on the person's own computer. Of 42
   questions in today's words, the right passage was among the first three for 23, and for 15 by words alone. What is

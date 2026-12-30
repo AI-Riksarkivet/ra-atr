@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
-import { expect, lines, openExample, openFiles, scan, test } from './fixtures.ts';
+import { expect, lines, openExample, openFiles, openMany, scan, test, turn } from './fixtures.ts';
 
 const field = (page: Page) => page.getByRole('searchbox', { name: 'Search in all volumes' });
 const found = (page: Page) => page.locator('[data-found-page]');
@@ -77,12 +77,13 @@ test('the filter alone lists the pages, as with the people that are tagged on th
 	await lines(page).first().locator('[data-word="0"]').first().click();
 	await page
 		.getByRole('group', { name: 'Tags', exact: true })
-		.getByRole('button', { name: 'Place' })
+		.getByRole('button', { name: 'Place', exact: true })
 		.click();
 	await page.getByRole('link', { name: 'Search' }).click();
-	const places = page.locator('[data-tag-chips]').getByRole('button');
-	await expect(places).toHaveText(/Place\s*1/);
+	const places = await openMany(page, 'tags', 'place');
+	await expect(places.locator('xpath=ancestor::label')).toHaveText(/Place\s*1/);
 	await places.click();
+	await page.keyboard.press('Escape');
 	await expect(found(page)).toHaveCount(1);
 	await expect(found(page).locator('mark')).toHaveText('Mommouth');
 	await expect(beside(page).getByRole('heading')).toContainText('Page 1');
@@ -90,7 +91,7 @@ test('the filter alone lists the pages, as with the people that are tagged on th
 	await field(page).fill('Johansson');
 	await expect(found(page)).toHaveCount(0);
 	await field(page).fill('');
-	await page.getByRole('button', { name: 'Show all' }).click();
+	await page.getByRole('button', { name: 'Show all', exact: true }).click();
 	await expect(amount(page)).toBeEmpty();
 });
 
@@ -109,12 +110,14 @@ test('a filter searches only what it asks for', async ({ page }) => {
 	await field(page).fill('Johansson smedja');
 	await expect(found(page)).toHaveCount(2);
 	// The model was sure of these lines.
-	const unsure = page.getByRole('button', { name: /^Unsure/ });
-	await unsure.click();
+	const states = page.locator('[data-many=states]');
+	await expect(states).toHaveText(/Lines: all/);
+	await turn(page, 'states', 'unsure');
+	await expect(states).toHaveText(/Lines: Unsure/);
 	await expect(amount(page)).toHaveText(/^Nothing/);
-	await page.getByRole('button', { name: 'Show all' }).click();
+	await page.getByRole('button', { name: 'Show all', exact: true }).click();
 	await expect(found(page)).toHaveCount(2);
-	await expect(unsure).toHaveAttribute('aria-pressed', 'false');
+	await expect(states).toHaveText(/Lines: all/);
 });
 
 test('what a person has corrected is what is found', async ({ page }) => {
@@ -136,25 +139,28 @@ test('what a person has corrected is what is found', async ({ page }) => {
 
 test('the notes in the margin can be searched alone', async ({ page }) => {
 	await page.goto('/search');
-	const only = page.getByRole('group', { name: 'Search only in regions of these kinds' });
 	// Named before there is one, so that a person knows of it.
-	const notes = only.getByRole('button', { name: /^Marginal note/ });
-	await expect(notes).toBeDisabled();
-	await expect(only.getByRole('button', { name: /^Table/ })).toBeDisabled();
+	await expect(await openMany(page, 'kinds', 'marginalia')).toBeDisabled();
+	await expect(await openMany(page, 'kinds', 'table')).toBeDisabled();
+	// Nothing is chosen, and that is all of it.
+	await expect(await openMany(page, 'kinds', 'all')).toBeChecked();
+	await expect(page.locator('[data-many=kinds]')).toHaveText(/Search in: all/);
 
 	await openExample(page, 1);
 	await page.getByRole('button', { name: 'More for 1 Text' }).click();
 	await page.getByRole('menuitem', { name: 'Kind of region' }).click();
 	await page.getByRole('menuitemradio', { name: 'Marginal note' }).click();
 	await page.getByRole('link', { name: 'Search in all volumes' }).click();
+	const notes = await openMany(page, 'kinds', 'marginalia');
 	await notes.click();
-	await expect(notes).toHaveAttribute('aria-pressed', 'true');
+	await expect(notes).toBeChecked();
+	await expect(await openMany(page, 'kinds', 'all')).not.toBeChecked();
 	await expect(found(page)).toHaveCount(1);
 	await expect(found(page)).toContainText('Page 1');
 });
 
 const byMeaning = (page: Page) => page.locator('[data-by-meaning]');
-const theSwitch = (page: Page) => page.getByRole('switch', { name: 'Search by meaning' });
+const theSwitch = (page: Page) => page.getByRole('switch', { name: 'Also by meaning' });
 
 /** In place of the model, one to which a blacksmith and a smedja are the same thing, and every other word is nothing. */
 async function withSmallModel(page: Page): Promise<() => number> {
@@ -179,11 +185,11 @@ test('a page is found by what it is about, once that is asked for, and also on t
 	await field(page).fill('blacksmith');
 	await expect(amount(page)).toHaveText('Nothing in your volumes fits “blacksmith”');
 	await expect(theSwitch(page)).not.toBeChecked();
-	await expect(byMeaning(page)).toContainText('downloaded the first time: 135 MB');
+	await expect(byMeaning(page)).toHaveAttribute('aria-description', /135 MB/);
 	expect(asked()).toBe(0);
 
 	await theSwitch(page).click();
-	await expect(byMeaning(page)).toContainText(/\d pages are ready/);
+	await expect(byMeaning(page)).toHaveAttribute('aria-description', /\d pages are ready/);
 	await expect(found(page)).toHaveCount(1);
 	await expect(found(page).first()).toContainText('by meaning');
 	await expect(beside(page).getByRole('heading')).toContainText('Page 2 left');
@@ -191,7 +197,7 @@ test('a page is found by what it is about, once that is asked for, and also on t
 	// The switch and what was made are still there. In quotation marks it is the words that count.
 	await page.reload();
 	await expect(theSwitch(page)).toBeChecked();
-	await expect(byMeaning(page)).toContainText(/\d pages are ready/);
+	await expect(byMeaning(page)).toHaveAttribute('aria-description', /\d pages are ready/);
 	await field(page).fill('blacksmith');
 	await expect(found(page)).toHaveCount(1);
 	await field(page).fill('"blacksmith"');
@@ -207,12 +213,13 @@ test('the words are searched where the model cannot be had, and it can be tried 
 }) => {
 	await page.goto('/search');
 	await theSwitch(page).click();
-	await expect(byMeaning(page)).toContainText('Check that the computer is online');
+	const progress = page.locator('[data-meaning-progress]');
+	await expect(progress).toContainText('Check that the computer is online');
 	await field(page).fill('Johansson smedja');
 	await expect(found(page)).toHaveCount(2);
 	await withSmallModel(page);
-	await byMeaning(page).getByRole('button', { name: 'Try again' }).click();
-	await expect(byMeaning(page)).toContainText(/\d pages are ready/);
+	await progress.getByRole('button', { name: 'Try again' }).click();
+	await expect(byMeaning(page)).toHaveAttribute('aria-description', /\d pages are ready/);
 	await field(page).fill('blacksmith');
 	await expect(found(page)).toHaveCount(1);
 });

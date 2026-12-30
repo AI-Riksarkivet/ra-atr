@@ -440,6 +440,13 @@ def shot(needs: tuple[str, ...] = (), has_card: bool = True) -> Callable[[Take],
 # The first steps (docs/start): only the part of the window that a step is about, with numbers at what it names
 
 
+def tick(camera: Camera, menu: str, choice: str) -> None:
+    """Ticks one choice in one of the lists with several, and closes it."""
+    camera.click(f"[data-many={menu}]")
+    camera.click(f"[data-choices] [data-choice={choice}]")
+    camera.page.keyboard.press("Escape")
+
+
 @shot()
 def first_open(camera: Camera) -> None:
     camera.page.set_viewport_size({"width": 760, "height": 680})
@@ -701,7 +708,7 @@ def search_all(camera: Camera) -> None:
     camera.open("/search", "[data-search-all]")
     camera.settle(2000)
     camera.search("Johansson")
-    camera.page.locator("[data-find-filter]").get_by_role("button", name=re.compile(r"^Person")).click()
+    tick(camera, "tags", "person")
     camera.settle(3000)
     camera.window(680)
 
@@ -710,8 +717,8 @@ def search_all(camera: Camera) -> None:
 def search_meaning(camera: Camera) -> None:
     """What a page is about is found, though it has none of the words. The model is downloaded for it."""
     camera.open("/search", "[data-search-all]")
-    camera.page.get_by_role("switch", name="Search by meaning").click()
-    camera.page.locator("[data-by-meaning]").get_by_text("8 pages are ready.").wait_for(timeout=120_000)
+    camera.page.get_by_role("switch", name="Also by meaning").click()
+    camera.page.locator("[data-by-meaning][aria-description*='8 pages are ready']").wait_for(timeout=120_000)
     camera.search("stöld av metall")
     camera.settle(8000)
     camera.window(680)
@@ -972,7 +979,7 @@ def next_page(camera: Camera) -> None:
 def filter(camera: Camera) -> None:
     camera.example("1")
     camera.click("[data-action=filter]")
-    camera.page.get_by_role("button", name="Unsure").first.click()
+    tick(camera, "states", "unsure")
     camera.settle()
     camera.window()
 
@@ -994,6 +1001,7 @@ def tags(camera: Camera) -> None:
     camera.tag("person", "Tobias Johansson", 1, 2)
     camera.settle()
     camera.window()
+    camera.click("[data-action=words-leave]")
     camera.click("[data-action=tag-index]")
     camera.settle()
     camera.dialog("list")
@@ -1018,7 +1026,7 @@ def tags_volume(camera: Camera) -> None:
     camera.gallery()
     camera.click("[data-gallery] [data-action=tags]")
     camera.click("[data-action=suggest-pages]")
-    camera.page.get_by_text("have been looked for on every page").wait_for(timeout=120_000)
+    camera.page.get_by_text("Every page is looked through").wait_for(timeout=120_000)
     camera.settle()
     camera.window()
 
