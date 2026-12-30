@@ -1,6 +1,7 @@
 name: Desktop app
 
 # The desktop app's installers for the three systems, as files of the run, and a trial of the app on each of them.
+# A tag puts them on a release, for everybody to download, once all of it has gone well.
 # Nobody's certificate is on the installers: macOS and Windows warn a person who opens one.
 
 on:
@@ -118,3 +119,26 @@ jobs:
         with:
           name: trial-${{ runner.os }}
           path: frontend/app/src-tauri/target/trial
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [build, trial]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag is the app's version
+        run: test "$GITHUB_REF_NAME" = "v$(jq -r .version frontend/app/package.json)"
+      - name: Fetch the installers of this run
+        run: gh run download "$GITHUB_RUN_ID" --pattern 'ra-atr-*' --dir installers
+      - name: Name them by version and system
+        run: tools/release/named.sh installers "${GITHUB_REF_NAME#v}" release
+      - name: Release
+        run: gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "ra-atr ${GITHUB_REF_NAME#v}" --notes-file tools/release/notes.md

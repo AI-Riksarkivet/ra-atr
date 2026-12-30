@@ -17,25 +17,43 @@ What went wrong is in [its own log](../guide/trouble.md#the-log).
 
 ## Install it
 
-There is no download yet. [Build it](#build-it), or take an installer from a run of
-[the desktop workflow](https://github.com/AI-Riksarkivet/ra-atr/actions/workflows/desktop.yml), for which one has to be
-signed in to GitHub:
+[Download the newest version](https://github.com/AI-Riksarkivet/ra-atr/releases/latest){ .md-button .md-button--primary }
+
+Take the file for your computer. The version stands in its name, too:
 
 | System | File |
 |---|---|
-| Ubuntu 22.04, Debian 12 and newer | `.deb` |
-| Fedora | `.rpm` |
-| Other Linux | `.AppImage` |
-| macOS 15.4 and newer | `.dmg`, one for all Macs |
-| Windows | `.exe`, or `.msi` to install it for everybody on the computer |
+| Windows | `windows-setup.exe`, or `windows.msi` to install it for everybody on the computer |
+| macOS 15.4 and newer | `macos.dmg`, one for all Macs |
+| Ubuntu 22.04, Debian 12 and newer | `linux.deb` |
+| Fedora | `linux.rpm` |
+| Other Linux | `linux.AppImage`, which has to be allowed to run as a program first |
 
-No certificate is on them, so macOS and Windows warn the first time:
+## Open it the first time
 
-- **macOS** does not open the app until it is allowed under *System Settings → Privacy & Security*
-  ([Apple's guide](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac)).
-- **Windows** says that it does not know the app; *More info* has the button that starts it all the same. Windows 11 with
-  [Smart App Control](https://learn.microsoft.com/windows/apps/develop/smart-app-control/overview) switched on does not
-  let it start at all.
+Windows and macOS do not know who made the app, for no certificate is on it yet. They warn you once.
+
+=== "Windows"
+
+    1. Open the file. A blue window says **Windows protected your PC**.
+    2. Press **More info**.
+    3. Press **Run anyway**.
+
+    Windows 11 with
+    [Smart App Control](https://learn.microsoft.com/windows/apps/develop/smart-app-control/overview) switched on does not
+    let the app start at all.
+
+=== "macOS"
+
+    1. Open the file, and drag ra-atr to *Applications*.
+    2. Open ra-atr. macOS says that it was **not opened**. Press **Done**, and not *Move to Trash*.
+    3. Open *System Settings → Privacy & Security*, and scroll down to *Security*.
+    4. Press **Open Anyway** beside ra-atr, and confirm it.
+
+    [Apple's guide](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac) shows it,
+    too.
+
+On a computer that somebody else looks after, these steps may be switched off. Then ask them to install it.
 
 ## Take it away again
 

@@ -12,7 +12,7 @@ What we intend to add to ra-atr, and why.
 To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
 finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
 entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-188, RA-241, RA-314 and
-RA-441.
+RA-443.
 
 ## Status
 
@@ -22,6 +22,8 @@ As of 30 December 2026.
 
 **Finished lately** (26 to 30 December):
 
+- The desktop app is there to download (RA-150), for Windows, macOS and Linux, under the name `se.riksarkivet.ra-atr`. A tag
+  builds it, tries it on each system and puts it on GitHub's page of releases. Nobody's certificate is on it yet.
 - **Volumes** and **Search** always stand at the top left. Whoever goes to the search from a page gets back to it with one press.
 - The desktop app keeps two files apart that are saved to one place at the same time, and leaves nothing half written when it is
   closed in the middle of a save.
@@ -153,7 +155,7 @@ As of 30 December 2026.
 
 Why, and when each is done, stands under [Later](#later).
 
-1. **RA-150:** get the desktop app without building it. Waits for [D-8](#decisions).
+1. **RA-442:** open the desktop app without a warning. Waits for Riksarkivet's certificates.
 
 ## Not planned
 
@@ -180,7 +182,6 @@ Why, and when each is done, stands under [Later](#later).
 |---|---|---|---|
 | D-13 | Does ra-atr keep the look that it shares with Riksarkivet's other apps, or does it get another? | **It keeps the shared look** (decided on 30 December 2026). Others were built and shown beside it. What makes the app better is finish and not another style: parts that are alike everywhere, a crisp feel, and motion where it says something | RA-182 |
 | D-12 | May the version that the documentation describes go to Riksarkivet's public Space? | **Yes, once the owner has tried it in a private Space** (decided on 29 December 2026). The guide goes with it: its first page leads there. [The Space](https://huggingface.co/spaces/Riksarkivet/ra-atr) has the version of 15 December 2026, which looks different. Until then nobody can use the new version without building it. `make deploy` fills the Space | — |
-| D-8 | In whose name is the desktop app published? | `se.riksarkivet.ra-atr`, signed with Riksarkivet's certificates for Apple and Windows if there are any; without them each person has to allow the app by hand. It has to be settled before the first download: under another name the app no longer finds the volumes and models that a person has | RA-150 |
 | D-7 | Who builds and runs the server that offers the line models? vLLM cannot run them, and the repository that the documentation used to name for it cannot be found | A folder `serving/` in this repository with a Ray Serve application that speaks the workbench's model protocol, so that one server serves both apps | RA-212 |
 | D-9 | Should the app offer the line model of the National Archives of Finland, too? | Yes: on 757 Swedish lines from 1654 to 1899 it got 6.0 % of the characters wrong, against 5.7 % for the newer Swedish Lion and 11.4 % for the older. Nobody knows whether it was trained on some of these lines | RA-230 |
 | D-4 | May ALTO and PAGE hold the places of words, as a PDF does for its search? They are worked out from where the model looked and from the ink. In print, 97 of 100 are in the right word; in handwriting only 482 words on four pages have been measured (94 of 100) | No, until their quality is measured on more handwritten pages: these formats state places as facts | RA-120 |
@@ -272,8 +273,8 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-434 | Each release publishes its container by itself | The image on Hugging Face is built and pushed by hand, so it can be older than the app on `main` | A tag builds it for both kinds of processor and pushes it, without a stored key ([trusted publisher](https://huggingface.co/docs/hub/containers#pushing-from-github-actions)). **Waits for RA-150**, whose tag it shares |
-| RA-150 | Get the desktop app without building it or signing in | There is no download. One has to build the app, or to sign in to GitHub and find the files of a run | A tag makes a release on GitHub: an installer for each system, with the version and the system in its name, and the checksums. The guide leads there, and has each warning of Windows and macOS word for word with the button to press. **Waits for D-8** |
+| RA-434 | Each release publishes its container by itself | The image on Hugging Face is built and pushed by hand, so it can be older than the app on `main` | A tag builds it for both kinds of processor and pushes it, without a stored key ([trusted publisher](https://huggingface.co/docs/hub/containers#pushing-from-github-actions)). |
+| RA-442 | Open the desktop app without a warning | Nobody's certificate is on the installers. macOS and Windows warn, and Windows 11 with Smart App Control does not let the app start | The release signs the installers for macOS and Windows where the keys are in the repository's settings. Riksarkivet has to order both certificates: only the organisation can |
 | RA-111 | Read with the graphics card in the desktop app | On the processor a page takes minutes, on a graphics card seconds. On Mac and Windows nobody has tried it with one, for GitHub's computers have none | On a Mac with macOS 26 and on Windows, Swemotron-HTR and Nemotron read a page with WebGPU in the installed app. It takes somebody with a Mac and somebody with Windows: `tools/desktop-trial` has tried the rest |
 | RA-160 | Read on a Mac with a server that takes its time | In Safari and in the desktop app, a request ends after 60 seconds without an answer: WebKit leaves the limit to macOS ([its source](https://github.com/WebKit/WebKit/blob/webkitgtk-2.50.6/Source/WebCore/platform/network/ResourceRequestBase.cpp#L45)). This is known from the source only, nobody has tried it on a Mac | A page is read there whose server says nothing for two minutes first. `fetch` cannot ask for more, `XMLHttpRequest` can |
 | RA-161 | Trust that a picture from the archive is whole, in the desktop app on Linux, too | When a connection breaks off between two pieces of a picture, WebKitGTK takes what has come for all of it | Such a scan is asked for again. A JPEG says itself where it ends |
@@ -281,7 +282,7 @@ None of these has been begun.
 | RA-151 | Find what was just saved | After saving, one has to go and look for the file | The notice after an export or a saved volume has a button that shows the file in its folder |
 | RA-428 | The desktop app says why it does not start, and comes back by itself on Windows | Without a working WebView2 a double click does nothing, and nobody is told. If the page's process ends on Windows, as when a model needs too much memory, the window stays empty | A window of the system's says what is missing. On Windows the page is loaded again, as on Linux and macOS |
 | RA-429 | Open a large folder on a slow network drive without the window standing still | The size of each file is asked for one by one, on the thread that draws the window. The page may also still write to files that were opened to be read, if somebody got a script into it | A command of the app's own lists a folder with its sizes, and another one reads: 12,000 scans on a slow drive open while the window answers, and `fs:allow-open` is gone from the capabilities |
-| RA-135 | Have the newest desktop app | A website is always the newest version. The desktop app stays as it was installed, and does not tell | The app says that there is a newer version, and where it is. **Waits for RA-150** |
+| RA-135 | Have the newest desktop app | A website is always the newest version. The desktop app stays as it was installed, and does not tell | The app says that there is a newer version, and where it is. |
 
 ### Speed and memory
 

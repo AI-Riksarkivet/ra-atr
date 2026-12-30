@@ -38,7 +38,8 @@ Archives.
 - **How much a model gets wrong** — measured on your own pages, against transcriptions that you import or pages that you have checked: wrong characters (CER) and words (WER), for the volume and for each page
 - **Export** — Word, Excel, searchable PDF, plain text, Markdown, ALTO, PAGE, hOCR, TEI, CSV and JSON
 - **For everyone** — a tour of the app in five steps, Swedish and English, light, dark and high contrast, everything by keyboard
-- **As a desktop app** — with Tauri, for Windows, macOS and Linux
+- **As a desktop app** — with Tauri, for Windows, macOS and Linux:
+  [download it](https://github.com/AI-Riksarkivet/ra-atr/releases/latest)
 
 ## Start it from the repository
 
