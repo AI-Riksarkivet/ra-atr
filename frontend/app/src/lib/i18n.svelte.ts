@@ -683,7 +683,7 @@ const translations = {
 		en: 'Find pages, regions and lines',
 		sv: 'Hitta sidor, regioner och rader',
 	},
-	'here.inAll': { en: 'About, in all', sv: 'Ungefär, totalt' },
+	'here.inAll': { en: 'In all, about', sv: 'Totalt ungefär' },
 	'here.remove': { en: 'Remove everything', sv: 'Ta bort allt' },
 	'here.remove.title': {
 		en: 'Remove everything from this computer?',

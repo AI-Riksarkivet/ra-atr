@@ -249,6 +249,11 @@ Open the settings at the top right and choose **Kept on this computer**. Each of
 takes, and so does each model that has been downloaded, also in part. That helps when the disk is getting full: you see what
 is worth removing. A single volume is removed in its own menu, and a model [where you choose it](models.md).
 
+![The window "Kept on this computer": the volumes and the model for tags, each with the room it takes, and what they take in all. Below stand the buttons Done and Remove everything](../images/kept-here.webp){ width="552" height="504" loading=lazy }
+/// caption
+What ra-atr keeps, with the largest first
+///
+
 **Remove everything** is for a computer that is not yours, as in a reading room, or that you are giving away. All volumes go
 with their pictures, texts and corrections, and so do the models, your settings, your keys and the log. The app asks first,
 since nothing of it can be brought back: [save the volumes](#take-a-volume-along) or export the texts before that. If ra-atr is

@@ -25,7 +25,9 @@
 			modelsHere().catch(() => []),
 		]);
 		const total = [...volumes, ...models].reduce((sum, { bytes }) => sum + bytes, 0);
-		return { volumes, models, total };
+		// The largest first: it is looked at when the disk is getting full.
+		const bySize = (one: { bytes: number }, other: { bytes: number }) => other.bytes - one.bytes;
+		return { volumes: volumes.toSorted(bySize), models: models.toSorted(bySize), total };
 	});
 
 	const MEGA = 1e6;
@@ -56,9 +58,8 @@
 			<Dialog.Title>{t('here')}</Dialog.Title>
 			<Dialog.Description>{t('here.about')}</Dialog.Description>
 		</div>
-		{#await measured}
-			<p class="text-muted-foreground text-sm">{t('here.measuring')}</p>
-		{:then all}
+		<svelte:boundary>
+			{const all = $derived(await measured)}
 			{#if all}
 				<div class="-mx-1 flex min-h-0 flex-col gap-5 overflow-y-auto px-1">
 					{#if all.volumes.length > 0}
@@ -99,7 +100,10 @@
 					</p>
 				</div>
 			{/if}
-		{/await}
+			{#snippet pending()}
+				<p class="text-muted-foreground text-sm">{t('here.measuring')}</p>
+			{/snippet}
+		</svelte:boundary>
 		<div class="flex flex-wrap justify-end gap-2">
 			<Button variant="secondary" onclick={() => (open = false)}>{t('done')}</Button>
 			<Button variant="destructive" onclick={removeAll} data-action="remove-everything"

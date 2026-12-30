@@ -2,7 +2,7 @@
 	// The person's own settings: how the app looks and which language it speaks. Last, under which licences its parts are.
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import { Button } from '@ui-kit/core/button';
-	import { ExternalLink, HardDrive, Settings } from '@lucide/svelte';
+	import { ExternalLink, HardDrive, Scale, Settings } from '@lucide/svelte';
 	import { isTauri } from '@tauri-apps/api/core';
 	import { asset } from '$app/paths';
 	import { saveFile } from '#lib/computer.ts';
@@ -95,13 +95,13 @@
 		</DropdownMenu.Item>
 		{#if isTauri()}
 			<DropdownMenu.Item onSelect={() => void saveLicences()} data-action="licences">
-				{t('settings.licences.save')}
+				<Scale class="text-muted-foreground" />{t('settings.licences.save')}
 			</DropdownMenu.Item>
 		{:else}
 			<DropdownMenu.Item data-action="licences">
 				{#snippet child({ props })}
 					<a {...props} href={signed(LICENCES)} target="_blank" rel="external noreferrer">
-						{t('settings.licences')}<ExternalLink
+						<Scale class="text-muted-foreground" />{t('settings.licences')}<ExternalLink
 							class="text-muted-foreground ml-auto"
 							aria-hidden="true"
 						/><span class="sr-only">{t('opensNewTab')}</span>

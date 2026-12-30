@@ -802,6 +802,23 @@ def volume_menu(camera: Camera) -> None:
 
 
 @shot()
+def kept_here(camera: Camera) -> None:
+    """All that is kept: the examples, some pages from the archive, and the model for tags, which is downloaded for this."""
+    choose_some(camera)
+    camera.click("[data-action=open-chosen]")
+    camera.settle(4000)
+    camera.example("2-left")
+    camera.click("[data-action=tags]")
+    camera.click("[data-action=suggest-tags]")
+    camera.page.locator("[data-action=suggestions-begin]").wait_for(timeout=90_000)
+    camera.volumes()
+    camera.page.get_by_role("button", name="Settings").click()
+    camera.page.get_by_role("menuitem", name="Kept on this computer").click()
+    camera.settle(2000)
+    camera.dialog()
+
+
+@shot()
 def cut(camera: Camera) -> None:
     camera.example("2")
     camera.page.keyboard.press("c")
