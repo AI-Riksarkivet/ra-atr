@@ -20,6 +20,8 @@ export default defineConfig({
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 1 : 0,
+	// GitHub's machines stand still for some seconds at times, when a browser waits for the disk to open the app's storage.
+	expect: { timeout: process.env.CI ? 20_000 : 5_000 },
 	// A run that hangs ends by itself, and still says how far it came.
 	globalTimeout: 15 * 60 * 1000,
 	reporter: process.env.CI ? [['github'], ['list'], ['html', { open: 'never' }]] : 'list',
