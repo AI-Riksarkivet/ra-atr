@@ -7,7 +7,8 @@
  *   answers a range with anything but 206, gets one plain fetch instead.
  *   ra-atr: the chunks go to the disk as they come, each to its place, and whoever wants some of a file's bytes reads
  *   those: a model's largest file has close to a gigabyte, which not every computer has to spare. They are held in
- *   memory where nothing can be kept.
+ *   memory where nothing can be kept. What had come when a download broke off stays there, with a record of how far each
+ *   chunk is (`recordIn`), and the next download of the same file asks for the rest only.
  * - Kept in the Origin Private File System (OPFS), one file per pack file, named by pack, file, size and version
  *   (a hash of the server's ETag, else its Last-Modified): a file of another size or version on the server is
  *   fetched again, and the other copies of it are deleted. Each visit asks the
@@ -188,11 +189,17 @@ const rename = (store: FileSystemDirectoryHandle, from: string, to: string): Pro
 
 /** ra-atr: where the bytes of a download go as they come, in any order. */
 interface Target {
+	/** How many bytes of the chunk that begins there have come in an earlier download. */
+	had(at: number): number;
 	write(bytes: Uint8Array, at: number): void;
+	/** So many bytes of the chunk that begins at `from` are written: from time to time, that is noted. */
+	wrote(from: number, bytes: number): void;
 	/** All of them have come. */
 	finish(): Promise<Blob | Uint8Array<ArrayBuffer>>;
 	/** They will not come. */
 	abandon(): Promise<void>;
+	/** The rest will not come now, but maybe another time. */
+	pause(): Promise<void>;
 }
 
 /** ra-atr: the folder does not take a file. */
@@ -203,33 +210,106 @@ class NotKept extends Error {
 	}
 }
 
-/** The file's kept copy (in a worker: written with a sync access handle), in the place of those of other versions. */
-async function onDisk(store: FileSystemDirectoryHandle, file: Head): Promise<Target> {
+/** ra-atr: so many bytes of a chunk are written before that is noted: what a tab that is closed meanwhile loses of each. */
+const NOTED = 4 * 2 ** 20;
+/** ra-atr: with what a record begins. Raised when it is written in another way. */
+const RECORD = 20261230;
+
+/**
+ * ra-atr: how much of each chunk of a file has come. It stands behind the file's own bytes for as long as that is
+ * arriving, in the same file, so that neither can be there without the other: what a record of ours is, the length of a
+ * chunk, and of each chunk the bytes that are there from its beginning on.
+ */
+function recordIn(access: Access, size: number, chunk: number) {
+	const record = new Float64Array(2 + Math.ceil(size / chunk));
+	const bytes = new Uint8Array(record.buffer);
+	const isWhole =
+		access.getSize() === size + bytes.byteLength &&
+		access.read(bytes, { at: size }) === bytes.byteLength &&
+		record[0] === RECORD &&
+		record[1] === chunk &&
+		record.subarray(2).every((had, i) => had >= 0 && had <= Math.min(chunk, size - i * chunk));
+	if (!isWhole) {
+		record.fill(0);
+		record.set([RECORD, chunk]);
+		access.truncate(0);
+	}
+	/** Never before what it tells of is on the disk. */
+	const save = () => {
+		access.flush();
+		if (access.write(bytes, { at: size }) < bytes.byteLength) throw new Error('The disk is full');
+	};
+	// As long as it will be: without the room it is refused now, before anything is fetched.
+	access.truncate(size + bytes.byteLength);
+	if (!isWhole) save();
+	const saved = record.slice();
+	return {
+		had: (at: number) => record[2 + at / chunk]!,
+		wrote(from: number, count: number) {
+			const i = 2 + from / chunk;
+			record[i] = count;
+			if (count - saved[i]! < NOTED && count < Math.min(chunk, size - from)) return;
+			save();
+			saved.set(record);
+		},
+		save,
+	};
+}
+
+/**
+ * The file's kept copy (in a worker: written with a sync access handle), in the place of those of other versions.
+ * ra-atr: with the length of a chunk, it goes on with what an earlier download has left.
+ */
+async function onDisk(
+	store: FileSystemDirectoryHandle,
+	file: Head,
+	chunk?: number,
+): Promise<Target> {
 	const name = nameOf(file);
+	const arriving = `${name}.part`;
 	const orNotKept = (e: unknown): never => {
 		throw new NotKept(e);
 	};
 	const open = async () => {
 		for await (const old of (store as unknown as { keys(): AsyncIterable<string> }).keys())
-			if (old.startsWith(`${baseName(file)}__`) && old !== name)
+			if (old.startsWith(`${baseName(file)}__`) && old !== name && old !== arriving)
 				await store.removeEntry(old).catch(() => undefined);
-		const handle = await store.getFileHandle(`${name}.part`, { create: true });
+		const handle = await store.getFileHandle(arriving, { create: true });
 		return { handle, access: await (handle as unknown as WithAccess).createSyncAccessHandle() };
 	};
 	const { handle, access } = await open().catch(orNotKept);
 	const abandon = async () => {
 		// Closing it twice is no fault.
 		access.close();
-		await store.removeEntry(`${name}.part`).catch(() => undefined);
+		await store.removeEntry(arriving).catch(() => undefined);
 	};
+	let record: ReturnType<typeof recordIn> | undefined;
 	try {
-		// As long as it will be: without the room it is refused now, before anything is fetched.
-		access.truncate(file.size);
+		// Without a version there is no telling whether it is the same file still.
+		if (!file.version || !chunk) access.truncate(0);
+		if (chunk) record = recordIn(access, file.size, chunk);
+		else access.truncate(file.size);
 	} catch (e) {
 		await abandon();
 		throw new NotKept(e);
 	}
 	return {
+		had: (at) => record?.had(at) ?? 0,
+		wrote(from, bytes) {
+			try {
+				record?.wrote(from, bytes);
+			} catch (e) {
+				throw new NotKept(e);
+			}
+		},
+		async pause() {
+			try {
+				record?.save();
+				access.close();
+			} catch {
+				await abandon();
+			}
+		},
 		write(bytes, at) {
 			try {
 				const written = access.write(bytes, { at });
@@ -240,6 +320,7 @@ async function onDisk(store: FileSystemDirectoryHandle, file: Head): Promise<Tar
 		},
 		async finish() {
 			try {
+				access.truncate(file.size);
 				access.flush();
 				access.close();
 				// Named for its size only once complete, so that a half-written file is never read as kept.
@@ -255,13 +336,16 @@ async function onDisk(store: FileSystemDirectoryHandle, file: Head): Promise<Tar
 }
 
 /** What TypeScript does not know of a file handle yet. */
+interface Access {
+	getSize(): number;
+	truncate(n: number): void;
+	read(d: Uint8Array, o: { at: number }): number;
+	write(d: Uint8Array, o: { at: number }): number;
+	flush(): void;
+	close(): void;
+}
 interface WithAccess {
-	createSyncAccessHandle(): Promise<{
-		truncate(n: number): void;
-		write(d: Uint8Array, o: { at: number }): number;
-		flush(): void;
-		close(): void;
-	}>;
+	createSyncAccessHandle(): Promise<Access>;
 	move(name: string): Promise<void>;
 }
 
@@ -269,9 +353,12 @@ interface WithAccess {
 function inMemory(size: number, allocate: (size: number) => ArrayBuffer): Target {
 	const data = new Uint8Array(allocate(size), 0, size);
 	return {
+		had: () => 0,
 		write: (bytes, at) => data.set(bytes, at),
+		wrote() {},
 		finish: async () => data,
 		abandon: async () => {},
+		pause: async () => {},
 	};
 }
 
@@ -338,19 +425,29 @@ async function inChunks(
 		counted += n;
 		onBytes(n);
 	};
+	const had = parts.map(([a]) => target.had(a));
+	const before = had.reduce((sum, n) => sum + n, 0);
+	if (before > 0) count(before);
 	let isOver = false;
 	// Settled, not raced: no chunk may still be writing when the fallback starts.
 	const settled = await Promise.allSettled(
-		parts.map(([a, b]) =>
+		parts.map(([a, b], i) =>
 			pool.run(async () => {
-				if (isOver) return;
+				const from = a + had[i]!;
+				if (isOver || from > b) return;
 				try {
-					const res = await fetch(file.url, { headers: { Range: `bytes=${a}-${b}` }, cache });
+					const res = await fetch(file.url, { headers: { Range: `bytes=${from}-${b}` }, cache });
 					if (res.status !== 206) {
 						await res.body?.cancel();
 						throw new NoRanges(`${file.url}: a range was answered with ${res.status}`);
 					}
-					await into(res, target, a, b - a + 1, count);
+					let at = from;
+					const told = (n: number) => {
+						at += n;
+						target.wrote(a, at - a);
+						count(n);
+					};
+					await into(res, target, from, b - from + 1, told);
 				} catch (e) {
 					isOver = true;
 					throw e;
@@ -361,8 +458,10 @@ async function inChunks(
 	const failures = settled.flatMap((s) => (s.status === 'rejected' ? [s.reason as unknown] : []));
 	if (failures.length === 0) return parts.length;
 	onBytes(-counted);
-	await target.abandon();
 	const failed = failures.find((e) => !(e instanceof NoRanges));
+	// A server that cannot be reached, or stops in the middle, gives the rest another time.
+	const isCutOff = !failures.some((e) => e instanceof NoRanges || e instanceof NotKept);
+	await (isCutOff ? target.pause() : target.abandon());
 	if (failed) throw failed;
 	return null;
 }
@@ -431,7 +530,7 @@ export async function download(file: Head, options: DownloadOptions): Promise<Do
 	let keepError: string | undefined;
 	if (file.ranges && file.size > chunk) {
 		const ways = [() => inMemory(file.size, allocate)] as (() => Target | Promise<Target>)[];
-		if (store) ways.unshift(() => onDisk(store, file));
+		if (store) ways.unshift(() => onDisk(store, file, chunk));
 		for (const way of ways) {
 			try {
 				const target = await way();

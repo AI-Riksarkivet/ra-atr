@@ -165,12 +165,14 @@ describe('a large file', () => {
 		new Response(LARGE.slice(from, to + 1), { status: 206 });
 	/** How many bytes have been told of. */
 	let told: number;
+	let etag: string;
 
 	beforeEach(() => {
 		give = part;
 		told = 0;
+		etag = 'x';
 		vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
-			const said = { 'content-length': '1000', etag: 'x', 'accept-ranges': 'bytes' };
+			const said = { 'content-length': '1000', 'accept-ranges': 'bytes', ...(etag && { etag }) };
 			if (init.method === 'HEAD') return new Response(null, { headers: said });
 			const range = (init.headers as { Range?: string } | undefined)?.Range;
 			fetched.push(range ?? url);
@@ -266,14 +268,78 @@ describe('a large file', () => {
 		expect(cancel).toHaveBeenCalled();
 	});
 
-	it('leaves nothing behind when it is cut off, and asks for no more of it', async () => {
+	/** The first part ends in its middle, and nothing else comes. */
+	const cutOff = async () => {
 		give = (from, to) =>
-			from === 0 ? part(from, to - 10) : Promise.reject(new TypeError('Failed to fetch'));
+			from === 0 ? part(from, to - 100) : Promise.reject(new TypeError('Failed to fetch'));
 		await expect(loadLarge()).rejects.toThrow();
-		expect(folder.names).toEqual([]);
 		expect(told).toBe(0);
 		// Two at a time: the others were not begun.
 		expect(fetched).toHaveLength(2);
+		fetched = [];
+		give = part;
+	};
+
+	it('goes on where it was cut off, in the middle of a part', async () => {
+		await cutOff();
+		expect(folder.names).toEqual([expect.stringMatching(/\.part$/)]);
+		expect(await loadLarge()).toMatchObject({ kept: true, data: LARGE });
+		expect(fetched).toEqual(['bytes=200-299', 'bytes=300-599', 'bytes=600-899', 'bytes=900-999']);
+		// What was here is told of as well, once.
+		expect(told).toBe(1000);
+		// The record of what had come is gone from it.
+		expect([...folder.files.values()]).toEqual([LARGE]);
+	});
+
+	it('goes on also after a tab that was closed in the middle of it', async () => {
+		const { promise: never } = Promise.withResolvers<Response>();
+		give = (from, to) => (from < 600 ? part(from, to) : never);
+		void loadLarge();
+		await vi.waitFor(() => expect(told).toBe(600));
+		// Nobody has closed the file: another tab finds it as it is.
+		const left = new Map(folder.files);
+		folder = new PrivateFolder();
+		folder.files = left;
+		store = folder as unknown as FileSystemDirectoryHandle;
+		fetched = [];
+		give = part;
+		expect(await loadLarge()).toMatchObject({ kept: true, data: LARGE });
+		expect(fetched).toEqual(['bytes=600-899', 'bytes=900-999']);
+	});
+
+	it('begins anew where the server does not say which version it has', async () => {
+		etag = '';
+		await cutOff();
+		expect(await loadLarge()).toMatchObject({ kept: true, data: LARGE });
+		expect(fetched).toHaveLength(4);
+		expect(fetched[0]).toBe('bytes=0-299');
+	});
+
+	it.each<[string, () => void]>([
+		['the server has another version of it', () => (etag = 'y')],
+		[
+			'what is left has no record, as from an earlier version of the app',
+			() => folder.files.set(folder.names[0], new Uint8Array(1000)),
+		],
+		[
+			'its record says what cannot be',
+			() => new DataView(folder.files.get(folder.names[0])!.buffer).setFloat64(1016, 301, true),
+		],
+	])('begins anew where %s', async (_, change) => {
+		await cutOff();
+		change();
+		expect(await loadLarge()).toMatchObject({ kept: true, data: LARGE });
+		expect(fetched).toHaveLength(4);
+		expect(fetched[0]).toBe('bytes=0-299');
+		expect(folder.names).toHaveLength(1);
+	});
+
+	it('leaves nothing of what had come where the server gives no parts any more', async () => {
+		await cutOff();
+		give = () => new Response(LARGE);
+		expect(await loadLarge()).toMatchObject({ chunks: 0, data: LARGE });
+		expect(folder.names).toEqual([expect.not.stringMatching(/\.part$/)]);
+		expect(told).toBe(1000);
 	});
 
 	it('takes the place of another version of it', async () => {

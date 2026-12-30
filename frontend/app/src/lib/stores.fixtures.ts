@@ -88,6 +88,12 @@ export class PrivateFolder {
 				files.set(name, now);
 				return taken.length;
 			},
+			getSize: () => files.get(name)!.length,
+			read: (into: Uint8Array, { at }: { at: number }) => {
+				const some = files.get(name)!.subarray(at, at + into.length);
+				into.set(some);
+				return some.length;
+			},
 			flush() {},
 			close: () => void this.#busy.delete(name),
 		};

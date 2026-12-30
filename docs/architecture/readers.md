@@ -51,9 +51,11 @@ that passes for it.
 On the processor the reader runs in WebAssembly, whose memory ends at 4 GB. A full-size page does not fit the vision encoder
 there, so `reader-size.ts` scales it down, and the page says at which size it was read.
 
-- **Downloads** go to the browser's origin private file system, in parallel ranges. One that breaks off goes on with the files
-  that are not there yet. The name of a kept file holds a hash of its address, which has the revision in it. So files of
-  another revision do not count as here, and the app asks before it downloads the new ones.
+- **Downloads** go to the browser's origin private file system, in parallel ranges. One that breaks off goes on where it
+  ended: while a file is arriving, a record of how much of each range is there stands behind its own bytes, and is written
+  after they are on the disk. It is taken up only for the same address, size and version, and a server that names no version
+  gives the file from its beginning. The name of a kept file holds a hash of its address, which has the revision in it. So
+  files of another revision do not count as here, and the app asks before it downloads the new ones.
 - **The large files are never in memory as a whole.** The runtime is handed something that looks like the file, and reads a
   part of it when that is asked for (`weights.ts`). Without that the desktop app on Linux took more than the 8 GB at which
   WebKit ends a page.

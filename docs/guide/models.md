@@ -87,6 +87,10 @@ closed, and Chrome's already after some ten minutes without use. When the app ha
 you have, **New version** stands in place of **Downloaded**. You are asked before that is downloaded, and it takes the
 place of the one on your computer.
 
+If the connection breaks, or you close the window in the middle of it, what has come stays, and the download goes on from
+there: by itself when the connection is back, or when you press **Download** again. So a slow connection does not have to
+hold all the way. If you do not want the rest, **Remove from this computer** takes away what has come.
+
 A model that is started holds its 4 to 6 GB of memory, also while it does nothing. When nothing has been read for ten
 minutes ra-atr lets it go, so that your other programs can use the memory. It starts again by itself when you read. To
 have the memory back at once, press **Free the memory** in the choice. To keep the model started, switch **Free the memory
