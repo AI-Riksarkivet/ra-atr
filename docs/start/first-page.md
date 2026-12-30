@@ -103,7 +103,7 @@ has one. Leave that for later, and stay with the letter.
 
 Press **Export** at the top right.
 
-![The window "Export". The numbers 1 to 3 stand at "Word", at a preview of the file and at the button "Save the file"](../images/first-export.webp){ width="936" height="664" loading=lazy }
+![The window "Export". The numbers 1 to 3 stand at "Word", at a preview of the file and at the button "Save the file"](../images/first-export.webp){ width="936" height="666" loading=lazy }
 
 1. Choose **Word**.
 2. This is what the file will hold.

@@ -451,7 +451,7 @@ pulls. It draws when something changes, and otherwise rests.
 
 ### Exports
 
-`@ra-atr/document` writes a page in twelve formats (`exportPages`), as one file a page or one for the volume. A format is a file
+`@ra-atr/document` writes a page in thirteen formats (`exportPages`), as one file a page or one for the volume. A format is a file
 in `src/formats/` and a row in the table in `export.ts`; the dialog and its preview take it from there. The tests check ALTO,
 PAGE and TEI against the formats' own schemas.
 

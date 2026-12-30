@@ -2876,6 +2876,10 @@ const translations = {
 		en: 'There is no table in what was read here.',
 		sv: 'Det finns ingen tabell i det som är läst här.',
 	},
+	'export.training.none': {
+		en: 'There is no line here that can be used. A line has to be checked or corrected, and its place on the page known. A model that reads whole pages does not say where each line stands.',
+		sv: 'Här finns ingen rad som går att använda. En rad ska vara granskad eller rättad, och dess plats på sidan känd. En modell som läser hela sidor säger inte var varje rad står.',
+	},
 	'export.pdf': {
 		en: 'The page’s picture with its text laid over it unseen, so that it can be searched and copied.',
 		sv: 'Sidans bild med texten osynligt ovanpå, så att den går att söka i och kopiera.',
@@ -2895,6 +2899,14 @@ const translations = {
 	'export.without.many': {
 		en: 'The file is saved, but {n} pages have no picture in it: {pages}. The pictures could not be fetched. Their text is there, and can be searched. Save the file again to try once more.',
 		sv: 'Filen är sparad, men {n} sidor saknar bild: {pages}. Bilderna gick inte att hämta. Texten finns med och går att söka i. Spara filen igen för att försöka en gång till.',
+	},
+	'export.without.lines.one': {
+		en: 'The file is saved, but the lines of page {pages} are not in it: its picture could not be fetched. Save the file again to try once more.',
+		sv: 'Filen är sparad, men raderna på sidan {pages} är inte med: bilden gick inte att hämta. Spara filen igen för att försöka en gång till.',
+	},
+	'export.without.lines.many': {
+		en: 'The file is saved, but the lines of {n} pages are not in it: {pages}. The pictures could not be fetched. Save the file again to try once more.',
+		sv: 'Filen är sparad, men raderna på {n} sidor är inte med: {pages}. Bilderna gick inte att hämta. Spara filen igen för att försöka en gång till.',
 	},
 	'export.partly.one': {
 		en: 'Page {pages} was only read in part. The file has as much of it as was read.',
@@ -2986,6 +2998,11 @@ const translations = {
 	'format.json.about': {
 		en: 'All that is known, for programs',
 		sv: 'Allt som är känt, för program',
+	},
+	'format.training': { en: 'Training data', sv: 'Träningsdata' },
+	'format.training.about': {
+		en: 'The lines that you have checked or corrected, each as a picture with its text, to train a model such as TrOCR on',
+		sv: 'Raderna som du har granskat eller rättat, var och en som bild med sin text, för att träna en modell som TrOCR',
 	},
 
 	// An address that leads nowhere, and what the app could not do

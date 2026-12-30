@@ -22,7 +22,7 @@ import { resultOf } from '#lib/engine/page-status.ts';
 import { PATIENCE, scans } from '#lib/scans/scans.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import { withoutPicture } from './export-in-words.ts';
-import { pdfPicture, pdfWords } from './pdf-pages.ts';
+import { linePictures, pdfPicture, pdfWords } from './pdf-pages.ts';
 import { readPages } from './read.ts';
 
 export interface Wanted {
@@ -42,7 +42,7 @@ export function withText(some: readonly ImageDocument[]): ImageDocument[] {
 	});
 }
 
-/** The file, and the pages of it that a PDF has no picture of. */
+/** The file, and the pages of it that there is no picture of. */
 async function made(
 	pages: readonly ImageDocument[],
 	{ volume, format, joined, wholeWords }: Wanted,
@@ -64,6 +64,12 @@ async function made(
 				return picture;
 			},
 			placed: (each) => pdfWords(each as ImageDocument),
+			cut: async (each, places) => {
+				const page = each as ImageDocument;
+				const pictures = await linePictures(page, places);
+				if (!pictures) missing.push(page);
+				return pictures;
+			},
 			...more,
 		},
 	);
@@ -80,7 +86,7 @@ const noteFailure = (format: FormatId, pages: number, error: unknown): void =>
 		error,
 	});
 
-/** Save them now. The pages that a PDF has no picture of; null when the person gave it up. */
+/** Save them now. The pages that there is no picture of for the file; null when the person gave it up. */
 export async function savePages(
 	pages: readonly ImageDocument[],
 	wanted: Wanted,
@@ -157,7 +163,7 @@ export async function readAndSave(
 			type: isZip ? 'application/zip' : type,
 			bytes,
 		});
-		if (without.length > 0) toast.warning(withoutPicture(without));
+		if (without.length > 0) toast.warning(withoutPicture(without, format));
 	} catch (error) {
 		if (!(error instanceof NoFile)) {
 			noteFailure(format, given.length, error);

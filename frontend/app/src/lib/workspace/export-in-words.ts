@@ -1,4 +1,5 @@
 /** What a person is told of the pages in the file they save. */
+import type { FormatId } from '@ra-atr/document';
 import { amountOf, listOf } from '#lib/amounts.ts';
 import { standingOf } from '#lib/engine/page-status.ts';
 import { getLocale, t } from '#lib/i18n.svelte.ts';
@@ -19,8 +20,8 @@ export function whatIsShown(
 }
 
 /** Which pages of the file that was saved have no picture. */
-export const withoutPicture = (pages: readonly ImageDocument[]): string =>
-	say('export.without', pages);
+export const withoutPicture = (pages: readonly ImageDocument[], format: FormatId): string =>
+	say(format === 'training' ? 'export.without.lines' : 'export.without', pages);
 
 /** Which pages were not read to their end; null where all were, or a person has found them right as they are. */
 export function readInPart(pages: readonly ImageDocument[]): string | null {

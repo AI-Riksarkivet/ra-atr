@@ -3,7 +3,7 @@
 **Export** writes the page, the selected pages or the whole volume, with your corrections. You see what the file will hold
 before you save it. Of several pages you see the first.
 
-![The window "Export": at the left the twelve formats, at the right the page as it will be in Word](../images/export.webp){ width="936" height="664" loading=lazy }
+![The window "Export": at the left the thirteen formats, at the right the page as it will be in Word, below the switch "Join words cut at the end of a line"](../images/export.webp){ width="936" height="666" loading=lazy }
 /// caption
 The formats stand in three groups: to read and write on, for a spreadsheet, and for other programs
 ///
@@ -37,8 +37,8 @@ that folder with the file marked. A browser puts the file among its downloads, a
 ## Words cut at the end of a line
 
 On the page a long word is often cut: one line ends in `un-` or `un¬`, and the next begins with `der`. A search in the
-file does not find `under` then. Switch on **Join words cut at the end of a line**, at the foot of the window, and the file
-has the word in one piece. In ra-atr the lines stay as they are.
+file does not find `under` then. Switch on **Join words cut at the end of a line**, above the preview, and
+the file has the word in one piece. In ra-atr the lines stay as they are.
 
 - In **Word**, **plain text** and **Markdown** the whole word stands in the line that it begins in.
 - **ALTO** and **TEI** keep the lines of the page, and say of the two parts that they are one word. A program that knows
@@ -94,6 +94,24 @@ If the picture of a page could not be fetched, the page has its text only, and t
   footnote is `note` with its place, and a page number, header or footer is `fw`. What a region is, you can
   [change](correct.md) in ra-atr first.
 - **JSON** has all that ra-atr knows about a page, for programs of your own.
+
+## Training data
+
+A model that reads handwriting becomes better when it is trained on pages that people have put right. **Training data** is
+a ZIP file for whoever does that: each line as a small picture, and a list of what stands in each. ra-atr only saves the
+file on your computer and sends it to nobody.
+
+Only lines that you have [checked or corrected](correct.md) are in it. If a whole page is right, mark it as checked, and all
+of its lines come along. Left out are:
+
+- lines whose place on the page is not known. A model that reads whole pages does not say where each line stands. One that
+  reads line by line does, and so does a [transcription](import.md) from Transkribus.
+- the rows of tables.
+
+For those who train: the file is an
+[imagefolder](https://huggingface.co/docs/datasets/image_dataset#imagefolder) with `metadata.jsonl`, which
+`load_dataset("imagefolder", data_files="volume.training.zip")` opens as it is. Each line has its `text` and the `page` that
+it is from, so that you can keep some pages for the test.
 
 ## Tags
 

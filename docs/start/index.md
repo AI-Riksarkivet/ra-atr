@@ -28,7 +28,7 @@ table for Excel.
 
 ![A list of formats with Word on top, and beside it the page as it will be in the file](../images/steps-save.webp){ width="460" height="288" loading=lazy }
 /// caption
-**4. Save** it, in one of twelve formats
+**4. Save** it, in one of thirteen formats
 ///
 
 </div>

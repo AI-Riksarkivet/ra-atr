@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { connect, expect, lines, openExample, openFiles, saveAs, scan, test } from './fixtures.ts';
 
 /** What a file of each format is called, and what is found in it. */
@@ -40,16 +40,48 @@ test('a word that is cut over two lines is joined in the file if asked for, and 
 	await expect(file).toContainText('Lumphandlan¬');
 	await join.click();
 	await expect(file).toContainText('Lumphandlanden');
-	await page.keyboard.press('Escape');
-	const { content } = await saveAs(page, 'Plain text');
-	expect(content.toString()).toContain('Lumphandlan¬');
-	// It is remembered from the file that was saved last.
-	await page.getByRole('button', { name: 'Export' }).click();
-	await join.click();
 	await dialog.getByRole('button', { name: 'Save the file' }).click();
 	await expect(dialog).toHaveCount(0);
+	// It is remembered, as the format is.
 	await page.reload();
 	expect((await saveAs(page, 'Plain text')).content.toString()).toContain('Lumphandlanden');
+});
+
+test('the lines that a person has checked are saved as pictures with their text, to train a model on', async ({
+	page,
+}, testInfo) => {
+	const line = (id: number, y: number, text: string) =>
+		`<TextLine id="l${id}"><Coords points="300,${y} 1500,${y} 1500,${y + 90} 300,${y + 90}"/>
+		<Baseline points="300,${y + 70} 1500,${y + 72}"/><TextEquiv><Unicode>${text}</Unicode></TextEquiv></TextLine>`;
+	const text = testInfo.outputPath('letter-1882.xml');
+	await writeFile(
+		text,
+		`<PcGts><Page imageFilename="letter-1882.jpg" imageWidth="1511" imageHeight="2413">
+		<TextRegion id="r"><Coords points="300,400 1500,400 1500,700 300,700"/>
+		${line(1, 400, 'Monmouth den 29')}${line(2, 550, 'Älskade Syster')}</TextRegion></Page></PcGts>`,
+	);
+	await openFiles(page, scan('letter-1882'), text);
+	await expect(lines(page)).toHaveCount(2);
+	// The baselines of the file are there again.
+	expect((await saveAs(page, 'PAGE XML')).content.toString()).toContain(
+		'<Baseline points="300,620 1500,622"/>',
+	);
+
+	const dialog = page.getByRole('dialog', { name: 'Export' });
+	await page.getByRole('button', { name: 'Export' }).click();
+	await dialog.getByRole('group', { name: 'Format' }).getByText('Training data').click();
+	await expect(dialog.getByText('There is no line here that can be used.')).toBeVisible();
+	await expect(dialog.getByRole('button', { name: 'Save the file' })).toBeDisabled();
+	await page.keyboard.press('Escape');
+
+	await page.getByRole('button', { name: 'Mark the page as checked' }).click();
+	const { name, content } = await saveAs(page, 'Training data');
+	expect(name).toBe('letter-1882.training.zip');
+	// Two pictures, and the list of them.
+	for (const file of ['letter-1882-001.jpg', 'letter-1882-002.jpg', 'metadata.jsonl'])
+		expect(content.includes(file), file).toBe(true);
+	// A JPEG says how high and how wide it is: 90 and 1200, as the lines are.
+	expect(content.includes(Buffer.from([8, 0, 90, 4, 176]))).toBe(true);
 });
 
 test('a volume that was saved is opened in another browser with its corrections', async ({

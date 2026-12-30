@@ -52,12 +52,16 @@
 			: []),
 	]);
 
+	let format = $state<FormatId>(rememberedFormat());
 	let picked = $state<Scope | null>(null);
 	const scope = $derived(scopes.find(({ id }) => id === picked) ?? scopes[0]);
 	const inScope = $derived(scope?.pages ?? []);
 	/** Pages that were picked are read, covers and all. */
 	const isPicked = $derived(scope?.id !== 'volume');
-	const unread = $derived(open && scope ? reading.unread(scope.given, isPicked).length : 0);
+	/** Nobody has checked a page yet that is only read now, and such lines are none to train a model on. */
+	const unread = $derived(
+		open && scope && format !== 'training' ? reading.unread(scope.given, isPicked).length : 0,
+	);
 	/** Where nothing is read yet there is nothing else to save. */
 	const hasNone = $derived(inScope.length === 0);
 	// Of that alone: each page that is read meanwhile would take back what the person chose.
@@ -66,7 +70,6 @@
 	const saves = $derived(readsFirst ? 'export.readAndSave' : 'export.save');
 
 	let formats = $state<HTMLElement>();
-	let format = $state<FormatId>(rememberedFormat());
 	const pages = $derived(open ? inScope.filter((each) => hasContentFor(each, format)) : []);
 	/** Said of all of them, in any format: what was not read of a page may be its table. */
 	const partly = $derived(open ? readInPart(inScope) : null);
@@ -75,7 +78,7 @@
 		(format === 'xlsx' && pages.find((each) => hasContentFor(each, 'tables'))) || pages[0],
 	);
 	let joined = $state(true);
-	const { joins, alwaysJoined, joinsWords } = $derived(
+	const { joins, alwaysJoined, joinsWords, hasPictures } = $derived(
 		EXPORT_FORMATS.find(({ id }) => id === format)!,
 	);
 	const choosesJoin = $derived(
@@ -88,12 +91,14 @@
 	const together = $derived(choosesJoin && joined ? nameOfFile(volume) : undefined);
 	/** A PDF is not shown, only told of. */
 	const shownOf = $derived(
-		shown && format !== 'pdf' ? whatIsShown(shown, pages, together !== undefined) : null,
+		shown && format !== 'pdf'
+			? whatIsShown(shown, pages, alwaysJoined || together !== undefined)
+			: null,
 	);
 
 	let done = $state<number | null>(null);
 	let error = $state<string | null>(null);
-	/** The pages of the PDF just saved that have no picture. It is said until the dialog is closed. */
+	/** The pages of the file just saved that have no picture. It is said until the dialog is closed. */
 	let without = $derived.by((): readonly ImageDocument[] => {
 		void open;
 		return [];
@@ -212,6 +217,14 @@
 					<p id="{group}-about" class="text-muted-foreground text-sm">
 						{t(`format.${format}.about`)}
 					</p>
+					{#if choosesWords}
+						<label
+							class="flex items-center gap-2.5 self-start text-sm"
+							{...tip(t('export.wholeWords.about'))}
+						>
+							<Switch bind:checked={wholeWords} />{t('export.wholeWords')}
+						</label>
+					{/if}
 					{#if shown}
 						<ExportPreview page={shown} {format} {together} {wholeWords} />
 						{#if shownOf}
@@ -224,7 +237,9 @@
 									? 'export.shown.later'
 									: inScope.length === 0
 										? 'export.nothing'
-										: 'export.tables.none',
+										: format === 'training'
+											? 'export.training.none'
+											: 'export.tables.none',
 							)}
 						</p>
 					{/if}
@@ -241,18 +256,18 @@
 			{/if}
 			{#if without.length > 0}
 				<Alert variant="warning" size="sm" live="polite">
-					<AlertDescription data-export-without>{withoutPicture(without)}</AlertDescription>
+					<AlertDescription data-export-without>{withoutPicture(without, format)}</AlertDescription>
 				</Alert>
 			{:else if partly}
 				<Alert variant="warning" size="sm" live="polite">
 					<AlertDescription data-export-partly>{partly}</AlertDescription>
 				</Alert>
 			{/if}
-			{#if done !== null && format === 'pdf' && pages.length > 1}
+			{#if done !== null && hasPictures && pages.length > 1}
 				<Progress value={(100 * done) / pages.length} aria-label={t('export.saving')} />
 			{/if}
 			<div class="flex flex-wrap items-center justify-end gap-3">
-				{#if unread > 0 || choosesJoin || choosesWords}
+				{#if unread > 0 || choosesJoin}
 					<div class="mr-auto flex flex-col gap-2 text-sm">
 						{#if unread > 0}
 							<label
@@ -266,11 +281,6 @@
 						{#if choosesJoin}
 							<label class="flex items-center gap-2.5">
 								<Switch bind:checked={joined} />{t('export.joined')}
-							</label>
-						{/if}
-						{#if choosesWords}
-							<label class="flex items-center gap-2.5" {...tip(t('export.wholeWords.about'))}>
-								<Switch bind:checked={wholeWords} />{t('export.wholeWords')}
 							</label>
 						{/if}
 					</div>

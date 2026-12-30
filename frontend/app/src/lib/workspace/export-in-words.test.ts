@@ -10,13 +10,15 @@ const numbered = (count: number) =>
 	Array.from({ length: count }, (_, i) => ({ pageNumber: i + 1 }) as ImageDocument);
 
 it('the pages without a picture are named, and of many the first ones', () => {
-	expect(withoutPicture(numbered(1))).toMatch(/ page 1 has no picture /);
-	expect(withoutPicture(numbered(5))).toMatch(/ 5 pages .*: 1, 2, 3, 4, and 5\./);
-	expect(withoutPicture(numbered(1205))).toMatch(
+	expect(withoutPicture(numbered(1), 'pdf')).toMatch(/ page 1 has no picture /);
+	expect(withoutPicture(numbered(5), 'pdf')).toMatch(/ 5 pages .*: 1, 2, 3, 4, and 5\./);
+	expect(withoutPicture(numbered(1205), 'pdf')).toMatch(
 		/ 1,205 pages .*: 1, 2, 3, 4, 5, and 1,200 more\./,
 	);
+	// Without its picture a line is of no use there.
+	expect(withoutPicture(numbered(1), 'training')).toMatch(/ the lines of page 1 are not in it/);
 	setLocale('sv');
-	expect(withoutPicture(numbered(7))).toMatch(/ 7 sidor .*: 1, 2, 3, 4, 5 och 2 till\./);
+	expect(withoutPicture(numbered(7), 'pdf')).toMatch(/ 7 sidor .*: 1, 2, 3, 4, 5 och 2 till\./);
 });
 
 it('one page is shown, and it is said how many there are and whether they become one file', () => {

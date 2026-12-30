@@ -53,7 +53,7 @@ describe('the list of formats', () => {
 		expect([...uses].map(([use, formats]) => [use, formats.map(({ id }) => id)])).toEqual([
 			['reading', ['docx', 'pdf', 'txt', 'md']],
 			['spreadsheet', ['xlsx', 'tables', 'csv']],
-			['exchange', ['alto', 'page', 'hocr', 'tei', 'json']],
+			['exchange', ['alto', 'page', 'hocr', 'tei', 'json', 'training']],
 		]);
 		expect([...uses.values()].flat()).toEqual(EXPORT_FORMATS);
 	});
@@ -61,12 +61,13 @@ describe('the list of formats', () => {
 		const alone = EXPORT_FORMATS.filter(({ joins }) => !joins);
 		expect(alone.map(({ id }) => id)).toEqual(['alto', 'page']);
 		const together = EXPORT_FORMATS.filter(({ alwaysJoined }) => alwaysJoined);
-		expect(together.map(({ id }) => id)).toEqual(['pdf']);
+		expect(together.map(({ id }) => id)).toEqual(['pdf', 'training']);
 	});
 });
 
 describe('what every format keeps to', () => {
-	const formats = EXPORT_FORMATS.map(({ id }) => id).filter((id) => id !== 'pdf');
+	// Those with pictures have tests of their own.
+	const formats = EXPORT_FORMATS.filter(({ hasPictures }) => !hasPictures).map(({ id }) => id);
 	/** What the file says. Of a Word or an Excel file, which is a ZIP, without the parts that say how it looks. */
 	async function said(page: Page, format: FormatId): Promise<string> {
 		const preview = previewPage(page, format, NOW);
@@ -630,9 +631,9 @@ describe('the tables of a page as tables', () => {
 			previewPage(first, 'page', NOW),
 		);
 	});
-	it('leave a page out that holds none, which no other format does', () => {
+	it('leave a page out that holds none, as training data does where nobody has seen to a line', () => {
 		const without = EXPORT_FORMATS.filter(({ id }) => !hasContentFor(page('5'), id));
-		expect(without.map(({ id }) => id)).toEqual(['tables']);
+		expect(without.map(({ id }) => id)).toEqual(['tables', 'training']);
 		expect(hasContentFor(page('4', names), 'tables')).toBe(true);
 	});
 });

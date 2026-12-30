@@ -147,6 +147,38 @@ export async function partOf(picture: Blob, part: Part): Promise<Blob> {
 	}
 }
 
+/**
+ * These places of a page as JPEGs, each as it is given to a model that reads line by line. `page`: the size that the
+ * places are in, where the picture may have another one. It is opened once for all of them.
+ */
+export async function cutPlaces(
+	picture: Blob,
+	page: Size | undefined,
+	places: readonly Rect[],
+): Promise<Blob[]> {
+	const full = await createImageBitmap(picture);
+	try {
+		const { width, height } = page ?? full;
+		const [across, down] = [full.width / width, full.height / height];
+		const cuts: Blob[] = [];
+		for (const { x, y, w, h } of places) {
+			const canvas = new OffscreenCanvas(
+				Math.max(1, Math.round(w * across)),
+				Math.max(1, Math.round(h * down)),
+			);
+			const context = canvas.getContext('2d')!;
+			context.fillStyle = '#fff';
+			context.fillRect(0, 0, canvas.width, canvas.height);
+			context.drawImage(full, -Math.round(x * across), -Math.round(y * down));
+			// oxlint-disable-next-line no-await-in-loop -- one after the other, so that few are in memory at a time
+			cuts.push(await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.95 }));
+		}
+		return cuts;
+	} finally {
+		full.close();
+	}
+}
+
 /** A cut-out of the picture, as a PNG: alone, or in its place on a larger sheet that is blank round it. */
 export async function cutOut(picture: Blob, part: Rect, sheet: Rect = part): Promise<Blob> {
 	const full = await createImageBitmap(picture);

@@ -8,10 +8,11 @@ const { library, wordPlaces } = vi.hoisted(() => ({
 vi.mock('#lib/library/library.svelte.ts', () => ({ library }));
 vi.mock('#lib/word-places/word-places.svelte.ts', () => ({ wordPlaces }));
 vi.mock('#lib/library/pictures.ts', () => ({
+	cutPlaces: async (picture: Blob, _size: unknown, places: unknown[]) => places.map(() => picture),
 	smaller: async (picture: Blob) => ({ picture, size: { width: 30, height: 40 } }),
 }));
 
-const { pdfPicture, pdfWords } = await import('./pdf-pages.ts');
+const { linePictures, pdfPicture, pdfWords } = await import('./pdf-pages.ts');
 
 beforeEach(() => void library.picture.mockReset());
 
@@ -21,6 +22,17 @@ it('a picture that did not come is asked for once more, and no more than that', 
 	library.picture.mockReset().mockResolvedValue(null);
 	expect(await pdfPicture('R1/1')).toBeNull();
 	expect(library.picture).toHaveBeenCalledTimes(2);
+});
+
+it('the picture that lines are cut out of is asked for once more, too', async () => {
+	const page = { id: 'R1/1' } as ImageDocument;
+	const place = { x: 0, y: 0, w: 9, h: 9 };
+	library.picture.mockResolvedValueOnce(null).mockResolvedValueOnce(new Blob(['jpeg']));
+	expect(await linePictures(page, [place, place])).toHaveLength(2);
+	library.picture.mockReset().mockResolvedValue(null);
+	expect(await linePictures(page, [place])).toBeNull();
+	library.page.mockReturnValueOnce(undefined);
+	expect(await linePictures(page, [place])).toBeNull();
 });
 
 it('a page has its words on the ink, and otherwise what it had when the file was begun', async () => {

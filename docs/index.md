@@ -85,9 +85,9 @@ A police report from 1874, read by Swemotron-HTR. The line under the pointer is 
 [How much a model gets wrong](guide/readings.md)
 ///
 
-![The export window: a list of twelve formats, and what the file will hold](images/export.webp){ width="936" height="664" loading=lazy }
+![The export window: a list of thirteen formats, and what the file will hold](images/export.webp){ width="936" height="666" loading=lazy }
 /// caption
-[Twelve formats to save it in, Word and Excel among them](guide/export.md)
+[Thirteen formats to save it in, Word and Excel among them](guide/export.md)
 ///
 
 </div>
