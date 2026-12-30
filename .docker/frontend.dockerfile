@@ -19,6 +19,8 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile --ignore-scripts
 
 COPY frontend/ ./
+# The site says under which terms it is itself (frontend/app/scripts/licences.ts).
+COPY LICENSE THIRD_PARTY.md /
 ARG VITE_DISABLE_BACKEND=true
 # The commit that is built, which the app says beside its version: the build context has no repository to ask.
 # docker build --build-arg VCS_REF=$(git describe --always --dirty=+) …

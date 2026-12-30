@@ -1,9 +1,13 @@
 <script lang="ts">
-	// The person's own settings: how the app looks and which language it speaks.
+	// The person's own settings: how the app looks and which language it speaks. Last, under which licences its parts are.
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import { Button } from '@ui-kit/core/button';
-	import { Settings } from '@lucide/svelte';
+	import { ExternalLink, Settings } from '@lucide/svelte';
+	import { isTauri } from '@tauri-apps/api/core';
+	import { asset } from '$app/paths';
+	import { saveFile } from '#lib/computer.ts';
 	import { getLocale, setLocale, t, type Locale } from '#lib/i18n.svelte.ts';
+	import { signed } from '#lib/private-space.ts';
 	import { telemetry } from '#lib/telemetry/telemetry.svelte.ts';
 	import { look } from '#lib/workspace/look.svelte.ts';
 	import AccentDialog from './AccentDialog.svelte';
@@ -11,6 +15,15 @@
 
 	// Its dialog outlives the menu that opens it.
 	let accentOpen = $state(false);
+
+	/** The build writes the file beside this one (scripts/licences.ts). */
+	const LICENCES = asset('licences/OpenMDW-1.1.txt').replace('OpenMDW-1.1', 'bundled');
+
+	/** The desktop app's window has no way back from a text, so there a person gets the file. */
+	async function saveLicences(): Promise<void> {
+		const bytes = async () => (await fetch(LICENCES)).blob();
+		await saveFile({ name: 'ra-atr-licences.txt', type: 'text/plain', bytes });
+	}
 </script>
 
 <DropdownMenu.Root>
@@ -57,6 +70,23 @@
 				</DropdownMenu.RadioItem>
 				<DropdownMenu.RadioItem value="not">{t('sharing.off')}</DropdownMenu.RadioItem>
 			</DropdownMenu.RadioGroup>
+		{/if}
+		<DropdownMenu.Separator />
+		{#if isTauri()}
+			<DropdownMenu.Item onSelect={() => void saveLicences()} data-action="licences">
+				{t('settings.licences.save')}
+			</DropdownMenu.Item>
+		{:else}
+			<DropdownMenu.Item data-action="licences">
+				{#snippet child({ props })}
+					<a {...props} href={signed(LICENCES)} target="_blank" rel="external noreferrer">
+						{t('settings.licences')}<ExternalLink
+							class="text-muted-foreground ml-auto"
+							aria-hidden="true"
+						/><span class="sr-only">{t('opensNewTab')}</span>
+					</a>
+				{/snippet}
+			</DropdownMenu.Item>
 		{/if}
 	</DropdownMenu.Content>
 </DropdownMenu.Root>

@@ -65,6 +65,9 @@ as they do [on an older computer](webgpu.md#on-an-older-computer), with a page o
 
 ### Source Models and Licences
 
+These are the models. The licences of the software that ra-atr is made of are in the app: open the settings (the cogwheel
+at the top right) and press **Licences**. In the desktop app it is **Save the licences**, which gives you a text file.
+
 | Model | Files | Original model | Licence |
 |---|---|---|---|
 | Swemotron-HTR | [Gabriel/diffu-nemotron-parse-htr](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr) | The same, trained from [nvidia/Nemotron-3.5-Parse](https://huggingface.co/nvidia/Nemotron-3.5-Parse) | [OpenMDW-1.1](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr/blob/main/LICENSE) |

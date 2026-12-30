@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defaultClientConditions, defineConfig, type Connect, type Plugin } from 'vite';
+import { licences } from './scripts/licences.ts';
 import { policyHeader } from './scripts/policy-header.ts';
 import { APPEARANCE } from './src/lib/appearance-options.ts';
 
@@ -86,6 +87,8 @@ const POLICY: NonNullable<Parameters<typeof sveltekit>[0]>['csp'] = {
 	},
 };
 
+const terms = licences();
+
 export default defineConfig({
 	plugins: [
 		// First, so that its headers are set before SvelteKit answers.
@@ -101,6 +104,7 @@ export default defineConfig({
 			// The desktop app has its own (src-tauri/tauri.conf.json), and Tauri says when it is the one that is built.
 			csp: process.env.TAURI_ENV_PLATFORM ? undefined : POLICY,
 		}),
+		terms.page,
 	],
 	define: {
 		__APP_VERSION__: JSON.stringify(version),
@@ -114,6 +118,7 @@ export default defineConfig({
 	},
 	worker: {
 		format: 'es',
+		plugins: () => [terms.workers()],
 	},
 	build: {
 		modulePreload: {

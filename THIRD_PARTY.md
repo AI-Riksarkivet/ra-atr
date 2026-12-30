@@ -1,7 +1,8 @@
 # Third-party source in ra-atr
 
-Source from elsewhere that is copied into this repository. What ra-atr depends on is in the package files, and the
-models' licences are in [Configuration](docs/getting-started/configuration.md#source-models-and-licences).
+Source from elsewhere that is copied into this repository. What ra-atr depends on is in the package files; the
+build writes the licence texts of what it takes from there, and this list, to `licences/bundled.txt` in the site. The models'
+licences are in [Configuration](docs/getting-started/configuration.md#source-models-and-licences).
 
 ## Riksarkivet's workbench
 

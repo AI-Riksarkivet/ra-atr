@@ -163,3 +163,11 @@ test('the browser refuses a script that is not the app’s own', async ({ contex
 	);
 	expect(await isRefused).toBe('script-src-elem');
 });
+
+test('the licences of what the app is made of are in the settings menu', async ({ page }) => {
+	await page.goto('/');
+	await page.getByRole('button', { name: 'Settings' }).click();
+	const opened = page.waitForEvent('popup');
+	await page.getByRole('menuitem', { name: /^Licences/ }).click();
+	await expect((await opened).locator('body')).toContainText('Svelte Contributors');
+});

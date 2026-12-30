@@ -68,6 +68,8 @@ const translations = {
 	'settings.speed': { en: 'Frame rate (FPS)', sv: 'Bildfrekvens (FPS)' },
 	'settings.speed.hidden': { en: 'Not shown', sv: 'Visas inte' },
 	'settings.speed.shown': { en: 'Shown', sv: 'Visas' },
+	'settings.licences': { en: 'Licences', sv: 'Licenser' },
+	'settings.licences.save': { en: 'Save the licences', sv: 'Spara licenserna' },
 
 	// The list of all keys
 	'keys.title': { en: 'Keyboard shortcuts', sv: 'Kortkommandon' },
