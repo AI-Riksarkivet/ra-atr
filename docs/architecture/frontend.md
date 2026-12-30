@@ -288,7 +288,7 @@ request without it. So the app's address keeps it (`private-space.ts`), and work
 - `i18n.svelte.ts` holds every text in English and Swedish. A text that lacks one of them does not compile.
 - `library/examples.ts` is the volume that a first visit finds. `static/examples/examples.json` says what each page is and
   what to try on it, and `tools/sample-reading/README.md` how to add one.
-- `tour/` is "Take a tour", on the first of these pages. `round.svelte.ts` holds its steps, each with what counts as done.
+- `tour/` is "Show me how it works", on the first of these pages. `round.svelte.ts` holds its steps, each with what counts as done.
   All but the button is fetched when somebody presses it. The box finds its place beside the text by CSS alone (anchor
   positioning), and stands in the corner where a browser does not know that or the text leaves no room.
 
@@ -348,7 +348,7 @@ What it finds was measured on 1,421 passages of old Swedish, with 42 questions i
 was among the first ten for 23 questions and all 14 names. With 6 % of the letters misread, it was so for 20 and 14. BM25 on
 whole words found 16 and 13, and with misread letters 15 and 9.
 
-**By meaning.** With the switch on, `worker-meaning.ts` makes a row of 384 numbers of each passage and of the question, with
+**By meaning.** With *Meaning* chosen instead of *Words*, `worker-meaning.ts` makes a row of 384 numbers of each passage and of the question, with
 multilingual-e5-small in 8-bit weights. Texts of like meaning have rows that point the same way (`likeness` in
 `@ra-atr/reading`). A page counts by its best passage, and only the 30 most alike count, none far behind the first. The two lists
 become one by the places in them (`merged` in `search/by-meaning.ts`): 1 / (60 + place), added up.

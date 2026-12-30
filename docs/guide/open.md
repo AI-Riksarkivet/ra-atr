@@ -127,3 +127,18 @@ To do it by hand, open **Picture** above a page, or press the button on a scan i
 /// caption
 The blue line is where the scan is cut. Pull it to the fold, and the two pages below at the right follow
 ///
+
+### Several scans at once
+
+A volume is often photographed in one way, with the same dark edge around every page. You need not crop them one by one:
+
+1. Select the scans in the gallery, with the box in their corner.
+2. Press **Cut or crop**, in the bar that comes up below.
+3. Set the frame, the cut or the turn on the first of them.
+4. Look at the small pictures at the right: they show what comes of each. Press one to see it large.
+5. Press **Done**. **Undo** takes it back for all of them.
+
+![Three scans that are cropped with one frame. The first is shown large with the frame on it, and the three stand as small pictures at the right](../images/cut-several.webp){ width="1080" height="680" loading=lazy }
+/// caption
+One frame for all three. The small pictures at the right show what is left of each
+///

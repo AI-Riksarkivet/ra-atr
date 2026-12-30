@@ -1616,6 +1616,43 @@ describe('a scan that is made into other pages', () => {
 	});
 });
 
+describe('scans that are made into other pages together', () => {
+	const all = () => new Map(volume.pages.map((page) => [page, halves] as const));
+
+	it('go back in one step from any of their pages, and are cut again', () => {
+		const before = volume.pages.map(contentOf);
+		edits.arrangeAll('R1', all(), 3);
+		expect(ids()).toHaveLength(6);
+		expect(volume.pages[0].arrangedByHand).toBe(true);
+		const cut = volume.pages.map(contentOf);
+		edits.undo(library.page('R1/2-right')!);
+		expect(volume.pages.map(contentOf)).toEqual(before);
+		edits.turn('redo', edits.togetherIn('R1', 'redo')!);
+		expect(volume.pages.map(contentOf)).toEqual(cut);
+	});
+
+	it('are left where they are read, and stay cut where something was written on a right page since', () => {
+		const told: Turned[] = [];
+		edits.ontogether = (turned) => told.push(turned);
+		const [read] = volume.pages;
+		edits.beforeReading(read);
+		const isRead = vi.spyOn(library, 'isRead').mockImplementation((page) => page.id === read.id);
+		edits.arrangeAll('R1', all(), 3);
+		isRead.mockRestore();
+		expect(ids()).toEqual(['R1/1', 'R1/2', 'R1/2-right', 'R1/3', 'R1/3-right']);
+		const right = library.page('R1/2-right')!;
+		edits.write(right, right.lines[0], 'corrected');
+		edits.turn('undo', edits.togetherIn('R1', 'undo')!);
+		expect(ids()).toEqual(['R1/1', 'R1/2', 'R1/2-right', 'R1/3']);
+		expect(texts(right)).toEqual(['corrected']);
+		expect(told.map(({ how, pages, left }) => [how, pages, left])).toEqual([
+			['made', 2, 1],
+			['undo', 1, 1],
+		]);
+		edits.ontogether = null;
+	});
+});
+
 describe('a word that is replaced on several pages', () => {
 	let told: Turned[];
 	const said = () => told.map(({ how, places, pages, left }) => [how, places, pages, left]);

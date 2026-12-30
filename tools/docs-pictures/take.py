@@ -746,8 +746,8 @@ def search_all(camera: Camera) -> None:
 def search_meaning(camera: Camera) -> None:
     """What a page is about is found, though it has none of the words. The model is downloaded for it."""
     camera.open("/search", "[data-search-all]")
-    camera.page.get_by_role("switch", name="Search by meaning too").click()
-    camera.page.locator("[data-by-meaning][aria-description*='8 pages are ready']").wait_for(timeout=120_000)
+    camera.page.get_by_role("radio", name="Meaning", exact=True).click()
+    camera.page.locator("[data-by-meaning] [aria-description*='8 pages are ready']").wait_for(timeout=120_000)
     camera.search("stöld av metall")
     camera.settle(8000)
     camera.window(680)
@@ -790,6 +790,18 @@ def volume_menu(camera: Camera) -> None:
 def cut(camera: Camera) -> None:
     camera.example("2")
     camera.page.keyboard.press("c")
+    camera.settle(2000)
+    camera.window()
+
+
+@shot()
+def cut_several(camera: Camera) -> None:
+    camera.open("/viewer?volume=examples", "[data-gallery]")
+    for name in ("1", "3", "4"):
+        camera.page.get_by_role("link", name=re.compile(f"^Page {name} ")).focus()
+        camera.page.keyboard.press("Space")
+    camera.click("[data-action=arrange-picked]")
+    camera.click("[data-scan-as=crop]")
     camera.settle(2000)
     camera.window()
 

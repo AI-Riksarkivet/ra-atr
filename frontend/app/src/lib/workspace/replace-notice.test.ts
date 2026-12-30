@@ -84,3 +84,11 @@ it('is a warning where a page was changed since, and where nothing could be repl
 	expect([what, action]).toEqual(['Nothing was replaced', undefined]);
 	expect(description).toMatch(/^2 places were left as they are/);
 });
+
+it('says how many scans were changed, and how many were left', () => {
+	const [first] = volume.pages;
+	edits.arrangeAll('R1', new Map([[first, []]]), 2);
+	const [what, { description }] = toast.warning.mock.calls[0];
+	expect(what).toBe('1 scan is changed');
+	expect(description).toMatch(/^1 was left alone/);
+});

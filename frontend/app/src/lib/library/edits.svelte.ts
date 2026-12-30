@@ -63,7 +63,7 @@ interface Step {
 export interface Together {
 	readonly volumeId: string;
 	readonly pages: readonly string[];
-	readonly what: 'words' | 'tags';
+	readonly what: 'words' | 'tags' | 'scans';
 }
 
 /** What a change of several pages has come to, as it was made, taken back or made again. */
@@ -367,6 +367,23 @@ class Edits {
 		});
 	}
 
+	/**
+	 * Make each of these scans, by its first page, into the pages that its parts are: one step to take back, from any of
+	 * them. `asked`: for how many that was wanted, with those whose size is not known. One that is being read is left.
+	 */
+	arrangeAll(
+		volumeId: string,
+		all: ReadonlyMap<ImageDocument, readonly Part[]>,
+		asked: number,
+	): void {
+		this.#onAll(
+			{ volumeId, what: 'scans' },
+			new Map(Array.from(all, ([page, parts]) => [page, [parts]])),
+			(page, [parts]) => ({ ...this.#arranging(page, parts), places: 1 }),
+			asked,
+		);
+	}
+
 	/** Makes a change on each of these pages, as one step. Says how many pages and places have it; `asked` for so many. */
 	#onAll<What>(
 		of: Omit<Together, 'pages'>,
@@ -453,21 +470,26 @@ class Edits {
 		return where;
 	}
 
-	#next = (how: 'undo' | 'redo', page: ImageDocument): Step | undefined =>
-		this.#of(page)[how === 'undo' ? 'done' : 'undone'].at(-1);
+	#next(how: 'undo' | 'redo', page: ImageDocument): Step | undefined {
+		const step = this.#of(page)[how === 'undo' ? 'done' : 'undone'].at(-1);
+		return step?.ofScan && !this.#isLastOfScan(how, page) ? undefined : step;
+	}
+
+	/** Whether the scan can be made into other pages: it is not read, and nothing later would be lost on its other page. */
+	#isLastOfScan(how: 'undo' | 'redo', first: ImageDocument): boolean {
+		if (library.isRead(first)) return false;
+		const [, ...others] = library.pagesBeside(first);
+		return how === 'redo' || others.every((other) => this.#of(other).done.length === 0);
+	}
 
 	/** The last change that can be taken back from this page, and the page that it is kept with. */
 	#lastStep(page: ImageDocument): { step: Step; of: ImageDocument } | null {
 		const own = this.#of(page).done.at(-1);
 		if (own && !own.ofScan) return { step: own, of: page };
 		// What made the scan into its pages is the last one once nothing more is left to take back on any of them.
-		const [first, ...others] = library.pagesBeside(page);
+		const [first] = library.pagesBeside(page);
 		const step = first && this.#of(first).done.at(-1);
-		const isLast =
-			step?.ofScan &&
-			!library.isRead(first) &&
-			others.every((other) => this.#of(other).done.length === 0);
-		return isLast ? { step, of: first } : null;
+		return step?.ofScan && this.#isLastOfScan('undo', first) ? { step, of: first } : null;
 	}
 
 	/**
@@ -855,23 +877,33 @@ class Edits {
 	 */
 	arrange(page: ImageDocument, parts: readonly Part[], byHand = true): void {
 		if (library.isRead(page)) return;
-		let other = library.scanState(page);
-		const [{ page: first }, right] = other;
-		library.arrange(page, parts);
-		// The changes of a right page go with it: another one in its place knows nothing of them.
-		if (right) this.#histories.delete(right.page);
-		if (byHand) first.arrangedByHand = true;
+		const before = library.scanState(page);
+		const [{ page: first }] = before;
+		const step = this.#arranging(page, parts, byHand);
+		step.redo(first);
+		// Nobody misses the way back to a scan with nothing on it, which is there with one press of a button.
+		const blank = before.every(({ content }) => content.groups.length === 0);
+		if (byHand || !blank || this.#of(first).done.length > 0) void this.#did(first, step);
+		else library.changed(first);
+	}
+
+	/** The step that makes a scan into these pages, when it is taken for the first time. */
+	#arranging(page: ImageDocument, parts: readonly Part[], byHand = true): Step {
+		const [first, right] = library.pagesBeside(page);
+		let other: ReturnType<typeof library.scanState> | null = null;
 		const swap = (): null => {
 			const now = library.scanState(first);
-			library.putScan(other);
+			if (other) library.putScan(other);
+			else {
+				library.arrange(first, parts);
+				// The changes of a right page go with it: another one in its place knows nothing of them.
+				if (right) this.#histories.delete(right);
+				if (byHand) first.arrangedByHand = true;
+			}
 			other = now;
 			return null;
 		};
-		// Nobody misses the way back to a scan with nothing on it, which is there with one press of a button.
-		const blank = other.every(({ content }) => content.groups.length === 0);
-		if (byHand || !blank || this.#of(first).done.length > 0)
-			void this.#did(first, { undo: swap, redo: swap, ofScan: true });
-		else library.changed(first);
+		return { undo: swap, redo: swap, ofScan: true };
 	}
 
 	/**

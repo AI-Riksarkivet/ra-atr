@@ -4,7 +4,7 @@ The whole app on one page: what is where, and which page of this guide tells mor
 
 !!! tip "New here?"
 
-    [Your First Page](../start/first-page.md) leads you through the app step by step, in ten minutes. **Take a tour**, on
+    [Your First Page](../start/first-page.md) leads you through the app step by step, in ten minutes. **Show me how it works**, on
     the start page and in the help menu, does so in the app itself.
 
 ## What is where

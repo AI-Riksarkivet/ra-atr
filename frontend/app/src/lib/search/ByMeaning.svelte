@@ -1,7 +1,7 @@
 <script lang="ts">
-	// The switch for the search by meaning, beside the field that it is about.
+	// Whether the words are looked for or what they mean, beside the field that it is about.
 	import { MEANING_SIZE } from '@ra-atr/reading';
-	import { Switch } from '@ui-kit/core/switch';
+	import * as ToggleGroup from '@ui-kit/core/toggle-group';
 	import { amountOf, megabytes } from '#lib/amounts.ts';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
@@ -19,11 +19,17 @@
 	});
 </script>
 
-<label
-	class="flex shrink-0 cursor-pointer items-center gap-2 text-sm whitespace-nowrap"
-	{...tip(about)}
+<ToggleGroup.Root
+	bind:value={() => (meaning.isOn ? 'meaning' : 'words'), (by) => (meaning.isOn = by === 'meaning')}
+	label={t('search.by')}
+	size="sm"
+	class="w-full"
 	data-by-meaning
 >
-	<Switch bind:checked={meaning.isOn} />
-	{t('search.meaning')}
-</label>
+	<ToggleGroup.Item value="words" class="flex-1" {...tip(t('search.words.how'))}
+		>{t('search.words')}</ToggleGroup.Item
+	>
+	<ToggleGroup.Item value="meaning" class="flex-1" {...tip(about)}
+		>{t('search.meaning')}</ToggleGroup.Item
+	>
+</ToggleGroup.Root>

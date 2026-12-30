@@ -31,7 +31,7 @@ The app has two more models. There is nothing to choose: there is one for each t
 | Model | What it does | When it is loaded |
 |---|---|---|
 | [Suggest tags](tags.md) | Finds names, places and dates in the text | When you press **Suggest tags** |
-| [Search by meaning](volumes.md#search-by-meaning) | Finds pages that say it in other words | Once you turn on **Search by meaning too** |
+| [Search by meaning](volumes.md#search-by-meaning) | Finds pages that say it in other words | Once you choose **Meaning** beneath the search field |
 
 Each is downloaded the first time, 126 and 135 MB, and starts from your computer after that. A minute after its last work it
 leaves the memory. Until you use them, nothing of them is downloaded.

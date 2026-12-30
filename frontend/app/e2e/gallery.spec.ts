@@ -126,6 +126,32 @@ test('what can be done with the selected pages lies over them, and moves none', 
 	await expect(tools).toHaveCount(0);
 });
 
+test('several scans are cropped in the same way, and are as before with one press', async ({
+	page,
+}) => {
+	await page.goto('/viewer?volume=examples');
+	for (const name of ['1', '3']) {
+		await tile(page, name).focus();
+		await page.keyboard.press('Space');
+	}
+	const button = page.locator('[data-action=arrange-picked]');
+	await expect(button).toHaveText('Cut or crop 2');
+	await button.click();
+	const work = page.getByRole('region', { name: 'Cut, crop and turn 2 scans' });
+	await work.getByRole('radio', { name: 'Crop' }).check({ force: true });
+	// Each of them can be looked at before it is done.
+	const third = work.getByRole('button', { name: 'Page 3', exact: true });
+	await third.click();
+	await expect(third).toHaveAttribute('aria-pressed', 'true');
+	await work.getByRole('button', { name: 'Done' }).click();
+	await expect(work).toHaveCount(0);
+	await expect(button).toBeFocused();
+	const notice = page.getByText('2 scans are changed');
+	await expect(notice).toBeVisible();
+	await page.getByRole('button', { name: 'Undo' }).last().click();
+	await expect(page.getByText('2 scans are as they were')).toBeVisible();
+});
+
 test('the order and the search of a gallery are there after the page is loaded again', async ({
 	page,
 }) => {

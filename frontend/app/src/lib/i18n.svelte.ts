@@ -916,8 +916,8 @@ const translations = {
 	},
 	'small.meaning': { en: 'Search by meaning', sv: 'Sök på betydelse' },
 	'small.meaning.when': {
-		en: 'Finds pages that say it in other words. Loaded once you turn it on beneath the search field.',
-		sv: 'Hittar sidor som säger det med andra ord. Laddas när du slår på det under sökfältet.',
+		en: 'Finds pages that say it in other words. Loaded once you choose Meaning beneath the search field.',
+		sv: 'Hittar sidor som säger det med andra ord. Laddas när du väljer Betydelse under sökfältet.',
 	},
 	'engine.advised': { en: 'Recommended', sv: 'Rekommenderas' },
 	'engine.time': { en: 'Time per page', sv: 'Tid per sida' },
@@ -1480,6 +1480,33 @@ const translations = {
 	'scan.title': {
 		en: 'Cut, crop and turn the scan of page {n}',
 		sv: 'Dela, beskär och vrid bilden av sida {n}',
+	},
+	'scan.title.many': {
+		en: 'Cut, crop and turn {n} scans',
+		sv: 'Dela, beskär och vrid {n} bilder',
+	},
+	'scan.all': {
+		en: 'All {n} are done in the same way. Press one to see it large.',
+		sv: 'Alla {n} görs på samma sätt. Tryck på en för att se den stor.',
+	},
+	'scan.all.more': { en: 'and {n} more', sv: 'och {n} till' },
+	'scan.all.wait': {
+		en: 'Some of the pages are being read. The scans can be cut when that is done.',
+		sv: 'Några av sidorna läses just nu. Bilderna kan delas när det är klart.',
+	},
+	'scans.made.one': { en: '{n} scan is changed', sv: '{n} bild är ändrad' },
+	'scans.made.many': { en: '{n} scans are changed', sv: '{n} bilder är ändrade' },
+	'scans.undo.one': { en: '{n} scan is as it was', sv: '{n} bild är som förut' },
+	'scans.undo.many': { en: '{n} scans are as they were', sv: '{n} bilder är som förut' },
+	'scans.redo.one': { en: '{n} scan is changed again', sv: '{n} bild är ändrad igen' },
+	'scans.redo.many': { en: '{n} scans are changed again', sv: '{n} bilder är ändrade igen' },
+	'scans.left.one': {
+		en: '{n} was left alone: it is being read, was changed since, or its picture did not come.',
+		sv: '{n} lämnades: den läses, har ändrats sedan dess eller så kom dess bild inte.',
+	},
+	'scans.left.many': {
+		en: '{n} were left alone: they are being read, were changed since, or their pictures did not come.',
+		sv: '{n} lämnades: de läses, har ändrats sedan dess eller så kom deras bilder inte.',
 	},
 	'scan.as': { en: 'Make it into', sv: 'Gör den till' },
 	'scan.as.whole': { en: 'One page', sv: 'En sida' },
@@ -2451,10 +2478,16 @@ const translations = {
 		en: 'Only pages that have been read can be searched.',
 		sv: 'Bara sidor som har lästs går att söka i.',
 	},
-	'search.meaning': { en: 'Search by meaning too', sv: 'Sök även på betydelse' },
+	'search.by': { en: 'Search by', sv: 'Sök på' },
+	'search.words': { en: 'Words', sv: 'Ord' },
+	'search.words.how': {
+		en: 'Finds pages that have your words, also in old spellings. The best for names and places.',
+		sv: 'Hittar sidor som har dina ord, också med gammal stavning. Bäst för namn och platser.',
+	},
+	'search.meaning': { en: 'Meaning', sv: 'Betydelse' },
 	'search.meaning.how': {
-		en: 'Also finds pages that say it in other words.',
-		sv: 'Hittar även sidor som säger det med andra ord.',
+		en: 'Finds pages about the same thing, whether they have your words or others.',
+		sv: 'Hittar sidor som handlar om samma sak, med dina ord eller andra.',
 	},
 	'search.meaning.fetch': {
 		en: 'A small model on this computer goes through your pages once. It is downloaded the first time: {size}.',
@@ -2508,6 +2541,7 @@ const translations = {
 	},
 	'gallery.unpick': { en: 'Clear', sv: 'Rensa' },
 	'gallery.readPicked': { en: 'Read {n}', sv: 'Läs {n}' },
+	'gallery.arrangePicked': { en: 'Cut or crop {n}', sv: 'Dela eller beskär {n}' },
 	'gallery.exportPicked': { en: 'Export {n}', sv: 'Exportera {n}' },
 	'gallery.readAgain': { en: 'Read {n} again', sv: 'Läs {n} igen' },
 
@@ -2827,7 +2861,7 @@ const translations = {
 
 	// The tour, on the app's own letter. What it says of the word that was misread stands in the examples' own file.
 	tour: { en: 'Tour', sv: 'Rundtur' },
-	'tour.begin': { en: 'Take a tour', sv: 'Ta en rundtur' },
+	'tour.begin': { en: 'Show me how it works', sv: 'Visa hur det fungerar' },
 	'tour.about': {
 		en: 'Try the app on an old letter, in five small steps: find a word on the page, correct it, search, and save the text',
 		sv: 'Prova appen på ett gammalt brev i fem små steg: hitta ett ord på sidan, rätta det, sök och spara texten',

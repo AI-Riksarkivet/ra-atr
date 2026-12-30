@@ -170,8 +170,8 @@ test('the notes in the margin can be searched alone', async ({ page }) => {
 	await expect(found(page)).toContainText('Page 1');
 });
 
-const byMeaning = (page: Page) => page.locator('[data-by-meaning]');
-const theSwitch = (page: Page) => page.getByRole('switch', { name: 'Search by meaning too' });
+const byWords = (page: Page) => page.getByRole('radio', { name: 'Words', exact: true });
+const byMeaning = (page: Page) => page.getByRole('radio', { name: 'Meaning', exact: true });
 
 /** In place of the model, one to which a blacksmith and a smedja are the same thing, and every other word is nothing. */
 async function withSmallModel(page: Page): Promise<() => number> {
@@ -195,11 +195,11 @@ test('a page is found by what it is about, once that is asked for, and also on t
 	await page.goto('/search');
 	await field(page).fill('blacksmith');
 	await expect(amount(page)).toHaveText('Nothing in your volumes fits “blacksmith”');
-	await expect(theSwitch(page)).not.toBeChecked();
+	await expect(byWords(page)).toBeChecked();
 	await expect(byMeaning(page)).toHaveAttribute('aria-description', /135 MB/);
 	expect(asked()).toBe(0);
 
-	await theSwitch(page).click();
+	await byMeaning(page).click();
 	await expect(byMeaning(page)).toHaveAttribute('aria-description', /\d pages are ready/);
 	await expect(found(page)).toHaveCount(1);
 	await expect(found(page).first()).toContainText('by meaning');
@@ -207,7 +207,7 @@ test('a page is found by what it is about, once that is asked for, and also on t
 
 	// The switch and what was made are still there. In quotation marks it is the words that count.
 	await page.reload();
-	await expect(theSwitch(page)).toBeChecked();
+	await expect(byMeaning(page)).toBeChecked();
 	await expect(byMeaning(page)).toHaveAttribute('aria-description', /\d pages are ready/);
 	await expect(field(page)).toHaveValue('blacksmith');
 	await expect(found(page)).toHaveCount(1);
@@ -215,7 +215,7 @@ test('a page is found by what it is about, once that is asked for, and also on t
 	await expect(amount(page)).toHaveText(/^Nothing in your volumes fits/);
 	await field(page).fill('blacksmith');
 	await expect(found(page)).toHaveCount(1);
-	await theSwitch(page).click();
+	await byWords(page).click();
 	await expect(amount(page)).toHaveText(/^Nothing in your volumes fits/);
 });
 
@@ -223,7 +223,7 @@ test('the words are searched where the model cannot be had, and it can be tried 
 	page,
 }) => {
 	await page.goto('/search');
-	await theSwitch(page).click();
+	await byMeaning(page).click();
 	const progress = page.locator('[data-meaning-progress]');
 	await expect(progress).toContainText('Check that the computer is online');
 	await field(page).fill('Johansson smedja');

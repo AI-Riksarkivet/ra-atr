@@ -6,6 +6,8 @@ import { edits, type Turned } from '#lib/library/edits.svelte.ts';
 
 /** One notice: what was taken back is not said to be there still. */
 const NOTICE = 'together';
+/** The button that the change was begun with. */
+const BEGUN = { words: 'replace-open', tags: 'tags', scans: 'arrange-picked' } as const;
 let stop: (() => void) | undefined;
 
 export function tellTogether({ how, of, places, pages, left }: Turned): void {
@@ -16,13 +18,22 @@ export function tellTogether({ how, of, places, pages, left }: Turned): void {
 		pages: amountOf('pages', pages),
 	};
 	const isTags = of.what === 'tags';
-	const title =
-		places === 0
+	const isScans = of.what === 'scans';
+	const title = isScans
+		? amountOf(`scans.${how}`, pages)
+		: places === 0
 			? t(isTags ? 'tags.done.none' : 'replace.done.none')
 			: t(isTags && how !== 'undo' ? `tags.done.${how}` : `replace.done.${how}`, what);
 	const description =
 		left > 0
-			? amountOf(isTags && how === 'made' ? 'tags.left.made' : `replace.left.${how}`, left)
+			? amountOf(
+					isScans
+						? 'scans.left'
+						: isTags && how === 'made'
+							? 'tags.left.made'
+							: `replace.left.${how}`,
+					left,
+				)
 			: undefined;
 	(left > 0 ? toast.warning : toast)(title, {
 		id: NOTICE,
@@ -37,9 +48,7 @@ export function tellTogether({ how, of, places, pages, left }: Turned): void {
 							void edits.turn('undo', of);
 							// The notice is gone then: the keyboard goes back to where the change was begun.
 							document
-								.querySelector<HTMLElement>(
-									isTags ? '[data-action="tags"]' : '[data-action="replace-open"]',
-								)
+								.querySelector<HTMLElement>(`[data-action="${BEGUN[of.what]}"]`)
 								?.focus({ preventScroll: true });
 						},
 					}

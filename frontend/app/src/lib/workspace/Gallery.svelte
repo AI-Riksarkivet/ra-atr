@@ -8,7 +8,7 @@
 	import * as Empty from '@ui-kit/core/empty';
 	import { SearchInput } from '@ui-kit/core/search-input';
 	import { StateStrip } from '@ui-kit/core/state-strip';
-	import { Download, ScanText, Square, Tag } from '@lucide/svelte';
+	import { Crop, Download, ScanText, Square, Tag } from '@lucide/svelte';
 	import { amountOf, partOf } from '#lib/amounts.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -22,6 +22,7 @@
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { Near } from '#lib/ui/near.svelte.ts';
 	import { holds, isOpen } from '#lib/ui/range-filter/index.ts';
+	import { isArrangeable } from './arrangeable.ts';
 	import { CHOSEN } from '#lib/ui/chosen.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import ExportDialog from './ExportDialog.svelte';
@@ -52,8 +53,9 @@
 	const gallery = $derived(galleryOf(volume));
 	$effect(() => gallery.keep(volume));
 	let exporting = $state(false);
-	/** The page whose scan is being cut or cropped, over the gallery. */
-	let arranging = $state.raw<ImageDocument | null>(null);
+	/** The scans that are being cut or cropped, over the gallery, by their first pages. */
+	let arranging = $state.raw<readonly ImageDocument[] | null>(null);
+	let arrangeButton = $state<HTMLElement | null>(null);
 	let list = $state<HTMLElement>();
 	let searchField = $state<HTMLElement | null>(null);
 
@@ -119,6 +121,12 @@
 	const shown = $derived(cells.flat());
 	const pages = $derived(shown.map(({ page }) => page));
 	const chosen = $derived(gallery.pickedOf(volume.pages));
+	const chosenScans = $derived(
+		byScan(volume.pages).flatMap((scan) =>
+			scan.some((page) => chosen.includes(page)) ? scan[0] : [],
+		),
+	);
+	const arrangePicked = $derived(t('gallery.arrangePicked', { n: chosenScans.length }));
 	const exportPicked = $derived(t('gallery.exportPicked', { n: chosen.length }));
 	const hidden = $derived(gallery.hidden(volume.pages, pages));
 	const unread = $derived(reading.unread(volume.pages).length);
@@ -190,10 +198,11 @@
 		for (const [first, right] of byScan(volume.pages)) if (right) gallery.wasCut(first, right);
 	});
 
-	async function arranged({ id }: ImageDocument): Promise<void> {
+	async function arranged([{ id }, ...others]: readonly ImageDocument[]): Promise<void> {
 		arranging = null;
 		await tick();
-		list?.querySelector<HTMLElement>(`[data-arrange="${CSS.escape(id)}"]`)?.focus();
+		if (others.length > 0) arrangeButton?.focus();
+		else list?.querySelector<HTMLElement>(`[data-arrange="${CSS.escape(id)}"]`)?.focus();
 	}
 
 	/** The tiles that are made when they come near, but for as many around the first that a person sees. */
@@ -580,7 +589,7 @@
 										picked={gallery.picked}
 										picking={chosen.length > 0}
 										onpick={pick}
-										onarrange={() => (arranging = cell[0].page)}
+										onarrange={() => (arranging = [cell[0].page])}
 									/>
 								{/if}
 							</li>
@@ -636,6 +645,14 @@
 						</Button>
 					{/if}
 					<Button
+						bind:ref={arrangeButton}
+						variant="secondary"
+						size="sm"
+						disabled={!chosenScans[0] || !isArrangeable(chosenScans[0])}
+						onclick={() => (arranging = chosenScans)}
+						data-action="arrange-picked"><Crop data-icon="inline-start" />{arrangePicked}</Button
+					>
+					<Button
 						variant="secondary"
 						size="sm"
 						disabled={reading.readIn(chosen) === 0}
@@ -647,9 +664,9 @@
 		</div>
 	</div>
 	{#if arranging}
-		{const page = $derived(arranging)}
+		{const [page, ...others] = $derived(arranging)}
 		<div class="bg-background absolute inset-0 z-10 flex flex-col">
-			<ScanArranger {page} onclose={() => arranged(page)} />
+			<ScanArranger {page} {others} onclose={() => arranged([page, ...others])} />
 		</div>
 	{/if}
 </div>
