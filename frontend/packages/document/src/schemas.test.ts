@@ -27,8 +27,12 @@ table.lines.push({ ...table.lines[2]!, id: 9, text: '\t' });
 const named = linePage();
 named.lines[0]!.tags = [{ kind: 'person', from: 0, to: 1 }];
 named.lines[1]!.tags = [{ kind: 'fartygets namn', from: 0, to: 1 }];
+const cut = linePage();
+cut.lines[1]!.text = 'första ra¬';
+cut.lines[0]!.text = 'den andra';
 const pages: Record<string, Page> = {
 	'a page with words that a person has tagged': named,
+	'a page with a word that is cut over two lines': cut,
 	'a page of reader blocks': readerPage(),
 	'a page with a table that has an empty row': table,
 	'a page with a block of every kind': everyKind(),
@@ -44,7 +48,12 @@ const pages: Record<string, Page> = {
 it.each(Object.entries(pages))('%s is valid ALTO 4.4 and PAGE 2019-07-15', async (_name, given) => {
 	const validate = (format: 'alto' | 'page') =>
 		validateXML({
-			xml: [{ fileName: 'page.xml', contents: previewPage(given, format) ?? '' }],
+			xml: [
+				{
+					fileName: 'page.xml',
+					contents: previewPage(given, format, undefined, { wholeWords: true }) ?? '',
+				},
+			],
 			schema: [format === 'alto' ? alto : page],
 			preload: format === 'alto' ? xlink : [],
 		});

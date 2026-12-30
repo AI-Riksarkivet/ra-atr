@@ -30,6 +30,8 @@ export interface Wanted {
 	format: FormatId;
 	/** All pages in one file, where the format can hold them. */
 	joined: boolean;
+	/** Words that are cut over two lines in one piece, where the format can have them so. */
+	wholeWords: boolean;
 }
 
 /** Those that there is a text of: a page that is read again goes into the file with its former one. */
@@ -43,7 +45,7 @@ export function withText(some: readonly ImageDocument[]): ImageDocument[] {
 /** The file, and the pages of it that a PDF has no picture of. */
 async function made(
 	pages: readonly ImageDocument[],
-	{ volume, format, joined }: Wanted,
+	{ volume, format, joined, wholeWords }: Wanted,
 	more: { onPage?: (n: number) => void; zip?: boolean } = {},
 ): Promise<{ file: ExportedFile; missing: ImageDocument[] }> {
 	const missing: ImageDocument[] = [];
@@ -54,6 +56,7 @@ async function made(
 			format,
 			name: nameOfFile(volume),
 			joined,
+			wholeWords,
 			image: async (each) => {
 				const page = each as ImageDocument;
 				const picture = await pdfPicture(page.id);

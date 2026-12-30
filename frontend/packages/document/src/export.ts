@@ -12,6 +12,7 @@ import { hasTables, joinTables, writeTables } from './formats/tables.ts';
 import { joinMarkdown, joinText, writeMarkdown, writeText } from './formats/text.ts';
 import { sheetsOf, writeXlsx, type Sheet } from './formats/xlsx.ts';
 import { zipped } from './formats/zip.ts';
+import { withWholeWords } from './whole-words.ts';
 
 export type FormatId =
 	| 'docx'
@@ -41,13 +42,18 @@ interface Format {
 	type: string;
 	use: FormatUse;
 	/** One page; none for the PDF, for which the page's picture has to be fetched. */
-	write?(page: Page, now: Date): string | Bytes;
+	write?(page: Page, now: Date, wholeWords: boolean): string | Bytes;
 	/** Several pages in one file, for a format that can hold them. */
-	join?(pages: readonly Page[], name: string, now: Date): string | Bytes;
+	join?(pages: readonly Page[], name: string, now: Date, wholeWords: boolean): string | Bytes;
 	/** What stands in a file that is no text, for a page alone or as one of several. */
 	outline?(page: Page, isAlone: boolean): Outline;
 	/** Whether there is something for it on the page. A format without this takes every page. */
 	has?(page: Page): boolean;
+	/**
+	 * How it can have a word whole that is cut over two lines: written in one of them, in running text, or `marked` as one
+	 * word where the format has a way to say so and its lines stay as they are. Without this each line is for itself.
+	 */
+	words?: 'moved' | 'marked';
 }
 
 const XML = 'application/xml';
@@ -60,6 +66,7 @@ const WRITERS: Readonly<Record<FormatId, Format>> = {
 		write: (page, now) => writeDocx([page], plainName(pageName(page)), true, now),
 		join: (pages, name, now) => writeDocx(pages, name, false, now),
 		outline: (page, isAlone) => ({ parts: documentParts(page, isAlone) }),
+		words: 'moved',
 	},
 	pdf: { extension: '.pdf', type: 'application/pdf', use: 'reading' },
 	txt: {
@@ -68,6 +75,7 @@ const WRITERS: Readonly<Record<FormatId, Format>> = {
 		use: 'reading',
 		write: writeText,
 		join: joinText,
+		words: 'moved',
 	},
 	md: {
 		extension: '.md',
@@ -75,6 +83,7 @@ const WRITERS: Readonly<Record<FormatId, Format>> = {
 		use: 'reading',
 		write: writeMarkdown,
 		join: joinMarkdown,
+		words: 'moved',
 	},
 	xlsx: {
 		extension: '.xlsx',
@@ -99,7 +108,13 @@ const WRITERS: Readonly<Record<FormatId, Format>> = {
 		write: writeCsv,
 		join: joinCsv,
 	},
-	alto: { extension: '.alto.xml', type: XML, use: 'exchange', write: writeAlto },
+	alto: {
+		extension: '.alto.xml',
+		type: XML,
+		use: 'exchange',
+		write: writeAlto,
+		words: 'marked',
+	},
 	page: { extension: '.page.xml', type: XML, use: 'exchange', write: writePageXml },
 	hocr: {
 		extension: '.hocr',
@@ -112,8 +127,9 @@ const WRITERS: Readonly<Record<FormatId, Format>> = {
 		extension: '.tei.xml',
 		type: XML,
 		use: 'exchange',
-		write: (page, now) => joinTei([page], pageName(page), now),
+		write: (page, now, wholeWords) => joinTei([page], pageName(page), now, wholeWords),
 		join: joinTei,
+		words: 'marked',
 	},
 	json: {
 		extension: '.json',
@@ -133,14 +149,24 @@ export interface ExportFormat {
 	joins: boolean;
 	/** Every export is one file: there is no choice of a file for each page. */
 	alwaysJoined: boolean;
+	/** It can have a word in one piece that is cut over two lines. */
+	joinsWords: boolean;
 }
 
 /** Every format. Those for the same use stand together. */
 export const EXPORT_FORMATS: readonly ExportFormat[] = (Object.keys(WRITERS) as FormatId[]).map(
 	(id) => {
-		const { extension, type, use, join } = WRITERS[id];
+		const { extension, type, use, join, words } = WRITERS[id];
 		const isPdf = id === 'pdf';
-		return { id, extension, type, use, joins: join !== undefined || isPdf, alwaysJoined: isPdf };
+		return {
+			id,
+			extension,
+			type,
+			use,
+			joins: join !== undefined || isPdf,
+			alwaysJoined: isPdf,
+			joinsWords: words !== undefined,
+		};
 	},
 );
 
@@ -152,6 +178,8 @@ export interface ExportOptions {
 	joined?: boolean;
 	/** A ZIP also where only one page has something for the format: the file was given its name before that was known. */
 	zip?: boolean;
+	/** A word that is cut over two lines in one piece, where the format can have it so. */
+	wholeWords?: boolean;
 	/** A page's image, asked for by the PDF only, one page at a time. Without it the PDF's pages are white. */
 	image?(page: Page): Promise<PageImage | null>;
 	/** The page with the places of its words, asked for by the PDF only, together with its image. */
@@ -180,6 +208,10 @@ const encoder = new TextEncoder();
 const bytesOf = (written: string | Bytes): Bytes =>
 	typeof written === 'string' ? encoder.encode(written) : written;
 
+/** The page as the format takes it when it is asked for whole words. */
+const forWords = (page: Page, format: FormatId, wholeWords: boolean): Page =>
+	wholeWords && WRITERS[format].words === 'moved' ? withWholeWords(page) : page;
+
 /** Whether the file would hold anything of the page: a page without a table has none for the tables alone. */
 export const hasContentFor = (page: Page, format: FormatId): boolean =>
 	WRITERS[format].has?.(page) ?? true;
@@ -196,6 +228,7 @@ export async function exportPages(
 		name,
 		joined = false,
 		zip = false,
+		wholeWords = false,
 		image,
 		placed,
 		onPage,
@@ -203,7 +236,9 @@ export async function exportPages(
 	}: ExportOptions,
 ): Promise<ExportedFile> {
 	const { extension, type, write, join } = WRITERS[format];
-	const pages = given.filter((page) => hasContentFor(page, format));
+	const pages = given
+		.filter((page) => hasContentFor(page, format))
+		.map((page) => forWords(page, format, wholeWords));
 	const [first] = pages;
 	const whole = fileName(pages.length === 1 && first ? pageName(first) : name);
 
@@ -222,8 +257,8 @@ export async function exportPages(
 		type,
 		bytes: bytesOf(written),
 	});
-	if (pages.length === 1 && first && !zip) return file(write(first, now));
-	if (joined && join) return file(join(pages, name, now));
+	if (pages.length === 1 && first && !zip) return file(write(first, now, wholeWords));
+	if (joined && join) return file(join(pages, name, now, wholeWords));
 
 	const files: Zippable = {};
 	const taken = new Set<string>();
@@ -234,27 +269,38 @@ export async function exportPages(
 		let unique = base;
 		for (let n = 2; taken.has(compared(unique)); n++) unique = `${base}-${n}`;
 		taken.add(compared(unique));
-		files[`${unique}${extension}`] = bytesOf(write(page, now));
+		files[`${unique}${extension}`] = bytesOf(write(page, now, wholeWords));
 	}
 	return { name: `${whole}.zip`, type: 'application/zip', bytes: zipped(files, now) };
 }
 
-/**
- * What a page's file will hold, as text, or how the file of several pages `joined` under that name begins, of which this
- * is the first; null for a format that is not text.
- */
+/** What a file is asked for that is looked at before it is saved. */
+export interface PreviewOptions extends Pick<ExportOptions, 'wholeWords'> {
+	/** The name of the file of several pages, of which this is the first. */
+	joined?: string | undefined;
+}
+
+/** What a page's file will hold, as text, or how that of several begins; null for a format that is not text. */
 export function previewPage(
 	page: Page,
 	format: FormatId,
 	now = new Date(),
-	joined?: string,
+	{ joined, wholeWords = false }: PreviewOptions = {},
 ): string | null {
 	const { write, join, outline } = WRITERS[format];
 	if (outline || !write) return null;
-	const written = joined !== undefined && join ? join([page], joined, now) : write(page, now);
+	const own = forWords(page, format, wholeWords);
+	const written =
+		joined !== undefined && join
+			? join([own], joined, now, wholeWords)
+			: write(own, now, wholeWords);
 	return typeof written === 'string' ? written : null;
 }
 
 /** The same for a format that is no text but can be shown: Word's and Excel's; null for all others. */
-export const outlinePage = (page: Page, format: FormatId, joined?: string): Outline | null =>
-	WRITERS[format].outline?.(page, joined === undefined) ?? null;
+export const outlinePage = (
+	page: Page,
+	format: FormatId,
+	{ joined, wholeWords = false }: PreviewOptions = {},
+): Outline | null =>
+	WRITERS[format].outline?.(forWords(page, format, wholeWords), joined === undefined) ?? null;

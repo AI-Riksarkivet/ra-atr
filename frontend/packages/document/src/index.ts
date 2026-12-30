@@ -100,6 +100,7 @@ export {
 	type ReadyPage,
 } from './ranking.ts';
 export { marginNotes, withNotesInPlace } from './margin.ts';
+export { hasCutWords } from './whole-words.ts';
 export { readingOrder } from './reading-order.ts';
 export {
 	findsIn,

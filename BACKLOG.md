@@ -36,6 +36,8 @@ As of 31 December 2026.
   are made. In a volume of 1,000 pages the longest stop went from about 1.1 seconds to 0.2.
 - The desktop app says which links in a folder it passes over, and the button that accepts an unsure line says how sure the
   model was (RA-312): the figure itself makes way for the buttons as soon as a mouse comes near it.
+- An export writes a word in one piece that is cut over two lines, if asked for (RA-138): in Word, plain text, Markdown, ALTO
+  and TEI. It joins the words that the search takes for one.
 - **Kept on this computer…** in the settings names every volume and model with its size, and **Remove everything** there leaves
   nothing of the person's behind (RA-127). Tried with two windows in four browsers and in the desktop app on Linux.
 - A model's download goes on where it was cut off, also in the middle of a file (RA-165). Tried with small files; not yet with
@@ -284,7 +286,6 @@ None of these has been begun.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-148 | Give corrected pages to whoever trains the models | Models learn from corrected pages. Those that people correct in ra-atr first have to be put into the right form by somebody | A volume's checked lines and pages are saved as pairs of picture and text, in the form that the training of TrOCR and of the page reader takes |
-| RA-138 | Export a word in one piece that is written over two lines | Where one line ends in `un¬` or `un-` and the next begins with `der`, a search in the exported file does not find `under` | An export can write the word in one piece, as the search in ra-atr reads it already |
 | RA-157 | Take a transcription from Transkribus along and back again | A PAGE XML file from there has a baseline for each line. ra-atr drops them, so they are missing when the file goes back | They are there in the file that is exported, for the lines whose places are still the same |
 | RA-119 | Keep what a model writes besides the letters | Nemotron writes what was printed bold or slanted, and formulas. The first is taken out today, and a formula stands there as LaTeX | Bold and slanted words are so in Markdown, Word and TEI, and a formula is shown as one |
 | RA-185 | Have the TEI file say what a region is in TEI's own way | A heading, a note in the margin or a page number stands there as a plain block with a word for its kind. TEI has an element for each, and that is what a program for editions looks for | They are `head`, `note` with its place and `fw`, and the file is checked against TEI's rules |

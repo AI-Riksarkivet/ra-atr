@@ -462,7 +462,7 @@ describe('a Word file', () => {
 				{ kind: 'table', rows: [['a', 'b']] },
 			],
 		});
-		expect(outlinePage(given, 'docx', 'Bok')).toMatchObject({
+		expect(outlinePage(given, 'docx', { joined: 'Bok' })).toMatchObject({
 			parts: [
 				{ kind: 'heading', level: 1, text: '4' },
 				{ kind: 'heading', level: 2, text: 'Domboken' },
@@ -737,7 +737,7 @@ describe('an Excel file', () => {
 				{ name: 'Lines', hasHead: true },
 			],
 		});
-		expect(outlinePage(page('4', table), 'xlsx', 'Bok')).toMatchObject({
+		expect(outlinePage(page('4', table), 'xlsx', { joined: 'Bok' })).toMatchObject({
 			sheets: [{ name: 'Tables' }, { name: 'Lines' }],
 		});
 		expect(outlinePage(page('4', ['Text', 'Hej']), 'xlsx')).toMatchObject({

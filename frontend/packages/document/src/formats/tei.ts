@@ -2,6 +2,7 @@
 import { blockRect, blockRows, classKey, modelsOf, onScan, type WrittenLine } from '../blocks.ts';
 import type { Page, Rect } from '../page.ts';
 import { cutTags, taggedIn, type Tag } from '../tags.ts';
+import { cutLinesOf, withoutMark } from '../whole-words.ts';
 import { attributes, escapeXml } from '../xml.ts';
 
 const NAMES: Readonly<Record<string, string>> = {
@@ -41,7 +42,13 @@ const numberOf = ({ pageNumber, part }: Page): string | undefined =>
 const zone = (rect: Rect) =>
 	attributes({ ulx: rect.x, uly: rect.y, lrx: rect.x + rect.w, lry: rect.y + rect.h });
 
-export function joinTei(pages: readonly Page[], name: string, now: Date): string {
+/** `wholeWords`: say of a line where it goes on with the last word of the one before it, and leave out the mark there. */
+export function joinTei(
+	pages: readonly Page[],
+	name: string,
+	now: Date,
+	wholeWords = false,
+): string {
 	const written = pages.map((page, p) => ({
 		page,
 		id: `page_${p + 1}`,
@@ -87,12 +94,20 @@ ${zones.join('\n')}
 					return `        <table${attributes({ facs })}>\n${rows.join('\n')}\n        </table>`;
 				}
 				const plain = ['', 'text'].includes(classKey(block.cls));
-				const lines = block.lines.map(({ text: words, place, tags }, l) => {
-					const line = place ? `#${id}_block_${b + 1}_line_${l + 1}` : null;
-					return `          <lb${attributes({ facs: line, n: l + 1 })}/>${tagged(words, tags)}`;
+				const cuts = wholeWords ? cutLinesOf(block) : [];
+				const lines = block.lines.map((line, l) => {
+					const { goesOnWith, ...cut } = cuts[l] ?? {};
+					const { text: words, place, tags } = withoutMark(line, cut);
+					const about = attributes({
+						facs: place ? `#${id}_block_${b + 1}_line_${l + 1}` : null,
+						n: l + 1,
+						break: goesOnWith ? 'no' : null,
+					});
+					// No blank before it either: not every program knows what it says.
+					return `${goesOnWith ? '' : `${l > 0 ? '\n' : ''}          `}<lb${about}/>${tagged(words, tags)}`;
 				});
 				return `        <${plain ? 'p' : 'ab'}${attributes({ type: plain ? null : block.cls, facs })}>
-${lines.join('\n')}
+${lines.join('')}
         </${plain ? 'p' : 'ab'}>`;
 			});
 		return `      <div type="page">

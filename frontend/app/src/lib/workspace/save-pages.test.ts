@@ -65,7 +65,7 @@ beforeEach(() => {
 });
 
 const save = (pages: readonly ImageDocument[], format: 'txt' | 'page' = 'txt') =>
-	readAndSave(pages, { volume, format, joined: true }, true);
+	readAndSave(pages, { volume, format, joined: true, wholeWords: true }, true);
 const text = () => saved[0]?.file.text();
 
 it('an opening that was picked before it was cut has both of its pages in the file', async () => {
@@ -105,4 +105,18 @@ it('an opening alone is packed as two files, and a single page is a file as it i
 	await save(volume.pages, 'page');
 	expect(saved[0]?.name).toMatch(/^R1_00001\.(page\.)?xml$/);
 	expect((await text())?.slice(0, 5)).toBe('<?xml');
+});
+
+it('a word that is cut over two lines is whole in the file where that was asked for', async () => {
+	readPages.mockImplementation(async (pages: readonly ImageDocument[]) => {
+		for (const page of pages) {
+			write(page);
+			const [line] = page.lines;
+			page.lines = ['Han kom un¬', 'der tiden'].map((text, id) => ({ ...line!, id, text }));
+			page.groups[0]!.lineIds = [0, 1];
+		}
+		return true;
+	});
+	await save(volume.pages.slice(1, 2));
+	expect(await text()).toBe('Han kom under\ntiden');
 });

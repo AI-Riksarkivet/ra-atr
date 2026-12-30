@@ -25,6 +25,33 @@ for (const [format, ending, holds] of FORMATS) {
 	});
 }
 
+test('a word that is cut over two lines is joined in the file if asked for, and only a format that can have it so asks', async ({
+	page,
+}) => {
+	await openExample(page, 2);
+	await page.getByRole('button', { name: 'Export' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Export' });
+	const formats = dialog.getByRole('group', { name: 'Format' });
+	const join = dialog.getByRole('switch', { name: 'Join words cut at the end of a line' });
+	await formats.getByText('JSON').click();
+	await expect(join).toHaveCount(0);
+	await formats.getByText('Plain text').click();
+	const file = dialog.getByRole('region', { name: 'The beginning of the file' });
+	await expect(file).toContainText('Lumphandlan¬');
+	await join.click();
+	await expect(file).toContainText('Lumphandlanden');
+	await page.keyboard.press('Escape');
+	const { content } = await saveAs(page, 'Plain text');
+	expect(content.toString()).toContain('Lumphandlan¬');
+	// It is remembered from the file that was saved last.
+	await page.getByRole('button', { name: 'Export' }).click();
+	await join.click();
+	await dialog.getByRole('button', { name: 'Save the file' }).click();
+	await expect(dialog).toHaveCount(0);
+	await page.reload();
+	expect((await saveAs(page, 'Plain text')).content.toString()).toContain('Lumphandlanden');
+});
+
 test('a volume that was saved is opened in another browser with its corrections', async ({
 	page,
 	browser,

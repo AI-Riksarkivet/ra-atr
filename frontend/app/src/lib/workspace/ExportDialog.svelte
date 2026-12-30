@@ -7,7 +7,7 @@
 	import { Switch } from '@ui-kit/core/switch';
 	import { cn } from '@ui-kit/core/utils';
 	import { Download, Printer } from '@lucide/svelte';
-	import { EXPORT_FORMATS, hasContentFor, type FormatId } from '@ra-atr/document';
+	import { EXPORT_FORMATS, hasContentFor, hasCutWords, type FormatId } from '@ra-atr/document';
 	import { amountOf } from '#lib/amounts.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -40,6 +40,7 @@
 
 	const group = $props.id();
 	const FORMAT = 'ra-atr-export-format';
+	const WHOLE_WORDS = 'ra-atr-export-whole-words';
 
 	const scopes = $derived([
 		...(page ? [{ id: 'page' as const, given: [page], pages: withText([page]) }] : []),
@@ -74,10 +75,15 @@
 		(format === 'xlsx' && pages.find((each) => hasContentFor(each, 'tables'))) || pages[0],
 	);
 	let joined = $state(true);
-	const { joins, alwaysJoined } = $derived(EXPORT_FORMATS.find(({ id }) => id === format)!);
+	const { joins, alwaysJoined, joinsWords } = $derived(
+		EXPORT_FORMATS.find(({ id }) => id === format)!,
+	);
 	const choosesJoin = $derived(
 		(readsFirst ? (scope?.given.length ?? 0) : pages.length) > 1 && joins && !alwaysJoined,
 	);
+	let wholeWords = $state(recall(WHOLE_WORDS) !== null);
+	/** Of pages that are still to be read nobody knows yet whether they have any. */
+	const choosesWords = $derived(joinsWords && (readsFirst || pages.some(hasCutWords)));
 	/** What the pages are called together, where they go into one file. */
 	const together = $derived(choosesJoin && joined ? nameOfFile(volume) : undefined);
 	/** A PDF is not shown, only told of. */
@@ -100,7 +106,8 @@
 
 	async function save(): Promise<void> {
 		keep(FORMAT, format);
-		const wanted = { volume, format, joined };
+		if (choosesWords) keep(WHOLE_WORDS, wholeWords ? 'yes' : undefined);
+		const wanted = { volume, format, joined, wholeWords };
 		if (readsFirst) {
 			open = false;
 			return readAndSave(scope?.given ?? [], wanted, isPicked);
@@ -206,7 +213,7 @@
 						{t(`format.${format}.about`)}
 					</p>
 					{#if shown}
-						<ExportPreview page={shown} {format} {together} />
+						<ExportPreview page={shown} {format} {together} {wholeWords} />
 						{#if shownOf}
 							<p class="text-muted-foreground text-xs" data-export-shown>{shownOf}</p>
 						{/if}
@@ -245,7 +252,7 @@
 				<Progress value={(100 * done) / pages.length} aria-label={t('export.saving')} />
 			{/if}
 			<div class="flex flex-wrap items-center justify-end gap-3">
-				{#if unread > 0 || choosesJoin}
+				{#if unread > 0 || choosesJoin || choosesWords}
 					<div class="mr-auto flex flex-col gap-2 text-sm">
 						{#if unread > 0}
 							<label
@@ -259,6 +266,11 @@
 						{#if choosesJoin}
 							<label class="flex items-center gap-2.5">
 								<Switch bind:checked={joined} />{t('export.joined')}
+							</label>
+						{/if}
+						{#if choosesWords}
+							<label class="flex items-center gap-2.5" {...tip(t('export.wholeWords.about'))}>
+								<Switch bind:checked={wholeWords} />{t('export.wholeWords')}
 							</label>
 						{/if}
 					</div>

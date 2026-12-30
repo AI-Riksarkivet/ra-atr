@@ -34,6 +34,21 @@ says which pages those are.
 In the desktop app you say where to save it, and the notice afterwards says where it is. **Show in folder** on the notice opens
 that folder with the file marked. A browser puts the file among its downloads, and has a button of its own there that shows it.
 
+## Words cut at the end of a line
+
+On the page a long word is often cut: one line ends in `un-` or `un¬`, and the next begins with `der`. A search in the
+file does not find `under` then. Switch on **Join words cut at the end of a line**, at the foot of the window, and the file
+has the word in one piece. In ra-atr the lines stay as they are.
+
+- In **Word**, **plain text** and **Markdown** the whole word stands in the line that it begins in.
+- **ALTO** and **TEI** keep the lines of the page, and say of the two parts that they are one word. A program that knows
+  the format reads them so.
+
+The switch is there only if the pages have such words and the format can join them. The other formats have each line as it
+stands on the page. ra-atr takes a hyphen for a cut only where the next line goes on with a small letter, so that
+`Karl-` and `Johan` stay two words. Now and then it joins two words that should have stayed apart, so look the text over if
+every letter counts.
+
 ## Print
 
 **Print**, at the foot of the window, prints the page that is open: its picture on one sheet, and its text on the next. So

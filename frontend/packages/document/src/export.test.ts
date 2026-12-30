@@ -624,9 +624,11 @@ describe('the tables of a page as tables', () => {
 	it('are looked at as they will stand in the file, alone or with other pages', () => {
 		const first = page('4', names);
 		expect(previewPage(first, 'tables', NOW)).toMatch(/^\ufeffNamn,/);
-		expect(previewPage(first, 'tables', NOW, 'Bok')).toMatch(/^\ufeffpage,/);
+		expect(previewPage(first, 'tables', NOW, { joined: 'Bok' })).toMatch(/^\ufeffpage,/);
 		// A format that has no other form for several pages shows the page itself.
-		expect(previewPage(first, 'page', NOW, 'Bok')).toBe(previewPage(first, 'page', NOW));
+		expect(previewPage(first, 'page', NOW, { joined: 'Bok' })).toBe(
+			previewPage(first, 'page', NOW),
+		);
 	});
 	it('leave a page out that holds none, which no other format does', () => {
 		const without = EXPORT_FORMATS.filter(({ id }) => !hasContentFor(page('5'), id));

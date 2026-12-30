@@ -2861,6 +2861,14 @@ const translations = {
 	'export.scope.volume': { en: 'Every read page ({n})', sv: 'Alla lästa sidor ({n})' },
 	'export.format': { en: 'Format', sv: 'Format' },
 	'export.joined': { en: 'All pages in one file', sv: 'Alla sidor i en fil' },
+	'export.wholeWords': {
+		en: 'Join words cut at the end of a line',
+		sv: 'Sätt ihop ord som är delade vid radslut',
+	},
+	'export.wholeWords.about': {
+		en: 'Where one line ends with “un-” and the next begins with “der”, a search in the file finds “under”. In ra-atr the lines stay as they are.',
+		sv: 'Där en rad slutar med ”un-” och nästa börjar med ”der” hittar en sökning i filen ”under”. I ra-atr är raderna kvar som de är.',
+	},
 	'export.preview': { en: 'The beginning of the file', sv: 'Början av filen' },
 	'export.copy': { en: 'Copy this', sv: 'Kopiera detta' },
 	'export.nothing': { en: 'Nothing has been read here yet.', sv: 'Inget är läst här ännu.' },

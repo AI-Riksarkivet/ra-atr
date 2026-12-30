@@ -1,6 +1,7 @@
 /** ALTO 4.4 (https://www.loc.gov/standards/alto/), the libraries' format for text with its place on the page. */
 import { blockRect, isPicture, modelsOf, onScan, type WrittenLine } from '../blocks.ts';
 import type { Page, Rect } from '../page.ts';
+import { cutLinesOf, type CutLine } from '../whole-words.ts';
 import { attributes, escapeXml } from '../xml.ts';
 
 const position = (rect: Rect | null | undefined): string =>
@@ -11,27 +12,58 @@ const POSITION = { left: 'Left', right: 'Right' } as const;
 
 const tagId = (cls: string) => `class_${cls.replace(/[^A-Za-z0-9_.-]/g, '_')}`;
 
-function textLine(line: WrittenLine, id: string): string {
+/** A piece of a line, and the whole word that it is the first or the second part of. */
+interface AltoString {
+	text: string;
+	part?: 'HypPart1' | 'HypPart2';
+	word?: string | undefined;
+}
+
+/** The line with a string of its own for each part of a word that is cut, and what stands between them. */
+function piecesOf(text: string, { goesOnWith, cut }: CutLine): AltoString[] {
+	const stop = cut?.mark ?? text.length;
+	const start = goesOnWith ? Math.min(/^\s*\S+/.exec(text)![0].length, stop) : 0;
+	// One word that goes over both ends of its line is a second part, and no first one.
+	const from = cut && cut.from >= start ? cut.from : stop;
+	const all: AltoString[] = [
+		{ text: text.slice(0, start), part: 'HypPart2', word: goesOnWith },
+		{ text: text.slice(start, from) },
+		{ text: text.slice(from, stop), part: 'HypPart1', word: cut?.word },
+	];
+	return goesOnWith || cut
+		? all
+				.map((piece) => ({ ...piece, text: piece.text.trim() }))
+				.filter((piece) => piece.text !== '')
+		: [{ text }];
+}
+
+function textLine(line: WrittenLine, id: string, own: CutLine = {}): string {
 	const { text, place, confidence } = line;
-	// A line's place is known, a word's is not: the line is one string, so that no word gets a box nobody measured.
+	// A line's place is known, a word's is not: the line is one string, so that no word gets a box nobody measured. Where
+	// a part of a word has to be one, none of them says where it stands, and the line still does.
 	// Without a place there is nothing to keep apart, and the words are written as the strings they are, each as sure as
 	// its line. Those of a table stay in one, with the tabs between its cells.
 	const isOne = place || text.includes('\t');
 	const sure = attributes({ WC: confidence?.toFixed(3) });
-	const strings = isOne
-		? `<String${attributes({ CONTENT: text })}${position(place?.rect)}${sure}/>`
-		: text
-				.split(/\s+/)
-				.filter(Boolean)
-				.map((word) => `<String${attributes({ CONTENT: word })}${sure}/>`)
-				.join('<SP/>');
+	const pieces = piecesOf(text, own);
+	const strings = pieces
+		.flatMap(({ text, part, word }) => {
+			const about = word === undefined ? '' : attributes({ SUBS_TYPE: part, SUBS_CONTENT: word });
+			const where = pieces.length === 1 ? position(place?.rect) : '';
+			return (isOne ? [text] : text.split(/\s+/).filter(Boolean)).map(
+				(words) => `<String${attributes({ CONTENT: words })}${where}${sure}${about}/>`,
+			);
+		})
+		.join('<SP/>');
+	const mark = own.cut ? `<HYP${attributes({ CONTENT: text.charAt(own.cut.mark) })}/>` : '';
 	const shape = place?.polygon
 		? `<Shape><Polygon POINTS="${place.polygon.map((p) => `${p.x},${p.y}`).join(' ')}"/></Shape>`
 		: '';
-	return `          <TextLine ID="${id}"${position(place?.rect)}>${shape}${strings}</TextLine>`;
+	return `          <TextLine ID="${id}"${position(place?.rect)}>${shape}${strings}${mark}</TextLine>`;
 }
 
-export function writeAlto(page: Page, now: Date): string {
+/** `wholeWords`: a word that is cut over two lines is named whole at both of its parts. */
+export function writeAlto(page: Page, now: Date, wholeWords = false): string {
 	const { size, area, turn, blocks } = onScan(page);
 	const side = page.part?.side;
 	const about = attributes({
@@ -49,7 +81,10 @@ export function writeAlto(page: Page, now: Date): string {
 		const place = `${attributes({ TAGREFS: block.cls ? tagId(block.cls) : null })}${position(blockRect(block))}`;
 		if (block.lines.length === 0 && isPicture(block))
 			return `        <Illustration ID="block_${i}"${place}/>`;
-		const lines = block.lines.map((line, l) => textLine(line, `block_${i}_line_${l}`)).join('\n');
+		const cuts = wholeWords ? cutLinesOf(block) : [];
+		const lines = block.lines
+			.map((line, l) => textLine(line, `block_${i}_line_${l}`, cuts[l]))
+			.join('\n');
 		return `        <TextBlock ID="block_${i}"${place}>\n${lines}\n        </TextBlock>`;
 	});
 

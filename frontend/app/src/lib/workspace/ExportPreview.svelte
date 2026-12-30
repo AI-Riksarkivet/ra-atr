@@ -19,19 +19,23 @@
 		page,
 		format,
 		together,
+		wholeWords,
 	}: {
 		page: Page;
 		format: FormatId;
 		/** What the pages are called together, where they go into one file. */
 		together?: string;
+		/** Words that are cut over two lines are asked for in one piece. */
+		wholeWords: boolean;
 	} = $props();
 
 	/** So many letters of a text are shown, and so many rows of a sheet. */
 	const LETTERS = 4000;
 	const ROWS = 60;
 
-	const text = $derived(previewPage(page, format, undefined, together));
-	const outline = $derived(outlinePage(page, format, together));
+	const options = $derived({ joined: together, wholeWords });
+	const text = $derived(previewPage(page, format, undefined, options));
+	const outline = $derived(outlinePage(page, format, options));
 
 	const sheets = $derived(outline && 'sheets' in outline ? outline.sheets : []);
 	let picked = $state('');

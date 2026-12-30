@@ -261,6 +261,16 @@ export interface Run {
 	stretches: Stretch[];
 }
 
+/**
+ * Where the mark stands at the end of a line, behind which the text goes on in the `next` one without a blank; -1 where
+ * there is none. The mark can also stand by itself, behind a whole word.
+ */
+export function markOfCut(text: string, next = ''): number {
+	const end = text.trimEnd();
+	const goesOn = end.endsWith(BROKEN) || (MAY_BE_BROKEN.test(end) && SMALL.test(next.trimStart()));
+	return goesOn ? end.length - 1 : -1;
+}
+
 /** Words with one blank between each two. */
 const EVEN = /\S+(?:\s\S+)*/g;
 
@@ -268,9 +278,7 @@ export function runOf(lines: readonly string[]): Run {
 	const run: Run = { text: '', stretches: [] };
 	for (const [line, text] of lines.entries()) {
 		const end = text.trimEnd();
-		const goesOn =
-			end.endsWith(BROKEN) ||
-			(MAY_BE_BROKEN.test(end) && SMALL.test(lines[line + 1]?.trimStart() ?? ''));
+		const goesOn = markOfCut(text, lines[line + 1]) >= 0;
 		const low = end.toLocaleLowerCase();
 		// A letter whose small form is longer (İ) would move the places.
 		const letters = low.length === end.length ? low : end;
