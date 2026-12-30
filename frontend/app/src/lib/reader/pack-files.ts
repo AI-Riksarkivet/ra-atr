@@ -7,6 +7,7 @@
  * its own copy there is not always room for another.
  */
 import {
+	bytesOf,
 	downloadAndCacheModel,
 	downloadToFolder,
 	forget,
@@ -185,6 +186,18 @@ export async function howMuchOfPack(name: string, size: number, from: Addresses)
 	if (bytes > 0.9 * size) return 'all';
 	if (files > 0) return 'some';
 	return formerFiles > 0 ? 'former' : 'none';
+}
+
+/** How many bytes of this computer the model takes that is kept as `name`, with what is left of another version of it. */
+export async function bytesOfPack(name: string): Promise<number> {
+	if (await modelFolder()) return bytesOf(await listOf(name));
+	const root = await navigator.storage.getDirectory();
+	const folder = await root.getDirectoryHandle(name).catch(() => null);
+	let bytes = 0;
+	if (folder)
+		for await (const [, handle] of folder.entries())
+			bytes += (await (handle as FileSystemFileHandle).getFile()).size;
+	return bytes;
 }
 
 /** Remove the model that is kept as `name` from this computer. */

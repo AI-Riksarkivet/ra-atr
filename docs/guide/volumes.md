@@ -242,3 +242,16 @@ text of a page or its picture, it says so in the same question, while the good v
 
 The file is an ordinary ZIP archive. The pictures in it can be taken out without ra-atr. If another program is to go on
 with the text, export it.
+
+## See what is kept, and remove everything
+
+Open the settings at the top right and choose **Kept on this computer**. Each of your volumes stands there with the room it
+takes, and so does each model that has been downloaded, also in part. That helps when the disk is getting full: you see what
+is worth removing. A single volume is removed in its own menu, and a model [where you choose it](models.md).
+
+**Remove everything** is for a computer that is not yours, as in a reading room, or that you are giving away. All volumes go
+with their pictures, texts and corrections, and so do the models, your settings, your keys and the log. The app asks first,
+since nothing of it can be brought back: [save the volumes](#take-a-volume-along) or export the texts before that. If ra-atr is
+open in other windows, they stop as well. Files that you have exported or saved stay where you put them.
+
+When it says **Everything is removed**, close the window. If you open the app again, it begins as the first time.

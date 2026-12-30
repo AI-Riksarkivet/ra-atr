@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+	bytesOf,
 	downloadAndCacheModel,
 	downloadToFolder,
 	forget,
@@ -148,6 +149,8 @@ describe('downloadAndCacheModel', () => {
 			'Failed to download decoder: Failed to fetch',
 		);
 		expect(await howMuchIsKept([URL_])).toBe('some');
+		// The rest of it is not here, though its size is known.
+		expect(await bytesOf([URL_])).toBe(LARGE.length - PART);
 
 		state.broken = async () => false;
 		state.asked.length = 0;

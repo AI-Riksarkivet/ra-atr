@@ -100,6 +100,9 @@ export class PrivateFolder {
 /** All of them, as `navigator.storage.getDirectory()` gives them. */
 export class PrivateFiles {
 	folders = new Map<string, PrivateFolder>();
+	async *keys(): AsyncGenerator<string> {
+		yield* this.folders.keys();
+	}
 	async getDirectoryHandle(name: string, { create = false } = {}): Promise<PrivateFolder> {
 		const folder = this.folders.get(name) ?? (create ? new PrivateFolder() : undefined);
 		if (!folder) throw new DOMException('Not there', 'NotFoundError');
@@ -160,7 +163,10 @@ export function desktopFolder() {
 		return bytes;
 	};
 	const answer = async (url: string, { method = 'GET', body }: RequestInit = {}) => {
-		if (url === 'models://localhost/') return new Response();
+		if (url === 'models://localhost/') {
+			if (method === 'DELETE') files.clear();
+			return new Response();
+		}
 		if (method === 'PUT') {
 			if (room.left-- <= 0) return new Response('No space left on device', { status: 500 });
 			files.set(url, await new Response(body).arrayBuffer());

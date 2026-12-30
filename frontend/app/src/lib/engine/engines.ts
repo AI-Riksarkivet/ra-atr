@@ -1,5 +1,11 @@
 /** What can read a page: the models that run in this browser, and the servers a person may connect. */
-import { PAGE_READERS } from '@ra-atr/reading';
+import {
+	FINDER_NETWORKS,
+	finderWeights,
+	MEANING_FILES,
+	PAGE_READERS,
+	TAGGER_FILES,
+} from '@ra-atr/reading';
 import {
 	FORMER_FILES,
 	MODEL_PROFILES,
@@ -8,10 +14,10 @@ import {
 	type ModelProfile,
 	type ModelProfileId,
 } from '#lib/model-config.ts';
-import { forget, howMuchIsKept, keptText } from '#lib/model-cache.ts';
+import { bytesOf, forget, howMuchIsKept, keptText } from '#lib/model-cache.ts';
 import type { PackConfig } from '#lib/minicpm/pack.ts';
 import { PAGE_MODELS, type PageModel, type PageModelId } from '#lib/reader-config.ts';
-import { forgetPack, howMuchOfPack, type HowMuch } from '#lib/reader/pack-files.ts';
+import { bytesOfPack, forgetPack, howMuchOfPack, type HowMuch } from '#lib/reader/pack-files.ts';
 
 /**
  * `server`: this project's GPU server; `endpoint`: any server with the page reader's model behind the OpenAI API;
@@ -141,6 +147,42 @@ export async function keptOf(id: BrowserEngineId): Promise<HowMuch> {
 		// This browser keeps nothing.
 		return 'none';
 	}
+}
+
+/** A model that takes room on this computer: one that can be chosen, or one that the app has besides. */
+export interface ModelHere {
+	name: { en: string; sv: string } | 'tags' | 'meaning' | 'finders';
+	bytes: number;
+}
+
+/**
+ * All of them, with what is here of a download that broke off. What finds the regions and lines is there once for all
+ * the models that read line by line, and stands by itself.
+ */
+export async function modelsHere(): Promise<ModelHere[]> {
+	const finders = new Set(FINDER_NETWORKS.map((network) => finderWeights(network).url));
+	for (const profile of Object.values(MODEL_PROFILES)) {
+		const { yolo, layout } = getModelUrls(profile);
+		finders.add(yolo).add(layout);
+	}
+	const own = async ({ id }: BrowserEngine): Promise<number> => {
+		const reader = pageModel(id);
+		if (reader) return bytesOfPack(reader.store);
+		const files = (await filesOf(MODEL_PROFILES[id as ModelProfileId])) ?? [];
+		return bytesOf(files.filter((url) => !finders.has(url)));
+	};
+	const all = await Promise.all([
+		...BROWSER_ENGINES.map(async (engine) => ({ name: engine.name, bytes: await own(engine) })),
+		...Object.entries({
+			tags: Object.values(TAGGER_FILES),
+			meaning: Object.values(MEANING_FILES),
+			finders: [...finders],
+		} as const).map(async ([name, files]) => ({
+			name: name as 'tags' | 'meaning' | 'finders',
+			bytes: await bytesOf(files),
+		})),
+	]);
+	return all.filter(({ bytes }) => bytes > 0);
 }
 
 /** Remove what an earlier version of the app has left in this browser, if it keeps anything at all. */

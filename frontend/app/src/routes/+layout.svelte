@@ -13,6 +13,8 @@
 	import { library } from '#lib/library/library.svelte.ts';
 	import { serverCopy } from '#lib/library/server-copy.svelte.ts';
 	import AppShell from '#lib/shell/AppShell.svelte';
+	import Cleared from '#lib/shell/Cleared.svelte';
+	import { clearOut } from '#lib/shell/clear-out.svelte.ts';
 	import { tellLost } from '#lib/shell/lost-files.ts';
 	import { goAlong } from '#lib/shell/going.ts';
 	import { tellTogether } from '#lib/workspace/replace-notice.svelte.ts';
@@ -30,6 +32,7 @@
 	onNavigate(goAlong);
 
 	onMount(() => {
+		if (clearOut.phase) return;
 		library.onlost = tellLost;
 		edits.ontogether = tellTogether;
 		void library.restore().then(() => edits.takeUp());
@@ -38,9 +41,13 @@
 	});
 </script>
 
-<AppShell>{@render children()}</AppShell>
-<Toaster
-	offset={noticePlace(over)}
-	containerAriaLabel={t('notices')}
-	closeButtonAriaLabel={t('notices.close')}
-/>
+{#if clearOut.phase}
+	<Cleared />
+{:else}
+	<AppShell>{@render children()}</AppShell>
+	<Toaster
+		offset={noticePlace(over)}
+		containerAriaLabel={t('notices')}
+		closeButtonAriaLabel={t('notices.close')}
+	/>
+{/if}

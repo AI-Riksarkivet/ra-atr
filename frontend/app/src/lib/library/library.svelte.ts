@@ -320,6 +320,11 @@ class Library {
 		this.outdated = true;
 		await this.keepNow();
 		this.isAhead ||= this.isCopying;
+		this.letGo();
+	}
+
+	/** Everything on the shelf is to go: nothing more is put there. */
+	letGo(): void {
 		this.#shelf?.close();
 		this.#shelf = null;
 		this.keeps = false;
@@ -625,6 +630,11 @@ class Library {
 	rename(volume: Volume, title: string): void {
 		volume.title = title;
 		void this.#keepVolume(volume);
+	}
+
+	/** About how many bytes of this computer it takes. */
+	async sizeOf({ id }: Volume): Promise<number> {
+		return (await this.#shelf?.sizeOf(id).catch(() => 0)) ?? 0;
 	}
 
 	/** Close a volume and forget all that was read on it. */

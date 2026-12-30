@@ -670,6 +670,54 @@ const translations = {
 		en: 'The browser can clear it by itself: when the disk is full, and Safari after a week without a visit. Save the whole volume to have it elsewhere too.',
 		sv: 'Webbläsaren kan rensa det på egen hand: när disken är full, och Safari efter en vecka utan besök. Spara hela volymen för att ha den på fler ställen.',
 	},
+	// All that is kept, in the settings
+	'here.open': { en: 'Kept on this computer…', sv: 'Sparat på den här datorn…' },
+	here: { en: 'Kept on this computer', sv: 'Sparat på den här datorn' },
+	'here.about': {
+		en: 'Your volumes with their pictures and texts, and the models that you have downloaded. Your settings, your keys and the log take next to nothing.',
+		sv: 'Dina volymer med bilder och texter, och modellerna som du har laddat ner. Dina inställningar, dina nycklar och loggen tar nästan ingen plats.',
+	},
+	'here.measuring': { en: 'Adding up the sizes', sv: 'Räknar ihop storlekarna' },
+	'here.models': { en: 'Models', sv: 'Modeller' },
+	'here.finders': {
+		en: 'Find pages, regions and lines',
+		sv: 'Hitta sidor, regioner och rader',
+	},
+	'here.inAll': { en: 'About, in all', sv: 'Ungefär, totalt' },
+	'here.remove': { en: 'Remove everything', sv: 'Ta bort allt' },
+	'here.remove.title': {
+		en: 'Remove everything from this computer?',
+		sv: 'Ta bort allt från den här datorn?',
+	},
+	'here.remove.body': {
+		en: 'Every volume goes, with its pictures, its text and your corrections. So do the models, your settings, your keys and the log. Other windows of the app stop what they are doing.',
+		sv: 'Alla volymer tas bort, med bilder, text och dina rättelser. Det gör också modellerna, dina inställningar, dina nycklar och loggen. Andra fönster med appen avbryter det de håller på med.',
+	},
+	'here.remove.server': {
+		en: 'What is on the server stays there.',
+		sv: 'Det som finns på servern är kvar där.',
+	},
+	'here.remove.warning': {
+		en: 'A text that you have not exported, and a volume that you have not saved as a file, cannot be brought back.',
+		sv: 'En text som du inte har exporterat och en volym som du inte har sparat som en fil går inte att få tillbaka.',
+	},
+	'cleared.removing': { en: 'Removing everything', sv: 'Tar bort allt' },
+	'cleared.waits': { en: 'Close the other windows', sv: 'Stäng de andra fönstren' },
+	'cleared.waits.about': {
+		en: 'The app is open in another window or tab. The rest is removed as soon as that is closed.',
+		sv: 'Appen är öppen i ett annat fönster eller en annan flik. Resten tas bort så fort det är stängt.',
+	},
+	'cleared.done': { en: 'Everything is removed', sv: 'Allt är borttaget' },
+	'cleared.done.about': {
+		en: 'The app keeps nothing on this computer any more, and you can close the window. If you open the app again, it begins as the first time, with the examples.',
+		sv: 'Appen har inget kvar på den här datorn, och du kan stänga fönstret. Om du öppnar appen igen börjar den som första gången, med exemplen.',
+	},
+	'cleared.failed': { en: 'Not everything could be removed', sv: 'Allt gick inte att ta bort' },
+	'cleared.failed.about': {
+		en: 'Close other windows of the app, and try again.',
+		sv: 'Stäng andra fönster med appen och försök igen.',
+	},
+	'cleared.again': { en: 'Open the app again', sv: 'Öppna appen igen' },
 	'kept.hereOnly': { en: 'Kept on this computer only', sv: 'Sparas bara på den här datorn' },
 	'kept.hereOnly.why': {
 		en: 'The server keeps lines, and has no place for regions with their kinds. Save the whole volume to have it elsewhere too.',

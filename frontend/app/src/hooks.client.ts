@@ -6,6 +6,7 @@ import { log } from '#lib/log/log.svelte.ts';
 import { faultOf, note, onNote } from '#lib/log/note.ts';
 import { tellFault } from '#lib/log/tell-fault.ts';
 import { keepSignature } from '#lib/private-space.ts';
+import { clearOut } from '#lib/shell/clear-out.svelte.ts';
 import { newer } from '#lib/shell/newer.svelte.ts';
 import { telemetry } from '#lib/telemetry/telemetry.svelte.ts';
 import { tellOfSharing } from '#lib/telemetry/tell.ts';
@@ -13,20 +14,22 @@ import { versionText } from '#lib/version.ts';
 
 // A static Space opens the app by the name of its file, which is no address of the app.
 if (location.pathname === '/index.html') history.replaceState(null, '', `/${location.search}`);
+// Before all else: where everything is to be removed, nothing starts that would keep something.
+const starts = !clearOut.begin();
 // Then this, so that nothing goes wrong unheard.
-log.start();
+if (starts) log.start();
 // Before anything is fetched.
 const signatureKept = keepSignature();
-onNote((noted) => void tellFault(noted));
-void telemetry.start().then(tellOfSharing);
-watchFaults();
-if (isTauri()) {
-	void import('#lib/desktop-window.ts').then(({ actAsWindow }) => actAsWindow());
-	newer.start();
+if (isTauri()) void import('#lib/desktop-window.ts').then(({ actAsWindow }) => actAsWindow());
+if (starts) {
+	onNote((noted) => void tellFault(noted));
+	void telemetry.start().then(tellOfSharing);
+	watchFaults();
+	if (isTauri()) newer.start();
+	note('info', 'app.open', 'The app was opened', {
+		facts: { version: versionText, in: isTauri() ? 'desktop app' : 'browser' },
+	});
 }
-note('info', 'app.open', 'The app was opened', {
-	facts: { version: versionText, in: isTauri() ? 'desktop app' : 'browser' },
-});
 
 /** What the first page waits for. */
 export const init: ClientInit = () => signatureKept;

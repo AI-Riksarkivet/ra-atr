@@ -456,6 +456,25 @@ export async function howMuchIsKept(urls: readonly string[]): Promise<'all' | 's
 	return found.some(Boolean) ? 'some' : 'none';
 }
 
+/** How many bytes of these files are on this computer, also of those whose download broke off. */
+export async function bytesOf(urls: readonly string[]): Promise<number> {
+	const store = await modelStore();
+	const sizes = urls.map(async (url) => {
+		const index = await indexIn(store, url);
+		if (!index) return 0;
+		// Of a file that an earlier version kept, the size is not known.
+		if (index.size === 0) return (await store.get(url))?.byteLength ?? 0;
+		if (!index.unfinished) return index.size;
+		const parts = startsOf(index.size).map(async (from, i) =>
+			(await store.has(index.parts[i]!)) ? lengthOf(index.size, from) : 0,
+		);
+		return sumOf(await Promise.all(parts));
+	});
+	return sumOf(await Promise.all(sizes));
+}
+
+const sumOf = (amounts: readonly number[]): number => amounts.reduce((sum, one) => sum + one, 0);
+
 /** Remove files from this computer, and what is here of those whose download broke off. */
 export async function forget(urls: readonly string[]): Promise<void> {
 	const store = await modelStore();

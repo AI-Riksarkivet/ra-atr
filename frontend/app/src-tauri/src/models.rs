@@ -1,7 +1,8 @@
 //! A folder on this computer for the files of the models. WebKitGTK gives the files that an app keeps in its web view one
 //! gigabyte together, and one model is larger: it was downloaded again at every start.
 //!
-//! The app asks at `models://localhost/<path>` (src/lib/model-store.ts): GET, HEAD, PUT and DELETE of a file there. Some
+//! The app asks at `models://localhost/<path>` (src/lib/model-store.ts): GET, HEAD, PUT and DELETE of a file there. DELETE of
+//! `models://localhost/` takes away all that is in it. Some
 //! of a file's bytes, those from one place up to another, are at `<path>?from=<place>&to=<place>`.
 
 use std::fs::{self, File};
@@ -70,6 +71,7 @@ fn ask(folder: &Path, request: &Request<Vec<u8>>) -> io::Result<(StatusCode, Vec
         (&Method::HEAD | &Method::GET, Place::File(_)) => Err(ErrorKind::NotFound.into()),
         (&Method::PUT, Place::File(file)) => write(file, request.body()).map(done),
         (&Method::DELETE, Place::File(file)) => remove(folder, file).map(done),
+        (&Method::DELETE, Place::Folder) => clear(folder).map(done),
         _ => Ok((StatusCode::METHOD_NOT_ALLOWED, Vec::new())),
     }
 }
@@ -165,6 +167,25 @@ fn remove(folder: &Path, file: &Path) -> io::Result<()> {
     {
         if fs::remove_dir(empty).is_err() {
             break;
+        }
+    }
+    Ok(())
+}
+
+/// All that is in the folder, which stays: somebody may have put it on another disk, with a link in its place. A link that
+/// is in it goes itself, and not what it leads to.
+fn clear(folder: &Path) -> io::Result<()> {
+    let _alone = CHANGE.lock().unwrap_or_else(PoisonError::into_inner);
+    let there = match fs::read_dir(folder) {
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(()),
+        there => there?,
+    };
+    for each in there {
+        let each = each?;
+        if each.file_type()?.is_dir() {
+            fs::remove_dir_all(each.path())?;
+        } else {
+            fs::remove_file(each.path())?;
         }
     }
     Ok(())
@@ -320,10 +341,27 @@ mod tests {
     }
 
     #[test]
+    fn leaves_nothing_in_it_when_all_is_to_go() {
+        let folder = Folder::new("clears");
+        assert_eq!(folder.ask(Method::DELETE, "", b"").0, 200);
+        half_of(&folder, PART);
+        folder.ask(Method::PUT, "some/a.onnx", b"abc");
+        folder.ask(Method::PUT, "a.json", b"abc");
+        // What a link leads to is not the app's.
+        let beside = folder.0.with_file_name("beside");
+        fs::create_dir(&beside).unwrap();
+        fs::write(beside.join("theirs"), "").unwrap();
+        std::os::unix::fs::symlink(&beside, folder.0.join("link")).unwrap();
+        assert_eq!(folder.ask(Method::DELETE, "", b"").0, 200);
+        assert_eq!(fs::read_dir(&folder.0).unwrap().count(), 0);
+        assert!(beside.join("theirs").exists());
+    }
+
+    #[test]
     fn is_not_changed_itself() {
         let folder = Folder::new("itself");
         folder.ask(Method::PUT, PART, b"abc");
-        for method in [Method::PUT, Method::DELETE, Method::HEAD] {
+        for method in [Method::PUT, Method::HEAD] {
             assert_eq!(folder.ask(method.clone(), "", b"abc").0, 405, "{method}");
         }
         assert_eq!(folder.ask(Method::GET, PART, b"").0, 200);

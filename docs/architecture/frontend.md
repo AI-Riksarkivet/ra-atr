@@ -217,6 +217,12 @@ there allows them 1 GB together.
 - **A new version may need another store in the database.** The browser adds it only when no window with an older version has
   the database open, so the new window says that it waits for the other (`shell/OtherWindows.svelte`).
 
+- **All of it can go at once** (`shell/clear-out.svelte.ts`). A running app has files open, and writes when its window is
+  left. So the window stops keeping anything and is loaded again, and the new page removes everything before the app has
+  started (`remove-all.ts`), which then does not start. The other windows hear of it, stop keeping, and show the same. They
+  remove nothing themselves: a window that slept could do so hours later, over what is new. Only names of the app's own are
+  removed, since a site can be shared with other apps. A new store has to have a name that `remove-all.ts` knows.
+
 ### A volume as a file
 
 With no server, a file is how a volume gets to another computer. `library/volume-file.ts` describes it: a ZIP with the

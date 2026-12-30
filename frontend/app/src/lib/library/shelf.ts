@@ -224,6 +224,22 @@ export class Shelf {
 		return new Map(pictures.map((picture, i) => [(keys[i] as [string, number])[1], picture]));
 	}
 
+	/** About how many bytes a volume takes: all of its files, and its texts as they would be written down. */
+	async sizeOf(volumeId: string): Promise<number> {
+		let size = 0;
+		for (const name of Object.keys(STORES)) {
+			if (name === 'volumes') continue;
+			const keys = await answer(this.#store(name).getAllKeys(everyPageOf(volumeId)));
+			// A long volume is not in memory at once.
+			for (let at = 0; at < keys.length; at += AT_ONCE) {
+				const [from, to] = [keys[at], keys[Math.min(at + AT_ONCE, keys.length) - 1]];
+				const some = await answer<unknown[]>(this.#store(name).getAll(IDBKeyRange.bound(from, to)));
+				for (const each of some) size += bytesIn(each);
+			}
+		}
+		return size;
+	}
+
 	keepVolume(volume: KeptVolume): Promise<void> {
 		return this.#write(['volumes'], ([volumes]) => volumes.put(volume));
 	}
@@ -283,6 +299,21 @@ export class Shelf {
 			for (const store of ofPages) store.delete(everyPageOf(volumeId));
 		});
 	}
+}
+
+/** So many records are looked at together, to say how large they are. */
+const AT_ONCE = 200;
+
+/** Of a file, its own size: it is not read for that. */
+export function bytesIn(value: unknown): number {
+	if (value instanceof Blob) return value.size;
+	if (ArrayBuffer.isView(value)) return value.byteLength;
+	if (typeof value === 'string') return value.length;
+	if (typeof value !== 'object' || value === null) return 8;
+	return Object.entries(value).reduce(
+		(sum, [name, each]) => sum + (Array.isArray(value) ? 0 : name.length) + bytesIn(each),
+		0,
+	);
 }
 
 const everyPageOf = (volumeId: string): IDBKeyRange =>

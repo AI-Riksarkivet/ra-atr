@@ -70,8 +70,12 @@ so the setting is not there.
 
 ## Take it away again
 
-A newer version is installed over the older one, and your volumes and models stay. When you uninstall the app, what
-happens to them depends on the system:
+To leave nothing behind, first [remove everything](../guide/volumes.md#see-what-is-kept-and-remove-everything) in the app's
+settings. What is left then has nothing of yours in it: whether the window filled the screen or where it stood, and a few
+small files that the web view makes for itself.
+
+A newer version is installed over the older one, and your volumes and models stay. When you only uninstall the
+app, what happens to them depends on the system:
 
 | System | Your volumes and models |
 |---|---|

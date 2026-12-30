@@ -41,6 +41,8 @@ export interface ModelFolder extends ModelStore {
 	get(name: string, from?: number, to?: number): Promise<ArrayBuffer | null>;
 	/** The same for whoever cannot wait. Only a worker can do that. */
 	getNow(name: string, from: number, to: number): ArrayBuffer | null;
+	/** Remove all that is in it. */
+	clear(): Promise<void>;
 }
 
 /**
@@ -73,6 +75,10 @@ const FILES: ModelFolder = {
 		if (!response.ok) throw new Error(await response.text());
 	},
 	delete: async (name) => void (await fetch(inFolder(name), { method: 'DELETE' })),
+	clear: async () => {
+		const response = await fetch(FOLDER, { method: 'DELETE' });
+		if (!response.ok) throw new Error(await response.text());
+	},
 	browserCache: 'no-store',
 };
 

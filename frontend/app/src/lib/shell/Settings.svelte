@@ -2,7 +2,7 @@
 	// The person's own settings: how the app looks and which language it speaks. Last, under which licences its parts are.
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import { Button } from '@ui-kit/core/button';
-	import { ExternalLink, Settings } from '@lucide/svelte';
+	import { ExternalLink, HardDrive, Settings } from '@lucide/svelte';
 	import { isTauri } from '@tauri-apps/api/core';
 	import { asset } from '$app/paths';
 	import { saveFile } from '#lib/computer.ts';
@@ -12,12 +12,14 @@
 	import { look } from '#lib/workspace/look.svelte.ts';
 	import AccentDialog from './AccentDialog.svelte';
 	import AppearanceItems from './AppearanceItems.svelte';
+	import KeptHere from './KeptHere.svelte';
 	import { newer } from './newer.svelte.ts';
 
 	const id = $props.id();
 
-	// Its dialog outlives the menu that opens it.
+	// Their dialogs outlive the menu that opens them.
 	let accentOpen = $state(false);
+	let keptOpen = $state(false);
 
 	/** The build writes the file beside this one (scripts/licences.ts). */
 	const LICENCES = asset('licences/OpenMDW-1.1.txt').replace('OpenMDW-1.1', 'bundled');
@@ -88,6 +90,9 @@
 			</DropdownMenu.RadioGroup>
 		{/if}
 		<DropdownMenu.Separator />
+		<DropdownMenu.Item onSelect={() => (keptOpen = true)} data-action="kept-here">
+			<HardDrive class="text-muted-foreground" />{t('here.open')}
+		</DropdownMenu.Item>
 		{#if isTauri()}
 			<DropdownMenu.Item onSelect={() => void saveLicences()} data-action="licences">
 				{t('settings.licences.save')}
@@ -108,3 +113,4 @@
 </DropdownMenu.Root>
 
 <AccentDialog bind:open={accentOpen} />
+<KeptHere bind:open={keptOpen} />

@@ -1,3 +1,4 @@
+import { TAGGER_FILES } from '@ra-atr/reading';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	FORMER_FILES,
@@ -54,9 +55,9 @@ describe('what is kept of a model', () => {
 	/** As when the app has been started anew. */
 	async function visit() {
 		vi.resetModules();
-		const { keptOf, forgetFiles, forgetFormer } = await import('./engines.ts');
+		const { keptOf, forgetFiles, forgetFormer, modelsHere } = await import('./engines.ts');
 		const { keepText } = await import('#lib/model-cache.ts');
-		return { keptOf, forgetFiles, forgetFormer, keepText };
+		return { keptOf, forgetFiles, forgetFormer, modelsHere, keepText };
 	}
 
 	/** The files that only this model has, and those that find the lines, for all line models. */
@@ -170,6 +171,30 @@ describe('what is kept of a model', () => {
 		await forgetFiles('page-reader');
 		expect(await keptOf('page-reader')).toBe('none');
 		expect(await keptOf('swedish-lion')).toBe('all');
+	});
+
+	it('says of each model what room it takes, also in part, and of none that is not here', async () => {
+		const { modelsHere, keepText } = await visit();
+		expect(await modelsHere()).toEqual([]);
+		const { own, finders } = filesOf('swedish-lion');
+		await keepText(own[0], 'x'.repeat(100));
+		await keepText(own[1], 'x'.repeat(20));
+		for (const url of [...finders, TAGGER_FILES.model]) await keepText(url, 'xxx');
+		const folder = new PrivateFolder();
+		folder.files.set('decoder', new Uint8Array(1000));
+		folder.files.set('encoder.part', new Uint8Array(500));
+		files.folders.set(PAGE_MODELS['page-reader'].store, folder);
+		const nameOf = (id: string) => BROWSER_ENGINES.find((engine) => engine.id === id)!.name;
+		const here = await modelsHere();
+		expect(here).toHaveLength(4);
+		expect(here).toEqual(
+			expect.arrayContaining([
+				{ name: nameOf('page-reader'), bytes: 1500 },
+				{ name: nameOf('swedish-lion'), bytes: 120 },
+				{ name: 'tags', bytes: 3 },
+				{ name: 'finders', bytes: 6 },
+			]),
+		);
 	});
 
 	it('is nothing where the browser keeps nothing', async () => {

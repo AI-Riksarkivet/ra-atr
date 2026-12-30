@@ -29,8 +29,13 @@ export function recallJson(name: string, where = always): unknown {
 export const wordsFrom = (kept: unknown): string[] =>
 	Array.isArray(kept) ? kept.filter((one) => typeof one === 'string') : [];
 
+let isEmptied = false;
+/** From now on this window keeps nothing from visit to visit: all of that is being removed. */
+export const keepNothing = (): void => void (isEmptied = true);
+
 /** Without a value, what was kept by that name is forgotten. */
 export function keep(name: string, value: string | undefined, where = always): void {
+	if (isEmptied) return;
 	try {
 		if (value) where().setItem(name, value);
 		else where().removeItem(name);

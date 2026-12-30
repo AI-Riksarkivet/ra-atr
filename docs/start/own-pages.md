@@ -98,7 +98,8 @@ Your pages and their text are kept in this browser on this computer, and nowhere
   and choose **Save the whole volume**. The file holds the pictures, the text and your corrections. To go on, open it in
   ra-atr like a picture.
 
-Do both before you clear your browser's data: that removes your volumes too.
+Do both before you clear your browser's data: that removes your volumes too. On a computer that is not yours, you can
+[remove everything](../guide/volumes.md#see-what-is-kept-and-remove-everything) when you are done.
 
 [What can go wrong, and what helps](../guide/trouble.md){ .md-button }
 [Questions](questions.md){ .md-button }
