@@ -254,6 +254,18 @@ test('the text does not move when it is known that the model is still to be fetc
 	expect((await lines(page).first().boundingBox())!.y).toBe(before);
 });
 
+test('a page that was opened from the gallery has its suggestions too', async ({ page }) => {
+	await withSmallTagger(page);
+	await page.goto('/viewer?volume=examples');
+	// The filter counts what is suggested on every page, and is gone once a page is open.
+	await page.locator('[data-action=filter]').click();
+	await expect(page.locator('[data-many=tags]')).toBeVisible();
+	await page.locator('[data-tile] a').first().click();
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	await tools(page).getByRole('button', { name: 'Suggest tags' }).click();
+	await expect(tools(page)).toContainText('2 suggestions');
+});
+
 test('the suggestions are gone through with the keys alone', async ({ page }) => {
 	await openExample(page, 1);
 	await withSmallTagger(page);

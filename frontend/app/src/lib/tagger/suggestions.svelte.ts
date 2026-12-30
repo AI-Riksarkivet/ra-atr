@@ -109,7 +109,13 @@ class Suggestions {
 	}
 
 	#on(page: ImageDocument): OnPage {
-		const known = this.#pages.get(page) ?? new OnPage(page, this.#found, this.#answered);
+		let known = this.#pages.get(page);
+		if (known) return known;
+		// On its own: else it would stand still once the component is gone that was the first to ask.
+		const make = () => new OnPage(page, this.#found, this.#answered);
+		$effect.root(() => void (known = make()));
+		// Without a browser no effect is run.
+		known ??= make();
 		this.#pages.set(page, known);
 		return known;
 	}
