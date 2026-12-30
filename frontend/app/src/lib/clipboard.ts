@@ -1,7 +1,7 @@
 /** Copying, with its outcome said: a browser may refuse it. */
 import { toast } from '@ui-kit/core/toast';
 import { t } from '#lib/i18n.svelte.ts';
-import { nod } from '#lib/ui/answer.svelte.ts';
+import { ticks } from '#lib/ui/answer.svelte.ts';
 
 /** Put text, a picture, or both on the clipboard; a program that takes only one of them gets that one. */
 export async function copy({
@@ -21,7 +21,7 @@ export async function copy({
 				}),
 			]);
 		else await navigator.clipboard.writeText(text ?? '');
-		nod();
+		ticks();
 		toast.success(t('copy.done'));
 	} catch {
 		toast.error(t('copy.refused'));

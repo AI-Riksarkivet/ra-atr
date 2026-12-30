@@ -3,12 +3,12 @@
 	// itself. Nobody has to do anything, but they may try it at once, read with something else, or give it up.
 	import * as Alert from '@ui-kit/core/alert';
 	import { Button } from '@ui-kit/core/button';
-	import { Spinner } from '@ui-kit/core/spinner';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { engineDialog } from '#lib/shell/engine-dialog.svelte.ts';
 	import { awayInWords } from './away-in-words.ts';
 	import { engine } from './engine.svelte.ts';
 	import { reading } from './reading.svelte.ts';
+	import WaitButton from '#lib/ui/WaitButton.svelte';
 
 	let {
 		apart = false,
@@ -32,16 +32,14 @@
 			{#if why === 'closed'}{t('away.closed.key')}{/if}
 		</p>
 		<div class="flex flex-wrap gap-2">
-			<Button
+			<WaitButton
 				size="xs"
 				variant="secondary"
-				aria-disabled={absence?.isTried}
+				isWaiting={!!absence?.isTried}
+				waits={t('engine.connecting.short')}
 				onclick={() => absence?.tryNow()}
-				data-action="try-now"
+				data-action="try-now">{t('away.now')}</WaitButton
 			>
-				{#if absence?.isTried}<Spinner size="sm" label={t('engine.connecting')} />{/if}
-				{t('away.now')}
-			</Button>
 			{#if apart && !pictures}
 				<Button
 					size="xs"

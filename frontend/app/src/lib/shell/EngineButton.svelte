@@ -6,7 +6,7 @@
 	import { Spinner } from '@ui-kit/core/spinner';
 	import { StatusMark, type StatusMarkTone } from '@ui-kit/core/status-mark';
 	import { toast } from '@ui-kit/core/toast';
-	import { Bell, BellRing, ChevronDown, Monitor, Server, Square } from '@lucide/svelte';
+	import { Bell, BellRing, ChevronDown, Monitor, Server } from '@lucide/svelte';
 	import { engine, type EnginePhase } from '#lib/engine/engine.svelte.ts';
 	import { phaseInWords } from '#lib/engine/phase-in-words.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
@@ -16,6 +16,7 @@
 	import { awake } from './awake.svelte.ts';
 	import { bell } from './bell.svelte.ts';
 	import { engineDialog } from './engine-dialog.svelte.ts';
+	import StopIcon from '#lib/ui/StopIcon.svelte';
 
 	const TONES: Readonly<Record<EnginePhase, StatusMarkTone>> = {
 		off: 'neutral',
@@ -128,7 +129,7 @@
 			aria-label={t('read.stop.what')}
 			aria-disabled={!reading.busy}
 			onclick={() => reading.stop()}
-			data-action="stop-reading"><Square fill="currentColor" /></Button
+			data-action="stop-reading"><StopIcon /></Button
 		>
 	{/if}
 </div>

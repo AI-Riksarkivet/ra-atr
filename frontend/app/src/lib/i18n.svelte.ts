@@ -513,6 +513,7 @@ const translations = {
 	'catalogue.more': { en: 'Show more ({n} left)', sv: 'Visa fler ({n} kvar)' },
 
 	// Volumes and pages
+	'volume.opening.short': { en: 'Opening', sv: 'Öppnar' },
 	'volume.opening': { en: 'Opening the volume', sv: 'Öppnar volymen' },
 	'volume.menu': { en: 'More for {name}', sv: 'Mer för {name}' },
 	'volume.rename': { en: 'Rename', sv: 'Byt namn' },
@@ -940,6 +941,7 @@ const translations = {
 	'engine.on.builtIn': { en: 'WebGPU', sv: 'WebGPU' },
 	'engine.on.processor': { en: 'Processor', sv: 'Processor' },
 	'engine.connect': { en: 'Connect', sv: 'Anslut' },
+	'engine.connecting.short': { en: 'Connecting', sv: 'Ansluter' },
 	'engine.connecting': { en: 'Connecting to the server', sv: 'Ansluter till servern' },
 	'engine.start': { en: 'Start', sv: 'Starta' },
 	'engine.isKept': {

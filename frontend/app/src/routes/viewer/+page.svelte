@@ -19,6 +19,7 @@
 	import Gallery from '#lib/workspace/Gallery.svelte';
 	import PageView from '#lib/workspace/PageView.svelte';
 	import { PLATE } from '#lib/ui/plate.ts';
+	import WaitButton from '#lib/ui/WaitButton.svelte';
 
 	const volume = $derived(opened.volume);
 	const page = $derived(opened.page);
@@ -95,14 +96,12 @@
 			</Empty.Header>
 			<Empty.Content>
 				{#if known?.later}
-					<Button
-						onclick={() => known && !trying && open(known.id)}
-						aria-disabled={trying}
-						data-action="open-again"
+					<WaitButton
+						isWaiting={trying}
+						waits={t('volume.opening.short')}
+						onclick={() => known && open(known.id)}
+						data-action="open-again">{t('tryAgain')}</WaitButton
 					>
-						{#if trying}<Spinner size="sm" label={t('volume.opening')} />{/if}
-						{t('tryAgain')}
-					</Button>
 				{/if}
 				<Button href={resolve('/volumes')} variant={known?.later ? 'secondary' : 'default'}
 					>{t('volume.notHere.go')}</Button

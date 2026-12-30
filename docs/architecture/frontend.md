@@ -300,7 +300,10 @@ has been decided besides:
   card, and in twelve steps a second without one. There it takes 8 to 13 % of a processor core, and sixty took some
   40 to 60 %. What somebody did is answered
   once, where they are looking: a line that was checked, or that Undo changed, lights up, and so do the words that a
-  person came to a page for (`ui/answer.svelte.ts`). A panel slides open in 0.16 seconds (`ui/opens.ts`). Pages that are
+  person came to a page for (`ui/answer.svelte.ts`). The icon of a button that copied turns into a tick for a moment. A
+  button whose work takes a while says so itself (`ui/WaitButton.svelte`): a ring turns in it, it keeps its width and the
+  keyboard, and a second press does nothing. Round the square of every Stop button a ring turns for as long as there is
+  something to stop (`ui/StopIcon.svelte`). A panel slides open in 0.16 seconds (`ui/opens.ts`). Pages that are
   sorted, filtered or found again glide to their new places (`ui/glide.ts`): only those in view, and only by their
   `transform`. Where they were is measured as the new order is worked out, for an `$effect.pre` runs too late: with
   Svelte's `experimental.async` the lists are changed before it. With 1,000 pages, sorting them stops for some 0.08

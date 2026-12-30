@@ -8,7 +8,7 @@
 	import * as Empty from '@ui-kit/core/empty';
 	import { SearchInput } from '@ui-kit/core/search-input';
 	import { StateStrip } from '@ui-kit/core/state-strip';
-	import { Crop, Download, ScanText, Square, Tag } from '@lucide/svelte';
+	import { Crop, Download, ScanText, Tag } from '@lucide/svelte';
 	import { amountOf, partOf } from '#lib/amounts.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -49,6 +49,7 @@
 	import TurnBack from './TurnBack.svelte';
 	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 	import { PLATE } from '#lib/ui/plate.ts';
+	import StopIcon from '#lib/ui/StopIcon.svelte';
 
 	let { volume }: { volume: Volume } = $props();
 
@@ -539,7 +540,7 @@
 								data-action={stops ? 'stop' : 'read-volume'}
 							>
 								{#if stops}
-									<Square data-icon="inline-start" fill="currentColor" />{t('read.stop')}
+									<StopIcon data-icon="inline-start" />{t('read.stop')}
 								{:else}
 									<ScanText data-icon="inline-start" />
 									{volumeLabel(volume.pages)}

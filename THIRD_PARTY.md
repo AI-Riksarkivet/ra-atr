@@ -77,8 +77,8 @@ saved anew for the web, but for the letter from 1882, which is as it was. `examp
 
 ## Baby UI
 
-Six components are adapted from Baby UI's Svelte registry (https://baby-ui.nexonauts.com, source
-https://github.com/kanakkholwal/baby-ui, fetched from https://baby-ui.pages.dev/svelte/r/ on 22 and 23 December 2026).
+Seven components are adapted from Baby UI's Svelte registry (https://baby-ui.nexonauts.com, source
+https://github.com/kanakkholwal/baby-ui, fetched from https://baby-ui.pages.dev/svelte/r/ on 22, 23 and 30 December 2026).
 Copyright 2026 Baby UI contributors, licensed under the Apache License, Version 2.0, whose text is in
 [LICENSE](LICENSE). All of them take the design system's tokens in place of their own.
 
@@ -90,6 +90,7 @@ Copyright 2026 Baby UI contributors, licensed under the Apache License, Version 
 | `frontend/packages/page-viewer/src/look/ColourPicker.svelte` | `color-picker` | Only the palette with its hue. Swatches as radio buttons and a field for the colour's code beside it; own colours can be kept; no opacity |
 | `frontend/app/src/lib/ui/joined.ts` | `button-group` | Only its classes, for controls of any kind in one row |
 | `frontend/app/src/lib/ui/panes/` | `resizable` | Sizes in pixels rather than shares, remembered by name, for panes beside each other or stacked; a divider that says its size and its limits, and is moved, shut and opened with the keyboard |
+| `frontend/app/src/lib/ui/WaitButton.svelte` | `button` (`button.svelte`) | Only its two faces that turn into each other while it waits, round `@ui-kit/core/button` and with that one's spinner |
 
 ## Bun skills
 

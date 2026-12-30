@@ -23,6 +23,7 @@
 	import { readInPart, whatIsShown, withoutPicture } from './export-in-words.ts';
 	import ExportPreview from './ExportPreview.svelte';
 	import { pdfPicture, pdfWords } from './pdf-pages.ts';
+	import WaitButton from '#lib/ui/WaitButton.svelte';
 
 	let {
 		open = $bindable(false),
@@ -282,10 +283,13 @@
 					<Button variant="secondary" onclick={() => (open = false)}
 						>{t(without.length > 0 ? 'close' : 'cancel')}</Button
 					>
-					<Button disabled={pages.length === 0 || done !== null} onclick={save} data-action="save">
-						<Download data-icon="inline-start" />
-						{done === null ? t('export.save') : t('export.saving')}
-					</Button>
+					<WaitButton
+						disabled={pages.length === 0}
+						isWaiting={done !== null}
+						waits={t('export.saving')}
+						onclick={save}
+						data-action="save"><Download data-icon="inline-start" />{t('export.save')}</WaitButton
+					>
 				</div>
 			</div>
 		</div>

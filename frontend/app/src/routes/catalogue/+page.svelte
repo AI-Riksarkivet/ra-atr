@@ -20,6 +20,7 @@
 	import { openArchive, whyNotOpened } from '#lib/library/open-archive.ts';
 	import PageTitle from '#lib/shell/PageTitle.svelte';
 	import MarkedText from '#lib/ui/MarkedText.svelte';
+	import WaitButton from '#lib/ui/WaitButton.svelte';
 
 	const PART = 200;
 
@@ -98,20 +99,15 @@
 					{amountOf('volumes', total)}
 				{/if}
 			</p>
-			<Button
+			<WaitButton
 				variant="secondary"
 				size="sm"
 				class="ml-auto"
-				disabled={opening !== null}
-				onclick={openRandom}
+				disabled={opening !== null && opening !== ''}
+				isWaiting={opening === ''}
+				waits={t('volume.opening.short')}
+				onclick={openRandom}><Dices data-icon="inline-start" />{t('catalogue.random')}</WaitButton
 			>
-				{#if opening === ''}
-					<Spinner size="sm" label={t('volume.opening')} />
-				{:else}
-					<Dices data-icon="inline-start" />
-				{/if}
-				{t('catalogue.random')}
-			</Button>
 		</header>
 		<div class="bg-background sticky top-0 z-10 -my-2 py-2" role="search">
 			<SearchInput

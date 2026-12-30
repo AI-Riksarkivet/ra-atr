@@ -3,12 +3,12 @@
 	import * as Alert from '@ui-kit/core/alert';
 	import { Button } from '@ui-kit/core/button';
 	import { Input } from '@ui-kit/core/input';
-	import { Spinner } from '@ui-kit/core/spinner';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { findToOpen, whyNotOpened, type FoundVolume } from '#lib/library/open-archive.ts';
 	import ChoosePages from './ChoosePages.svelte';
 	import { leadTo } from './open.ts';
 	import { staysHere } from './still-here.ts';
+	import WaitButton from '#lib/ui/WaitButton.svelte';
 
 	let {
 		reference = $bindable(),
@@ -83,10 +83,12 @@
 				onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && onleave()}
 				{@attach (field: HTMLElement) => field.focus()}
 			/>
-			<Button type="submit" disabled={!reference.trim() || opening}>
-				{#if opening}<Spinner size="sm" label={t('volume.opening')} />{/if}
-				{t('archive.open')}
-			</Button>
+			<WaitButton
+				type="submit"
+				disabled={!reference.trim()}
+				isWaiting={opening}
+				waits={t('volume.opening.short')}>{t('archive.open')}</WaitButton
+			>
 			{#if opening}<Button variant="ghost" onclick={giveUp}>{t('cancel')}</Button>{/if}
 		</div>
 		<p id="{id}-how" class="text-muted-foreground text-xs">{t('archive.how')}</p>

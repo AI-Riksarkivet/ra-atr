@@ -54,8 +54,30 @@ export const isHere: Attachment = (element) =>
 		1100,
 	);
 
-/** The button that was pressed nods: what it does cannot be seen, such as copying. */
-export function nod(): void {
+/** What was done cannot be seen, such as copying: the icon of the button that was pressed turns into a tick for a moment. */
+export function ticks(): void {
 	const icon = document.activeElement?.closest('button')?.querySelector('svg');
-	if (icon) play(icon, [{}, { scale: 1.35, color: 'var(--success)' }, {}], 360);
+	if (!icon || isLessMotion() || icon.querySelector('[data-tick]')) return;
+	const timing = { duration: 1400, easing: 'ease-out' };
+	for (const part of icon.children)
+		part.animate([{ opacity: 0 }, { opacity: 0, offset: 0.88 }, {}], timing);
+	const tick = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+	for (const [name, value] of Object.entries({
+		d: 'M4 12l5 5L20 6',
+		pathLength: '1',
+		'data-tick': '',
+	}))
+		tick.setAttribute(name, value);
+	tick.style.strokeDasharray = '1';
+	icon.append(tick);
+	const drawn = tick.animate(
+		[
+			{ strokeDashoffset: 1, stroke: 'var(--success)' },
+			{ strokeDashoffset: 0, offset: 0.15 },
+			{ strokeDashoffset: 0, opacity: 1, offset: 0.8 },
+			{ strokeDashoffset: 0, opacity: 0, stroke: 'var(--success)' },
+		],
+		timing,
+	);
+	drawn.onfinish = drawn.oncancel = () => tick.remove();
 }

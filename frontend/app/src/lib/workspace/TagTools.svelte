@@ -26,6 +26,7 @@
 	import TagAs from './TagAs.svelte';
 	import TagMark from './TagMark.svelte';
 	import type { TextView } from './text-view.svelte.ts';
+	import WaitButton from '#lib/ui/WaitButton.svelte';
 
 	let {
 		id,
@@ -93,7 +94,10 @@
 		const had = tools.contains(document.activeElement);
 		await act();
 		await tick();
-		if (!had || document.activeElement !== document.body) return;
+		const at = document.activeElement;
+		// The button that waited for the suggestions has kept the keyboard.
+		const hasWaited = at instanceof HTMLElement && at.dataset.action === 'suggest-tags';
+		if (!had || (at !== document.body && !hasWaited)) return;
 		const next = NEXT.map((action) =>
 			tools.querySelector<HTMLElement>(`[data-action="${action}"]:not(:disabled)`),
 		);
@@ -179,15 +183,17 @@
 			<div class="flex min-w-0 *:min-w-0">
 				<LookFor disabled={isLooking} onturn={() => suggestions.forgetAnswer(view.page)} />
 			</div>
-			<Button
+			<WaitButton
 				variant="outline"
 				size="sm"
 				class="shrink-0"
-				disabled={isLooking || !canChangeLines(view.page) || lookedFor.chosen.length === 0}
+				isWaiting={isLooking}
+				waits={t('tags.suggest')}
+				disabled={!isLooking && (!canChangeLines(view.page) || lookedFor.chosen.length === 0)}
 				{...tip(how)}
 				onclick={() => leadingOn(() => suggestions.ask(view.page, lookedFor.chosen))}
 				data-action="suggest-tags"
-				><TextSearch data-icon="inline-start" />{t('tags.suggest')}</Button
+				><TextSearch data-icon="inline-start" />{t('tags.suggest')}</WaitButton
 			>
 			<p class="text-muted-foreground min-w-0 truncate" title={t('tags.how')}>{t('tags.how')}</p>
 		</div>

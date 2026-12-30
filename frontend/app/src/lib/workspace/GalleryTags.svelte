@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { Button } from '@ui-kit/core/button';
 	import { Progress } from '@ui-kit/core/progress';
-	import { BookUser, Square, TextSearch } from '@lucide/svelte';
+	import { BookUser, TextSearch } from '@lucide/svelte';
 	import { TAGGER_SIZE } from '@ra-atr/reading';
 	import { amountOf, megabytes } from '#lib/amounts.ts';
 	import { leftInWords } from '#lib/engine/time-left.ts';
@@ -19,6 +19,7 @@
 	import LookFor from './LookFor.svelte';
 	import { nextWith, openSuggested } from './suggested-pages.ts';
 	import { lookedFor } from './tags.svelte.ts';
+	import StopIcon from '#lib/ui/StopIcon.svelte';
 
 	let {
 		id,
@@ -91,7 +92,7 @@
 			aria-label={t(percent !== null ? 'tags.suggest.fetching' : 'tags.suggest.looking')}
 		/>
 		<Button variant="secondary" size="sm" onclick={() => tagRun.stop()} data-action="suggest-stop"
-			><Square data-icon="inline-start" fill="currentColor" />{t('read.stop')}</Button
+			><StopIcon data-icon="inline-start" />{t('read.stop')}</Button
 		>
 	{:else}
 		<Button

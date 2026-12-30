@@ -3,7 +3,7 @@
 	// button stays where it is and as wide as it is, whatever it says.
 	import { Button } from '@ui-kit/core/button';
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
-	import { ChevronDown, ScanText, Square } from '@lucide/svelte';
+	import { ChevronDown, ScanText } from '@lucide/svelte';
 	import { engine } from '#lib/engine/engine.svelte.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -15,13 +15,14 @@
 	import { JOINED } from '#lib/ui/joined.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import { downloadFirst, readPage, readPages, volumeLabel } from './read.ts';
+	import StopIcon from '#lib/ui/StopIcon.svelte';
 
 	let { volume, page }: { volume: Volume; page: ImageDocument } = $props();
 
 	const SAYS = [
 		{ label: 'read.page', Icon: ScanText },
 		{ label: 'read.again', Icon: ScanText },
-		{ label: 'read.stop', Icon: Square },
+		{ label: 'read.stop', Icon: null },
 	] as const;
 
 	const underWay = $derived(reading.isAsked(page));
@@ -56,7 +57,7 @@
 						label !== says && 'invisible @max-4xl/tools:hidden',
 					]}
 				>
-					<Icon fill={Icon === Square ? 'currentColor' : 'none'} />
+					{#if Icon}<Icon />{:else}<StopIcon isRunning={underWay} />{/if}
 					<span class="@max-4xl/tools:sr-only">{t(label)}</span>
 				</span>
 			{/each}

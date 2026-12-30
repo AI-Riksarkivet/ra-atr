@@ -4,7 +4,6 @@
 	import { Button } from '@ui-kit/core/button';
 	import * as Field from '@ui-kit/core/field';
 	import { Input } from '@ui-kit/core/input';
-	import { Spinner } from '@ui-kit/core/spinner';
 	import { StatusMark } from '@ui-kit/core/status-mark';
 	import { CLAUDE, type EndpointProblem } from '@ra-atr/reading';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
@@ -13,6 +12,7 @@
 	import type { Failure } from './failure.ts';
 	import FailureNote from './FailureNote.svelte';
 	import { reading } from './reading.svelte.ts';
+	import WaitButton from '#lib/ui/WaitButton.svelte';
 
 	const KEYS = 'https://platform.claude.com/settings/keys';
 
@@ -82,10 +82,12 @@
 					/>
 				{/snippet}
 			</Field.Root>
-			<Button type="submit" disabled={!key.trim() || connecting || !reading.mayChange}>
-				{#if connecting}<Spinner size="sm" label={t('engine.connecting')} />{/if}
-				{t('claude.connect')}
-			</Button>
+			<WaitButton
+				type="submit"
+				disabled={!connecting && (!key.trim() || !reading.mayChange)}
+				isWaiting={connecting}
+				waits={t('engine.connecting.short')}>{t('claude.connect')}</WaitButton
+			>
 		</form>
 		{#if failure && !connecting}
 			<FailureNote title={t('engine.failed')} {failure} />

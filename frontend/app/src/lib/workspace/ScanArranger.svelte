@@ -36,6 +36,7 @@
 	import { tellChange } from './change-notice.svelte.ts';
 	import { stageWording } from './look.svelte.ts';
 	import ScansUnasked from './ScansUnasked.svelte';
+	import WaitButton from '#lib/ui/WaitButton.svelte';
 
 	let {
 		page,
@@ -231,13 +232,14 @@
 		</h2>
 		<div class="ml-auto flex shrink-0 gap-2">
 			<Button variant="secondary" size="sm" onclick={onclose}>{t('cancel')}</Button>
-			<Button
+			<WaitButton
 				size="sm"
 				onclick={done}
-				aria-disabled={!isFree || isMeasuring}
+				isWaiting={isMeasuring}
+				waits={t('done')}
+				aria-disabled={!isFree}
 				{...tip(isFree ? '' : t(isSeveral ? 'scan.all.wait' : 'scan.wait'))}
-				data-action="arranged"
-				>{#if isMeasuring}<Spinner data-icon="inline-start" />{/if}{t('done')}</Button
+				data-action="arranged">{t('done')}</WaitButton
 			>
 		</div>
 	</div>

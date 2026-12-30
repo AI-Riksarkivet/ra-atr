@@ -5,7 +5,6 @@
 	import * as Field from '@ui-kit/core/field';
 	import { Input } from '@ui-kit/core/input';
 	import { Select } from '@ui-kit/core/select';
-	import { Spinner } from '@ui-kit/core/spinner';
 	import { StatusMark } from '@ui-kit/core/status-mark';
 	import { barTo, type EndpointProblem } from '@ra-atr/reading';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -17,6 +16,7 @@
 	import Prompt from './Prompt.svelte';
 	import { reading } from './reading.svelte.ts';
 	import { keyFor } from './remembered.ts';
+	import WaitButton from '#lib/ui/WaitButton.svelte';
 
 	const HOW_TO_SERVE = 'https://ai-riksarkivet.github.io/ra-atr/getting-started/server/';
 
@@ -111,14 +111,13 @@
 					{/snippet}
 				</Field.Root>
 			{/if}
-			<Button
+			<WaitButton
 				type="submit"
 				variant="secondary"
-				disabled={!address.trim() || connecting || !reading.mayChange}
+				disabled={!connecting && (!address.trim() || !reading.mayChange)}
+				isWaiting={connecting}
+				waits={t('engine.connecting.short')}>{t('engine.connect')}</WaitButton
 			>
-				{#if connecting}<Spinner size="sm" label={t('engine.connecting')} />{/if}
-				{t('engine.connect')}
-			</Button>
 		</form>
 		{#if !withKey}
 			<button

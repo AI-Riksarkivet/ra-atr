@@ -103,7 +103,10 @@ test('a notice leaves the buttons of a window free', async ({ page }) => {
 		await notice.click({ trial: true });
 	};
 
-	await page.getByRole('button', { name: 'Copy all the text' }).click();
+	const copy = page.getByRole('button', { name: 'Copy all the text' });
+	await copy.click();
+	await expect(copy.locator('[data-tick]')).toHaveCount(1);
+	await expect(copy.locator('[data-tick]')).toHaveCount(0);
 	await hasCome();
 	await page.getByRole('button', { name: 'Export' }).click();
 	const save = page.getByRole('button', { name: 'Save the file' });

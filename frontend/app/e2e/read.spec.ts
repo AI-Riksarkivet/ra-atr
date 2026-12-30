@@ -52,6 +52,42 @@ test('a page of one’s own is read by the model of a server while its text come
 	await expect(lines(page).last()).toContainText('Oluf Pehrsson');
 });
 
+test('a button that waits says so, stays as wide as it is, and is pressed only once', async ({
+	page,
+	server,
+}) => {
+	let answer = () => {};
+	const isAnswered = new Promise<void>((resolve) => (answer = resolve));
+	let asked = 0;
+	await page.route(`${server.address}/**`, async (route) => {
+		asked++;
+		await isAnswered;
+		await route.continue();
+	});
+	await openExample(page, 1);
+	await page.getByRole('button', { name: /^Reads on/ }).click();
+	const dialog = page.getByRole('dialog', { name: 'Read with' });
+	await dialog.getByRole('tab', { name: 'On a server' }).click();
+	await dialog.getByRole('textbox', { name: 'Address' }).fill(server.address);
+	const button = dialog.locator('button[type=submit]');
+	await expect(button).toHaveAccessibleName('Connect');
+	const { width } = (await button.boundingBox())!;
+
+	await button.click();
+	await expect(button).toHaveAccessibleName('Connecting');
+	await expect(button).toHaveAttribute('aria-busy', 'true');
+	await expect(button).toBeFocused();
+	expect((await button.boundingBox())!.width).toBeCloseTo(width, 0);
+	await expect.poll(() => asked).toBeGreaterThan(0);
+	const once = asked;
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('Enter');
+	expect(asked).toBe(once);
+
+	answer();
+	await expect(dialog.getByRole('button', { name: 'Disconnect' })).toBeVisible();
+});
+
 test('a prompt of one’s own is what the model is asked from then on', async ({ page, server }) => {
 	await openFiles(page, scan('letter-1882'));
 	await connect(page, server);
