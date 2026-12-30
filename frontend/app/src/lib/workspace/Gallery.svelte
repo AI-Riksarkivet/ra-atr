@@ -221,7 +221,10 @@
 		else list?.querySelector<HTMLElement>(`[data-arrange="${CSS.escape(id)}"]`)?.focus();
 	}
 
-	/** The tiles that are made when they come near, but for as many around the first that a person sees. */
+	/**
+	 * The tiles that are made when they come near, but for as many around the first that a person sees. They go again when
+	 * they are far away: each letter that is searched for goes through all of those that there are.
+	 */
 	const near = new Near();
 	const AT_FIRST = 24;
 	const start = $derived(
@@ -303,9 +306,6 @@
 	);
 	/** However far from the view its scan is, the tile is made: without one the Tab key would go past them all. */
 	const stopsAt = $derived(cells.find((cell) => cell.some(({ page }) => page.id === tabStop)));
-	$effect.pre(() => {
-		if (stopsAt) near.bring(stopsAt[0].page.id);
-	});
 
 	const linkTo = (id = ''): HTMLElement | null | undefined =>
 		list?.querySelector<HTMLElement>(
@@ -615,7 +615,7 @@
 									data-glides={cell[0].page.id}
 									{@attach near.row}
 								>
-									{#if near.has(cell[0].page.id) || Math.abs(i - start) < AT_FIRST}
+									{#if near.isHere(cell[0].page.id) || Math.abs(i - start) < AT_FIRST || cell === stopsAt}
 										<ScanTile
 											facts={cell}
 											name={scanName(cell[0].page, volume)}

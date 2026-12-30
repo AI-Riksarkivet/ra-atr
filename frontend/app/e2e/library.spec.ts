@@ -218,3 +218,27 @@ test('what is neither a code nor an address is told so at once, and nobody is as
 	);
 	expect(asked.filter((host) => host.endsWith('riksarkivet.se'))).toEqual([]);
 });
+
+test('of a long volume only the pages near the view are made, and the one that the keyboard is on', async ({
+	page,
+}) => {
+	await serve(
+		page,
+		Array.from({ length: 200 }, (_, i) => `f. ${i + 1}`),
+	);
+	await open(page, MANIFEST);
+	await page.getByRole('button', { name: 'Open all 200 pages' }).click();
+	const pages = page.getByRole('list', { name: 'The volume’s pages' }).getByRole('article');
+	const tile = (n: number) => page.getByRole('link', { name: new RegExp(`^Page ${n} `) });
+	await tile(1).focus();
+	await page.keyboard.press('End');
+	await expect(tile(200)).toBeFocused();
+	await expect(tile(190)).toBeAttached();
+
+	await tile(200).hover();
+	await page.mouse.wheel(0, -100_000);
+	await expect(tile(1)).toBeInViewport();
+	await expect(tile(190)).not.toBeAttached();
+	await expect(tile(200)).toBeFocused();
+	expect(await pages.count()).toBeLessThan(150);
+});

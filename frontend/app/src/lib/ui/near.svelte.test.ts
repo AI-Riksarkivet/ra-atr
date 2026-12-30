@@ -72,10 +72,9 @@ test('of a row that comes near, only that row hears: a list may have thousands',
 	Watcher.made[0].tell([{ target: rows[1].row, isIntersecting: true }]);
 	flushSync();
 	expect(heard).toEqual(['V/2 true true']);
-	// The keyboard goes to one that is far away.
-	near.bring('V/3');
+	Watcher.made[0].tell([{ target: rows[1].row, isIntersecting: false }]);
 	flushSync();
-	expect(heard).toEqual(['V/2 true true', 'V/3 true false']);
+	expect(heard).toEqual(['V/2 true true', 'V/2 true false']);
 	stop();
 });
 
