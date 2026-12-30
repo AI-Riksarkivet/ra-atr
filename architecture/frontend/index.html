@@ -2515,8 +2515,17 @@ there allows them 1 GB together.</p>
   says so until it is there.</li>
 <li><strong>A browser may clear all of it</strong> when the disk is full, and Safari does so after seven days of use without a visit. The app
   asks it to keep the data (<code>navigator.storage.persist()</code>).</li>
-<li><strong>A new version may need another store in the database.</strong> The browser adds it only when no window with an older version has
-  the database open, so the new window says that it waits for the other (<code>shell/OtherWindows.svelte</code>).</li>
+<li>
+<p><strong>A new version may need another store in the database.</strong> The browser adds it only when no window with an older version has
+  the database open, so the new window says that it waits for the other (<code>shell/OtherWindows.svelte</code>).</p>
+</li>
+<li>
+<p><strong>All of it can go at once</strong> (<code>shell/clear-out.svelte.ts</code>). A running app has files open, and writes when its window is
+  left. So the window stops keeping anything and is loaded again, and the new page removes everything before the app has
+  started (<code>remove-all.ts</code>), which then does not start. The other windows hear of it, stop keeping, and show the same. They
+  remove nothing themselves: a window that slept could do so hours later, over what is new. Only names of the app's own are
+  removed, since a site can be shared with other apps. A new store has to have a name that <code>remove-all.ts</code> knows.</p>
+</li>
 </ul>
 <h3 id="a-volume-as-a-file">A volume as a file<a class="headerlink" href="#a-volume-as-a-file" title="Permanent link">&para;</a></h3>
 <p>With no server, a file is how a volume gets to another computer. <code>library/volume-file.ts</code> describes it: a ZIP with the
@@ -2556,14 +2565,19 @@ brings for Arial and Helvetica are left out: they are under the GNU General Publ
 <p>There are three builds of the runtime, and a visitor fetches one (<code>ort-build.ts</code>): the plain one for the line models, and one
 of two with WebGPU. The smaller of these can wait for the graphics card without a detour, which only Chrome and Edge allow.
 The desktop app on Linux and macOS leaves it out.</p>
-<p>A web server in front of the site has to do three things, as the image's does (<code>.docker/nginx.conf</code>, which the chart repeats
+<p>A web server in front of the site has to do four things, as the image's does (<code>.docker/nginx.conf</code>, which the chart repeats
 in its <code>configmap.yaml</code>):</p>
 <ul>
 <li>serve <code>.mjs</code> as JavaScript, which nginx does not by default;</li>
 <li>send the <a href="../../getting-started/webgpu/#if-you-run-the-site">two headers</a> that let a page use several threads;</li>
 <li>let browsers keep <code>/_app/immutable/</code>, <code>/ort/</code> and <code>/pdf/</code> for good, whose names change with their content, and have them
-  ask for everything else at each visit.</li>
+  ask for everything else at each visit;</li>
+<li>send the content security policy. It is written in <code>vite.config.ts</code>, SvelteKit puts it into the page with the hash of its
+  own script, and <code>scripts/policy-header.ts</code> makes the header of it when the image is built. <code>bun run preview</code>, and so the
+  browser tests, sends the same. The desktop app has its own in <code>tauri.conf.json</code>.</li>
 </ul>
+<p><code>scripts/licences.ts</code> writes <code>licences/bundled.txt</code> into each build: the licence texts of all packages that are part of it. A
+package without a licence file stops the build until its terms are in <code>frontend/app/licences/</code>.</p>
 <p><strong>A private Space of Hugging Face</strong> opens the app in a frame, with a signature in the address (<code>?__sign=…</code>), and refuses every
 request without it. So the app's address keeps it (<code>private-space.ts</code>), and workers and the stylesheet get it into theirs.</p>
 <h2 id="the-interface">The interface<a class="headerlink" href="#the-interface" title="Permanent link">&para;</a></h2>
@@ -2810,7 +2824,7 @@ text are all in the web view. The Rust code in <code>frontend/app/src-tauri/src/
 </tr>
 <tr>
 <td><code>saving.rs</code></td>
-<td>Writes a file that is saved beside the former one, which it replaces once all of it is there. What is not whole is removed, also when the app closes</td>
+<td>Writes a file that is saved beside the former one, which it replaces once all of it is there. What is not whole is removed, also when the app closes. Shows a saved file in its folder: the page names it by a number, never by a path</td>
 </tr>
 <tr>
 <td><code>models.rs</code></td>
@@ -2821,6 +2835,9 @@ text are all in the web view. The Rust code in <code>frontend/app/src-tauri/src/
 <p><code>computer.ts</code> is the seam: opening and saving files go through it, in the browser and in the desktop app alike. What the
 page may ask of the system is listed in <code>src-tauri/capabilities/</code>. The window's security policy and its headers are in
 <code>tauri.conf.json</code>.</p>
+<p><code>shell/newer.svelte.ts</code> asks GitHub's API for the latest release, once a day at most. Of the answer it takes three numbers and
+nothing else, and it makes the address of the release's page of them. The app has no updater, because its installers are not
+signed.</p>
 
 
 
