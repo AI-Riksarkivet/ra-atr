@@ -72,7 +72,8 @@ jobs:
         # Chromium with WebGPU, in software, and without it.
         browser: [webgpu, chromium, firefox, webkit]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Six minutes as a rule. Ubuntu's server has taken 17 for the fonts alone.
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: frontend/app
