@@ -128,8 +128,11 @@ horse.
 **How:** a switch beside the field on the search page, off until a person turns it on. A Swedish model, Saga, runs in the
 browser, after a download of about 260 MB. The two lists are merged into one. Measured on 1,421 passages of old Swedish
 with 42 questions in today's words: the right one was among the first ten for 29 by words alone, for 29 by meaning alone,
-and for 31 by both; it came first for 12, 18 and 16. EmbeddingGemma 2 had it among the first ten for 25. How long Saga takes
-in the browser has not been measured.
+and for 31 by both; it came first for 12, 18 and 16. EmbeddingGemma 2 had it among the first ten for 25. Measured in
+the browser on 30 December 2026, on those passages of about 70 words: on a strong graphics card that had other work, too,
+it takes 0.02 seconds a passage, on a processor 1.3 seconds with four threads and 5 with one, and there it holds 1.2 GB of
+memory. So all 1,421 take about half a minute on such a card (reckoned), and half an hour on four threads. A question
+takes 0.05 and 0.5 seconds. On the graphics of a laptop it has not been measured.
 
 **Done when:** with the switch on, a question in a person's own words leads to pages that have none of them. What was made
 ready is kept, and the download and the time are told beforehand.
@@ -199,8 +202,8 @@ None of these has been begun.
 | RA-183 | Transcribe by hand, without a model | Whoever draws a frame round a part of the page has it read, whether they want that or not. On a page that no model has read, nothing can be written at all, so a text that is to serve as the ground truth has to begin with a model's | What is drawn can be left empty, to be written by hand line by line |
 | RA-427 | See what else a word may be | Where the page reader is unsure of a word it had another one in mind, and the app throws that away. Words with similar letters are no help: on 31 pages with known text, 1 in 10 of those that a search brought up was a misreading | An unsure word shows the reader's second choice, and one press takes it. Measured first: how often that is the right one |
 | RA-184 | Put many regions in order at once | Each region is moved by one place at a time. If a model has read the columns of a newspaper in the wrong order, a dozen regions have to be moved a dozen places each | The regions are pressed on the page one after the other, in the order in which they are read, or are sorted by where they stand |
-| RA-418 | Tags are suggested for a whole volume at once | Today it is done page by page | One press looks through all pages, and the person goes from suggestion to suggestion over them |
-| RA-420 | The parts that show tags are shared with the workbench | Both have coloured words in a text, a row of labels and keys for them, built twice | They come from the `ui` repository, and look and work the same in both. How each app keeps its tags stays its own matter. **Decided on 29 December 2026** |
+| RA-418 | Tags are suggested for a whole volume at once | Today it is done page by page | One press looks through all pages that have text, says how far it has come and can be stopped, and the person goes from suggestion to suggestion over them. Nothing is a tag before they say yes. **Wanted, 30 December 2026** |
+| RA-420 | The parts that show tags are shared with the workbench | Both have coloured words in a text, a row of labels and keys for them, built twice | They come from the `ui` repository, and look and work the same in both. How each app keeps its tags stays its own matter. **Decided on 29 December 2026**, and on 30 December that it can wait: until then the two may differ |
 | RA-144 | Have replacements of one's own made in every new text | What a model always gets wrong has to be corrected anew in every volume | A list of them is applied to every new text, says how often it did, and can be taken back |
 | RA-187 | Replace a word that is cut over two lines, too | When a word is replaced in the whole volume, one that begins on one line and ends on the next is left alone, and has to be corrected by hand: nobody can tell where the new word is to be cut | The app proposes where to cut it, by where the old one was, and shows both lines before they are changed |
 | RA-158 | Compare any two texts of a page | One of the two is always the text that the page has now. So the corrected text cannot be held against what the model had read, nor one earlier reading against another | The text as the model had read it can be chosen as well. In **Compare readings**, the figure of each reading opens that reading beside the ground truth |

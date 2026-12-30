@@ -178,9 +178,20 @@
 		}
 	}
 >
-	<!-- In front of the windows and menus, which are at 50: one that comes later than this would lie over it. -->
-	<Tooltip.Content role="tooltip" class="z-60" customAnchor={element} {side} sideOffset={6}>
+	<!-- In front of the windows and menus, which are at 50: one that comes later than this would lie over it. In the
+	     theme's own colours, as those are: the shared one is dark on light, and its keys are drawn for that. -->
+	<Tooltip.Content
+		role="tooltip"
+		class="bg-popover text-popover-foreground border-border shadow-float z-60 border"
+		arrowClasses="hidden"
+		customAnchor={element}
+		{side}
+		sideOffset={6}
+	>
 		{shown?.text}
-		{#each shown?.keys ?? [] as key (key)}<Kbd>{key}</Kbd>{/each}
+		{#each shown?.keys ?? [] as key (key)}<Kbd
+				class="in-data-[slot=tooltip-content]:bg-muted in-data-[slot=tooltip-content]:text-muted-foreground"
+				>{key}</Kbd
+			>{/each}
 	</Tooltip.Content>
 </Tooltip.Root>
