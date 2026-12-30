@@ -37,6 +37,19 @@ No certificate is on them, so macOS and Windows warn the first time:
   [Smart App Control](https://learn.microsoft.com/windows/apps/develop/smart-app-control/overview) switched on does not
   let it start at all.
 
+## Take it away again
+
+A newer version is installed over the older one, and your volumes and models stay. When you uninstall the app, what
+happens to them depends on the system:
+
+| System | Your volumes and models |
+|---|---|
+| Linux | They stay in `~/.local/share/se.riksarkivet.ra-atr`. Delete that folder to be rid of them |
+| Windows, `.exe` | They stay, unless you tick the box for deleting the application's data in the uninstaller |
+| macOS | They stay when the app goes to the Trash |
+
+[Save what has to last as a file](../guide/volumes.md#take-a-volume-along) before you delete them. There is no other copy.
+
 ## What works where
 
 The app computes in the web view that the system brings, and so do its models. What that can do differs:

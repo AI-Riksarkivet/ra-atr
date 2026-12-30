@@ -79,8 +79,28 @@ docker build -f .docker/frontend.dockerfile -t ra-atr .
 docker run -p 8080:80 ra-atr
 ```
 
-Open http://localhost:8080. For others to use it, [put HTTPS before it](webgpu.md#if-you-run-the-site). `charts/` has a
-Helm chart for Kubernetes. If you want to know how the app does for those who use it, switch on [telemetry](telemetry.md).
+Open http://localhost:8080. For others to use it, [put HTTPS before it](webgpu.md#if-you-run-the-site). If you want to know how the app does for those who use it, switch on [telemetry](telemetry.md).
+
+There is no published image yet, so each one builds their own.
+
+### In Kubernetes
+
+`charts/` has a [Helm](https://helm.sh) chart. Push the image that you built to a registry that your cluster can reach, and
+name it:
+
+```bash
+docker tag ra-atr registry.example.org/ra-atr:v0.1.0
+docker push registry.example.org/ra-atr:v0.1.0
+
+helm install ra-atr charts/helm-ra-atr-v0.1.0 \
+  --set image.repository=registry.example.org/ra-atr
+```
+
+It then says how to open the app. The container runs without root's rights and writes nothing to its own disk. For others
+to use the app, set `ingress` in `values.yaml` to a host with a certificate.
+
+The server only hands out files. It keeps nothing about anybody, so you can restart it, update it or run several of them at
+any time.
 
 ## In a Space of Your Own
 

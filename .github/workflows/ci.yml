@@ -50,6 +50,20 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: bun --cwd=packages/mcp run compile
 
+  # The chart for Kubernetes, with an image named as a person names theirs.
+  check-chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint, without and with telemetry
+        run: |
+          for on in false true; do
+            helm lint --strict charts/helm-ra-atr-v0.1.0 \
+              --set image.repository=registry.example.org/ra-atr --set opentelemetry.enabled=$on
+          done
+
   # The built app, used in the browsers that people have.
   use-the-app:
     strategy:
