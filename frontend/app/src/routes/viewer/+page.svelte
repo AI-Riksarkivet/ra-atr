@@ -29,10 +29,11 @@
 	let known = $state.raw<{ id: string; failed?: string; later?: boolean } | null>(null);
 	let trying = $state(false);
 
-	async function open(id: string): Promise<void> {
+	/** `from`: the manifest of a library's volume, whose id alone leads nowhere. */
+	async function open(id: string, from = id): Promise<void> {
 		trying = true;
 		try {
-			await openArchive(id);
+			await openArchive(from);
 			known = { id };
 		} catch (error) {
 			known = { id, failed: whyNotOpened(error), later: mayOpenLater(error) };
@@ -40,6 +41,9 @@
 			trying = false;
 		}
 	}
+
+	/** Whose volume a link leads to that is not here. Anybody can have written it: the person says whether to ask there. */
+	const linked = $derived(volume || !opened.manifest ? null : new URL(opened.manifest).host);
 
 	// A link to a volume of the archive's opens it, in a browser that has never seen it. One that has been here and was
 	// removed, which can be done in another window, does not come back by itself.
@@ -97,19 +101,27 @@
 		<DriftingInk />
 		<Empty.Root class={[PLATE, 'my-auto']}>
 			<Empty.Header>
-				<Empty.Title>{t('volume.notHere')}</Empty.Title>
-				<Empty.Description>{known?.failed ?? t('volume.notHere.why')}</Empty.Description>
+				{#if linked && !known?.failed}
+					<Empty.Title class="break-all">{t('volume.linked', { host: linked })}</Empty.Title>
+					<Empty.Description>{t('volume.linked.why')}</Empty.Description>
+				{:else}
+					<Empty.Title>{t('volume.notHere')}</Empty.Title>
+					<Empty.Description>{known?.failed ?? t('volume.notHere.why')}</Empty.Description>
+				{/if}
 			</Empty.Header>
 			<Empty.Content>
-				{#if known?.later}
+				{const isOffered = $derived(linked !== null && !known?.failed)}
+				{#if known && (isOffered || known.later)}
 					<WaitButton
 						isWaiting={trying}
 						waits={t('volume.opening.short')}
-						onclick={() => known && open(known.id)}
-						data-action="open-again">{t('tryAgain')}</WaitButton
+						onclick={() => known && open(known.id, opened.manifest ?? undefined)}
+						data-action="open-again">{t(isOffered ? 'volume.linked.open' : 'tryAgain')}</WaitButton
 					>
 				{/if}
-				<Button href={resolve('/volumes')} variant={known?.later ? 'secondary' : 'default'}
+				<Button
+					href={resolve('/volumes')}
+					variant={isOffered || known?.later ? 'secondary' : 'default'}
 					>{t('volume.notHere.go')}</Button
 				>
 			</Empty.Content>

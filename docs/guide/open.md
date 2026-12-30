@@ -63,6 +63,12 @@ look at them, so you need to be online.
 volume or page: there is the licence, and what the library wants to be named as. If it says nothing, ask the library before
 you publish the pictures.
 
+**To send somebody a link** to the volume, or to one of its pages, copy the address at the top of your browser while it is
+open. The address of the manifest is in it. Whoever follows the link first sees which site the volume is from, and nothing
+is fetched from there before they press **Open the volume**. The link leads to the pictures. Your text and corrections
+stay with you: [save the volume as a file](volumes.md#take-a-volume-along) to send those. The desktop app shows no
+address to copy.
+
 !!! note "If the library does not answer"
 
     Some libraries do not let other web pages fetch their pictures. ra-atr cannot change that, and says so. Download the

@@ -158,6 +158,33 @@ test('pages are added from the menu of a volume that has only some of them', asy
 	await expect(dialog).toContainText('All pages of the volume are open already.');
 });
 
+test('a link to a page opens the volume in another browser, once the person has seen from where', async ({
+	page,
+	browser,
+}) => {
+	await serve(page);
+	await open(page, MANIFEST);
+	await page.getByRole('link', { name: /^Page 2 / }).click();
+	await pictureIsThere(page);
+	const link = page.url();
+	expect(new URL(link).searchParams.get('manifest')).toBe(MANIFEST);
+
+	const context = await browser.newContext();
+	const other = await context.newPage();
+	await serve(other);
+	const asked: string[] = [];
+	other.on('request', (request) => asked.push(request.url()));
+	await other.goto(link);
+	await expect(other.getByText('Open a volume from library.example?')).toBeVisible();
+	expect(asked.filter((url) => url.startsWith(LIBRARY))).toEqual([]);
+	await other.getByRole('button', { name: 'Open the volume' }).click();
+	await expect(other.getByRole('heading', { level: 1 })).toHaveText(
+		'Letters from Monmouth, Page 2',
+	);
+	await pictureIsThere(other);
+	await context.close();
+});
+
 test('a volume that was found need not be opened', async ({ page }) => {
 	await serve(
 		page,

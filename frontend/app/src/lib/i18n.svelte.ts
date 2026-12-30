@@ -593,6 +593,12 @@ const translations = {
 		en: 'It was removed, or it was opened in another browser.',
 		sv: 'Den har tagits bort, eller öppnats i en annan webbläsare.',
 	},
+	'volume.linked': { en: 'Open a volume from {host}?', sv: 'Öppna en volym från {host}?' },
+	'volume.linked.why': {
+		en: 'The link leads to a volume on that site, and nothing has been fetched from there yet. Open it if you know the site, or whoever sent you the link.',
+		sv: 'Länken leder till en volym på den webbplatsen, och inget har hämtats därifrån än. Öppna den om du känner till webbplatsen, eller den som skickade länken.',
+	},
+	'volume.linked.open': { en: 'Open the volume', sv: 'Öppna volymen' },
 	'volume.notHere.go': { en: 'To the volumes', sv: 'Till volymerna' },
 	'page.number': { en: 'Page {n}', sv: 'Sida {n}' },
 	'page.notHere': { en: 'There is no page {n}', sv: 'Det finns ingen sida {n}' },

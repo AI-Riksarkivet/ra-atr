@@ -1,5 +1,6 @@
 /** What the address has open: a volume, and a page of it where one is shown alone. */
 import { page as visited } from '$app/state';
+import { linkedManifest } from '#lib/library/library-id.ts';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import { Visits } from '#lib/visits.ts';
@@ -26,6 +27,11 @@ export const opened = {
 	},
 	get volume(): Volume | undefined {
 		return this.volumeId === null ? undefined : library.volume(this.volumeId);
+	},
+	/** Where the volume in the address can be had, of another library's: a link has that in it. */
+	get manifest(): string | null {
+		const address = visited.url.searchParams.get('manifest');
+		return this.volumeId && address ? linkedManifest(this.volumeId, address) : null;
 	},
 	/** What the address calls the page, also of one that the volume does not have; null where it names none. */
 	get pageName(): string | null {

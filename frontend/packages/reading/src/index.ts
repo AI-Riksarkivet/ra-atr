@@ -15,6 +15,7 @@ export {
 export {
 	findLibraryVolume,
 	isWebAddress,
+	manifestIn,
 	LibraryError,
 	pictureAddress,
 	smallAddress,

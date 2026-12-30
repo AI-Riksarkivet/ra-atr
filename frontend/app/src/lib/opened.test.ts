@@ -13,6 +13,8 @@ vi.stubGlobal('localStorage', {
 
 const { library } = await import('#lib/library/library.svelte.ts');
 const { opened } = await import('./opened.ts');
+const { pagePath, volumePath } = await import('./addresses.ts');
+const { libraryId } = await import('#lib/library/library-id.ts');
 const { Visits } = await import('./visits.ts');
 
 const size = { width: 1000, height: 800 };
@@ -52,6 +54,43 @@ it('is the scan’s first page where the one in the address is gone', () => {
 it('is the only page of a volume, whether the address names it or not', () => {
 	expect(at('?volume=R2').page).toBe('R2/1');
 	expect(at('?volume=R2&page=1').page).toBe('R2/1');
+});
+
+describe('the address of a library’s volume', () => {
+	const address = 'https://library.example/iiif/1/manifest?of=letters&v=2';
+	const id = libraryId(address);
+	const linked = (volumeId: string, manifest: string) => {
+		at(`?volume=${volumeId}&page=1&manifest=${encodeURIComponent(manifest)}`);
+		return opened.manifest;
+	};
+
+	it('says where its manifest is, and opens it where the volume has never been', () => {
+		const image = 'https://library.example/1.jpg';
+		const { pages } = library.addLibrary({ address, title: 'L', pages: [{ number: 1, image }] });
+		const paths = [volumePath(id), pagePath(pages[0])];
+		library.remove(id);
+		for (const path of paths) {
+			visited.url = new URL(path, 'http://localhost');
+			expect([opened.volumeId, opened.manifest]).toEqual([id, address]);
+		}
+		expect(opened.pageName).toBe('1');
+		expect(volumePath('R1')).toBe('/viewer?volume=R1');
+		at('?volume=R1');
+		expect(opened.manifest).toBeNull();
+	});
+
+	it.each([
+		['that is not of this volume', 'https://other.example/manifest'],
+		['without encryption', 'http://library.example/manifest'],
+		['that is none of the web', 'javascript:alert(1)'],
+		['that names another site before its own', 'https://library.example@other.example/manifest'],
+		['that leads on to another one', `https://library.example/?manifest=https://other.example/m`],
+		['that is no address', 'manifest'],
+	])('is not followed to one %s', (what, manifest) => {
+		expect(
+			linked(what === 'that is not of this volume' ? id : libraryId(manifest), manifest),
+		).toBeNull();
+	});
 });
 
 describe('where a person was last', () => {

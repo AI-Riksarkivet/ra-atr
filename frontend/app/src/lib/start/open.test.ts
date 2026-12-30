@@ -30,6 +30,7 @@ const {
 	imports: { importFiles: vi.fn<typeof importFiles>(), importWith: vi.fn<typeof importWith>() },
 	opened: { volumeId: null as string | null },
 	library: {
+		volume: () => undefined,
 		addFiles: vi.fn((files: readonly OpenedFile[], title?: string) => ({
 			id: 'files-new',
 			title,

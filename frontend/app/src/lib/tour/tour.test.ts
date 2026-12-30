@@ -8,6 +8,7 @@ const { goto, here, library, order } = vi.hoisted(() => {
 		/** Whether the person waits where they were. */
 		here: { isStill: true },
 		library: {
+			volume: () => undefined,
 			addExamples: vi.fn(async () => {
 				order.push('examples');
 				return { id: 'examples' };
