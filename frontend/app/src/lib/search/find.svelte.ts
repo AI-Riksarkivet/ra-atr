@@ -74,6 +74,12 @@ const WORDS = 6;
 
 /** A person who waits for so long is told what for, in milliseconds. */
 const LONG = 400;
+/** Nobody has typed for so long: a word is done, or thought about. Shorter, and it is searched at every letter of it. */
+export const TYPED = 250;
+/** Half a word often fits nothing. What was found before stays for so long, in case more of the word comes. */
+const UNSURE = 400;
+
+const isEmpty = ({ pages, volumes }: Found): boolean => pages.length + volumes.length === 0;
 
 const pause = (ms: number): Promise<undefined> =>
 	new Promise((done) => setTimeout(done, ms, undefined));
@@ -275,16 +281,26 @@ class Find {
 		const asked = isByMeaning ? meaning.ask(query) : null;
 		// The model may have to come into memory first: until then the words are searched alone.
 		const soon = asked && (await Promise.race([asked, pause(LONG)]));
-		if (await goesOn()) await this.#show(query, soon || null, goesOn);
+		if (await goesOn()) await this.#show(query, soon || null, goesOn, wait);
 		clearTimeout(wait);
 		const late = soon === undefined ? await asked : null;
-		if (late && (await goesOn())) await this.#show(query, late, goesOn);
+		if (late && (await goesOn())) await this.#show(query, late, goesOn, wait);
 	}
 
-	async #show(query: string, row: Row | null, goesOn: () => Promise<boolean>): Promise<void> {
+	async #show(
+		query: string,
+		row: Row | null,
+		goesOn: () => Promise<boolean>,
+		wait: ReturnType<typeof setTimeout>,
+	): Promise<void> {
 		const found = await this.#search(query, row, goesOn);
 		// Where another has taken its place, that one says how it goes.
 		if (!found) return;
+		clearTimeout(wait);
+		if (isEmpty(found) && this.found && !isEmpty(this.found)) {
+			await pause(UNSURE);
+			if (!(await goesOn())) return;
+		}
 		this.isLong = false;
 		// Another question begins with the page that fits it best.
 		if (found.query !== this.found?.query) this.chosen = null;

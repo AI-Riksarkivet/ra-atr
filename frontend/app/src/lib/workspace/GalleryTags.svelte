@@ -14,6 +14,7 @@
 	import { suggestions } from '#lib/tagger/suggestions.svelte.ts';
 	import { tagRun } from '#lib/tagger/tag-run.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
+	import { opensDown } from '#lib/ui/opens.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import LookFor from './LookFor.svelte';
 	import { nextWith, openSuggested } from './suggested-pages.ts';
@@ -66,6 +67,7 @@
 
 <div
 	{id}
+	transition:opensDown
 	class="border-sidebar-border bg-sidebar flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b px-2 py-1 text-xs"
 	role="group"
 	aria-label={t('tags')}

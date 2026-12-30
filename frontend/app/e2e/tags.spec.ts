@@ -37,6 +37,12 @@ async function drawOver(page: Page, from: Locator, to: Locator): Promise<void> {
 	await page.mouse.up();
 }
 
+/** The row for tags is open, and has pushed the text down as far as it does. */
+async function openTags(page: Page): Promise<void> {
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	await tools(page).evaluate((row) => Promise.all(row.getAnimations().map((one) => one.finished)));
+}
+
 /** Say what the chosen words name, in the list for it. */
 async function tagAs(page: Page, kind: string): Promise<void> {
 	await tools(page).locator('[data-action=tag-as]').click();
@@ -49,7 +55,7 @@ test('words are tagged with the mouse, are listed for the volume, and stand in t
 	page,
 }) => {
 	await openExample(page, 1);
-	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	await openTags(page);
 	const place = await word(page, 0, 0).boundingBox();
 	await word(page, 0, 0).click();
 	await expectChosen(page, 'Mommouth');
@@ -273,7 +279,7 @@ test('the text does not move when it is known that the model is still to be fetc
 		};
 	});
 	await openExample(page, 1);
-	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	await openTags(page);
 	const ask = tools(page).getByRole('button', { name: 'Suggest tags' });
 	await expect(ask).toBeVisible();
 	await expect(ask).not.toHaveAttribute('aria-description', /126 MB/);

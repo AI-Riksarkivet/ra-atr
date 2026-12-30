@@ -96,6 +96,7 @@ describe('a correction', () => {
 		expect(page.lines[1]).toMatchObject({ text: 'corrected', edited: true, read: 'line 1' });
 		const after = contentOf(page);
 		expect(edits.undo(page)).toEqual({ group: 'group-1', line: 1 });
+		expect(edits.turned).toEqual({ page: page.id, line: 1 });
 		expect(contentOf(page)).toEqual(before);
 		edits.redo(page);
 		expect(contentOf(page)).toEqual(after);

@@ -19,8 +19,10 @@
 	import { byScan, tellShape, usualShape } from '#lib/scans/pages.ts';
 	import { scans } from '#lib/scans/scans.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
+	import { Glide } from '#lib/ui/glide.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { Near } from '#lib/ui/near.svelte.ts';
+	import { opensAside } from '#lib/ui/opens.ts';
 	import { holds, isOpen } from '#lib/ui/range-filter/index.ts';
 	import { isArrangeable } from './arrangeable.ts';
 	import { CHOSEN } from '#lib/ui/chosen.ts';
@@ -46,6 +48,7 @@
 	import SortMenu from './SortMenu.svelte';
 	import TurnBack from './TurnBack.svelte';
 	import DriftingInk from '#lib/shell/DriftingInk.svelte';
+	import { PLATE } from '#lib/ui/plate.ts';
 
 	let { volume }: { volume: Volume } = $props();
 
@@ -58,7 +61,12 @@
 	let arranging = $state.raw<readonly ImageDocument[] | null>(null);
 	let arrangeButton = $state<HTMLElement | null>(null);
 	let list = $state<HTMLElement>();
-	let searchField = $state<HTMLElement | null>(null);
+	/** The field for a word goes from the bar into the filter's column. For a moment both are there. */
+	const fields = $state<{ bar: HTMLElement | null; column: HTMLElement | null }>({
+		bar: null,
+		column: null,
+	});
+	const searchField = $derived(look.galleryFilter ? fields.column : fields.bar);
 
 	const wanted = $derived(gallery.query.trim());
 	/** They stay when other pages come and go: they come in their hundreds while a folder's scans are cut. */
@@ -117,8 +125,11 @@
 		if (facts.some(({ certainty }) => certainty !== null)) return null;
 		return facts.some(({ length }) => length !== null) ? 'notSent' : 'unread';
 	});
+	/** What says where a tile is goes through it: they glide there. */
+	const glide = new Glide(() => list?.parentElement);
 	/** The tiles, one a scan. */
-	const cells = $derived(inOrder(byScan(within()), gallery.sort));
+	const cells = $derived(glide.to(inOrder(byScan(within()), gallery.sort)));
+	const isFiltering = $derived(glide.to(look.galleryFilter));
 	const shown = $derived(cells.flat());
 	const pages = $derived(shown.map(({ page }) => page));
 	const chosen = $derived(gallery.pickedOf(volume.pages));
@@ -230,15 +241,17 @@
 	/** Of the whole volume, also while a search hides some: the pictures do not change their size with each letter. */
 	const howMany = $derived(byScan(volume.pages).length);
 	const layout = $derived(
-		layoutOf(view, {
-			columns: look.columns,
-			shape,
-			scans: howMany,
-			named: scanName(volume.pages[0], volume) !== undefined,
-			// Also before there is any: the rows are not to move when the first one comes.
-			tagged: gallery.tagsOpen || tags.size > 0,
-			finds,
-		}),
+		glide.to(
+			layoutOf(view, {
+				columns: look.columns,
+				shape,
+				scans: howMany,
+				named: scanName(volume.pages[0], volume) !== undefined,
+				// Also before there is any: the rows are not to move when the first one comes.
+				tagged: gallery.tagsOpen || tags.size > 0,
+				finds,
+			}),
+		),
 	);
 
 	/** The first scan in view, and how far down the list was for it. It is the same one until the person scrolls. */
@@ -273,7 +286,7 @@
 			held = row ? { row, at: 0 } : null;
 		}
 		const first = held;
-		await tick();
+		await Promise.resolve();
 		if (!first?.row.isConnected) return;
 		bringIntoView(first.row, 'start');
 		first.at = around.scrollTop;
@@ -416,24 +429,30 @@
 		>{t('filter.clear')}</Button
 	>
 {/snippet}
-{#snippet field(width: string)}
+{#snippet field(where: keyof typeof fields)}
 	<SearchInput
-		bind:ref={searchField}
+		bind:ref={fields[where]}
 		bind:value={gallery.query}
 		label={t('gallery.search')}
 		clearLabel={t('search.clear')}
 		{...tip(t('search.how'))}
-		class={width}
+		class={where === 'column' ? 'w-full' : undefined}
 	/>
 {/snippet}
 
 <div class="relative flex min-h-0 flex-1 flex-col">
 	<div class="flex min-h-0 flex-1" inert={arranging !== null} data-gallery>
 		<h1 class="sr-only">{titleOf(volume)}</h1>
-		{#if look.galleryFilter}
-			<GalleryFilter id={filterId} {gallery} {states} {kinds} {tags} {missing} {spread} {whole}>
-				{#snippet search()}{@render field('w-full')}{/snippet}
-			</GalleryFilter>
+		{#if isFiltering}
+			<!-- While it closes it lies over the pages, which have its room already. -->
+			<div
+				class="relative z-10 flex shrink-0 [&[inert]]:absolute [&[inert]]:inset-y-0 [&[inert]]:left-0"
+				transition:opensAside
+			>
+				<GalleryFilter id={filterId} {gallery} {states} {kinds} {tags} {missing} {spread} {whole}>
+					{#snippet search()}{@render field('column')}{/snippet}
+				</GalleryFilter>
+			</div>
 		{/if}
 		<div class="relative flex min-w-0 flex-1 flex-col">
 			<div
@@ -441,7 +460,7 @@
 				role="toolbar"
 				aria-label={t('gallery.tools')}
 			>
-				{#if !look.galleryFilter}{@render field('')}{/if}
+				{#if !look.galleryFilter}{@render field('bar')}{/if}
 				<FilterButton
 					bind:open={look.galleryFilter}
 					controls={filterId}
@@ -550,11 +569,13 @@
 					bind:clientHeight={height}
 				>
 					{#if pages.length === 0}
-						<Empty.Root class={wanted ? 'pt-16 pb-2' : 'h-full'}>
+						<Empty.Root class={[PLATE, 'mt-12']}>
 							<Empty.Header>
 								<Empty.Title>{t('gallery.none')}</Empty.Title>
 							</Empty.Header>
-							{#if !wanted}{@render showAll()}{/if}
+							{#if wanted}
+								<SimilarWords bind:query={gallery.query} {finds} children={showAll} />
+							{:else}{@render showAll()}{/if}
 						</Empty.Root>
 					{:else if width > 0}
 						<!-- The page that a person comes back from is brought into view as its tile is made: by then, the others must
@@ -577,6 +598,7 @@
 										cell.length > 1 && 'grid-cols-2',
 									]}
 									data-scan={cell[0].page.id}
+									data-glides={cell[0].page.id}
 									{@attach near.row}
 								>
 									{#if near.has(cell[0].page.id) || Math.abs(i - start) < AT_FIRST}
@@ -599,11 +621,7 @@
 							{/each}
 						</ul>
 					{/if}
-					<SimilarWords
-						bind:query={gallery.query}
-						{finds}
-						children={pages.length === 0 && wanted ? showAll : undefined}
-					/>
+					{#if pages.length > 0}<SimilarWords bind:query={gallery.query} {finds} />{/if}
 				</div>
 			</div>
 			{#if chosen.length > 0}

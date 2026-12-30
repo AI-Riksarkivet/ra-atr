@@ -150,3 +150,26 @@ it('what was searched for, and where, is there again after the page is loaded ag
 	vi.unstubAllGlobals();
 	find.years = { from: null, to: null };
 });
+
+describe('a word that is still being typed', () => {
+	it('keeps what was found while half of it fits nothing, and says so when no more comes', async () => {
+		meaning.isOn = false;
+		find.query = 'hyra';
+		await find.look();
+		expect(names()).toEqual([['rent', false]]);
+
+		// More of the word came before it was said that nothing fits.
+		find.query = 'zzzqqq';
+		const half = find.look();
+		await new Promise((done) => setTimeout(done, 100));
+		expect(find.found?.query).toBe('hyra');
+		find.query = 'kyrkan';
+		await Promise.all([half, find.look()]);
+		expect(names()).toEqual([['church', false]]);
+
+		find.query = 'zzzqqq';
+		await find.look();
+		expect(names()).toEqual([]);
+		expect(find.isLong).toBe(false);
+	});
+});

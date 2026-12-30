@@ -1,6 +1,6 @@
 import { flushSync } from 'svelte';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { lightsUp } from './answer.svelte.ts';
+import { comesSoftly, lightsUp } from './answer.svelte.ts';
 
 const animate = vi.fn();
 const element = { animate } as unknown as Element;
@@ -45,4 +45,22 @@ it('stands still for whoever has asked for less motion', () => {
 	line.set('checked');
 	expect(animate).not.toHaveBeenCalled();
 	line.end();
+});
+
+it('lets the text of a line come in softly once, however often its row is made', () => {
+	const make = (isNew: boolean) =>
+		$effect.root(() => {
+			comesSoftly(
+				() => true,
+				() => isNew,
+			)(element);
+		});
+	const written = make(true);
+	flushSync();
+	expect(animate).toHaveBeenCalledTimes(1);
+	written();
+	const again = make(false);
+	flushSync();
+	expect(animate).toHaveBeenCalledTimes(1);
+	again();
 });

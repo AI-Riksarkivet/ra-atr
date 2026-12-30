@@ -14,9 +14,11 @@
 	import { mayOpenLater, openArchive, whyNotOpened } from '#lib/library/open-archive.ts';
 	import { opened } from '#lib/opened.ts';
 	import { byScan, numberOf } from '#lib/scans/pages.ts';
+	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 	import PageTitle from '#lib/shell/PageTitle.svelte';
 	import Gallery from '#lib/workspace/Gallery.svelte';
 	import PageView from '#lib/workspace/PageView.svelte';
+	import { PLATE } from '#lib/ui/plate.ts';
 
 	const volume = $derived(opened.volume);
 	const page = $derived(opened.page);
@@ -84,25 +86,28 @@
 		<Spinner size="lg" label={t('volume.opening')} showLabel />
 	</div>
 {:else}
-	<Empty.Root class="flex-1">
-		<Empty.Header>
-			<Empty.Title>{t('volume.notHere')}</Empty.Title>
-			<Empty.Description>{known?.failed ?? t('volume.notHere.why')}</Empty.Description>
-		</Empty.Header>
-		<Empty.Content>
-			{#if known?.later}
-				<Button
-					onclick={() => known && !trying && open(known.id)}
-					aria-disabled={trying}
-					data-action="open-again"
+	<div class="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
+		<DriftingInk class="text-ink/35" />
+		<Empty.Root class={[PLATE, 'my-auto']}>
+			<Empty.Header>
+				<Empty.Title>{t('volume.notHere')}</Empty.Title>
+				<Empty.Description>{known?.failed ?? t('volume.notHere.why')}</Empty.Description>
+			</Empty.Header>
+			<Empty.Content>
+				{#if known?.later}
+					<Button
+						onclick={() => known && !trying && open(known.id)}
+						aria-disabled={trying}
+						data-action="open-again"
+					>
+						{#if trying}<Spinner size="sm" label={t('volume.opening')} />{/if}
+						{t('tryAgain')}
+					</Button>
+				{/if}
+				<Button href={resolve('/volumes')} variant={known?.later ? 'secondary' : 'default'}
+					>{t('volume.notHere.go')}</Button
 				>
-					{#if trying}<Spinner size="sm" label={t('volume.opening')} />{/if}
-					{t('tryAgain')}
-				</Button>
-			{/if}
-			<Button href={resolve('/volumes')} variant={known?.later ? 'secondary' : 'default'}
-				>{t('volume.notHere.go')}</Button
-			>
-		</Empty.Content>
-	</Empty.Root>
+			</Empty.Content>
+		</Empty.Root>
+	</div>
 {/if}

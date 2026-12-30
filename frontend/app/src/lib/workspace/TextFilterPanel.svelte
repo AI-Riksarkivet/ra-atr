@@ -3,6 +3,7 @@
 	// that ask for a look. It holds from page to page.
 	import { t } from '#lib/i18n.svelte.ts';
 	import KindMenu from './KindMenu.svelte';
+	import { opensDown } from '#lib/ui/opens.ts';
 	import { look } from './look.svelte.ts';
 	import { isIn, type LineState } from './text-filter.ts';
 	import StateMenu from './StateMenu.svelte';
@@ -33,7 +34,7 @@
 	});
 </script>
 
-<div {id} class="grid grid-cols-2 gap-x-5 gap-y-2 px-3 pb-2" data-text-filter>
+<div {id} class="grid grid-cols-2 gap-x-5 gap-y-2 px-3 pb-2" data-text-filter transition:opensDown>
 	<!-- One kind alone is no choice. -->
 	{#if hasKinds}
 		<KindMenu

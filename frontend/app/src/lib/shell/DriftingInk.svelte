@@ -8,17 +8,20 @@
 </script>
 
 <script lang="ts">
-	// Two lines of the letter that comes with the app, again and again, that drift downwards behind what lies on
-	// them. It is cheap: the browser draws the lines once and then only moves them, on the graphics card where there is
-	// one, and then in every frame (`animate-drift`), and nothing over them is drawn again. They stand still for whoever has asked for less motion.
+	// The writing of two pages that lie open, the history of Ivan the Terrible that comes with the app, that drifts
+	// downwards without an end behind what lies on it. It is cheap: the browser draws the writing once and then only
+	// moves it, on the graphics card where there is one, and then in every frame (`animate-drift`), and nothing over it
+	// is drawn again. It stands still for whoever has asked for less motion.
 	import { onMount } from 'svelte';
 	import type { ClassValue } from 'svelte/elements';
-	import ink from './handwriting.svg';
+	import spread from './spread.webp';
 
 	let { class: className }: { /** Its colour, too: `text-…`. */ class?: ClassValue } = $props();
 
-	/** So many fill the highest window, and one more that comes in from above. */
-	const TIMES = 15;
+	/** The picture's size. Its last lines go on in its first ones. */
+	const [WIDE, HIGH] = [1500, 948];
+	/** So many fill a high window, and one more that comes in from above. */
+	const TIMES = 3;
 
 	let isSmooth = $state(false);
 	onMount(async () => (isSmooth = await hasCard()));
@@ -33,15 +36,11 @@
 		class="motion-safe:animate-drift w-full min-w-[80rem]"
 		style:--drift-pace={isSmooth ? 'linear' : undefined}
 	>
-		{#each { length: TIMES }, i (i)}
-			<!-- To the right they go on, half a turn lower: so the lines do not stand in a grid. -->
-			<svg class="block w-full" viewBox="0 0 4150 508" fill="currentColor"
-				><use href="{ink}#ink" /><use href="{ink}#ink" x="2700" y="-254" /><use
-					href="{ink}#ink"
-					x="2700"
-					y="254"
-				/></svg
-			>
-		{/each}
+		<!-- Only its shape is taken from the picture, and the colour from the page. -->
+		<div
+			class="w-full bg-current mask-size-[100%_auto] mask-repeat-y"
+			style:aspect-ratio="{WIDE} / {HIGH * TIMES}"
+			style:mask-image="url({spread})"
+		></div>
 	</div>
 </div>

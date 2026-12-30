@@ -35,6 +35,7 @@
 	import { hasPlaces } from '#lib/transcriptions/content.ts';
 	import type { Line, LineGroup, Rect } from '#lib/types.ts';
 	import { Along } from '#lib/ui/along.ts';
+	import { turnsSoftly } from '#lib/ui/answer.svelte.ts';
 	import { beginAtTop } from '#lib/ui/from-top.svelte.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { showTip, tip } from '#lib/ui/tips/index.ts';
@@ -646,6 +647,7 @@
 		aria-label={asText ? t('text.as.text') : undefined}
 		tabindex={asText ? 0 : undefined}
 		data-text-list
+		{@attach turnsSoftly(() => look.textAs)}
 		bind:this={list}
 		{onscroll}
 		onpointerover={({ target }) => focus.point(targetOf(target))}

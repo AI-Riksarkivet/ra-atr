@@ -13,6 +13,7 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { library, titleOf } from '#lib/library/library.svelte.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
+	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 	import { wordPlaces } from '#lib/word-places/word-places.svelte.ts';
 	import { look, stageWording } from '#lib/workspace/look.svelte.ts';
 	import type { FoundPage } from './find.svelte.ts';
@@ -88,7 +89,8 @@
 			>
 		{/if}
 	</header>
-	<div class="border-border min-h-0 flex-1 overflow-hidden rounded-lg border">
+	<div class="border-border relative min-h-0 flex-1 overflow-hidden rounded-lg border">
+		<DriftingInk class="text-ink/35" />
 		<PageStage
 			bind:this={stage}
 			{page}

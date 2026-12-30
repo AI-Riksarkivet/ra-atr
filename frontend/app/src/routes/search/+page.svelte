@@ -8,7 +8,7 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyIn, SEARCH_ALL_KEYS, takesKeys } from '#lib/keys.ts';
 	import { library } from '#lib/library/library.svelte.ts';
-	import { amountFound, EXACT, find } from '#lib/search/find.svelte.ts';
+	import { amountFound, EXACT, find, TYPED } from '#lib/search/find.svelte.ts';
 	import ByMeaning from '#lib/search/ByMeaning.svelte';
 	import FindFilter from '#lib/search/FindFilter.svelte';
 	import FoundOnPage from '#lib/search/FoundOnPage.svelte';
@@ -17,17 +17,22 @@
 	import { meaning } from '#lib/search/meaning.svelte.ts';
 	import { replace } from '#lib/search/replace.svelte.ts';
 	import ReplacePlaces from '#lib/search/ReplacePlaces.svelte';
+	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 	import PageTitle from '#lib/shell/PageTitle.svelte';
 	import { opened } from '#lib/opened.ts';
 	import { CHOSEN } from '#lib/ui/chosen.ts';
+	import { Glide } from '#lib/ui/glide.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
+	import { PLATE } from '#lib/ui/plate.ts';
 
 	const filterId = $props.id();
-	/** Not at every letter of a word that is typed fast, in milliseconds. */
-	const PAUSE = 120;
 
 	let field = $state<HTMLElement | null>(null);
 	let beside = $state<FoundOnPage>();
+	let results = $state<HTMLElement>();
+	// A page that is found again goes to its new place, and what is new comes in softly.
+	const glide = new Glide(() => results);
+	const foundNow = $derived(glide.to(find.found));
 	/** The one that fits best, until the person takes another. */
 	const chosen = $derived(
 		find.found?.pages.find(({ page }) => page.id === find.chosen) ?? find.found?.pages[0],
@@ -83,7 +88,7 @@
 	$effect(() => find.keep());
 	$effect(() => {
 		// Asked again when a volume comes or goes, too.
-		const wait = find.query.trim() === '' || library.volumes.length === 0 ? 0 : PAUSE;
+		const wait = find.query.trim() === '' || library.volumes.length === 0 ? 0 : TYPED;
 		void find.among;
 		void find.only;
 		void meaning.isOn;
@@ -168,15 +173,15 @@
 			{#snippet tools()}{@render withWord()}{/snippet}
 		</FindFilter>
 		<div class="flex min-w-0 flex-1 flex-col">
-			<div class="flex min-h-0 w-full flex-1">
+			<div class="flex min-h-0 w-full flex-1" bind:this={results}>
 				{#if volume}
 					{#key volume.id}<ReplacePlaces {volume} />{/key}
-				{:else if find.found && hasFound}
+				{:else if foundNow && hasFound}
 					<div class="flex w-[26rem] shrink-0 flex-col gap-2 overflow-y-auto p-3">
 						{@render amount()}
-						{#key find.found}
+						{#key foundNow}
 							<FoundPages
-								found={find.found}
+								found={foundNow}
 								{chosen}
 								onchoose={({ page }) => (find.chosen = page.id)}
 								onopen={() => beside?.open()}
@@ -187,42 +192,47 @@
 						{#if chosen}<FoundOnPage bind:this={beside} found={chosen} />{/if}
 					</div>
 				{:else}
-					<Empty.Root class="justify-start pt-16">
-						<Empty.Header>
-							{#if said}<Empty.Title aria-hidden="true">{said}</Empty.Title>{/if}
-							<Empty.Description
-								>{t(
-									!find.found || find.isLong
-										? 'search.all.how'
-										: canTryMeaning
-											? 'search.all.none.meaning'
-											: 'search.all.none.why',
-								)}</Empty.Description
-							>
-							{#if canTryMeaning}
-								<Button
-									variant="secondary"
-									class="mt-2"
-									onclick={() => {
-										meaning.isOn = true;
-										field?.focus();
-									}}
-									data-action="try-meaning">{t('search.all.byMeaning')}</Button
+					<div class="relative flex min-w-0 flex-1 overflow-hidden">
+						<DriftingInk class="text-ink/35" />
+						<Empty.Root class={[PLATE, 'mt-12']}>
+							<Empty.Header>
+								{#if said}<Empty.Title aria-hidden="true">{said}</Empty.Title>{/if}
+								<Empty.Description
+									>{t(
+										!find.found || find.isLong
+											? 'search.all.how'
+											: canTryMeaning
+												? 'search.all.none.meaning'
+												: 'search.all.none.why',
+									)}</Empty.Description
 								>
+								{#if canTryMeaning}
+									<Button
+										variant="secondary"
+										class="mt-2"
+										onclick={() => {
+											meaning.isOn = true;
+											field?.focus();
+										}}
+										data-action="try-meaning">{t('search.all.byMeaning')}</Button
+									>
+								{/if}
+							</Empty.Header>
+							{#if !find.found || find.isLong}
+								<!-- What a word finds, each beside how it is written. -->
+								<dl
+									class="grid max-w-160 grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-3 text-left text-sm"
+								>
+									{#each HOW as [asked, finds] (finds)}
+										<dt class="font-medium whitespace-nowrap">
+											{asked ?? t('search.all.how.none')}
+										</dt>
+										<dd class="text-muted-foreground">{t(finds)}</dd>
+									{/each}
+								</dl>
 							{/if}
-						</Empty.Header>
-						{#if !find.found || find.isLong}
-							<!-- What a word finds, each beside how it is written. -->
-							<dl
-								class="grid max-w-160 grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-3 text-left text-sm"
-							>
-								{#each HOW as [asked, finds] (finds)}
-									<dt class="font-medium whitespace-nowrap">{asked ?? t('search.all.how.none')}</dt>
-									<dd class="text-muted-foreground">{t(finds)}</dd>
-								{/each}
-							</dl>
-						{/if}
-					</Empty.Root>
+						</Empty.Root>
+					</div>
 				{/if}
 			</div>
 		</div>

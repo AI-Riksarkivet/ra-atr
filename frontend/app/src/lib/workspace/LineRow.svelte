@@ -36,7 +36,7 @@
 	import { isHeading, isSeen, taggedIn } from '@ra-atr/document';
 	import type { PageTarget } from '@ra-atr/page-viewer';
 	import { copy } from '#lib/clipboard.ts';
-	import { lightsUp } from '#lib/ui/answer.svelte.ts';
+	import { comesSoftly, lightsUp } from '#lib/ui/answer.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyOf, PAGE_KEYS, type Key } from '#lib/keys.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
@@ -133,7 +133,10 @@
 	onfocusin={() => (isHeld = true)}
 	onfocusout={({ currentTarget, relatedTarget }) =>
 		(isHeld = currentTarget.contains(relatedTarget as Node | null))}
-	{@attach lightsUp(() => (line.edited || line.checked ? line.text : false))}
+	{@attach lightsUp(() => (line.edited || line.checked) && line.text)}
+	{@attach lightsUp(
+		() => edits.turned?.line === line.id && edits.turned.page === view.page.id && edits.turned,
+	)}
 >
 	<!-- Drawn from the attribute, it is nothing that can be copied, or found by searching for a number. -->
 	<span
@@ -154,6 +157,11 @@
 				isHeading(group) && 'font-medium',
 			)}
 			data-line-text
+			{@attach comesSoftly(
+				() => line.text !== '',
+				// The row is made anew when its region is read.
+				() => underWay && !line.complete,
+			)}
 		>
 			{#if line.text !== ''}
 				<LineText {line} {view} {cells} columns={view.columnsOf(group.id)} />

@@ -32,13 +32,13 @@
 	--color-highlight: var(--highlight);
 	--color-ink: var(--ink);
 
-	/* Down by one of its fifteen parts, which are all alike: so it goes on without an end or a jump. Without a
+	/* Down by one of its three parts, which are all alike: so it goes on without an end or a jump. Without a
 	   graphics card each step is work for the processor: twelve a second (`DriftingInk.svelte`). */
-	--animate-drift: drift 15s var(--drift-pace, steps(180)) infinite;
+	--animate-drift: drift 90s var(--drift-pace, steps(1080)) infinite;
 
 	@keyframes drift {
 		from {
-			transform: translateY(calc(-100% / 15));
+			transform: translateY(calc(-100% / 3));
 		}
 
 		to {

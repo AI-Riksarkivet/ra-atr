@@ -135,10 +135,18 @@ export class TextView {
 	/** Where a region or a line is that was moved, for a screen reader; '' once something is chosen. */
 	#movedTo = $state('');
 
+	/** The words that the person came here with, from a search. */
+	readonly #brought: string;
+	/** What they came for is still what is marked. */
+	readonly isBrought: boolean = $derived.by(
+		() => this.query !== '' && this.query === this.#brought,
+	);
+
 	constructor(page: ImageDocument, focus: PageFocus, query = '') {
 		this.page = page;
 		this.focus = focus;
 		this.query = query;
+		this.#brought = query;
 	}
 
 	/** The whole page is being read: its text is shown as it comes, whatever is asked for else. */

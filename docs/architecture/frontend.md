@@ -295,11 +295,17 @@ What it looks like and how it behaves follows Riksarkivet's workbench, so that a
 has been decided besides:
 
 - **What moves says something.** At the first visit a line of an example is read before one's eyes and its names are
-  marked, for that is what the app does, and the lion reads along (`start/start.css`). Then it stands still. Only the letter
-  behind the start page, the gallery and the viewer drifts on (`shell/DriftingInk.svelte`): in every frame with a graphics
+  marked, for that is what the app does, and the lion reads along (`start/start.css`). Then it stands still. Only the writing
+  behind the start page, the volumes, the gallery, the search and every picture of a page drifts on (`shell/DriftingInk.svelte`): in every frame with a graphics
   card, and in twelve steps a second without one. There it takes 8 to 13 % of a processor core, and sixty took some
   40 to 60 %. What somebody did is answered
-  once, where they are looking: a line that was checked lights up (`ui/answer.svelte.ts`). From one place to another the line in the
+  once, where they are looking: a line that was checked, or that Undo changed, lights up, and so do the words that a
+  person came to a page for (`ui/answer.svelte.ts`). A panel slides open in 0.16 seconds (`ui/opens.ts`). Pages that are
+  sorted, filtered or found again glide to their new places (`ui/glide.ts`): only those in view, and only by their
+  `transform`. Where they were is measured as the new order is worked out, for an `$effect.pre` runs too late: with
+  Svelte's `experimental.async` the lists are changed before it. With 1,000 pages, sorting them stops for some 0.08
+  seconds more than without. The search waits until nobody has typed for 0.25 seconds, and keeps what it found 0.4 seconds
+  longer where half a word fits nothing (`search/find.svelte.ts`). From one place to another the line in the
   top bar moves along, and a picture that was pressed grows into its page (`shell/going.ts`, by the browser's own view
   transitions). From page to page nothing moves. It is CSS without a library, and is left out for whoever has asked their
   computer for less motion.

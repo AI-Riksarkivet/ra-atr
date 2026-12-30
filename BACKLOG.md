@@ -111,8 +111,12 @@ As of 30 December 2026.
 - The numbers of regions stand in the margin where they would cover words. The keys for the zoom work wherever the
   keyboard is.
 - The start page shows what the app does: a handwritten line becomes text before one's eyes, its names are marked, and the
-  lion reads along. A letter drifts behind the start page, the gallery and the viewer. A picture that is pressed
-  grows into its page, a line that is checked lights up, and a tag is painted on its word.
+  lion reads along. The writing of an open book drifts behind the start page, the volumes, the gallery, the search and the viewer. A picture that
+  is pressed grows into its page, a line that is checked lights up, and a tag is painted on its word.
+- What changes is seen to change: panels slide open, sorted and filtered pages glide to their new places, new search
+  results and text that is being read come in softly, a line that Undo changed lights up, and so does the word that a page
+  was opened for. All of it is short, and is left out for whoever has asked their computer for less motion.
+- The search waits for a pause in the typing, and no longer flashes at each letter.
 - A search for words that finds nothing offers to search by meaning, with one press.
 - Several scans are cut, cropped or turned at once: they are selected in the gallery, one frame is set for all of them,
   and small pictures show what comes of each. One press takes it back (RA-437).

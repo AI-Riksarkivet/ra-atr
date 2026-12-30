@@ -17,6 +17,7 @@
 	import type { Volume } from '#lib/library/library.svelte.ts';
 	import { suggestions } from '#lib/tagger/suggestions.svelte.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
+	import { opensDown } from '#lib/ui/opens.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import LookFor from './LookFor.svelte';
 	import { canChangeLines } from './remove.ts';
@@ -138,6 +139,7 @@
 <div
 	bind:this={tools}
 	{id}
+	transition:opensDown
 	class="flex flex-col gap-1.5 px-3 pb-2 text-xs"
 	role="group"
 	aria-label={t('tags')}

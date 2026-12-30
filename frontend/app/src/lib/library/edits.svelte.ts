@@ -295,6 +295,9 @@ class Edits {
 	/** The changes of several pages at once; the one that was made, taken back or made again last is the last. */
 	#together = $state.raw<readonly Together[]>([]);
 
+	/** Where a change was taken back or made again last: one looks there for what it did. */
+	turned = $state.raw<{ page: string; line: number | null } | null>(null);
+
 	/** Called when several pages were changed at once, and when that was taken back or made again. */
 	ontogether: ((turned: Turned) => void) | null = null;
 
@@ -317,6 +320,7 @@ class Edits {
 		const { done, undone, ...rest } = this.#of(of);
 		this.#histories.set(of, { ...rest, done: done.slice(0, -1), undone: [...undone, step] });
 		const where = this.#go('undo', step, of);
+		if (where) this.turned = { page: of.id, line: where.line };
 		void this.#keep(of);
 		return where;
 	}
@@ -328,6 +332,7 @@ class Edits {
 		if (step.together) return this.turn('redo', step.together, page);
 		this.#histories.set(page, { ...rest, done: [...done, step], undone: undone.slice(0, -1) });
 		const where = this.#go('redo', step, page);
+		if (where) this.turned = { page: page.id, line: where.line };
 		void this.#keep(page);
 		return where;
 	}
@@ -459,6 +464,7 @@ class Edits {
 			this.#histories.set(page, { ...rest, ...next });
 			const its = this.#go(how, step, page);
 			if (page === at) where = its;
+			if (page === at && its) this.turned = { page: id, line: its.line };
 			library.changed(page);
 			turned.pages++;
 			turned.places += step.places ?? 0;

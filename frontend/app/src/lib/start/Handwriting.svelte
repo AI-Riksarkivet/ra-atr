@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Old paper, and on it a letter, large and faint, that drifts by behind the question that the start page begins with.
+	// Old paper, and on it two pages of old writing, faint, that drift by behind the question that the start page begins with.
 	// The same paper lies over it behind the question and what stands under it, and the page itself below, where it ends.
 	// That place is counted from the top: the field below grows when pages are chosen in it.
 	import DriftingInk from '#lib/shell/DriftingInk.svelte';

@@ -19,6 +19,7 @@
 	import { ScanStage, type ScanMark } from '@ra-atr/page-viewer';
 	import { arrangementFor, isOpening } from '@ra-atr/reading';
 	import { amountOf } from '#lib/amounts.ts';
+	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { isCovered, keyIn, ZOOM_KEYS } from '#lib/keys.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
@@ -241,7 +242,10 @@
 		</div>
 	</div>
 	<div class="bg-background flex min-h-0 flex-1 md:gap-1.5 md:p-1.5 upright:flex-col">
-		<div class="border-border min-h-0 min-w-0 flex-1 overflow-hidden md:rounded-lg md:border">
+		<div
+			class="border-border relative min-h-0 min-w-0 flex-1 overflow-hidden md:rounded-lg md:border"
+		>
+			<DriftingInk class="text-ink/35" />
 			<ScanStage
 				bind:this={stage}
 				{picture}

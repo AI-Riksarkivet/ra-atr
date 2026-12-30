@@ -6,6 +6,7 @@
 	import { cellOfWords, cellsOf, piecesOf, type Piece } from '@ra-atr/document';
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { Line } from '#lib/types.ts';
+	import { isHere } from '#lib/ui/answer.svelte.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import { leastWidth } from './pieces.ts';
@@ -104,6 +105,8 @@
 						: isLit && word === pointedWord && 'bg-primary/15',
 					isCurrent && 'outline-primary outline-2',
 				]}
+				{@attach isCurrent && isHere}
+				{@attach find !== undefined && view.isBrought && isHere}
 				{@attach !as && (isCurrent || (placed && word === chosenWord)) && comeIntoView}>{text}</svelte:element
 			>{/if}
 	{/each}

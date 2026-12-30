@@ -30,7 +30,7 @@
 	} from '#lib/workspace/replacing.ts';
 	import { ALL_TEXT } from '#lib/workspace/text-filter.ts';
 	import TurnBack from '#lib/workspace/TurnBack.svelte';
-	import { find, type FoundPage } from './find.svelte.ts';
+	import { find, TYPED, type FoundPage } from './find.svelte.ts';
 	import FoundOnPage from './FoundOnPage.svelte';
 	import PlacesOnPage from './PlacesOnPage.svelte';
 	import { replace } from './replace.svelte.ts';
@@ -42,13 +42,11 @@
 	const MOST = 2000;
 	/** As many rows as fill the window are drawn at once, the others in the next frames. */
 	const AT_ONCE = 30;
-	/** Not at every letter of a word that is typed fast, in milliseconds. */
-	const PAUSE = 120;
 
 	let query = $state(untrack(() => find.query.trim()));
 	$effect(() => {
 		const now = find.query.trim();
-		const timer = setTimeout(() => (query = now), PAUSE);
+		const timer = setTimeout(() => (query = now), TYPED);
 		return () => clearTimeout(timer);
 	});
 

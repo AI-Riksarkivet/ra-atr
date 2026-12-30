@@ -56,7 +56,7 @@
 	<ol class="flex flex-col gap-2" {onkeydown}>
 		{#each found.pages.slice(0, shown) as one (one.page.id)}
 			{const { page, volume, lines, isAbout } = $derived(one)}
-			<li class="min-w-0">
+			<li class="min-w-0" data-glides={page.id}>
 				<button
 					type="button"
 					class={cardVariants({
