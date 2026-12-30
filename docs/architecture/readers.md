@@ -172,6 +172,9 @@ comes of it.
 Page → regions (RTMDet) → lines (YOLO) → text of each line (TrOCR or MiniCPM-OCR)
 ```
 
+The region model often gives a page's whole text and some of its paragraphs once more. A region that lies mostly inside a larger
+one is taken into it (`rtmdet.ts`), so that no line is read twice.
+
 `worker-state.svelte.ts` runs them, in workers or on this project's GPU server. The models are the profiles in
 `model-config.ts`.
 

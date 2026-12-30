@@ -41,7 +41,24 @@ describe('parseRTMDetOutput', () => {
 			{ anchor: at(88, 40), score: 0.8, box: [68, 40, 392, 560] },
 		]);
 		expect(regionsOf(found, { width: 1280, height: 300 })).toHaveLength(1);
-		// In a picture that is as high as they reach, they are two.
+	});
+
+	it('takes a box that lies mostly in another into it, so that no line is read twice', () => {
+		const found = answer([
+			{ anchor: at(80, 40), score: 0.9, box: [60, 30, 200, 100] },
+			{ anchor: at(80, 200), score: 0.4, box: [60, 140, 200, 300] },
+		]);
+		// The smaller one begins above the other: its first line is not lost.
+		expect(regionsOf(found, { width: 1280, height: 1280 })).toEqual([
+			{ label: 'text_region', confidence: expect.closeTo(0.9), x: 40, y: 20, w: 520, h: 980 },
+		]);
+	});
+
+	it('leaves two boxes that only touch each other as they are', () => {
+		const found = answer([
+			{ anchor: at(80, 40), score: 0.9, box: [60, 40, 200, 60] },
+			{ anchor: at(80, 200), score: 0.8, box: [60, 120, 200, 300] },
+		]);
 		expect(regionsOf(found, { width: 1280, height: 1280 })).toHaveLength(2);
 	});
 

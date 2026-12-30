@@ -35,17 +35,47 @@ function generateAnchors(inputSize: number): { cx: number; cy: number; stride: n
 	return anchors;
 }
 
-function nms(
-	boxes: {
-		x1: number;
-		y1: number;
-		x2: number;
-		y2: number;
-		score: number;
-		idx: number;
-	}[],
-	iouThreshold: number,
-): number[] {
+interface Box {
+	x1: number;
+	y1: number;
+	x2: number;
+	y2: number;
+	score: number;
+	idx: number;
+}
+
+const area = (box: Box): number => (box.x2 - box.x1) * (box.y2 - box.y1);
+
+/** What two boxes have in common. */
+const shared = (a: Box, b: Box): number =>
+	Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1)) *
+	Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1));
+
+/** So much of a box lies in a larger one when they are taken for one region. */
+const MOSTLY = 0.6;
+
+/**
+ * The model often gives a page's whole text and beside it some paragraphs of the same text. Each line would be read
+ * twice: the larger box takes in the smaller, and grows by what the smaller has outside it.
+ */
+function joined(boxes: readonly Box[]): Box[] {
+	const whole: Box[] = [];
+	for (const box of [...boxes].sort((a, b) => area(b) - area(a))) {
+		const around = whole.find((other) => shared(box, other) > MOSTLY * area(box));
+		if (!around) {
+			whole.push({ ...box });
+			continue;
+		}
+		around.x1 = Math.min(around.x1, box.x1);
+		around.y1 = Math.min(around.y1, box.y1);
+		around.x2 = Math.max(around.x2, box.x2);
+		around.y2 = Math.max(around.y2, box.y2);
+		around.score = Math.max(around.score, box.score);
+	}
+	return whole;
+}
+
+function nms(boxes: Box[], iouThreshold: number): number[] {
 	const sorted = [...boxes].sort((a, b) => b.score - a.score);
 	const keep: number[] = [];
 
@@ -53,14 +83,8 @@ function nms(
 		let dominated = false;
 		for (const keptIdx of keep) {
 			const kept = boxes.find((b) => b.idx === keptIdx)!;
-			const x1 = Math.max(box.x1, kept.x1);
-			const y1 = Math.max(box.y1, kept.y1);
-			const x2 = Math.min(box.x2, kept.x2);
-			const y2 = Math.min(box.y2, kept.y2);
-			const inter = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
-			const areaA = (box.x2 - box.x1) * (box.y2 - box.y1);
-			const areaB = (kept.x2 - kept.x1) * (kept.y2 - kept.y1);
-			const iou = inter / (areaA + areaB - inter);
+			const inter = shared(box, kept);
+			const iou = inter / (area(box) + area(kept) - inter);
 			if (iou > iouThreshold) {
 				dominated = true;
 				break;
@@ -89,14 +113,7 @@ export function parseRTMDetOutput(
 	// Class 0 = TextRegion (the only trained class)
 	const classIdx = 0;
 
-	const candidates: {
-		x1: number;
-		y1: number;
-		x2: number;
-		y2: number;
-		score: number;
-		idx: number;
-	}[] = [];
+	const candidates: Box[] = [];
 
 	for (let i = 0; i < numAnchors; i++) {
 		const score = sigmoid(clsScores[i * numClasses + classIdx]);
@@ -121,9 +138,8 @@ export function parseRTMDetOutput(
 
 	const keepIndices = nms(candidates, iouThreshold);
 
-	return keepIndices
-		.map((idx) => {
-			const det = candidates[idx];
+	return joined(keepIndices.map((idx) => candidates[idx]))
+		.map((det) => {
 			return {
 				label: labels[classIdx] ?? 'text_region',
 				confidence: det.score,
