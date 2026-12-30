@@ -30,13 +30,18 @@ const computer = vi.hoisted(() => ({
 	/** What it was told since: that the page has heard, and that it may go. */
 	answers: [] as string[],
 	stopped: 0,
+	/** The files that it was to show in their folders, by their numbers. */
+	shown: [] as number[],
 	/** Whose size was asked for. */
 	sized: [] as string[],
 }));
 const { disk } = computer;
 
 vi.mock('@ui-kit/core/toast', () => ({
-	toast: { success: (_: string, about: object) => void computer.said.push(about) },
+	toast: {
+		success: (_: string, about: object) => void computer.said.push(about),
+		error: (_: string, about: object) => void computer.said.push(about),
+	},
 }));
 vi.mock('@tauri-apps/api/core', () => ({
 	isTauri: () => computer.isApp,
@@ -50,6 +55,10 @@ vi.mock('@tauri-apps/api/core', () => ({
 			if (computer.isFull) throw 'no space left';
 			expect(options).toEqual({ headers: { file: '7' } });
 			return void computer.written.push((given as ArrayBuffer).byteLength);
+		}
+		if (command === 'save_show') {
+			if (computer.isFull) throw 'no such file';
+			return void computer.shown.push((given as { id: number }).id);
 		}
 		const { on, isWhole } = given as { on?: boolean; isWhole?: boolean };
 		if (command === 'save_end') return void computer.written.push(isWhole ? 'whole' : 'given up');
@@ -133,6 +142,7 @@ beforeEach(() => {
 	Object.assign(computer, { isApp: true, read: [], written: [], stopped: 0, place: '/hem/ny.txt' });
 	Object.assign(computer, { said: [], asked: [], chosen: null, waits: false, answers: [] });
 	computer.sized = [];
+	computer.shown = [];
 	computer.isFull = false;
 	computer.large.clear();
 	computer.gone.clear();
@@ -408,7 +418,7 @@ describe('in the desktop app', () => {
 	it('writes a large file in pieces, one after the other', async () => {
 		const { saveFile } = await import('./computer.ts');
 		const bytes = async () => new Blob([new Uint8Array(2 ** 24 + 5)]);
-		expect(await saveFile({ name: 'ny.txt', type: 'text/plain', bytes })).toBe(true);
+		expect(await saveFile({ name: 'ny.txt', type: 'text/plain', bytes })).not.toBeNull();
 		expect(computer.written).toEqual([2 ** 24, 5, 'whole']);
 	});
 
@@ -433,14 +443,28 @@ describe('in the desktop app', () => {
 		await saveFile(file, { quietly: true });
 		expect(computer.said).toEqual([]);
 		await saveFile(file);
-		expect(computer.said).toEqual([{ description: '/hem/ny.txt' }]);
+		expect(computer.said).toMatchObject([{ description: '/hem/ny.txt' }]);
+	});
+
+	it('shows a saved file in its folder when the notice is pressed', async () => {
+		const { saveFile } = await import('./computer.ts');
+		const file = { name: 'ny.txt', type: 'text/plain', bytes: new Uint8Array(1) };
+		const saved = await saveFile(file);
+		const [notice] = computer.said as [{ action: { label: string; onClick: () => void } }];
+		expect(notice.action).toEqual(saved!.action);
+		notice.action.onClick();
+		expect(computer.shown).toEqual([7]);
+		// It was moved meanwhile.
+		computer.isFull = true;
+		saved!.action!.onClick();
+		await vi.waitFor(() => expect(computer.said.at(-1)).toEqual({ description: 'no such file' }));
 	});
 
 	it('makes nothing for a person who gives up naming a place', async () => {
 		computer.place = null;
 		const { saveFile } = await import('./computer.ts');
 		const bytes = vi.fn(async () => new Blob([]));
-		expect(await saveFile({ name: 'ny.txt', type: 'text/plain', bytes })).toBe(false);
+		expect(await saveFile({ name: 'ny.txt', type: 'text/plain', bytes })).toBeNull();
 		expect(bytes).not.toHaveBeenCalled();
 		expect(computer.written).toEqual([]);
 	});

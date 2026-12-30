@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { NewFile } from './computer.ts';
+import type { NewFile, Saved } from './computer.ts';
 import { saveCsv } from './save-csv.ts';
 
 const { saveFile, toast } = vi.hoisted(() => ({
-	saveFile: vi.fn<(file: NewFile) => Promise<boolean>>(),
+	saveFile: vi.fn<(file: NewFile) => Promise<Saved | null>>(),
 	toast: { error: vi.fn() },
 }));
 vi.mock('#lib/computer.ts', () => ({ saveFile }));
@@ -16,7 +16,7 @@ afterEach(() => vi.clearAllMocks());
 
 describe('a table as a file for a spreadsheet', () => {
 	it('is saved under a name that a file can have', async () => {
-		saveFile.mockResolvedValue(true);
+		saveFile.mockResolvedValue({ action: undefined });
 		await saveCsv('Räkenskaper 1/2', 'år,summa');
 		const [file] = saveFile.mock.lastCall!;
 		expect(file).toMatchObject({ name: 'Räkenskaper 1_2.csv', type: 'text/csv' });

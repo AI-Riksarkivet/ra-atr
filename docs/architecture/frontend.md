@@ -477,7 +477,7 @@ text are all in the web view. The Rust code in `frontend/app/src-tauri/src/` doe
 | `window.rs` | Opens the one window as it was left, and brings it to the front |
 | `closing.rs` | Asks before the window closes while something would be lost, and closes it when the page no longer answers |
 | `memory.rs` | Says how much memory the computer has |
-| `saving.rs` | Writes a file that is saved beside the former one, which it replaces once all of it is there. What is not whole is removed, also when the app closes |
+| `saving.rs` | Writes a file that is saved beside the former one, which it replaces once all of it is there. What is not whole is removed, also when the app closes. Shows a saved file in its folder: the page names it by a number, never by a path |
 | `models.rs` | Keeps the models in a folder, on Linux |
 
 `computer.ts` is the seam: opening and saving files go through it, in the browser and in the desktop app alike. What the

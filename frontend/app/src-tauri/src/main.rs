@@ -39,7 +39,8 @@ fn main() {
             memory::computer_memory,
             saving::save_begin,
             saving::save_piece,
-            saving::save_end
+            saving::save_end,
+            saving::save_show
         ])
         .setup(window::open);
     // It listens only where TAURI_WEBDRIVER_PORT is set, and on this computer only.

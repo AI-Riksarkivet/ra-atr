@@ -11,6 +11,7 @@ const { ask, library, readVolume, reading, saveFile, said, toast } = vi.hoisted(
 		title: string;
 		id?: string;
 		description?: string;
+		action?: object;
 		duration?: number;
 	}
 	/** What stands in the corner of the window. One with the id of another takes its place, and leaves what it does not name. */
@@ -84,6 +85,9 @@ const volumeOf = (kind: Volume['kind'], pages: ImageDocument[]): Volume => ({
 const notices = () =>
 	[...said.values()].map(({ kind, title, description }) => [kind, title, description]);
 
+/** The button that shows the file in its folder. */
+const SHOW = { label: 'Show in folder', onClick: () => {} };
+
 /** What was written where the person said. */
 let written: { name: string; text: string } | null;
 
@@ -99,7 +103,7 @@ beforeEach(() => {
 	});
 	saveFile.mockImplementation(async ({ name, bytes }: NewFile) => {
 		written = { name, text: await (await (bytes as () => Promise<Blob>)()).text() };
-		return true;
+		return { action: SHOW };
 	});
 });
 
@@ -117,6 +121,7 @@ describe('saving a volume', () => {
 		expect(notices()).toEqual([
 			['success', 'The whole volume is saved', expect.stringContaining('the pictures, the text')],
 		]);
+		expect([...said.values()][0]).toMatchObject({ action: SHOW });
 		// It is told here, and once.
 		expect(saveFile).toHaveBeenCalledExactlyOnceWith(expect.anything(), { quietly: true });
 	});
@@ -164,7 +169,7 @@ describe('saving a volume', () => {
 	});
 
 	it('says nothing to a person who gave it up', async () => {
-		saveFile.mockResolvedValue(false);
+		saveFile.mockResolvedValue(null);
 		await saveVolume(volume);
 		expect([said.size, isBeingSaved(volume)]).toEqual([0, false]);
 	});
@@ -190,7 +195,7 @@ describe('saving a volume', () => {
 	it('is noted with how much it was, and not what it is called', async () => {
 		const notes = hearNotes();
 		await saveVolume(volume);
-		saveFile.mockResolvedValueOnce(false);
+		saveFile.mockResolvedValueOnce(null);
 		await saveVolume(volume);
 		saveFile.mockRejectedValueOnce(new Error('No space left on device'));
 		await saveVolume(volume);

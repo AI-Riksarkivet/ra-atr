@@ -31,6 +31,9 @@ Three pages that nobody has read yet: they are read, and then the file is saved
 If a page was only read in part, because its reading was stopped or broke off, the file has what was read of it. The window
 says which pages those are.
 
+In the desktop app you say where to save it, and the notice afterwards says where it is. **Show in folder** on the notice opens
+that folder with the file marked. A browser puts the file among its downloads, and has a button of its own there that shows it.
+
 ## Print
 
 **Print**, at the foot of the window, prints the page that is open: its picture on one sheet, and its text on the next. So

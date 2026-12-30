@@ -8,6 +8,7 @@ fn main() {
         "save_begin",
         "save_piece",
         "save_end",
+        "save_show",
     ]);
     tauri_build::try_build(Attributes::new().app_manifest(commands))
         .expect("the desktop app could not be prepared");

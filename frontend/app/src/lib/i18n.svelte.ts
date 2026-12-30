@@ -2472,6 +2472,11 @@ const translations = {
 	},
 	'copy.done': { en: 'Copied', sv: 'Kopierat' },
 	'file.saved': { en: 'Saved', sv: 'Sparat' },
+	'file.show': { en: 'Show in folder', sv: 'Visa i mappen' },
+	'file.notShown': {
+		en: 'The file could not be shown in its folder',
+		sv: 'Filen kunde inte visas i sin mapp',
+	},
 	'file.notSaved': { en: 'The file could not be saved', sv: 'Filen kunde inte sparas' },
 	'copy.refused': {
 		en: 'It could not be copied.',

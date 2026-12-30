@@ -30,34 +30,51 @@ export type NewFile = Omit<ExportedFile, 'bytes'> & {
 	bytes: ExportedFile['bytes'] | (() => Promise<Blob>);
 };
 
+/** A file that was saved. */
+export interface Saved {
+	/** For a notice of it: the button that shows it in its folder. A browser shows its downloads itself. */
+	action: { label: string; onClick: () => void } | undefined;
+}
+
 /**
- * Save it as the person says; in a browser it is a download. False when they were asked where to and gave it up. The app
+ * Save it as the person says; in a browser it is a download. Null when they were asked where to and gave it up. The app
  * says that it is there where the browser does not, unless `quietly`.
  */
 export async function saveFile(
 	{ name, type, bytes }: NewFile,
 	{ quietly = false }: { quietly?: boolean } = {},
-): Promise<boolean> {
+): Promise<Saved | null> {
 	const made = async () =>
 		new Blob([typeof bytes === 'function' ? await bytes() : bytes], { type });
 	if (isTauri()) {
-		const path = await saveOnComputer(name, made);
-		if (path === null) return false;
-		if (!quietly) toast.success(t('file.saved'), { description: path });
-		return true;
+		const saved = await saveOnComputer(name, made);
+		if (!saved) return null;
+		const action = { label: t('file.show'), onClick: () => void showInFolder(saved.id) };
+		if (!quietly)
+			toast.success(t('file.saved'), { description: saved.path, action, duration: 10_000 });
+		return { action };
 	}
 	const address = URL.createObjectURL(await made());
 	Object.assign(document.createElement('a'), { href: address, download: name }).click();
 	// The browser reads the address after the click has returned.
 	setTimeout(() => URL.revokeObjectURL(address), 60_000);
-	return true;
+	return { action: undefined };
 }
 
+/** The computer knows by its number which file that is: a page cannot name one (src-tauri/src/saving.rs). */
+const showInFolder = (id: number): Promise<void> =>
+	invoke<void>('save_show', { id }).catch((error: unknown) => {
+		toast.error(t('file.notShown'), { description: String(error) });
+	});
+
 /**
- * Where it is then; null when the person gave it up. A file that is there already stays whole until this one is
+ * Where it is then, and its number; null when the person gave it up. A file that is there already stays whole until this one is
  * (src-tauri/src/saving.rs).
  */
-async function saveOnComputer(name: string, made: () => Promise<Blob>): Promise<string | null> {
+async function saveOnComputer(
+	name: string,
+	made: () => Promise<Blob>,
+): Promise<{ id: number; path: string } | null> {
 	const begun = await invoke<[id: number, path: string] | null>('save_begin', { name });
 	if (!begun) return null;
 	const [id, path] = begun;
@@ -72,7 +89,7 @@ async function saveOnComputer(name: string, made: () => Promise<Blob>): Promise<
 		await invoke('save_end', { id, isWhole: false }).catch(() => {});
 		throw error;
 	}
-	return path;
+	return { id, path };
 }
 
 /** Reads the file that lies there and was so large, for a `DiskFile`. */

@@ -35,7 +35,12 @@ export async function saveVolume(volume: Volume): Promise<void> {
 	saving.add(volume);
 	const name = titleOf(volume);
 	/** One takes the place of the other, of which nothing is left in it. */
-	const notice = { id: `saving-${volume.id}`, description: undefined, duration: undefined };
+	const notice = {
+		id: `saving-${volume.id}`,
+		description: undefined,
+		duration: undefined,
+		action: undefined,
+	};
 	/** The scans whose pictures could not be had. */
 	const without: string[] = [];
 	async function* scans(): AsyncGenerator<SavedScan> {
@@ -69,7 +74,9 @@ export async function saveVolume(volume: Volume): Promise<void> {
 				return writeVolume(library.keptVolume(volume), scans());
 			},
 		};
-		if (!(await atWork.writing(() => saveFile(file, { quietly: true })))) return;
+		const saved = await atWork.writing(() => saveFile(file, { quietly: true }));
+		if (!saved) return;
+		const { action } = saved;
 		note('info', 'volume.save', 'A volume was saved as a file', {
 			facts: { ...facts, outcome: 'saved', missing: without.length },
 			took: performance.now() - began,
@@ -81,10 +88,14 @@ export async function saveVolume(volume: Volume): Promise<void> {
 					host: volume.origin ? new URL(volume.origin.address).host : '',
 				}),
 				duration: 10_000,
+				action,
 			});
 		else {
 			const pages = listOf(without);
-			toast.warning(amountOf('volume.saved.without', without.length, { pages }), notice);
+			toast.warning(amountOf('volume.saved.without', without.length, { pages }), {
+				...notice,
+				action,
+			});
 		}
 	} catch (error) {
 		note('error', 'volume.save', 'A volume could not be saved as a file', {

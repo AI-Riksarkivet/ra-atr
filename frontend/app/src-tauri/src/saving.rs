@@ -1,5 +1,6 @@
 //! Files that the person saves. A copy that lies there already stays whole until the new one is: that one is written
 //! beside it, and takes its name at the end. The page never says where: the person does, in the computer's own dialog.
+//! Afterwards the page can have one shown in its folder, by its number: it cannot name any other file.
 
 use std::collections::HashMap;
 use std::fs::{self, File};
@@ -10,6 +11,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use tauri::ipc::{InvokeBody, Request};
 use tauri::{State, WebviewWindow};
 use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_opener::reveal_item_in_dir;
 
 /// Those that are being written, by the number that the page knows each by.
 #[derive(Default)]
@@ -19,6 +21,8 @@ pub struct Saving(Mutex<Begun>);
 struct Begun {
     last: u32,
     files: HashMap<u32, New>,
+    /// Where those are that were saved since the page was loaded.
+    saved: HashMap<u32, PathBuf>,
 }
 
 impl Saving {
@@ -29,7 +33,9 @@ impl Saving {
     /// The page that was writing them is gone, or the app ends: nothing is dropped by itself then. This waits for the
     /// piece that is being written.
     pub fn forget(&self) {
-        self.begun().files.clear();
+        let mut begun = self.begun();
+        begun.files.clear();
+        begun.saved.clear();
     }
 }
 
@@ -73,14 +79,15 @@ impl New {
         self.file()?.write_all(bytes)
     }
 
-    /// Now it is whole, and on the disk also if the computer goes off at this moment.
-    fn end(mut self) -> io::Result<()> {
+    /// Now it is whole, and on the disk also if the computer goes off at this moment. Where it is.
+    fn end(mut self) -> io::Result<PathBuf> {
         self.file()?.sync_all()?;
         // Windows does not rename a file that is open.
         self.file = None;
         fs::rename(&self.beside, &self.place).inspect_err(|_| {
             let _ = fs::remove_file(&self.beside);
-        })
+        })?;
+        Ok(std::mem::take(&mut self.place))
     }
 }
 
@@ -156,10 +163,27 @@ fn end(saving: &Saving, id: u32, is_whole: bool) -> io::Result<()> {
     // Held until the file has its name, so that the app does not end in between.
     let mut begun = saving.begun();
     match begun.files.remove(&id) {
-        Some(new) if is_whole => new.end(),
+        Some(new) if is_whole => {
+            let place = new.end()?;
+            begun.saved.insert(id, place);
+            Ok(())
+        }
         None if is_whole => Err(ErrorKind::NotFound.into()),
         _ => Ok(()),
     }
+}
+
+/// Shows the file in its folder, in the computer's own file manager.
+#[tauri::command(async)]
+pub fn save_show(id: u32, saving: State<'_, Saving>) -> Result<(), String> {
+    let place = saved(&saving, id).map_err(|error| error.to_string())?;
+    reveal_item_in_dir(place).map_err(|error| error.to_string())
+}
+
+/// Where the file is that was saved under this number.
+fn saved(saving: &Saving, id: u32) -> io::Result<PathBuf> {
+    let place = saving.begun().saved.get(&id).cloned();
+    place.ok_or_else(|| ErrorKind::NotFound.into())
 }
 
 #[cfg(test)]
@@ -210,6 +234,22 @@ mod tests {
         // It has ended.
         assert!(add(&saving, id, b"more").is_err());
         assert!(end(&saving, id, true).is_err());
+    }
+
+    #[test]
+    fn knows_where_only_those_are_that_it_has_saved() {
+        let folder = Folder::new("shown");
+        let place = folder.0.join("a.txt");
+        let saving = Saving::default();
+        let (whole, given_up) = (begin(&saving, &place), begin(&saving, &folder.0.join("b")));
+        assert!(saved(&saving, whole).is_err());
+        end(&saving, whole, true).unwrap();
+        end(&saving, given_up, false).unwrap();
+        assert_eq!(saved(&saving, whole).unwrap(), place);
+        assert!(saved(&saving, given_up).is_err());
+        // The page that saved it is gone.
+        saving.forget();
+        assert!(saved(&saving, whole).is_err());
     }
 
     #[test]
