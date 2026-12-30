@@ -1907,9 +1907,9 @@ takes them away</p>
 <p>A model often makes the same mistake again and again, in a name for example. You do not have to correct each place by
 itself:</p>
 <ol>
-<li>Type the word into the search above the pages, as the model wrote it: <code>Johanson</code>.</li>
-<li>Press <strong>Replace…</strong> beside the search. The search page opens with every place of the word. Each
-   shows the word <strong>in the handwriting</strong>, with a blue frame round it, and the line that was read below.</li>
+<li>Press <strong>Search in all volumes</strong> at the top of the window, and type the word as the model wrote it: <code>Johanson</code>.</li>
+<li>Press <strong>Replace</strong> at the right. Now you see every place of the word in one volume, which you can change under <strong>Volumes</strong>.
+   Each place shows the word <strong>in the handwriting</strong>, with a blue frame round it, and the line that was read below.</li>
 <li>Write in the field on the left what is to stand there: <code>Johansson</code>. Each selected line now shows the old word struck
    out, and the new one in blue beside it.</li>
 <li>Look through the places. Press one to take its tick away, where the word is right as it is. If you are in doubt, press
@@ -1923,7 +1923,7 @@ itself:</p>
 <p>Every place is shown before anything is changed. Only the lines with a tick will be</p>
 </figcaption>
 </figure>
-<p><strong>Undo</strong>, in the notice, on the left or above the pages, takes all of it back at once, on every page. So does <span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-z">Z</kbd></span>.</p>
+<p><strong>Undo</strong>, in the notice or on the left, takes all of it back at once, on every page. So does <span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-z">Z</kbd></span>.</p>
 <figure>
 <p><a class="glightbox" data-type="image" href="../../images/replace-done.webp"><img alt="The same places after the word was replaced: only the places without a tick are left. A notice says &quot;Replaced in 3 places on 2 pages&quot;, with the button &quot;Undo&quot;" height="680" loading="lazy" src="../../images/replace-done.webp" width="1080" /></a></p>
 <figcaption>
@@ -1954,13 +1954,8 @@ Below them it says how many are selected, or that none is.</p>
 ra-atr says so. Undo on that page then goes back step by step. A page that you have changed in another window of ra-atr
 keeps the new word as well, and there you have to correct it by hand. As with every change, the way back is there until
 you close ra-atr or load it anew.</p>
-<p><strong>Replace…</strong> goes by your filter. If you have narrowed the text down to marginal notes, or to unsure lines, only the
-places there are listed. You see it beside the search field, and can change it there. Some filters are only above the
-pages or on a page, such as how long a line is. Then there is a tick at <strong>Only where the filter that you came with shows
-it</strong>: take it away to see every place.</p>
-<p>On an open page, <strong>Replace…</strong> stands below the lines that were found. It goes for the whole volume, and begins at that
-page. On the search page itself, press <strong>Replace</strong> beside the search. It goes for one volume at a time, which you choose beside
-the search field.</p>
+<p><strong>The filter counts here too.</strong> Set <strong>Search in</strong> to <strong>Marginal note</strong>, or <strong>Status</strong> to <strong>Unsure</strong>, and only the places
+there are listed.</p>
 <h2 id="search-in-all-volumes">Search in all volumes<a class="headerlink" href="#search-in-all-volumes" title="Permanent link">&para;</a></h2>
 <p>You look for a person and do not know which volume names them. Press <strong>Search in all volumes</strong> at the top of the window and type the name:
 ra-atr searches everything that is read, in all of them.</p>
@@ -1972,21 +1967,21 @@ ra-atr searches everything that is read, in all of them.</p>
 </figure>
 <p>Click on a page in the list, or go through them with <span class="keys"><kbd class="key-arrow-down">Down</kbd></span> and <span class="keys"><kbd class="key-arrow-up">Up</kbd></span>, to see it at the right. <strong>Open the
 page</strong> leads to it, with its whole text and all tools; so does a double click.</p>
-<p>The buttons beside the field narrow down what is searched. Each opens a list in which you can tick several. At first
-everything is searched, and the button says <strong>all</strong>:</p>
+<p>The column on the left narrows down what is searched, as <a href="#show-only-some-of-the-pages">in the gallery</a>. The buttons open
+lists in which you can tick several. At first everything is searched, and they say <strong>all</strong>:</p>
 <table>
 <thead>
 <tr>
-<th>Button</th>
+<th>In the column</th>
 <th>What you can choose</th>
 <th>An example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>All volumes</strong></td>
-<td>One of your volumes</td>
-<td>You know that it is in the court book of 1874</td>
+<td><strong>Volumes</strong></td>
+<td>One or more of your volumes</td>
+<td>You know that it is in one of the two court books</td>
 </tr>
 <tr>
 <td><strong>Search in</strong></td>
@@ -2004,16 +1999,37 @@ everything is searched, and the button says <strong>all</strong>:</p>
 <td>You look for something that you wrote yourself</td>
 </tr>
 <tr>
+<td></td>
+<td><strong>Checked</strong>: lines that you have corrected or marked as right</td>
+<td>You want to quote only what somebody has looked at</td>
+</tr>
+<tr>
 <td><strong>Tags</strong></td>
 <td><strong>Person</strong>, <strong>Place</strong>, <strong>Date</strong>, or a tag of your own: lines in which words are <a href="../tags/">tagged</a> so</td>
 <td>You look for <em>Berg</em> as a surname, not as a hill</td>
+</tr>
+<tr>
+<td><strong>Years</strong></td>
+<td>The years that the archive or library gives for a volume. It is there once your volumes are from different years. A volume without a year is left out when you choose some</td>
+<td>You look for somebody who lived around 1720</td>
+</tr>
+<tr>
+<td><strong>Confidence per line</strong></td>
+<td>How sure the model was of a line</td>
+<td>You want only what is safely read, or only what is not</td>
+</tr>
+<tr>
+<td><strong>Length per line</strong></td>
+<td>How many characters a line has</td>
+<td>You look for headings, which are short</td>
 </tr>
 </tbody>
 </table>
 <p>You need not type anything: with <strong>Table</strong> alone you get every page that has a table, and with <strong>Person</strong> every page on
 which somebody is tagged, with the names marked. Several kinds of region, or several kinds of tag, widen the search; a kind
 of region together with a tag narrows it.</p>
-<p>The cross after them, <strong>Show all</strong>, takes all of it back.</p>
+<p>The cross beside <strong>Filter</strong>, <strong>Show all</strong>, takes all of it back. <strong>Filter</strong> itself closes the column when you want more room
+for the pages: what you have set still counts, and the number on the button says how much that is.</p>
 <ul>
 <li><strong>The page that fits best comes first.</strong> One that has all your words comes before one that has a single one, and a rare
   word counts for more than one that is on every page.</li>

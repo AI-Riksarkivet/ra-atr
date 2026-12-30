@@ -1304,6 +1304,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="On a Web Server of Your Own">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#in-kubernetes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        In Kubernetes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1755,6 +1772,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="On a Web Server of Your Own">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#in-kubernetes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        In Kubernetes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1946,8 +1980,21 @@ the app leaves both out. See <a href="configuration/#search-backend">Configurati
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-f<span class="w"> </span>.docker/frontend.dockerfile<span class="w"> </span>-t<span class="w"> </span>ra-atr<span class="w"> </span>.
 docker<span class="w"> </span>run<span class="w"> </span>-p<span class="w"> </span><span class="m">8080</span>:80<span class="w"> </span>ra-atr
 </code></pre></div>
-<p>Open http://localhost:8080. For others to use it, <a href="webgpu/#if-you-run-the-site">put HTTPS before it</a>. <code>charts/</code> has a
-Helm chart for Kubernetes. If you want to know how the app does for those who use it, switch on <a href="telemetry/">telemetry</a>.</p>
+<p>Open http://localhost:8080. For others to use it, <a href="webgpu/#if-you-run-the-site">put HTTPS before it</a>. If you want to know how the app does for those who use it, switch on <a href="telemetry/">telemetry</a>.</p>
+<p>There is no published image yet, so each one builds their own.</p>
+<h3 id="in-kubernetes">In Kubernetes<a class="headerlink" href="#in-kubernetes" title="Permanent link">&para;</a></h3>
+<p><code>charts/</code> has a <a href="https://helm.sh">Helm</a> chart. Push the image that you built to a registry that your cluster can reach, and
+name it:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>tag<span class="w"> </span>ra-atr<span class="w"> </span>registry.example.org/ra-atr:v0.1.0
+docker<span class="w"> </span>push<span class="w"> </span>registry.example.org/ra-atr:v0.1.0
+
+helm<span class="w"> </span>install<span class="w"> </span>ra-atr<span class="w"> </span>charts/helm-ra-atr-v0.1.0<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--set<span class="w"> </span>image.repository<span class="o">=</span>registry.example.org/ra-atr
+</code></pre></div>
+<p>It then says how to open the app. The container runs without root's rights and writes nothing to its own disk. For others
+to use the app, set <code>ingress</code> in <code>values.yaml</code> to a host with a certificate.</p>
+<p>The server only hands out files. It keeps nothing about anybody, so you can restart it, update it or run several of them at
+any time.</p>
 <h2 id="in-a-space-of-your-own">In a Space of Your Own<a class="headerlink" href="#in-a-space-of-your-own" title="Permanent link">&para;</a></h2>
 <p>ra-atr is a static site, so a static <a href="https://huggingface.co/docs/hub/spaces-sdks-static">Space</a> on Hugging Face can hold
 it, free of charge. A private Space is open to you and those you share it with. Create it with the
