@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { MOST_CELLS } from './tables.ts';
 import { classOfOpen, textLines } from './text.ts';
 
+/** What takes long because of others does so once; what is slow by itself is so every time. */
+const ON_A_BUSY_COMPUTER = { retry: 2 };
+
 const texts = (text: string, cls: string | null) => textLines(text, cls).map((line) => line.text);
 
 describe('textLines', () => {
@@ -65,6 +68,7 @@ describe('textLines', () => {
 	});
 	it.each(['<tr', '<tr><td', '<td', '<fcel', '\\multicolumn{', '\\begin{tabular}{'])(
 		'is not held up by a table that goes on with %j without end',
+		ON_A_BUSY_COMPUTER,
 		(again) => {
 			const without = again.repeat(100_000 / again.length);
 			const began = performance.now();

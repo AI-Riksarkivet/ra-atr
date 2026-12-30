@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { type About, type Block, blocksIn, splitBlocks } from './answer.ts';
 import { answerOf, PROMPT } from './dialect.ts';
 
+/** What takes long because of others does so once; what is slow by itself is so every time. */
+const ON_A_BUSY_COMPUTER = { retry: 2 };
+
 const read = (answer: string, about: About = {}): Block[] =>
 	splitBlocks(answer, { finish: 'stop', ...about });
 /** What it is, and its lines. */
@@ -560,6 +563,7 @@ describe('an answer that did not end by itself', () => {
 	// All of it is read anew with every few letters that come.
 	it.each([' ', '\t', '\n', '0', '_', '. ', '& ', '\\\\ ', '| ', '<br>', '**'])(
 		'holds nothing up where it goes on with %j without end',
+		ON_A_BUSY_COMPUTER,
 		(again) => {
 			const written = `Kyrkans räkning ${again.repeat(6000 / again.length)}`;
 			const began = performance.now();
@@ -573,6 +577,7 @@ describe('an answer that did not end by itself', () => {
 	// As long as an answer gets.
 	it.each(['\r', '_a ', '![', '![a](', '~~a ', '\\('])(
 		'holds nothing up with %j to its limit',
+		ON_A_BUSY_COMPUTER,
 		(sign) => {
 			const began = performance.now();
 			splitBlocks(sign.repeat(40_000 / sign.length));
@@ -581,12 +586,16 @@ describe('an answer that did not end by itself', () => {
 		},
 	);
 
-	it('holds nothing up where it begins one region after the other without end', () => {
-		const began = performance.now();
-		splitBlocks(LISTED.repeat(2500));
-		// Some hundredths of a second. It took three seconds while each was looked through to the end of the answer.
-		expect(performance.now() - began).toBeLessThan(1000);
-	});
+	it(
+		'holds nothing up where it begins one region after the other without end',
+		ON_A_BUSY_COMPUTER,
+		() => {
+			const began = performance.now();
+			splitBlocks(LISTED.repeat(2500));
+			// Some hundredths of a second. It took three seconds while each was looked through to the end of the answer.
+			expect(performance.now() - began).toBeLessThan(1000);
+		},
+	);
 
 	it('is open at its end', () => {
 		const answer =

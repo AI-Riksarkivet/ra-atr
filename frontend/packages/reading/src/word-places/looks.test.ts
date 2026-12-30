@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { rowsByLooks } from './looks.ts';
 
+/** What takes long because of others does so once; what is slow by itself is so every time. */
+const ON_A_BUSY_COMPUTER = { retry: 2 };
+
 /** Words looked for at these places, 0 for nowhere: in cells 80 wide and 40 high, the rows of writing 60 apart. */
 const cell = (...at: ([column: number, row: number] | 0)[]) =>
 	at.map((place, i) => {
@@ -47,7 +50,7 @@ describe('rowsByLooks', () => {
 		expect(rowsOf(0, 0)).toEqual([[0, 1]]);
 	});
 
-	it('takes no longer for a page that was read as one cell', () => {
+	it('takes no longer for a page that was read as one cell', ON_A_BUSY_COMPUTER, () => {
 		const at = Array.from({ length: 1500 }, (_, i): [number, number] => [
 			i % 10,
 			Math.floor(i / 10),

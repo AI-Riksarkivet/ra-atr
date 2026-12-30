@@ -18,6 +18,8 @@ const { db, shelf } = vi.hoisted(() => {
 		/** What the last window to open it is told of the others. */
 		windows: null as Windows | null,
 		isClosed: false,
+		/** Which test it is. */
+		test: 0,
 		/** Whether it takes these scans. */
 		takes: (_: readonly KeptScan[]): boolean => true,
 		/** Called while a picture is being written. */
@@ -87,7 +89,12 @@ vi.mock('./shelf.ts', () => ({
 	Shelf: {
 		open: async (windows: Windows) => {
 			db.windows = windows;
-			return shelf;
+			const { test } = db;
+			// A window keeps things a second later still. One of a test that is over does not reach into the next.
+			return new Proxy(shelf, {
+				get: (all, name: keyof typeof shelf) =>
+					db.test === test ? all[name] : () => new Promise(() => {}),
+			});
 		},
 	},
 }));
@@ -146,6 +153,7 @@ const kept = (id = 'R1/1') => db.scans.get(id)?.lines.map(({ text }) => text);
 
 beforeEach(() => {
 	channels = [];
+	db.test++;
 	db.volumes.clear();
 	db.scans.clear();
 	db.pictures.clear();
@@ -636,7 +644,7 @@ describe('a volume that was saved as a file', () => {
 		const saved = savedOf('files-a1', 'ett', 'två');
 		const text = (said: string) => scan('files-a1', 2, said);
 		const versionOf = (id: string) => ({ id, models: ['First model'], lines: 1, seen: 0 });
-		let give: (text: Content) => void = () => {};
+		let give: ((text: Content) => void) | null = null as ((text: Content) => void) | null;
 		saved.texts = [
 			{ pageNumber: 2, version: versionOf('v-1'), open: async () => text('tva') },
 			{
@@ -651,14 +659,12 @@ describe('a volume that was saved as a file', () => {
 			},
 		];
 		const { pages } = library.addSaved(saved);
-		await done();
-		await done();
 		const ids = () => pages.map((page) => library.versionsOf(page).map(({ id }) => id));
 		// What is not there yet is no version yet, and the window is not to be closed over it.
-		expect([ids(), library.isCopying]).toEqual([[[], ['v-1']], true]);
-		give(text('et'));
-		await done();
-		expect([ids(), library.isCopying]).toEqual([[['v-3'], ['v-1']], false]);
+		await vi.waitFor(() => expect([ids(), give !== null]).toEqual([[[], ['v-1']], true]));
+		expect(library.isCopying).toBe(true);
+		give!(text('et'));
+		await vi.waitFor(() => expect([ids(), library.isCopying]).toEqual([[['v-3'], ['v-1']], false]));
 		expect([...db.texts.keys()]).toEqual(['files-a1/2/v-1', 'files-a1/1/v-3']);
 		const scans = await saving(window, 'files-a1');
 		expect(scans.map(({ texts }) => texts!.map(({ text }) => text.lines[0].text))).toEqual([
@@ -705,7 +711,12 @@ it('a volume that is closed while its pictures are copied leaves nothing behind'
 	const { library } = await open();
 	const files = ['a', 'b'].map((name) => new File([name], `${name}.jpg`));
 	const { id } = library.addFiles(files.map((file) => ({ file, pages: 1 })));
-	db.onpicture = () => library.remove(id);
+	let copied = 0;
+	db.onpicture = () => {
+		copied++;
+		library.remove(id);
+	};
+	await vi.waitFor(() => expect([copied > 0, library.isCopying]).toEqual([true, false]));
 	await done();
 	expect([library.keeps, library.volumes]).toEqual([true, []]);
 	expect([db.volumes, db.scans, db.pictures].map(({ size }) => size)).toEqual([0, 0, 0]);
