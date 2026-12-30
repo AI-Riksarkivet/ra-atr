@@ -40,7 +40,14 @@ async function drawOver(page: Page, from: Locator, to: Locator): Promise<void> {
 /** The row for tags is open, and has pushed the text down as far as it does. */
 async function openTags(page: Page): Promise<void> {
 	await page.getByRole('button', { name: 'Tags', exact: true }).click();
-	await tools(page).evaluate((row) => Promise.all(row.getAnimations().map((one) => one.finished)));
+	// Svelte begins the one that moves it when an empty one has ended, which a frame tells of.
+	await tools(page).evaluate(async (row) => {
+		const isMoving = () => row.getAnimations().some(({ playState }) => playState !== 'finished');
+		do {
+			await Promise.all(row.getAnimations().map((one) => one.finished));
+			await new Promise(requestAnimationFrame);
+		} while (isMoving());
+	});
 }
 
 /** Say what the chosen words name, in the list for it. */
@@ -284,10 +291,11 @@ test('the text does not move when it is known that the model is still to be fetc
 	await expect(ask).toBeVisible();
 	await expect(ask).not.toHaveAttribute('aria-description', /126 MB/);
 	const before = (await lines(page).first().boundingBox())!.y;
-	await expect(async () => {
-		await page.evaluate(() => dispatchEvent(new Event('says-what-it-keeps')));
-		await expect(ask).toHaveAttribute('aria-description', /126 MB/, { timeout: 100 });
-	}).toPass();
+	// It is asked for one file after the other.
+	await page.evaluate(() => {
+		setInterval(() => dispatchEvent(new Event('says-what-it-keeps')), 20);
+	});
+	await expect(ask).toHaveAttribute('aria-description', /126 MB/);
 	expect((await lines(page).first().boundingBox())!.y).toBe(before);
 });
 
