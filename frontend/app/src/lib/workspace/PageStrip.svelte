@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { cn } from '@ui-kit/core/utils';
 	import { pagePath } from '#lib/addresses.ts';
+	import { galleryOf } from './gallery-state.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import type { Volume } from '#lib/library/library.svelte.ts';
@@ -79,6 +80,7 @@
 					{const here = $derived(page.id === open.id)}
 					<a
 						href={resolve(pagePath(page))}
+						onclick={() => (galleryOf(volume).round = null)}
 						data-sveltekit-replacestate
 						data-sveltekit-reset="false"
 						tabindex={here ? 0 : -1}

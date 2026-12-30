@@ -1585,11 +1585,9 @@ const translations = {
 		en: 'There is no page {typed} here. {n} pages are open, from {first} to {last}',
 		sv: 'Det finns ingen sida {typed} här. {n} sidor är öppnade, från {first} till {last}',
 	},
-	'pager.round': { en: '{n} of {total}', sv: '{n} av {total}' },
-	'pager.round.where': { en: 'from the gallery', sv: 'från galleriet' },
-	'pager.round.about': {
-		en: 'The arrows and K go through the pages as the gallery is sorted and filtered. Press to go by page number instead.',
-		sv: 'Pilarna och K går igenom sidorna så som galleriet är sorterat och filtrerat. Tryck för att gå efter sidnummer i stället.',
+	'pager.round': {
+		en: 'Page {n}, in the order of the gallery',
+		sv: 'Sida {n}, i galleriets ordning',
 	},
 	'pager.place': { en: '({n} of {total})', sv: '({n} av {total})' },
 	'strip.label': { en: 'The volume’s pages', sv: 'Volymens sidor' },

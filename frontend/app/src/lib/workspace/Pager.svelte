@@ -5,7 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { Button } from '@ui-kit/core/button';
 	import { cn } from '@ui-kit/core/utils';
-	import { ChevronLeft, ChevronRight, X } from '@lucide/svelte';
+	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import { pagePath } from '#lib/addresses.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
@@ -15,7 +15,6 @@
 	import SideMark from '#lib/scans/SideMark.svelte';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { showTip, tip } from '#lib/ui/tips/index.ts';
-
 	import { galleryOf } from './gallery-state.svelte.ts';
 	import { roundOf } from './round.ts';
 
@@ -48,6 +47,9 @@
 			: `/ ${count}`;
 	const before = $derived(pages[at - 1]);
 	const after = $derived(pages[at + 1]);
+	/** Its number is not the next one then: which one it is, and why. */
+	const inRound = (to: ImageDocument | undefined): string | null =>
+		round && to ? t('pager.round', { n: numberOf(to) }) : null;
 	const isCut = $derived(volume.pages.some(({ part }) => part?.side));
 	/** The field is as wide for every page, in characters: the arrows beside it stay where they are. */
 	const width = $derived(
@@ -76,6 +78,8 @@
 		if (to) {
 			// The arrows turn the pages again.
 			field.blur();
+			// Who goes by the numbers goes on by them.
+			galleryOf(volume).round = null;
 			if (to !== page) void goto(resolve(pagePath(to)), { replace: true, reset: false });
 			return;
 		}
@@ -109,7 +113,8 @@
 			href={before ? resolve(pagePath(before)) : '#'}
 			disabled={!before}
 			aria-label={t('pager.before')}
-			aria-keyshortcuts={keyOf(PAGE_KEYS.before)}><ChevronLeft class="size-4" /></Button
+			aria-keyshortcuts={keyOf(PAGE_KEYS.before)}
+			{...tip(inRound(before))}><ChevronLeft class="size-4" /></Button
 		>
 		<!-- What does not fit beside the number goes into a second row, which is not seen. -->
 		<label
@@ -159,23 +164,9 @@
 			href={after ? resolve(pagePath(after)) : '#'}
 			disabled={!after}
 			aria-label={t('pager.after')}
-			aria-keyshortcuts={keyOf(PAGE_KEYS.after)}><ChevronRight class="size-4" /></Button
+			aria-keyshortcuts={keyOf(PAGE_KEYS.after)}
+			{...tip(inRound(after))}><ChevronRight class="size-4" /></Button
 		>
-		{#if round}
-			<Button
-				variant="secondary"
-				size="xs"
-				class="ml-0.5 tabular-nums"
-				onclick={() => (galleryOf(volume).round = null)}
-				{...tip(t('pager.round.about'))}
-				data-round
-				>{t('pager.round', { n: at + 1, total: round.length })}
-				<!-- Else the tools take a second row in a small window. -->
-				<span class="max-xl:sr-only">{t(
-					'pager.round.where',
-				)}</span><X data-icon="inline-end" /></Button
-			>
-		{/if}
 	</div>
 	<span class="sr-only" role="alert">{refused}</span>
 </nav>

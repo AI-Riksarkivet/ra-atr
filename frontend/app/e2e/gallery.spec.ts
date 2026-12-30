@@ -64,17 +64,21 @@ test('the pages are sorted by what is left to check, and are filtered by their r
 	await page.keyboard.press('Enter');
 	const heading = page.getByRole('heading', { level: 1 });
 	await expect(heading).toHaveText('Examples, Page 3');
-	// It goes on in that order, until the person has had enough of it.
-	const round = page.getByRole('button', { name: /from the gallery$/ });
-	await expect(round).toHaveText(/^2 of 8/);
+	// The arrows go on in that order and say where they lead, until the person picks a page by its number.
+	const next = page.getByRole('link', { name: 'The next page' });
+	await expect(next).toHaveAccessibleDescription('Page 2 left, in the order of the gallery');
 	await page.keyboard.press('ArrowRight');
 	await expect(heading).toHaveText('Examples, Page 2 left');
 	await page.getByRole('link', { name: 'The page before' }).click();
 	await expect(heading).toHaveText('Examples, Page 3');
-	await round.click();
-	await expect(round).toHaveCount(0);
-	await page.keyboard.press('ArrowRight');
+	await page
+		.getByRole('navigation', { name: 'The volume’s pages' })
+		.getByRole('link', { name: /^Page 4/ })
+		.click();
 	await expect(heading).toHaveText('Examples, Page 4');
+	await expect(next).toHaveAccessibleDescription('');
+	await next.click();
+	await expect(heading).toHaveText('Examples, Page 5 left');
 	await page.goBack();
 	await expect(page.getByRole('button', { name: 'Sort Unsure lines' })).toBeVisible();
 	await expect(first).toHaveAccessibleName('Page 1');
