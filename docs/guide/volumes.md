@@ -66,7 +66,7 @@ A model often makes the same mistake again and again, in a name for example. You
 itself:
 
 1. Press **Search** at the top of the window, and type the word as the model wrote it: `Johanson`.
-2. Press **Replace** at the right. Now you see every place of the word in one volume, which you can change under **Volumes**.
+2. Press **Replace** beneath the word. Now you see every place of the word in one volume, which you can change under **Volumes**.
    Each place shows the word **in the handwriting**, with a blue frame round it, and the line that was read below.
 3. Write in the field on the left what is to stand there: `Johansson`. Each selected line now shows the old word struck
    out, and the new one in blue beside it.
@@ -162,17 +162,17 @@ for the pages: what you have set still counts, and the number on the button says
 ### Search by meaning
 
 You look for thefts, but the page says that somebody has *taken* some zinc and sold it. No word is the same, so a search
-for the words does not find it. Turn on **Also by meaning**, beside the search field: now pages about the same thing are
-found, too, whatever words they use.
+for the words does not find it. Turn on **Search by meaning too**, beneath the search field: now pages about the
+same thing are found, too, whatever words they use.
 
-![The search page with "Also by meaning" switched on and "stöld av metall" (theft of metal) in the field. Two pages of a police report about stolen zinc are found, both marked "by meaning"; on the picture of the first, the passage is marked](../images/search-meaning.webp){ width="1080" height="680" loading=lazy }
+![The search page with "Search by meaning too" switched on and "stöld av metall" (theft of metal) in the field. Two pages of a police report about stolen zinc are found, both marked "by meaning"; on the picture of the first, the passage is marked](../images/search-meaning.webp){ width="1080" height="680" loading=lazy }
 /// caption
 *Stöld av metall*, theft of metal, leads to a police report of 1874 about stolen zinc. Neither word stands on the page
 ///
 
 1. **Turn it on.** The first time, a small model is downloaded: 135 MB. It runs on your computer, and your pages stay
    there.
-2. **Let it go through your pages.** It has to do that once. At the right you see how many pages are ready, and soon
+2. **Let it go through your pages.** It has to do that once. Beneath the switch you see how many pages are ready, and soon
    about how long the rest will take: a few seconds for the examples, some minutes for thousands of pages, and longer on
    an old computer. You can search meanwhile. **Stop** ends it, and **Go on** takes it up again where it was.
 3. **Ask in your own words**, for example *en sjuk man som ligger till sängs*, a sick man who lies in bed.

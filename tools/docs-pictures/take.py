@@ -743,7 +743,7 @@ def search_all(camera: Camera) -> None:
 def search_meaning(camera: Camera) -> None:
     """What a page is about is found, though it has none of the words. The model is downloaded for it."""
     camera.open("/search", "[data-search-all]")
-    camera.page.get_by_role("switch", name="Also by meaning").click()
+    camera.page.get_by_role("switch", name="Search by meaning too").click()
     camera.page.locator("[data-by-meaning][aria-description*='8 pages are ready']").wait_for(timeout=120_000)
     camera.search("stöld av metall")
     camera.settle(8000)
@@ -810,7 +810,7 @@ def overview(camera: Camera) -> None:
     camera.page.wait_for_timeout(600)
     camera.number(
         ("[data-parts] a", "left"),
-        ("header button[data-engine]", "below"),
+        ("header button[data-engine]", "left"),
         ("[data-tool=layers]", "below"),
         ("[role=toolbar] [data-action=transcribe]", "below"),
         ("[data-action=export]", "below"),
@@ -1329,7 +1329,7 @@ def claude(camera: Camera) -> None:
     camera.page.set_viewport_size({**WINDOW, "height": 860})
     camera.volumes()
     camera.click("header button[data-engine]")
-    camera.page.get_by_role("radio", name="With Claude").click()
+    camera.page.get_by_role("tab", name="With Claude").click()
     camera.settle()
     camera.dialog()
 

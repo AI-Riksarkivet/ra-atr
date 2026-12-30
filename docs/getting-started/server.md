@@ -105,7 +105,7 @@ works.
 The server wants its key
 ///
 
-![The same window with the name of the model, the address of the server and a green dot](../images/server.webp){ width="712" height="562" loading=lazy }
+![The same window with the name of the model, the address of the server and a green dot](../images/server.webp){ width="712" height="762" loading=lazy }
 /// caption
 Connected
 ///

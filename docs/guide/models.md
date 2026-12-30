@@ -21,6 +21,21 @@ The links lead to the models' own pages, which say who made them, how well they 
 window it is **About the model**. **On a server** has the models that the server offers, also
 [those of other makers](../getting-started/other-models.md). Some of them do not say where on the page their text stands.
 
+The model that reads is marked **Selected**. **On this computer**, **On a server** and **With Claude** are tabs: you can look
+at them all, and nothing changes until you select a model or connect a server there.
+
+## The two small models
+
+The app has two more models. There is nothing to choose: there is one for each task, and the window lists them last.
+
+| Model | What it does | When it is loaded |
+|---|---|---|
+| [Suggest tags](tags.md) | Finds names, places and dates in the text | When you press **Suggest tags** |
+| [Search by meaning](volumes.md#search-by-meaning) | Finds pages that say it in other words | Once you turn on **Search by meaning too** |
+
+Each is downloaded the first time, 126 and 135 MB, and starts from your computer after that. A minute after its last work it
+leaves the memory. Until you use them, nothing of them is downloaded.
+
 ## What the window says of your computer
 
 The window tells you first whether the browser can use a graphics card, and for each model how long a page takes on your
@@ -51,7 +66,7 @@ begin with one page and [compare it](compare.md) with what Swemotron-HTR reads.
 3. Paste the key and press **Read with Claude**.
 4. Read a page as always.
 
-![The window "Read with", with "With Claude" chosen. Three points say that the picture of each page goes to Anthropic, that it is kept there for 30 days, and that a page costs about 5 US cents. Below them the field for the API key and the button "Read with Claude"](../images/claude.webp){ width="712" height="797" loading=lazy }
+![The window "Read with", with "With Claude" chosen. Three points say that the picture of each page goes to Anthropic, that it is kept there for 30 days, and that a page costs about 5 US cents. Below them the field for the API key and the button "Read with Claude"](../images/claude.webp){ width="712" height="798" loading=lazy }
 /// caption
 What leaves the computer and what a page costs is said before you give the key
 ///

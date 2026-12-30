@@ -306,6 +306,9 @@ has been decided besides:
 - **The page moves only when it has to** (`viewer/view.ts` in the viewer's package): when what was chosen is not in view or too
   small to read. It flies there on the path of [van Wijk and Nuij](https://doi.org/10.1109/INFVIS.2003.1249004), in 0.6
   seconds at most. For who has asked their system for less motion, all of it happens at once.
+- **A line is a place, a filled box is switched on.** Where one can go is a link or a tab with a line under the one that one
+  is in: *Volumes*, *Search*, the tabs of the model window. What is switched on is filled with blue (`CHOSEN`), as *Filter*.
+  What belongs to a field stands by the field.
 - **One colour stands for one thing.** Blue is what is chosen or was written by a person, amber what was found or differs.
 
 A page can have five hundred lines and a volume thousands of scans. Of the text the first sixty rows are drawn at once and the
