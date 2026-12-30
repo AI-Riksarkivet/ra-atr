@@ -2611,7 +2611,7 @@ request without it. So the app's address keeps it (<code>private-space.ts</code>
 <li><code>i18n.svelte.ts</code> holds every text in English and Swedish. A text that lacks one of them does not compile.</li>
 <li><code>library/examples.ts</code> is the volume that a first visit finds. <code>static/examples/examples.json</code> says what each page is and
   what to try on it, and <code>tools/sample-reading/README.md</code> how to add one.</li>
-<li><code>tour/</code> is "Take a tour", on the first of these pages. <code>round.svelte.ts</code> holds its steps, each with what counts as done.
+<li><code>tour/</code> is "Show me how it works", on the first of these pages. <code>round.svelte.ts</code> holds its steps, each with what counts as done.
   All but the button is fetched when somebody presses it. The box finds its place beside the text by CSS alone (anchor
   positioning), and stands in the corner where a browser does not know that or the text leaves no room.</li>
 </ul>
@@ -2663,7 +2663,7 @@ made ready at the first search, in pieces of 12 milliseconds, and again only whe
 <p>What it finds was measured on 1,421 passages of old Swedish, with 42 questions in today's words and 14 names. The right passage
 was among the first ten for 23 questions and all 14 names. With 6 % of the letters misread, it was so for 20 and 14. BM25 on
 whole words found 16 and 13, and with misread letters 15 and 9.</p>
-<p><strong>By meaning.</strong> With the switch on, <code>worker-meaning.ts</code> makes a row of 384 numbers of each passage and of the question, with
+<p><strong>By meaning.</strong> With <em>Meaning</em> chosen instead of <em>Words</em>, <code>worker-meaning.ts</code> makes a row of 384 numbers of each passage and of the question, with
 multilingual-e5-small in 8-bit weights. Texts of like meaning have rows that point the same way (<code>likeness</code> in
 <code>@ra-atr/reading</code>). A page counts by its best passage, and only the 30 most alike count, none far behind the first. The two lists
 become one by the places in them (<code>merged</code> in <code>search/by-meaning.ts</code>): 1 / (60 + place), added up.</p>
