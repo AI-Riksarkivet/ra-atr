@@ -43,7 +43,7 @@ data:
       add_header Cache-Control $keep;
 
       # Written by telemetry.sh when the container starts, and only where telemetry is switched on.
-      include /run/ra-atr/*.conf;
+      include /tmp/ra-atr/*.conf;
 
       location / {
         try_files $uri $uri/ /index.html;

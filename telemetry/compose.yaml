@@ -16,6 +16,8 @@ services:
       RA_ATR_OTEL_ENABLED: "true"
       OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
       OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=trial
+    read_only: true
+    tmpfs: [/tmp]
     ports: ["127.0.0.1:${APP_PORT:-8080}:80"]
 
   collector:

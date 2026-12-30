@@ -27,8 +27,17 @@ RUN bun run build
 
 # ── final: nginx with the built site ──────────────────────────────────────────
 FROM nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 AS final
+# Nothing here needs root: the server's process number and what it sets aside go to /tmp, the only place it writes to.
+# As nginx's own image without root does it: https://github.com/nginx/docker-nginx-unprivileged
+RUN sed -i \
+      -e '/^user /d' \
+      -e 's,^pid .*,pid /tmp/nginx.pid;,' \
+      -e '/^http {/a client_body_temp_path /tmp/client; proxy_temp_path /tmp/proxy; fastcgi_temp_path /tmp/fastcgi; uwsgi_temp_path /tmp/uwsgi; scgi_temp_path /tmp/scgi;' \
+      /etc/nginx/nginx.conf
 COPY .docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --chmod=755 .docker/telemetry.sh /docker-entrypoint.d/50-telemetry.sh
 COPY --link --from=build /app/app/build /usr/share/nginx/html
 
+# The base image's user "nginx". As a number, which Kubernetes can tell from root's.
+USER 101
 EXPOSE 80

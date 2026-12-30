@@ -11,7 +11,7 @@
 # The web server serves the app whatever is wrong with these.
 set -eu
 
-HERE=/run/ra-atr
+HERE=/tmp/ra-atr
 say() { echo "telemetry: $*" >&2; }
 off() {
   say "$* Telemetry is off."

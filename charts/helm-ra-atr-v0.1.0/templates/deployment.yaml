@@ -82,6 +82,7 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            # Only images from before January 2027 write to these two.
             - name: nginx-cache
               mountPath: /var/cache/nginx
             - name: nginx-run

@@ -76,8 +76,11 @@ A container serves the app on port 80. It is [published on Hugging Face](https:/
 for Intel, AMD and ARM processors, and needs no login:
 
 ```bash
-docker run -p 8080:80 cr.hf.co/gabriel/ra-atr
+docker run --read-only --tmpfs /tmp -p 8080:80 cr.hf.co/gabriel/ra-atr
 ```
+
+The container runs without root's rights. With `--read-only --tmpfs /tmp` nothing can change its files either: all it
+writes is a few small files in `/tmp`, which are gone when it stops.
 
 Open http://localhost:8080. For others to use it, [put HTTPS before it](webgpu.md#if-you-run-the-site). If you want
 to know how the app does for those who use it, switch on [telemetry](telemetry.md).
@@ -96,8 +99,7 @@ docker build -f .docker/frontend.dockerfile -t ra-atr .
 helm install ra-atr charts/helm-ra-atr-v0.1.0
 ```
 
-It then says how to open the app. The container runs without root's rights and writes nothing to its own disk. For others
-to use the app, set `ingress` in `values.yaml` to a host with a certificate.
+It then says how to open the app. It runs the container on a read-only disk. For others to use the app, set `ingress` in `values.yaml` to a host with a certificate.
 
 The server only hands out files. It keeps nothing about anybody, so you can restart it, update it or run several of them at
 any time.
