@@ -713,6 +713,18 @@ def sort_pages(camera: Camera) -> None:
 
 
 @shot()
+def filter_pages(camera: Camera) -> None:
+    """The filter's column beside the pages, with only those that have many unsure lines."""
+    camera.gallery()
+    camera.click("[data-action=filter]")
+    camera.page.get_by_role("slider", name="Unsure lines: lower limit").focus()
+    for _ in range(10):
+        camera.page.keyboard.press("ArrowRight")
+    camera.settle()
+    camera.window()
+
+
+@shot()
 def search_all(camera: Camera) -> None:
     """A search through all volumes, where only lines with a person in them are asked for."""
     camera.example("2-left")

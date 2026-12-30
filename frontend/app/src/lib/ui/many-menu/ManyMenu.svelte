@@ -17,6 +17,7 @@
 		all,
 		about,
 		disabled = false,
+		wide = false,
 		mark,
 		beside,
 		foot,
@@ -32,6 +33,8 @@
 		/** Said in the list, above everything. */
 		about?: string;
 		disabled?: boolean;
+		/** Its button is as wide as the place that it stands in. */
+		wide?: boolean;
 		/** Before a name: its colour. */
 		mark?: Snippet<[value: Value]>;
 		/** At the end of a row. */
@@ -107,7 +110,11 @@
 				{...rest}
 				variant="secondary"
 				size="sm"
-				class={['min-w-0 shrink font-normal', all !== undefined && !isAll && CHOSEN]}
+				class={[
+					'min-w-0 shrink font-normal',
+					wide && 'w-full justify-between',
+					all !== undefined && !isAll && CHOSEN,
+				]}
 				aria-label={t('many.said', { label, said })}
 			>
 				<span class="min-w-0 truncate"

@@ -28,6 +28,7 @@
 		missing,
 		spread,
 		ranges = $bindable(),
+		tall = false,
 	}: {
 		/** What is measured. */
 		of: 'line' | 'page';
@@ -36,6 +37,8 @@
 		/** What each measures; one that is not known is left out. */
 		spread: Measures<readonly number[]>;
 		ranges: Ranges;
+		/** There is room for higher bars, and for the figures at the ends of each axis. */
+		tall?: boolean;
 	} = $props();
 
 	const PERCENT = { from: 0, to: 100, step: 5 };
@@ -72,6 +75,7 @@
 			say={(range) => say(what, range)}
 			{sayEnd}
 			sayCount={(n, range) => `${say(what, range)}: ${count(n)}`}
+			sayAt={tall ? number : undefined}
 		/>
 	{/if}
 {/snippet}
@@ -92,6 +96,7 @@
 		say={(range) => say('certainty', range)}
 		{sayEnd}
 		sayCount={(n, range) => `${say('certainty', range)}: ${count(n)}`}
+		sayAt={tall ? (n) => `${n} %` : undefined}
 	/>
 {/if}
 {#if !missing || !isOpen(ranges.unsure ?? OPEN)}{@render counted('unsure')}{/if}
@@ -104,5 +109,6 @@
 	say={(range) => say('length', range)}
 	{sayEnd}
 	sayCount={(n, range) => `${say('length', range)}: ${count(n)}`}
+	sayAt={tall ? number : undefined}
 />
 {@render counted('regions')}

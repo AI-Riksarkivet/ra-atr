@@ -7,6 +7,8 @@ export interface KeptLook extends KeptMarks {
 	filter: boolean;
 	/** Whether the kinds of tag stand open. */
 	tags: boolean;
+	/** Whether the gallery's filter stands open. */
+	galleryFilter: boolean;
 	/** How many scans stand side by side in the gallery; null: the app chooses. */
 	columns: number | null;
 	/** Whether the gallery's pictures have the regions on them. */
@@ -22,6 +24,7 @@ export function readLook(kept: unknown): KeptLook {
 		...marksFrom(from),
 		filter: from.filter === true,
 		tags: from.tags === true,
+		galleryFilter: from.galleryFilter === true,
 		columns:
 			Number.isInteger(from.columns) && Number(from.columns) > 0 ? Number(from.columns) : null,
 		sketch: from.sketch !== false,

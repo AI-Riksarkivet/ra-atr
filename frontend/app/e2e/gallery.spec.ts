@@ -75,4 +75,18 @@ test('the pages are sorted by what is left to check, and are filtered by their r
 	await expect(page.getByText('from 10 lines')).toBeVisible();
 	await expect(tile(page, '1')).toHaveCount(0);
 	await expect(tile(page, '4')).toBeVisible();
+	// The search goes with the filter into its column, and back into the bar.
+	const filter = page.getByRole('complementary', { name: 'Filter' });
+	const field = page.getByRole('searchbox', { name: 'Page number or word' });
+	await expect(filter.getByRole('searchbox')).toBeVisible();
+	await field.fill('4');
+	await page.getByRole('button', { name: /^Filter/ }).click();
+	await expect(filter).toHaveCount(0);
+	await expect(field).toHaveValue('4');
+	await page.keyboard.press('/');
+	await expect(field).toBeFocused();
+	// It is as it was left on the next visit too.
+	await page.getByRole('button', { name: /^Filter/ }).click();
+	await page.reload();
+	await expect(filter).toBeVisible();
 });

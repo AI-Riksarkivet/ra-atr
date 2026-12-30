@@ -8,11 +8,14 @@
 	let {
 		found,
 		asked = $bindable(),
+		wide = false,
 	}: {
 		/** How many there are of each kind. */
 		found: ReadonlyMap<string, number>;
 		/** Only these are asked for; none is named: tagged or not. */
 		asked: readonly string[];
+		/** As wide as the place that it stands in. */
+		wide?: boolean;
 	} = $props();
 
 	const choices = $derived(
@@ -24,7 +27,14 @@
 	);
 </script>
 
-<ManyMenu label={t('tags')} {choices} bind:chosen={asked} all={t('tags.all')} data-many="tags">
+<ManyMenu
+	{wide}
+	label={t('tags')}
+	{choices}
+	bind:chosen={asked}
+	all={t('tags.all')}
+	data-many="tags"
+>
 	{#snippet mark(kind)}<TagMark {kind} />{/snippet}
 	{#snippet foot()}
 		{#if choices.length === 0}

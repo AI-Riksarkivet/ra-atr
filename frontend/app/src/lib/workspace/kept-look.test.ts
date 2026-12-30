@@ -12,6 +12,7 @@ describe('readLook', () => {
 		filter: false,
 		tags: false,
 		columns: null,
+		galleryFilter: false,
 		sketch: true,
 	};
 
@@ -37,6 +38,7 @@ describe('readLook', () => {
 			filter: true,
 			tags: true,
 			columns: 3,
+			galleryFilter: true,
 			sketch: false,
 		};
 		expect(readLook({ ...kept, ...look })).toEqual({ ...kept, look });

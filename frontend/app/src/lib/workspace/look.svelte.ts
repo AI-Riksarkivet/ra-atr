@@ -83,6 +83,14 @@ class Look {
 		this.#keep({ tags, filter: this.filterOpen && !tags });
 	}
 
+	/** The gallery's filter stands open beside it. */
+	get galleryFilter(): boolean {
+		return this.#kept.galleryFilter;
+	}
+	set galleryFilter(galleryFilter: boolean) {
+		this.#keep({ galleryFilter });
+	}
+
 	/** How many scans stand side by side in the gallery; null: the app chooses. */
 	get columns(): number | null {
 		return this.#kept.columns;

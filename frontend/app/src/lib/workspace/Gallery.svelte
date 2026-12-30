@@ -30,12 +30,12 @@
 	import { tip } from '#lib/ui/tips/index.ts';
 	import ExportDialog from './ExportDialog.svelte';
 	import FilterButton from './FilterButton.svelte';
+	import GalleryFilter from './GalleryFilter.svelte';
 	import GalleryLook from './GalleryLook.svelte';
 	import GalleryTags from './GalleryTags.svelte';
 	import { choicesFor, layoutOf, nextTo } from './gallery-layout.ts';
 	import { inOrder, PAGE_ORDERS } from './gallery-sort.ts';
 	import { galleryOf } from './gallery-state.svelte.ts';
-	import KindMenu from './KindMenu.svelte';
 	import { look } from './look.svelte.ts';
 	import { NOTE, PageFacts } from './page-facts.svelte.ts';
 	import { TONES } from './PageMark.svelte';
@@ -46,9 +46,7 @@
 	import ScanTile from './ScanTile.svelte';
 	import SimilarWords from './SimilarWords.svelte';
 	import SortMenu from './SortMenu.svelte';
-	import TagMenu from './TagMenu.svelte';
 	import { ALL_TEXT } from './text-filter.ts';
-	import TextRanges from './TextRanges.svelte';
 	import TurnBack from './TurnBack.svelte';
 
 	let { volume }: { volume: Volume } = $props();
@@ -409,239 +407,236 @@
 
 <svelte:window {onkeydown} />
 
+<!-- It stands on top of the filter's column while that is open, and else in the bar. -->
+{#snippet field(width: string)}
+	<SearchInput
+		bind:ref={searchField}
+		bind:value={gallery.query}
+		label={t('gallery.search')}
+		clearLabel={t('search.clear')}
+		{...tip(t('search.how'))}
+		class={width}
+	/>
+{/snippet}
+
 <div class="relative flex min-h-0 flex-1 flex-col">
-	<div class="flex min-h-0 flex-1 flex-col" inert={arranging !== null} data-gallery>
+	<div class="flex min-h-0 flex-1" inert={arranging !== null} data-gallery>
 		<h1 class="sr-only">{titleOf(volume)}</h1>
-		<div
-			class="border-sidebar-border bg-sidebar flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b px-2 py-1"
-			role="toolbar"
-			aria-label={t('gallery.tools')}
-		>
-			<SearchInput
-				bind:ref={searchField}
-				bind:value={gallery.query}
-				label={t('gallery.search')}
-				clearLabel={t('search.clear')}
-				{...tip(t('search.how'))}
-				class="max-sm:w-auto max-sm:min-w-40 max-sm:flex-1"
-			/>
-			<Button
-				variant="secondary"
-				size="sm"
-				aria-disabled={!finds}
-				{...tip(t(finds ? 'replace.open.how' : 'replace.open.none'))}
-				onclick={replace}
-				data-action="replace-open">{t('replace.open')}</Button
+		{#if look.galleryFilter}
+			<GalleryFilter id={filterId} {gallery} {states} {kinds} {tags} {missing} {spread}>
+				{#snippet search()}{@render field('w-full')}{/snippet}
+			</GalleryFilter>
+		{/if}
+		<div class="flex min-w-0 flex-1 flex-col">
+			<div
+				class="border-sidebar-border bg-sidebar flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b px-2 py-1"
+				role="toolbar"
+				aria-label={t('gallery.tools')}
 			>
-			<FilterButton
-				bind:open={gallery.filterOpen}
-				controls={filterId}
-				asked={Object.values(gallery.ranges).filter((range) => !isOpen(range)).length +
-					gallery.kinds.length +
-					gallery.tags.length}
-				onclear={() => gallery.clearFilter()}
-			/>
-			<Button
-				variant="ghost"
-				size="sm"
-				class={gallery.tagsOpen ? CHOSEN : ''}
-				aria-expanded={gallery.tagsOpen}
-				aria-controls={gallery.tagsOpen ? tagsId : undefined}
-				{...tip(t('gallery.tags.how'))}
-				onclick={() => (gallery.tagsOpen = !gallery.tagsOpen)}
-				data-action="tags"><Tag data-icon="inline-start" />{t('tags')}</Button
-			>
-			<SortMenu {orders} bind:sort={gallery.sort} />
-			{#if states.length > 1}
-				<StateStrip
-					items={states}
-					bind:pressed={
-						() => [...gallery.show],
-						(show) => (gallery.show = RESULTS.filter((r) => show.includes(r)))
-					}
-					label={t('gallery.show')}
+				{#if !look.galleryFilter}{@render field('')}{/if}
+				<Button
+					variant="secondary"
 					size="sm"
-					class="max-sm:[&_button]:gap-1.5 max-sm:[&_button]:px-1.5"
+					aria-disabled={!finds}
+					{...tip(t(finds ? 'replace.open.how' : 'replace.open.none'))}
+					onclick={replace}
+					data-action="replace-open">{t('replace.open')}</Button
+				>
+				<FilterButton
+					bind:open={look.galleryFilter}
+					controls={filterId}
+					asked={gallery.show.length +
+						Object.values(gallery.ranges).filter((range) => !isOpen(range)).length +
+						gallery.kinds.length +
+						gallery.tags.length}
+					onclear={() => gallery.clearFilter()}
 				/>
-			{/if}
-			{#if pages.length < volume.pages.length}
-				<span class="text-muted-foreground text-xs tabular-nums" data-gallery-count
-					>{partOf('pages', pages.length, volume.pages.length)}</span
+				<Button
+					variant="ghost"
+					size="sm"
+					class={gallery.tagsOpen ? CHOSEN : ''}
+					aria-expanded={gallery.tagsOpen}
+					aria-controls={gallery.tagsOpen ? tagsId : undefined}
+					{...tip(t('gallery.tags.how'))}
+					onclick={() => (gallery.tagsOpen = !gallery.tagsOpen)}
+					data-action="tags"><Tag data-icon="inline-start" />{t('tags')}</Button
 				>
-			{/if}
-			<!-- On a phone a row of its own, in which the buttons come first and the scans have what is left. -->
-			<div class="flex items-center gap-2 max-sm:w-full sm:contents">
-				{#if reading.pages.length > 0 && chosen.length === 0}
-					<!-- The app's header says it where there is room. -->
-					<p class="text-muted-foreground min-w-0 pl-1.5 text-xs tabular-nums sm:hidden">
-						{reading.howFar}
-					</p>
-				{/if}
-				<div
-					class={[
-						'min-w-0 sm:contents',
-						(chosen.length > 0 || reading.pages.length > 0) && 'max-sm:hidden',
-					]}
-				>
-					<ScansMenu {volume} />
-				</div>
-				<div
-					class={[
-						'ml-auto flex flex-wrap items-center gap-2 max-sm:justify-end',
-						chosen.length === 0 && 'shrink-0',
-					]}
-				>
-					<TurnBack canUndo={!!back} canRedo={!!forth} onturn={turn} />
-					<GalleryLook
-						now={layout.columns}
-						choices={choicesFor(view)}
-						onchoose={(columns) => (look.columns = columns)}
+				<SortMenu {orders} bind:sort={gallery.sort} />
+				{#if states.length > 1 && !look.galleryFilter}
+					<StateStrip
+						items={states}
+						bind:pressed={
+							() => [...gallery.show],
+							(show) => (gallery.show = RESULTS.filter((r) => show.includes(r)))
+						}
+						label={t('gallery.show')}
+						size="sm"
+						class="max-sm:[&_button]:gap-1.5 max-sm:[&_button]:px-1.5"
 					/>
-					{#if chosen.length > 0}
-						<span class="text-sm tabular-nums">{amountOf('gallery.picked', chosen.length)}</span>
-						{#if hidden > 0}
-							<Button
-								variant="link"
-								size="sm"
-								class="px-0"
-								{...tip(t('gallery.hidden.about'))}
-								onclick={() => gallery.showAll()}
-								data-action="show-picked">{amountOf('gallery.hidden', hidden)}</Button
+				{/if}
+				{#if pages.length < volume.pages.length}
+					<span class="text-muted-foreground text-xs tabular-nums" data-gallery-count
+						>{partOf('pages', pages.length, volume.pages.length)}</span
+					>
+				{/if}
+				<!-- On a phone a row of its own, in which the buttons come first and the scans have what is left. -->
+				<div class="flex items-center gap-2 max-sm:w-full sm:contents">
+					{#if reading.pages.length > 0 && chosen.length === 0}
+						<!-- The app's header says it where there is room. -->
+						<p class="text-muted-foreground min-w-0 pl-1.5 text-xs tabular-nums sm:hidden">
+							{reading.howFar}
+						</p>
+					{/if}
+					<div
+						class={[
+							'min-w-0 sm:contents',
+							(chosen.length > 0 || reading.pages.length > 0) && 'max-sm:hidden',
+						]}
+					>
+						<ScansMenu {volume} />
+					</div>
+					<div
+						class={[
+							'ml-auto flex flex-wrap items-center gap-2 max-sm:justify-end',
+							chosen.length === 0 && 'shrink-0',
+						]}
+					>
+						<TurnBack canUndo={!!back} canRedo={!!forth} onturn={turn} />
+						<GalleryLook
+							now={layout.columns}
+							choices={choicesFor(view)}
+							onchoose={(columns) => (look.columns = columns)}
+						/>
+						{#if chosen.length > 0}
+							<span class="text-sm tabular-nums">{amountOf('gallery.picked', chosen.length)}</span>
+							{#if hidden > 0}
+								<Button
+									variant="link"
+									size="sm"
+									class="px-0"
+									{...tip(t('gallery.hidden.about'))}
+									onclick={() => gallery.showAll()}
+									data-action="show-picked">{amountOf('gallery.hidden', hidden)}</Button
+								>
+							{/if}
+							<Button variant="ghost" size="sm" onclick={() => gallery.letGo()}
+								>{t('gallery.unpick')}</Button
 							>
-						{/if}
-						<Button variant="ghost" size="sm" onclick={() => gallery.letGo()}
-							>{t('gallery.unpick')}</Button
-						>
-						{#if again.length > 0}
+							{#if again.length > 0}
+								<Button
+									variant="secondary"
+									size="sm"
+									{...download}
+									onclick={() => readPicked(again)}
+									data-action="read-picked-again"
+									>{t('gallery.readAgain', { n: again.length })}</Button
+								>
+							{/if}
+							{#if fresh.length > 0}
+								<Button
+									size="sm"
+									{...download}
+									onclick={() => readPicked(fresh)}
+									data-action="read-picked"
+								>
+									<ScanText data-icon="inline-start" />
+									{t('gallery.readPicked', { n: fresh.length })}
+								</Button>
+							{/if}
+						{:else if unread > 0 || stops}
 							<Button
-								variant="secondary"
+								variant={reading.busy ? 'secondary' : 'default'}
 								size="sm"
-								{...download}
-								onclick={() => readPicked(again)}
-								data-action="read-picked-again"
-								>{t('gallery.readAgain', { n: again.length })}</Button
+								{...stops ? {} : download}
+								onclick={({ detail }: MouseEvent) => {
+									if (!stops) void readPages(reading.unread(volume.pages));
+									// The second click of two that were meant for the reading.
+									else if (detail < 2) reading.stop();
+								}}
+								data-action={stops ? 'stop' : 'read-volume'}
 							>
-						{/if}
-						{#if fresh.length > 0}
-							<Button
-								size="sm"
-								{...download}
-								onclick={() => readPicked(fresh)}
-								data-action="read-picked"
-							>
-								<ScanText data-icon="inline-start" />
-								{t('gallery.readPicked', { n: fresh.length })}
+								{#if stops}
+									<Square data-icon="inline-start" fill="currentColor" />{t('read.stop')}
+								{:else}
+									<ScanText data-icon="inline-start" />
+									{volumeLabel(volume.pages)}
+								{/if}
 							</Button>
 						{/if}
-					{:else if unread > 0 || stops}
 						<Button
-							variant={reading.busy ? 'secondary' : 'default'}
+							variant="secondary"
 							size="sm"
-							{...stops ? {} : download}
-							onclick={({ detail }: MouseEvent) => {
-								if (!stops) void readPages(reading.unread(volume.pages));
-								// The second click of two that were meant for the reading.
-								else if (detail < 2) reading.stop();
-							}}
-							data-action={stops ? 'stop' : 'read-volume'}
+							disabled={reading.readIn(volume.pages) === 0}
+							onclick={() => (exporting = true)}
+							data-action="export"
+							><Download data-icon="inline-start" /><span class="max-sm:sr-only">{t('export')}</span
+							></Button
 						>
-							{#if stops}
-								<Square data-icon="inline-start" fill="currentColor" />{t('read.stop')}
-							{:else}
-								<ScanText data-icon="inline-start" />
-								{volumeLabel(volume.pages)}
-							{/if}
-						</Button>
-					{/if}
-					<Button
-						variant="secondary"
-						size="sm"
-						disabled={reading.readIn(volume.pages) === 0}
-						onclick={() => (exporting = true)}
-						data-action="export"
-						><Download data-icon="inline-start" /><span class="max-sm:sr-only">{t('export')}</span
-						></Button
-					>
+					</div>
 				</div>
 			</div>
-		</div>
-		{#if gallery.filterOpen}
+			{#if gallery.tagsOpen}<GalleryTags id={tagsId} {volume} picked={chosen} />{/if}
+
+			<!-- The room for a scroll bar is kept: the pictures would grow without one, and it would come and go. -->
 			<div
-				id={filterId}
-				class="border-sidebar-border bg-sidebar grid shrink-0 grid-cols-2 gap-x-6 gap-y-1 border-b px-3 pt-2 pb-1 lg:grid-cols-[repeat(4,minmax(0,12rem))_minmax(0,1fr)]"
-				data-gallery-filter
+				class="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]"
+				bind:clientWidth={width}
+				bind:clientHeight={height}
 			>
-				<TextRanges of="page" {missing} {spread} bind:ranges={gallery.ranges} />
-				<div class="col-span-2 flex flex-wrap items-center gap-1.5 lg:col-span-1">
-					{#if kinds.size > 1 || gallery.kinds.length > 0}
-						<KindMenu label={t('kinds')} found={kinds} bind:asked={gallery.kinds} />
-					{/if}
-					<TagMenu found={tags} bind:asked={gallery.tags} />
-				</div>
-			</div>
-		{/if}
-
-		{#if gallery.tagsOpen}<GalleryTags id={tagsId} {volume} picked={chosen} />{/if}
-
-		<!-- The room for a scroll bar is kept: the pictures would grow without one, and it would come and go. -->
-		<div
-			class="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]"
-			bind:clientWidth={width}
-			bind:clientHeight={height}
-		>
-			{#if pages.length === 0}
-				<Empty.Root class={wanted ? 'pt-16 pb-2' : 'h-full'}>
-					<Empty.Header>
-						<Empty.Title>{t('gallery.none')}</Empty.Title>
-					</Empty.Header>
-					<Button variant="secondary" size="sm" onclick={() => gallery.showAll()}
-						>{t('filter.clear')}</Button
-					>
-				</Empty.Root>
-			{:else if width > 0}
-				<!-- The page that a person comes back from is brought into view as its tile is made: by then, the others must
-				have their size. All rows are equally high: one whose tiles are not made yet has the height that it will have. -->
-				<ul
-					class="mx-auto grid gap-3 p-3"
-					style:grid-template-columns="repeat({layout.columns}, minmax(0, 1fr))"
-					style:grid-auto-rows="{layout.height}px"
-					style:max-width="{layout.width}px"
-					style:--rows={layout.rows.map((high) => `${high}px`).join(' ')}
-					aria-label={t('strip.label')}
-					bind:this={list}
-					{onfocusin}
-					{@attach comeBack}
-				>
-					{#each cells as cell, i (cell[0].page.id)}
-						<li
-							class={[
-								'group/scan @container/scan relative isolate grid scroll-my-3 grid-rows-(--rows) [content-visibility:auto]',
-								cell.length > 1 && 'grid-cols-2',
-							]}
-							data-scan={cell[0].page.id}
-							{@attach near.row}
+				{#if pages.length === 0}
+					<Empty.Root class={wanted ? 'pt-16 pb-2' : 'h-full'}>
+						<Empty.Header>
+							<Empty.Title>{t('gallery.none')}</Empty.Title>
+						</Empty.Header>
+						<Button variant="secondary" size="sm" onclick={() => gallery.showAll()}
+							>{t('filter.clear')}</Button
 						>
-							{#if near.has(cell[0].page.id) || Math.abs(i - start) < AT_FIRST}
-								<ScanTile
-									facts={cell}
-									name={scanName(cell[0].page, volume)}
-									high={near.isHere(cell[0].page.id) ? layout.picture.height : 0}
-									{finds}
-									sortedBy={gallery.sort.by}
-									query={wanted}
-									{last}
-									{tabStop}
-									picked={gallery.picked}
-									picking={chosen.length > 0}
-									onpick={pick}
-									onarrange={() => (arranging = cell[0].page)}
-								/>
-							{/if}
-						</li>
-					{/each}
-				</ul>
-			{/if}
-			<SimilarWords bind:query={gallery.query} {finds} />
+					</Empty.Root>
+				{:else if width > 0}
+					<!-- The page that a person comes back from is brought into view as its tile is made: by then, the others must
+				have their size. All rows are equally high: one whose tiles are not made yet has the height that it will have. -->
+					<ul
+						class="mx-auto grid gap-3 p-3"
+						style:grid-template-columns="repeat({layout.columns}, minmax(0, 1fr))"
+						style:grid-auto-rows="{layout.height}px"
+						style:max-width="{layout.width}px"
+						style:--rows={layout.rows.map((high) => `${high}px`).join(' ')}
+						aria-label={t('strip.label')}
+						bind:this={list}
+						{onfocusin}
+						{@attach comeBack}
+					>
+						{#each cells as cell, i (cell[0].page.id)}
+							<li
+								class={[
+									'group/scan @container/scan relative isolate grid scroll-my-3 grid-rows-(--rows) [content-visibility:auto]',
+									cell.length > 1 && 'grid-cols-2',
+								]}
+								data-scan={cell[0].page.id}
+								{@attach near.row}
+							>
+								{#if near.has(cell[0].page.id) || Math.abs(i - start) < AT_FIRST}
+									<ScanTile
+										facts={cell}
+										name={scanName(cell[0].page, volume)}
+										high={near.isHere(cell[0].page.id) ? layout.picture.height : 0}
+										{finds}
+										sortedBy={gallery.sort.by}
+										query={wanted}
+										{last}
+										{tabStop}
+										picked={gallery.picked}
+										picking={chosen.length > 0}
+										onpick={pick}
+										onarrange={() => (arranging = cell[0].page)}
+									/>
+								{/if}
+							</li>
+						{/each}
+					</ul>
+				{/if}
+				<SimilarWords bind:query={gallery.query} {finds} />
+			</div>
 		</div>
 	</div>
 	{#if arranging}

@@ -15,8 +15,8 @@ The gallery of the examples. Scans 2 and 5 are openings, and have a mark for eac
   read and marked on the pictures, and the lines that it stands in are shown beneath.
 - **Sort.** Have the pages in another order: by confidence, by how many unsure lines are left, by how much text or how
   many regions they have, or by their marginal notes if there are any. [An example](#begin-with-the-pages-that-need-you-most).
-- **Filter.** Show only some of the pages: by confidence, unsure lines, length, number of regions, kinds of
-  region, or tags.
+- **Filter.** Show only some of the pages: by status, tags, kinds of region, confidence, unsure lines, length or number of
+  regions. [How it works](#show-only-some-of-the-pages).
 - **Select.** Tick pages, or click with ++shift++ for a range, to read or export only those. Pages stay selected while a
   search or a filter hides them, and the bar above the pages says how many of them are hidden.
 - **Without a mouse.** The arrow keys go from page to page, ++space++ selects one and ++enter++ opens it. When you come back
@@ -39,6 +39,20 @@ The two pages of an opening stay together, and count together: 11 and 12 are mor
 
 **Lowest first** and **Highest first** turn the order round. Pages that are not read yet come last either way. Only the
 gallery is sorted: the volume, and what you export, stay in the order of the page numbers.
+
+## Show only some of the pages
+
+Press **Filter**, and a column opens beside the pages. The search is at the top of it, and below stands all that the pages
+can be chosen by. Each small chart shows how many pages there are of each: a high bar is many pages. Pull the two handles
+below it to keep only those between them.
+
+![The gallery with the filter's column on the left: the search, "Status" and "Tags", and four small charts. "Unsure lines" is set to "from 10 lines", and three scans are left](../images/filter-pages.webp){ width="1080" height="680" loading=lazy }
+/// caption
+Only the pages with ten unsure lines or more. The number on the button says how many filters are on, and the cross beside it
+takes them away
+///
+
+Everything that you set counts together: **Tags: Person** and **from 10 lines** leaves the pages that have both.
 
 ## Replace a word in the whole volume
 

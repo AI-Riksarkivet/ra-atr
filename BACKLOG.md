@@ -24,7 +24,7 @@ As of 30 December 2026.
 
 - Pages and lines can be sorted (RA-115): the gallery by confidence, unsure lines, length, regions or marginal notes, and the
   lines within each region of a page by confidence. The gallery also filters by how many
-  unsure lines and regions a page has.
+  unsure lines and regions a page has, and its filter stands in a column beside the pages.
 - The same thing has the same name everywhere: confidence, status, region, selected pages, the list of tags. **Compare**
   stands beside the versions of the text that it compares, and no longer among the ways to show one. A line that is opened
   away from its unsure word leads to it with a button and a key.

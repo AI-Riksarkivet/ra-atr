@@ -17,6 +17,7 @@
 		say,
 		sayEnd,
 		sayCount,
+		sayAt,
 		class: className,
 	}: {
 		label: string;
@@ -32,6 +33,8 @@
 		sayEnd: (end: keyof Range) => string;
 		/** How many values lie in a range, in words. */
 		sayCount: (count: number, range: Range) => string;
+		/** A value on the axis. With it there is room: the bars are higher, and the axis' ends have their figures. */
+		sayAt?: ((value: number) => string) | undefined;
 		class?: string;
 	} = $props();
 
@@ -89,10 +92,10 @@
 			onpointerleave={() => (pointed = null)}
 		>
 			{#snippet children({ thumbs })}
-				<span class="flex h-7 gap-px" aria-hidden="true">
+				<span class={['flex gap-px', sayAt ? 'h-12' : 'h-7']} aria-hidden="true">
 					{#each counts as count, i (i)}
 						<span
-							class="flex h-full min-w-0 flex-1 items-end"
+							class="flex h-full min-w-0 flex-1 items-end justify-center"
 							role="presentation"
 							onpointerenter={({ buttons }) => {
 								if (buttons === 0) pointed = i;
@@ -100,7 +103,7 @@
 						>
 							<span
 								class={[
-									'w-full rounded-t-[1px] transition-[height,background-color] duration-(--duration-fast) motion-reduce:transition-none',
+									'w-full max-w-6 rounded-t-[1px] transition-[height,background-color] duration-(--duration-fast) motion-reduce:transition-none',
 									isIn(i)
 										? 'bg-primary/55 forced-colors:bg-[CanvasText]'
 										: 'bg-foreground/15 forced-colors:bg-[GrayText]',
@@ -125,5 +128,13 @@
 				{/each}
 			{/snippet}
 		</Slider.Root>
+		{#if sayAt}
+			<div
+				class="text-muted-foreground flex justify-between pt-2 text-[0.7rem] leading-none tabular-nums"
+				aria-hidden="true"
+			>
+				<span>{sayAt(scale.from)}</span><span>{sayAt(scale.to)}</span>
+			</div>
+		{/if}
 	</div>
 </div>

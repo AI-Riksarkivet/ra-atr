@@ -12,6 +12,7 @@
 		label,
 		found,
 		asked = $bindable(),
+		wide = false,
 		always = [],
 		onpoint,
 	}: {
@@ -20,6 +21,8 @@
 		found: ReadonlyMap<string, number>;
 		/** Only these are asked for; none is named: every kind. */
 		asked: readonly string[];
+		/** As wide as the place that it stands in. */
+		wide?: boolean;
 		/** These stand here also where there is none of them: else nobody knows that they can be asked for. */
 		always?: readonly string[];
 		/** One is pointed at, or none any more. */
@@ -33,6 +36,14 @@
 	);
 </script>
 
-<ManyMenu {label} {choices} bind:chosen={asked} all={t('many.every')} {onpoint} data-many="kinds">
+<ManyMenu
+	{wide}
+	{label}
+	{choices}
+	bind:chosen={asked}
+	all={t('many.every')}
+	{onpoint}
+	data-many="kinds"
+>
 	{#snippet mark(kind)}<KindMark {kind} areas={look.markLook.areas} />{/snippet}
 </ManyMenu>

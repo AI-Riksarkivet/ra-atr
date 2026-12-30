@@ -14,7 +14,7 @@ const ANY: Required<Measures<Range>> = {
 	regions: OPEN,
 };
 
-class GalleryState {
+export class GalleryState {
 	/** The pages shown, by what their reading has come to; all of them when none is named. */
 	show = $state.raw<readonly Outcome[]>([]);
 	query = $state('');
@@ -26,7 +26,6 @@ class GalleryState {
 	tags = $state.raw<readonly string[]>([]);
 	/** The order that they are in. */
 	sort = $state.raw(BY_NUMBER);
-	filterOpen = $state(false);
 	/** What is done with the tags of many pages stands open. */
 	tagsOpen = $state(false);
 	#picked = $state.raw<ReadonlySet<string>>(new Set());
@@ -68,6 +67,7 @@ class GalleryState {
 
 	/** Takes back what the filter asks for. */
 	clearFilter(): void {
+		this.show = [];
 		this.ranges = ANY;
 		this.kinds = [];
 		this.tags = [];
@@ -75,7 +75,6 @@ class GalleryState {
 
 	/** Shows all of the pages again. */
 	showAll(): void {
-		this.show = [];
 		this.query = '';
 		this.clearFilter();
 	}
