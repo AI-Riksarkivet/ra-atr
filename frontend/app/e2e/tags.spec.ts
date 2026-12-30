@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
-import { expect, lines, openExample, openMany, saveAs, test, turn } from './fixtures.ts';
+import { expect, lines, openExample, openFiles, openMany, saveAs, test, turn } from './fixtures.ts';
 
 const word = (page: Page, line: number, n: number): Locator =>
 	lines(page).nth(line).locator(`[data-word="${n}"]`).first();
@@ -234,6 +234,40 @@ test('a model suggests tags, and nothing is tagged before a person says so', asy
 	await tools(page).getByRole('button', { name: 'Accept all' }).click();
 	await expect(tools(page)).toContainText('no more suggestions');
 	expect((await saveAs(page, 'TEI')).content.toString()).toContain(date);
+});
+
+test('suggestions wait on this computer until they are answered, and are not saved with the volume', async ({
+	page,
+	browser,
+}, testInfo) => {
+	await withSmallTagger(page);
+	await openExample(page, 1);
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	await tools(page).getByRole('button', { name: 'Suggest tags' }).click();
+	await expect(tools(page)).toContainText('2 suggestions');
+	await word(page, 0, 0).click();
+	await tools(page).getByRole('button', { name: 'No tag' }).click();
+	await expect(tools(page)).toContainText('1 left');
+
+	await page.reload();
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	await expect(tools(page)).toContainText('1 suggestion');
+	expect(await suggested(lines(page).first())).toEqual(['date den', 'date  ', 'date 29/1882']);
+
+	await page.getByRole('button', { name: 'Export' }).click();
+	const download = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Save the whole volume' }).click();
+	const file = testInfo.outputPath('volume.ra-atr');
+	await (await download).saveAs(file);
+	const elsewhere = await browser.newContext();
+	const there = await elsewhere.newPage();
+	await openFiles(there, file);
+	await there.getByRole('link', { name: /^Page 1 / }).click();
+	await expect(lines(there).first()).toContainText('Mommouth');
+	await there.getByRole('button', { name: 'Tags', exact: true }).click();
+	await expect(tools(there)).toBeVisible();
+	expect(await suggested(lines(there).first())).toEqual([]);
+	await elsewhere.close();
 });
 
 test('the model looks for what the person has chosen', async ({ page }) => {

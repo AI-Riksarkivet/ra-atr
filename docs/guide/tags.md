@@ -48,7 +48,11 @@ Above the text you see how many suggestions are left. With the keyboard, ++1++, 
 that it is nothing. **Accept all** takes everything that is left as it is suggested, and ++ctrl+z++ takes that back in one
 step.
 
-A suggestion is not a tag. It is not saved, and it stands in no file, until you have said yes.
+You can stop in the middle. Suggestions that you have not answered wait beside the tags, also when you close ra-atr and
+come back another day. One goes away by itself if its line is changed or read again.
+
+A suggestion is not a tag. It stands in no file that you export, and not in a [saved volume](volumes.md#take-a-volume-along)
+either, until you have said yes. It is kept only in the browser or desktop app that found it.
 
 The model has learned from Swedish texts, most of them old. It was tested on 170 texts that it had not seen. Of the
 names that experts had marked there, it found 96 in 100 persons, 88 places and 83 dates. Of its own suggestions, 96 in
@@ -81,8 +85,8 @@ The examples have been looked through. Nothing is tagged yet
 volume at once, but the model's mistakes come along. In the test above, 4 in 100 suggested persons were wrong, 12 places and
 10 dates. **Undo** above the pages takes all of it back in one step.
 
-In a trial without a graphics card, the eight pages of the examples took ten seconds. Suggestions that you have not answered are gone when you
-close or reload the app. The tags are kept.
+In a trial without a graphics card, the eight pages of the examples took ten seconds. When you come back to the volume, the
+suggestions that you have not answered are still there, and the pages that were looked through are not looked through again.
 
 ## A kind of your own
 

@@ -14,6 +14,7 @@
 	import { mayOpenLater, openArchive, whyNotOpened } from '#lib/library/open-archive.ts';
 	import { opened } from '#lib/opened.ts';
 	import { byScan, numberOf } from '#lib/scans/pages.ts';
+	import { suggestions } from '#lib/tagger/suggestions.svelte.ts';
 	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 	import PageTitle from '#lib/shell/PageTitle.svelte';
 	import Gallery from '#lib/workspace/Gallery.svelte';
@@ -50,6 +51,11 @@
 			if (volume || !pictureIdIn(id)) known = { id };
 			else void open(id);
 		});
+	});
+
+	$effect(() => {
+		const open = volume;
+		if (open) untrack(() => void suggestions.restore(open));
 	});
 
 	const coming = $derived.by(() => {

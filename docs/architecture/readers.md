@@ -231,8 +231,9 @@ and makes whole words of the answer. It cuts by itself, because the package for 
 rules, and because it has to know which word each piece is of. A word has one tag at most: where a place or a date ends a
 person's name, the name stops before it.
 
-`tagger/suggestions.svelte.ts` holds the suggestions for the visit. One is gone as soon as its line says something else or
-a word of it is tagged. The model leaves the memory after a minute without work.
+`tagger/suggestions.svelte.ts` holds the suggestions, and takes a volume's from the browser's storage when that is opened. They
+have a store of their own there, so no file can have them. One is gone as soon as its line says something else or a word of it
+is tagged. The model leaves the memory after a minute without work.
 
 ## How sure a reading is
 

@@ -1,11 +1,12 @@
 /**
- * What the model takes for names on the pages of this visit. A suggestion is no tag: nothing of it is saved or exported
- * until a person has said yes.
+ * What the model takes for names on the pages. A suggestion is no tag: it is kept on this computer until a person has
+ * answered, and nothing of it stands in a file before they have said yes.
  */
 import { SvelteMap } from 'svelte/reactivity';
 import type { Tag } from '@ra-atr/document';
 import { TAGGER_FILES, wantedOf } from '@ra-atr/reading';
 import { linesInOrder } from '#lib/library/content.ts';
+import { library, type Volume } from '#lib/library/library.svelte.ts';
 import { howMuchIsKept } from '#lib/model-cache.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import type { TaggerFailure } from '../../worker-tagger.ts';
@@ -32,7 +33,8 @@ const askedFor = (kinds: readonly string[]): string => JSON.stringify([...kinds]
 /** How it stands with a page: `percent` of the model is here; the names are looked for; that failed; there were none. */
 export type Asked = { readonly percent: number } | 'looking' | TaggerFailure | 'nothing' | 'done';
 
-interface Answered {
+/** What a page was asked for, and its lines at that time. */
+export interface Answered {
 	readonly kinds: string;
 	readonly lines: readonly TaggedLine[];
 }
@@ -74,11 +76,13 @@ function thatHold({ lines }: ImageDocument, found?: readonly Suggested[]): reado
 	});
 }
 
-class Suggestions {
+export class Suggestions {
 	#found = new SvelteMap<string, readonly Suggested[]>();
 	#asked = new SvelteMap<string, Asked>();
-	/** What each page was last asked for, and its lines at that time. */
+	/** For what each page was asked last. */
 	#answered = new SvelteMap<string, Answered>();
+	/** The volumes whose kept suggestions are here, or on their way. */
+	readonly #restored = new WeakSet<Volume>();
 	readonly #pages = new WeakMap<ImageDocument, OnPage>();
 	/** Whether the model is on this computer; null until that is known. */
 	isHere = $state<boolean | null>(null);
@@ -86,6 +90,32 @@ class Suggestions {
 	async check(): Promise<void> {
 		const kept = await howMuchIsKept(Object.values(TAGGER_FILES)).catch(() => 'none');
 		this.isHere = kept === 'all';
+	}
+
+	/**
+	 * Take what earlier visits have left of a volume from the shelf, once. What no longer holds by then is gone for good: a
+	 * tag that is taken away later is not suggested again.
+	 */
+	async restore(volume: Volume): Promise<void> {
+		if (this.#restored.has(volume)) return;
+		this.#restored.add(volume);
+		// It may have been closed and opened again, and have another text.
+		for (const { id } of volume.pages)
+			for (const all of [this.#found, this.#asked, this.#answered]) all.delete(id);
+		for (const { id, kinds, lines, found } of await library.suggestionsIn(volume)) {
+			const page = library.page(id);
+			// Asked anew meanwhile.
+			if (!page || this.#asked.has(id)) continue;
+			const left = thatHold(library.settled(page), found);
+			this.#answered.set(id, { kinds, lines });
+			this.#found.set(id, left);
+			if (left.length < found.length) this.#keep(page);
+		}
+	}
+
+	#keep(page: ImageDocument): void {
+		const [answered, found] = [this.#answered.get(page.id), this.#found.get(page.id)];
+		if (answered && found) library.keepSuggestions(page, { ...answered, found });
 	}
 
 	of = ({ id }: ImageDocument): Asked | undefined => this.#asked.get(id);
@@ -143,6 +173,7 @@ class Suggestions {
 			found.map(({ line, kind, from, to }) => ({ ...lines[line]!, tag: { kind, from, to } })),
 		);
 		this.#asked.set(id, found.length > 0 ? 'done' : 'nothing');
+		this.#keep(page);
 	}
 
 	/** The kinds to look for are others now: what was said of the former ones no longer holds. */
@@ -152,11 +183,14 @@ class Suggestions {
 	}
 
 	/** It is no name. */
-	drop({ id }: ImageDocument, { line, tag }: Suggested): void {
+	drop(page: ImageDocument, { line, tag }: Suggested): void {
+		const { id } = page;
 		const rest = this.#found
 			.get(id)
 			?.filter((one) => one.line !== line || one.tag.from !== tag.from || one.tag.to !== tag.to);
-		if (rest) this.#found.set(id, rest);
+		if (!rest) return;
+		this.#found.set(id, rest);
+		this.#keep(page);
 	}
 }
 

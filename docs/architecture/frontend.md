@@ -199,7 +199,7 @@ Nothing of it leaves the browser.
 
 | Where | What |
 |---|---|
-| IndexedDB `ra-atr` | The open volumes, what was read on their pages, the pages' other texts, what their passages are about (for the search by meaning), the pictures from the computer and all small pictures (`library/shelf.ts`) |
+| IndexedDB `ra-atr` | The open volumes, what was read on their pages, the pages' other texts, what their passages are about (for the search by meaning), the suggested tags that are not answered yet, the pictures from the computer and all small pictures (`library/shelf.ts`) |
 | Cache Storage | The line models, and the networks that look at scans |
 | Origin private file system | The page readers' weights |
 | Local storage | The person's choices and what was measured here (`kept.ts`; the names begin with `ra-atr-`), the log, and for a moment the line that was just corrected |

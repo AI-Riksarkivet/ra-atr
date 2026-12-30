@@ -63,6 +63,7 @@ import {
 	type KeptMeaning,
 	type KeptPage,
 	type KeptScan,
+	type KeptSuggestions,
 	type KeptVolume,
 	type Origin,
 } from './shelf.ts';
@@ -687,6 +688,18 @@ class Library {
 		const { id, volumeId, pageNumber } = page;
 		if (this.page(id) !== page) return;
 		void this.#shelf?.keepMeaning({ volumeId, pageNumber, id, passages }).catch(() => undefined);
+	}
+
+	/** What earlier visits have left of the suggestions in the volume; none where nothing is kept. */
+	async suggestionsIn({ id }: Volume): Promise<KeptSuggestions[]> {
+		return (await this.#shelf?.suggestions(id).catch(() => undefined)) ?? [];
+	}
+
+	/** They can be looked for again, as `keepMeaning` has it. */
+	keepSuggestions(page: ImageDocument, kept: Omit<KeptSuggestions, keyof Scan | 'id'>): void {
+		const { id, volumeId, pageNumber } = page;
+		if (this.page(id) !== page) return;
+		void this.#shelf?.keepSuggestions({ volumeId, pageNumber, id, ...kept }).catch(() => undefined);
 	}
 
 	/** The page is about to be read: what stands on it is what is kept, until its new text is whole. */

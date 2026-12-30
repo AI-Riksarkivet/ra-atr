@@ -5,6 +5,7 @@
 import type { Size } from '@ra-atr/document';
 import type { LibraryVolume, PictureSource } from '@ra-atr/reading';
 import type { CatalogResult } from '#lib/api.ts';
+import type { Answered, Suggested } from '#lib/tagger/suggestions.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import type { Content } from './content.ts';
 
@@ -59,6 +60,18 @@ export interface KeptMeaning {
 	passages: readonly { readonly text: string; readonly row: Int8Array<ArrayBuffer> }[];
 }
 
+/**
+ * What a model suggests to tag on a page, until a person has answered. It has a store of its own: what is written into a
+ * file is made of the volume and its pages, and never has any of it.
+ */
+export interface KeptSuggestions extends Answered {
+	volumeId: string;
+	pageNumber: number;
+	/** Of the page: a scan can have two. */
+	id: string;
+	found: readonly Suggested[];
+}
+
 /** The app is open in windows of different versions, whose shelves are not alike. */
 export interface Windows {
 	/** Others hold it as it was: this one waits until they are closed. */
@@ -68,7 +81,7 @@ export interface Windows {
 }
 
 const NAME = 'ra-atr';
-const VERSION = 4;
+const VERSION = 5;
 
 /**
  * The stores and their keys. Pictures have stores of their own, where each is written once: Safari drops the file
@@ -83,6 +96,7 @@ const STORES: Readonly<Record<string, IDBObjectStoreParameters>> = {
 	thumbs: {},
 	/** What the search by meaning has made of the pages: it can be made again. */
 	meanings: { keyPath: ['volumeId', 'pageNumber', 'id'] },
+	suggestions: { keyPath: ['volumeId', 'pageNumber', 'id'] },
 };
 
 const answer = <T>(request: IDBRequest<T>): Promise<T> =>
@@ -229,6 +243,14 @@ export class Shelf {
 
 	keepMeaning(meaning: KeptMeaning): Promise<void> {
 		return this.#write(['meanings'], ([meanings]) => meanings.put(meaning));
+	}
+
+	suggestions(volumeId: string): Promise<KeptSuggestions[]> {
+		return answer(this.#store('suggestions').getAll(everyPageOf(volumeId)));
+	}
+
+	keepSuggestions(kept: KeptSuggestions): Promise<void> {
+		return this.#write(['suggestions'], ([suggestions]) => suggestions.put(kept));
 	}
 
 	keepThumb(volumeId: string, number: number, thumb: Blob): Promise<void> {
