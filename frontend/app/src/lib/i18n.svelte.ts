@@ -2449,6 +2449,7 @@ const translations = {
 	},
 	'gallery.unpick': { en: 'Clear', sv: 'Rensa' },
 	'gallery.readPicked': { en: 'Read {n}', sv: 'Läs {n}' },
+	'gallery.exportPicked': { en: 'Export {n}', sv: 'Exportera {n}' },
 	'gallery.readAgain': { en: 'Read {n} again', sv: 'Läs {n} igen' },
 
 	// A word replaced in the whole volume

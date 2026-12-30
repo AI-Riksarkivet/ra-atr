@@ -27,6 +27,7 @@
 		of,
 		missing,
 		spread,
+		whole = spread,
 		ranges = $bindable(),
 		tall = false,
 	}: {
@@ -36,13 +37,15 @@
 		missing: 'unread' | 'notSent' | null;
 		/** What each measures; one that is not known is left out. */
 		spread: Measures<readonly number[]>;
+		/** The same of all there is, whatever is searched for: an axis stays as long as it is. */
+		whole?: Measures<readonly number[]>;
 		ranges: Ranges;
 		/** There is room for higher bars, and for the figures at the ends of each axis. */
 		tall?: boolean;
 	} = $props();
 
 	const PERCENT = { from: 0, to: 100, step: 5 };
-	const lengths = $derived(scaleFor(spread.length, ranges.length));
+	const lengths = $derived(scaleFor(whole.length, ranges.length));
 
 	const number = (n: number): string => n.toLocaleString(getLocale());
 
@@ -69,7 +72,7 @@
 		<RangeFilter
 			label={t(`filter.page.${what}`)}
 			{values}
-			scale={scaleFor(values, asked)}
+			scale={scaleFor(whole[what] ?? values, asked)}
 			range={asked}
 			onRangeChange={(range) => (ranges = { ...ranges, [what]: range })}
 			say={(range) => say(what, range)}

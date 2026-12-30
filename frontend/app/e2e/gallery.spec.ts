@@ -90,3 +90,22 @@ test('the pages are sorted by what is left to check, and are filtered by their r
 	await page.reload();
 	await expect(filter).toBeVisible();
 });
+
+test('what can be done with the selected pages lies over them, and moves none', async ({
+	page,
+}) => {
+	await page.goto('/viewer?volume=examples');
+	const where = () => tile(page, '1').boundingBox();
+	await expect(tile(page, '1')).toBeVisible();
+	const before = await where();
+	await tile(page, '1').focus();
+	await page.keyboard.press('Space');
+	const tools = page.getByRole('toolbar', { name: '1 selected' });
+	await expect(tools).toBeVisible();
+	expect(await where()).toEqual(before);
+	await tools.getByRole('button', { name: 'Export 1' }).click();
+	await expect(page.getByRole('radio', { name: /The selected page/ })).toBeChecked();
+	await page.keyboard.press('Escape');
+	await tools.getByRole('button', { name: 'Clear' }).click();
+	await expect(tools).toHaveCount(0);
+});

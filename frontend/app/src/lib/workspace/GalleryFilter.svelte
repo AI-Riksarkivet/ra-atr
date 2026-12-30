@@ -19,7 +19,9 @@
 		tags,
 		missing,
 		spread,
+		whole,
 		search,
+		found,
 	}: {
 		id: string;
 		gallery: GalleryState;
@@ -35,8 +37,12 @@
 		tags: ReadonlyMap<string, number>;
 		missing: 'unread' | 'notSent' | null;
 		spread: Measures<readonly number[]>;
+		/** The same of all pages of the volume. */
+		whole: Measures<readonly number[]>;
 		/** The field to search the volume in. */
 		search: Snippet;
+		/** What can be done with what was searched for. */
+		found: Snippet;
 	} = $props();
 </script>
 
@@ -50,6 +56,7 @@
 		{@render search()}
 	</div>
 	<div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-3 py-3">
+		{@render found()}
 		<div class="flex flex-col gap-1.5">
 			{#if states.length > 0}
 				<ManyMenu
@@ -74,7 +81,7 @@
 		{#if missing === 'unread' && Object.values(gallery.ranges).every(isOpen)}
 			<p class="text-muted-foreground text-xs">{t('filter.certainty.unread')}</p>
 		{:else}
-			<TextRanges of="page" {missing} {spread} bind:ranges={gallery.ranges} tall />
+			<TextRanges of="page" {missing} {spread} {whole} bind:ranges={gallery.ranges} tall />
 		{/if}
 	</div>
 </aside>

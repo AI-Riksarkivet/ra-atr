@@ -8,11 +8,14 @@
 	let {
 		states,
 		asked = $bindable(),
+		wide = false,
 	}: {
 		/** How many lines there are of each. */
 		states: readonly { state: State; count: number }[];
 		/** Only these are asked for; none is named: every line. */
 		asked: readonly State[];
+		/** As wide as the place that it stands in. */
+		wide?: boolean;
 	} = $props();
 
 	const TONES = { unsure: 'warning', corrected: 'accent', unread: 'destructive' } as const;
@@ -22,6 +25,7 @@
 </script>
 
 <ManyMenu
+	{wide}
 	label={t('text.status')}
 	{choices}
 	bind:chosen={asked}

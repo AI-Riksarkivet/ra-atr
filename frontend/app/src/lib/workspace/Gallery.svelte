@@ -103,10 +103,16 @@
 	);
 	/** Each of those that the other ranges let through. */
 	const spread = $derived({
-		certainty: within('certainty').flatMap(({ certainty }) => certainty ?? []),
-		unsure: within('unsure').flatMap(({ unsure }) => unsure ?? []),
-		length: within('length').flatMap(({ length }) => length ?? []),
-		regions: within('regions').flatMap(({ regions }) => regions ?? []),
+		certainty: figures(within('certainty'), 'certainty'),
+		unsure: figures(within('unsure'), 'unsure'),
+		length: figures(within('length'), 'length'),
+		regions: figures(within('regions'), 'regions'),
+	});
+	const whole = $derived({
+		certainty: figures(facts, 'certainty'),
+		unsure: figures(facts, 'unsure'),
+		length: figures(facts, 'length'),
+		regions: figures(facts, 'regions'),
 	});
 	/** Why no page says how sure the model was. */
 	const missing = $derived.by(() => {
@@ -118,6 +124,7 @@
 	const shown = $derived(cells.flat());
 	const pages = $derived(shown.map(({ page }) => page));
 	const chosen = $derived(gallery.pickedOf(volume.pages));
+	const exportPicked = $derived(t('gallery.exportPicked', { n: chosen.length }));
 	const hidden = $derived(gallery.hidden(volume.pages, pages));
 	const unread = $derived(reading.unread(volume.pages).length);
 	/** Of the picked pages: those to read, and those that would be read again. */
@@ -164,6 +171,11 @@
 			(what) => what !== but && !isOpen(gallery.ranges[what]),
 		);
 		return found.filter((each) => set.every((what) => holds(gallery.ranges[what], each[what])));
+	}
+
+	/** What is known of these pages in this respect. */
+	function figures(of: readonly PageFacts[], what: keyof typeof gallery.ranges): number[] {
+		return of.flatMap((each) => each[what] ?? []);
 	}
 
 	function factsOf(page: ImageDocument): PageFacts {
@@ -408,6 +420,22 @@
 <svelte:window {onkeydown} />
 
 <!-- It stands on top of the filter's column while that is open, and else in the bar. -->
+{#snippet showAll()}
+	<Button variant="secondary" size="sm" onclick={() => gallery.showAll()}
+		>{t('filter.clear')}</Button
+	>
+{/snippet}
+{#snippet replaceButton(width: string)}
+	<Button
+		variant="secondary"
+		size="sm"
+		class={width}
+		aria-disabled={!finds}
+		{...tip(t(finds ? 'replace.open.how' : 'replace.open.none'))}
+		onclick={replace}
+		data-action="replace-open">{t('replace.open')}</Button
+	>
+{/snippet}
 {#snippet field(width: string)}
 	<SearchInput
 		bind:ref={searchField}
@@ -423,25 +451,21 @@
 	<div class="flex min-h-0 flex-1" inert={arranging !== null} data-gallery>
 		<h1 class="sr-only">{titleOf(volume)}</h1>
 		{#if look.galleryFilter}
-			<GalleryFilter id={filterId} {gallery} {states} {kinds} {tags} {missing} {spread}>
+			<GalleryFilter id={filterId} {gallery} {states} {kinds} {tags} {missing} {spread} {whole}>
 				{#snippet search()}{@render field('w-full')}{/snippet}
+				{#snippet found()}
+					{#if finds}{@render replaceButton('w-full')}{/if}
+				{/snippet}
 			</GalleryFilter>
 		{/if}
-		<div class="flex min-w-0 flex-1 flex-col">
+		<div class="relative flex min-w-0 flex-1 flex-col">
 			<div
 				class="border-sidebar-border bg-sidebar flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b px-2 py-1"
 				role="toolbar"
 				aria-label={t('gallery.tools')}
 			>
 				{#if !look.galleryFilter}{@render field('')}{/if}
-				<Button
-					variant="secondary"
-					size="sm"
-					aria-disabled={!finds}
-					{...tip(t(finds ? 'replace.open.how' : 'replace.open.none'))}
-					onclick={replace}
-					data-action="replace-open">{t('replace.open')}</Button
-				>
+				{#if !look.galleryFilter}{@render replaceButton('')}{/if}
 				<FilterButton
 					bind:open={look.galleryFilter}
 					controls={filterId}
@@ -507,45 +531,9 @@
 							choices={choicesFor(view)}
 							onchoose={(columns) => (look.columns = columns)}
 						/>
-						{#if chosen.length > 0}
-							<span class="text-sm tabular-nums">{amountOf('gallery.picked', chosen.length)}</span>
-							{#if hidden > 0}
-								<Button
-									variant="link"
-									size="sm"
-									class="px-0"
-									{...tip(t('gallery.hidden.about'))}
-									onclick={() => gallery.showAll()}
-									data-action="show-picked">{amountOf('gallery.hidden', hidden)}</Button
-								>
-							{/if}
-							<Button variant="ghost" size="sm" onclick={() => gallery.letGo()}
-								>{t('gallery.unpick')}</Button
-							>
-							{#if again.length > 0}
-								<Button
-									variant="secondary"
-									size="sm"
-									{...download}
-									onclick={() => readPicked(again)}
-									data-action="read-picked-again"
-									>{t('gallery.readAgain', { n: again.length })}</Button
-								>
-							{/if}
-							{#if fresh.length > 0}
-								<Button
-									size="sm"
-									{...download}
-									onclick={() => readPicked(fresh)}
-									data-action="read-picked"
-								>
-									<ScanText data-icon="inline-start" />
-									{t('gallery.readPicked', { n: fresh.length })}
-								</Button>
-							{/if}
-						{:else if unread > 0 || stops}
+						{#if unread > 0 || stops}
 							<Button
-								variant={reading.busy ? 'secondary' : 'default'}
+								variant={reading.busy || chosen.length > 0 ? 'secondary' : 'default'}
 								size="sm"
 								{...stops ? {} : download}
 								onclick={({ detail }: MouseEvent) => {
@@ -588,15 +576,13 @@
 						<Empty.Header>
 							<Empty.Title>{t('gallery.none')}</Empty.Title>
 						</Empty.Header>
-						<Button variant="secondary" size="sm" onclick={() => gallery.showAll()}
-							>{t('filter.clear')}</Button
-						>
+						{#if !wanted}{@render showAll()}{/if}
 					</Empty.Root>
 				{:else if width > 0}
 					<!-- The page that a person comes back from is brought into view as its tile is made: by then, the others must
 				have their size. All rows are equally high: one whose tiles are not made yet has the height that it will have. -->
 					<ul
-						class="mx-auto grid gap-3 p-3"
+						class={['mx-auto grid gap-3 p-3', chosen.length > 0 && 'pb-16']}
 						style:grid-template-columns="repeat({layout.columns}, minmax(0, 1fr))"
 						style:grid-auto-rows="{layout.height}px"
 						style:max-width="{layout.width}px"
@@ -635,8 +621,63 @@
 						{/each}
 					</ul>
 				{/if}
-				<SimilarWords bind:query={gallery.query} {finds} />
+				<SimilarWords
+					bind:query={gallery.query}
+					{finds}
+					children={pages.length === 0 && wanted ? showAll : undefined}
+				/>
 			</div>
+			{#if chosen.length > 0}
+				<!-- It lies over the pages: in the bar above it would move them all. -->
+				<div
+					class="border-border bg-popover text-popover-foreground absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-md border py-1.5 pr-1.5 pl-3 whitespace-nowrap shadow-md"
+					role="toolbar"
+					aria-label={amountOf('gallery.picked', chosen.length)}
+					data-picked
+				>
+					<span class="text-sm tabular-nums">{amountOf('gallery.picked', chosen.length)}</span>
+					{#if hidden > 0}
+						<Button
+							variant="link"
+							size="sm"
+							class="px-0"
+							{...tip(t('gallery.hidden.about'))}
+							onclick={() => gallery.showAll()}
+							data-action="show-picked">{amountOf('gallery.hidden', hidden)}</Button
+						>
+					{/if}
+					<Button variant="ghost" size="sm" onclick={() => gallery.letGo()}
+						>{t('gallery.unpick')}</Button
+					>
+					{#if again.length > 0}
+						<Button
+							variant="secondary"
+							size="sm"
+							{...download}
+							onclick={() => readPicked(again)}
+							data-action="read-picked-again">{t('gallery.readAgain', { n: again.length })}</Button
+						>
+					{/if}
+					{#if fresh.length > 0}
+						<Button
+							size="sm"
+							{...download}
+							onclick={() => readPicked(fresh)}
+							data-action="read-picked"
+						>
+							<ScanText data-icon="inline-start" />
+							{t('gallery.readPicked', { n: fresh.length })}
+						</Button>
+					{/if}
+					<Button
+						variant="secondary"
+						size="sm"
+						disabled={reading.readIn(chosen) === 0}
+						onclick={() => (exporting = true)}
+						data-action="export-picked"><Download data-icon="inline-start" />{exportPicked}</Button
+					>
+				</div>
+			{/if}
 		</div>
 	</div>
 	{#if arranging}

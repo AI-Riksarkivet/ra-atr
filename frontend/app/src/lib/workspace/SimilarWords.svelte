@@ -16,7 +16,7 @@
 		finds: boolean;
 		class?: string;
 		/** The other buttons. */
-		children?: Snippet;
+		children?: Snippet | undefined;
 	} = $props();
 
 	const similar = $derived(similarIn(query));
