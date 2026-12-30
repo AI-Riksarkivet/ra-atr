@@ -153,6 +153,7 @@
 				isRow ? 'min-w-min' : 'min-w-0 py-1 wrap-anywhere',
 				isHeading(group) && 'font-medium',
 			)}
+			data-line-text
 		>
 			{#if line.text !== ''}
 				<LineText {line} {view} {cells} columns={view.columnsOf(group.id)} />

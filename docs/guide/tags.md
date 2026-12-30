@@ -8,17 +8,17 @@ nothing on its own.
 
 1. Press **Tags** (:lucide-tag:) above the text.
 2. Choose a word: press on it in the text, or on the page. For a name of several words, draw over them in the text with
-   the mouse, or choose the first and press ++shift+arrow-right++ for each word more. The kinds of tag appear above the
-   text.
-3. Press **Person**, **Place** or **Date**.
+   the mouse, or choose the first and press ++shift+arrow-right++ for each word more. The words are lit in the text, and
+   a single word on the page as well, wherever you pressed it.
+3. Press **Tag as** above the text, and choose **Person**, **Place** or **Date** in the list.
 
-![Tags is open above the text of a police report. Names such as "Tobias Johansson" are blue and dates brown, and below the kinds stands the name that is chosen](../images/tags.webp){ width="1080" height="680" loading=lazy }
+![Tags is open above the text of a police report. Names such as "Tobias Johansson" are blue and dates brown, and the name that is chosen is lit in its line](../images/tags.webp){ width="1080" height="680" loading=lazy }
 /// caption
 A police report from 1874. The dealers, the constable and the suspect are tagged as persons
 ///
 
 The words get the colour of their tag. When the pointer rests on them, they say which one it is. To take a tag away,
-choose the word and press the same button again. ++ctrl+z++ takes back the last thing you did.
+choose the word, and press the same kind in the list again. ++ctrl+z++ takes back the last thing you did.
 
 It is quicker with the keyboard: ++shift+n++ opens the tags, the arrow keys go from line to line and from word to word,
 and ++1++, ++2++ and ++3++ tag the chosen word as a person, a place or a date.
@@ -36,8 +36,8 @@ A small model can look for the names, so that you only have to say yes or no.
    computer, also without a graphics card, and your text stays there.
 3. What it finds gets a dashed line under it, in the colour of its kind. Press **Go through them**.
 4. The first suggestion is chosen, in the text and on the page. Press **Yes, person** (or place, or date) if it is
-   right, and **No tag** if it is not a name. If it is something else, press the right kind. The next suggestion comes
-   by itself.
+   right, and **No tag** if it is not a name. If it is something else, choose the right kind under **Tag as**. The next
+   suggestion comes by itself.
 
 ![Suggestions on a police report: dashed lines under the names in the text, and above it the buttons "Yes, person", "No tag" and "Accept all"](../images/tags-suggested.webp){ width="1080" height="680" loading=lazy }
 /// caption
@@ -89,7 +89,7 @@ You can make a kind yourself, such as *ship*. There are two ways:
 - **To have it looked for**, open **Look for** and write its name at the bottom, under **Your own tag**. It is ticked at
   once, and **Suggest tags** looks for it by its name alone. The model has not learned such a kind, so expect more
   mistakes.
-- **To tag words with it yourself**, choose a word on a page and press **Your own**, after the other kinds.
+- **To tag words with it yourself**, choose a word on a page, open **Tag as**, and write its name at the bottom.
 
 Either way it gets a colour and a number like the others, and it is there in all your volumes, in this browser. The
 cross beside it in **Look for** takes it out of the list. Words that are tagged with it stay so.

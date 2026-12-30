@@ -24,13 +24,13 @@
 		<img
 			src={line}
 			alt={t('start.line')}
-			width="1253"
-			height="104"
-			class="h-8 w-auto"
+			width="1277"
+			height="122"
+			class="h-9 w-auto dark:invert"
 			draggable="false"
 		/>
 		<span
-			class="bg-primary/30 absolute inset-y-0 left-0 w-full origin-left opacity-0"
+			class="bg-primary/20 absolute inset-y-0 left-0 w-full origin-left opacity-0"
 			data-read-frame
 		></span>
 	</span>

@@ -204,8 +204,11 @@
 	function grow(by: 1 | -1): boolean {
 		const next = view.grown(by);
 		const line = next && list?.querySelector(`[data-line="${next.line}"]`);
-		if (line) drawOver(line, next.text, next.words);
-		return !!line;
+		if (!line) return false;
+		drawOver(line, next.text, next.words);
+		// The browser tells of it only later: the next key may come before that.
+		ondraw();
+		return true;
 	}
 
 	/**

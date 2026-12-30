@@ -35,30 +35,29 @@
 
 	[data-arriving] {
 		.lion-head {
-			animation: lion-read 2.4s 0.7s ease-in-out;
+			animation: lion-read 3s 0.6s cubic-bezier(0.45, 0, 0.55, 1);
 		}
 
 		[data-read-frame] {
-			animation: read-along 2.1s 0.7s both;
+			animation: read-along 2.8s 0.7s both;
 		}
 
 		[data-read-word] {
-			animation: start-rise 0.34s calc(0.9s + var(--n) * 0.5s) cubic-bezier(0.2, 0.8, 0.2, 1)
-				backwards;
+			animation: start-rise 0.6s calc(1s + var(--n) * 0.6s) cubic-bezier(0.16, 1, 0.3, 1) backwards;
 		}
 
 		[data-read-tag] {
-			animation: read-marked 0.4s calc(3s + var(--name) * 0.45s) cubic-bezier(0.2, 0.8, 0.2, 1)
+			animation: read-marked 0.7s calc(3.5s + var(--name) * 0.4s) cubic-bezier(0.16, 1, 0.3, 1)
 				backwards;
 		}
 
 		[data-read-name] {
-			animation: start-rise 0.34s calc(3.2s + var(--name) * 0.45s) cubic-bezier(0.2, 0.8, 0.2, 1)
+			animation: start-rise 0.6s calc(3.8s + var(--name) * 0.4s) cubic-bezier(0.16, 1, 0.3, 1)
 				backwards;
 		}
 
 		[data-rise] {
-			animation: start-rise 0.5s calc(0.1s + var(--n) * 50ms) cubic-bezier(0.2, 0.8, 0.2, 1)
+			animation: start-rise 0.5s calc(0.1s + var(--n) * 50ms) cubic-bezier(0.16, 1, 0.3, 1)
 				backwards;
 		}
 	}
@@ -108,36 +107,35 @@
    stretched, not laid out again. */
 @keyframes read-along {
 	0% {
-		transform: translateX(1%) scaleX(0.36);
+		transform: translateX(3%) scaleX(0.33);
 		opacity: 0;
 	}
 
-	4%,
-	17% {
-		transform: translateX(1%) scaleX(0.36);
+	8%,
+	14% {
+		transform: translateX(3%) scaleX(0.33);
 		opacity: 1;
-		animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+		animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
 	}
 
-	24%,
-	41% {
-		transform: translateX(38%) scaleX(0.185);
+	34%,
+	38% {
+		transform: translateX(37.5%) scaleX(0.17);
 		opacity: 1;
-		animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+		animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
 	}
 
-	48%,
-	65% {
-		transform: translateX(57%) scaleX(0.255);
+	58%,
+	62% {
+		transform: translateX(55.5%) scaleX(0.265);
 		opacity: 1;
-		animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+		animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
 	}
 
-	72%,
-	89% {
+	82%,
+	90% {
 		transform: translateX(83.5%) scaleX(0.16);
 		opacity: 1;
-		animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
 	}
 
 	100% {

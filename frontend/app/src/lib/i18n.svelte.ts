@@ -1687,10 +1687,9 @@ const translations = {
 	// What words name
 	tags: { en: 'Tags', sv: 'Taggar' },
 	'tags.how': {
-		en: 'Or tag them yourself: press on a word, or draw over several.',
-		sv: 'Eller tagga själv: tryck på ett ord, eller dra över flera.',
+		en: 'or press on a word, or draw over several',
+		sv: 'eller tryck på ett ord, eller dra över flera',
 	},
-	'tags.words.what': { en: 'What is “{words}”?', sv: 'Vad är ”{words}”?' },
 	'keys.tag': {
 		en: 'While the tags are open: the chosen words name a person, a place, a date, and so on',
 		sv: 'När taggarna är öppna: de valda orden är en person, en plats, ett datum och så vidare',
@@ -1701,7 +1700,7 @@ const translations = {
 	'tag.occupation': { en: 'Trade or title', sv: 'Yrke eller titel' },
 	'tag.organisation': { en: 'Organisation', sv: 'Organisation' },
 	'tag.money': { en: 'Money', sv: 'Pengar' },
-	'tags.kind.new': { en: 'Your own', sv: 'Egen' },
+	'tags.as': { en: 'Tag as', sv: 'Tagga som' },
 	'tags.kind.name': { en: 'What your own tag is called', sv: 'Vad din egen tagg heter' },
 	'tags.kind.like': { en: 'Such as: ship', sv: 'Till exempel: skepp' },
 	'tags.kind.add': { en: 'Add', sv: 'Lägg till' },

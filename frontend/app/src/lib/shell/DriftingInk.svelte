@@ -1,7 +1,17 @@
+<script module lang="ts">
+	import { graphics } from '#lib/webgpu.ts';
+
+	/** Asked once. A browser that does not say is taken to have none. */
+	let card: Promise<boolean> | undefined;
+	const hasCard = (): Promise<boolean> =>
+		(card ??= graphics().then((found) => typeof found !== 'string'));
+</script>
+
 <script lang="ts">
-	// Two lines of the letter that comes with the app, again and again, that drift slowly downwards behind what lies on
+	// Two lines of the letter that comes with the app, again and again, that drift downwards behind what lies on
 	// them. It is cheap: the browser draws the lines once and then only moves them, on the graphics card where there is
-	// one (`animate-drift`), and nothing over them is drawn again. They stand still for whoever has asked for less motion.
+	// one, and then in every frame (`animate-drift`), and nothing over them is drawn again. They stand still for whoever has asked for less motion.
+	import { onMount } from 'svelte';
 	import type { ClassValue } from 'svelte/elements';
 	import ink from './handwriting.svg';
 
@@ -9,6 +19,9 @@
 
 	/** So many fill the highest window, and one more that comes in from above. */
 	const TIMES = 9;
+
+	let isSmooth = $state(false);
+	onMount(async () => (isSmooth = await hasCard()));
 </script>
 
 <div
@@ -16,7 +29,10 @@
 	class={['pointer-events-none absolute inset-0 overflow-hidden print:hidden', className]}
 	data-drifting
 >
-	<div class="motion-safe:animate-drift w-full min-w-[80rem]">
+	<div
+		class="motion-safe:animate-drift w-full min-w-[80rem]"
+		style:--drift-pace={isSmooth ? 'linear' : undefined}
+	>
 		{#each { length: TIMES }, i (i)}
 			<svg class="block w-full" viewBox="0 0 2592 508" fill="currentColor"
 				><use href="{ink}#ink" /></svg

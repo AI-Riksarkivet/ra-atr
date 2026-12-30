@@ -76,6 +76,7 @@
 				data-tag={tag}
 				data-suggested={suggested}
 				data-in-hand={isInHand || undefined}
+				data-chosen={(isLit && word === chosenWord) || undefined}
 				style:--tag={kind && tagColour(kind)}
 				{...tip(
 					[

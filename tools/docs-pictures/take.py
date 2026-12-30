@@ -221,7 +221,10 @@ class Camera:
         mouse.down()
         mouse.move(end["x"] + end["width"] - 1, end["y"] + end["height"] / 2, steps=8)
         mouse.up()
+        self.click("[data-action=tag-as]")
         self.click(f"[data-tag-kind={kind}]")
+        # What is drawn while the list closes is lost.
+        self.page.locator("[data-tag-as]").wait_for(state="detached")
 
     def search(self, words: str) -> None:
         self.page.get_by_role("searchbox").first.fill(words)

@@ -32,9 +32,9 @@
 	--color-highlight: var(--highlight);
 	--color-ink: var(--ink);
 
-	/* Down by one of its nine parts, which are all alike: so it goes on without an end or a jump. In steps of half a
-	   pixel, eight a second: nobody sees them, and without a graphics card each one is work for the processor. */
-	--animate-drift: drift 80s steps(640) infinite;
+	/* Down by one of its nine parts, which are all alike: so it goes on without an end or a jump. Without a
+	   graphics card each step is work for the processor: twenty a second (`DriftingInk.svelte`). */
+	--animate-drift: drift 6.7s var(--drift-pace, steps(134)) infinite;
 
 	@keyframes drift {
 		from {

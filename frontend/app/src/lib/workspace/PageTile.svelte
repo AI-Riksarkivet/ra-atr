@@ -17,6 +17,7 @@
 	import MarkedText from '#lib/ui/MarkedText.svelte';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
+	import { lightsUp } from '#lib/ui/answer.svelte.ts';
 	import PageMark from './PageMark.svelte';
 	import CardTags from './CardTags.svelte';
 	import PagePicture from './PagePicture.svelte';
@@ -116,6 +117,7 @@
 	aria-label={t('page.number', { n: number })}
 	data-tile={page.id.slice(page.volumeId.length + 1)}
 	{@attach last && intoView}
+	{@attach lightsUp(() => (reading.statusOf(page) === 'read' ? 'read' : false))}
 >
 	<a
 		href={resolve(pagePath(page))}

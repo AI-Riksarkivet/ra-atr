@@ -1,12 +1,13 @@
 <script lang="ts">
-	// Tags on a page, in two rows that stay as high as they are, since the text below must not move while somebody draws over
-	// it. The first is for the page while no words are chosen, what a model is to look for, and for the words once there are
-	// any: what they name, each kind with a number to press. The second says how it stands, and has what is suggested.
-	import { onMount, tick, untrack } from 'svelte';
+	// Tags on a page. The first row is for the page while no words are chosen, what a model is to look for, and for the
+	// words once there are any: what they name, in a list where each kind has a number to press. Which words they are is
+	// seen in the line and on the page. The second is there from when a model is asked, and has what it suggests. Choosing
+	// words changes the height of neither: the text below must not move while somebody draws over it.
+	import { onMount, tick } from 'svelte';
 	import { Button } from '@ui-kit/core/button';
 	import { Kbd } from '@ui-kit/core/kbd';
 	import { Progress } from '@ui-kit/core/progress';
-	import { ArrowRight, Plus, TextSearch, X } from '@lucide/svelte';
+	import { ArrowRight, TextSearch, X } from '@lucide/svelte';
 	import { TAG_KINDS } from '@ra-atr/document';
 	import type { PageTarget } from '@ra-atr/page-viewer';
 	import { TAGGER_SIZE } from '@ra-atr/reading';
@@ -18,10 +19,10 @@
 	import { numberOf } from '#lib/scans/pages.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import LookFor from './LookFor.svelte';
-	import OwnKindForm from './OwnKindForm.svelte';
 	import { canChangeLines } from './remove.ts';
 	import { nextWith, openSuggested } from './suggested-pages.ts';
 	import { inTagOrder, lookedFor, ownKinds, tagName } from './tags.svelte.ts';
+	import TagAs from './TagAs.svelte';
 	import TagMark from './TagMark.svelte';
 	import type { TextView } from './text-view.svelte.ts';
 
@@ -45,10 +46,10 @@
 	const kinds = $derived(inTagOrder([...TAG_KINDS, ...ownKinds.all, ...used, ...found]));
 	const words = $derived(view.markedText);
 
-	let isNaming = $state(false);
 	/** The first row is for the words. */
-	const isTagging = $derived(words !== '' || isNaming);
-	let plus = $state<HTMLElement | null>(null);
+	const isTagging = $derived(words !== '');
+	/** The list of kinds is open. */
+	let isChoosing = $state(false);
 
 	const asked = $derived(suggestions.of(view.page));
 	const left = $derived(view.suggested.length);
@@ -125,13 +126,8 @@
 		const kind = /^[1-9]$/.test(e.key) ? kinds[Number(e.key) - 1] : undefined;
 		if (!kind || !words) return;
 		e.preventDefault();
+		isChoosing = false;
 		if (!e.repeat) press(kind);
-	}
-
-	async function stopNaming(): Promise<void> {
-		isNaming = false;
-		await tick();
-		plus?.focus();
 	}
 </script>
 
@@ -153,57 +149,27 @@
 	<!-- Both stand here, and one is seen: so the row is as high as the higher of them. -->
 	<div class="grid items-start">
 		<div
-			class={[
-				// In one row whatever happens: with many kinds of a person's own the names are cut short.
-				'col-start-1 row-start-1 flex min-w-0 items-center gap-1',
-				!isTagging && 'invisible',
-			]}
+			class={['col-start-1 row-start-1 flex min-w-0 items-center gap-1', !isTagging && 'invisible']}
 		>
-			{#each isNaming ? [] : kinds as kind, i (kind)}
-				<button
-					type="button"
-					aria-pressed={view.isTagged(kind)}
-					aria-disabled={words === ''}
-					aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
-					class="border-border text-foreground hover:bg-control aria-pressed:bg-secondary aria-pressed:text-secondary-foreground aria-pressed:border-primary/75 focus-visible:ring-ring inline-flex h-7 min-w-9 items-center gap-1.5 rounded-sm border px-2 @max-lg/text:gap-1 @max-lg/text:px-1.5 whitespace-nowrap outline-none focus-visible:ring-2"
-					{...tip(tagName(kind))}
-					onclick={() => press(kind)}
-					data-tag-kind={kind}
-				>
-					<TagMark {kind} /><span class="truncate">{tagName(kind)}</span>{#if i < 9}<Kbd
-							class="-mr-0.5"
-							aria-hidden="true">{i + 1}</Kbd
-						>{/if}
-				</button>
-			{/each}
-			{#if isNaming}
-				<OwnKindForm
-					onadd={(kind) => {
-						if (words) view.tagAs(kind);
-						void stopNaming();
-					}}
-					oncancel={stopNaming}
-					field={(field) => untrack(() => field.focus())}
-				/>
-			{:else}
-				<Button
-					bind:ref={plus}
-					variant="ghost"
-					size="sm"
-					class="shrink-0 @max-lg/text:w-7 @max-lg/text:px-0"
-					aria-label={t('tags.kind.own')}
-					{...tip(t('tags.kind.own'))}
-					onclick={() => (isNaming = true)}
-					data-action="tag-kind"
-					><Plus data-icon="inline-start" /><span class="@max-lg/text:sr-only"
-						>{t('tags.kind.new')}</span
-					></Button
-				>
-			{/if}
+			<TagAs
+				{kinds}
+				isTagged={(kind) => view.isTagged(kind)}
+				onpress={press}
+				onown={(kind) => words && view.tagAs(kind)}
+				bind:open={isChoosing}
+			/>
+			<Button
+				variant="ghost"
+				size="icon-sm"
+				aria-label={t('tags.words.leave')}
+				{...tip(t('tags.words.leave'))}
+				onclick={() => leadingOn(leaveWords)}
+				data-action="words-leave"><X /></Button
+			>
 		</div>
 		<div
 			class={[
-				// As above: what is chosen is cut short in the button, and the row stays one row.
+				// What is chosen is cut short in the button, and the row stays one row.
 				'col-start-1 row-start-1 flex min-w-0 items-center gap-2',
 				isTagging && 'invisible',
 			]}
@@ -221,78 +187,66 @@
 				data-action="suggest-tags"
 				><TextSearch data-icon="inline-start" />{t('tags.suggest')}</Button
 			>
+			<p class="text-muted-foreground min-w-0 truncate" title={t('tags.how')}>{t('tags.how')}</p>
 		</div>
 	</div>
-	<div class="flex min-h-9 items-center gap-2" data-suggestions>
-		{#if percent !== null}
-			<p class="text-muted-foreground whitespace-nowrap">{t('tags.suggest.fetching')}</p>
-			<Progress value={percent} class="flex-1" aria-label={t('tags.suggest.fetching')} />
-			<span class="text-muted-foreground tabular-nums">{percent} %</span>
-		{:else if isLooking}
-			<p class="text-muted-foreground" role="status">{t('tags.suggest.looking')}</p>
-		{:else}
-			<div class="text-muted-foreground min-w-0 flex-1" aria-live="polite" data-tag-words>
-				{#if words}
-					<p class="text-foreground truncate">
-						{inHand || kinds.some((kind) => view.isTagged(kind))
-							? t('prompt.quote', { words })
-							: t('tags.words.what', { words })}
-					</p>
-					{#if left > 0}<p class="truncate">{t('tags.suggest.left', { n: left })}</p>{/if}
+	{#if isLooking || left > 0 || answer}
+		<div class="flex min-h-9 items-center gap-2" data-suggestions>
+			{#if percent !== null}
+				<p class="text-muted-foreground whitespace-nowrap">{t('tags.suggest.fetching')}</p>
+				<Progress value={percent} class="flex-1" aria-label={t('tags.suggest.fetching')} />
+				<span class="text-muted-foreground tabular-nums">{percent} %</span>
+			{:else if isLooking}
+				<p class="text-muted-foreground" role="status">{t('tags.suggest.looking')}</p>
+			{:else}
+				<div class="text-muted-foreground min-w-0 flex-1" aria-live="polite">
+					{#if left > 0}
+						<p class="text-foreground">
+							{inHand ? t('tags.suggest.left', { n: left }) : amountOf('tags.suggest', left)}
+						</p>
+					{:else}
+						<p class={asked === 'away' || asked === 'broken' ? 'text-foreground' : undefined}>
+							{answer}
+						</p>
+					{/if}
+				</div>
+				{#if inHand}
+					<Button size="sm" onclick={() => decide(inHand.tag.kind)} data-action="suggestion-yes"
+						><TagMark kind={inHand.tag.kind} />{yes(inHand.tag.kind)}<Kbd
+							class="bg-primary-foreground/20 text-primary-foreground -mr-0.5"
+							aria-hidden="true">{kinds.indexOf(inHand.tag.kind) + 1}</Kbd
+						></Button
+					>
+					<Button
+						variant="outline"
+						size="sm"
+						aria-keyshortcuts="0"
+						onclick={() => decide(null)}
+						data-action="suggestion-no"
+						>{t('tags.suggest.no')}<Kbd class="-mr-0.5" aria-hidden="true">0</Kbd></Button
+					>
 				{:else if left > 0}
-					<p class="text-foreground">{amountOf('tags.suggest', left)}</p>
-				{:else}
-					<p class={asked === 'away' || asked === 'broken' ? 'text-foreground' : undefined}>
-						{answer ?? t('tags.how')}
-					</p>
+					<Button
+						size="sm"
+						onclick={() => leadingOn(() => onfollow(view.toSuggestion(0)))}
+						data-action="suggestions-begin">{t('tags.suggest.begin')}</Button
+					>
 				{/if}
-			</div>
-			{#if inHand}
-				<Button size="sm" onclick={() => decide(inHand.tag.kind)} data-action="suggestion-yes"
-					><TagMark kind={inHand.tag.kind} />{yes(inHand.tag.kind)}<Kbd
-						class="bg-primary-foreground/20 text-primary-foreground -mr-0.5"
-						aria-hidden="true">{kinds.indexOf(inHand.tag.kind) + 1}</Kbd
-					></Button
-				>
-				<Button
-					variant="outline"
-					size="sm"
-					aria-keyshortcuts="0"
-					onclick={() => decide(null)}
-					data-action="suggestion-no"
-					>{t('tags.suggest.no')}<Kbd class="-mr-0.5" aria-hidden="true">0</Kbd></Button
-				>
-			{:else if left > 0}
-				<Button
-					size="sm"
-					onclick={() => leadingOn(() => onfollow(view.toSuggestion(0)))}
-					data-action="suggestions-begin">{t('tags.suggest.begin')}</Button
-				>
+				{#if left > 0}
+					<Button
+						variant="outline"
+						size="sm"
+						onclick={() =>
+							leadingOn(() => {
+								view.acceptAll();
+								leaveWords();
+							})}
+						data-action="suggestions-all">{t('tags.suggest.all')}</Button
+					>
+				{/if}
 			{/if}
-			{#if left > 0}
-				<Button
-					variant="outline"
-					size="sm"
-					onclick={() =>
-						leadingOn(() => {
-							view.acceptAll();
-							leaveWords();
-						})}
-					data-action="suggestions-all">{t('tags.suggest.all')}</Button
-				>
-			{/if}
-			{#if words}
-				<Button
-					variant="ghost"
-					size="icon-sm"
-					aria-label={t('tags.words.leave')}
-					{...tip(t('tags.words.leave'))}
-					onclick={() => leadingOn(leaveWords)}
-					data-action="words-leave"><X /></Button
-				>
-			{/if}
-		{/if}
-	</div>
+		</div>
+	{/if}
 	{#if next && left === 0 && !isLooking}
 		<div class="border-border flex items-center gap-2 border-t pt-2" data-suggested-elsewhere>
 			<p class="min-w-0 flex-1">

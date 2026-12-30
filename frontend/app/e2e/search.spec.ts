@@ -86,10 +86,8 @@ test('the filter alone lists the pages, as with the people that are tagged on th
 	await openExample(page, 1);
 	await page.getByRole('button', { name: 'Tags', exact: true }).click();
 	await lines(page).first().locator('[data-word="0"]').first().click();
-	await page
-		.getByRole('group', { name: 'Tags', exact: true })
-		.getByRole('button', { name: 'Place', exact: true })
-		.click();
+	await page.locator('[data-action=tag-as]').click();
+	await page.locator('[data-tag-kind=place]').click();
 	await page.getByRole('link', { name: 'Search' }).click();
 	const places = await openMany(page, 'tags', 'place');
 	await expect(places.locator('xpath=ancestor::label')).toHaveText(/Place\s*1/);

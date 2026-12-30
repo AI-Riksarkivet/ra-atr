@@ -13,6 +13,20 @@ const tagged = (line: Locator): Promise<string[]> =>
 			parts.map((part) => `${(part as HTMLElement).dataset.tag} ${part.textContent}`),
 		);
 
+/** These words are seen to be chosen: lit in their line, or drawn over. */
+const expectChosen = (page: Page, words: string): Promise<void> =>
+	expect
+		.poll(() =>
+			page.evaluate(
+				() =>
+					getSelection()?.toString() ||
+					[...document.querySelectorAll('[data-in-hand], [data-word][data-chosen]')]
+						.map((part) => part.textContent)
+						.join(''),
+			),
+		)
+		.toBe(words);
+
 /** Draws over the text from one word to the end of another, as a person does with the mouse. */
 async function drawOver(page: Page, from: Locator, to: Locator): Promise<void> {
 	const [a, b] = [(await from.boundingBox())!, (await to.boundingBox())!];
@@ -23,6 +37,14 @@ async function drawOver(page: Page, from: Locator, to: Locator): Promise<void> {
 	await page.mouse.up();
 }
 
+/** Say what the chosen words name, in the list for it. */
+async function tagAs(page: Page, kind: string): Promise<void> {
+	await tools(page).locator('[data-action=tag-as]').click();
+	const list = page.locator('[data-tag-as]');
+	await list.getByRole('button', { name: kind, exact: true }).click();
+	await expect(list).toHaveCount(0);
+}
+
 test('words are tagged with the mouse, are listed for the volume, and stand in the files', async ({
 	page,
 }) => {
@@ -30,17 +52,14 @@ test('words are tagged with the mouse, are listed for the volume, and stand in t
 	await page.getByRole('button', { name: 'Tags', exact: true }).click();
 	const place = await word(page, 0, 0).boundingBox();
 	await word(page, 0, 0).click();
-	await expect(tools(page)).toContainText('“Mommouth”');
+	await expectChosen(page, 'Mommouth');
 	// The word has taken the hint's place, and the text has not moved under the pointer for it.
 	expect(await word(page, 0, 0).boundingBox()).toEqual(place);
-	await tools(page).getByRole('button', { name: 'Place', exact: true }).click();
-	await expect(tools(page).getByRole('button', { name: 'Place', exact: true })).toHaveAttribute(
-		'aria-pressed',
-		'true',
-	);
+	await tagAs(page, 'Place');
+	await expect(tools(page).locator('[data-action=tag-as]')).toHaveText(/Tag as:\s*Place/);
 	await drawOver(page, word(page, 0, 1), word(page, 0, 2));
-	await expect(tools(page)).toContainText('“den 29/1882.”');
-	await tools(page).getByRole('button', { name: 'Date', exact: true }).click();
+	await expectChosen(page, 'den 29/1882.');
+	await tagAs(page, 'Date');
 	// The full stop is not of the date.
 	await expect
 		.poll(() => tagged(lines(page).first()))
@@ -48,17 +67,18 @@ test('words are tagged with the mouse, are listed for the volume, and stand in t
 
 	// A kind of one's own, for words that were drawn over before it was written.
 	await drawOver(page, word(page, 2, 0), word(page, 2, 1));
-	await tools(page).getByRole('button', { name: 'Your own' }).click();
+	await tools(page).locator('[data-action=tag-as]').click();
+	await page.getByRole('textbox', { name: 'What your own tag is called' }).click();
 	await page.keyboard.type('Greeting');
 	await page.keyboard.press('Enter');
-	await expect(tools(page).getByRole('button', { name: 'Greeting', exact: true })).toBeVisible();
+	await expect(tools(page).locator('[data-action=tag-as]')).toHaveText(/Tag as:\s*Greeting/);
 	await expect.poll(() => tagged(lines(page).nth(2))).toContain('greeting godt');
 	// The kinds are there for words; without any, the row is for what a model is to look for.
 	await expect(page.locator('[data-many=look-for]')).toBeHidden();
 	const below = (await lines(page).first().boundingBox())!.y;
 	await tools(page).getByRole('button', { name: 'Choose no words' }).click();
 	await expect(page.locator('[data-many=look-for]')).toBeVisible();
-	await expect(tools(page).getByRole('button', { name: 'Place', exact: true })).toBeHidden();
+	await expect(tools(page).locator('[data-action=tag-as]')).toBeHidden();
 	expect((await lines(page).first().boundingBox())!.y).toBe(below);
 
 	const tei = (await saveAs(page, 'TEI')).content.toString();
@@ -80,7 +100,18 @@ test('words are tagged with the mouse, are listed for the volume, and stand in t
 	await list.getByRole('link', { name: 'page 1' }).click();
 	await expect(list).toBeHidden();
 	await expect(page).toHaveURL(/page=1$/);
-	await expect(tools(page)).toContainText('“Mommouth”');
+	await expectChosen(page, 'Mommouth');
+});
+
+test('a double press on a kind tags once: the list that closes takes no more', async ({ page }) => {
+	await openExample(page, 1);
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	await word(page, 0, 0).click();
+	await tools(page).locator('[data-action=tag-as]').click();
+	const list = page.locator('[data-tag-as]');
+	await list.getByRole('button', { name: 'Place', exact: true }).dblclick();
+	await expect(list).toHaveCount(0);
+	expect(await tagged(lines(page).first())).toEqual(['place Mommouth']);
 });
 
 test('all that a model can look for is chosen at once, and none of it', async ({ page }) => {
@@ -103,7 +134,7 @@ test('a word is tagged with the keys alone, and that is undone', async ({ page }
 		.first()
 		.click({ position: { x: 5, y: 5 } });
 	await page.keyboard.press('ArrowRight');
-	await expect(tools(page)).toContainText('“Mommouth”');
+	await expectChosen(page, 'Mommouth');
 	await page.keyboard.press('2');
 	await expect.poll(() => tagged(lines(page).first())).toEqual(['place Mommouth']);
 	// The same key takes it away again.
@@ -121,7 +152,7 @@ test('words of the formatted text are tagged, over the end of a line too', async
 	const at = (line: number, n: number) =>
 		text.locator('[data-line]').nth(line).locator(`[data-word="${n}"]`).first();
 	await drawOver(page, at(1, 1), at(2, 0));
-	await tools(page).getByRole('button', { name: 'Person', exact: true }).click();
+	await tagAs(page, 'Person');
 	await expect.poll(() => tagged(text.locator('[data-line]').nth(1))).toContain('person Svåger');
 	await expect.poll(() => tagged(text.locator('[data-line]').nth(2))).toEqual(['person Må']);
 });
@@ -167,7 +198,7 @@ test('a model suggests tags, and nothing is tagged before a person says so', asy
 	await begin.click();
 	await tools(page).getByRole('button', { name: 'Yes, place' }).click();
 	await expect.poll(() => tagged(first)).toEqual(['place Mommouth']);
-	await expect(tools(page)).toContainText('“den 29/1882.”');
+	await expectChosen(page, 'den 29/1882');
 	const inHand = await first.locator('[data-in-hand]').allTextContents();
 	expect(inHand.join('')).toBe('den 29/1882');
 	await page.keyboard.press('1');
@@ -271,18 +302,20 @@ test('the suggestions are gone through with the keys alone', async ({ page }) =>
 	await withSmallTagger(page);
 	await page.getByRole('button', { name: 'Tags', exact: true }).click();
 	await tools(page).getByRole('button', { name: 'Suggest tags' }).focus();
-	const before = (await lines(page).first().boundingBox())!.y;
 	await page.keyboard.press('Enter');
 	const begin = tools(page).getByRole('button', { name: 'Go through them' });
 	await expect(begin).toBeFocused();
-	// The text has not moved.
-	expect((await lines(page).first().boundingBox())!.y).toBe(before);
+	// From here on the text stays where it is.
+	const top = async () => (await lines(page).first().boundingBox())!.y;
+	const before = await top();
 	await page.keyboard.press('Enter');
 	await expect(tools(page).locator('[data-action="suggestion-yes"]')).toBeFocused();
+	expect(await top()).toBe(before);
 	await expect(tools(page)).toContainText(/\d+ left/);
 	await tools(page).getByRole('button', { name: 'Accept all' }).focus();
 	await page.keyboard.press('Enter');
 	await expect(tools(page).getByRole('button', { name: 'Suggest tags' })).toBeFocused();
+	expect(await top()).toBe(before);
 });
 
 async function openGallery(page: Page): Promise<void> {
@@ -306,7 +339,7 @@ test('tags are suggested for a whole volume, gone through page by page, and acce
 	// Into the first page with any, where the first is in hand; when nothing is left there, on to the next.
 	await found.getByRole('button', { name: 'Go through them' }).click();
 	await expect(page).toHaveURL(/page=1$/);
-	await expect(tools(page)).toContainText('“Mommouth”');
+	await expectChosen(page, 'Mommouth');
 	await tools(page).getByRole('button', { name: 'Accept all' }).click();
 	await expect.poll(() => tagged(lines(page).first())).toContain('place Mommouth');
 	const next = tools(page).getByRole('button', { name: /^Go on to page/ });
@@ -377,7 +410,7 @@ test('the gallery shows only the pages with a tag of the kinds that are asked fo
 	await openExample(page, 1);
 	await page.getByRole('button', { name: 'Tags', exact: true }).click();
 	await word(page, 0, 0).click();
-	await tools(page).getByRole('button', { name: 'Place', exact: true }).click();
+	await tagAs(page, 'Place');
 	await openGallery(page);
 	await page.locator('[data-gallery] [data-action=filter]').click();
 	await turn(page, 'tags', 'place');
@@ -390,13 +423,13 @@ test('several words are chosen for one tag with the keys alone', async ({ page }
 	await openExample(page, 1);
 	await page.getByRole('button', { name: 'Tags', exact: true }).click();
 	await word(page, 0, 1).click();
-	await expect(tools(page)).toContainText('“den”');
+	await expectChosen(page, 'den');
 	await page.keyboard.press('Shift+ArrowRight');
-	await expect(tools(page)).toContainText('“den 29/1882.”');
+	await expectChosen(page, 'den 29/1882.');
 	await page.keyboard.press('Shift+ArrowLeft');
-	await expect(tools(page)).toContainText('“den”');
+	await expectChosen(page, 'den');
 	await page.keyboard.press('Shift+ArrowRight');
-	await tools(page).getByRole('button', { name: 'Date', exact: true }).click();
+	await tagAs(page, 'Date');
 	await expect
 		.poll(() => tagged(lines(page).first()))
 		.toEqual(['date den', 'date  ', 'date 29/1882']);

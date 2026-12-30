@@ -105,6 +105,7 @@ test('the start page shows what the app does, and moves only for whoever wants i
 
 	// It is there already when somebody comes back.
 	await page.getByRole('link', { name: 'Search', exact: true }).click();
+	await expect(page.locator('[data-start]')).toHaveCount(0);
 	await page.getByRole('link', { name: 'RA-ATR, to the start page' }).click();
 	await expect(page.locator('[data-start]')).toBeVisible();
 	await expect(page.locator('[data-arriving]')).toHaveCount(0);

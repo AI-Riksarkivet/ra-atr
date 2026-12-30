@@ -147,7 +147,8 @@ test('several scans are cropped in the same way, and are as before with one pres
 	await expect(work).toHaveCount(0);
 	await expect(button).toBeFocused();
 	const notice = page.getByText('2 scans are changed');
-	await expect(notice).toBeVisible();
+	// It stays for as long as the pointer is on it. The toolbar has an Undo of its own, which says nothing.
+	await notice.hover();
 	await page.getByRole('button', { name: 'Undo' }).last().click();
 	await expect(page.getByText('2 scans are as they were')).toBeVisible();
 });

@@ -1,6 +1,9 @@
 /** What a person has drawn over in the text beside the page, as letters of its lines. */
 import type { Range } from '@ra-atr/document';
 
+/** Its text in the row, which has a number, marks and tools beside it. */
+const textIn = (line: Element): Element => line.querySelector('[data-line-text]') ?? line;
+
 /** How many letters of a line stand before that place of the document. */
 function lettersBefore(line: Element, node: Node, offset: number): number {
 	const before = (from: Element): number => {
@@ -10,7 +13,7 @@ function lettersBefore(line: Element, node: Node, offset: number): number {
 		return range.toString().length;
 	};
 	const cell = (node instanceof Element ? node : node.parentElement)?.closest('[data-cell]');
-	if (!cell || !line.contains(cell)) return before(line);
+	if (!cell || !line.contains(cell)) return before(textIn(line));
 	// The cells of a table are drawn apart from each other, and a tab stands between them in the text.
 	const cells = [...line.querySelectorAll('[data-cell]')];
 	const earlier = cells.slice(0, cells.indexOf(cell));
@@ -53,7 +56,7 @@ export function drawOver(line: Element, text: string, [from, to]: Range): void {
 
 /** The place in the document that so many letters of the line stand before. */
 function placeAt(line: Element, letters: number): [node: Node, offset: number] | null {
-	const texts = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+	const texts = document.createTreeWalker(textIn(line), NodeFilter.SHOW_TEXT);
 	let left = letters;
 	for (let node = texts.nextNode(); node; node = texts.nextNode()) {
 		const { length } = node.textContent!;
