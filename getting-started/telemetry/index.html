@@ -1997,6 +1997,14 @@ the rules you work under: ask whoever answers for data protection where you are.
 <td><code>ra_atr.file_count</code>, <code>ra_atr.page_count</code></td>
 </tr>
 <tr>
+<td><code>suggest tags</code></td>
+<td><code>ra_atr.outcome</code>: <code>found</code>, <code>nothing</code> or <code>failed</code>. <code>ra_atr.line_count</code>, and in <code>ra_atr.place_count</code> how many names were suggested, never which</td>
+</tr>
+<tr>
+<td><code>replace words</code></td>
+<td><code>ra_atr.outcome</code>: <code>replaced</code>, <code>incomplete</code> (some lines were changed meanwhile) or <code>nothing</code>. <code>ra_atr.place_count</code>, <code>ra_atr.page_count</code>. The words are not sent</td>
+</tr>
+<tr>
 <td><code>save volume</code>, <code>export pages</code></td>
 <td><code>ra_atr.outcome</code>, <code>ra_atr.page_count</code>, <code>ra_atr.missing_page_count</code>, <code>ra_atr.export.format</code>. <code>ra_atr.volume.kind</code>: <code>files</code>, <code>archive</code> or <code>examples</code></td>
 </tr>
@@ -2062,6 +2070,11 @@ graphics that are built into the processor, <code>processor</code> or <code>serv
 <td><code>ra_atr.page.picture</code>, <code>ra_atr.page.words</code>, <code>ra_atr.scan.look</code></td>
 <td>warning</td>
 <td>A page had no picture, the places of its words were not found, or a scan was not searched for pages</td>
+</tr>
+<tr>
+<td><code>ra_atr.page.tags</code></td>
+<td>warning</td>
+<td>The model that suggests tags could not be fetched or run, or went on without the graphics card</td>
 </tr>
 <tr>
 <td><code>ra_atr.archive.open</code>, <code>ra_atr.files.open</code></td>

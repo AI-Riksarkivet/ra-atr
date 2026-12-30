@@ -2635,8 +2635,12 @@ of what the rules found on top was right, but only 7 % of the similar words. So 
 them.</p>
 <p>To replace what was found (<code>workspace/replacing.ts</code>), more has to be known than where it stands: whether it is a whole word,
 and whether it goes over the end of a line (<code>PageText.words</code>). At most 2,000 places are listed at once, as nobody looks
-through more. In a volume of 1,000 pages with 40,000 lines, 2,000 places were found in 0.14 seconds, replaced in 0.18, and
-taken back in 0.07.</p>
+through more. In a volume of 1,000 pages with 40,000 lines, 2,000 places were found in 0.14 seconds and
+replaced in 0.18. With the page that shows them it takes about 2 seconds, and so does taking them back: a page is given its
+lines all at once (<code>edits.replace</code>), for one after the other took 11.</p>
+<p>It is done on the search page (<code>search/ReplacePlaces.svelte</code>). Each place shows the word in the handwriting
+(<code>search/crops.ts</code>): the scan is opened once for all places on a page, only when the person scrolls near that page, and one
+page after the other. What is kept is a small JPEG for each word.</p>
 <p>The search through all volumes (<code>ranking.ts</code>, <code>search/find.svelte.ts</code>) ranks pages by BM25. It counts parts of words, four
 letters long, after the spelling rules, so that a misread letter costs a word only some of its parts. A page is ranked by its
 best passage of about 60 words, for a long page would else win by its length.</p>
