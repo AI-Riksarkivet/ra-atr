@@ -8,8 +8,6 @@ import { Visits } from '#lib/visits.ts';
 const visits = new Visits((id) => !library.restored || library.volume(id) !== undefined);
 
 export const opened = {
-	/** The volume that a search through all of them has led to: from there one goes back to what was found. */
-	fromSearch: null as string | null,
 	/** What a person looks at, whatever they search for in it: another one once they have gone elsewhere. */
 	get place(): string {
 		return [visited.url.pathname, this.volumeId, this.pageName].join(' ');

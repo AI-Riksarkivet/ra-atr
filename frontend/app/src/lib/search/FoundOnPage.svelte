@@ -12,7 +12,6 @@
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { library, titleOf } from '#lib/library/library.svelte.ts';
-	import { opened } from '#lib/opened.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import { wordPlaces } from '#lib/word-places/word-places.svelte.ts';
 	import { look, stageWording } from '#lib/workspace/look.svelte.ts';
@@ -55,9 +54,15 @@
 		untrack(toBest);
 	});
 
-	export function open(): void {
+	/** The page is opened with what was searched for, in this window. */
+	function bring(): void {
 		look.sought = { page: page.id, words };
-		opened.fromSearch = volume.id;
+	}
+	function onclick(e: MouseEvent): void {
+		if (!e.ctrlKey && !e.metaKey && !e.shiftKey) bring();
+	}
+	export function open(): void {
+		bring();
 		void goto(resolve(pagePath(page)));
 	}
 </script>
@@ -70,8 +75,12 @@
 				>{t('page.number', { n: numberOf(page) })}</span
 			>
 		</h2>
-		<Button size="sm" class="ml-auto" onclick={open} data-action="open-found"
-			>{t('search.all.open')}<ArrowRight class="size-4" /></Button
+		<Button
+			size="sm"
+			class="ml-auto"
+			href={resolve(pagePath(page))}
+			{onclick}
+			data-action="open-found">{t('search.all.open')}<ArrowRight class="size-4" /></Button
 		>
 		{#if onclose}
 			<Button variant="secondary" size="sm" onclick={onclose} data-action="replace-hide"

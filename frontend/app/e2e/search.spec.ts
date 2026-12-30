@@ -18,7 +18,7 @@ test('a search through all volumes leads to the page that fits best, and back to
 	await expect(found(page).first()).toContainText('den Tobias Johansson i huset');
 	await expect(found(page).first().locator('mark').first()).toHaveText('Tobias');
 
-	await beside(page).getByRole('button', { name: 'Open the page' }).click();
+	await beside(page).getByRole('link', { name: 'Open the page' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Page 2');
 	await expect(lines(page).first()).toContainText('den Tobias Johansson');
 	const trail = page.getByRole('navigation', { name: 'Where you are' });
@@ -32,7 +32,7 @@ test('a search through all volumes leads to the page that fits best, and back to
 test('the way back to the results goes once the person is among the volumes', async ({ page }) => {
 	await page.goto('/search');
 	await field(page).fill('Johansson');
-	await beside(page).getByRole('button', { name: 'Open the page' }).click();
+	await beside(page).getByRole('link', { name: 'Open the page' }).click();
 	const back = page.getByRole('link', { name: 'Back to results' });
 	await expect(back).toBeVisible();
 	await page.getByRole('link', { name: 'Volumes', exact: true }).click();
@@ -267,4 +267,26 @@ test('a search and its filter are there after the page is loaded again', async (
 	await page.reload();
 	await expect(field(page)).toHaveValue('zink');
 	await expect(amount(page)).toHaveText(/^2 pages/);
+});
+
+test('the way back to what was found stands where the search led, and not where it began', async ({
+	page,
+}) => {
+	await openExample(page, 1);
+	await page.getByRole('link', { name: 'Search in all volumes' }).click();
+	await field(page).fill('zink');
+	// A link, so that it can be opened in a tab of its own too.
+	await beside(page).getByRole('link', { name: 'Open the page' }).click();
+	const back = page.getByRole('link', { name: 'Back to results' });
+	await expect(back).toBeVisible();
+	await expect(page.getByRole('searchbox', { name: 'Search the page' })).toHaveValue('zink');
+	await page.goBack();
+	await expect(found(page)).toHaveCount(2);
+	await page.goBack();
+	await expect(page).toHaveURL(/page=1/);
+	await expect(back).toBeHidden();
+	await page.goForward();
+	await expect(found(page)).toHaveCount(2);
+	await page.goForward();
+	await expect(back).toBeVisible();
 });

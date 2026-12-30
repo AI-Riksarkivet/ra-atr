@@ -22,10 +22,15 @@
 	const page = $derived(volume && volume.pages.length > 1 ? opened.page : undefined);
 	const isIn = (path: '/' | '/catalogue' | '/search'): boolean =>
 		visited.url.pathname === resolve(path);
-	/** The volume was opened from a search, until the person has been among the volumes again. */
-	const isFound = $derived(volume !== undefined && opened.fromSearch === volume.id);
-	afterNavigate(() => {
-		if (isIn('/') || isIn('/catalogue')) opened.fromSearch = null;
+	/** The volume that a search has led to, until the person has been among the volumes again. */
+	let fromSearch = $state<string | null>(null);
+	const isFound = $derived(volume !== undefined && fromSearch === volume.id);
+	afterNavigate((visit) => {
+		if (isIn('/') || isIn('/catalogue')) fromSearch = null;
+		if (visit.from?.url.pathname !== resolve('/search') || !opened.volumeId) return;
+		// Who goes back in the browser comes to where they were before they searched.
+		const isBack = visit.type === 'popstate' && visit.delta < 0;
+		fromSearch = isBack ? null : opened.volumeId;
 	});
 </script>
 
