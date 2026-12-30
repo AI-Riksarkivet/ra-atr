@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 import { expect, lines, openExample, openFiles, scan, test } from './fixtures.ts';
 
 const field = (page: Page) => page.getByRole('searchbox', { name: 'Search in all volumes' });
@@ -150,4 +151,68 @@ test('the notes in the margin can be searched alone', async ({ page }) => {
 	await expect(notes).toHaveAttribute('aria-pressed', 'true');
 	await expect(found(page)).toHaveCount(1);
 	await expect(found(page)).toContainText('Page 1');
+});
+
+const byMeaning = (page: Page) => page.locator('[data-by-meaning]');
+const theSwitch = (page: Page) => page.getByRole('switch', { name: 'Search by meaning' });
+
+/** In place of the model, one to which a blacksmith and a smedja are the same thing, and every other word is nothing. */
+async function withSmallModel(page: Page): Promise<() => number> {
+	let asked = 0;
+	await page.context().route('https://huggingface.co/**/multilingual-e5-small/**', (route) => {
+		asked++;
+		const isModel = route.request().url().endsWith('.onnx');
+		const file = isModel ? './meaning-model.bin' : './meaning-tokenizer.json';
+		return route.fulfill({
+			path: fileURLToPath(new URL(file, import.meta.url)),
+			headers: { 'access-control-allow-origin': '*' },
+		});
+	});
+	return () => asked;
+}
+
+test('a page is found by what it is about, once that is asked for, and also on the next visit', async ({
+	page,
+}) => {
+	const asked = await withSmallModel(page);
+	await page.goto('/search');
+	await field(page).fill('blacksmith');
+	await expect(amount(page)).toHaveText('Nothing in your volumes fits “blacksmith”');
+	await expect(theSwitch(page)).not.toBeChecked();
+	await expect(byMeaning(page)).toContainText('downloaded the first time: 135 MB');
+	expect(asked()).toBe(0);
+
+	await theSwitch(page).click();
+	await expect(byMeaning(page)).toContainText(/\d pages are ready/);
+	await expect(found(page)).toHaveCount(1);
+	await expect(found(page).first()).toContainText('by meaning');
+	await expect(beside(page).getByRole('heading')).toContainText('Page 2 left');
+
+	// The switch and what was made are still there. In quotation marks it is the words that count.
+	await page.reload();
+	await expect(theSwitch(page)).toBeChecked();
+	await expect(byMeaning(page)).toContainText(/\d pages are ready/);
+	await field(page).fill('blacksmith');
+	await expect(found(page)).toHaveCount(1);
+	await field(page).fill('"blacksmith"');
+	await expect(amount(page)).toHaveText(/^Nothing in your volumes fits/);
+	await field(page).fill('blacksmith');
+	await expect(found(page)).toHaveCount(1);
+	await theSwitch(page).click();
+	await expect(amount(page)).toHaveText(/^Nothing in your volumes fits/);
+});
+
+test('the words are searched where the model cannot be had, and it can be tried again', async ({
+	page,
+}) => {
+	await page.goto('/search');
+	await theSwitch(page).click();
+	await expect(byMeaning(page)).toContainText('Check that the computer is online');
+	await field(page).fill('Johansson smedja');
+	await expect(found(page)).toHaveCount(2);
+	await withSmallModel(page);
+	await byMeaning(page).getByRole('button', { name: 'Try again' }).click();
+	await expect(byMeaning(page)).toContainText(/\d pages are ready/);
+	await field(page).fill('blacksmith');
+	await expect(found(page)).toHaveCount(1);
 });

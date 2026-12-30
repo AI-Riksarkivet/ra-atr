@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Line } from './page.ts';
-import { linesThatFit, questionOf, Ranking, readyPage, type Fit } from './ranking.ts';
+import { linesThatFit, passagesOf, questionOf, Ranking, readyPage, type Fit } from './ranking.ts';
 
 const bbox = { x: 0, y: 0, w: 10, h: 10, confidence: 1 };
 const pageOf = (...texts: string[]) => {
@@ -76,5 +76,21 @@ describe('a page made ready', () => {
 		const { fits } = ask('stulen häst', [FLAT, pageOf(...texts)]);
 		expect(fits[0]!.lines).toContain(30);
 		expect(fits[0]!.lines).not.toContain(0);
+	});
+});
+
+describe('the passages of a page', () => {
+	it('have their own words and lines, with a word that is broken between two lines as one', () => {
+		const long = Array.from({ length: 9 }, (_, i) => `rad ${i} med några ord till och`);
+		const passages = passagesOf(pageOf(...long, 'han var i Lin-', 'köping'));
+		expect(passages.flatMap(({ lines }) => lines)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+		expect(passages[0]!.text).toMatch(/^rad 0 med några ord till och rad 1 /);
+		expect(passages.at(-1)!.text).toContain('Linköping');
+	});
+
+	it('are of one region each, and none of one without text', () => {
+		const page = pageOf('Två rum', 'en häst');
+		const groups = [{ lineIds: [1] }, { lineIds: [] }, { lineIds: [0] }] as never;
+		expect(passagesOf({ ...page, groups }).map(({ text }) => text)).toEqual(['en häst', 'Två rum']);
 	});
 });

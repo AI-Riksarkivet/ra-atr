@@ -7,6 +7,7 @@
 	import { numberOf } from '#lib/scans/pages.ts';
 	import MarkedText from '#lib/ui/MarkedText.svelte';
 	import type { Found, FoundPage } from './find.svelte.ts';
+	import { tip } from '#lib/ui/tips/index.ts';
 	import PageFace from '#lib/start/PageFace.svelte';
 	import VolumeCard from '#lib/start/VolumeCard.svelte';
 
@@ -57,7 +58,7 @@
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<ol class="flex flex-col gap-2" {onkeydown}>
 		{#each found.pages.slice(0, shown) as one (one.page.id)}
-			{const { page, volume, lines } = $derived(one)}
+			{const { page, volume, lines, isAbout } = $derived(one)}
 			<li class="min-w-0">
 				<button
 					type="button"
@@ -78,6 +79,13 @@
 							<span class="text-muted-foreground text-xs whitespace-nowrap tabular-nums"
 								>{t('page.number', { n: numberOf(page) })}</span
 							>
+							{#if isAbout}
+								<span
+									class="text-muted-foreground ml-auto text-xs whitespace-nowrap"
+									{...tip(t('search.meaning.found.what'))}
+									data-about>{t('search.meaning.found')}</span
+								>
+							{/if}
 						</span>
 						<span class="text-foreground min-w-0 text-sm leading-5">
 							{#each lines() as { id, text, ranges } (id)}

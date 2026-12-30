@@ -8,9 +8,11 @@
 	import { keyIn, SEARCH_ALL_KEYS, takesKeys } from '#lib/keys.ts';
 	import { library } from '#lib/library/library.svelte.ts';
 	import { amountFound, find } from '#lib/search/find.svelte.ts';
+	import ByMeaning from '#lib/search/ByMeaning.svelte';
 	import FindFilter from '#lib/search/FindFilter.svelte';
 	import FoundOnPage from '#lib/search/FoundOnPage.svelte';
 	import FoundPages from '#lib/search/FoundPages.svelte';
+	import { meaning } from '#lib/search/meaning.svelte.ts';
 	import { replace } from '#lib/search/replace.svelte.ts';
 	import ReplacePlaces from '#lib/search/ReplacePlaces.svelte';
 	import PageTitle from '#lib/shell/PageTitle.svelte';
@@ -72,6 +74,8 @@
 		const wait = find.query.trim() === '' || library.volumes.length === 0 ? 0 : PAUSE;
 		void find.within;
 		void find.only;
+		void meaning.isOn;
+		void meaning.rounds;
 		// While a word is replaced its places are looked for there, and here only what the filter can offer.
 		const work = volume ? () => find.prepare() : () => find.look();
 		const timer = setTimeout(() => void work(), wait);
@@ -129,6 +133,7 @@
 		</p>
 	</div>
 	{#if find.filterOpen}<FindFilter id={filterId} one={volume !== undefined} />{/if}
+	{#if !volume}<ByMeaning />{/if}
 	<div class="flex min-h-0 w-full flex-1">
 		{#if volume}
 			{#key volume.id}<ReplacePlaces {volume} />{/key}

@@ -50,6 +50,15 @@ export interface KeptText {
 	text: Content;
 }
 
+/** What a page is about, passage by passage, for the search by meaning. */
+export interface KeptMeaning {
+	volumeId: string;
+	pageNumber: number;
+	/** Of the page: a scan can have two. */
+	id: string;
+	passages: readonly { readonly text: string; readonly row: Int8Array<ArrayBuffer> }[];
+}
+
 /** The app is open in windows of different versions, whose shelves are not alike. */
 export interface Windows {
 	/** Others hold it as it was: this one waits until they are closed. */
@@ -59,7 +68,7 @@ export interface Windows {
 }
 
 const NAME = 'ra-atr';
-const VERSION = 3;
+const VERSION = 4;
 
 /**
  * The stores and their keys. Pictures have stores of their own, where each is written once: Safari drops the file
@@ -72,6 +81,8 @@ const STORES: Readonly<Record<string, IDBObjectStoreParameters>> = {
 	/** The files themselves, one of several pages by the first of them, and the small pictures of all scans. */
 	pictures: {},
 	thumbs: {},
+	/** What the search by meaning has made of the pages: it can be made again. */
+	meanings: { keyPath: ['volumeId', 'pageNumber', 'id'] },
 };
 
 const answer = <T>(request: IDBRequest<T>): Promise<T> =>
@@ -210,6 +221,14 @@ export class Shelf {
 	/** Keep a file that was opened, by the first of its scans. */
 	keepPicture(volumeId: string, number: number, picture: Blob): Promise<void> {
 		return this.#write(['pictures'], ([pictures]) => pictures.put(picture, [volumeId, number]));
+	}
+
+	meaning({ volumeId, pageNumber, id }: ImageDocument): Promise<KeptMeaning | undefined> {
+		return answer(this.#store('meanings').get([volumeId, pageNumber, id]));
+	}
+
+	keepMeaning(meaning: KeptMeaning): Promise<void> {
+		return this.#write(['meanings'], ([meanings]) => meanings.put(meaning));
 	}
 
 	keepThumb(volumeId: string, number: number, thumb: Blob): Promise<void> {

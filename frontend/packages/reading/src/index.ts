@@ -62,6 +62,15 @@ export {
 	type Vocabulary,
 	type Wanted,
 } from './tagger.ts';
+export {
+	AS_PASSAGE,
+	AS_QUESTION,
+	likeness,
+	MEANING_FILES,
+	MEANING_SIZE,
+	piecesOf,
+	rowOf,
+} from './meaning.ts';
 export { arrangementFor, isOpening, type Automatic, type Finding } from './finding.ts';
 export {
 	protocolReader,

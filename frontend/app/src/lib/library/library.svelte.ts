@@ -58,7 +58,14 @@ import { libraryId } from './library-id.ts';
 import { otherWindows, type News } from './other-windows.ts';
 import { partOf, sizeOf, THUMB_HEIGHT } from './pictures.ts';
 import { plain } from './plain.ts';
-import { Shelf, type KeptPage, type KeptScan, type KeptVolume, type Origin } from './shelf.ts';
+import {
+	Shelf,
+	type KeptMeaning,
+	type KeptPage,
+	type KeptScan,
+	type KeptVolume,
+	type Origin,
+} from './shelf.ts';
 import { isOn, versionOf } from './versions.ts';
 import type { SavedScan, SavedText, SavedVolume } from './volume-file.ts';
 import { volumeName } from './volume-name.ts';
@@ -667,6 +674,19 @@ class Library {
 	/** Another number each time that something else stands on the page. */
 	changesOf(page: ImageDocument): number {
 		return this.#changes.get(page) ?? 0;
+	}
+
+	/** What an earlier visit has made of the page for the search by meaning; none where nothing is kept. */
+	async meaningOf(page: ImageDocument): Promise<KeptMeaning['passages']> {
+		const kept = await this.#shelf?.meaning(page).catch(() => undefined);
+		return kept?.passages ?? [];
+	}
+
+	/** It can be made again: where the browser does not take it, nothing is lost, and nothing is said. */
+	keepMeaning(page: ImageDocument, passages: KeptMeaning['passages']): void {
+		const { id, volumeId, pageNumber } = page;
+		if (this.page(id) !== page) return;
+		void this.#shelf?.keepMeaning({ volumeId, pageNumber, id, passages }).catch(() => undefined);
 	}
 
 	/** The page is about to be read: what stands on it is what is kept, until its new text is whole. */

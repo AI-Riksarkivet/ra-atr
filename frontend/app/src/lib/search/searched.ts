@@ -106,3 +106,22 @@ export function firstLines(part: Part, only: Only, many: number): FoundLine[] {
 	const written = part.lines.filter(({ text }) => text.trim() !== '');
 	return written.slice(0, many).map(({ id, text }) => ({ id, text, ranges: [], places: [] }));
 }
+
+/** A passage that is about what was asked: its lines, with the words marked that were found in them, and all of it. */
+export function passageOn(
+	{ groups, lines }: Part,
+	ids: readonly number[],
+	marked: readonly FoundLine[],
+): { lines: () => FoundLine[]; finds: () => Find[] } {
+	const byId = new Map(marked.map((line) => [line.id, line]));
+	const own = lines.filter(({ id, text }) => ids.includes(id) && text.trim() !== '');
+	const group = groups.find(({ lineIds }) => lineIds.includes(own[0]?.id ?? NaN))?.id ?? '';
+	return {
+		lines: () => own.map(({ id, text }) => byId.get(id) ?? { id, text, ranges: [], places: [] }),
+		finds: () =>
+			own.map((line) => {
+				const range: Range = [0, line.text.length];
+				return { group, line: line.id, range, words: wordsWithin(line, range) };
+			}),
+	};
+}

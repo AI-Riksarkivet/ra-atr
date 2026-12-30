@@ -1,0 +1,124 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Row } from '../../worker-meaning.ts';
+
+const page = (id: string, ...texts: string[]) => ({
+	id,
+	lines: texts.map((text, i) => ({ id: i, text, bbox: { x: 0, y: 0, w: 1, h: 1 } })),
+	groups: texts.map((_, i) => ({
+		id: `${i}`,
+		lineIds: [i],
+		blockClass: i === 0 ? 'text' : 'marginalia',
+	})),
+});
+const volume = {
+	id: 'v',
+	pages: [
+		page('rent', 'två rum mot hyra'),
+		page('horse', 'om en sak', 'en gammal märr'),
+		page('mill', 'vid kvarnen'),
+		page('church', 'i kyrkan'),
+	],
+};
+/** In both of its pages stands the same word. */
+const small = {
+	id: 'small',
+	pages: [page('flat', 'två rum mot hyra'), page('mare', 'hyra', 'en gammal märr')],
+};
+const volumes = [volume, small];
+vi.mock('#lib/library/library.svelte.ts', () => ({
+	titleOf: () => 'Volume',
+	library: {
+		volumes,
+		volume: (id: string) => volumes.find((one) => one.id === id),
+		changesOf: () => 0,
+		meaningOf: async () => [],
+		keepMeaning: () => {},
+	},
+}));
+/** Points one way for what is about a horse, and another for all else. */
+const rowFor = (text: string): Row =>
+	Int8Array.from({ length: 384 }, (_, i) => (i === (/häst|märr/.test(text) ? 0 : 1) ? 127 : 0));
+let question: Promise<Row | 'broken'>;
+let questions = 0;
+vi.mock('./meanings.ts', () => ({
+	meanings: {
+		of: async (text: string) => {
+			if (!text.startsWith('query: ')) return rowFor(text);
+			questions++;
+			return question;
+		},
+		stop: () => {},
+	},
+}));
+
+const { find } = await import('./find.svelte.ts');
+const { meaning } = await import('./meaning.svelte.ts');
+const { EVERYTHING } = await import('./searched.ts');
+const names = () => find.found?.pages.map(({ page, isAbout }) => [page.id, isAbout ?? false]);
+
+beforeEach(async () => {
+	meaning.isOn = true;
+	find.only = EVERYTHING;
+	find.within = 'v';
+	find.query = '';
+	await find.look();
+	await vi.waitFor(() => expect(meaning.isBusy).toBe(false));
+});
+
+describe('the search by words and by meaning', () => {
+	it('has the words at once where the model is still on its way, and both once it is there', async () => {
+		const { promise, resolve } = Promise.withResolvers<Row>();
+		question = promise;
+		find.query = 'hyra till häst';
+		const looked = find.look();
+		await vi.waitFor(() => expect(find.found?.query).toBe('hyra till häst'));
+		expect(names()).toEqual([['rent', false]]);
+		resolve(rowFor('häst'));
+		await looked;
+		expect(names()).toEqual([
+			['rent', false],
+			['horse', true],
+		]);
+	});
+
+	it('shows of a page the passage that is about it, and says that it is there for that', async () => {
+		question = Promise.resolve(rowFor('häst'));
+		find.query = 'häst';
+		await find.look();
+		expect(names()).toEqual([['horse', true]]);
+		const [found] = find.found!.pages;
+		expect(found!.lines().map(({ text }) => text)).toEqual(['en gammal märr']);
+		expect(found!.finds()).toMatchObject([{ group: '1', line: 1 }]);
+	});
+
+	it('has a page for its meaning also where the only word it shares is on every page', async () => {
+		question = Promise.resolve(rowFor('häst'));
+		find.within = 'small';
+		await find.look();
+		await vi.waitFor(() => expect(meaning.progress?.total).toBe(2));
+		find.query = 'hyra till häst';
+		await find.look();
+		expect(names()).toEqual([['mare', true]]);
+	});
+
+	it('looks only at what the filter leaves', async () => {
+		question = Promise.resolve(rowFor('häst'));
+		find.query = 'häst';
+		find.only = { ...EVERYTHING, kinds: ['text'] };
+		await find.look();
+		expect(names()).toEqual([]);
+	});
+
+	it('is one of words where the signs for just what is meant are typed, and where the model fails', async () => {
+		const before = questions;
+		find.query = '"häst"';
+		await find.look();
+		expect(names()).toEqual([]);
+		expect(questions).toBe(before);
+		question = Promise.resolve('broken');
+		find.query = 'hyra åt häst';
+		await find.look();
+		expect(names()).toEqual([['rent', false]]);
+		expect(meaning.failure).toBe('broken');
+	});
+});

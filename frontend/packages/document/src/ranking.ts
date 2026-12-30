@@ -45,26 +45,30 @@ export interface ReadyPage {
 	readonly passages: readonly Passage[];
 }
 
-export function readyPage({ lines, groups }: Pick<Page, 'lines' | 'groups'>): ReadyPage {
+/** A stretch of a page's text that is searched as one: some sixty words of one region, in whole lines. */
+export interface PassageText {
+	/** Its lines, by their ids. */
+	readonly lines: readonly number[];
+	readonly text: string;
+}
+
+/** The text of a page in passages, in its order. A word that is broken between two lines is one word in them. */
+export function passagesOf({ lines, groups }: Pick<Page, 'lines' | 'groups'>): PassageText[] {
 	const byId = new Map(lines.map((line) => [line.id, line]));
-	const passages: Passage[] = [];
-	let text = '';
+	const passages: PassageText[] = [];
 	for (const group of groups) {
 		const own = group.lineIds.flatMap((id) => byId.get(id) ?? []);
-		// A word that is broken between two lines is one word in the run of them.
-		const { text: run, stretches } = runOf(own.map(({ text }) => text));
+		const { stretches } = runOf(own.map(({ text }) => text));
+		// The run has small letters, and here the text's own are wanted.
+		let run = '';
+		for (const { at, line, from, length } of stretches)
+			run = run.padEnd(at) + own[line]!.text.slice(from, from + length);
 		let [from, words, begun] = [0, 0, 0];
 		const close = (to: number, last: number): void => {
-			const inIt = evened(run.slice(from, to));
-			if (inIt.length > 0) {
-				const length = inIt.reduce((sum, word) => sum + partsIn(word), 0);
-				passages.push({
-					lines: own.slice(begun, last).map(({ id }) => id),
-					from: text.length,
-					length,
-				});
-				text += ` ${inIt.join(' ')} \n`;
-			}
+			passages.push({
+				lines: own.slice(begun, last).map(({ id }) => id),
+				text: run.slice(from, to).trimEnd(),
+			});
 			[from, words, begun] = [to, 0, last];
 		};
 		for (const [i, { at, line, length }] of stretches.entries()) {
@@ -72,9 +76,22 @@ export function readyPage({ lines, groups }: Pick<Page, 'lines' | 'groups'>): Re
 			const next = stretches[i + 1];
 			if (!next) close(run.length, own.length);
 			// Not in the middle of a word that goes on in the next line.
-			else if (words >= PASSAGE && next.line !== line && run[next.at - 1] === ' ')
+			else if (words >= PASSAGE && next.line !== line && next.at > at + length)
 				close(next.at, next.line);
 		}
+	}
+	return passages;
+}
+
+export function readyPage(page: Pick<Page, 'lines' | 'groups'>): ReadyPage {
+	const passages: Passage[] = [];
+	let text = '';
+	for (const { lines, text: run } of passagesOf(page)) {
+		const inIt = evened(run);
+		if (inIt.length === 0) continue;
+		const length = inIt.reduce((sum, word) => sum + partsIn(word), 0);
+		passages.push({ lines, from: text.length, length });
+		text += ` ${inIt.join(' ')} \n`;
 	}
 	return { text, passages };
 }

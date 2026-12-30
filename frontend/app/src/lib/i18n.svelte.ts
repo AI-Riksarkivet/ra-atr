@@ -2306,6 +2306,35 @@ const translations = {
 		en: 'Only pages that have been read can be searched.',
 		sv: 'Bara sidor som har lästs går att söka i.',
 	},
+	'search.meaning': { en: 'Search by meaning', sv: 'Sök på betydelse' },
+	'search.meaning.how': {
+		en: 'Also finds pages that say it in other words.',
+		sv: 'Hittar även sidor som säger det med andra ord.',
+	},
+	'search.meaning.fetch': {
+		en: 'A small model on this computer goes through your pages once. It is downloaded the first time: {size}.',
+		sv: 'En liten modell på den här datorn går igenom dina sidor en gång. Den laddas ner första gången: {size}.',
+	},
+	'search.meaning.fetching': {
+		en: 'Downloading the model: {n} %',
+		sv: 'Laddar ner modellen: {n} %',
+	},
+	'search.meaning.some': {
+		en: '{n} of {total} pages are ready',
+		sv: '{n} av {total} sidor är klara',
+	},
+	'search.meaning.meanwhile': {
+		en: 'The rest are searched by their words.',
+		sv: 'Resten söks på sina ord.',
+	},
+	'search.meaning.all.one': { en: '{n} page is ready', sv: '{n} sida är klar' },
+	'search.meaning.all.many': { en: '{n} pages are ready', sv: '{n} sidor är klara' },
+	'search.meaning.goOn': { en: 'Go on', sv: 'Fortsätt' },
+	'search.meaning.found': { en: 'by meaning', sv: 'på betydelse' },
+	'search.meaning.found.what': {
+		en: 'The passage is about what you asked for, and may say it in other words',
+		sv: 'Stycket handlar om det du frågade efter, men kan säga det med andra ord',
+	},
 	'search.all.more': { en: 'Show {n} more', sv: 'Visa {n} till' },
 	'search.similar': { en: 'Look for similar words too', sv: 'Sök även efter liknande ord' },
 	'search.similar.what': {

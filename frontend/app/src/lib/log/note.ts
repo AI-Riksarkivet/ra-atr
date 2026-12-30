@@ -24,6 +24,7 @@ export type Name =
 	| 'page.words'
 	| 'scan.look'
 	| 'page.tags'
+	| 'search.meaning'
 	| 'shelf.keep'
 	| 'shelf.read'
 	| 'volume.export'

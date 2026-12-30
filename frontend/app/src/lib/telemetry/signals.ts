@@ -63,6 +63,7 @@ const WORK: Readonly<Partial<Record<Name, (facts: Facts) => string>>> = {
 	'files.open': () => 'open files',
 	'page.read': ({ of }) => `read ${of}`,
 	'page.tags': () => 'suggest tags',
+	'search.meaning': () => 'prepare search by meaning',
 	'volume.export': () => 'export pages',
 	'volume.replace': () => 'replace words',
 	'volume.save': () => 'save volume',

@@ -8,6 +8,7 @@ import {
 	Ranking,
 	readyPage,
 	type Find as Place,
+	type Fit,
 	type FoundLine,
 	type ReadyPage,
 } from '@ra-atr/document';
@@ -15,6 +16,9 @@ import { amountOf } from '#lib/amounts.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { library, titleOf, type Volume } from '#lib/library/library.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
+import type { Row } from '../../worker-meaning.ts';
+import { aboutIt, merged, type Alike } from './by-meaning.ts';
+import { meaning } from './meaning.svelte.ts';
 import {
 	countOf,
 	EVERYTHING,
@@ -22,10 +26,12 @@ import {
 	firstLines,
 	isNarrow,
 	partOf,
+	passageOn,
 	type Only,
 	type Part,
 	type Tally,
 } from './searched.ts';
+import { inTurns } from './turns.ts';
 
 /** A page that fits, and what of it. */
 export interface FoundPage {
@@ -39,6 +45,8 @@ export interface FoundPage {
 	finds: () => readonly Place[];
 	/** For the search on the page itself, which goes on from here. */
 	words: string;
+	/** It is there for what it is about, and may have none of the words. */
+	isAbout?: boolean;
 }
 
 export interface Found {
@@ -52,8 +60,6 @@ export interface Found {
 
 /** With one of these a person says just what they want: only that spelling, one of several, similar words too. */
 const EXACT = /["“”„«»|~]/;
-/** The window stands still for no longer than this at a time, in milliseconds. */
-const HOLD = 12;
 /** So many lines of a page are shown. */
 const LINES = 3;
 /** So many words are looked for on the page that is opened. */
@@ -62,11 +68,8 @@ const WORDS = 6;
 /** A person who waits for so long is told what for, in milliseconds. */
 const LONG = 400;
 
-/** Lets the window do what waits. */
-const rest = (): Promise<void> =>
-	'scheduler' in globalThis && 'yield' in scheduler
-		? scheduler.yield()
-		: new Promise((done) => setTimeout(done));
+const pause = (ms: number): Promise<undefined> =>
+	new Promise((done) => setTimeout(done, ms, undefined));
 
 interface Readied {
 	/** The count of the page's changes at that time. */
@@ -190,12 +193,9 @@ class Find {
 	/** Says after each piece of work whether the one that began it is still wanted, once the window had its turn. */
 	#turns(): () => Promise<boolean> {
 		const mine = ++this.#last;
-		let since = performance.now();
+		const turn = inTurns();
 		return async () => {
-			if (performance.now() - since > HOLD) {
-				await rest();
-				since = performance.now();
-			}
+			await turn();
 			return mine === this.#last;
 		};
 	}
@@ -218,6 +218,7 @@ class Find {
 
 	/** Looks for what is typed. A search that is under way gives way to it. */
 	async look(): Promise<void> {
+		void meaning.makeReady(this.#among.flatMap(({ pages }) => pages));
 		const query = this.query.trim();
 		if (query === '' && !isNarrow(this.only)) {
 			this.found = null;
@@ -226,8 +227,18 @@ class Find {
 		}
 		const goesOn = this.#turns();
 		const wait = setTimeout(() => (this.isLong = true), LONG);
-		const found = await this.#search(query, goesOn);
+		const isByMeaning = query !== '' && !EXACT.test(query) && meaning.isOn;
+		const asked = isByMeaning ? meaning.ask(query) : null;
+		// The model may have to come into memory first: until then the words are searched alone.
+		const soon = asked && (await Promise.race([asked, pause(LONG)]));
+		if (await goesOn()) await this.#show(query, soon || null, goesOn);
 		clearTimeout(wait);
+		const late = soon === undefined ? await asked : null;
+		if (late && (await goesOn())) await this.#show(query, late, goesOn);
+	}
+
+	async #show(query: string, row: Row | null, goesOn: () => Promise<boolean>): Promise<void> {
+		const found = await this.#search(query, row, goesOn);
 		// Where another has taken its place, that one says how it goes.
 		if (!found) return;
 		this.isLong = false;
@@ -236,8 +247,12 @@ class Find {
 		this.found = found;
 	}
 
-	/** Null where it is wanted no longer. */
-	async #search(query: string, goesOn: () => Promise<boolean>): Promise<Found | null> {
+	/** `row`: what the question is about, where that is searched too. Null where it is wanted no longer. */
+	async #search(
+		query: string,
+		row: Row | null,
+		goesOn: () => Promise<boolean>,
+	): Promise<Found | null> {
 		const isExact = EXACT.test(query);
 		const question = questionOf(query);
 		const ranking = new Ranking(question);
@@ -273,10 +288,31 @@ class Find {
 			}
 		else {
 			const telling = ranking.telling(question);
-			for (const { page: at, lines: ids } of ranking.fits()) {
+			// Those with a word that tells something: the others are not there for their words.
+			const worded: Fit[] = [];
+			const marked = new Map<number, FoundLine[]>();
+			for (const fit of ranking.fits()) {
+				const best = linesThatFit(searched[fit.page].part, fit.lines, telling);
+				if (best.length > 0) worded.push(fit);
+				marked.set(fit.page, best);
+				if (!(await goesOn())) return null;
+			}
+			const alike: Alike[] = [];
+			if (row)
+				for (const [at, { page, part }] of searched.entries()) {
+					const best = meaning.mostAlike(row, page, part);
+					if (best) alike.push({ page: at, ...best });
+					if (!(await goesOn())) return null;
+				}
+			for (const { page: at, lines: ids, isAbout } of merged(worded, aboutIt(alike))) {
 				const { page, volume, part } = searched[at];
-				const best = linesThatFit(part, ids, telling);
-				if (best.length > 0) {
+				if (isAbout) {
+					const best = linesThatFit(part, ids, telling);
+					const inIt = passageOn(part, ids, best);
+					const lines = () => inIt.lines().slice(0, LINES);
+					pages.push({ page, volume, part, lines, finds: inIt.finds, words: '', isAbout });
+				} else {
+					const best = marked.get(at)!;
 					const lines = () => {
 						// What else of it stands on the page.
 						const others = part.lines.flatMap(({ id }) => (ids.includes(id) ? [] : id));

@@ -89,10 +89,12 @@ export {
 } from './tags.ts';
 export {
 	linesThatFit,
+	passagesOf,
 	questionOf,
 	Ranking,
 	readyPage,
 	type Fit,
+	type PassageText,
 	type Question,
 	type ReadyPage,
 } from './ranking.ts';
