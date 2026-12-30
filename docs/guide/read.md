@@ -79,6 +79,11 @@ window of its own there: press the button with the model's name, and then the on
 Every page is kept as soon as it is read. If you close the window before all are done, ra-atr asks first, and the next
 time **Read 312 pages** goes on with the rest. It also asks while it copies pictures that you have opened, or writes a file.
 
+If the reading ends before it is done, because the window was closed or the computer stopped, ra-atr says so the next time
+you open it: how many pages are still to be read, and in which volume. **Go on** reads those pages and no others, also where
+you had selected only some. Close the notice if you do not want them read: it does not come back. A reading that you end
+with **Stop** is not offered again.
+
 ### When a server does not answer
 
 If the server stops answering, ra-atr waits and asks it again by itself: after five seconds, then less and less often, but

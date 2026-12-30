@@ -1,7 +1,8 @@
 <script lang="ts">
 	// Says that a reading has come to its end. Whoever has the page before them sees its text, and a screen reader says
 	// how much of it there is; they hear of the text that was there before, which they can compare it with. Whoever is
-	// elsewhere meanwhile gets a notice, with the way there, and in another window one of the computer's.
+	// elsewhere meanwhile gets a notice, with the way there, and in another window one of the computer's. A reading that
+	// ended with an earlier visit is offered to go on.
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -20,6 +21,7 @@
 	import { tellChange } from '#lib/workspace/change-notice.svelte.ts';
 	import { comparing } from '#lib/workspace/comparing.svelte.ts';
 	import { bell } from './bell.svelte.ts';
+	import { keepOwed, tellBrokenOff } from './broken-off.ts';
 	import { endingOf } from './ending.ts';
 	import { engineDialog } from './engine-dialog.svelte.ts';
 	import { volumeActions } from './volume-actions.svelte.ts';
@@ -136,6 +138,11 @@
 			cancel: show && compare,
 		});
 	}
+
+	$effect(() => keepOwed(reading.owed));
+	$effect(() => {
+		if (library.restored) untrack(() => void tellBrokenOff());
+	});
 
 	let wasBusy = false;
 	$effect(() => {

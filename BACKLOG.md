@@ -22,6 +22,8 @@ As of 30 December 2026.
 
 **Finished lately** (26 to 30 December):
 
+- A reading that ended because ra-atr was closed or crashed is offered to go on the next time (RA-167): it says how many
+  pages are still to be read, and one press reads those.
 - A word that the search finds is replaced in the whole volume (RA-128), such as a name that the model misread on many
   pages. Each place is shown first in the handwriting, with its line and, if asked for, its page. A person picks all or
   some of them, and one Undo takes all of it back. It goes by the filter that the word was searched with, such as
@@ -123,9 +125,8 @@ As of 30 December 2026.
 
 Why, and when each is done, stands under [Later](#later).
 
-1. **RA-167:** go on with a reading that was broken off.
-2. **RA-427:** see what else a word may be.
-3. **RA-150:** get the desktop app without building it. Waits for [D-8](#decisions).
+1. **RA-427:** see what else a word may be.
+2. **RA-150:** get the desktop app without building it. Waits for [D-8](#decisions).
 
 ## Not planned
 
@@ -209,7 +210,6 @@ None of these has been begun.
 | RA-424 | Add pages from the volume itself | Who opened ten pages of 638 has to open the same volume once more for others, and nothing in its menu says so | The volume's menu has **Add pages**, which shows the pages that are not open yet |
 | RA-425 | Say what becomes of an opening before it is opened | Five chosen scans become ten pages where each shows two, and the button says five | It is clear before or right after opening that a scan was cut in two |
 | RA-127 | See what ra-atr keeps on the computer, and remove it all | Volumes and models stay there until somebody removes them one by one, also on a computer that others use. A model alone takes 1.4 GB or more | The settings name every volume and model with the space it takes, and one button leaves nothing behind |
-| RA-167 | Go on with a reading that was broken off | A reading of many pages ends when ra-atr is closed or crashes. Opened again, it does not say so, nor which pages had been picked | It says which pages were still to be read, and one press goes on with them |
 | RA-165 | Go on with a model's download that was cut off | A file that has not come whole begins anew, and the largest has 880 MB. On a slow connection that can take many tries | What has come of a file is kept, and only the rest of it is fetched |
 | RA-180 | Say what the pictures of a folder are, in a file beside them | Whoever has scans often has a list of them, with titles, dates and reference codes. It stays outside the app today, and so do these words in every file that is exported | A CSV or JSON file in the folder gives each picture its title, date and reference code. The app shows them, and writes them into ALTO, PAGE XML and TEI |
 | RA-155 | Open a volume from Transkribus without unpacking it | What comes from there as a ZIP file has to be unpacked first | A ZIP file opens as the folder would that it holds, pictures with their transcriptions |

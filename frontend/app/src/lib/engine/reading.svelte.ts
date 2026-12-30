@@ -97,6 +97,12 @@ interface Course {
 
 const isSame = (one: Wish) => (other: Wish) => one.course === other.course;
 
+/** A page that is still to be read. `picked`: also if it is a cover, or has been read before. */
+export interface Owed {
+	page: ImageDocument;
+	picked: boolean;
+}
+
 /** Why a page that had text already has it still, after it was to be read again. */
 export interface Setback {
 	/** `nothing`: no text was found this time; `corrected`: the person has worked on it since it was asked for. */
@@ -429,6 +435,15 @@ class Reading {
 	readSmaller(page: ImageDocument, read: PageRead): void {
 		const rect = read.whole ? undefined : read.rect;
 		this.#ask([wishFor(page, { rect, tooLarge: read }), ...this.#waiting]);
+	}
+
+	/** The whole pages that are still to be read, or that a failure of the engine left undone. */
+	get owed(): Owed[] {
+		const wishes = this.busy ? [...this.#now, ...this.#waiting] : this.#left.wishes;
+		return wishes.flatMap((wish) => {
+			const due = wish.rect || wish.tooLarge ? null : dueNow(wish);
+			return due ? { page: due.page, picked: !due.unlessCover } : [];
+		});
 	}
 
 	/** Try the engine that has failed once more, and go on with what that left undone. False where it is nothing. */

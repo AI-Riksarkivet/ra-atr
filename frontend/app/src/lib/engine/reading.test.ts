@@ -329,6 +329,42 @@ describe('an engine that breaks down over a page', () => {
 	});
 });
 
+describe('what is still to be read', () => {
+	const owed = () => reading.owed.map(({ page, picked }) => [page.id, picked]);
+
+	it('is each whole page that is read or waits, and nothing once they are done', async () => {
+		const { promise, resolve } = Promise.withResolvers<boolean>();
+		vi.spyOn(engine, 'ready').mockReturnValueOnce(promise as never);
+		reading.readPages(pages.slice(0, 2));
+		reading.readPages(pages.slice(2, 3), true);
+		reading.readRegion(pages[3], { x: 0, y: 0, w: 100, h: 100 });
+		expect(owed()).toEqual([
+			['R1/1', false],
+			['R1/2', false],
+			['R1/3', true],
+		]);
+		resolve(true);
+		await vi.waitUntil(() => !reading.busy);
+		expect(owed()).toEqual([]);
+	});
+
+	it('is nothing where the person has stopped it', () => {
+		reading.readPages(pages);
+		expect(owed()).toHaveLength(4);
+		reading.stop();
+		expect(owed()).toEqual([]);
+	});
+
+	it('is what a failure of the engine left undone', async () => {
+		engine.can = 0;
+		await read(pages.slice(0, 2));
+		expect(owed()).toEqual([
+			['R1/1', false],
+			['R1/2', false],
+		]);
+	});
+});
+
 describe('what is noted of a reading', () => {
 	const facts = { engine: 'Swemotron-HTR', on: 'card' };
 

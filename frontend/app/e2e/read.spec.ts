@@ -173,3 +173,27 @@ test('a reading that is stopped keeps what has come so far', async ({ page, serv
 	await page.reload();
 	await expect(lines(page).filter({ hasText: 'Stockholm' })).toHaveCount(1);
 });
+
+test('a reading that ended with its window is offered to go on', async ({ page, server }) => {
+	server.pause = 400;
+	await openFiles(page, scan('letter-1882'), scan('moving-certificate-1773'));
+	await connect(page, server);
+	await page.getByRole('button', { name: 'Read all 2 pages' }).click();
+	await expect.poll(() => server.asked.length).toBeGreaterThan(0);
+	page.on('dialog', (dialog) => dialog.accept());
+	await page.reload();
+
+	const offer = page.getByText('2 pages are still to be read.');
+	await expect(offer).toBeVisible();
+	server.pause = 0;
+	server.asked.length = 0;
+	await page.getByRole('button', { name: 'Go on' }).click();
+	await expect(offer).toBeHidden();
+	await expect(page.getByRole('link', { name: /^Page \d Read/ })).toHaveCount(2);
+	expect(server.asked).toHaveLength(2);
+
+	// Nobody is asked about what is done.
+	await page.reload();
+	await expect(page.getByRole('link', { name: /^Page \d Read/ })).toHaveCount(2);
+	await expect(page.getByText('A reading was broken off')).toHaveCount(0);
+});
