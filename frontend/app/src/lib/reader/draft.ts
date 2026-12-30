@@ -18,6 +18,13 @@ import { LEAST, type Choice as RunnerUp } from './others';
 import { RepetitionStop, type Marks } from './repetition-stop';
 import { EOS, applyRule, argmax, penalised, type Rule } from './runner';
 
+/**
+ * ra-atr: on so many tokens in a row the model gave its own choices less than this on average (a log-probability): it
+ * writes with nothing to go by. No written page that was measured went that low; on an empty one it wrote until the
+ * limit.
+ */
+const UNSURE = { tokens: 256, logProb: -1 };
+
 /** The draft's mask token (dflash_config.mask_token_id). */
 export const MASK_TOKEN = 3;
 /** Candidates a draft position keeps (dflash_config.selector_top_k). */
@@ -92,6 +99,8 @@ export class Chooser {
 	#cells = 0;
 	/** ra-atr: how many tables had to be closed in a row that went on and on. */
 	#closed = 0;
+	/** ra-atr: of the last `UNSURE.tokens` tokens together. */
+	#lately = 0;
 	/** ra-atr: the model has lost its place, and the answer is ended before its end. */
 	isLost = false;
 
@@ -181,6 +190,10 @@ export class Chooser {
 			this.isLost = this.asTable || this.#closed++ > 0;
 			if (this.isLost) return { given: EOS };
 		}
+		if (this.#lately < UNSURE.tokens * UNSURE.logProb && this.#generated >= UNSURE.tokens) {
+			this.isLost = true;
+			return { given: EOS };
+		}
 		return {
 			banned: this.#banned(this.#table === 'rows' ? tableNgram : noRepeatNgram),
 			among: this.#stop?.due(this.ids) || isEndless ? this.#stop?.marks.corners : undefined,
@@ -223,6 +236,7 @@ export class Chooser {
 	keep(token: number): boolean {
 		this.#push(token);
 		this.logProbs.push(this.#logProb);
+		this.#lately += this.#logProb - (this.logProbs.at(-1 - UNSURE.tokens) ?? 0);
 		this.#logProb = 0;
 		this.#generated++;
 		return (token === EOS && !this.ignoreEos) || this.#generated >= this.maxNewTokens;

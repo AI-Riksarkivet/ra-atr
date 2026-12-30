@@ -16,6 +16,15 @@ describe('the end of a reading', () => {
 		});
 	});
 
+	it('says how many lines were left out as guesses, of all pages together', () => {
+		expect(endingOf([page({ guesses: 1 })]).description).toMatch(/^1 line was left out/);
+		expect(endingOf([page({ guesses: 2 }), page(), page({ guesses: 3 })])).toMatchObject({
+			kind: 'success',
+			description: '5 lines were left out: the model had only guessed them',
+		});
+		expect(endingOf([page({ guesses: 0 })]).description).toBeUndefined();
+	});
+
 	it('says why pages could not be read, where that is one reason for all of them', () => {
 		const failed = page({ result: 'failed', why: 'Internal Server Error' });
 		expect(endingOf([failed])).toEqual({

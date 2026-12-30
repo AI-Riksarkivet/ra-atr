@@ -1,6 +1,6 @@
 <script lang="ts">
-	// What a volume's menu opens: its new name, the pages to add, the transcriptions to import, how much of what was read is wrong, its
-	// export, and whether to remove it with what was read.
+	// What a volume's menu opens: its new name, the pages to add, the transcriptions to import, how much of what was read is
+	// wrong, its export, and whether to remove it with what was read.
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { AlertDialog } from '@ui-kit/core/alert-dialog';

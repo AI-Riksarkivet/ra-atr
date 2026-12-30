@@ -51,13 +51,31 @@ import { engine } from './engine.svelte.ts';
 import { failureOf, type Failure } from './failure.ts';
 import { isLeft, outcomeOf, type Outcome } from './outcome.svelte.ts';
 import { notePace } from './pace.ts';
-import { failedRead, failureOn, standingOf } from './page-status.ts';
+import { failedRead, failureOn, guessesOf, standingOf } from './page-status.ts';
 import { givingWay, makeRoom } from './regions.ts';
 import { watchScreen } from './standstill.ts';
 import { leftInWords, timeLeft } from './time-left.ts';
 
 type Lost = ReturnType<typeof lostWords>;
 const textsOf = (lines: readonly Line[]): string[] => lines.map(({ text }) => text);
+
+/**
+ * What the page reader only guessed is no text: it is left out, and an empty page stays empty. How many lines that was. `from`: the first line
+ * that is new; what a person has worked on meanwhile stays.
+ */
+function dropGuesses(page: ImageDocument, from: number): number {
+	const came = page.lines.filter((line) => line.id >= from && !isWorkedOn(line));
+	const guesses = new Set(guessesOf(came).map(({ id }) => id));
+	if (guesses.size === 0) return 0;
+	for (const group of page.groups) group.lineIds = group.lineIds.filter((id) => !guesses.has(id));
+	page.lines = page.lines.filter(({ id }) => !guesses.has(id));
+	removeGroups(
+		page,
+		page.groups.filter(({ lineIds }) => lineIds.length === 0).map(({ id }) => id),
+	);
+	page.nothingFound = page.groups.length === 0 || undefined;
+	return guesses.size;
+}
 
 export type PageStatus = Outcome | 'waiting' | 'reading';
 
@@ -177,6 +195,7 @@ class Reading {
 	/** By page, until it is read again: its former text, where the last reading took the place of that and it is kept. */
 	readonly #formers = new OfPages<TextVersion>();
 	readonly #lost = new OfPages<Lost>();
+	readonly #guesses = new OfPages<{ lines: number }>();
 	/** By page: the region of it that was read last, where that was not the page, or the line of which it is the box. */
 	readonly #regions = new WeakMap<ImageDocument, Pick<Wish, 'line' | 'asTable'> & { rect: Rect }>();
 	/** What the engine broke down over, one after another, and what it was about to read when it failed. */
@@ -328,6 +347,11 @@ class Reading {
 	/** How many words of the lines there were are missing in the table that the page's last reading made of them. */
 	lostIn(page: ImageDocument): Lost | undefined {
 		return this.#lost.get(page);
+	}
+
+	/** How many lines of the page's last reading were left out, since the model had only guessed them. */
+	guessesIn(page: ImageDocument): number {
+		return this.#guesses.get(page)?.lines ?? 0;
 	}
 
 	/**
@@ -731,6 +755,7 @@ class Reading {
 		this.#setbacks.delete(page);
 		this.#formers.delete(page);
 		this.#lost.delete(page);
+		this.#guesses.delete(page);
 		const corrected = correctedOn(page, wish);
 		if (corrected > wish.corrected) {
 			this.#setbacks.set(page, { why: 'corrected' });
@@ -772,6 +797,7 @@ class Reading {
 				(correctedOn(former, wish) > corrected ? ({ why: 'corrected' } as const) : null));
 		if (setback) {
 			putBack(page, former);
+			this.#guesses.delete(page);
 			this.#setbacks.set(page, setback);
 		} else nameNotes(page, former, lineCounter);
 		const [isBack, isWhole] = [!!setback, !rect];
@@ -837,6 +863,9 @@ class Reading {
 			else if (tooLarge) await engine.blocks.readScaledDown(page.id, tooLarge, signal);
 			else if (rect) await engine.blocks.readRegion(page.id, rect, signal, asTable);
 			else await engine.blocks.readDocument(page.id, signal);
+			// Of a part that a person had read they get all there is.
+			if (!rect && engine.gives === 'blocks' && !engine.served && !signal.aborted)
+				this.#guesses.set(page, { lines: dropGuesses(page, lineCounter) });
 			if (page.imageError) page.failure ??= { detail: page.imageError };
 		} catch (thrown) {
 			error = thrown;

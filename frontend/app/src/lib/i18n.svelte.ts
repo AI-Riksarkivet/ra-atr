@@ -1868,6 +1868,18 @@ const translations = {
 		en: 'It is left out when the volume is read. You can still read it by itself.',
 		sv: 'Den hoppas över när volymen läses. Det går ändå att läsa den för sig.',
 	},
+	'guesses.one': {
+		en: '1 line was left out: the model had only guessed it',
+		sv: '1 rad utelämnades: modellen hade bara gissat den',
+	},
+	'guesses.many': {
+		en: '{n} lines were left out: the model had only guessed them',
+		sv: '{n} rader utelämnades: modellen hade bara gissat dem',
+	},
+	'guesses.about': {
+		en: 'That is common on an empty page or form. If there is writing there, draw a frame round it (R).',
+		sv: 'Det är vanligt på en tom sida eller blankett. Om det finns skrift där, rita en ram runt den (R).',
+	},
 	'text.nothing': { en: 'No text was found', sv: 'Ingen text hittades' },
 	'text.nothing.how': {
 		en: 'If there is writing on the page, draw a frame round it (R), or let another model read it.',

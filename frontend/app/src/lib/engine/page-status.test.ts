@@ -4,6 +4,7 @@ import type { ImageDocument, PageRead } from '#lib/types.ts';
 import {
 	canBeChecked,
 	foundNothing,
+	guessesOf,
 	isAsReadBy,
 	isChecked,
 	resultOf,
@@ -120,5 +121,25 @@ describe('a page that a model would only say the same of again', () => {
 		// What was corrected before it was saved does not say so in every file.
 		expect(isAsRead({ ...by(model), made: { at: 1, file: '0001.xml' } })).toBe(false);
 		expect(isAsRead({ ...by(model), made: { at: 1 } })).toBe(true);
+	});
+});
+
+describe('What the page reader only guessed', () => {
+	const guessed = (...of: [text: string, confidence: number][]) =>
+		guessesOf(of.map(([text, confidence]) => ({ text, confidence }))).map(({ text }) => text);
+
+	it('is what it hardly believes in on a page that has little else', () => {
+		expect(guessed(['1500000', 0.02], ['160000', 0.18])).toEqual(['1500000', '160000']);
+		expect(guessed(['Namn och yrke', 0.7], ['En', 0.01], ['', 0.9], ['En', 0.04])).toEqual([
+			'En',
+			'En',
+		]);
+	});
+
+	it('is no line that is hard to read among others, and none of which nothing is known', () => {
+		expect(guessed(['204.', 0.7])).toEqual([]);
+		expect(guessed(['skolråd den 12 Maj', 0.98], ['Justeradt', 0.1], ['Ordf.', 0.6])).toEqual([]);
+		expect(guessed(['Lij', 0])).toEqual([]);
+		expect(guessed()).toEqual([]);
 	});
 });

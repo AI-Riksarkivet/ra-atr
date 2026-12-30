@@ -39,6 +39,26 @@ describe('walk', () => {
 	});
 });
 
+describe('A model that is unsure of all it writes', () => {
+	/** The choice is as likely as `alike` other tokens. */
+	const among = (alike: number) => new Float32Array(V).map((_, i) => (i > 0 && i <= alike ? 20 : 0));
+	const written = async (c: Chooser, alike: number, most: number) => {
+		for (let n = 0; n < most; n++) if (c.keep(await c.choose(among(alike)))) return n + 1;
+		return most;
+	};
+	test('is stopped once it has been so for long', async () => {
+		const c = new Chooser([0], PLAIN, 4000);
+		expect([await written(c, 4, 1000), c.isLost]).toEqual([257, true]);
+	});
+	test('writes on where it is only half sure, or was unsure for a while', async () => {
+		const half = new Chooser([0], PLAIN, 4000);
+		expect([await written(half, 2, 1000), half.isLost]).toEqual([1000, false]);
+		const once = new Chooser([0], PLAIN, 4000);
+		await written(once, 4, 150);
+		expect([await written(once, 1, 1000), once.isLost]).toEqual([1000, false]);
+	});
+});
+
 describe('accept', () => {
 	test('keeps choices up to the first that is not the next draft; that choice is kept too', async () => {
 		const c = new Chooser([0], PLAIN, 100);

@@ -22,7 +22,7 @@
 	import { comparing } from '#lib/workspace/comparing.svelte.ts';
 	import { bell } from './bell.svelte.ts';
 	import { keepOwed, tellBrokenOff } from './broken-off.ts';
-	import { endingOf } from './ending.ts';
+	import { endingOf, guessesInWords } from './ending.ts';
 	import { engineDialog } from './engine-dialog.svelte.ts';
 	import { volumeActions } from './volume-actions.svelte.ts';
 
@@ -106,6 +106,7 @@
 				result: resultOf(page),
 				setback: reading.setbackOf(page)?.why,
 				why: failureInWords(page) || undefined,
+				guesses: reading.guessesIn(page),
 			})),
 		);
 		const go = wayTo(done);
@@ -117,6 +118,8 @@
 				const amounts = { n: lost.toLocaleString(getLocale()), of: of.toLocaleString(getLocale()) };
 				tellChange(first, t('table.lost', amounts), t('table.lost.about'));
 			}
+			const leftOut = guessesInWords(reading.guessesIn(first));
+			if (leftOut) toast(leftOut, { ...notice, description: t('guesses.about') });
 			const former = reading.formerOf(first);
 			if (!former) return;
 			const compare = () => comparing.with(first, former);

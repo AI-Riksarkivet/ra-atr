@@ -1,7 +1,7 @@
 /** What the reading of a page has come to, from what is on the page. */
 import { isSeen, isWorkedOn } from '@ra-atr/document';
 import { titleOf, type OwnPrompt } from '@ra-atr/reading';
-import type { ImageDocument, PageRead } from '#lib/types.ts';
+import type { ImageDocument, Line, PageRead } from '#lib/types.ts';
 import type { Failure } from './failure.ts';
 
 /** `partly`: a part of it was not read: the reading was stopped or cut off, or a line failed. */
@@ -48,6 +48,20 @@ export const standingOf = (page: Read): PageResult | 'checked' =>
 /** The page was read, and there is no text on it. */
 export const foundNothing = ({ groups, nothingFound, reads = [] }: Read): boolean =>
 	groups.length === 0 && (!!nothingFound || reads.some(({ status }) => status === 'done'));
+
+/** A line that the model is no surer of is a guess, where that is so for at least this share of the page's lines. */
+const GUESS = { sure: 0.2, share: 0.5 };
+
+/**
+ * The lines that the page reader only guessed: shown a page or an empty form without writing it often writes a few words
+ * or figures all the same, and hardly believes in them. A few such lines among others are a hand that is hard to read.
+ */
+export function guessesOf<T extends Pick<Line, 'text' | 'confidence'>>(lines: readonly T[]): T[] {
+	const written = lines.filter(({ text }) => text.trim());
+	// 0: how sure it was is not known.
+	const guesses = written.filter(({ confidence }) => confidence > 0 && confidence < GUESS.sure);
+	return guesses.length >= written.length * GUESS.share ? guesses : [];
+}
 
 const isSamePrompt = (one: OwnPrompt = {}, other: OwnPrompt = {}): boolean =>
 	one.words === other.words && one.asRegions === other.asRegions;

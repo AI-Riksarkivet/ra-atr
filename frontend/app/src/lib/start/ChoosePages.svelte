@@ -1,6 +1,6 @@
 <script lang="ts">
-	// All of a volume that was found, or only some of its pages; or, of one that is open, those that are not yet. Their numbers are written or their pictures pressed: both
-	// say the same.
+	// All of a volume that was found, or only some of its pages; or, of one that is open, those that are not yet. Their
+	// numbers are written or their pictures pressed: both say the same.
 	import { tick } from 'svelte';
 	import * as Alert from '@ui-kit/core/alert';
 	import { Button } from '@ui-kit/core/button';

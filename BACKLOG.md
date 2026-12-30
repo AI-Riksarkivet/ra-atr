@@ -22,9 +22,20 @@ As of 30 December 2026.
 
 **Finished lately** (26 to 30 December):
 
+- A volume from an archive or library has **Add pages** in its menu (RA-424), with the pages that are not open yet. The
+  window for choosing pages says that a scan of two pages is cut in two (RA-425), and a link to the right page of such a
+  scan opens that page at once (RA-149).
+- A link to another library's volume opens it in any browser (RA-422). Whoever follows it sees first which site it is from.
+- Suggested tags wait until they are answered, also over days (RA-418). They stand in no file before that.
+- The gallery marks the pages where a table went wrong, and shows only those if asked (RA-432).
+- While a page waits for a server that is away, its former text stands there and can be corrected (RA-168). From a server
+  that hangs without a word it is out of sight until that counts as away.
 - A volume is read and saved in one step (RA-112): **Export** has the switch **Read the unread pages first**, and the file
   comes when the reading is done. The model and the format are remembered from the last time, so there is nothing to give a
   name to.
+- An empty page or form stays empty (RA-435). What the page reader hardly believed in itself is left out where that is half
+  of the lines or more, and the app says how many lines that was. The printed headings of a form stay.
+- A reading in which the model has lost its way is ended (RA-218), where it wrote on for up to a minute and a half before.
 - Pictures and a video that nothing used any more are gone from the repository (RA-304).
 - The desktop app is there to download (RA-150), for Windows, macOS and Linux, under the name `se.riksarkivet.ra-atr`. A tag
   builds it, tries it on each system and puts it on GitHub's page of releases. Nobody's certificate is on it yet.
@@ -179,6 +190,10 @@ Why, and when each is done, stands under [Later](#later).
   a hosted app or API that an assistant can reach. The trial was taken out on 30 December 2026: nobody used it, and it
   had to be tested and kept up with each change. It is in the history up to `b1784cd`, in `frontend/packages/mcp`, with
   what was left to do (RA-401 to RA-414) in its `DESIGN.md`.
+- **Leaving out lines that stand twice where the processor reads (RA-444), and tables that begin twice (RA-232).**
+  Measured on 30 December 2026. On 37 real scans that the processor read, not one of 963 lines was doubled, and what
+  looked alike were different entries of a list. None of some 10,000 tables began again from the top. A rule would take away more that
+  is right than it would mend. Such lines have a low confidence, and **Sort** shows those first.
 - **A volume saved as a website (RA-173).** Decided on 29 December 2026. Whoever wants to share a text saves it as Word,
   Excel or a searchable PDF.
 
@@ -201,10 +216,8 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-444 | A line does not stand twice where the processor reads | Without a graphics card a page is read at a smaller size, since the browser's memory ends at 4 GB. On the example "Moving certificate, 1773" the model then wrote five of the lines twice, the second time with other spellings and less confidence. With a graphics card none was doubled. People with older computers have to find and remove such lines themselves | It is measured on many pages how often this happens and at which sizes, and a line that repeats the one before it at the same place is left out, or is pointed out |
 | RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
 | RA-169 | A table that came back as lines becomes one by itself | A person has to press the button that the app offers. It is not done unasked, for the model is not good enough at it: most tables that came of such regions in a trial lacked words, some of the others were mixed up or no tables, and few were good. Each took as long as several pages | A newer page reader makes good tables of most such regions. Until then the button and the count of missing words are what helps |
-| RA-435 | An empty page stays empty | Swemotron-HTR can write rows of numbers for a page on which nothing is written. The confidence is close to 0, but the text stands there, is searched and comes with the exports | Of empty pages the text is left out, and it is said that nothing was found. No page with writing loses its text by it |
 | RA-436 | The line models find all of the text | The model that finds the regions for them now and then passes over a part of a page, or cuts off the beginnings of its lines. What it does not find is not read, and nothing tells | It is measured on how many pages it happens. The regions are found by another model or widened, or the person is told |
 | RA-214 | A person is told when a reading passed over a part of the page | It is rare, but the page is shown as read and nothing tells. Of 233 handwritten pages with tables, four had five lines or more left out. On page 6 right of volume `A0065848`, a server left out 32 of 37 | A page with writing that no block covers says so beside its text, and offers to read that part |
 | RA-238 | A person is told when a general model's boxes are wrong | Its regions can lie beside the writing, and the text then leads to the wrong place. On 33 printed pages, Qwen3.5-9B put at least nine words in ten into the right region on 22, and Qwen3.5-4B on 12 | The app sees by the ink that is under the regions, or is not, and says so on the page |
@@ -212,34 +225,26 @@ None of these has been begun.
 | RA-226 | Empty pages are left out when a volume is read | Covers and film cards are left out already. An empty page is read like any other, which takes time and gives nothing | The app knows such pages beforehand. A model that tells eleven kinds of page apart is published beside the one that cuts openings (`page_kinds.safetensors`, 608 MB: for the browser it has to become smaller) |
 | RA-118 | The app chooses between Swemotron-HTR and Nemotron by itself | One is for handwriting, the other for print. In a volume that has both, a person has to choose page by page | Each page is read with the better one, and says which it was. The model of RA-226 tells printed pages, too. **Waits for RA-226** |
 | RA-117 | A table that runs over both pages of an opening is saved as one | In an account book, a row often begins on the left page and ends on the right one. Cut in two, each half lacks the columns of the other | It leaves in Word, Excel, Markdown, CSV and TEI with its rows joined. Which openings have one is known (`across` in `finding.ts` of the reading package) |
-| RA-232 | A table that the model begins twice stands there once | Its rows count double. Of eight readings of page 37 right of volume `40006558`, a ledger with 35 rows, two came out with 45 | Rows with which the model starts the table again from the top, within the same block, are left out |
-| RA-218 | A reader that writes on without end is stopped | No page costs more time. Page 62 right of volume `40004026`, a dense table, is written on for 4,000 tokens and 89 s, where a page of text takes 3 s | An answer whose lines repeat but for a number that grows ends as one does that repeats word for word, and so does one that never closes its first block |
 | RA-215 | A person is told when repeated text was left out | What the model writes twice is left out without a word. If it does stand twice on the page, nobody notices | The page's status names how many blocks were dropped, and can show them |
 
 ### Correcting a text
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-432 | See in the gallery that a table went wrong | A page says beside a table that its rows do not fit together. In a volume of many pages nobody finds it without opening each | The gallery marks those pages, and can show only them |
 | RA-433 | Fewer pages that only look like what was searched for | The search through all volumes also takes words that share half of their letters with the one that was typed, so that a misread word is found. "metal" then finds "Mätharen", an old name, and a short question in another language finds pages that have nothing to do with it. Tried on 30 December 2026 with stricter limits: they missed misread names, or hid pages on which the very word stands. So a limit alone does not do it | It is measured how many misread words would be missed if more of the letters had to agree, and the limit is set by that |
 | RA-183 | Transcribe by hand, without a model | Whoever draws a frame round a part of the page has it read, whether they want that or not. On a page that no model has read, nothing can be written at all, so a text that is to serve as the ground truth has to begin with a model's | What is drawn can be left empty, to be written by hand line by line |
 | RA-184 | Put many regions in order at once | Each region is moved by one place at a time. If a model has read the columns of a newspaper in the wrong order, a dozen regions have to be moved a dozen places each | The regions are pressed on the page one after the other, in the order in which they are read, or are sorted by where they stand |
-| RA-418 | Suggested tags are kept until they are answered | A volume's suggestions are gone when the app is closed or reloaded, and have to be looked for again | They are there at the next visit, beside the tags, and still stand in no file |
 | RA-420 | The parts that show tags are shared with the workbench | Both have coloured words in a text, a row of labels and keys for them, built twice | They come from the `ui` repository, and look and work the same in both. How each app keeps its tags stays its own matter. **Decided on 29 December 2026**, and on 30 December that it can wait: until then the two may differ |
 | RA-144 | Have replacements of one's own made in every new text | What a model always gets wrong has to be corrected anew in every volume | A list of them is applied to every new text, says how often it did, and can be taken back |
 | RA-187 | Replace a word that is cut over two lines, too | When a word is replaced in the whole volume, one that begins on one line and ends on the next is left alone, and has to be corrected by hand: nobody can tell where the new word is to be cut | The app proposes where to cut it, by where the old one was, and shows both lines before they are changed |
 | RA-158 | Compare any two texts of a page | One of the two is always the text that the page has now. So the corrected text cannot be held against what the model had read, nor one earlier reading against another | The text as the model had read it can be chosen as well. In **Compare readings**, the figure of each reading opens that reading beside the ground truth |
 | RA-166 | Work in an enlarged table as in a spreadsheet | Cells are copied, pasted and emptied one at a time, which is slow in a large table | Several cells are chosen at once, copied, pasted and emptied, also to and from a spreadsheet. Empty columns go in one step, and a word is found without leaving the table |
-| RA-168 | See a page's text while the page waits to be read again | If the model server is away, the former text is out of sight until it is back | It is shown until the new one begins |
 
 ### Volumes and files
 
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-421 | A single letter on parchment is not taken for a cover | The app looks at every scan first, and leaves covers and film cards out when a volume is read. A charter on a black ground looks like one to it, so it has to be read by hand | Charters of Riksarkivet's are looked at as pages, and covers and cards are found as well as before |
-| RA-422 | Send somebody a link to a library's volume | A link to a volume of Riksarkivet's opens it in any browser. One of another library opens only where it has been opened before | The link has the manifest's address in it, and opens the volume |
-| RA-424 | Add pages from the volume itself | Who opened ten pages of 638 has to open the same volume once more for others, and nothing in its menu says so | The volume's menu has **Add pages**, which shows the pages that are not open yet |
-| RA-425 | Say what becomes of an opening before it is opened | Five chosen scans become ten pages where each shows two, and the button says five | It is clear before or right after opening that a scan was cut in two |
 | RA-127 | See what ra-atr keeps on the computer, and remove it all | Volumes and models stay there until somebody removes them one by one, also on a computer that others use. A model alone takes 1.4 GB or more | The settings name every volume and model with the space it takes, and one button leaves nothing behind |
 | RA-165 | Go on with a model's download that was cut off | A file that has not come whole begins anew, and the largest has 880 MB. On a slow connection that can take many tries | What has come of a file is kept, and only the rest of it is fetched |
 | RA-180 | Say what the pictures of a folder are, in a file beside them | Whoever has scans often has a list of them, with titles, dates and reference codes. It stays outside the app today, and so do these words in every file that is exported | A CSV or JSON file in the folder gives each picture its title, date and reference code. The app shows them, and writes them into ALTO, PAGE XML and TEI |
@@ -337,7 +342,6 @@ None of these has been begun.
 | RA-225 | Printed words have places from every server | Only a server with a plug-in says where each word stands. A page from another shows its regions alone | Words are marked where the rows of a block are clear on the ink. In a trial that put 76 % of all printed words in their place, and on some pages 98 % and more |
 | RA-224 | Words stand in their place where text does not run in rows | The app looks for rows, and there are none in a caption printed up along a picture, in the numbers and names strewn over a chart, or in a heading over several columns of a table | The words of each of these have a box round them |
 | RA-105 | Any volume and command is reached by typing | Whoever works with the keyboard has to go by way of the menus | Ctrl+K or Cmd+K opens a search over both |
-| RA-149 | One page of an opening opens by its address at once | `/viewer?volume=A0065848&page=10-right` shows the whole opening as long as the scan has not been cut | It shows the right page |
 | RA-221 | The switch "Attention" works with every engine | Only the page readers show where they looked | The line models show it for each letter group |
 | RA-213 | MiniCPM-OCR reads faster with its drafter, as the page readers do | It writes without one in the browser, for its drafter is published as PyTorch weights only | The drafter runs there as an ONNX graph, with the same text |
 | RA-237 | The page readers run in Firefox on Linux with an NVIDIA card | Firefox refuses their token table, one buffer of 297 MB: it holds every buffer against the smallest part of the card's memory as well, which has 256 MB there. WebGPU is off in Firefox on Linux unless one turns it on | The table goes to the card in parts |

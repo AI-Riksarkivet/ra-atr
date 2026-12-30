@@ -11,6 +11,8 @@ export interface EndedPage {
 	setback?: Setback['why'];
 	/** What came in the way, where it could not be read. */
 	why?: string;
+	/** So many lines were left out, since the model had only guessed them. */
+	guesses?: number;
 }
 
 export interface Ending {
@@ -26,9 +28,14 @@ function whyOf(pages: readonly EndedPage[]): string | undefined {
 	return whys.size === 1 ? [...whys][0] : undefined;
 }
 
+/** That the app left lines out by itself; undefined for none. */
+export const guessesInWords = (n: number): string | undefined =>
+	n > 0 ? amountOf('guesses', n) : undefined;
+
 export function endingOf(pages: readonly EndedPage[]): Ending {
 	const [{ number: n, result, setback }] = pages;
 	const why = whyOf(pages);
+	const leftOut = guessesInWords(pages.reduce((sum, { guesses = 0 }) => sum + guesses, 0));
 	if (pages.length === 1) {
 		if (setback)
 			return {
@@ -43,7 +50,11 @@ export function endingOf(pages: readonly EndedPage[]): Ending {
 				...(why && { description: why }),
 			};
 		if (result === 'partly') return { kind: 'warning', title: t('ended.page.partly', { n }) };
-		return { kind: 'success', title: t('ended.page', { n }) };
+		return {
+			kind: 'success',
+			title: t('ended.page', { n }),
+			...(leftOut && { description: leftOut }),
+		};
 	}
 	const { length: kept } = pages.filter(({ setback }) => setback);
 	const count = (wanted: PageResult) =>
@@ -62,6 +73,8 @@ export function endingOf(pages: readonly EndedPage[]): Ending {
 		kind:
 			read === 0 && kept === 0 ? 'error' : others.length > 0 || read === 0 ? 'warning' : 'success',
 		title,
-		...(others.length > 0 && { description: others.join('. ') }),
+		...((others.length > 0 || leftOut) && {
+			description: [...others, leftOut].filter((text) => !!text).join('. '),
+		}),
 	};
 }

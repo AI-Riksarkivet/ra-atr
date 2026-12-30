@@ -15,6 +15,7 @@ import { hearNotes } from '#lib/log/note.fixtures.ts';
 import { MEMORY_FULL, named } from '#lib/trouble.ts';
 import type { ImageDocument, PageRead, Rect } from '#lib/types.ts';
 import { failureOf } from './failure.ts';
+import { foundNothing } from './page-status.ts';
 
 const size = { width: 1000, height: 1000 };
 const full = failureOf(named(MEMORY_FULL, 'WebGPU device error(3)'));
@@ -525,6 +526,48 @@ describe('what a page said before it was read again', () => {
 		await read([page]);
 		expect([textOf(page), await former(page)]).toEqual(['one', undefined]);
 		expect(library.versionsOf(page)).toEqual([]);
+	});
+
+	it('is there still when the page reader only guesses, and an empty page has no text', async () => {
+		const [page, empty] = pages;
+		const { readDocument } = engine.blocks;
+		answers.set(page.id, ['one']);
+		await read([page]);
+		vi.spyOn(engine.blocks, 'readDocument').mockImplementation(async (...asked) => {
+			await readDocument(...asked);
+			for (const line of library.page(asked[0])!.lines) line.confidence = 0.1;
+		});
+		for (const { id } of [page, empty]) answers.set(id, ['1500000']);
+		await read([page, empty]);
+		expect([page, empty].map(textOf)).toEqual(['one', '']);
+		expect([page, empty].map(foundNothing)).toEqual([false, true]);
+		expect([page, empty].map((each) => reading.guessesIn(each))).toEqual([0, 1]);
+	});
+
+	it('loses only what was guessed on a form that is not filled in', async () => {
+		const [page] = pages;
+		const { readDocument } = engine.blocks;
+		vi.spyOn(engine.blocks, 'readDocument').mockImplementation(async (...asked) => {
+			await readDocument(...asked);
+			for (const line of page.lines) line.confidence = line.text === 'Namn' ? 0.7 : 0.01;
+		});
+		answers.set(page.id, ['Namn\nEn\nEn']);
+		await read([page]);
+		expect([textOf(page), reading.guessesIn(page)]).toEqual(['Namn', 2]);
+		expect(page.groups.every(({ lineIds }) => lineIds.length > 0)).toBe(true);
+	});
+
+	it('is left out as a guess in no line that a person has corrected meanwhile', async () => {
+		const [page] = pages;
+		const { readDocument } = engine.blocks;
+		vi.spyOn(engine.blocks, 'readDocument').mockImplementation(async (...asked) => {
+			await readDocument(...asked);
+			for (const line of page.lines) line.confidence = 0.01;
+			page.lines[0].edited = true;
+		});
+		answers.set(page.id, ['Anna\nEn']);
+		await read([page]);
+		expect(textOf(page)).toBe('Anna');
 	});
 
 	it('is what the volume has until the new text is whole, and half of a first one is nothing', async () => {

@@ -32,6 +32,14 @@ A server reads a volume. The pages that are done show their regions, and a wheel
 
 To get a file as soon as the volume is read, [read and save it in one step](export.md#read-and-save-in-one-step).
 
+## An empty page or form
+
+Swemotron-HTR and Nemotron often write something for a page on which nothing is written: a few figures, or the same word
+over and over. They hardly believe in it themselves. If at least half of a page's lines are such guesses, ra-atr leaves
+those lines out and says how many there were. The printed headings of an empty form stay.
+
+If there is writing on the page after all, draw a frame round it as below. In a frame nothing is left out.
+
 ## A part of a page
 
 To read only a part, choose the region tool :lucide-square-dashed-mouse-pointer: above the picture, or press ++r++, and
