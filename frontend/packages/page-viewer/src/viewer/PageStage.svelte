@@ -516,7 +516,7 @@
 </script>
 
 <div
-	class="relative h-full min-h-0 w-full"
+	class="@container/stage relative h-full min-h-0 w-full"
 	bind:clientWidth={size.width}
 	bind:clientHeight={size.height}
 	data-testid="page-stage"

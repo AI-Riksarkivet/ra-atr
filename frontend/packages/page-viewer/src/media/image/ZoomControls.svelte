@@ -53,7 +53,7 @@
 		<ZoomOut class="size-4" />
 	</Button>
 	<output
-		class="text-muted-foreground min-w-11 text-center text-xs tabular-nums max-sm:hidden"
+		class="text-muted-foreground min-w-11 text-center text-xs tabular-nums max-sm:hidden @max-[26rem]/stage:hidden"
 		aria-label={wording.level}
 		data-testid="zoom-level">{percent}</output
 	>
