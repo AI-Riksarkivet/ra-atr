@@ -19,6 +19,21 @@ test('the gallery is used with the keyboard alone', async ({ page }) => {
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Examples, Page 6');
 });
 
+test('what there is to know of the volume is scrolled by itself, and not the app with it', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1280, height: 600 });
+	await page.goto('/viewer?volume=examples');
+	await page.locator('button[data-about]').click();
+	const about = page.locator('[data-details]');
+	await about.getByText('Letter in Danish').scrollIntoViewIfNeeded();
+	await expect(about.getByText('Letter in Danish')).toBeInViewport();
+	// Beside it, where nothing else takes the wheel.
+	await page.mouse.move(200, 500);
+	await page.mouse.wheel(0, 600);
+	await expect(page.getByRole('banner')).toBeInViewport({ ratio: 1 });
+});
+
 test('a word is found in the whole volume, and leads to its page', async ({ page }) => {
 	await page.goto('/viewer?volume=examples');
 	await expect(page.getByRole('article')).toHaveCount(8);

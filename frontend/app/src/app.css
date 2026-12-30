@@ -48,6 +48,13 @@
 }
 
 @layer base {
+	/* What is written for screen readers only is placed absolutely. In a box that scrolls and is no such text's own ground, it
+	   would stand below the window, and the whole app could be scrolled away. */
+	[class*='overflow-auto'],
+	[class*='overflow-y-auto'] {
+		position: relative;
+	}
+
 	mark {
 		background-color: color-mix(in oklab, var(--highlight) 35%, transparent);
 		color: inherit;

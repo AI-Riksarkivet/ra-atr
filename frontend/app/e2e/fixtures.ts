@@ -13,8 +13,8 @@ export const scan = (name: string): string =>
 const OF_THE_NETWORK = /Failed to load resource|Cross-Origin Request Blocked/;
 
 /**
- * In every test the browser finds no fault in the app, and the app asks nobody but its own site, this computer, and
- * Hugging Face for its models.
+ * In every test the browser finds no fault in the app, the window does not scroll, and the app asks nobody but its own
+ * site, this computer, and Hugging Face for its models.
  */
 export const test = base.extend<{ server: ModelServer; mayAsk: string[] }>({
 	/** Whom else a test lets the app ask. */
@@ -51,6 +51,11 @@ export const test = base.extend<{ server: ModelServer; mayAsk: string[] }>({
 		// The app's own small models, which look at a scan before it is read, lie there. A test does without the network.
 		await page.context().route('https://huggingface.co/**', (route) => route.abort());
 		await use(page);
+		// The parts of the app scroll, each by itself, and never the window with all of them.
+		const beyond = page.isClosed()
+			? 0
+			: await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+		expect(beyond, 'how far the window can be scrolled').toBeLessThanOrEqual(0);
 		expect(faults, 'faults on the way').toEqual([]);
 	},
 	server: async ({ baseURL }, use) => {
