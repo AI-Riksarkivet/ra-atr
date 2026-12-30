@@ -3,6 +3,7 @@
 	// here are read or exported together.
 	import { flushSync, tick, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
+	import { beforeNavigate } from '$app/navigation';
 	import { Button } from '@ui-kit/core/button';
 	import * as Empty from '@ui-kit/core/empty';
 	import { SearchInput } from '@ui-kit/core/search-input';
@@ -37,6 +38,7 @@
 	import { TONES } from './PageMark.svelte';
 	import { stepFrom } from './page-steps.ts';
 	import { downloadFirst, readPages, volumeLabel } from './read.ts';
+	import { isWithin, leaveGallery } from './round.ts';
 	import ScanArranger from './ScanArranger.svelte';
 	import ScansMenu from './ScansMenu.svelte';
 	import ScanTile from './ScanTile.svelte';
@@ -165,6 +167,9 @@
 	async function readPicked(pages: readonly ImageDocument[]): Promise<void> {
 		if (await readPages(pages, true)) gallery.letGo();
 	}
+
+	// From the page that is opened now it goes on in this order.
+	beforeNavigate(({ to }) => leaveGallery(volume, isWithin(volume, to) ? pages : []));
 
 	/** The page that a person comes back from. */
 	const last = $derived(opened.lastOf(volume));

@@ -26,6 +26,11 @@ export class GalleryState {
 	tags = $state.raw<readonly string[]>([]);
 	/** The order that they are in. */
 	sort = $state.raw(BY_NUMBER);
+	/**
+	 * The pages as they were shown when one of them was opened, by their ids, and whether each was the whole of its scan
+	 * then; null where they were all there by their numbers (`round.ts`).
+	 */
+	round = $state.raw<ReadonlyMap<string, { isWhole: boolean }> | null>(null);
 	/** What is done with the tags of many pages stands open. */
 	tagsOpen = $state(false);
 	#picked = $state.raw<ReadonlySet<string>>(new Set());

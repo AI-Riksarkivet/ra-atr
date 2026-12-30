@@ -6,7 +6,7 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 
 | On a page | |
 |---|---|
-| ++arrow-left++ ++arrow-right++ or ++page-up++ ++page-down++ | The page before, the next one |
+| ++arrow-left++ ++arrow-right++ or ++page-up++ ++page-down++ | The page before, the next one, [in the gallery's order](volumes.md#begin-with-the-pages-that-need-you-most) if you came from there |
 | ++p++ | Type the number of a page to go to |
 | ++g++ | The gallery |
 | ++ctrl+enter++ | Read the page, or read it again |

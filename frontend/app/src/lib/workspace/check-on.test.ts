@@ -38,6 +38,7 @@ vi.mock('#lib/engine/outcome.svelte.ts', () => ({
 const { arrive, checkOn } = await import('./check-on.ts');
 const { comparing } = await import('./comparing.svelte.ts');
 const { look } = await import('./look.svelte.ts');
+const { leaveGallery } = await import('./round.ts');
 const { ALL_TEXT } = await import('./text-filter.ts');
 const { TextView } = await import('./text-view.svelte.ts');
 
@@ -127,6 +128,17 @@ it('leads there when it is pressed again, to the first of them', () => {
 	expect(there.focus.chosenLine).toBe(2);
 	// Nothing on it has been taken as right by going there.
 	expect(pages[2].lines.some(({ checked }) => checked)).toBe(false);
+});
+
+it('goes on in the order of the gallery that the page was opened from, and then to the rest', () => {
+	const pages = volumeOf([UNSURE], [UNSURE], [SURE], [UNSURE]);
+	leaveGallery(library.volumeOf(pages[0])!, [pages[3], pages[0], pages[2]]);
+	press(open(pages[3]), 3);
+	expect(goto.mock.lastCall![0]).toBe('/viewer?volume=R1&page=1');
+	// Of those from the gallery none has one any more.
+	press(open(pages[0]), 3);
+	expect(goto.mock.lastCall![0]).toBe('/viewer?volume=R1&page=2');
+	expect(open(pages[1]).focus.chosenLine).toBe(1);
 });
 
 it('chooses nothing on a page that the person goes to by themselves', () => {

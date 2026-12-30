@@ -15,6 +15,7 @@ import { numberOf } from '#lib/scans/pages.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import { checkPage, mayCheck } from './check-page.ts';
 import { look } from './look.svelte.ts';
+import { roundOf } from './round.ts';
 import { ALL_TEXT, unsureOn, type TextFilter } from './text-filter.ts';
 import type { TextView } from './text-view.svelte.ts';
 
@@ -32,8 +33,13 @@ interface Next {
 	lines: number;
 }
 
-const pagesBeside = (page: ImageDocument): readonly ImageDocument[] =>
-	library.volumeOf(page)?.pages ?? [page];
+/** All of the volume, those first that the person goes through (`round.ts`). */
+function pagesBeside(page: ImageDocument): readonly ImageDocument[] {
+	const volume = library.volumeOf(page);
+	if (!volume) return [page];
+	const round = roundOf(volume, page);
+	return round ? [...new Set([...round, ...volume.pages])] : volume.pages;
+}
 
 /** The next page of the volume with an unsure line that is asked for; from the last one it is round to the first. */
 function nextPage(from: ImageDocument, only: TextFilter): Next | undefined {

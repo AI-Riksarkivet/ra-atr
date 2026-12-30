@@ -62,7 +62,19 @@ test('the pages are sorted by what is left to check, and are filtered by their r
 	await page.keyboard.press('ArrowRight');
 	await expect(tile(page, '3')).toBeFocused();
 	await page.keyboard.press('Enter');
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Examples, Page 3');
+	const heading = page.getByRole('heading', { level: 1 });
+	await expect(heading).toHaveText('Examples, Page 3');
+	// It goes on in that order, until the person has had enough of it.
+	const round = page.getByRole('button', { name: /from the gallery$/ });
+	await expect(round).toHaveText(/^2 of 8/);
+	await page.keyboard.press('ArrowRight');
+	await expect(heading).toHaveText('Examples, Page 2 left');
+	await page.getByRole('link', { name: 'The page before' }).click();
+	await expect(heading).toHaveText('Examples, Page 3');
+	await round.click();
+	await expect(round).toHaveCount(0);
+	await page.keyboard.press('ArrowRight');
+	await expect(heading).toHaveText('Examples, Page 4');
 	await page.goBack();
 	await expect(page.getByRole('button', { name: 'Sort Unsure lines' })).toBeVisible();
 	await expect(first).toHaveAccessibleName('Page 1');

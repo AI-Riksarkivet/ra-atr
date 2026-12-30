@@ -198,7 +198,6 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-431 | Go from page to page in the gallery's order | Whoever has sorted the gallery by unsure lines and opens the first page comes to the next page number from there, not to the page with the next most unsure lines | The arrows and `K` go on in the order that the gallery has, and say so |
 | RA-432 | See in the gallery that a table went wrong | A page says beside a table that its rows do not fit together. In a volume of many pages nobody finds it without opening each | The gallery marks those pages, and can show only them |
 | RA-433 | Fewer pages that only look like what was searched for | The search through all volumes also takes words that share half of their letters with the one that was typed, so that a misread word is found. "metal" then finds "Mätharen", an old name, and a short question in another language finds pages that have nothing to do with it | It is measured how many misread words would be missed if more of the letters had to agree, and the limit is set by that |
 | RA-183 | Transcribe by hand, without a model | Whoever draws a frame round a part of the page has it read, whether they want that or not. On a page that no model has read, nothing can be written at all, so a text that is to serve as the ground truth has to begin with a model's | What is drawn can be left empty, to be written by hand line by line |

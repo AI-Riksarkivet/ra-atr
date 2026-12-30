@@ -3,7 +3,7 @@
 	// right.
 	import { tick, untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { goto } from '$app/navigation';
+	import { beforeNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { toast } from '@ui-kit/core/toast';
 	import {
@@ -41,6 +41,8 @@
 	import LargeTable from './LargeTable.svelte';
 	import { largeTable } from './large-table.svelte.ts';
 	import { look, stageWording } from './look.svelte.ts';
+	import { galleryOf } from './gallery-state.svelte.ts';
+	import { isWithin, roundOf } from './round.ts';
 	import Pager from './Pager.svelte';
 	import PageStrip from './PageStrip.svelte';
 	import PrintedPage from './PrintedPage.svelte';
@@ -81,7 +83,9 @@
 		return { ...others, areas: { ...areas, hidden } };
 	});
 
-	const at = $derived(volume.pages.findIndex(({ id }) => id === page.id));
+	/** What the arrows go through. */
+	const pages = $derived(roundOf(volume, page) ?? volume.pages);
+	const at = $derived(pages.indexOf(page));
 	const status = $derived(reading.stepOf(page));
 	const arrangeable = $derived(isArrangeable(page));
 	/** Beside two texts that have the window to themselves, or over such a table, the page is only looked at. */
@@ -108,7 +112,7 @@
 		await library.show(shown);
 		// Another page is open by now, or none: the volume can have been removed meanwhile, in another window too.
 		if (page !== shown) return;
-		const next = volume.pages[at + 1];
+		const next = pages[at + 1];
 		if (!next) return;
 		await scans.see(next);
 		await library.picture(next);
@@ -171,9 +175,13 @@
 		if (status === null) void wordPlaces.place(page);
 	});
 
+	beforeNavigate(({ to }) => {
+		if (!isWithin(volume, to)) galleryOf(volume).round = null;
+	});
+
 	/** To the page that many places on. */
 	function turn(by: number): void {
-		const to = volume.pages[at + by];
+		const to = pages[at + by];
 		if (to) void goto(resolve(pagePath(to)), { replace: true, reset: false });
 	}
 

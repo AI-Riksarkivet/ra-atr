@@ -5,7 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { Button } from '@ui-kit/core/button';
 	import { cn } from '@ui-kit/core/utils';
-	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
+	import { ChevronLeft, ChevronRight, X } from '@lucide/svelte';
 	import { pagePath } from '#lib/addresses.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
@@ -15,6 +15,9 @@
 	import SideMark from '#lib/scans/SideMark.svelte';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { showTip, tip } from '#lib/ui/tips/index.ts';
+
+	import { galleryOf } from './gallery-state.svelte.ts';
+	import { roundOf } from './round.ts';
 
 	let {
 		volume,
@@ -28,7 +31,10 @@
 		toolbar: '',
 	};
 
-	const at = $derived(volume.pages.findIndex(({ id }) => id === page.id));
+	/** The gallery's pages in its order, where the person goes through those. */
+	const round = $derived(roundOf(volume, page));
+	const pages = $derived(round ?? volume.pages);
+	const at = $derived(pages.indexOf(page));
 	const scansThere = $derived(byScan(volume.pages));
 	const count = $derived(scansThere.length);
 	/** Only some pages of the volume were opened, or the archive has left some out: the last number says no more how many. */
@@ -40,8 +46,8 @@
 					total: count,
 				})
 			: `/ ${count}`;
-	const before = $derived(volume.pages[at - 1]);
-	const after = $derived(volume.pages[at + 1]);
+	const before = $derived(pages[at - 1]);
+	const after = $derived(pages[at + 1]);
 	const isCut = $derived(volume.pages.some(({ part }) => part?.side));
 	/** The field is as wide for every page, in characters: the arrows beside it stay where they are. */
 	const width = $derived(
@@ -155,6 +161,21 @@
 			aria-label={t('pager.after')}
 			aria-keyshortcuts={keyOf(PAGE_KEYS.after)}><ChevronRight class="size-4" /></Button
 		>
+		{#if round}
+			<Button
+				variant="secondary"
+				size="xs"
+				class="ml-0.5 tabular-nums"
+				onclick={() => (galleryOf(volume).round = null)}
+				{...tip(t('pager.round.about'))}
+				data-round
+				>{t('pager.round', { n: at + 1, total: round.length })}
+				<!-- Else the tools take a second row in a small window. -->
+				<span class="max-xl:sr-only">{t(
+					'pager.round.where',
+				)}</span><X data-icon="inline-end" /></Button
+			>
+		{/if}
 	</div>
 	<span class="sr-only" role="alert">{refused}</span>
 </nav>

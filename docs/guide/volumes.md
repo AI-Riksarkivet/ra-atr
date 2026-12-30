@@ -38,6 +38,11 @@ lines**. The page with the most lines left to check comes first, and each page s
 The two pages of an opening stay together, and count together: 11 and 12 are more than 20
 ///
 
+Open the first page, correct it, and go on with the arrows or with ++k++: they follow the gallery's order, and go only
+through the pages that it showed, if you have filtered or searched it. Beside the page number it says how far you have
+come, as in *3 of 20 from the gallery*. Press that to go by the page numbers again. The order stays as it was when you
+left the gallery, so no page changes its place while you correct.
+
 **Lowest first** and **Highest first** turn the order round. Pages that are not read yet come last either way. Only the
 gallery is sorted: the volume, and what you export, stay in the order of the page numbers.
 
