@@ -148,6 +148,8 @@ class Reading {
 	#done = $state.raw<readonly ImageDocument[]>([]);
 	/** The pages whose turn it is, and whose scan is still looked at. */
 	readonly #settling = new SvelteSet<ImageDocument>();
+	/** Those in hand that have their former text while what reads them is started anew, or is away. */
+	readonly #shown = new SvelteSet<ImageDocument>();
 	/** What each scan has taken in the run under way, in milliseconds, by its id: both its pages together. */
 	#took = $state.raw<ReadonlyMap<string, number>>(new Map());
 	/** The engine that took it. */
@@ -353,8 +355,12 @@ class Reading {
 		return this.pages.includes(page) || this.#waitingPages.has(page);
 	}
 
-	/** What the reading of the page has come to; null while the whole of it is read, when half a page is no result. */
+	/**
+	 * What the reading of the page has come to; null while the whole of it is read, when half a page is no result. While that
+	 * waits for a server it is what the former one came to, whose text is shown.
+	 */
 	resultOf(page: ImageDocument): Outcome | null {
+		if (this.#shown.has(page)) return outcomeOf(page);
 		return this.#now.some((wish) => wish.page === page && !wish.rect) ? null : outcomeOf(page);
 	}
 
@@ -737,13 +743,19 @@ class Reading {
 		const { signal } = course.stop;
 		const mayTry = () =>
 			!signal.aborted && engine.phase !== 'failed' && !edits.changedWhileRead(page);
-		// Until it is back the person may have corrected what there is of the page, or closed its volume.
-		if (trouble && mayTry() && (await engine.ready()) && mayTry()) {
+		let isCorrected = false;
+		if (trouble && mayTry()) {
+			const isBack = await this.#backWith(page);
 			const former = library.formerOf(page);
-			if (former) putBack(page, former);
-			// The page is not what took the time until then.
-			course.began = performance.now();
-			trouble = await this.#try(wish);
+			// Until it is back the person may have corrected what there is of the page, or closed its volume.
+			isCorrected = isBack && !!former && correctedOn(former, wish) > corrected;
+			if (isCorrected) trouble = null;
+			else if (isBack && mayTry()) {
+				if (former) putBack(page, former);
+				// The page is not what took the time until then.
+				course.began = performance.now();
+				trouble = await this.#try(wish);
+			}
 		}
 		if (trouble && signal.aborted) {
 			endStopped(page);
@@ -756,7 +768,7 @@ class Reading {
 		const setback =
 			former.groups.length > 0 &&
 			!edits.changedWhileRead(page) &&
-			(this.#setback(wish, came) ??
+			((isCorrected ? null : this.#setback(wish, came, trouble)) ??
 				(correctedOn(former, wish) > corrected ? ({ why: 'corrected' } as const) : null));
 		if (setback) {
 			putBack(page, former);
@@ -778,6 +790,23 @@ class Reading {
 		// At once: what a model took its time for does not go with a window that is closed now.
 		void library.keepNow();
 		return trouble;
+	}
+
+	/**
+	 * Wait until the engine can read again, and say whether it can. The page has its former text until then, where it had
+	 * any: that may take hours.
+	 */
+	async #backWith(page: ImageDocument): Promise<boolean> {
+		const former = library.formerOf(page);
+		if (former && former.groups.length > 0) {
+			putBack(page, former);
+			this.#shown.add(page);
+		}
+		try {
+			return await engine.ready();
+		} finally {
+			this.#shown.delete(page);
+		}
 	}
 
 	/** What is wrong with the engine, where it broke down over the page. What it holds is let go of then. */
@@ -848,10 +877,17 @@ class Reading {
 		return failure;
 	}
 
-	/** What kept the reading that has just ended from coming to something; null where it did. `came`: its lines. */
-	#setback({ page, line: again, course }: Wish, came: readonly Line[]): Setback | null {
+	/**
+	 * What kept the reading that has just ended from coming to something; null where it did. `came`: its lines; `trouble`:
+	 * what is wrong with the engine, which a page that has its former text again does not say.
+	 */
+	#setback(
+		{ page, line: again, course }: Wish,
+		came: readonly Line[],
+		trouble: Failure | null,
+	): Setback | null {
 		if (course.stop.signal.aborted) return { why: 'stopped' };
-		const failure = failureOn(page);
+		const failure = failureOn(page) ?? trouble;
 		if (failure) {
 			const tooLarge = failedRead(page);
 			return { why: 'failed', failure, ...(tooLarge?.fitSide && { tooLarge }) };

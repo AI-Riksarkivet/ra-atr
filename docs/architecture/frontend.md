@@ -137,8 +137,9 @@ What takes long runs beside the window, so that it stays usable:
   the server.
 - **What is only away is waited for**: a server that does not answer or stays busy, a model whose download was cut off, and
   the archive when it gives no pictures. The engine's phase is `away` then. It is tried again after five seconds, then after
-  twice as long each time, up to five minutes, and at once when the network is back (`engine/absence.svelte.ts`). What a
-  person has to put right, such as a wrong key, stops the reading instead.
+  twice as long each time, up to five minutes, and at once when the network is back (`engine/absence.svelte.ts`). A page that
+  was being read again has its former text until then. What a person has to put right, such as a wrong key, stops the reading
+  instead.
 - **A server that says nothing may be well or gone.** A page can take minutes, but a tunnel also holds the connection to a
   server that is no longer there. So after a minute without a sign it is asked for its models. If it gives no answer for 14
   minutes, it counts as away (`silence.ts` in `@ra-atr/reading`).

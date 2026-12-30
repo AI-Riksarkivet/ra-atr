@@ -93,6 +93,10 @@ at least every five minutes. The pages keep their places, and the reading goes o
 So you can restart it, or leave a long reading alone overnight. It is the same when the download of a model breaks off.
 If a server hangs without a word, ra-atr takes it for gone after a quarter of an hour.
 
+A page that is being read again shows the text it had while it waits, and you can go on working with it. The text gives way
+when the server is back and begins anew. If you have corrected, checked or tagged a line meanwhile, the page is not read
+again: your text stays, and ra-atr says so.
+
 ![The gallery of a volume, of which some pages are read. A notice in the corner says "The server has not answered since", and has the buttons "Try now" and "Read with something else"](../images/away.webp){ width="1080" height="484" loading=lazy }
 /// caption
 The server was switched off in the middle of a volume. The pages with a blue dot wait for it

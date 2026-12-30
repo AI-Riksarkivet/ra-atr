@@ -1365,6 +1365,49 @@ describe('an engine that reads several pages at once', () => {
 			expect(reading.setbackOf(pages[0])).toEqual({ why: 'stopped' });
 		});
 
+		describe('while a page is read again', () => {
+			beforeEach(async () => {
+				await begin(pages.slice(0, 1));
+				await end('R1/1');
+				await idle();
+				answers.set('R1/1', ['the new']);
+				await goAway();
+			});
+
+			it('shows its former text, as that of a page that waits, until the new one begins', async () => {
+				expect(textOf(pages[0])).toBe('R1/1');
+				expect([reading.statusOf(pages[0]), reading.resultOf(pages[0])]).toEqual([
+					'waiting',
+					'read',
+				]);
+				await comeBack();
+				expect(reading.resultOf(pages[0])).toBeNull();
+				await end('R1/1', 'R1/3');
+				await end('R1/4');
+				await idle();
+				expect(textOf(pages[0])).toBe('the new');
+				expect(reading.setbackOf(pages[0])).toBeUndefined();
+			});
+
+			it('does not ask for it once a person has corrected it meanwhile', async () => {
+				edits.write(pages[0], pages[0].lines[0], 'corrected');
+				expect(await comeBack()).toEqual(['R1/3', 'R1/4']);
+				await end('R1/3', 'R1/4');
+				await idle();
+				expect(textOf(pages[0])).toBe('corrected');
+				expect(reading.setbackOf(pages[0])).toEqual({ why: 'corrected' });
+			});
+
+			it('says why it has its former text still where the server is given up', async () => {
+				const { away } = engine;
+				Object.assign(engine, { phase: 'failed', failure: gone, away: null });
+				away!.resolve(false);
+				await idle();
+				expect(textOf(pages[0])).toBe('R1/1');
+				expect(reading.setbackOf(pages[0])).toEqual({ why: 'failed', failure: gone });
+			});
+		});
+
 		it('goes on with another volume when that of the page in hand was closed meanwhile', async () => {
 			const [other] = library.addArchive({
 				id: 'R2',

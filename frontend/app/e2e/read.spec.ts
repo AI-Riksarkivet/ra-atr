@@ -184,6 +184,25 @@ for (const [how, set] of [
 	});
 }
 
+test('a page keeps its text on the screen while the server that reads it again is away', async ({
+	page,
+	server,
+}) => {
+	await openExample(page, 1);
+	await connect(page, server);
+	const ofServer = `${server.address}/**`;
+	await page.route(ofServer, (route) => route.abort());
+	await page.getByRole('button', { name: 'Read again', exact: true }).click();
+	const tryNow = page.getByRole('button', { name: 'Try now' });
+	await expect(tryNow).toBeVisible();
+	await expect(lines(page).first()).toContainText('Mommouth den 29/1882.');
+	await expect(lines(page)).toHaveCount(17);
+	await page.unroute(ofServer);
+	await tryNow.click();
+	await expect(lines(page).first()).toContainText('A letter');
+	await expect(lines(page).last()).toContainText('Oluf Pehrsson');
+});
+
 test('a reading can be stopped from elsewhere, too', async ({ page, server }) => {
 	server.pause = 400;
 	await openFiles(page, scan('letter-1882'));
