@@ -18,7 +18,7 @@
 	let { class: className }: { /** Its colour, too: `text-…`. */ class?: ClassValue } = $props();
 
 	/** So many fill the highest window, and one more that comes in from above. */
-	const TIMES = 9;
+	const TIMES = 15;
 
 	let isSmooth = $state(false);
 	onMount(async () => (isSmooth = await hasCard()));
@@ -34,8 +34,13 @@
 		style:--drift-pace={isSmooth ? 'linear' : undefined}
 	>
 		{#each { length: TIMES }, i (i)}
-			<svg class="block w-full" viewBox="0 0 2592 508" fill="currentColor"
-				><use href="{ink}#ink" /></svg
+			<!-- To the right they go on, half a turn lower: so the lines do not stand in a grid. -->
+			<svg class="block w-full" viewBox="0 0 4150 508" fill="currentColor"
+				><use href="{ink}#ink" /><use href="{ink}#ink" x="2700" y="-254" /><use
+					href="{ink}#ink"
+					x="2700"
+					y="254"
+				/></svg
 			>
 		{/each}
 	</div>
