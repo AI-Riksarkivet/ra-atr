@@ -58,7 +58,9 @@
 	const isPicked = $derived(scope?.id !== 'volume');
 	const unread = $derived(open && scope ? reading.unread(scope.given, isPicked).length : 0);
 	/** Where nothing is read yet there is nothing else to save. */
-	let wantsReading = $derived(open && inScope.length === 0);
+	const hasNone = $derived(inScope.length === 0);
+	// Of that alone: each page that is read meanwhile would take back what the person chose.
+	let wantsReading = $derived(open && hasNone);
 	const readsFirst = $derived(wantsReading && unread > 0);
 	const saves = $derived(readsFirst ? 'export.readAndSave' : 'export.save');
 

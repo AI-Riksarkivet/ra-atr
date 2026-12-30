@@ -18,6 +18,8 @@ import { library, nameOfFile, type Volume } from '#lib/library/library.svelte.ts
 import { plain } from '#lib/library/plain.ts';
 import { note } from '#lib/log/note.ts';
 import { atWork } from '#lib/shell/at-work.svelte.ts';
+import { resultOf } from '#lib/engine/page-status.ts';
+import { PATIENCE, scans } from '#lib/scans/scans.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import { withoutPicture } from './export-in-words.ts';
 import { pdfPicture, pdfWords } from './pdf-pages.ts';
@@ -93,11 +95,11 @@ export async function savePages(
 }
 
 /** When none of them is waited for any more. */
-function whenRead(pages: readonly ImageDocument[]): Promise<void> {
+function whenRead(pages: () => readonly ImageDocument[]): Promise<void> {
 	const { promise, resolve } = Promise.withResolvers<void>();
 	const end = $effect.root(() => {
 		$effect(() => {
-			if (!pages.some((page) => reading.isAsked(page))) resolve();
+			if (!pages().some((page) => reading.isAsked(page))) resolve();
 		});
 	});
 	return promise.finally(end);
@@ -119,24 +121,39 @@ export async function readAndSave(
 	const { volume, format, joined } = wanted;
 	const { extension, type, joins, alwaysJoined } = EXPORT_FORMATS.find(({ id }) => id === format)!;
 	const [only] = given.length === 1 ? given : [];
-	const isZip = !only && !alwaysJoined && !(joined && joins);
+	const name = fileName(only ? pageName(only) : nameOfFile(volume));
+	// An opening that was picked before it is cut was picked with both of its pages.
+	const uncut = new Set(given.filter(({ part }) => !part?.side));
+	const now = () => given.flatMap((page) => (uncut.has(page) ? library.pagesBeside(page) : [page]));
+	// One page has a file of its own, and two are packed: which it is has to be known before there is a name.
+	const isNew = !!only && reading.unread(given, picked).length > 0;
+	if (isNew) await scans.settle(only, AbortSignal.timeout(PATIENCE));
+	// Nobody has seen yet whether it is an opening.
+	const isUnseen = isNew && scans.isOn && !only.part && !only.finding;
+	const isZip = (now().length > 1 || isUnseen) && !alwaysJoined && !(joined && joins);
 	let without: ImageDocument[] = [];
 	const bytes = async (): Promise<Blob> => {
 		const unread = reading.unread(given, picked);
 		if (!(await readPages(unread, picked))) throw new NoFile();
 		toast(t('export.begun'), { description: amountOf('export.begun.about', unread.length) });
-		await whenRead(given);
-		if (reading.stopped || engine.phase === 'failed' || library.volume(volume.id) !== volume)
+		await whenRead(now);
+		// Those that the reading never came to: the person did not want the model started, for one.
+		const isLeftOut = reading.unread(unread, picked).some((page) => resultOf(page) === 'unread');
+		const isGone = library.volume(volume.id) !== volume;
+		if (reading.stopped || engine.phase === 'failed' || isLeftOut || isGone)
 			throw new NoFile(t('export.brokenOff'));
-		const pages = withText(given).filter((page) => hasContentFor(page, format));
+		const pages = withText(now()).filter((page) => hasContentFor(page, format));
 		if (pages.length === 0) throw new NoFile(t('export.empty'));
 		const { file, missing } = await atWork.writing(() => made(pages, wanted, { zip: isZip }));
 		without = missing;
 		return new Blob([file.bytes]);
 	};
 	try {
-		const name = `${fileName(only ? pageName(only) : nameOfFile(volume))}${isZip ? '.zip' : extension}`;
-		await saveFile({ name, type: isZip ? 'application/zip' : type, bytes });
+		await saveFile({
+			name: `${name}${isZip ? '.zip' : extension}`,
+			type: isZip ? 'application/zip' : type,
+			bytes,
+		});
 		if (without.length > 0) toast.warning(withoutPicture(without));
 	} catch (error) {
 		if (!(error instanceof NoFile)) {
