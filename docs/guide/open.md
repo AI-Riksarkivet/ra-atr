@@ -89,6 +89,10 @@ The pages keep the numbers that they have in the volume.
 library for the volume once more and shows the pages that are not open yet. Choose among them in the same way, or add all
 that are left. The pages that you have already, and their text, stay as they are.
 
+Many archives have an open book as one picture. ra-atr cuts it into its two pages, and both keep the number of the scan:
+12 left and 12 right. Five scans that you choose can therefore become ten pages. The gallery says how many were cut, and
+[you can switch it off there](#openings-covers-and-pages-on-their-side).
+
 No picture is fetched before you choose. In a volume that is open, the small pictures come as you scroll to them, and a
 whole picture only when you open or read its page.
 

@@ -411,6 +411,10 @@ const translations = {
 		en: 'More pages can be added later, in the menu beside the volume’s name.',
 		sv: 'Fler sidor går att lägga till senare, i menyn bredvid volymens namn.',
 	},
+	'choose.cut': {
+		en: 'A scan that shows two pages is cut in two, such as 12 left and 12 right. The volume can then have more pages than it says here.',
+		sv: 'En bild som visar två sidor delas i två, till exempel 12 vänster och 12 höger. Volymen kan då få fler sidor än det står här.',
+	},
 	'choose.add.one': { en: 'Add {n} page', sv: 'Lägg till {n} sida' },
 	'choose.add.many': { en: 'Add {n} pages', sv: 'Lägg till {n} sidor' },
 	'choose.add.all': { en: 'Add all {n} that are left', sv: 'Lägg till alla {n} som är kvar' },

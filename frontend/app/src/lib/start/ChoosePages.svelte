@@ -8,6 +8,7 @@
 	import { amountOf } from '#lib/amounts.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { FoundVolume } from '#lib/library/open-archive.ts';
+	import { scans } from '#lib/scans/scans.svelte.ts';
 	import { CHOSEN } from '#lib/ui/chosen.ts';
 	import { asRanges, numbersIn } from './page-numbers.ts';
 
@@ -141,6 +142,9 @@
 				</Alert.Description>
 			</Alert.Root>
 		{/if}
+	{/if}
+	{#if scans.automatic.cut}
+		<p class="text-muted-foreground text-xs text-pretty">{t('choose.cut')}</p>
 	{/if}
 	<div class="flex flex-wrap items-center gap-2">
 		{#if isChoosing}

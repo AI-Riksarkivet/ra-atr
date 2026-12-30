@@ -81,6 +81,7 @@ test('only the pages that a person chooses are opened, and more of them later', 
 	const step = page.locator('[data-choose-pages]');
 	await expect(step).toContainText('Letters from Monmouth');
 	await expect(step.getByRole('button', { name: 'Open all 40 pages' })).toBeFocused();
+	await expect(step).toContainText('A scan that shows two pages is cut in two');
 	expect(asked.filter((url) => url.endsWith('.jpg') && url.startsWith(LIBRARY))).toEqual([]);
 
 	await step.getByRole('button', { name: 'Choose pages' }).click();
