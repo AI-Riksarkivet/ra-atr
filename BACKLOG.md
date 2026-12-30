@@ -12,7 +12,7 @@ What we intend to add to ra-atr, and why.
 To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
 finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
 entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-188, RA-241, RA-314 and
-RA-435.
+RA-437.
 
 ## Status
 
@@ -22,6 +22,11 @@ As of 30 December 2026.
 
 **Finished lately** (26 to 30 December):
 
+- **Volumes** and **Search** always stand at the top left. Whoever goes to the search from a page gets back to it with one press.
+- What was searched for, filtered and sorted is still there when a page is loaded again. **Back to results** stands only
+  where the search has led, and a page that was found can be opened in a tab of its own.
+- The models that read line by line read no line twice any more. The one that finds the regions often gives a page's whole
+  text, and some of its paragraphs once more.
 - Pages and lines can be sorted (RA-115): the gallery by confidence, unsure lines, length, regions or marginal notes, and the
   lines within each region of a page by confidence. The gallery also filters by how many
   unsure lines and regions a page has, and its filter stands in a column beside the pages.
@@ -184,6 +189,8 @@ None of these has been begun.
 |---|---|---|---|
 | RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
 | RA-169 | A table that came back as lines becomes one by itself | A person has to press the button that the app offers. It is not done unasked, for the model is not good enough at it: most tables that came of such regions in a trial lacked words, some of the others were mixed up or no tables, and few were good. Each took as long as several pages | A newer page reader makes good tables of most such regions. Until then the button and the count of missing words are what helps |
+| RA-435 | An empty page stays empty | Swemotron-HTR can write rows of numbers for a page on which nothing is written. The confidence is close to 0, but the text stands there, is searched and comes with the exports | Of empty pages the text is left out, and it is said that nothing was found. No page with writing loses its text by it |
+| RA-436 | The line models find all of the text | The model that finds the regions for them now and then passes over a part of a page, or cuts off the beginnings of its lines. What it does not find is not read, and nothing tells | It is measured on how many pages it happens. The regions are found by another model or widened, or the person is told |
 | RA-214 | A person is told when a reading passed over a part of the page | It is rare, but the page is shown as read and nothing tells. Of 233 handwritten pages with tables, four had five lines or more left out. On page 6 right of volume `A0065848`, a server left out 32 of 37 | A page with writing that no block covers says so beside its text, and offers to read that part |
 | RA-238 | A person is told when a general model's boxes are wrong | Its regions can lie beside the writing, and the text then leads to the wrong place. On 33 printed pages, Qwen3.5-9B put at least nine words in ten into the right region on 22, and Qwen3.5-4B on 12 | The app sees by the ink that is under the regions, or is not, and says so on the page |
 | RA-231 | Notes in the margin whose lines stand among those of the text are set apart | A note that the model gives as a region of its own is recognised by now. But the page reader writes a third of such notes' lines in between the lines of the text, and neither can be read then | Those lines are taken out of the text, and are a block of their own, before or after the paragraph it belongs to. The authors of Swemotron-HTR set them apart by the places of the words (`serving/margin_notes.py` in its repository) |
@@ -199,7 +206,7 @@ None of these has been begun.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-432 | See in the gallery that a table went wrong | A page says beside a table that its rows do not fit together. In a volume of many pages nobody finds it without opening each | The gallery marks those pages, and can show only them |
-| RA-433 | Fewer pages that only look like what was searched for | The search through all volumes also takes words that share half of their letters with the one that was typed, so that a misread word is found. "metal" then finds "Mätharen", an old name, and a short question in another language finds pages that have nothing to do with it | It is measured how many misread words would be missed if more of the letters had to agree, and the limit is set by that |
+| RA-433 | Fewer pages that only look like what was searched for | The search through all volumes also takes words that share half of their letters with the one that was typed, so that a misread word is found. "metal" then finds "Mätharen", an old name, and a short question in another language finds pages that have nothing to do with it. Tried on 30 December 2026 with stricter limits: they missed misread names, or hid pages on which the very word stands. So a limit alone does not do it | It is measured how many misread words would be missed if more of the letters had to agree, and the limit is set by that |
 | RA-183 | Transcribe by hand, without a model | Whoever draws a frame round a part of the page has it read, whether they want that or not. On a page that no model has read, nothing can be written at all, so a text that is to serve as the ground truth has to begin with a model's | What is drawn can be left empty, to be written by hand line by line |
 | RA-184 | Put many regions in order at once | Each region is moved by one place at a time. If a model has read the columns of a newspaper in the wrong order, a dozen regions have to be moved a dozen places each | The regions are pressed on the page one after the other, in the order in which they are read, or are sorted by where they stand |
 | RA-418 | Suggested tags are kept until they are answered | A volume's suggestions are gone when the app is closed or reloaded, and have to be looked for again | They are there at the next visit, beside the tags, and still stand in no file |

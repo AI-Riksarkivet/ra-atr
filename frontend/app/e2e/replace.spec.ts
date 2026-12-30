@@ -19,7 +19,7 @@ const status = (page: Page) => replaceWindow(page).locator('[data-replace-status
 async function open(page: Page, query: string): Promise<void> {
 	await page.goto('/viewer?volume=examples');
 	await expect(page.getByRole('article')).toHaveCount(8);
-	await page.getByRole('link', { name: 'Search in all volumes' }).click();
+	await page.getByRole('link', { name: 'Search', exact: true }).click();
 	await searchAll(page).fill(query);
 	await page.locator('[data-action=replace-open]').click();
 	await expect(replaceWindow(page)).toBeVisible();
@@ -94,7 +94,7 @@ test('a word that is cut over two lines is left alone, and its page can be opene
 
 test('it goes for the whole volume, and so does the Undo on one of its pages', async ({ page }) => {
 	await openExample(page, '2-left');
-	await page.getByRole('link', { name: 'Search in all volumes' }).click();
+	await page.getByRole('link', { name: 'Search', exact: true }).click();
 	await searchAll(page).fill('Johansson');
 	await page.locator('[data-action=replace-open]').click();
 	await field(page).fill('Jonsson');

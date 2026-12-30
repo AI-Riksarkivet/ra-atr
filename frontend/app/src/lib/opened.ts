@@ -7,6 +7,14 @@ import { Visits } from '#lib/visits.ts';
 // Until all of them are there, nobody knows which one is gone.
 const visits = new Visits((id) => !library.restored || library.volume(id) !== undefined);
 
+/** The page of a volume that an address calls so; of a volume with one page that page. */
+export function pageCalled(volume: Volume, name: string | null): ImageDocument | undefined {
+	if (volume.pages.length === 1) return volume.pages[0];
+	if (name === null) return undefined;
+	const [scan] = name.split('-');
+	return library.page(`${volume.id}/${name}`) ?? library.page(`${volume.id}/${scan}`);
+}
+
 export const opened = {
 	/** What a person looks at, whatever they search for in it: another one once they have gone elsewhere. */
 	get place(): string {
@@ -28,11 +36,7 @@ export const opened = {
 	 * been made into other pages since.
 	 */
 	get page(): ImageDocument | undefined {
-		const { volume, pageName } = this;
-		if (volume?.pages.length === 1) return volume.pages[0];
-		if (!volume || pageName === null) return undefined;
-		const [scan] = pageName.split('-');
-		return library.page(`${volume.id}/${pageName}`) ?? library.page(`${volume.id}/${scan}`);
+		return this.volume && pageCalled(this.volume, this.pageName);
 	},
 
 	/** The volume is open now, or this page of it: that is where to come back to. */

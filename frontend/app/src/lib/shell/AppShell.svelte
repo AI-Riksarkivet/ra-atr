@@ -4,14 +4,10 @@
 	import type { Snippet } from 'svelte';
 	import { page as visited } from '$app/state';
 	import { asset, resolve } from '$app/paths';
-	import { Button } from '@ui-kit/core/button';
 	import { Separator } from '@ui-kit/core/separator';
 	import * as Tooltip from '@ui-kit/core/tooltip';
-	import { Library, Search } from '@lucide/svelte';
 	import { holdBack } from '#lib/held-key.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { library } from '#lib/library/library.svelte.ts';
-	import { serverCopy } from '#lib/library/server-copy.svelte.ts';
 	import LogSheet from '#lib/log/LogSheet.svelte';
 	import ReportDialog from '#lib/log/ReportDialog.svelte';
 	import { opened } from '#lib/opened.ts';
@@ -25,6 +21,7 @@
 	import KeySheet from './KeySheet.svelte';
 	import OtherWindows from './OtherWindows.svelte';
 	import Question from './Question.svelte';
+	import Parts from './Parts.svelte';
 	import ReadingEnds from './ReadingEnds.svelte';
 	import SaveState from './SaveState.svelte';
 	import Settings from './Settings.svelte';
@@ -33,8 +30,7 @@
 
 	let { children }: { children: Snippet } = $props();
 
-	const at = (path: '/' | '/catalogue' | '/search') =>
-		visited.url.pathname === resolve(path) ? 'page' : undefined;
+	const isHome = $derived(visited.url.pathname === resolve('/'));
 </script>
 
 <svelte:window onkeydowncapture={holdBack} />
@@ -62,7 +58,7 @@
 				href={resolve('/')}
 				class="hover:bg-control focus-visible:ring-ring flex h-8 shrink-0 items-center gap-2 rounded-md px-2 transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2"
 				aria-label={t('nav.home', { app: t('app.title') })}
-				aria-current={at('/')}
+				aria-current={isHome ? 'page' : undefined}
 			>
 				<img src={asset('lion.svg')} alt="" class="size-7" draggable="false" />
 				<span class={['text-sm leading-none font-medium', opened.volume && 'max-md:hidden']}
@@ -70,25 +66,11 @@
 				>
 			</a>
 			<Separator orientation="vertical" class="data-[orientation=vertical]:h-4 max-md:hidden" />
+			<Parts />
 			<Trail />
 			{#if opened.volume}<SaveState volume={opened.volume} />{/if}
 			<!-- Below them are the buttons that read and export a volume, which a tip would cover. -->
 			<div class="ml-auto flex shrink-0 items-center gap-1" data-tip-side="left">
-				{#if library.volumes.length > 0 && !at('/search')}
-					<!-- On the search page its field stands right below. -->
-					<Button variant="outline" href={resolve('/search')} aria-label={t('search.all')}>
-						<Search data-icon="inline-start" /><span class="max-xl:hidden">{t('search.all')}</span
-						><span class="max-md:hidden xl:hidden">{t('nav.search')}</span>
-					</Button>
-				{/if}
-				{#if serverCopy.on}
-					<!-- The catalogue is searched on this app's own server. -->
-					<Button variant="ghost" href={resolve('/catalogue')} aria-current={at('/catalogue')}>
-						<Library data-icon="inline-start" /><span class="max-md:sr-only"
-							>{t('nav.catalogue')}</span
-						>
-					</Button>
-				{/if}
 				<EngineButton />
 				<HelpMenu />
 				<Settings />

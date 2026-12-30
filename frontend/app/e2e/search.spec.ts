@@ -23,7 +23,7 @@ test('a search through all volumes leads to the page that fits best, and back to
 	await expect(lines(page).first()).toContainText('den Tobias Johansson');
 	const trail = page.getByRole('navigation', { name: 'Where you are' });
 	// The path says where the page belongs, and the way back stands beside it.
-	await expect(trail).toContainText(/Volumes.*Examples.*Page 2/);
+	await expect(trail).toContainText(/Examples.*Page 2/);
 	await page.getByRole('link', { name: 'Back to results' }).click();
 	await expect(field(page)).toHaveValue('Tobias Johanson');
 	await expect(found(page).first()).toContainText('den Tobias Johansson');
@@ -150,7 +150,7 @@ test('the notes in the margin can be searched alone', async ({ page }) => {
 	await page.getByRole('button', { name: 'More for 1 Text' }).click();
 	await page.getByRole('menuitem', { name: 'Kind of region' }).click();
 	await page.getByRole('menuitemradio', { name: 'Marginal note' }).click();
-	await page.getByRole('link', { name: 'Search in all volumes' }).click();
+	await page.getByRole('link', { name: 'Search', exact: true }).click();
 	const notes = await openMany(page, 'kinds', 'marginalia');
 	await notes.click();
 	await expect(notes).toBeChecked();
@@ -273,7 +273,12 @@ test('the way back to what was found stands where the search led, and not where 
 	page,
 }) => {
 	await openExample(page, 1);
-	await page.getByRole('link', { name: 'Search in all volumes' }).click();
+	await page.getByRole('link', { name: 'Search', exact: true }).click();
+	// The parts of the app stand where they stood, and the page is one press away.
+	await expect(page.getByRole('link', { name: 'Volumes', exact: true })).toBeVisible();
+	await page.getByRole('link', { name: 'Back to page 1' }).click();
+	await expect(page).toHaveURL(/page=1/);
+	await page.getByRole('link', { name: 'Search', exact: true }).click();
 	await field(page).fill('zink');
 	// A link, so that it can be opened in a tab of its own too.
 	await beside(page).getByRole('link', { name: 'Open the page' }).click();

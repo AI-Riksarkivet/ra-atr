@@ -154,7 +154,7 @@ test('a reading can be stopped from elsewhere, too', async ({ page, server }) =>
 	await connect(page, server);
 	await tools(page).getByRole('button', { name: 'Read the page' }).click();
 	await expect(lines(page).first()).toContainText('A letter');
-	await page.getByRole('link', { name: 'Search in all volumes' }).click();
+	await page.getByRole('link', { name: 'Search', exact: true }).click();
 	const stop = page.getByRole('button', { name: 'Stop the reading' });
 	await stop.click();
 	await expect(stop).toHaveCount(0);

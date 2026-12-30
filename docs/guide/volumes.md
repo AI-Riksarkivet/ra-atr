@@ -65,7 +65,7 @@ Everything that you set counts together: **Tags: Person** and **from 10 lines** 
 A model often makes the same mistake again and again, in a name for example. You do not have to correct each place by
 itself:
 
-1. Press **Search in all volumes** at the top of the window, and type the word as the model wrote it: `Johanson`.
+1. Press **Search** at the top of the window, and type the word as the model wrote it: `Johanson`.
 2. Press **Replace** at the right. Now you see every place of the word in one volume, which you can change under **Volumes**.
    Each place shows the word **in the handwriting**, with a blue frame round it, and the line that was read below.
 3. Write in the field on the left what is to stand there: `Johansson`. Each selected line now shows the old word struck
@@ -118,7 +118,7 @@ there are listed.
 
 ## Search in all volumes
 
-You look for a person and do not know which volume names them. Press **Search in all volumes** at the top of the window and type the name:
+You look for a person and do not know which volume names them. Press **Search** at the top of the window and type the name:
 ra-atr searches everything that is read, in all of them.
 
 ![The search for "Johansson", with "Tags" set to Person: at the left the page with the line that fits, at the right its picture, on which the name is marked](../images/search-all.webp){ width="1080" height="680" loading=lazy }
@@ -187,7 +187,7 @@ words that you typed need not be in it. The other pages are found by their words
 - **In quotation marks** only the words count, as always.
 
 On a page that you opened from here, **Back to results** stands at the top of the window. It leads back to the list as you
-left it.
+left it. If you began the search on a page, a button such as **Back to page 2** leads back to that page.
 
 The search runs on your own computer, and nothing you type is sent
 anywhere. Pages that have not been read cannot be found.
