@@ -68,8 +68,8 @@ const showInFolder = (id: number): Promise<void> =>
 	});
 
 /**
- * Where it is then, and its number; null when the person gave it up. A file that is there already stays whole until this one is
- * (src-tauri/src/saving.rs).
+ * Where it is then, and its number; null when the person gave it up. A file that is there already stays whole until this
+ * one is (src-tauri/src/saving.rs).
  */
 async function saveOnComputer(
 	name: string,
