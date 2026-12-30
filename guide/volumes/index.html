@@ -1035,6 +1035,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Show only some of the pages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#find-the-tables-that-went-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Find the tables that went wrong
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1694,6 +1711,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Show only some of the pages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#find-the-tables-that-went-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Find the tables that went wrong
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1866,8 +1900,8 @@ each of its pages (read, checked, not read, failed and so on), and how sure the 
   read and marked on the pictures, and the lines that it stands in are shown beneath.</li>
 <li><strong>Sort.</strong> Have the pages in another order: by confidence, by how many unsure lines are left, by how much text or how
   many regions they have, or by their marginal notes if there are any. <a href="#begin-with-the-pages-that-need-you-most">An example</a>.</li>
-<li><strong>Filter.</strong> Show only some of the pages: by status, tags, kinds of region, confidence, unsure lines, length or number of
-  regions. <a href="#show-only-some-of-the-pages">How it works</a>.</li>
+<li><strong>Filter.</strong> Show only some of the pages: by status, tags, kinds of region, tables to check, confidence, unsure lines, length
+  or number of regions. <a href="#show-only-some-of-the-pages">How it works</a>.</li>
 <li><strong>Select.</strong> Tick pages, or click with <span class="keys"><kbd class="key-shift">Shift</kbd></span> for a range, to read or export only those. A bar at the bottom says how
   many you have selected, with the buttons for them. Pages stay selected while a search or a filter hides them, and the bar
   says how many of them are hidden.</li>
@@ -1907,6 +1941,29 @@ takes them away</p>
 </figcaption>
 </figure>
 <p>Everything that you set counts together: <strong>Tags: Person</strong> and <strong>from 10 lines</strong> leaves the pages that have both.</p>
+<h3 id="find-the-tables-that-went-wrong">Find the tables that went wrong<a class="headerlink" href="#find-the-tables-that-went-wrong" title="Permanent link">&para;</a></h3>
+<p>You have had a ledger of three hundred pages read. On some of them the model lost its place in the table, so that sums can
+stand in the wrong column. You find those pages without opening the others:</p>
+<ol>
+<li>Look for the warning sign (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"/></svg></span>) under the pages. It says <strong>Check the table</strong> where there is room, and
+   the rest when you point at it: how many cells the rows have, when they do not have the same number.</li>
+<li>
+<p>Press <strong>Filter</strong> and tick <strong>Tables to check</strong>. The number beside it says how many pages there are, and only they are shown.
+   It is there only if the volume has such a table.</p>
+<figure>
+<p><a class="glightbox" data-type="image" href="../../images/tables-to-check.webp"><img alt="The gallery with &quot;Tables to check&quot; ticked in the filter's column. One page of eight is left, a list of a storehouse. The warning sign below it says: The rows have between 2 and 3 cells" height="680" loading="lazy" src="../../images/tables-to-check.webp" width="1080" /></a></p>
+<figcaption>
+<p>One page of eight has a table to check. Point at the sign to see why</p>
+</figcaption>
+</figure>
+</li>
+<li>
+<p>Open the first, press <strong>Check the table</strong>, and <a href="../tables/#put-rows-and-columns-in-order">put the rows in order</a>. The arrows
+   above the picture lead to the next page that is marked.</p>
+</li>
+</ol>
+<p>The mark goes away when the rows fit together, or when you have marked those that differ as right. ra-atr only counts
+cells: a table without the sign can have mistakes as well.</p>
 <h2 id="replace-a-word-in-the-whole-volume">Replace a word in the whole volume<a class="headerlink" href="#replace-a-word-in-the-whole-volume" title="Permanent link">&para;</a></h2>
 <p>A model often makes the same mistake again and again, in a name for example. You do not have to correct each place by
 itself:</p>
@@ -2086,7 +2143,7 @@ pictures that you opened. Pictures from Riksarkivet or another library are not i
 again. Open it in
 ra-atr on any computer, in a browser or in the desktop app, and go on where you were.</p>
 <figure>
-<p><a class="glightbox" data-type="image" href="../../images/volume-menu.webp"><img alt="The menu beside the name of a volume: Rename, Import transcriptions, Compare readings, List of tags in the volume, Export, Save the whole volume, Remove from this computer. Below them stands &quot;Kept on this computer&quot;" height="460" loading="lazy" src="../../images/volume-menu.webp" width="620" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../images/volume-menu.webp"><img alt="The menu beside the name of a volume: Rename, Add pages, Import transcriptions, Compare readings, List of tags in the volume, Export, Save the whole volume, Remove from this computer. Below them stands &quot;Kept on this computer&quot;" height="518" loading="lazy" src="../../images/volume-menu.webp" width="377" /></a></p>
 <figcaption>
 <p>The menu beside the volume's name. At its foot it says where the volume is kept</p>
 </figcaption>
