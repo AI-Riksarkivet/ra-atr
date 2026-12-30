@@ -86,8 +86,9 @@ vi.mock('@tauri-apps/plugin-fs', () => {
 		readDir: async (path: string) =>
 			at(path)!.map((name) => {
 				const isDirectory = !!disk.get(`${path}/${name}`);
-				// A link that leads nowhere is neither.
-				return { name, isDirectory, isFile: !isDirectory && !name.startsWith('link') };
+				// A link is neither, wherever it leads.
+				const isSymlink = name.startsWith('link');
+				return { name, isDirectory, isSymlink, isFile: !isDirectory && !isSymlink };
 			}),
 		readFile: async (path: string) => {
 			at(path);
@@ -353,7 +354,7 @@ describe('in the desktop app', () => {
 		tell('leave');
 		tell('drop', '/hem/Brev');
 		expect(held).toEqual([true, false, true, false, false]);
-		expect((await dropped[1]).folder).toBe('Brev');
+		expect(await dropped[1]).toMatchObject({ folder: 'Brev', links: ['link.jpg'] });
 		// It is not all in that folder.
 		tell('drop', '/hem/Brev', '/hem/a.jpg');
 		expect((await dropped[2]).folder).toBeUndefined();

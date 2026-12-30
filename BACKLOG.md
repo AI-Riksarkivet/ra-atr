@@ -22,6 +22,10 @@ As of 30 December 2026.
 
 **Finished lately** (26 to 30 December):
 
+- Typing in the gallery of a long volume stays quick after all of it was scrolled past, since only the pages near the view
+  are made. In a volume of 1,000 pages the longest stop went from about 1.1 seconds to 0.2.
+- The desktop app says which links in a folder it passes over, and the button that accepts an unsure line says how sure the
+  model was (RA-312): the figure itself makes way for the buttons as soon as a mouse comes near it.
 - **Kept on this computer…** in the settings names every volume and model with its size, and **Remove everything** there leaves
   nothing of the person's behind (RA-127). Tried with two windows in four browsers and in the desktop app on Linux.
 - A model's download goes on where it was cut off, also in the middle of a file (RA-165). Tried with small files; not yet with
@@ -189,6 +193,14 @@ Why, and when each is done, stands under [Later](#later).
   2026: ra-atr keeps nothing outside the person's own computer, and no server of its own holds volumes or a queue. So it
   stays light enough to be a static site, a desktop app and a Hugging Face Space.
   [The architecture](docs/architecture/index.md#no-server-of-its-own) says how a person gets along without such a server.
+- **Telling a person when repeated text was left out (RA-215).** Looked at on 31 December 2026: only a block is dropped that
+  lies on the same place as an earlier one and has its words, or whose lines are copied from the block it lies over. That is
+  the same ink read twice, so nothing of the page is lost. A page whose reading ran in a circle says already that it was
+  read in part.
+- **Four of the small faults of RA-312.** Looked at on 31 December 2026: the column beside a text without confidence holds the
+  buttons of its lines, so it is not empty for nothing. The note about windows of different versions comes once, and has to be
+  seen. A fault that is shown while the language is changed is told in the new one as soon as the page is asked for again. And a
+  region that is read again has its given name back when it is done.
 - **A table read a second time, close up (RA-419).** Measured on 29 December 2026 on some 600 tables, cut out as they
   are and enlarged. The second reading was no better on any kind of page, and worse for the smallest tables. A person can
   still have a region read again.
@@ -234,7 +246,6 @@ None of these has been begun.
 | RA-226 | Empty pages are left out when a volume is read | Covers and film cards are left out already. An empty page is read like any other, which takes time and gives nothing | The app knows such pages beforehand. A model that tells eleven kinds of page apart is published beside the one that cuts openings (`page_kinds.safetensors`, 608 MB: for the browser it has to become smaller) |
 | RA-118 | The app chooses between Swemotron-HTR and Nemotron by itself | One is for handwriting, the other for print. In a volume that has both, a person has to choose page by page | Each page is read with the better one, and says which it was. The model of RA-226 tells printed pages, too. **Waits for RA-226** |
 | RA-117 | A table that runs over both pages of an opening is saved as one | In an account book, a row often begins on the left page and ends on the right one. Cut in two, each half lacks the columns of the other | It leaves in Word, Excel, Markdown, CSV and TEI with its rows joined. Which openings have one is known (`across` in `finding.ts` of the reading package) |
-| RA-215 | A person is told when repeated text was left out | What the model writes twice is left out without a word. If it does stand twice on the page, nobody notices | The page's status names how many blocks were dropped, and can show them |
 
 ### Correcting a text
 
@@ -315,7 +326,6 @@ None of these has been begun.
 |---|---|---|---|
 | RA-205 | Every model in the app has a known origin, a licence and a fixed version | The finders of regions and of lines are the only ones without: [nobody has recorded](docs/getting-started/configuration.md#source-models-and-licences) where they come from, so nobody can say whether they may be used. They and Tridis can also change from one day to the next, for their addresses name `main` | Each names all three. Riksarkivet has finders with a licence, `rtmdet_regions` (MIT) and `yolo26s-handwritten-lines-2` (CC BY 4.0), which could take their place once they are tried on the same pages |
 | RA-145 | Whoever chooses a model sees under which licence it may be used | Swedish Lion 2026 asks for a credit (CC BY 4.0), and the app does not say so | Each model in the dialog names its licence, and the one that asks for a credit says how to give it. **Waits for RA-205** |
-| RA-312 | Small faults that were seen on the way are put right | None is worth an entry of its own, but each is in somebody's way | Swedish Lion 2024 has one name in the Swedish interface instead of two. A text whose model gives no confidence has the whole width of its panel, not the empty column beside it. The note that ra-atr is open in another window moves nothing. A page's fault is told in the language that is chosen now. The desktop app says that it passes over links in a folder. A mouse reaches the tip of a line's percentage. A region keeps the name that a person gave it while it is read again |
 | RA-305 | The updates that wait are in, or are turned down | Three pull requests of Dependabot are open, and none can go in as it is | #32 (bun 1.5.0), #33 (TruffleHog 3.101.0) and #35 (the frontend's packages) are settled. A step of bun is made in five files at once, as `tool-versions.test.ts` says. #35 brings TypeScript 7, with which `svelte-check` finds none of the page viewer's components |
 | RA-311 | The app works with a screen reader, not only by the rules for one | The automatic checks find nothing, but nobody has used it with one | Someone who uses NVDA and someone who uses VoiceOver have opened a page, read it, corrected a line and exported it, and what stopped them is put right |
 | RA-307 | The design system has what was made here and knows nothing of ra-atr | Riksarkivet's other apps could use these parts, and a fault in one would be mended for all | These are in `@ui-kit/core`, with their stories and tests: the drop zone, the step track, the menu beside an entry of another menu, the tree with rows of one's own, the filter over a distribution, the panes, the one tooltip of an app and the scrolling that leaves the focus alone (`frontend/app/src/lib/ui`), and the styles for high contrast (`frontend/app/src/app.css`). So is the change to the menus of Bits UI (`frontend/patches`), which the workbench needs as well. Its appearance menu and its colour picker take their words from the app, and the picker also the colours a person keeps and ready ones that are no single colour; the app has its own of both only for want of that (`shell/AppearanceItems.svelte`, and `look/ColourPicker.svelte` in `packages/page-viewer`) |

@@ -217,6 +217,15 @@ describe('pictures that cannot be shown', () => {
 		expect(went()).toEqual(['/viewer?volume=a']);
 	});
 
+	it('are told of where they are only links in a folder', async () => {
+		await openFiles({ ...given('a.ra-atr'), links: ['page 1.jpg'] });
+		await openFiles({ ...given('a.ra-atr'), links: ['page 1.jpg', 'page 2.jpg'] });
+		expect(warned).toEqual([
+			expect.stringMatching(/^page 1\.jpg was left out: it is a link/),
+			expect.stringMatching(/^2 links .* page 1\.jpg among them/),
+		]);
+	});
+
 	it('keep their place among others, which say it themselves where their size was read', async () => {
 		const names = ['damaged 1.jpg', '2.jpg', '3.jpg'];
 		await openFiles({ ...given(...names), folder: 'Arkiv' });

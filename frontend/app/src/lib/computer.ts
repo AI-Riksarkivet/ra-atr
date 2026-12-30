@@ -272,13 +272,15 @@ async function filesAt(paths: readonly string[], accept: string): Promise<Droppe
 		found.push({ path, file });
 	};
 	const listed: { path: string; name: string }[] = [];
+	const links: string[] = [];
 	const addFolder = async (folder: string): Promise<void> => {
 		const within = folder.endsWith(sep()) ? folder : folder + sep();
-		for (const { name, isDirectory, isFile } of await readDir(folder)) {
+		for (const { name, isDirectory, isFile, isSymlink } of await readDir(folder)) {
 			// The app may not even look into a hidden folder.
 			if (isLeftThere(name)) continue;
 			if (isDirectory) await addFolder(within + name);
 			else if (isFile) listed.push({ path: within + name, name });
+			else if (isSymlink) links.push(name);
 		}
 	};
 	let folder: string | undefined;
@@ -295,7 +297,7 @@ async function filesAt(paths: readonly string[], accept: string): Promise<Droppe
 		const { size } = isWanted ? await stat(path).catch(() => GONE) : GONE;
 		addFile(path, name, size);
 	});
-	return { ...inOrder(found), folder };
+	return { ...inOrder(found), folder, links };
 }
 
 const GONE = { size: 0 };

@@ -63,10 +63,17 @@ export async function leadTo(
  * Open the files, each volume that was saved as the one that it was. Transcriptions go to their pages, of those that are
  * opened with them or else of those that are here. Leads to what was opened, and rejects where nothing could be.
  */
-export async function openFiles({ files, folder, paths, refused }: SortedOut): Promise<void> {
+export async function openFiles({
+	files,
+	folder,
+	paths,
+	refused,
+	links = [],
+}: SortedOut): Promise<void> {
 	const isHere = staysHere();
 	const [first] = refused;
 	if (first) toast.warning(amountOf('add.skipped', refused.length, { name: first.name }));
+	if (links.length > 0) toast.warning(amountOf('add.links', links.length, { name: links[0] }));
 	const isSaved = ({ name }: AnyFile) => name.toLowerCase().endsWith(VOLUME_FILE);
 	const isText = (file: AnyFile) => acceptsFile(file, TEXT_FILES);
 	const texts = { files: files.filter(isText), paths };

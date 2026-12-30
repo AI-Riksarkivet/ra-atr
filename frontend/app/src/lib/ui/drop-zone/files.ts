@@ -23,6 +23,8 @@ export interface Dropped {
 	folder?: string;
 	/** Where each file lies, of those that come from a folder: two in it can have the same name. */
 	paths?: ReadonlyMap<AnyFile, string>;
+	/** The names of links in it, which are not followed: they could lead round in a circle, or out of the folder. */
+	links?: readonly string[];
 }
 
 export interface SortedOut extends Dropped {

@@ -260,6 +260,14 @@ const translations = {
 		en: '{n} files were left out, {name} among them: they are of a kind that cannot be opened here.',
 		sv: '{n} filer togs inte med, bland dem {name}: de är av en sort som inte kan öppnas här.',
 	},
+	'add.links.one': {
+		en: '{name} was left out: it is a link to a file or folder elsewhere. Open the one that it leads to.',
+		sv: '{name} togs inte med: det är en länk till en fil eller mapp på annan plats. Öppna den som länken leder till.',
+	},
+	'add.links.many': {
+		en: '{n} links to files or folders elsewhere were left out, {name} among them. Open what they lead to.',
+		sv: '{n} länkar till filer eller mappar på annan plats togs inte med, bland dem {name}. Öppna det som de leder till.',
+	},
 	'add.other': {
 		en: '{name} is not a volume that was saved in ra-atr, or it is damaged.',
 		sv: '{name} är ingen volym som sparats i ra-atr, eller så är filen skadad.',

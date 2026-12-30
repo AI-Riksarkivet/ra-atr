@@ -229,7 +229,11 @@
 								view.choose({ group: group.id, line: line.id });
 								onfollow(checkOn(view));
 							},
-							{ key: PAGE_KEYS.check },
+							// It stands where the figure did, and says what that means.
+							{
+								key: PAGE_KEYS.check,
+								about: percent === null ? undefined : t('line.sure', { n: percent }),
+							},
 						)}
 					{:else if before !== null}
 						{const back = $derived(t('line.revert', { text: before }))}
