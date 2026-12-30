@@ -620,6 +620,27 @@ describe('a region of a page that was read', () => {
 		expect(asked.mock.lastCall![3]).toBe(false);
 	});
 
+	it('tells how many words of the lines are missing in the table that was made of them', async () => {
+		const plain = engine.blocks.readRegion;
+		const asked = vi.spyOn(engine.blocks, 'readRegion');
+		const readAs = async (kind: string, asTable: boolean) => {
+			asked.mockImplementation(async (...wish) => {
+				await plain(...wish);
+				page.groups.at(-1)!.blockClass = kind;
+			});
+			reading.readRegion(page, { ...page.groups[0].rect! }, asTable);
+			await vi.waitUntil(() => !reading.busy);
+			return reading.lostIn(page);
+		};
+		const lines = 'Israel Dahlbo wäl';
+		answers.set(page.id, [lines, 'Israel\twäl', lines, 'Israel']);
+		expect(await readAs('Text', false)).toBeUndefined();
+		expect(await readAs('Table', true)).toEqual({ lost: 1, of: 3 });
+		// The next reading is no table, though it was asked for as one.
+		expect(await readAs('Text', false)).toBeUndefined();
+		expect(await readAs('Text', true)).toBeUndefined();
+	});
+
 	it('is nothing that the page knows of when its volume is opened again', async () => {
 		answers.set(page.id, [full, full]);
 		await readRegion();

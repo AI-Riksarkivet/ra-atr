@@ -2,7 +2,7 @@
  * Every way for the person to have something read, with what is asked before it: where more of the text would give way
  * than they expect, and where a model has to be downloaded first.
  */
-import { isWorkedOn, isTable } from '@ra-atr/document';
+import { isTable, isWorkedOn, standInColumns } from '@ra-atr/document';
 import { amountOf, megabytes } from '#lib/amounts.ts';
 import { engine } from '#lib/engine/engine.svelte.ts';
 import { keptOf } from '#lib/engine/engines.ts';
@@ -113,6 +113,17 @@ export async function readLine(page: ImageDocument, line: Line): Promise<void> {
 /** Whether a region can be read as the table that it is not yet: a page reader can be told that it is one. */
 export const canBeTable = (group: LineGroup): boolean =>
 	engine.gives === 'blocks' && !!group.rect && !isTable(group);
+
+/**
+ * The model wrote the region as lines, and they stand beside each other as a table's cells do: this is said, for a
+ * person has to choose it. Not where they have said what the region is, or have worked on its lines.
+ */
+export function mayBeTable(page: ImageDocument, group: LineGroup): boolean {
+	if (!group.reader || group.kindByHand || !canBeTable(group)) return false;
+	const ids = new Set(group.lineIds);
+	const lines = page.lines.filter(({ id }) => ids.has(id));
+	return !lines.some(isWorkedOn) && standInColumns(lines);
+}
 
 /** Read a region of a page, in place of the lines that are in it. `asTable`: the person says that it is a table. */
 export async function readRegion(

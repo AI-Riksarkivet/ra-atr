@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
 import math
 import re
 import shutil
@@ -1099,6 +1100,49 @@ def read_in_print(camera: Camera, *section: str, **paper: str) -> None:
     camera.read(printed)
     camera.page.locator("[data-cell]").first.wait_for(timeout=600_000)
     camera.wait_until_read()
+
+
+A_LIST = """<!doctype html><style>
+	body { margin: 170px 130px; font: 104px/1.3 Georgia, serif; background: #fbf7ec; }
+	table { width: 100%; margin-top: 60px; border-collapse: collapse; }
+	td { padding: 60px 0; border-bottom: 2px solid #0003; }
+	td + td { text-align: right; }
+</style>
+<b>In the storehouse, 1 May</b><table>"""
+"""A page with a table of two columns, made up for the guide."""
+
+CELLS = """() => [...document.querySelectorAll('b, td')].map((cell) => {
+	const words = document.createRange();
+	words.selectNodeContents(cell);
+	const { x, y, width: w, height: h } = words.getBoundingClientRect();
+	return { text: cell.textContent, bbox: { x, y, w, h } };
+})"""
+
+
+@shot()
+def like_a_table(camera: Camera) -> None:
+    """A table as a model may write it, with a line for each cell. It takes the place of the first example."""
+    letter = json.loads((EXAMPLES / "letter-1882.json").read_text(encoding="utf-8"))
+    size, had = letter["imageSize"], letter["lines"][0]
+    stock = {"Rye": "12 barrels", "Barley": "31 barrels", "Peas": "4 barrels", "Salt": "9 sacks", "Herring": "7 kegs"}
+    camera.page.set_viewport_size(size)
+    camera.page.set_content(A_LIST + "".join(f"<tr><td>{what}<td>{much}" for what, much in stock.items()))
+    cells = camera.page.evaluate(CELLS)
+    picture = camera.page.screenshot(type="jpeg", quality=90, scale="css")
+    camera.page.set_viewport_size(WINDOW)
+    letter["lines"] = []
+    for i, cell in enumerate(cells):
+        box = cell["bbox"]
+        looked = {"spot": [40, 40], "at": [box["x"] + box["w"] / 2, box["y"] + box["h"] / 2, 1]}
+        word = {**cell, "certainty": 0.99, "looked": looked}
+        line = {"id": i, "bbox": {**box, "confidence": 1}, "confidence": 0.99, "words": [word]}
+        letter["lines"].append({**had, **line, "text": cell["text"]})
+    letter["groups"][0]["lineIds"] = list(range(len(cells)))
+    letter["groups"][0]["rect"] = {"x": 90, "y": 130, "w": size["width"] - 180, "h": 1600}
+    camera.page.route("**/examples/**/letter-1882.jpg", lambda way: way.fulfill(body=picture, content_type="image/jpeg"))
+    camera.page.route("**/examples/letter-1882.json", lambda way: way.fulfill(json=letter))
+    camera.example("1")
+    camera.window(484)
 
 
 @shot(needs=("models", "card"))

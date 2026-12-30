@@ -22,7 +22,7 @@
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import { Input } from '@ui-kit/core/input';
 	import { cn } from '@ui-kit/core/utils';
-	import { ChevronRight, EllipsisVertical, Pencil } from '@lucide/svelte';
+	import { ChevronRight, EllipsisVertical, Pencil, Table2 } from '@lucide/svelte';
 	import { classKey } from '@ra-atr/document';
 	import type { PageTarget } from '@ra-atr/page-viewer';
 	import { partOf } from '#lib/amounts.ts';
@@ -39,7 +39,7 @@
 	import EnlargeTable from './EnlargeTable.svelte';
 	import KindItems from './KindItems.svelte';
 	import { look } from './look.svelte.ts';
-	import { canBeTable, readBlock } from './read.ts';
+	import { canBeTable, mayBeTable, readBlock } from './read.ts';
 	import type { ShownBlock, TextView } from './text-view.svelte.ts';
 
 	let {
@@ -82,6 +82,7 @@
 	const name = $derived(blockName(group));
 	const sure = $derived(foundWith(group));
 	const counted = $derived(partOf('lines', lines.length, all));
+	const isLikeTable = $derived(mayBeTable(page, group));
 	const tabindex = $derived(active ? 0 : -1);
 
 	let renaming = $state(false);
@@ -168,6 +169,16 @@
 				{tabindex}
 				key={selected ? keyOf(PAGE_KEYS.largeTable) : undefined}
 			/>
+		{:else if isLikeTable}
+			<Button
+				variant="outline"
+				size="xs"
+				{tabindex}
+				{...tip(t('block.likeTable'))}
+				data-action="read-as-table"
+				onclick={() => readBlock(page, group, true)}
+				><Table2 /><span class="@max-md/text:sr-only">{t('block.asTable')}</span></Button
+			>
 		{/if}
 		<!-- The last of it says what the figures of the lines below are, and ends where they do. The count is a new element
 		     each time: WebKit goes on showing the former words of one that stays, when a search moves the row at once. -->

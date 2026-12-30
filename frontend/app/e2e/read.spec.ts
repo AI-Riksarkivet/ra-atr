@@ -1,5 +1,14 @@
 import type { Page } from '@playwright/test';
-import { connect, expect, lines, openExample, openFiles, scan, test } from './fixtures.ts';
+import {
+	connect,
+	expect,
+	lines,
+	openExample,
+	openFiles,
+	scan,
+	test,
+	theLetter,
+} from './fixtures.ts';
 
 const tools = (page: Page) => page.getByRole('toolbar', { name: 'Tools' });
 
@@ -83,6 +92,43 @@ test('a page reader of this project is shown a part of a page on a blank page', 
 	await expect(lines(page).filter({ hasText: 'Monmouth den 29/1 1882.' })).toHaveCount(1);
 	const { width, height } = await sizeOf(page, server.asked[0]!.picture);
 	expect(width / height).toBeLessThan(2);
+});
+
+test('lines that stand in columns are offered to be read as a table, and Undo brings them back', async ({
+	page,
+	server,
+}) => {
+	const { imageSize, groups, ...letter } = await theLetter();
+	const [left, right] = [imageSize.width * 0.3, imageSize.width * 0.8];
+	// A register in which each cell became a line: the model looked to the left for a name, and to the right for its page.
+	const cells = ['Utdrag', '182', 'Utdelning', '379', 'Underhåll', '506', 'Upbörd', '825'];
+	const register = cells.map((text, i) => {
+		const [x, y] = [i % 2 ? right : left, 300 + (i >> 1) * 100];
+		const looked = { spot: [75, 19], at: [x, y, 0.6, x, y + 40, 0.2] };
+		return { ...letter.lines[i]!, text, words: [{ ...letter.lines[i]!.words[0]!, text, looked }] };
+	});
+	const lineIds = register.map(({ id }) => id);
+	await page.route('**/examples/letter-1882.json', (route) =>
+		route.fulfill({
+			json: { ...letter, imageSize, lines: register, groups: [{ ...groups[0]!, lineIds }] },
+		}),
+	);
+	server.answer = '| Utdrag | 182 |\n|---|---|\n| Utdelning | 379 |';
+	await openExample(page, 1);
+	await connect(page, server);
+	await page.getByRole('button', { name: 'Read it as a table' }).click();
+	await expect(page.getByRole('treeitem', { name: 'Utdelning; 379' })).toBeVisible();
+	expect(server.asked).toHaveLength(1);
+	// The answer has two of the four rows, and that is said.
+	const lost = page.getByText('4 of 8 words are missing in the table');
+	await expect(lost).toBeVisible();
+	await page.getByRole('button', { name: 'Undo', exact: true }).last().click();
+	await expect(lines(page)).toHaveCount(cells.length);
+	await expect(lost).toBeHidden();
+
+	// Running text is not offered it.
+	await openExample(page, 3);
+	await expect(page.getByRole('button', { name: 'Read it as a table' })).toHaveCount(0);
 });
 
 for (const [how, set] of [

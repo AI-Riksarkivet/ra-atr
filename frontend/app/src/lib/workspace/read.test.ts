@@ -35,6 +35,7 @@ const {
 	canBeTable,
 	downloadFirst,
 	canGiveRegions,
+	mayBeTable,
 	readBlock,
 	readByRegions,
 	readLine,
@@ -258,6 +259,33 @@ it('a region is offered to be read as a table where that would be new, and the e
 	expect(canBeTable({ ...group, rect: undefined })).toBe(false);
 	engine.gives = 'lines';
 	expect(canBeTable(group)).toBe(false);
+});
+
+describe('lines that stand in columns', () => {
+	/** Four rows of two cells, each cell a line; the model looked at the middle of each. */
+	const cells = Array.from({ length: 8 }, (_, i) => ({
+		text: 'ord',
+		words: [
+			{
+				text: 'ord',
+				bbox: { x: 0, y: 0, w: 0, h: 0 },
+				looked: { spot: [20, 5], at: Float32Array.of((i % 2) * 60, (i >> 1) * 20, 1) },
+			},
+		],
+	})) as Partial<Line>[];
+	const offered = (page: ImageDocument) => mayBeTable(page, page.groups[0]!);
+
+	it('are offered to be read as a table, and running text is not', () => {
+		expect(offered(pageOf(cells, true))).toBe(true);
+		expect(offered(pageOf([{ text: 'ord' }, { text: 'ord' }], true))).toBe(false);
+	});
+
+	it('are not, once a person has worked on them or said what they are', () => {
+		expect(offered(pageOf([{ ...cells[0], ...checked }, ...cells.slice(1)], true))).toBe(false);
+		const page = pageOf(cells, true);
+		page.groups[0]!.kindByHand = true;
+		expect(offered(page)).toBe(false);
+	});
 });
 
 it('what the person says of a region goes along to its reading', async () => {

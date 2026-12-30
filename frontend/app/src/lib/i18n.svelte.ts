@@ -2238,6 +2238,18 @@ const translations = {
 	'block.copyBoth': { en: 'Copy the text and its picture', sv: 'Kopiera texten och dess bild' },
 	'block.again': { en: 'Read this region again', sv: 'Läs den här regionen igen' },
 	'block.asTable': { en: 'Read it as a table', sv: 'Läs den som en tabell' },
+	'block.likeTable': {
+		en: 'These lines stand beside each other in columns, as in a table. The model can read them once more and give rows and columns. Undo brings the lines back.',
+		sv: 'De här raderna står bredvid varandra i kolumner, som i en tabell. Modellen kan läsa dem en gång till och ge rader och kolumner. Ångra tar tillbaka raderna.',
+	},
+	'table.lost': {
+		en: '{n} of {of} words are missing in the table',
+		sv: '{n} av {of} ord saknas i tabellen',
+	},
+	'table.lost.about': {
+		en: 'The lines had them. Undo brings the lines back.',
+		sv: 'Raderna hade dem. Ångra tar tillbaka raderna.',
+	},
 	'block.reshape': { en: 'Move or resize', sv: 'Flytta eller ändra storlek' },
 	'block.rename': { en: 'Rename', sv: 'Byt namn' },
 	'block.kind': { en: 'Kind of region', sv: 'Typ av region' },

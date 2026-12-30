@@ -9,6 +9,7 @@ import {
 	isSamePart,
 	isWorkedOn,
 	isTable,
+	lostWords,
 	marginNotes,
 	pageRect,
 	readingOrder,
@@ -53,6 +54,9 @@ import { failedRead, failureOn, standingOf } from './page-status.ts';
 import { givingWay, makeRoom } from './regions.ts';
 import { watchScreen } from './standstill.ts';
 import { leftInWords, timeLeft } from './time-left.ts';
+
+type Lost = ReturnType<typeof lostWords>;
+const textsOf = (lines: readonly Line[]): string[] => lines.map(({ text }) => text);
 
 export type PageStatus = Outcome | 'waiting' | 'reading';
 
@@ -163,6 +167,7 @@ class Reading {
 	readonly #setbacks = new OfPages<Setback>();
 	/** By page, until it is read again: its former text, where the last reading took the place of that and it is kept. */
 	readonly #formers = new OfPages<TextVersion>();
+	readonly #lost = new OfPages<Lost>();
 	/** By page: the region of it that was read last, where that was not the page, or the line of which it is the box. */
 	readonly #regions = new WeakMap<ImageDocument, Pick<Wish, 'line' | 'asTable'> & { rect: Rect }>();
 	/** What the engine broke down over, one after another, and what it was about to read when it failed. */
@@ -309,6 +314,11 @@ class Reading {
 	/** What the page said before it was read again, as the version of it that this is now. */
 	formerOf(page: ImageDocument): TextVersion | undefined {
 		return this.#formers.get(page);
+	}
+
+	/** How many words of the lines there were are missing in the table that the page's last reading made of them. */
+	lostIn(page: ImageDocument): Lost | undefined {
+		return this.#lost.get(page);
 	}
 
 	/**
@@ -698,6 +708,7 @@ class Reading {
 		else this.#regions.delete(page);
 		this.#setbacks.delete(page);
 		this.#formers.delete(page);
+		this.#lost.delete(page);
 		const corrected = correctedOn(page, wish);
 		if (corrected > wish.corrected) {
 			this.#setbacks.set(page, { why: 'corrected' });
@@ -740,6 +751,12 @@ class Reading {
 		if (!isBack && page.groups.length > 0 && (isWhole || isFirst)) page.made = { at: Date.now() };
 		const version = edits.readAgain(page, former, { isBack, isWhole });
 		if (version) this.#formers.set(page, version);
+		const isOne = page.groups.some((group) => group.lineIds[0] === came[0]?.id && isTable(group));
+		if (asTable && isOne && !isBack) {
+			const now = new Set(page.lines.map(({ id }) => id));
+			const gone = former.lines.filter(({ id }) => !now.has(id));
+			this.#lost.set(page, lostWords(textsOf(gone), textsOf(came)));
+		}
 		library.release(page);
 		library.changed(page);
 		// At once: what a model took its time for does not go with a window that is closed now.

@@ -37,6 +37,7 @@ export {
 export type { Transcription } from './import/blocks.ts';
 export { readTranscription, TRANSCRIPTIONS } from './import/import.ts';
 export { cellOfWords, classKey, isHeading, isTable, tableRows } from './blocks.ts';
+export { lostWords, standInColumns } from './columns.ts';
 export { certaintyOf, certaintyOver, UNSURE_LINE, UNSURE_WORD } from './certainty.ts';
 export { csvOf } from './formats/data.ts';
 export type { PageImage } from './formats/pdf.ts';

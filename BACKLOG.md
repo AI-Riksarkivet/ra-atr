@@ -18,7 +18,7 @@ RA-431.
 
 As of 30 December 2026.
 
-**Being done:** RA-169, a table that came back as lines. What comes after it stands under [Next](#next).
+**Being done:** nothing. What comes first stands under [Next](#next).
 
 **Finished lately** (26 to 30 December):
 
@@ -32,6 +32,8 @@ As of 30 December 2026.
   be done with the pictures. A library that lets no other web page fetch from it is named, with what to do instead.
 - Of a large volume of Riksarkivet's or another library's, a person may open only some pages: by their numbers, `12–40, 55`,
   or by pressing their small pictures. More of them can be added later.
+- **Read it as a table** is offered above lines that stand in columns, as the cells of a table do (RA-169). Where the table
+  lacks more than one in ten of the lines' words, that is said, and Undo brings the lines back.
 - **Search** goes through all volumes by words (RA-139). The pages that fit best come first, each with the lines that fit,
   and old spellings and misread letters are allowed for.
 - **Search by meaning** finds pages that say it in other words (RA-139): *theft of metal* leads to the page about stolen
@@ -121,10 +123,9 @@ As of 30 December 2026.
 
 Why, and when each is done, stands under [Later](#later).
 
-1. **RA-169:** a table that came back as lines.
-2. **RA-167:** go on with a reading that was broken off.
-3. **RA-427:** see what else a word may be.
-4. **RA-150:** get the desktop app without building it. Waits for [D-8](#decisions).
+1. **RA-167:** go on with a reading that was broken off.
+2. **RA-427:** see what else a word may be.
+3. **RA-150:** get the desktop app without building it. Waits for [D-8](#decisions).
 
 ## Not planned
 
@@ -172,7 +173,7 @@ None of these has been begun.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
-| RA-169 | A table that came back as lines is offered as a table | The newest Swemotron-HTR writes fewer tables as tables. A person has to notice, and to choose "Read it as a table" for each | The app sees by where the model looked that the lines stand in columns, and offers it beside the region's name. For running text it does not. **Built, and waits for a yes** |
+| RA-169 | A table that came back as lines becomes one by itself | A person has to press the button that the app offers. It is not done unasked, for the model is not good enough at it: most tables that came of such regions in a trial lacked words, some of the others were mixed up or no tables, and few were good. Each took as long as several pages | A newer page reader makes good tables of most such regions. Until then the button and the count of missing words are what helps |
 | RA-214 | A person is told when a reading passed over a part of the page | It is rare, but the page is shown as read and nothing tells. Of 233 handwritten pages with tables, four had five lines or more left out. On page 6 right of volume `A0065848`, a server left out 32 of 37 | A page with writing that no block covers says so beside its text, and offers to read that part |
 | RA-238 | A person is told when a general model's boxes are wrong | Its regions can lie beside the writing, and the text then leads to the wrong place. On 33 printed pages, Qwen3.5-9B put at least nine words in ten into the right region on 22, and Qwen3.5-4B on 12 | The app sees by the ink that is under the regions, or is not, and says so on the page |
 | RA-231 | Notes in the margin whose lines stand among those of the text are set apart | A note that the model gives as a region of its own is recognised by now. But the page reader writes a third of such notes' lines in between the lines of the text, and neither can be read then | Those lines are taken out of the text, and are a block of their own, before or after the paragraph it belongs to. The authors of Swemotron-HTR set them apart by the places of the words (`serving/margin_notes.py` in its repository) |

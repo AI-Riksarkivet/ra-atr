@@ -2,9 +2,21 @@
 
 ## Correct a table
 
-A table is shown as a table, and corrected cell by cell: ++tab++ takes the next cell. If the model wrote a table as plain
-lines, choose **Read it as a table** in the region's menu or on its frame. It then gives rows and columns, and Undo
-brings the lines back. A closely ruled ledger with many narrow columns is still too hard for it.
+A table is shown as a table, and corrected cell by cell: ++tab++ takes the next cell.
+
+Sometimes a model writes a table as plain lines, one for each cell. When its lines stand beside each other on the page,
+ra-atr offers **Read it as a table** above them. It then gives rows and columns, and Undo brings the lines back. The same
+choice is always in the region's menu and on its frame, for a table that ra-atr does not notice.
+
+**Look at what you get.** Often the model leaves out words when it writes the lines as a table. If more than one word in
+ten is missing, ra-atr says how many, for example *12 of 80 words are missing in the table*, with **Undo** beside it. The
+offer is a guess, too: a list of names can stand in columns and be no table. A closely ruled ledger with many narrow columns
+is still too hard for the model.
+
+![A page with a table of two columns. Beside it each cell stands on a line of its own, and above the lines is the button "Read it as a table"](../images/like-a-table.webp){ width="1080" height="484" loading=lazy }
+/// caption
+A small table made for this picture, with a line for each cell, as a model may write it
+///
 
 ![A printed page with a table, two paragraphs and a heading, each in a frame of its colour. Beside it the same table with its rows and columns](../images/table.webp){ width="1080" height="680" loading=lazy }
 /// caption

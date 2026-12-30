@@ -12,16 +12,20 @@
 	import { failureInWords } from '#lib/engine/failure-in-words.ts';
 	import { foundNothing, resultOf } from '#lib/engine/page-status.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
-	import { t } from '#lib/i18n.svelte.ts';
+	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { library, type Volume } from '#lib/library/library.svelte.ts';
 	import { opened } from '#lib/opened.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import type { ImageDocument } from '#lib/types.ts';
+	import { tellChange } from '#lib/workspace/change-notice.svelte.ts';
 	import { comparing } from '#lib/workspace/comparing.svelte.ts';
 	import { bell } from './bell.svelte.ts';
 	import { endingOf } from './ending.ts';
 	import { engineDialog } from './engine-dialog.svelte.ts';
 	import { volumeActions } from './volume-actions.svelte.ts';
+
+	/** A table may lack this share of its lines' words before that is said: some are only read otherwise. */
+	const MAY_LOSE = 0.1;
 
 	/**
 	 * Each takes the place of the one before, of which nothing is left in it. It stays this long, in milliseconds, and waits
@@ -106,6 +110,11 @@
 		const about = [volumeOf(done)?.title, description].filter(Boolean).join('. ');
 		bell.ring({ title, body: about, onpress: go });
 		if (done.length === 1 && first === opened.page) {
+			const { lost, of } = reading.lostIn(first) ?? { lost: 0, of: 0 };
+			if (lost > of * MAY_LOSE) {
+				const amounts = { n: lost.toLocaleString(getLocale()), of: of.toLocaleString(getLocale()) };
+				tellChange(first, t('table.lost', amounts), t('table.lost.about'));
+			}
 			const former = reading.formerOf(first);
 			if (!former) return;
 			const compare = () => comparing.with(first, former);

@@ -69,7 +69,8 @@ export interface Box {
 
 /** What the letter's text is as it comes with the app: the example's first page. */
 export const theLetter = async (): Promise<{
-	lines: { text: string; words: { text: string; bbox: Box }[] }[];
+	imageSize: { width: number; height: number };
+	lines: { id: number; text: string; words: { text: string; bbox: Box }[] }[];
 	groups: { rect: Box }[];
 }> =>
 	JSON.parse(
