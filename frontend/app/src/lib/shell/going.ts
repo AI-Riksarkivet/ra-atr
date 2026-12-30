@@ -26,7 +26,18 @@ function pressedPicture(to: URL): HTMLElement | null {
 const nameIt = (element: Element | null, name: string): void =>
 	(element as HTMLElement | null)?.style.setProperty('view-transition-name', name);
 
-export function goAlong({ from, to, complete }: OnNavigate): Promise<void> | undefined {
+/** What is on its way now: how it is cut short, and when its place is there. */
+let under: { cut: () => void; there: Promise<void> } | null = null;
+
+export function goAlong(navigation: OnNavigate): Promise<void> | undefined {
+	if (!under) return moveAlong(navigation);
+	// SvelteKit shows a place once this is done with it, also one that somebody has left meanwhile: the last one has to
+	// come last, or the page that was turned back from would lie over it.
+	under.cut();
+	return under.there.then(() => moveAlong(navigation));
+}
+
+function moveAlong({ from, to, complete }: OnNavigate): Promise<void> | undefined {
 	if (!to || !document.startViewTransition || !isAnotherPlace(from?.url, to.url)) return;
 	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 	// Whoever presses something else meanwhile goes there instead: this one is given up, and that is no fault.
@@ -39,6 +50,11 @@ export function goAlong({ from, to, complete }: OnNavigate): Promise<void> | und
 			go();
 			await there;
 			if (picture) nameIt(document.querySelector('[data-stage]'), GROWS);
+		});
+		const mine = { cut: () => going.skipTransition(), there };
+		under = mine;
+		void there.then(() => {
+			if (under === mine) under = null;
 		});
 		const done = (): void => nameIt(document.querySelector('[data-stage]'), '');
 		// It is given up where the window is hidden, or the next one has begun: the person is there all the same.

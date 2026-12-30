@@ -38,3 +38,43 @@ it('is no fault where something else was pressed before one got there', async ()
 	process.off('unhandledRejection', unheard);
 	expect(unheard).not.toHaveBeenCalled();
 });
+
+it('lets whoever turns back at once come after the place that was on its way', async () => {
+	const skipped = vi.fn();
+	let ready = (): void => {};
+	vi.stubGlobal('matchMedia', () => ({ matches: false }));
+	vi.stubGlobal('document', {
+		querySelector: () => null,
+		// The browser takes a picture of what is there before it asks for what comes.
+		startViewTransition: (change: () => Promise<void>) => {
+			ready = () => void change();
+			return {
+				ready: Promise.resolve(),
+				updateCallbackDone: Promise.resolve(),
+				finished: Promise.resolve(),
+				skipTransition: skipped,
+			};
+		},
+	});
+	const shown: string[] = [];
+	/** As SvelteKit does it: it waits for `goAlong`, shows the place, and then says that it is there. */
+	const go = async (from: string, to: string): Promise<void> => {
+		const { promise: complete, resolve } = Promise.withResolvers<void>();
+		await goAlong({
+			from: { url: at(from) },
+			to: { url: at(to) },
+			complete,
+		} as unknown as OnNavigate);
+		shown.push(to);
+		resolve();
+	};
+	const back = go('/search', '/viewer?volume=1&page=1');
+	// The page is not shown yet, so for SvelteKit this leads from the search to the search.
+	const forward = go('/search', '/search');
+	await new Promise((resolve) => setTimeout(resolve, 5));
+	expect(skipped).toHaveBeenCalled();
+	ready();
+	await Promise.all([back, forward]);
+	vi.unstubAllGlobals();
+	expect(shown).toEqual(['/viewer?volume=1&page=1', '/search']);
+});
