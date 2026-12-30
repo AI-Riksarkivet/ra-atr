@@ -156,7 +156,7 @@ describe('opening', () => {
 		expect(made()).toEqual([[['1.jpg', '2.jpg'], undefined]]);
 		expect(openVolume).toHaveBeenCalledTimes(1);
 		await openFiles(given('brev 3.pdf', 'bok 40.pdf'));
-		expect(went()).toEqual(['/', '/']);
+		expect(went()).toEqual(['/volumes', '/volumes']);
 	});
 
 	it('goes nowhere when the person has kept the one that is here', async () => {
@@ -323,7 +323,7 @@ describe('a person who has gone on with something else meanwhile', () => {
 		await openFiles(given('a.ra-atr', 'b.ra-atr'));
 		expect([went(), told.map(([text]) => text)]).toEqual([[], ['a and b are open']]);
 		told[0][1]();
-		expect(went()).toEqual(['/']);
+		expect(went()).toEqual(['/volumes']);
 	});
 
 	it('is so also with transcriptions and with the examples', async () => {

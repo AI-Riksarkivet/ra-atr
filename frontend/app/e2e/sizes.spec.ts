@@ -45,6 +45,10 @@ const SCREENS = {
 		await page.goto('/');
 		await expect(page.getByRole('main').getByRole('listitem').first()).toBeVisible();
 	},
+	'the volumes': async (page: Page) => {
+		await page.goto('/volumes');
+		await expect(page.getByRole('article').first()).toBeVisible();
+	},
 	'the gallery': async (page: Page) => {
 		await page.goto('/viewer?volume=examples');
 		await expect(page.getByRole('article').first()).toBeVisible();

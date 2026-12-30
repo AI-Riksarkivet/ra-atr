@@ -28,7 +28,7 @@
 		// The dialog's own button does not close it.
 		actions.done();
 		if (!volume) return;
-		if (opened.volumeId === volume.id) await goto(resolve('/'));
+		if (opened.volumeId === volume.id) await goto(resolve('/volumes'));
 		reading.leave(volume);
 		library.remove(volume.id);
 	}

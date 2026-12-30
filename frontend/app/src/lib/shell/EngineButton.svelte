@@ -70,7 +70,7 @@
 		(holds &&= currentTarget.contains(relatedTarget as Node | null))}
 >
 	<Button
-		variant="secondary"
+		variant="outline"
 		onclick={() => engineDialog.show()}
 		aria-label={said}
 		aria-haspopup="dialog"
@@ -85,7 +85,7 @@
 				<Where />
 				<StatusMark
 					{tone}
-					class="ring-sidebar bg-sidebar absolute -right-1 -bottom-0.5 rounded-full ring-2"
+					class="ring-card bg-card absolute -right-1 -bottom-0.5 rounded-full ring-2"
 				/>
 			{/if}
 		</span>

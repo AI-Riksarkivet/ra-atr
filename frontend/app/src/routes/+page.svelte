@@ -1,10 +1,10 @@
 <script lang="ts">
-	// The start: one field to open something with, and under it every volume that this browser keeps, that one first which
-	// was open last. At a first visit the pages that come with the app are there instead.
+	// The start: what the app does, one field to open something with, and under it the volumes that were open last. All of
+	// them are on a page of their own (`/volumes`). At a first visit the pages that come with the app are there instead.
 	import * as Alert from '@ui-kit/core/alert';
 	import { Button } from '@ui-kit/core/button';
 	import { Compass } from '@lucide/svelte';
-	import { asset } from '$app/paths';
+	import { asset, resolve } from '$app/paths';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { EXAMPLES, EXAMPLES_ID } from '#lib/library/examples.ts';
 	import { library } from '#lib/library/library.svelte.ts';
@@ -16,10 +16,10 @@
 	import OpenField from '#lib/start/OpenField.svelte';
 	import VolumeCard from '#lib/start/VolumeCard.svelte';
 	import { tour } from '#lib/tour/tour.svelte.ts';
+	import { tip } from '#lib/ui/tips/index.ts';
 
-	/** So many are shown at first: some rows of them on a wide screen. */
-	const FIRST = 24;
-	let all = $state(false);
+	/** So many are shown: a row of them on a wide screen, where the first one is twice as wide. */
+	const LATEST = 4;
 	const volumes = $derived(opened.latestFirst(library.volumes));
 	const hasExamples = $derived(library.examplesComing || !!library.volume(EXAMPLES_ID));
 	/** Whoever has removed the examples too has the whole page for the field. */
@@ -48,9 +48,10 @@
 					height="112"
 					class="relative -mb-3 size-28 [@media(max-height:50rem)]:size-18 [@media(max-height:43rem)]:hidden"
 				/>
-				<h1 class="relative text-center text-2xl font-medium text-balance @4xl:text-3xl">
-					{t('start.question')}
-				</h1>
+				<div class="relative flex flex-col items-center gap-2 text-center">
+					<h1 class="text-2xl font-medium text-balance @4xl:text-3xl">{t('start.question')}</h1>
+					<p class="text-base text-balance">{t('start.what')}</p>
+				</div>
 				<OpenField />
 				{#if !library.keeps && !library.outdated}
 					<Alert.Root variant="warning" size="sm" class="bg-card relative max-w-180">
@@ -66,10 +67,7 @@
 							{#if isFirstVisit}
 								{t('examples.try')}
 							{:else}
-								{t('volumes.yours')}
-								<span class="text-muted-foreground ml-1 text-sm font-normal tabular-nums"
-									>{volumes.length}</span
-								>
+								{t('volumes.latest')}
 							{/if}
 						</h2>
 						{#if isFirstVisit}
@@ -78,10 +76,18 @@
 							</p>
 						{/if}
 						<!-- The tour goes with the examples. Whoever has removed them can have both back. -->
-						<div class="ml-auto">
+						<div class="ml-auto flex items-center gap-2">
+							{#if volumes.length > LATEST}
+								<Button variant="secondary" href={resolve('/volumes')}
+									>{t('volumes.all', { n: volumes.length })}</Button
+								>
+							{/if}
 							{#if hasExamples}
-								<Button variant="secondary" onclick={() => tour.begin()} data-action="tour"
-									><Compass data-icon="inline-start" />{t('tour.begin')}</Button
+								<Button
+									variant="secondary"
+									onclick={() => tour.begin()}
+									{...tip(t('tour.about'))}
+									data-action="tour"><Compass data-icon="inline-start" />{t('tour.begin')}</Button
 								>
 							{:else}
 								{@render bringBack()}
@@ -96,18 +102,13 @@
 						</ul>
 					{:else}
 						<ul class="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-4">
-							{#each all ? volumes : volumes.slice(0, FIRST) as volume, i (volume.id)}
+							{#each volumes.slice(0, LATEST) as volume, i (volume.id)}
 								{const isLast = $derived(i === 0 && opened.wasIn(volume))}
 								<li class={['min-w-0', isLast && '@xl:col-span-2']}>
 									<VolumeCard {volume} {isLast} />
 								</li>
 							{/each}
 						</ul>
-						{#if !all && volumes.length > FIRST}
-							<Button variant="secondary" class="self-start" onclick={() => (all = true)}
-								>{t('volumes.all', { n: volumes.length })}</Button
-							>
-						{/if}
 					{/if}
 				</div>
 			{/if}

@@ -100,7 +100,7 @@
 					{t('tryAgain')}
 				</Button>
 			{/if}
-			<Button href={resolve('/')} variant={known?.later ? 'secondary' : 'default'}
+			<Button href={resolve('/volumes')} variant={known?.later ? 'secondary' : 'default'}
 				>{t('volume.notHere.go')}</Button
 			>
 		</Empty.Content>

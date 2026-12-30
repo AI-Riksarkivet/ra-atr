@@ -50,7 +50,7 @@ export async function leadTo(
 	page?: number,
 ): Promise<void> {
 	const go = (): Promise<void> =>
-		volumes.length === 1 ? goTo(volumes[0], page) : goto(resolve('/'));
+		volumes.length === 1 ? goTo(volumes[0], page) : goto(resolve('/volumes'));
 	if (isHere) return go();
 	const names = listOf(volumes.map(titleOf));
 	toast(amountOf('add.opened', volumes.length, { names }), {

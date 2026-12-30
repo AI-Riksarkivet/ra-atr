@@ -1,17 +1,20 @@
 <script lang="ts">
 	// The parts of the app, always in the same place: from each of them the others are one press away. They are places to
 	// go to, not something to switch on, and look it: a line under the one that the person is in, on the bar's own edge,
-	// and never the filled blue of a button that is on (`CHOSEN`).
+	// and never the filled blue of a button that is on (`CHOSEN`). The lion is the start page, and has its line there.
 	import { page as visited } from '$app/state';
-	import { resolve } from '$app/paths';
+	import { asset, resolve } from '$app/paths';
+	import { Separator } from '@ui-kit/core/separator';
 	import { Images, Library, Search } from '@lucide/svelte';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { serverCopy } from '#lib/library/server-copy.svelte.ts';
+	import { opened } from '#lib/opened.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 
 	const path = $derived(visited.url.pathname);
 	/** A volume and its pages belong to the volumes. */
-	const inVolumes = $derived(path === resolve('/') || path === resolve('/viewer'));
+	const inVolumes = $derived(path === resolve('/volumes') || path === resolve('/viewer'));
+	const inStart = $derived(path === resolve('/'));
 	const inSearch = $derived(path === resolve('/search'));
 	const inCatalogue = $derived(path === resolve('/catalogue'));
 	/** `page`: this very one. `true`: something that belongs to it is shown. */
@@ -30,8 +33,20 @@
 <nav class="flex h-full shrink-0 items-center gap-1" aria-label={t('nav.label')} data-parts>
 	<a
 		href={resolve('/')}
+		class={[look(inStart), 'gap-2']}
+		aria-label={t('nav.home', { app: t('app.title') })}
+		aria-current={here(inStart)}
+	>
+		<img src={asset('lion.svg')} alt="" class="size-7" draggable="false" />
+		<span class={['text-foreground leading-none', opened.volume && 'max-md:hidden']}
+			>{t('app.title')}</span
+		>
+	</a>
+	<Separator orientation="vertical" class="mx-1 data-[orientation=vertical]:h-4 max-md:hidden" />
+	<a
+		href={resolve('/volumes')}
 		class={look(inVolumes)}
-		aria-current={here(inVolumes, path === resolve('/'))}
+		aria-current={here(inVolumes, path === resolve('/volumes'))}
 		><Images class="size-4" aria-hidden="true" />{t('volumes.title')}</a
 	>
 	<a

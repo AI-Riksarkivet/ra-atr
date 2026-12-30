@@ -2,9 +2,6 @@
 	// The frame that every page stands in: one row on top that says where the person is and what reads, and has help and
 	// the person's own settings.
 	import type { Snippet } from 'svelte';
-	import { page as visited } from '$app/state';
-	import { asset, resolve } from '$app/paths';
-	import { Separator } from '@ui-kit/core/separator';
 	import * as Tooltip from '@ui-kit/core/tooltip';
 	import { holdBack } from '#lib/held-key.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -27,10 +24,9 @@
 	import Settings from './Settings.svelte';
 	import Trail from './Trail.svelte';
 	import VolumeDialogs from './VolumeDialogs.svelte';
+	import WayBack from './WayBack.svelte';
 
 	let { children }: { children: Snippet } = $props();
-
-	const isHome = $derived(visited.url.pathname === resolve('/'));
 </script>
 
 <svelte:window onkeydowncapture={holdBack} />
@@ -51,26 +47,17 @@
 		class="relative flex h-svh min-w-0 flex-col overflow-clip print:h-auto print:overflow-visible"
 	>
 		<header
-			class="border-sidebar-border bg-sidebar flex h-12 min-w-0 shrink-0 items-center gap-2 border-b px-2 in-[:fullscreen]:hidden md:gap-3 md:px-3"
+			class="border-sidebar-border bg-card flex h-12 min-w-0 shrink-0 items-center gap-2 border-b px-2 in-[:fullscreen]:hidden md:gap-3 md:px-3"
 			data-print="hide"
 		>
-			<a
-				href={resolve('/')}
-				class="hover:bg-control focus-visible:ring-ring flex h-8 shrink-0 items-center gap-2 rounded-md px-2 transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2"
-				aria-label={t('nav.home', { app: t('app.title') })}
-				aria-current={isHome ? 'page' : undefined}
-			>
-				<img src={asset('lion.svg')} alt="" class="size-7" draggable="false" />
-				<span class={['text-sm leading-none font-medium', opened.volume && 'max-md:hidden']}
-					>{t('app.title')}</span
-				>
-			</a>
-			<Separator orientation="vertical" class="data-[orientation=vertical]:h-4 max-md:hidden" />
-			<Parts />
-			<Trail />
-			{#if opened.volume}<SaveState volume={opened.volume} />{/if}
+			<div class="flex h-full flex-1 basis-0 items-center gap-2 md:gap-3"><Parts /><WayBack /></div>
+			<!-- What is open stands in the middle, as the name of a window does: it is not one more of the app's parts. -->
+			<div class="flex min-w-0 items-center gap-2 md:gap-3">
+				<Trail />
+				{#if opened.volume}<SaveState volume={opened.volume} />{/if}
+			</div>
 			<!-- Below them are the buttons that read and export a volume, which a tip would cover. -->
-			<div class="ml-auto flex shrink-0 items-center gap-1" data-tip-side="left">
+			<div class="flex flex-1 basis-0 items-center justify-end gap-1" data-tip-side="left">
 				<EngineButton />
 				<HelpMenu />
 				<Settings />

@@ -8,10 +8,43 @@ test('a picture of one’s own is shown at once, and stands on the start page at
 	await pictureIsThere(page);
 
 	await page.goto('/');
-	await expect(page.getByRole('heading', { name: /^Your volumes/ })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Latest volumes' })).toBeVisible();
 	await page.getByRole('link', { name: 'Go on' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('letter-1882.jpg, Page 1');
 	await pictureIsThere(page);
+});
+
+test('the start page is at the lion, and the volumes have a page of their own', async ({
+	page,
+}) => {
+	const start = page.getByRole('link', { name: 'RA-ATR, to the start page' });
+	const volumes = page.getByRole('link', { name: 'Volumes', exact: true });
+	await page.goto('/');
+	await expect(start).toHaveAttribute('aria-current', 'page');
+	await expect(volumes).not.toHaveAttribute('aria-current');
+
+	await volumes.click();
+	await expect(volumes).toHaveAttribute('aria-current', 'page');
+	await expect(start).not.toHaveAttribute('aria-current');
+	await expect(page.getByRole('heading', { name: /^Your volumes/ })).toBeVisible();
+	await page.getByRole('link', { name: 'Examples', exact: true }).click();
+	await expect(volumes).toHaveAttribute('aria-current', 'true');
+
+	await volumes.click();
+	await page.getByRole('link', { name: 'Open more' }).click();
+	await expect(page.getByRole('button', { name: 'Choose files' })).toBeVisible();
+});
+
+test('a volume that is removed leaves the person among the others', async ({ page }) => {
+	await openFiles(page, scan('letter-1882'));
+	await page.locator('[data-volume-menu]').click();
+	await page.getByRole('menuitem', { name: /^Remove/ }).click();
+	await page
+		.getByRole('alertdialog')
+		.getByRole('button', { name: /^Remove/ })
+		.click();
+	await expect(page).toHaveURL(/\/volumes$/);
+	await expect(page.getByRole('article')).toHaveCount(1);
 });
 
 test('several pictures are one volume, in the order of their names', async ({ page }) => {

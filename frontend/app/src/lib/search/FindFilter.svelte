@@ -1,6 +1,7 @@
 <script lang="ts">
 	// What is searched: some volumes or all, of some years, regions of some kinds, lines that ask for a look or name somebody.
 	import type { Snippet } from 'svelte';
+	import { Button } from '@ui-kit/core/button';
 	import { amountOf } from '#lib/amounts.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { library } from '#lib/library/library.svelte.ts';
@@ -20,12 +21,15 @@
 		one,
 		search,
 		tools,
+		onclear,
 	}: {
 		id: string;
 		/** One volume at a time is chosen, and not all of them. */
 		one: boolean;
 		search: Snippet;
 		tools: Snippet;
+		/** All of it is searched again. */
+		onclear: () => void;
 	} = $props();
 
 	/** What a person looks for apart from the rest, by `classKey`. */
@@ -42,6 +46,8 @@
 		return spread.length[0] === undefined ? 'unread' : 'notSent';
 	});
 
+	/** The volume that a word is replaced in is no filter. */
+	const asked = $derived(find.asked - (one ? 1 : 0));
 	const years = $derived(eachYear(library.volumes));
 	/** One year alone is no choice. */
 	const hasYears = $derived(new Set(years).size > 1 || !isOpen(find.years));
@@ -54,6 +60,17 @@
 </script>
 
 <FilterColumn {id} {search} {tools} data-find-filter>
+	{#snippet heading()}
+		<!-- As high with the button as without it: nothing beneath it moves. -->
+		<div class="flex min-h-7 items-center justify-between">
+			<h2 class="text-sm font-medium">{t('filter')}</h2>
+			{#if asked > 0}
+				<Button variant="secondary" size="sm" onclick={onclear} data-action="filter-clear"
+					>{t('filter.clear')}</Button
+				>
+			{/if}
+		</div>
+	{/snippet}
 	{#snippet menus()}
 		<WithinMenu {one} />
 		<KindMenu

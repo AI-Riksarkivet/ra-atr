@@ -19,8 +19,6 @@
 	import ReplacePlaces from '#lib/search/ReplacePlaces.svelte';
 	import PageTitle from '#lib/shell/PageTitle.svelte';
 	import { opened } from '#lib/opened.ts';
-	import FilterButton from '#lib/workspace/FilterButton.svelte';
-	import { look } from '#lib/workspace/look.svelte.ts';
 	import { CHOSEN } from '#lib/ui/chosen.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 
@@ -91,6 +89,8 @@
 		const kept = volume ? find.within : null;
 		find.clearFilter();
 		find.within = kept;
+		// The button for it is gone then, and the keyboard with it.
+		field?.focus();
 	}
 
 	function onkeydown(e: KeyboardEvent): void {
@@ -98,6 +98,13 @@
 		e.preventDefault();
 		field?.focus();
 	}
+
+	/** How a word can be written, and what is found then. */
+	const HOW = [
+		['Växjö', 'search.all.how.old'],
+		['"kvarn"', 'search.all.how.exact'],
+		[null, 'search.all.how.filter'],
+	] as const;
 
 	const hasFound = $derived(
 		!!find.found && find.found.pages.length + find.found.volumes.length > 0,
@@ -112,8 +119,8 @@
 
 <PageTitle of={[t('nav.search')]} />
 
-{#snippet searchField(width: string)}
-	<div class={['min-w-0', width]} role="search">
+{#snippet searchField()}
+	<div class="w-full min-w-0" role="search">
 		<SearchInput
 			bind:ref={field}
 			bind:value={find.query}
@@ -124,13 +131,13 @@
 		/>
 	</div>
 {/snippet}
-<!-- They belong to the word in the field, and stand by it: beneath it in the column, else beside it. -->
-{#snippet withWord(inColumn: boolean)}
+<!-- They belong to the word in the field, and stand beneath it. -->
+{#snippet withWord()}
 	{#if !volume}<ByMeaning /><MeaningProgress />{/if}
 	<Button
 		variant="secondary"
 		size="sm"
-		class={[inColumn && 'w-full', (volume || isWanted) && CHOSEN]}
+		class={['w-full', (volume || isWanted) && CHOSEN]}
 		aria-expanded={volume !== undefined || isWanted}
 		{...tip(t('replace.open.how'))}
 		onclick={turnReplace}
@@ -146,27 +153,11 @@
 	<!-- It is seen above the list, which comes and goes; what a screen reader is to hear has to stay. -->
 	<p class="sr-only" role="status" data-said>{said}</p>
 	<div class="flex min-h-0 flex-1">
-		{#if look.searchFilter}
-			<FindFilter id={filterId} one={volume !== undefined}>
-				{#snippet search()}{@render searchField('w-full')}{/snippet}
-				{#snippet tools()}{@render withWord(true)}{/snippet}
-			</FindFilter>
-		{/if}
+		<FindFilter id={filterId} one={volume !== undefined} onclear={clear}>
+			{#snippet search()}{@render searchField()}{/snippet}
+			{#snippet tools()}{@render withWord()}{/snippet}
+		</FindFilter>
 		<div class="flex min-w-0 flex-1 flex-col">
-			<div
-				class="border-sidebar-border bg-sidebar flex min-h-11 shrink-0 items-center gap-2 border-b px-2 py-1"
-				role="toolbar"
-				aria-label={t('gallery.tools')}
-			>
-				{#if !look.searchFilter}{@render searchField('w-64')}{/if}
-				<FilterButton
-					bind:open={look.searchFilter}
-					controls={filterId}
-					asked={find.asked - (volume ? 1 : 0)}
-					onclear={clear}
-				/>
-				{#if !look.searchFilter}{@render withWord(false)}{/if}
-			</div>
 			<div class="flex min-h-0 w-full flex-1">
 				{#if volume}
 					{#key volume.id}<ReplacePlaces {volume} />{/key}
@@ -195,10 +186,16 @@
 								)}</Empty.Description
 							>
 						</Empty.Header>
-						{#if find.found && find.asked > 0}
-							<Empty.Content>
-								<Button variant="secondary" size="sm" onclick={clear}>{t('filter.clear')}</Button>
-							</Empty.Content>
+						{#if !find.found || find.isLong}
+							<!-- What a word finds, each beside how it is written. -->
+							<dl
+								class="grid max-w-160 grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-3 text-left text-sm"
+							>
+								{#each HOW as [asked, finds] (finds)}
+									<dt class="font-medium whitespace-nowrap">{asked ?? t('search.all.how.none')}</dt>
+									<dd class="text-muted-foreground">{t(finds)}</dd>
+								{/each}
+							</dl>
 						{/if}
 					</Empty.Root>
 				{/if}

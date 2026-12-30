@@ -22,7 +22,7 @@ const translations = {
 
 	// The frame
 	'nav.skip': { en: 'Skip to the content', sv: 'Hoppa till innehållet' },
-	'nav.home': { en: '{app}, to the volumes', sv: '{app}, till volymerna' },
+	'nav.home': { en: '{app}, to the start page', sv: '{app}, till startsidan' },
 	'nav.catalogue': { en: 'Catalogue', sv: 'Arkivkatalog' },
 	'nav.search': { en: 'Search', sv: 'Sök' },
 	'nav.label': { en: 'Parts of the app', sv: 'Appens delar' },
@@ -181,6 +181,10 @@ const translations = {
 
 	// The start page
 	'start.question': { en: 'What do you want to read?', sv: 'Vad vill du läsa?' },
+	'start.what': {
+		en: 'Pictures of handwriting and print become text, which you can correct, search and export.',
+		sv: 'Bilder av handskrift och tryck blir text som du kan rätta, söka i och exportera.',
+	},
 	'add.drop': {
 		en: 'Drop pictures, a PDF or a folder here',
 		sv: 'Släpp bilder, en PDF eller en mapp här',
@@ -466,7 +470,15 @@ const translations = {
 	'volumes.read.many': { en: '{n} read', sv: '{n} lästa' },
 	'volumes.partly.one': { en: '{n} in part', sv: '{n} delvis' },
 	'volumes.partly.many': { en: '{n} in part', sv: '{n} delvis' },
-	'volumes.all': { en: 'Show all {n}', sv: 'Visa alla {n}' },
+	'volumes.all': { en: 'All {n} volumes', sv: 'Alla {n} volymer' },
+	'volumes.latest': { en: 'Latest volumes', sv: 'Senaste volymerna' },
+	'volumes.more': { en: 'Open more', sv: 'Öppna fler' },
+	'start.go': { en: 'Open something', sv: 'Öppna något' },
+	'volumes.none': { en: 'No volumes yet', sv: 'Inga volymer än' },
+	'volumes.none.why': {
+		en: 'What you open is kept here: a picture, a PDF, a folder, or a volume of an archive’s.',
+		sv: 'Det du öppnar finns kvar här: en bild, en PDF, en mapp eller en volym från ett arkiv.',
+	},
 	'volumes.none.read.one': { en: 'not read', sv: 'inte läst' },
 	'volumes.none.read.many': { en: 'not read', sv: 'inte lästa' },
 	'volumes.all.read.one': { en: 'read', sv: 'läst' },
@@ -2407,8 +2419,21 @@ const translations = {
 		sv: 'Inget i dina volymer matchar filtret',
 	},
 	'search.all.how': {
-		en: 'The pages that fit best come first. Old spellings and misread letters are allowed for: Växjö finds Wexiö. In quotation marks, "kvarn" finds only that. The filter works without a word too: Search in Table shows every table.',
-		sv: 'Sidorna som passar bäst kommer först. Gammal stavning och fellästa bokstäver räknas in: Växjö hittar Wexiö. Inom citattecken hittar "kvarn" bara det. Filtret fungerar även utan ord: Sök i Tabell visar alla tabeller.',
+		en: 'The pages that fit best come first.',
+		sv: 'Sidorna som passar bäst kommer först.',
+	},
+	'search.all.how.old': {
+		en: 'Finds Wexiö as well: old spellings and misread letters are allowed for',
+		sv: 'Hittar även Wexiö: gammal stavning och fellästa bokstäver räknas in',
+	},
+	'search.all.how.exact': {
+		en: 'In quotation marks: finds only that word',
+		sv: 'Inom citattecken: hittar bara det ordet',
+	},
+	'search.all.how.none': { en: 'No word', sv: 'Inget ord' },
+	'search.all.how.filter': {
+		en: 'The filter works by itself: Search in Table shows every table',
+		sv: 'Filtret fungerar för sig: Sök i Tabell visar alla tabeller',
 	},
 	'search.all.page': { en: 'The page that was found', sv: 'Sidan som hittades' },
 	'search.all.open': { en: 'Open the page', sv: 'Öppna sidan' },
@@ -2803,6 +2828,10 @@ const translations = {
 	// The tour, on the app's own letter. What it says of the word that was misread stands in the examples' own file.
 	tour: { en: 'Tour', sv: 'Rundtur' },
 	'tour.begin': { en: 'Take a tour', sv: 'Ta en rundtur' },
+	'tour.about': {
+		en: 'Try the app on an old letter, in five small steps: find a word on the page, correct it, search, and save the text',
+		sv: 'Prova appen på ett gammalt brev i fem små steg: hitta ett ord på sidan, rätta det, sök och spara texten',
+	},
 	'tour.point': {
 		en: 'Point at a word in the text: it lights up on the page. It works the other way round as well.',
 		sv: 'Peka på ett ord i texten, så lyser det upp på sidan. Det fungerar åt andra hållet också.',

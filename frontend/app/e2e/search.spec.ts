@@ -250,17 +250,14 @@ test('several volumes are searched at once, and the filter has the place that it
 	await page.locator('[data-choices]').getByText('Examples', { exact: true }).click();
 	await page.keyboard.press('Escape');
 	await expect(found(page)).toHaveCount(many);
-	const filter = page.locator('[data-action=filter]');
-	await expect(filter).toHaveText(/Filter\s*2/);
 
-	// Shut, it holds, and the field is in the bar.
-	await filter.click();
-	await expect(volumes).toHaveCount(0);
+	// All of it is always there, and one press takes it back; the word stays.
+	const clear = page.getByRole('button', { name: 'Show all' });
+	await clear.click();
+	await expect(volumes).toHaveText(/Volumes: all/);
+	await expect(clear).toHaveCount(0);
 	await expect(field(page)).toHaveValue('Johansson');
-	await page.locator('[data-action=filter-clear]').click();
-	await expect(filter).toHaveText('Filter');
-	await page.reload();
-	await expect(filter).toHaveAttribute('aria-expanded', 'false');
+	await expect(field(page)).toBeFocused();
 });
 
 test('only lines that the model was unsure enough of are searched', async ({ page }) => {
