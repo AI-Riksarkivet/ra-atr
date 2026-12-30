@@ -150,6 +150,7 @@ const finding = shape<Finding>({
 	opening: number,
 	fold: number,
 	turns: list(one(0, 90, 180, 270)),
+	empty: maybe(list(flag)),
 });
 
 const made = shape<Made>({ at: number, file: maybe(text) });

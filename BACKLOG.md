@@ -20,8 +20,10 @@ As of 30 December 2026.
 
 **Being done:** nothing. What comes first stands under [Next](#next).
 
-**Finished lately** (26 to 30 December):
+**Finished lately** (26 to 31 December):
 
+- Empty pages are marked, and left out when a volume is read, as covers are (RA-226). Two in three are found; of 31,202
+  written pages two were taken for empty, each with a faint date and nothing else.
 - Typing in the gallery of a long volume stays quick after all of it was scrolled past, since only the pages near the view
   are made. In a volume of 1,000 pages the longest stop went from about 1.1 seconds to 0.2.
 - The desktop app says which links in a folder it passes over, and the button that accepts an unsure line says how sure the
@@ -243,8 +245,7 @@ None of these has been begun.
 | RA-214 | A person is told when a reading passed over a part of the page | It is rare, but the page is shown as read and nothing tells. Of 233 handwritten pages with tables, four had five lines or more left out. On page 6 right of volume `A0065848`, a server left out 32 of 37 | A page with writing that no block covers says so beside its text, and offers to read that part |
 | RA-238 | A person is told when a general model's boxes are wrong | Its regions can lie beside the writing, and the text then leads to the wrong place. On 33 printed pages, Qwen3.5-9B put at least nine words in ten into the right region on 22, and Qwen3.5-4B on 12 | The app sees by the ink that is under the regions, or is not, and says so on the page |
 | RA-231 | Notes in the margin whose lines stand among those of the text are set apart | A note that the model gives as a region of its own is recognised by now. But the page reader writes a third of such notes' lines in between the lines of the text, and neither can be read then | Those lines are taken out of the text, and are a block of their own, before or after the paragraph it belongs to. The authors of Swemotron-HTR set them apart by the places of the words (`serving/margin_notes.py` in its repository) |
-| RA-226 | Empty pages are left out when a volume is read | Covers and film cards are left out already. An empty page is read like any other, which takes time and gives nothing | The app knows such pages beforehand. A model that tells eleven kinds of page apart is published beside the one that cuts openings (`page_kinds.safetensors`, 608 MB: for the browser it has to become smaller) |
-| RA-118 | The app chooses between Swemotron-HTR and Nemotron by itself | One is for handwriting, the other for print. In a volume that has both, a person has to choose page by page | Each page is read with the better one, and says which it was. The model of RA-226 tells printed pages, too. **Waits for RA-226** |
+| RA-118 | The app chooses between Swemotron-HTR and Nemotron by itself | One is for handwriting, the other for print. In a volume that has both, a person has to choose page by page | Each page is read with the better one, and says which it was. A model that tells eleven kinds of page apart, print among them, is published beside the one that cuts openings (`page_kinds.safetensors`, 608 MB: for the browser it has to become smaller) |
 | RA-117 | A table that runs over both pages of an opening is saved as one | In an account book, a row often begins on the left page and ends on the right one. Cut in two, each half lacks the columns of the other | It leaves in Word, Excel, Markdown, CSV and TEI with its rows joined. Which openings have one is known (`across` in `finding.ts` of the reading package) |
 
 ### Correcting a text

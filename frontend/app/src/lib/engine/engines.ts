@@ -160,7 +160,7 @@ export interface ModelHere {
  * the models that read line by line, and stands by itself.
  */
 export async function modelsHere(): Promise<ModelHere[]> {
-	const finders = new Set(FINDER_NETWORKS.map((network) => finderWeights(network).url));
+	const finders = new Set(FINDER_NETWORKS.flatMap((network) => finderWeights(network)?.url ?? []));
 	for (const profile of Object.values(MODEL_PROFILES)) {
 		const { yolo, layout } = getModelUrls(profile);
 		finders.add(yolo).add(layout);

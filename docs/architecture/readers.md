@@ -9,9 +9,10 @@ Paths are in `frontend/app/src/lib`, unless they begin with a package's name.
 ## From a scan to its pages
 
 The page readers were trained on single upright pages. An opening that is read whole comes out worse than its two pages
-read one after the other. So two small networks look at every scan first (`pagesOn` in `@ra-atr/reading`, run by
-`worker-page-finder.ts`): which pages it shows and where the fold is, which way up they stand, and whether it is a cover or
-a film card. A cover is marked, and left out when its volume is read.
+read one after the other. So three small networks look at every scan first (`pagesOn` in `@ra-atr/reading`, run by
+`worker-page-finder.ts`): which pages it shows and where the fold is, which way up they stand, whether it is a cover or
+a film card, and whether anything is written on them. A cover and an empty page are marked, and left out when their volume
+is read.
 
 The file is not changed. A page knows which part of which scan it is, and which way it is turned (`part.ts` in
 `@ra-atr/document`). The scans of a folder are looked at in the background as soon as it is open (`scans/scans.svelte.ts`).
@@ -20,6 +21,12 @@ person arranged by hand stays, and a scan that has been read is not rearranged w
 
 According to the networks' author the cut is right on 95.5 % of 9,084 hard scans of volumes that they had not seen, and of
 4,917 pages 7 were turned wrongly. `tools/page-prep/graphs.py` writes their graphs.
+
+Whether a page is empty is told by a network of our own (`tools/page-prep/empty.py`, 178 KB with its weights, about a
+millisecond a page). It was tried on 34,000 pages of 702 volumes that it had not seen, against what a page reader had found
+there. It names 69 % of the empty pages; the others are read as before. Of the 31,202 written pages it took two for empty,
+each with a faint date and nothing else. That is the side it is meant to err on, so its limit is strict (`EMPTY_BELOW` in
+`finding.ts`).
 
 ## The page readers
 

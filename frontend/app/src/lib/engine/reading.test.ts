@@ -113,7 +113,8 @@ const { engine, answers, scans, notePace, watchScreen, waits } = vi.hoisted(() =
 	const scans = {
 		/** False: there was no picture to look at. */
 		settle: vi.fn(async (_page: unknown, _tooLong: AbortSignal): Promise<void | false> => {}),
-		leavesOut: ({ finding }: { finding?: { kind: string } }) => finding?.kind === 'card',
+		leftOutAs: ({ finding }: { finding?: { kind: string } }) =>
+			finding?.kind === 'card' ? 'cover' : null,
 	};
 	/** Before the archive is asked again: after how many tries each wait was, and what ends the last one. */
 	const waits = { after: [] as number[], end: () => {} };
@@ -134,7 +135,7 @@ vi.mock('./pause.ts', () => ({
 }));
 vi.mock('#lib/scans/scans.svelte.ts', () => ({
 	scans: {
-		leavesOut: scans.leavesOut,
+		leftOutAs: scans.leftOutAs,
 		settle: async (page: unknown, tooLong: AbortSignal) =>
 			(await scans.settle(page, tooLong)) !== false,
 	},

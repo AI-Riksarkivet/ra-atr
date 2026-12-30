@@ -42,7 +42,7 @@ carries it too. The models' tokenizer is not copied here; it is under the MIT Li
 [Gabriel/diffu-htr-page-prep](https://huggingface.co/Gabriel/diffu-htr-page-prep), revision
 `66b411ae7aacdb28b6ac6057605c2a51c933533e`: which pages lie on a scan, and which way up a page is. `tools/page-prep` makes
 them after the repository's own Python code. The weights are not in them; the app downloads those from there. Both are
-under the Apache License 2.0, as this repository.
+under the Apache License 2.0, as this repository. The third graph there, `empty.onnx`, is ra-atr's own.
 
 [Gabriel/gliner2.5-swe-historical-ner-onnx](https://huggingface.co/Gabriel/gliner2.5-swe-historical-ner-onnx),
 revision `68676b7d49e8b82231fa28e9aacdc8784b7dd3cc`, Apache License 2.0: which words name a person, a place, a date or

@@ -64,9 +64,20 @@ class Scans {
 		return Object.values(this.#automatic).some(Boolean);
 	}
 
-	/** Reading its volume leaves the page out: it is a cover or a card, and no person has made anything else of it. */
-	leavesOut({ finding, arrangedByHand }: ImageDocument): boolean {
-		return this.#automatic.skip && finding?.kind === 'card' && !arrangedByHand;
+	/**
+	 * What the page is where reading its volume leaves it out: a cover or a card, or a page with nothing on it, of which no
+	 * person has made anything else. Null where it is read.
+	 */
+	leftOutAs(page: ImageDocument): 'cover' | 'empty' | null {
+		if (!this.#automatic.skip || page.arrangedByHand) return null;
+		// It is kept with the scan's first page.
+		const beside = library.pagesBeside(page);
+		const { kind, empty } = (beside[0] ?? page).finding ?? {};
+		if (kind === 'card') return 'cover';
+		if (!empty) return null;
+		const isEmpty =
+			beside.length === empty.length ? empty[beside.indexOf(page)] : empty.every(Boolean);
+		return isEmpty ? 'empty' : null;
 	}
 
 	/** How many of the volume's scans are asked for and not looked at yet. */

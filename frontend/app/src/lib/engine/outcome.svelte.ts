@@ -4,10 +4,13 @@ import type { ImageDocument } from '#lib/types.ts';
 import { standingOf, wantsReading, type PageResult } from './page-status.ts';
 
 /**
- * `cover`: it is not read, nor will it be with its volume: it is a cover or a card. `checked`: it was read, and a person
- * has gone through it.
+ * `cover`, `empty`: it is not read, nor will it be with its volume: it is a cover or a card, or nothing is written on it.
+ * `checked`: it was read, and a person has gone through it.
  */
-export type Outcome = PageResult | 'cover' | 'checked';
+export type Outcome = PageResult | 'cover' | 'empty' | 'checked';
+
+/** Whether the page is one that its volume is read without. */
+export const isLeftOut = (outcome: string): boolean => outcome === 'cover' || outcome === 'empty';
 
 /**
  * Worked out anew only when something on the page changes. Many ask, and each of all the pages of a volume, after every
@@ -36,9 +39,9 @@ function knownOf(page: ImageDocument): Known {
 
 export function outcomeOf(page: ImageDocument): Outcome {
 	const { result } = knownOf(page);
-	return result === 'unread' && scans.leavesOut(page) ? 'cover' : result;
+	return (result === 'unread' && scans.leftOutAs(page)) || result;
 }
 
-/** Whether reading its volume reads the page. One that was `picked` is read though it is a cover. */
+/** Whether reading its volume reads the page. One that was `picked` is read all the same. */
 export const isLeft = (page: ImageDocument, picked = false): boolean =>
-	knownOf(page).isWanted && (picked || outcomeOf(page) !== 'cover');
+	knownOf(page).isWanted && (picked || !isLeftOut(outcomeOf(page)));

@@ -20,7 +20,7 @@ A page that has been read. This is page 2 of the examples that come with the app
 2. **The model** that reads, and what it runs on: your graphics card (*WebGPU*), the computer without one (*Processor*) or
    a *Server*. Press it to [choose another](../guide/models.md).
 3. **Layers** is what is drawn on the page, and [in which colours](../guide/look.md). **Picture** beside it makes the page
-   easier to see, and [cuts, crops or turns](../guide/open.md#openings-covers-and-pages-on-their-side) its scan.
+   easier to see, and [cuts, crops or turns](../guide/open.md#openings-covers-empty-pages-and-pages-on-their-side) its scan.
 4. **[Read](../guide/read.md)** this page, or all of them.
 5. **[Export](../guide/export.md)** the text.
 6. **The other pages** of the volume. A green dot stands for a page that has been read.

@@ -643,6 +643,7 @@ const translations = {
 	},
 	'page.status.unread': { en: 'Not read', sv: 'Inte läst' },
 	'page.status.cover': { en: 'Cover or card', sv: 'Omslag eller kort' },
+	'page.status.empty': { en: 'Empty', sv: 'Tom' },
 	'page.status.waiting': { en: 'Waiting', sv: 'Väntar' },
 	'page.status.reading': { en: 'Reading', sv: 'Läser' },
 	'page.status.read': { en: 'Read', sv: 'Läst' },
@@ -1660,8 +1661,8 @@ const translations = {
 	'scan.itself.cut': { en: 'Cut openings into two pages', sv: 'Dela uppslag i två sidor' },
 	'scan.itself.turn': { en: 'Turn pages upright', sv: 'Vrid sidor rätt' },
 	'scan.itself.skip': {
-		en: 'Leave out covers and cards when a volume is read',
-		sv: 'Hoppa över omslag och kort när en volym läses',
+		en: 'Leave out covers, cards and empty pages when a volume is read',
+		sv: 'Hoppa över omslag, kort och tomma sidor när en volym läses',
 	},
 	'scan.itself.about': {
 		en: 'In every volume. The files stay as they are, and pages that have been read are left alone.',
@@ -1922,6 +1923,7 @@ const translations = {
 		sv: 'Läs hela sidan, eller rita en ram runt en del av den (R).',
 	},
 	'text.cover': { en: 'A cover or a card', sv: 'Ett omslag eller ett kort' },
+	'text.empty': { en: 'Nothing is written here', sv: 'Här står ingenting' },
 	'text.cover.how': {
 		en: 'It is left out when the volume is read. You can still read it by itself.',
 		sv: 'Den hoppas över när volymen läses. Det går ändå att läsa den för sig.',

@@ -72,7 +72,7 @@ A police report from 1874, read by Swemotron-HTR. The line under the pointer is 
 
 ![A scan of an open book with a blue line along the fold](images/cut.webp){ width="1080" height="680" loading=lazy }
 /// caption
-[Openings become pages](guide/open.md#openings-covers-and-pages-on-their-side)
+[Openings become pages](guide/open.md#openings-covers-empty-pages-and-pages-on-their-side)
 ///
 
 ![A letter and its text in two columns, one under the name of a model and one under the name of a file. Four of the lines differ](images/transcription.webp){ width="1080" height="680" loading=lazy }

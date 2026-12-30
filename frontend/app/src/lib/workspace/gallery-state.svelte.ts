@@ -19,6 +19,7 @@ const ANY: Required<Measures<Range>> = {
 export const RESULTS: readonly Outcome[] = [
 	'unread',
 	'cover',
+	'empty',
 	'read',
 	'checked',
 	'partly',

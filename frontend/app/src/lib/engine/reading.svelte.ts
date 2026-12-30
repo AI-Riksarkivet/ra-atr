@@ -50,7 +50,7 @@ import type {
 import { Absence } from './absence.svelte.ts';
 import { engine } from './engine.svelte.ts';
 import { failureOf, type Failure } from './failure.ts';
-import { isLeft, outcomeOf, type Outcome } from './outcome.svelte.ts';
+import { isLeft, isLeftOut, outcomeOf, type Outcome } from './outcome.svelte.ts';
 import { notePace } from './pace.ts';
 import { failedRead, failureOn, guessesOf, standingOf } from './page-status.ts';
 import { givingWay, makeRoom } from './regions.ts';
@@ -407,7 +407,7 @@ class Reading {
 		return {
 			read: count('read', 'checked', 'partly'),
 			partly: count('partly'),
-			isAll: count('read', 'checked', 'partly', 'cover') === pages.length,
+			isAll: count('read', 'checked', 'partly', 'cover', 'empty') === pages.length,
 		};
 	}
 
@@ -606,7 +606,7 @@ class Reading {
 		this.#tick();
 		this.#stopped = false;
 		const { signal } = course.stop;
-		const isOver = () => signal.aborted || (!!wish.unlessCover && outcomeOf(page) === 'cover');
+		const isOver = () => signal.aborted || (!!wish.unlessCover && isLeftOut(outcomeOf(page)));
 		this.#settling.add(page);
 		await this.#settle(wish).finally(() => this.#settling.delete(page));
 		if (isOver() || !(await this.#hasPicture(wish))) return;
@@ -1083,7 +1083,7 @@ const whenAborted = (signal: AbortSignal): Promise<void> =>
 function dueNow(wish: Wish): Wish | null {
 	const { page, volume, part, rect, unlessCover } = wish;
 	if (library.volumeOf(page) !== volume) return null;
-	if (unlessCover && scans.leavesOut(page)) return null;
+	if (unlessCover && scans.leftOutAs(page)) return null;
 	const now = library.page(page.id);
 	if (!rect || (now && isSamePart(now.part, part))) return now ? { ...wish, page: now } : null;
 	const onScan = part ? scanRect(part, rect) : rect;

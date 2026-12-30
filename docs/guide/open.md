@@ -97,7 +97,7 @@ that are left. The pages that you have already, and their text, stay as they are
 
 Many archives have an open book as one picture. ra-atr cuts it into its two pages, and both keep the number of the scan:
 12 left and 12 right. Five scans that you choose can therefore become ten pages. The gallery says how many were cut, and
-[you can switch it off there](#openings-covers-and-pages-on-their-side).
+[you can switch it off there](#openings-covers-empty-pages-and-pages-on-their-side).
 
 No picture is fetched before you choose. In a volume that is open, the small pictures come as you scroll to them, and a
 whole picture only when you open or read its page.
@@ -121,11 +121,15 @@ volume, with all their pages one after the other.
 - Some rare kinds of TIFF cannot be shown, such as those with colours in Lab or with JPEGs of the oldest kind. Their page
   says so. Save them as JPEG or PNG.
 
-## Openings, covers and pages on their side
+## Openings, covers, empty pages and pages on their side
 
 Every scan is looked at first. An opening is cut into its two pages, a page that lies on its side is turned, and a cover
-or a film card is marked as one and left out when the volume is read. The gallery says how many scans were cut and turned.
-Click there to switch any of this off.
+or a film card is marked as one and left out when the volume is read. So is a page with nothing written on it: it is marked
+**Empty**, and the reading goes faster without it. The gallery says how many scans were cut and turned. Click there to
+switch any of this off.
+
+A page can be marked as empty that has a single faint word on it. Set the gallery's filter to **Empty** to look such pages
+through, and read one all the same with **Read the page** beside it.
 
 To do it by hand, open **Picture** above a page, or press the button on a scan in the gallery:
 

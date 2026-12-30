@@ -299,7 +299,7 @@ it('a volume says how many of its scans were cut and turned', async () => {
 });
 
 describe('a cover or a card', () => {
-	const leftOut = () => volume.pages.filter((each) => scans.leavesOut(each)).map(({ id }) => id);
+	const leftOut = () => volume.pages.filter((each) => scans.leftOutAs(each)).map(({ id }) => id);
 
 	beforeEach(async () => {
 		found.set('R1/1', { ...single, kind: 'card' });
@@ -320,6 +320,29 @@ describe('a cover or a card', () => {
 		const to = { x: 0, y: 0, w: 0.5, h: 1 };
 		edits.arrange(page(1), partsOf({ as: 'crop', turn: 0, to }, size));
 		expect(leftOut()).toEqual([]);
+	});
+});
+
+describe('a page with nothing on it', () => {
+	const leftOut = () => volume.pages.flatMap((each) => scans.leftOutAs(each) ?? 'read');
+
+	it('is left out, of an opening only the side that it is on', async () => {
+		found.set('R1/1', { ...single, empty: [true] });
+		found.set('R1/2', { ...opening, empty: [false, true] });
+		scans.automatic = { cut: true, turn: true, skip: true };
+		await Promise.all(volume.pages.map((each) => scans.see(each)));
+		expect(ids()).toEqual(['1', '2', '2-right', '3', '4']);
+		expect(leftOut()).toEqual(['empty', 'read', 'empty', 'read', 'read']);
+		scans.automatic = { cut: true, turn: true, skip: false };
+		expect(new Set(leftOut())).toEqual(new Set(['read']));
+	});
+
+	it('leaves out an opening that is not cut only where both its sides are empty', async () => {
+		found.set('R1/1', { ...opening, empty: [true, true] });
+		found.set('R1/2', { ...opening, empty: [true, false] });
+		scans.automatic = { cut: false, turn: true, skip: true };
+		await Promise.all(volume.pages.map((each) => scans.see(each)));
+		expect(leftOut()).toEqual(['empty', 'read', 'read', 'read']);
 	});
 });
 

@@ -8,6 +8,7 @@ import {
 	type Finding,
 } from '@ra-atr/reading';
 import gutter from '@ra-atr/reading/graphs/gutter.onnx?url';
+import empty from '@ra-atr/reading/graphs/empty.onnx?url';
 import orientation from '@ra-atr/reading/graphs/orientation.onnx?url';
 import { watchPromises } from './lib/log/faults.ts';
 import { note } from './lib/log/note.ts';
@@ -34,22 +35,22 @@ ort.env.wasm.wasmPaths = ortFiles(
 	FOR_THE_PROCESSOR,
 );
 
-const GRAPHS: Readonly<Record<FinderNetwork, string>> = { gutter, orientation };
+const GRAPHS: Readonly<Record<FinderNetwork, string>> = { gutter, orientation, empty };
 
 type Networks = Readonly<Record<FinderNetwork, ort.InferenceSession>>;
 
 async function load(network: FinderNetwork): Promise<ort.InferenceSession> {
-	const { file, url } = finderWeights(network);
+	const weights = finderWeights(network);
 	const [graph, data] = await Promise.all([
 		fetch(new URL(GRAPHS[network], self.location.href)).then((response) => {
 			if (!response.ok) throw new Error(`${network}.onnx: ${response.status}`);
 			return response.arrayBuffer();
 		}),
-		downloadAndCacheModel(url, network, () => {}),
+		weights && downloadAndCacheModel(weights.url, network, () => {}),
 	]);
 	return ort.InferenceSession.create(graph, {
 		executionProviders: ['wasm'],
-		externalData: [{ path: file, data }],
+		...(weights && data && { externalData: [{ path: weights.file, data }] }),
 	});
 }
 
@@ -57,7 +58,7 @@ async function load(network: FinderNetwork): Promise<ort.InferenceSession> {
 let networks: Promise<Networks> | null = null;
 const ready = (): Promise<Networks> =>
 	(networks ??= Promise.all(FINDER_NETWORKS.map(load))
-		.then(([gutter, orientation]) => ({ gutter, orientation }))
+		.then(([gutter, orientation, empty]) => ({ gutter, orientation, empty }))
 		.catch((error) => {
 			networks = null;
 			throw error;

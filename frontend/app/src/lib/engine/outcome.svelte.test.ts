@@ -3,7 +3,10 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import type { ImageDocument } from '#lib/types.ts';
 
 vi.mock('#lib/scans/scans.svelte.ts', () => ({
-	scans: { leavesOut: ({ finding }: ImageDocument) => finding?.kind === 'card' },
+	scans: {
+		leftOutAs: ({ finding }: ImageDocument) =>
+			finding?.kind === 'card' ? 'cover' : finding?.empty?.[0] ? 'empty' : null,
+	},
 }));
 
 const lookedAt: object[] = [];
@@ -39,11 +42,13 @@ function watch(what: () => unknown): { said: unknown[]; stop: () => void } {
 	return { said, stop };
 }
 
-it('a cover is left out, unless it is picked', () => {
+it('a cover or an empty page is left out, unless it is picked', () => {
 	const [page] = pages;
 	expect([outcomeOf(page), isLeft(page), isLeft(page, true)]).toEqual(['unread', true, true]);
 	page.finding = { kind: 'card', opening: 0, fold: 0.5, turns: [0] };
 	expect([outcomeOf(page), isLeft(page), isLeft(page, true)]).toEqual(['cover', false, true]);
+	page.finding = { kind: 'one', opening: 0, fold: 0.5, turns: [0], empty: [true] };
+	expect([outcomeOf(page), isLeft(page), isLeft(page, true)]).toEqual(['empty', false, true]);
 	Object.assign(page, { groups: [group], lines: [line] });
 	expect([outcomeOf(page), isLeft(page), isLeft(page, true)]).toEqual(['read', false, false]);
 });

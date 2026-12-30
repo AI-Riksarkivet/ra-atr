@@ -67,7 +67,7 @@ Three layers at once: a green frame round the text, violet boxes round its words
 
 ![The menu "Picture" over a page. Above are three sliders, below "Cut at the gutter", "Crop" and "Turn", each with a sentence that says what it does](../images/picture.webp){ width="1080" height="680" loading=lazy }
 /// caption
-The lower half of the menu is for [cutting, cropping and turning a scan](open.md#openings-covers-and-pages-on-their-side)
+The lower half of the menu is for [cutting, cropping and turning a scan](open.md#openings-covers-empty-pages-and-pages-on-their-side)
 ///
 
 ## Search the text

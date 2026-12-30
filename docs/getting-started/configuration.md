@@ -86,7 +86,8 @@ recorded.
 ## Cutting Openings
 
 Two small networks look at every scan before it is read, cut openings and turn pages (see
-[From a scan to its pages](../architecture/readers.md#from-a-scan-to-its-pages)). Their weights (7 MB) come from
+[From a scan to its pages](../architecture/readers.md#from-a-scan-to-its-pages)). A third one, which comes with the app,
+tells empty pages. The weights of the two (7 MB) come from
 [Gabriel/diffu-htr-page-prep](https://huggingface.co/Gabriel/diffu-htr-page-prep), under
 [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0). A person switches either step off in the gallery, or in the view
 for cutting and cropping (++c++).

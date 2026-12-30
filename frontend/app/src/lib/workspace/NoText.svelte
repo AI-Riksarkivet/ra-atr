@@ -7,6 +7,7 @@
 	import { FileInput, ScanText } from '@lucide/svelte';
 	import { amountOf } from '#lib/amounts.ts';
 	import { engine } from '#lib/engine/engine.svelte.ts';
+	import { isLeftOut } from '#lib/engine/outcome.svelte.ts';
 	import { foundNothing } from '#lib/engine/page-status.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { inWords } from '#lib/engine/time-left.ts';
@@ -105,10 +106,14 @@
 	<Empty.Root class="min-h-full">
 		<Empty.Header>
 			<Empty.Media variant="icon"><ScanText /></Empty.Media>
-			<Empty.Title>{t(status === 'cover' ? 'text.cover' : 'text.none')}</Empty.Title>
+			<Empty.Title
+				>{t(
+					status === 'cover' ? 'text.cover' : status === 'empty' ? 'text.empty' : 'text.none',
+				)}</Empty.Title
+			>
 			{#if !page.imageError}
 				<Empty.Description
-					>{t(status === 'cover' ? 'text.cover.how' : 'text.none.how')}</Empty.Description
+					>{t(isLeftOut(status) ? 'text.cover.how' : 'text.none.how')}</Empty.Description
 				>
 			{/if}
 		</Empty.Header>

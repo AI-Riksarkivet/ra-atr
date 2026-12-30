@@ -5,6 +5,7 @@
 	export const TONES: Readonly<Record<Exclude<PageStatus, 'reading'>, StatusMarkTone>> = {
 		unread: 'neutral',
 		cover: 'neutral',
+		empty: 'neutral',
 		waiting: 'accent',
 		read: 'success',
 		checked: 'success',
@@ -33,7 +34,7 @@
 		named?: boolean;
 	} = $props();
 
-	const SAID: readonly PageStatus[] = ['cover', 'checked', 'partly', 'failed'];
+	const SAID: readonly PageStatus[] = ['cover', 'empty', 'checked', 'partly', 'failed'];
 
 	const status = $derived(reading.statusOf(page));
 	const word = $derived(t(`page.status.${status}`));

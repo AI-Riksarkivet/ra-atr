@@ -9,6 +9,7 @@
 	import { TriangleAlert } from '@lucide/svelte';
 	import type { FoundLine } from '@ra-atr/document';
 	import { pagePath } from '#lib/addresses.ts';
+	import { isLeftOut } from '#lib/engine/outcome.svelte.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { GALLERY_KEYS, keyOf } from '#lib/keys.ts';
@@ -170,7 +171,8 @@
 					>{page.pageNumber}{#if side}<SideMark {side} class="text-muted-foreground" />{/if}</span
 				>
 			{/if}
-			<PageMark {page} named={!joined} />
+			<!-- Half an opening has little room: only why it will not be read is said there. -->
+			<PageMark {page} named={!joined || isLeftOut(reading.statusOf(page))} />
 			{#if doubt}
 				<!-- In the words of the button beside the table. -->
 				<span

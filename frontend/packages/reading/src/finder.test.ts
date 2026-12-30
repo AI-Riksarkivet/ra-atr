@@ -14,14 +14,20 @@ function scan(width: number, height: number, red: number): Pixels {
 const AN_OPENING = [0.9, 0, 0, 0, 0.1, 0];
 const ONE_PAGE = [0, 0, 0, 0, 1, 0];
 
-/** The two networks: what the first says of the scan, and how each page that the second is asked about stands. */
-function networks(kinds: number[], fold: number, turns: number[][]) {
+/**
+ * The networks: what the first says of the scan, how each page that the second is asked about stands, and how surely the
+ * third finds something written on it.
+ */
+function networks(kinds: number[], fold: number, turns: number[][], written: number[] = []) {
 	const columns = Float32Array.from({ length: 128 }, (_, c) => (c === fold ? 1 : 0));
 	const waiting = [...turns];
+	const ink = [...written];
 	return vi.fn<RunFinder>(async (network): Promise<Record<string, Float32Array>> =>
 		network === 'gutter'
 			? { kinds: Float32Array.from(kinds), columns }
-			: { turns: Float32Array.from(waiting.shift()!) },
+			: network === 'empty'
+				? { written: Float32Array.of(ink.shift() ?? 5) }
+				: { turns: Float32Array.from(waiting.shift()!) },
 	);
 }
 const seen = (run: ReturnType<typeof networks>, ask: number) =>
@@ -39,10 +45,13 @@ describe('pagesOn', () => {
 			opening: expect.closeTo(0.9),
 			fold: expect.closeTo(31.5 / 128),
 			turns: [0, 270],
+			empty: [false, false],
 		});
 		expect(run.mock.calls.map(([network, feeds]) => [network, feeds.thumbnail!.dims])).toEqual([
 			['gutter', [1, 1, 384, 512]],
 			['orientation', [1, 1, 512, 512]],
+			['empty', [1, 1, 256, 192]],
+			// What lies on its side is not asked about: its writing has said so.
 			['orientation', [1, 1, 512, 512]],
 		]);
 		expect(run.mock.calls[0]![1].shape).toEqual({
@@ -52,7 +61,16 @@ describe('pagesOn', () => {
 		});
 		// The left page is all red and the right one all white: the cut went where the network said.
 		expect(new Set(seen(run, 1))).toEqual(new Set([76]));
-		expect(new Set(seen(run, 2))).toEqual(new Set([255]));
+		expect(new Set(seen(run, 3))).toEqual(new Set([255]));
+	});
+
+	it('says which of the pages is empty, only where that is sure', async () => {
+		const upright = [1, 0, 0, 0];
+		const run = networks(AN_OPENING, 64, [upright, upright], [-3.4, -3.6]);
+		expect((await pagesOn(scan(64, 48, 32), run)).empty).toEqual([false, true]);
+		const [left, right] = [2, 4].map((ask) => run.mock.calls[ask]!);
+		expect([left![0], right![0]]).toEqual(['empty', 'empty']);
+		expect(new Set(right![1].thumbnail!.data)).toEqual(new Set([255]));
 	});
 
 	it('looks at a scan of one page as a whole', async () => {
@@ -75,13 +93,15 @@ describe('pagesOn', () => {
 			asked--;
 			return run(...ask);
 		});
-		expect(run).toHaveBeenCalledTimes(3);
+		expect(run).toHaveBeenCalledTimes(5);
 	});
 });
 
 it('gives the weights the names by which the graphs look for them', () => {
 	for (const network of FINDER_NETWORKS) {
 		const graph = readFileSync(new URL(`../graphs/${network}.onnx`, import.meta.url), 'latin1');
-		expect(graph).toContain(finderWeights(network).file);
+		const weights = finderWeights(network);
+		if (weights) expect(graph).toContain(weights.file);
+		else expect(graph).not.toContain('.safetensors');
 	}
 });

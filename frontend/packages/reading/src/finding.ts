@@ -31,6 +31,8 @@ export interface Finding {
 	fold: number;
 	/** How far each page has to be turned clockwise to stand upright: one, or the left and the right of an opening. */
 	turns: readonly Turn[];
+	/** Whether nothing is written on them, page for page. An earlier version of the app did not look for that. */
+	empty?: readonly boolean[];
 }
 
 /** From here on a scan is cut: 95.5 % of 9,084 hard scans were cut or left whole rightly (the model's own page). */
@@ -42,6 +44,12 @@ const CUT_FROM = 0.5;
 const TURN_FROM = 0.9;
 /** The columns beside the likeliest one that say with it where the fold is. */
 const BESIDE = 2;
+/**
+ * A page is empty only when the network is this sure that nothing is written there: a page that is read for nothing takes
+ * a moment, one that is left out may not be missed. So about one empty page in three is read all the same, and those with
+ * a single faint word on them are nearly all that are taken for empty wrongly.
+ */
+const EMPTY_BELOW = -3.5;
 
 const largest = (values: ArrayLike<number>): number => {
 	let at = 0;
@@ -76,13 +84,16 @@ export function turnIn(turns: ArrayLike<number>): Turn {
 	return turns[at]! >= TURN_FROM ? ((at * 90) as Turn) : 0;
 }
 
+/** From how surely something is written on the page: below 0 rather nothing. */
+export const emptyIn = (written: ArrayLike<number>): boolean => written[0]! < EMPTY_BELOW;
+
 /** What is done with scans without asking. */
 export interface Automatic {
 	/** An opening is cut into its two pages. */
 	cut: boolean;
 	/** A page that is turned is put upright. */
 	turn: boolean;
-	/** A cover or a card is left out when its volume is read. */
+	/** A cover, a card or an empty page is left out when its volume is read. */
 	skip: boolean;
 }
 
