@@ -10,7 +10,9 @@ import { telemetry } from '#lib/telemetry/telemetry.svelte.ts';
 import { tellOfSharing } from '#lib/telemetry/tell.ts';
 import { versionText } from '#lib/version.ts';
 
-// First, so that nothing goes wrong unheard.
+// A static Space opens the app by the name of its file, which is no address of the app.
+if (location.pathname === '/index.html') history.replaceState(null, '', `/${location.search}`);
+// Then this, so that nothing goes wrong unheard.
 log.start();
 // Before anything is fetched.
 const signatureKept = keepSignature();

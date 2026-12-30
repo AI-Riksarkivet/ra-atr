@@ -141,3 +141,25 @@ test('the start page shows what the app does, and moves only for whoever wants i
 	// The letter behind it stands still, too.
 	expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
+
+test('the app opens by the name of its file, as a static Space opens it', async ({ page }) => {
+	await page.goto('/index.html?volume=examples');
+	await expect(page.getByRole('link', { name: 'RA-ATR, to the start page' })).toBeVisible();
+	await expect(page).toHaveURL(/\/\?volume=examples$/);
+});
+
+test('the browser refuses a script that is not the app’s own', async ({ context }) => {
+	// Not the test's own page: there, what the browser says of it would count as a fault of the app.
+	const page = await context.newPage();
+	await page.goto('/');
+	const isRefused = page.evaluate(
+		() =>
+			new Promise((resolve) => {
+				document.addEventListener('securitypolicyviolation', (e) => resolve(e.effectiveDirective));
+				const script = document.createElement('script');
+				script.src = 'data:text/javascript,document.title="got in"';
+				document.head.append(script);
+			}),
+	);
+	expect(await isRefused).toBe('script-src-elem');
+});

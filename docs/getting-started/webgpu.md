@@ -153,5 +153,10 @@ Cross-Origin-Embedder-Policy: credentialless
   Safari [does not know the second one](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy#browser_compatibility)
   yet. There these models use one core.
 
+- **Send the content security policy too**, as the container and the chart do. It tells the browser to run no script but the
+  site's own. It is in the page already (`<meta http-equiv="content-security-policy">`), so a Space or another static host has it
+  as well. As a header it also holds for the workers in which the models run, and says that only your own site and
+  Hugging Face may show ra-atr inside a page of theirs. `bun frontend/app/scripts/policy-header.ts <index.html of the build>`
+  prints it for nginx.
 - **Let the browser reach** `huggingface.co`, where the models are, `lbiiif.riksarkivet.se` for the archive's
   scans, and the servers of the other libraries that you open volumes from.

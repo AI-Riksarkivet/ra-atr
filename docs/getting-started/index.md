@@ -99,7 +99,8 @@ docker build -f .docker/frontend.dockerfile -t ra-atr .
 helm install ra-atr charts/helm-ra-atr-v0.1.0
 ```
 
-It then says how to open the app. It runs the container on a read-only disk. For others to use the app, set `ingress` in `values.yaml` to a host with a certificate.
+It then says how to open the app. It runs the container on a read-only disk. For others to use the app, set `ingress` in
+`values.yaml` to a host with a certificate.
 
 The server only hands out files. It keeps nothing about anybody, so you can restart it, update it or run several of them at
 any time.

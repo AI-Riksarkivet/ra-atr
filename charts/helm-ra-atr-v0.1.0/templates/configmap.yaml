@@ -41,6 +41,9 @@ data:
       add_header Cross-Origin-Embedder-Policy "credentialless" always;
       add_header Cross-Origin-Resource-Policy "cross-origin" always;
       add_header Cache-Control $keep;
+      # What may run on the page, and whom it may ask: written by the site's build, which knows the hash of its own script
+      # (frontend/app/vite.config.ts).
+      include /etc/nginx/ra-atr/*.conf;
 
       # Written by telemetry.sh when the container starts, and only where telemetry is switched on.
       include /tmp/ra-atr/*.conf;

@@ -24,6 +24,8 @@ ARG VITE_DISABLE_BACKEND=true
 # docker build --build-arg VCS_REF=$(git describe --always --dirty=+) …
 ARG VCS_REF=
 RUN bun run build
+# The page's content security policy, as the header that the server sends with every file.
+RUN bun app/scripts/policy-header.ts app/build/index.html > policy.conf
 
 # ── final: nginx with the built site ──────────────────────────────────────────
 FROM nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 AS final
@@ -36,6 +38,7 @@ RUN sed -i \
       /etc/nginx/nginx.conf
 COPY .docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --chmod=755 .docker/telemetry.sh /docker-entrypoint.d/50-telemetry.sh
+COPY --from=build /app/policy.conf /etc/nginx/ra-atr/policy.conf
 COPY --link --from=build /app/app/build /usr/share/nginx/html
 
 # The base image's user "nginx". As a number, which Kubernetes can tell from root's.

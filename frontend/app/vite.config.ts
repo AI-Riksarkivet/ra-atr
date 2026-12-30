@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defaultClientConditions, defineConfig, type Connect, type Plugin } from 'vite';
+import { policyHeader } from './scripts/policy-header.ts';
 import { APPEARANCE } from './src/lib/appearance-options.ts';
 
 /** The workspace: the packages beside this app are part of its sources. */
@@ -50,10 +51,40 @@ function crossOriginIsolation(): Plugin {
 		name: 'cross-origin-isolation',
 		// WebKit knows no other, and the desktop app shows this server's pages, too.
 		configureServer: (server) => void server.middlewares.use(isolate('require-corp')),
-		// As the built app is published (`.docker/nginx.conf`).
-		configurePreviewServer: (server) => void server.middlewares.use(isolate('credentialless')),
+		// As the built app is published (`.docker/nginx.conf`), so that the browser tests run under its policy, too.
+		configurePreviewServer(server) {
+			const page = readFileSync(new URL('./build/index.html', import.meta.url), 'utf8');
+			const policy = policyHeader(page);
+			server.middlewares.use(isolate('credentialless'));
+			server.middlewares.use((_req, res, next) => {
+				res.setHeader('Content-Security-Policy', policy);
+				next();
+			});
+		},
 	};
 }
+
+/**
+ * What may run on the page, and whom it may ask. SvelteKit puts it into the page with the hash of its own script; the
+ * web server sends the same with every file (scripts/policy-header.ts), since a worker goes by what came with its script.
+ *
+ * - Pictures and answers come from any address: a person names the library, the archive or the model server.
+ * - `wasm-unsafe-eval` lets WebAssembly compile, and nothing else.
+ * - Styles are written on the elements themselves all over the app, and pdf.js writes the fonts of a PDF into the page.
+ */
+const POLICY: NonNullable<Parameters<typeof sveltekit>[0]>['csp'] = {
+	directives: {
+		'default-src': ['self'],
+		'script-src': ['self', 'wasm-unsafe-eval'],
+		'style-src': ['self', 'unsafe-inline'],
+		'img-src': ['self', 'blob:', 'data:', 'https:', 'http:'],
+		'font-src': ['self', 'data:'],
+		'connect-src': ['self', 'blob:', 'https:', 'http:'],
+		'object-src': ['none'],
+		'base-uri': ['self'],
+		'form-action': ['none'],
+	},
+};
 
 export default defineConfig({
 	plugins: [
@@ -67,6 +98,8 @@ export default defineConfig({
 			compilerOptions: { experimental: { async: true } },
 			// One page answers every address, and the router in the browser takes it from there.
 			adapter: adapter({ fallback: 'index.html' }),
+			// The desktop app has its own (src-tauri/tauri.conf.json), and Tauri says when it is the one that is built.
+			csp: process.env.TAURI_ENV_PLATFORM ? undefined : POLICY,
 		}),
 	],
 	define: {

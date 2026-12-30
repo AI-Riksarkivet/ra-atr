@@ -260,13 +260,16 @@ There are three builds of the runtime, and a visitor fetches one (`ort-build.ts`
 of two with WebGPU. The smaller of these can wait for the graphics card without a detour, which only Chrome and Edge allow.
 The desktop app on Linux and macOS leaves it out.
 
-A web server in front of the site has to do three things, as the image's does (`.docker/nginx.conf`, which the chart repeats
+A web server in front of the site has to do four things, as the image's does (`.docker/nginx.conf`, which the chart repeats
 in its `configmap.yaml`):
 
 - serve `.mjs` as JavaScript, which nginx does not by default;
 - send the [two headers](../getting-started/webgpu.md#if-you-run-the-site) that let a page use several threads;
 - let browsers keep `/_app/immutable/`, `/ort/` and `/pdf/` for good, whose names change with their content, and have them
-  ask for everything else at each visit.
+  ask for everything else at each visit;
+- send the content security policy. It is written in `vite.config.ts`, SvelteKit puts it into the page with the hash of its
+  own script, and `scripts/policy-header.ts` makes the header of it when the image is built. `bun run preview`, and so the
+  browser tests, sends the same. The desktop app has its own in `tauri.conf.json`.
 
 **A private Space of Hugging Face** opens the app in a frame, with a signature in the address (`?__sign=…`), and refuses every
 request without it. So the app's address keeps it (`private-space.ts`), and workers and the stylesheet get it into theirs.
