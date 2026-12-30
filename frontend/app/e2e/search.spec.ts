@@ -199,7 +199,15 @@ test('a page is found by what it is about, once that is asked for, and also on t
 	await expect(byMeaning(page)).toHaveAttribute('aria-description', /135 MB/);
 	expect(asked()).toBe(0);
 
-	await byMeaning(page).click();
+	// What finds nothing offers the other way, but not for a word in quotation marks: that is asked for as it is.
+	const tryMeaning = page.getByRole('button', { name: 'Search by meaning' });
+	await expect(tryMeaning).toBeVisible();
+	await field(page).fill('"blacksmith"');
+	await expect(tryMeaning).toHaveCount(0);
+	await field(page).fill('blacksmith');
+	await tryMeaning.click();
+	await expect(field(page)).toBeFocused();
+	await expect(byMeaning(page)).toBeChecked();
 	await expect(byMeaning(page)).toHaveAttribute('aria-description', /\d pages are ready/);
 	await expect(found(page)).toHaveCount(1);
 	await expect(found(page).first()).toContainText('by meaning');

@@ -8,7 +8,7 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyIn, SEARCH_ALL_KEYS, takesKeys } from '#lib/keys.ts';
 	import { library } from '#lib/library/library.svelte.ts';
-	import { amountFound, find } from '#lib/search/find.svelte.ts';
+	import { amountFound, EXACT, find } from '#lib/search/find.svelte.ts';
 	import ByMeaning from '#lib/search/ByMeaning.svelte';
 	import FindFilter from '#lib/search/FindFilter.svelte';
 	import FoundOnPage from '#lib/search/FoundOnPage.svelte';
@@ -31,6 +31,16 @@
 	/** The one that fits best, until the person takes another. */
 	const chosen = $derived(
 		find.found?.pages.find(({ page }) => page.id === find.chosen) ?? find.found?.pages[0],
+	);
+
+	/** Nothing has these words, and nobody has asked yet for what they mean. */
+	const canTryMeaning = $derived(
+		!meaning.isOn &&
+			!EXACT.test(find.query) &&
+			!replace.isOpen &&
+			!!find.found &&
+			!find.isLong &&
+			find.found.pages.length === 0,
 	);
 
 	/** The volume that a word is replaced in. */
@@ -182,9 +192,24 @@
 							{#if said}<Empty.Title aria-hidden="true">{said}</Empty.Title>{/if}
 							<Empty.Description
 								>{t(
-									find.found && !find.isLong ? 'search.all.none.why' : 'search.all.how',
+									!find.found || find.isLong
+										? 'search.all.how'
+										: canTryMeaning
+											? 'search.all.none.meaning'
+											: 'search.all.none.why',
 								)}</Empty.Description
 							>
+							{#if canTryMeaning}
+								<Button
+									variant="secondary"
+									class="mt-2"
+									onclick={() => {
+										meaning.isOn = true;
+										field?.focus();
+									}}
+									data-action="try-meaning">{t('search.all.byMeaning')}</Button
+								>
+							{/if}
 						</Empty.Header>
 						{#if !find.found || find.isLong}
 							<!-- What a word finds, each beside how it is written. -->

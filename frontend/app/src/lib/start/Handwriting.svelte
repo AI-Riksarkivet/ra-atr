@@ -1,16 +1,10 @@
-<script lang="ts" module>
-	/** It is written once, when the app is opened, and is there already whenever somebody comes back to the start page. */
-	let isWritten = false;
-</script>
-
 <script lang="ts">
 	// Old paper, and on it two lines of the letter that comes with the app, large and faint, behind the question that the
 	// start page begins with. They are outlines, so that they are sharp at any size, and fade towards the middle, where
 	// something is written over them, and towards their end below, where the paper ends too.
 	import ink from './handwriting.svg';
 
-	const isNew = !isWritten;
-	isWritten = true;
+	let { isNew }: { /** It is written, and not there already. */ isNew: boolean } = $props();
 </script>
 
 <div

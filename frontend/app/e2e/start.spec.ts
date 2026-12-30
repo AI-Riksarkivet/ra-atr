@@ -78,3 +78,37 @@ test('an example whose text could not be fetched at once is fetched again', asyn
 	});
 	await openExample(page, 1);
 });
+
+test('the start page shows what the app does, and moves only for whoever wants it', async ({
+	page,
+}) => {
+	const moving = () =>
+		page.evaluate(
+			() =>
+				document
+					.getAnimations()
+					.filter(({ effect }) =>
+						(effect as KeyframeEffect).target?.closest(
+							'[data-lion], [data-read-line], [data-rise]',
+						),
+					).length,
+		);
+	await page.goto('/');
+	await expect(page.locator('[data-arriving]')).toBeVisible();
+	expect(await moving()).toBeGreaterThan(0);
+	await expect(
+		page.getByRole('img', { name: 'A handwritten line of a letter from 1882' }),
+	).toBeVisible();
+	await expect(page.getByText('att sända eder bref, jag har')).toBeVisible();
+
+	// It is there already when somebody comes back.
+	await page.getByRole('link', { name: 'Search', exact: true }).click();
+	await page.getByRole('link', { name: 'RA-ATR, to the start page' }).click();
+	await expect(page.locator('[data-start]')).toBeVisible();
+	await expect(page.locator('[data-arriving]')).toHaveCount(0);
+
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.reload();
+	await expect(page.locator('[data-arriving]')).toBeVisible();
+	expect(await moving()).toBe(0);
+});

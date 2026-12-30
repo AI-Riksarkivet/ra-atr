@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
+	import { onNavigate } from '$app/navigation';
 	import { appearance } from '@ui-kit/core/appearance';
 	import { Toaster } from '@ui-kit/core/toast';
 	import '../app.css';
@@ -13,6 +14,7 @@
 	import { serverCopy } from '#lib/library/server-copy.svelte.ts';
 	import AppShell from '#lib/shell/AppShell.svelte';
 	import { tellLost } from '#lib/shell/lost-files.ts';
+	import { goAlong } from '#lib/shell/going.ts';
 	import { tellTogether } from '#lib/workspace/replace-notice.svelte.ts';
 	import { noticePlace, windowOver } from '#lib/shell/notice-room.svelte.ts';
 
@@ -24,6 +26,8 @@
 	$effect(() => {
 		document.documentElement.lang = getLocale();
 	});
+
+	onNavigate(goAlong);
 
 	onMount(() => {
 		library.onlost = tellLost;

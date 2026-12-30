@@ -49,6 +49,7 @@
 	import { readPage, readRegion } from './read.ts';
 	import { remove, removeChosen } from './remove.ts';
 	import ScanArranger from './ScanArranger.svelte';
+	import SmallPage from './SmallPage.svelte';
 	import ScanOffer from './ScanOffer.svelte';
 	import TextPanel from './TextPanel.svelte';
 	import { TextView } from './text-view.svelte.ts';
@@ -380,7 +381,7 @@
 {/snippet}
 
 {#snippet picture()}
-	<div class="border-border h-full overflow-hidden md:rounded-lg md:border">
+	<div class="border-border h-full overflow-hidden md:rounded-lg md:border" data-stage>
 		<!-- It is made anew to measure, or to stop measuring, how fast it draws. -->
 		{#key look.measured}
 			<PageStage
@@ -411,6 +412,7 @@
 				{beforeZoom}
 				{besideZoom}
 			>
+				{#snippet waiting()}<SmallPage {page} />{/snippet}
 				{#if arrangeable}<ScanOffer {page} />{/if}
 				{#if tool === 'region'}
 					<p

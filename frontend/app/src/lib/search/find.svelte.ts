@@ -64,7 +64,7 @@ export interface Found {
 }
 
 /** With one of these a person says just what they want: only that spelling, one of several, similar words too. */
-const EXACT = /["“”„«»|~]/;
+export const EXACT = /["“”„«»|~]/;
 /** Where the search is kept, for when the page is loaded again. */
 const KEY = 'ra-atr-search';
 /** So many lines of a page are shown. */

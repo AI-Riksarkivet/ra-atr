@@ -295,6 +295,11 @@ request without it. So the app's address keeps it (`private-space.ts`), and work
 What it looks like and how it behaves follows Riksarkivet's workbench, so that a person who knows one knows the other. What
 has been decided besides:
 
+- **What moves says something.** At the first visit a line of the example letter is read before one's eyes, for that is what
+  the app does, and the lion follows it (`start/start.css`). Then it stands still. From one place to another the line in the
+  top bar moves along, and a picture that was pressed grows into its page (`shell/going.ts`, by the browser's own view
+  transitions). From page to page nothing moves. It is CSS without a library, and is left out for whoever has asked their
+  computer for less motion.
 - **The app has no sidebar, and one start page, at the lion.** The start page says in one line what the app does, and asks
   what to read. Who has no volume yet finds the example pages there. For the others the volume that they were in last comes
   first, with the way back to its page (`opened.ts`, `visits.ts`). All volumes are under **Volumes**, a place of its own, so

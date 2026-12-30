@@ -164,6 +164,8 @@ class Camera:
     # Where to
 
     def open(self, address: str, there: str) -> None:
+        # Nothing is caught halfway: the start page comes with motion.
+        self.page.emulate_media(reduced_motion="reduce")
         self.page.goto(self.options.app + address)
         self.page.locator(there).first.wait_for()
 

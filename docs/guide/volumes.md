@@ -163,7 +163,8 @@ and takes all of it back; the word that you search for stays.
 
 You look for thefts, but the page says that somebody has *taken* some zinc and sold it. No word is the same, so a search
 for the words does not find it. Beneath the search field, choose **Meaning** instead of **Words**: now pages about
-the same thing are found, whatever words they use.
+the same thing are found, whatever words they use. If a search
+for words finds nothing, it offers the same with a button.
 
 ![The search page with "Meaning" chosen instead of "Words", and "stöld av metall" (theft of metal) in the field. Two pages of a police report about stolen zinc are found, both marked "by meaning"; on the picture of the first, the passage is marked](../images/search-meaning.webp){ width="1080" height="680" loading=lazy }
 /// caption

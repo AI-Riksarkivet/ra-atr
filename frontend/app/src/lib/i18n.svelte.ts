@@ -185,6 +185,11 @@ const translations = {
 		en: 'Pictures of handwriting and print become text, which you can correct, search and export.',
 		sv: 'Bilder av handskrift och tryck blir text som du kan rätta, söka i och exportera.',
 	},
+	'start.line': {
+		en: 'A handwritten line of a letter from 1882',
+		sv: 'En handskriven rad ur ett brev från 1882',
+	},
+
 	'add.drop': {
 		en: 'Drop pictures, a PDF or a folder here',
 		sv: 'Släpp bilder, en PDF eller en mapp här',
@@ -2478,6 +2483,12 @@ const translations = {
 		en: 'Only pages that have been read can be searched.',
 		sv: 'Bara sidor som har lästs går att söka i.',
 	},
+	'search.all.none.meaning': {
+		en: 'No page has these words. A page can also be about the same thing in other words.',
+		sv: 'Ingen sida har de här orden. En sida kan också handla om samma sak med andra ord.',
+	},
+	'search.all.byMeaning': { en: 'Search by meaning', sv: 'Sök på betydelse' },
+
 	'search.by': { en: 'Search by', sv: 'Sök på' },
 	'search.words': { en: 'Words', sv: 'Ord' },
 	'search.words.how': {

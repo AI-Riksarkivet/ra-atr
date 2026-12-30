@@ -99,6 +99,7 @@
 		onshown,
 		beforeZoom,
 		besideZoom,
+		waiting,
 		children,
 	}: {
 		page: Page;
@@ -137,6 +138,8 @@
 		/** Buttons in the box of the zoom controls, after those. */
 		beforeZoom?: Snippet;
 		besideZoom?: Snippet;
+		/** Stands where the picture will be until it is there. */
+		waiting?: Snippet;
 		/** Floats over the stage. */
 		children?: Snippet;
 	} = $props();
@@ -675,7 +678,15 @@
 		</div>
 	{:else if covered}
 		<div class="bg-background absolute inset-0 z-10 flex items-center justify-center">
-			<Spinner size="lg" label={picture === '' ? wording.fetching : wording.opening} />
+			{@render waiting?.()}
+			<!-- Where there is something to look at, only a wait that is felt is told of. -->
+			<span
+				class={[
+					'relative',
+					waiting &&
+						'bg-card/90 rounded-md p-1.5 transition-opacity delay-400 duration-(--duration-base) starting:opacity-0',
+				]}><Spinner size="lg" label={picture === '' ? wording.fetching : wording.opening} /></span
+			>
 		</div>
 	{:else if status}
 		<div

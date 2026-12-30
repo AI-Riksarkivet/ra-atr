@@ -21,14 +21,22 @@
 	const here = (is: boolean, isItself = is) => (isItself ? 'page' : is ? 'true' : undefined);
 
 	const LINK =
-		'focus-visible:ring-ring relative flex h-full items-center gap-1.5 rounded-sm px-2.5 text-sm font-medium transition-colors duration-(--duration-fast) outline-none after:absolute after:inset-x-1 after:-bottom-px after:h-0.5 focus-visible:ring-2 focus-visible:ring-inset';
+		'focus-visible:ring-ring relative flex h-full items-center gap-1.5 rounded-sm px-2.5 text-sm font-medium transition-colors duration-(--duration-fast) outline-none focus-visible:ring-2 focus-visible:ring-inset';
 	const look = (isIn: boolean) => [
 		LINK,
 		isIn
-			? 'text-foreground after:bg-primary'
-			: 'text-muted-foreground hover:text-foreground hover:after:bg-border-strong',
+			? 'text-foreground'
+			: 'text-muted-foreground hover:text-foreground after:absolute after:inset-x-1 after:-bottom-px after:h-0.5 after:origin-left after:scale-x-0 after:bg-border-strong after:transition-transform after:duration-(--duration-base) hover:after:scale-x-100 motion-reduce:after:transition-none',
 	];
 </script>
+
+<!-- One line for all of them: from one place to the next it moves along the bar (`going.ts`). -->
+{#snippet line(isIn: boolean)}
+	{#if isIn}<span
+			class="bg-primary absolute inset-x-1 -bottom-px h-0.5 [view-transition-name:place]"
+			aria-hidden="true"
+		></span>{/if}
+{/snippet}
 
 <nav class="flex h-full shrink-0 items-center gap-1" aria-label={t('nav.label')} data-parts>
 	<a
@@ -40,25 +48,27 @@
 		<img src={asset('lion.svg')} alt="" class="size-7" draggable="false" />
 		<span class={['text-foreground leading-none', opened.volume && 'max-md:hidden']}
 			>{t('app.title')}</span
-		>
+		>{@render line(inStart)}
 	</a>
 	<Separator orientation="vertical" class="mx-1 data-[orientation=vertical]:h-4 max-md:hidden" />
 	<a
 		href={resolve('/volumes')}
 		class={look(inVolumes)}
 		aria-current={here(inVolumes, path === resolve('/volumes'))}
-		><Images class="size-4" aria-hidden="true" />{t('volumes.title')}</a
+		><Images class="size-4" aria-hidden="true" />{t('volumes.title')}{@render line(inVolumes)}</a
 	>
 	<a
 		href={resolve('/search')}
 		class={look(inSearch)}
 		aria-current={here(inSearch)}
-		{...tip(t('search.all'))}><Search class="size-4" aria-hidden="true" />{t('nav.search')}</a
+		{...tip(t('search.all'))}
+		><Search class="size-4" aria-hidden="true" />{t('nav.search')}{@render line(inSearch)}</a
 	>
 	{#if serverCopy.on}
 		<!-- The catalogue is searched on this app's own server. -->
-		<a href={resolve('/catalogue')} class={look(inCatalogue)} aria-current={here(inCatalogue)}
-			><Library class="size-4" aria-hidden="true" />{t('nav.catalogue')}</a
-		>
+		<a href={resolve('/catalogue')} class={look(inCatalogue)} aria-current={here(inCatalogue)}>
+			<Library class="size-4" aria-hidden="true" />{t('nav.catalogue')}
+			{@render line(inCatalogue)}
+		</a>
 	{/if}
 </nav>
