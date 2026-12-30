@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ArchiveError, LibraryError, type ArchiveProblem } from '@ra-atr/reading';
+import type { Volume } from './library.svelte.ts';
 import { hearNotes } from '#lib/log/note.fixtures.ts';
 
 const { findVolume, findLibraryVolume, library, serverCopy } = vi.hoisted(() => ({
@@ -20,7 +21,8 @@ vi.mock('@ra-atr/reading', async (original) => ({
 vi.mock('./library.svelte.ts', () => ({ library }));
 vi.mock('./server-copy.svelte.ts', () => ({ serverCopy }));
 
-const { findToOpen, mayOpenLater, openArchive, whyNotOpened } = await import('./open-archive.ts');
+const { findMore, findToOpen, mayGrow, mayOpenLater, openArchive, whyNotOpened } =
+	await import('./open-archive.ts');
 
 const found = { id: 'R0001203', title: 'Brev', pages: [{ number: 1 }, { number: 2 }] };
 beforeEach(() => {
@@ -51,6 +53,36 @@ describe('finding a volume before it is opened', () => {
 	it('takes the whole volume where a server keeps a copy of it', async () => {
 		serverCopy.on = true;
 		expect((await findToOpen('R0001203')).mayBePart).toBe(false);
+		serverCopy.on = false;
+	});
+});
+
+describe('adding pages to a volume that is open', () => {
+	const pages = [{ pageNumber: 2 }];
+	const address = 'https://library.example/iiif/1/manifest';
+	const archives = { id: 'R0001203', kind: 'archive', pages } as unknown as Volume;
+	const librarys = {
+		id: 'iiif-1',
+		kind: 'library',
+		pages,
+		origin: { address },
+	} as unknown as Volume;
+
+	it('finds it where it is from, with the pages that are open', async () => {
+		library.volume.mockReturnValue(archives);
+		findLibraryVolume.mockResolvedValue({ ...found, address });
+		expect((await findMore(archives)).here).toEqual(new Set([2]));
+		expect(findVolume).toHaveBeenCalledExactlyOnceWith('R0001203');
+		expect((await findMore(librarys)).host).toBe('library.example');
+		expect(findLibraryVolume.mock.lastCall![0]).toBe(address);
+	});
+
+	it('is for what an archive or a library has more of', () => {
+		const files = { ...archives, kind: 'files' } as Volume;
+		expect([archives, librarys, files].map(mayGrow)).toEqual([true, true, false]);
+		// Such a volume is always whole.
+		serverCopy.on = true;
+		expect([archives, librarys].map(mayGrow)).toEqual([false, true]);
 		serverCopy.on = false;
 	});
 });

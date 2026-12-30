@@ -110,6 +110,14 @@ export async function findToOpen(text: string, info?: CatalogResult): Promise<Fo
 	};
 }
 
+/** Whether the volume may have pages where it is from that are not open here. */
+export const mayGrow = ({ kind }: Volume): boolean =>
+	kind === 'library' || (kind === 'archive' && !serverCopy.on);
+
+/** Find an open volume once more, for the pages of it that are not open yet. */
+export const findMore = ({ id, origin }: Volume): Promise<FoundVolume> =>
+	findToOpen(origin?.address ?? id);
+
 /** Open the whole volume that `text` names. `page` is the page that the address was of. */
 export async function openArchive(
 	text: string,

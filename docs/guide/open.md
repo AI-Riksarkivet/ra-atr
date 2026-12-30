@@ -83,8 +83,11 @@ Riksarkivet or at another library, it therefore asks how much of it you want:
 What you write and what you press is the same: the pages in blue are those in the field
 ///
 
-The pages keep the numbers that they have in the volume. To add more of them later, open the volume in the same way once
-more: the pages that you have already are marked as open, and their text stays as it is.
+The pages keep the numbers that they have in the volume.
+
+**To add more of them later**, open the menu beside the volume's name and press **Add pages**. ra-atr asks the archive or
+library for the volume once more and shows the pages that are not open yet. Choose among them in the same way, or add all
+that are left. The pages that you have already, and their text, stay as they are.
 
 No picture is fetched before you choose. In a volume that is open, the small pictures come as you scroll to them, and a
 whole picture only when you open or read its page.

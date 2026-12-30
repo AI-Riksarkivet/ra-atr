@@ -1,5 +1,5 @@
 <script lang="ts">
-	// All of a volume that was found, or only some of its pages. Their numbers are written or their pictures pressed: both
+	// All of a volume that was found, or only some of its pages; or, of one that is open, those that are not yet. Their numbers are written or their pictures pressed: both
 	// say the same.
 	import { tick } from 'svelte';
 	import * as Alert from '@ui-kit/core/alert';
@@ -13,19 +13,27 @@
 
 	let {
 		found,
+		isAdding = false,
 		onopen,
 		oncancel,
 	}: {
 		found: FoundVolume;
+		/** The volume is open: only the pages that are not are to be chosen from. */
+		isAdding?: boolean;
 		/** `numbers`: only these pages. */
 		onopen: (numbers?: ReadonlySet<number>) => void;
 		oncancel: () => void;
 	} = $props();
 
 	const id = $props.id();
-	let isChoosing = $state(false);
+	let asksForSome = $state(false);
+	const isChoosing = $derived(isAdding || asksForSome);
 	let text = $state('');
 	const all = $derived(found.pages.map(({ number }) => number));
+	/** Those that are open are nothing to choose from where others are added to them. */
+	const offered = $derived(
+		isAdding ? found.pages.filter(({ number }) => !found.here.has(number)) : found.pages,
+	);
 	const named = $derived(numbersIn(text, all));
 	const chosen = $derived(new Set([...named.numbers].filter((number) => !found.here.has(number))));
 
@@ -74,14 +82,17 @@
 				autocomplete="off"
 				{@attach (field: HTMLElement) => field.focus()}
 			/>
-			<p id="{id}-how" class="text-muted-foreground text-xs">{t('choose.how')}</p>
+			<p id="{id}-how" class="text-muted-foreground text-xs">
+				{t('choose.how')}
+				{isAdding ? '' : t('choose.later')}
+			</p>
 		</div>
 		<ul
 			bind:this={pictures}
 			class="grid max-h-80 grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2 overflow-y-auto p-1"
 			aria-label={t('choose.field')}
 		>
-			{#each found.pages as { number, label, thumb } (number)}
+			{#each offered as { number, label, thumb } (number)}
 				{const isHere = $derived(found.here.has(number))}
 				<li>
 					<Button
@@ -134,10 +145,12 @@
 	<div class="flex flex-wrap items-center gap-2">
 		{#if isChoosing}
 			<Button type="submit" disabled={chosen.size === 0} data-action="open-chosen">
-				{chosen.size === 0 ? t('choose.none') : amountOf('choose.open', chosen.size)}
+				{chosen.size === 0
+					? t('choose.none')
+					: amountOf(isAdding ? 'choose.add' : 'choose.open', chosen.size)}
 			</Button>
 			<Button variant="secondary" onclick={() => onopen()}>
-				{t('choose.all', { n: all.length })}
+				{isAdding ? t('choose.add.all', { n: offered.length }) : t('choose.all', { n: all.length })}
 			</Button>
 		{:else}
 			<Button
@@ -147,7 +160,7 @@
 			>
 				{t('choose.all', { n: all.length })}
 			</Button>
-			<Button variant="secondary" onclick={() => (isChoosing = true)} data-action="choose-pages">
+			<Button variant="secondary" onclick={() => (asksForSome = true)} data-action="choose-pages">
 				{t('choose.some')}
 			</Button>
 		{/if}

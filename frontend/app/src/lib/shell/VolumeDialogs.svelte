@@ -1,5 +1,5 @@
 <script lang="ts">
-	// What a volume's menu opens: its new name, the transcriptions to import, how much of what was read is wrong, its
+	// What a volume's menu opens: its new name, the pages to add, the transcriptions to import, how much of what was read is wrong, its
 	// export, and whether to remove it with what was read.
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -16,6 +16,7 @@
 	import ImportDialog from '#lib/transcriptions/ImportDialog.svelte';
 	import ExportDialog from '#lib/workspace/ExportDialog.svelte';
 	import TagsDialog from '#lib/workspace/TagsDialog.svelte';
+	import AddPages from './AddPages.svelte';
 	import { volumeActions as actions } from './volume-actions.svelte.ts';
 	import { saveVolume } from './volume-files.svelte.ts';
 
@@ -56,6 +57,12 @@
 <ImportDialog bind:open={() => actions.asking === 'import', () => actions.done()} />
 
 {#if volume}
+	<Dialog.Root bind:open={() => actions.asking === 'addPages', () => actions.done()}>
+		<Dialog.Content class="max-w-2xl">
+			<Dialog.Title>{t('volume.addPages')}</Dialog.Title>
+			<AddPages {volume} onclose={() => actions.done()} />
+		</Dialog.Content>
+	</Dialog.Root>
 	<AccuracyDialog bind:open={() => actions.asking === 'accuracy', () => actions.done()} {volume} />
 	<ExportDialog bind:open={() => actions.asking === 'export', () => actions.done()} {volume} />
 	<TagsDialog bind:open={() => actions.asking === 'tags', () => actions.done()} {volume} />

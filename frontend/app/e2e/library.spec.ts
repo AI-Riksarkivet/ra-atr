@@ -122,6 +122,41 @@ test('only the pages that a person chooses are opened, and more of them later', 
 	);
 });
 
+test('pages are added from the menu of a volume that has only some of them', async ({ page }) => {
+	await serve(
+		page,
+		Array.from({ length: 12 }, (_, i) => `f. ${i + 1}`),
+	);
+	await open(page, MANIFEST);
+	const step = page.locator('[data-choose-pages]');
+	await step.getByRole('button', { name: 'Choose pages' }).click();
+	await step.getByRole('textbox', { name: 'Pages' }).fill('2, 5');
+	await step.getByRole('button', { name: 'Open 2 pages' }).click();
+	const pages = page.getByRole('link', { name: /^Page \d+ / });
+	await expect(pages).toHaveCount(2);
+
+	const dialog = page.getByRole('dialog', { name: 'Add pages' });
+	const ask = async (): Promise<void> => {
+		await page.locator('[data-volume-menu]').click();
+		await page.getByRole('menuitem', { name: 'Add pages' }).click();
+	};
+	await ask();
+	await expect(dialog).toContainText('2 of them are open already');
+	// Only those that are not open are there to choose from.
+	await expect(dialog.getByRole('listitem')).toHaveCount(10);
+	await dialog.getByRole('button', { name: 'Page 3', exact: true }).click();
+	await dialog.getByRole('button', { name: 'Add 1 page' }).click();
+	await expect(dialog).toBeHidden();
+	await expect(pages).toHaveCount(3);
+	await expect(pages.nth(1)).toHaveAccessibleName(/^Page 3 /);
+
+	await ask();
+	await dialog.getByRole('button', { name: 'Add all 9 that are left' }).click();
+	await expect(pages).toHaveCount(12);
+	await ask();
+	await expect(dialog).toContainText('All pages of the volume are open already.');
+});
+
 test('a volume that was found need not be opened', async ({ page }) => {
 	await serve(
 		page,

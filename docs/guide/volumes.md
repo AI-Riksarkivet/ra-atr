@@ -222,7 +222,7 @@ pictures that you opened. Pictures from Riksarkivet or another library are not i
 again. Open it in
 ra-atr on any computer, in a browser or in the desktop app, and go on where you were.
 
-![The menu beside the name of a volume: Rename, Import transcriptions, Compare readings, List of tags in the volume, Export, Save the whole volume, Remove from this computer. Below them stands "Kept on this computer"](../images/volume-menu.webp){ width="620" height="460" loading=lazy }
+![The menu beside the name of a volume: Rename, Add pages, Import transcriptions, Compare readings, List of tags in the volume, Export, Save the whole volume, Remove from this computer. Below them stands "Kept on this computer"](../images/volume-menu.webp){ width="620" height="460" loading=lazy }
 /// caption
 The menu beside the volume's name. At its foot it says where the volume is kept
 ///
