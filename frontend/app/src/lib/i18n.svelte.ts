@@ -1501,6 +1501,8 @@ const translations = {
 		en: 'Some of the pages are being read. The scans can be cut when that is done.',
 		sv: 'Några av sidorna läses just nu. Bilderna kan delas när det är klart.',
 	},
+	'scans.one': { en: '{n} scan', sv: '{n} bild' },
+	'scans.many': { en: '{n} scans', sv: '{n} bilder' },
 	'scans.made.one': { en: '{n} scan is changed', sv: '{n} bild är ändrad' },
 	'scans.made.many': { en: '{n} scans are changed', sv: '{n} bilder är ändrade' },
 	'scans.undo.one': { en: '{n} scan is as it was', sv: '{n} bild är som förut' },

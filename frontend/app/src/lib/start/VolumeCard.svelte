@@ -28,9 +28,16 @@
 	const face = $derived(place ? [place] : faceOf(volume.pages, 2));
 	const { read, partly, isAll } = $derived(reading.tallyOf(volume.pages));
 	const unsure = $derived(place ? unsureOn(place) : 0);
+	const scans = $derived(byScan(volume.pages).length);
+	/** Pages are numbered by their scans: where some were cut in two, the person is told of both numbers. */
 	const about = $derived(
-		[volume.reference, volume.date].filter(Boolean).join(' · ') ||
-			new Date(volume.addedAt).toLocaleDateString(getLocale(), { dateStyle: 'medium' }),
+		[
+			[volume.reference, volume.date].filter(Boolean).join(' · ') ||
+				new Date(volume.addedAt).toLocaleDateString(getLocale(), { dateStyle: 'medium' }),
+			scans < all && amountOf('scans', scans),
+		]
+			.filter(Boolean)
+			.join(' · '),
 	);
 </script>
 
@@ -77,7 +84,7 @@
 			class="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs whitespace-nowrap tabular-nums"
 		>
 			{place && all > 1
-				? t('volumes.at', { n: place.pageNumber, total: byScan(volume.pages).length })
+				? t('volumes.at', { n: place.pageNumber, total: scans })
 				: amountOf('pages', all)}
 			{unsure > 0 ? `· ${amountOf('volumes.unsure', unsure)}` : ''}
 			<StatusMark
@@ -92,7 +99,7 @@
 					: amountOf('volumes.read', read)}
 			{partly > 0 ? `· ${amountOf('volumes.partly', partly)}` : ''}
 		</p>
-		<p class="text-muted-foreground truncate font-mono text-xs">{about}</p>
+		<p class="text-muted-foreground truncate text-xs tabular-nums">{about}</p>
 	</div>
 	<DropdownMenu.Root>
 		<DropdownMenu.Trigger>

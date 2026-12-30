@@ -38,14 +38,20 @@
 		></span>{/if}
 {/snippet}
 
-<nav class="flex h-full shrink-0 items-center gap-1" aria-label={t('nav.label')} data-parts>
+<!-- The bar keeps as much room for this as it needs at the least: hence no "RA-" and "ATR" on two rows, and a lion that
+cannot shrink. A long name in the middle would else lie over it. -->
+<nav
+	class="flex h-full shrink-0 items-center gap-1 whitespace-nowrap"
+	aria-label={t('nav.label')}
+	data-parts
+>
 	<a
 		href={resolve('/')}
 		class={[look(inStart), 'gap-2']}
 		aria-label={t('nav.home', { app: t('app.title') })}
 		aria-current={here(inStart)}
 	>
-		<img src={asset('lion.svg')} alt="" class="size-7" draggable="false" />
+		<img src={asset('lion.svg')} alt="" class="size-7 max-w-none" draggable="false" />
 		<span class={['text-foreground leading-none', opened.volume && 'max-md:hidden']}
 			>{t('app.title')}</span
 		>{@render line(inStart)}

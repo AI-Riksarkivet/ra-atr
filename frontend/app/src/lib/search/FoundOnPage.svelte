@@ -71,9 +71,13 @@
 <section class="flex h-full min-w-0 flex-col gap-2" aria-label={t('search.all.page')} data-found-on>
 	<header class="flex min-h-8 items-center gap-2">
 		<h2 class="flex min-w-0 items-baseline gap-2">
-			<span class="truncate text-sm font-medium">{titleOf(volume)}</span>
-			<span class="text-muted-foreground text-xs whitespace-nowrap tabular-nums"
-				>{t('page.number', { n: numberOf(page) })}</span
+			<!-- What can be closed stands beside "Replace in …", which names the volume already. -->
+			{#if !onclose}<span class="truncate text-sm font-medium">{titleOf(volume)}</span>{/if}
+			<span
+				class={[
+					'whitespace-nowrap tabular-nums',
+					onclose ? 'text-sm font-medium' : 'text-muted-foreground text-xs',
+				]}>{t('page.number', { n: numberOf(page) })}</span
 			>
 		</h2>
 		<Button

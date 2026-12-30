@@ -1,3 +1,4 @@
+import { copyFile } from 'node:fs/promises';
 import { expect, openExample, openFiles, pictureIsThere, scan, test } from './fixtures.ts';
 
 test('a picture of one’s own is shown at once, and stands on the start page at the next visit', async ({
@@ -27,6 +28,8 @@ test('the start page is at the lion, and the volumes have a page of their own', 
 	await expect(volumes).toHaveAttribute('aria-current', 'page');
 	await expect(start).not.toHaveAttribute('aria-current');
 	await expect(page.getByRole('heading', { name: /^Your volumes/ })).toBeVisible();
+	// Two of the scans are cut in two, and pages are numbered by their scans.
+	await expect(page.getByRole('article')).toContainText(/8 pages.*6 scans/s);
 	await page.getByRole('link', { name: 'Examples', exact: true }).click();
 	await expect(volumes).toHaveAttribute('aria-current', 'true');
 
@@ -45,6 +48,27 @@ test('a volume that is removed leaves the person among the others', async ({ pag
 		.click();
 	await expect(page).toHaveURL(/\/volumes$/);
 	await expect(page.getByRole('article')).toHaveCount(1);
+});
+
+test('a long name gives way to what stands beside it in the top bar', async ({
+	page,
+}, testInfo) => {
+	await page.setViewportSize({ width: 1024, height: 700 });
+	const long = testInfo.outputPath(
+		'Diplomatarium, the main index of charters, nr 20000, 1423-01-07 (original).jpg',
+	);
+	await copyFile(scan('letter-1882'), long);
+	await openFiles(page, long, scan('royal-letter'));
+	await page.goto(`${page.url()}&page=1`);
+	const trail = page.locator('[data-trail]');
+	await expect(trail).toContainText('Page 1');
+	const [parts, name, model] = await Promise.all(
+		[page.locator('[data-parts]'), trail, page.locator('header [data-engine]')].map((part) =>
+			part.boundingBox(),
+		),
+	);
+	expect(name!.x).toBeGreaterThanOrEqual(parts!.x + parts!.width);
+	expect(name!.x + name!.width).toBeLessThanOrEqual(model!.x);
 });
 
 test('several pictures are one volume, in the order of their names', async ({ page }) => {
