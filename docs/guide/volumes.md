@@ -148,8 +148,8 @@ You need not type anything: with **Table** alone you get every page that has a t
 which somebody is tagged, with the names marked. Several kinds of region, or several kinds of tag, widen the search; a kind
 of region together with a tag narrows it.
 
-The cross beside **Filter**, **Show all**, takes all of it back. **Filter** itself closes the column when you want more room
-for the pages: what you have set still counts, and the number on the button says how much that is.
+The filters are always there beside the pages that were found. As soon as you have set one, **Show all** stands above them
+and takes all of it back; the word that you search for stays.
 
 - **The page that fits best comes first.** One that has all your words comes before one that has a single one, and a rare
   word counts for more than one that is on every page.

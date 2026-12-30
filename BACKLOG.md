@@ -12,7 +12,7 @@ What we intend to add to ra-atr, and why.
 To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
 finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
 entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-188, RA-241, RA-314 and
-RA-437.
+RA-439.
 
 ## Status
 
@@ -300,6 +300,7 @@ None of these has been begun.
 | RA-304 | The site has no files that nothing uses | `flying-papers.mp4`, `lejonet-bg.jpg` and `head-logo-lion.svg` in `frontend/app/static` are 4 MB in every build. `frontend/public` holds a picture, and a link to a folder on somebody's computer | They are gone, or used. **Waits for the owner's word** |
 | RA-311 | The app works with a screen reader, not only by the rules for one | The automatic checks find nothing, but nobody has used it with one | Someone who uses NVDA and someone who uses VoiceOver have opened a page, read it, corrected a line and exported it, and what stopped them is put right |
 | RA-307 | The design system has what was made here and knows nothing of ra-atr | Riksarkivet's other apps could use these parts, and a fault in one would be mended for all | These are in `@ui-kit/core`, with their stories and tests: the drop zone, the step track, the menu beside an entry of another menu, the tree with rows of one's own, the filter over a distribution, the panes, the one tooltip of an app and the scrolling that leaves the focus alone (`frontend/app/src/lib/ui`), and the styles for high contrast (`frontend/app/src/app.css`). So is the change to the menus of Bits UI (`frontend/patches`), which the workbench needs as well. Its appearance menu and its colour picker take their words from the app, and the picker also the colours a person keeps and ready ones that are no single colour; the app has its own of both only for want of that (`shell/AppearanceItems.svelte`, and `look/ColourPicker.svelte` in `packages/page-viewer`) |
+| RA-438 | The browser test "a region is given a name, from its menu" never fails by itself | On 30 December it failed once in Chromium with WebGPU, while four browsers and other work shared the computer: the button in the text was "not stable" for ten seconds. It passed in the next run and ten times in a row | The cause is seen, and is mended in the app or in the test |
 | RA-430 | The largest files of the app are easier to change | Six of them have 700 to 1,600 lines, `library.svelte.ts` and `text-view.svelte.ts` among them, and the small button that is on or off is written in five places | `text-view.svelte.ts` is split into the tables, the tags and the comparison, `Gallery.svelte` into its toolbar and its keys, and the button is one component. Nothing looks or works otherwise |
 | RA-308 | The viewer is one package for all of Riksarkivet's projects | ra-atr has a copy of the workbench's viewer. What is mended in one has to be carried over to the other | Both draw pages with the same package. **Waits for D-3** |
 
@@ -307,6 +308,7 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
+| RA-437 | Several scans are cut, cropped or turned at once | By hand it is one scan at a time. A volume is often photographed in one way, so that one frame would fit many of its pages | Scans that are picked in the gallery get the same cut, frame or turn, with a look at what comes of it before it is done. **Waits for the owner's word** |
 | RA-171 | A table is filled in from the text | Whoever looks for facts in a volume picks them out of its text by hand. A person would name columns, such as name, date and parish, and fill in one row, and a book of deaths became a table with a row for each person. The models in the browser cannot do it, and nobody has measured how often one on a server is wrong | Claude or a general model fills in a row for each entry. Each cell leads to its place on the page, and a value that is not in the text is marked. It is written in TypeScript after the example of [LangExtract](https://github.com/google/langextract), whose library is Python and too large |
 | RA-174 | Personal data can be blacked out before a page is passed on | A volume can hold what not everybody may see | Words that a person picks are covered in the picture and left out of the text of an export, and the volume keeps both |
 | RA-175 | A person can leave a note at a line or a page | A doubt or a find cannot be written down where it belongs | The note is in the saved volume and in TEI, and the gallery shows which pages have one |

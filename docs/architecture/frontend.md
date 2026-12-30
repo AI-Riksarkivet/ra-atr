@@ -275,7 +275,8 @@ request without it. So the app's address keeps it (`private-space.ts`), and work
 
 | Route | What it is |
 |---|---|
-| `/` | One field to open pictures or an archive volume, and below it the volumes as cards |
+| `/` | The start: what the app does, one field to open pictures or an archive volume, and below it the latest volumes |
+| `/volumes` | Every volume as a card, the one that was open last first |
 | `/viewer?volume=…` | A volume's pages side by side (`workspace/Gallery.svelte`) |
 | `/viewer?volume=…&page=…` | One page (`workspace/PageView.svelte`): the picture, and the text beside it |
 | `/search` | A search through all volumes, the pages that fit best first, and beside them the picture of the chosen one |
@@ -294,9 +295,11 @@ request without it. So the app's address keeps it (`private-space.ts`), and work
 What it looks like and how it behaves follows Riksarkivet's workbench, so that a person who knows one knows the other. What
 has been decided besides:
 
-- **The app has no sidebar, and one start page.** There is one kind of thing in it, a volume. The start page asks what to
-  read and shows the volumes, and nothing on it advertises the app. Who has no volume yet finds the example pages there. For
-  the others the volume that they were in last comes first, with the way back to its page (`opened.ts`, `visits.ts`).
+- **The app has no sidebar, and one start page, at the lion.** The start page says in one line what the app does, and asks
+  what to read. Who has no volume yet finds the example pages there. For the others the volume that they were in last comes
+  first, with the way back to its page (`opened.ts`, `visits.ts`). All volumes are under **Volumes**, a place of its own, so
+  that the bar never marks a place that the person did not go to. What is open stands in the middle of the bar, as the name
+  of a window does, and not among the places.
 - **No text is written over the page.** The picture stays readable: what was found is framed, the text stands beside it, and
   pointing at a line or a word in one lights it in the other.
 - **What the app says by itself moves nothing.** Notices lie over the pages in one corner (`shell/EngineNotice.svelte`), and a

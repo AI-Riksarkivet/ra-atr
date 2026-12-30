@@ -694,6 +694,9 @@ def start(camera: Camera) -> None:
     camera.page.locator("[data-action=go-on]").wait_for()
     camera.settle(2500)
     camera.window(part="again")
+    camera.open("/volumes", "[data-volume]")
+    camera.settle(2500)
+    camera.window(part="volumes")
 
 
 @shot()
@@ -809,7 +812,7 @@ def overview(camera: Camera) -> None:
     camera.line("gripit zing").hover()
     camera.page.wait_for_timeout(600)
     camera.number(
-        ("[data-parts] a", "left"),
+        ("[data-parts] a >> nth=2", "right"),
         ("header button[data-engine]", "left"),
         ("[data-tool=layers]", "below"),
         ("[role=toolbar] [data-action=transcribe]", "below"),

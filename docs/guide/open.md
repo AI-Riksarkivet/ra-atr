@@ -25,8 +25,14 @@ or as its files are: `Letters 01.jpg` to `Letters 12.jpg` become `Letters 01–1
 gives it another one. A damaged picture among the others keeps its place and its number, and its page says that it cannot
 be shown.
 
-The start page shows all volumes. **Go on where you were** opens the page that you had open last, and a volume's name leads
-to all of its pages. The path at the top brings you back to the start page from anywhere.
+The start page shows the volumes that you had open last. **Go on where you were** opens the page that you were at, and a
+volume's name leads to all of its pages. From anywhere, the lion at the top left brings you back to the start page, and
+**Volumes** beside it shows every volume that you have opened.
+
+![Every volume as a card, under the heading "Your volumes". At the top, "Volumes" has a line under it, and at the right is the button "Open more"](../images/start-volumes.webp){ width="1080" height="680" loading=lazy }
+/// caption
+**Volumes**: everything that you have opened. The line under a name at the top says where you are
+///
 
 ## A volume from another library
 
