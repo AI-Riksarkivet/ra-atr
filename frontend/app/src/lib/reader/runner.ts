@@ -8,12 +8,14 @@
  */
 import type { Tokenizer } from '@huggingface/tokenizers';
 import type { InferenceSession, Tensor as OrtTensor, TensorConstructor } from 'onnxruntime-common';
-import { PROMPT, answerOf, type Look } from '@ra-atr/reading';
+import { PROMPT, answerOf, type Look, type Others } from '@ra-atr/reading';
 import { Chooser, MASK_TOKEN, accept, walk, type DraftStats } from './draft';
 import type { EncodeOptions, Encoder } from './encoder';
 import { fastDecoder } from './fast-decode';
 import { Highest, type Row } from './highest';
 import { FEWEST, OnCard, SHARE, Steps } from './on-card';
+import { OtherWords, type Choice } from './others';
+import { piecesOf } from './pieces';
 import { PATCH, SOURCE_GRID, positionWeights, type Page } from '@ra-atr/reading/preprocess';
 import type { Marks } from './repetition-stop';
 import { secondsToTakeIn } from './speed';
@@ -324,6 +326,8 @@ export interface Decoded {
 	logProbs: number[];
 	/** ra-atr: where the model looked for each generated token, when the decoder says it (`Look` in @ra-atr/reading). */
 	looks?: Look[] | undefined;
+	/** ra-atr: what else the words may be that the model is unsure of, when the draft path has read the page on a card. */
+	others?: readonly Others[] | undefined;
 }
 
 /** read_split.py's row for one page, in short. */
@@ -344,6 +348,7 @@ export interface Read {
 	/** ra-atr: one a new token, see Decoded. */
 	logProbs: number[];
 	looks?: Look[] | undefined;
+	others?: readonly Others[] | undefined;
 }
 
 /** What the vision encoder is given of a page. ra-atr: a function of its own, for its speed is measured without a runner. */
@@ -727,6 +732,7 @@ export class Runner {
 			draft: decoded.draft,
 			logProbs: decoded.logProbs,
 			looks: decoded.looks,
+			others: decoded.others,
 		};
 	}
 
@@ -943,6 +949,17 @@ export class Runner {
 		let stopped = false;
 		let firstStepSeconds = 0;
 		let aux: OrtTensor | undefined;
+		let others: readonly Others[] | undefined;
+		/** ra-atr: what the decoder writes after each of `ids`, were they in the answer from `at` on (others.ts). */
+		const follow = async (at: number, ids: readonly number[]): Promise<Choice[]> => {
+			valid = prefix + promptIds.length + at;
+			const { row_choice: choice } = await call(EMPTY_EMBEDS(Tensor), ids, ['row_choice']);
+			try {
+				return ids.map((_, row) => new Highest(rowOf(choice!.data as Float32Array, choice!, row)).first);
+			} finally {
+				dispose([choice]);
+			}
+		};
 		try {
 			const first = await takeIn();
 			valid = prefix + promptIds.length;
@@ -995,6 +1012,11 @@ export class Runner {
 				n = result.kept.length;
 				anchor = result.kept[result.kept.length - 1]!;
 			}
+			const pieces = piecesOf(this.tokenizer);
+			if (pieces && !stopped && !warmup && mode === 'in-place' && this.#choiceHolds) {
+				const written = { ids: chooser.ids.slice(promptIds.length), logProbs: chooser.logProbs, runnersUp: chooser.runnersUp };
+				others = await new OtherWords(written, pieces).all(follow, cancelled);
+			}
 		} finally {
 			dispose([aux]);
 			free(cache);
@@ -1012,6 +1034,7 @@ export class Runner {
 			draft: stats,
 			logProbs: chooser.logProbs,
 			looks: cellCount ? await looks.all() : undefined,
+			others,
 		};
 	}
 

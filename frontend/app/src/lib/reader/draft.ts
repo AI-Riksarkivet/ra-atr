@@ -14,6 +14,7 @@
  */
 import { logSumExp, MOST_CELLS } from '@ra-atr/reading';
 import type { Highest, Row } from './highest';
+import { LEAST, type Choice as RunnerUp } from './others';
 import { RepetitionStop, type Marks } from './repetition-stop';
 import { EOS, applyRule, argmax, penalised, type Rule } from './runner';
 
@@ -78,6 +79,8 @@ export class Chooser {
 	 * scores before the rule. vLLM's `logprobs` are the same (`logprobs_mode` raw_logprobs, its default).
 	 */
 	readonly logProbs: number[] = [];
+	/** ra-atr: by place among those, what a token could have been, where the model was not sure of it. */
+	readonly runnersUp = new Map<number, readonly RunnerUp[]>();
 	#logProb = 0;
 	#generated = 0;
 	readonly #stop: RepetitionStop | undefined;
@@ -150,6 +153,14 @@ export class Chooser {
 		const { token, logProb } =
 			(highest && !terms.among && this.#fromHighest(highest, terms)) || this.#fromAll(await all(), terms);
 		this.#logProb = logProb;
+		// ra-atr: with what it could have been, where there is room for another likely one (others.ts).
+		if (highest && logProb < Math.log1p(-Math.exp(LEAST)))
+			this.runnersUp.set(
+				this.#generated,
+				Array.from(highest.tokens, (token, i) => ({ token, logProb: highest.scores[i]! - highest.sum })).filter(
+					(other) => other.logProb > LEAST && other.token !== token && !terms.banned?.has(other.token),
+				),
+			);
 		return token;
 	}
 

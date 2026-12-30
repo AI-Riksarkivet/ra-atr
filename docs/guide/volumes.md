@@ -81,8 +81,8 @@ places there are listed. You see it beside the search field, and can change it t
 pages or on a page, such as how long a line is. Then there is a tick at **Only where the filter that you came with shows
 it**: take it away to see every place.
 
-On an open page, **Replace…** stands beside the search, too. It goes for the whole volume, and begins at that page. On
-the search page itself, press **Replace** beside the search. It goes for one volume at a time, which you choose beside
+On an open page, **Replace…** stands below the lines that were found. It goes for the whole volume, and begins at that
+page. On the search page itself, press **Replace** beside the search. It goes for one volume at a time, which you choose beside
 the search field.
 
 ## Search in all volumes

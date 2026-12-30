@@ -28,6 +28,12 @@ export class Highest {
 		return Math.min(...this.scores);
 	}
 
+	/** The likeliest token, as the model itself has it, with the logarithm of its probability. */
+	get first(): { token: number; logProb: number } {
+		const score = Math.max(...this.scores);
+		return { token: this.tokens[this.scores.indexOf(score)]!, logProb: score - this.sum };
+	}
+
 	/** A token's score; undefined when it is not one of the highest. */
 	scoreOf(token: number): number | undefined {
 		return this.scores[this.tokens.indexOf(token)];

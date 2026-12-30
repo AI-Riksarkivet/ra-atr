@@ -155,23 +155,26 @@
 	<div class="grid items-start">
 		<div
 			class={[
-				'col-start-1 row-start-1 flex flex-wrap items-center gap-1',
+				// In one row whatever happens: with many kinds of a person's own the names are cut short.
+				'col-start-1 row-start-1 flex min-w-0 items-center gap-1',
 				!isTagging && 'invisible',
 			]}
 		>
-			{#each kinds as kind, i (kind)}
+			{#each isNaming ? [] : kinds as kind, i (kind)}
 				<button
 					type="button"
 					aria-pressed={view.isTagged(kind)}
 					aria-disabled={words === ''}
 					aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
-					class="border-border text-foreground hover:bg-control aria-pressed:bg-secondary aria-pressed:text-secondary-foreground aria-pressed:border-primary/75 focus-visible:ring-ring inline-flex h-7 items-center gap-1.5 rounded-sm border px-2 whitespace-nowrap outline-none focus-visible:ring-2"
+					class="border-border text-foreground hover:bg-control aria-pressed:bg-secondary aria-pressed:text-secondary-foreground aria-pressed:border-primary/75 focus-visible:ring-ring inline-flex h-7 min-w-9 items-center gap-1.5 rounded-sm border px-2 @max-lg/text:gap-1 @max-lg/text:px-1.5 whitespace-nowrap outline-none focus-visible:ring-2"
+					{...tip(tagName(kind))}
 					onclick={() => press(kind)}
 					data-tag-kind={kind}
 				>
-					<TagMark {kind} />{tagName(kind)}{#if i < 9}<Kbd class="-mr-0.5" aria-hidden="true"
-						>{i + 1}</Kbd
-					>{/if}
+					<TagMark {kind} /><span class="truncate">{tagName(kind)}</span>{#if i < 9}<Kbd
+							class="-mr-0.5"
+							aria-hidden="true">{i + 1}</Kbd
+						>{/if}
 				</button>
 			{/each}
 			{#if isNaming}
@@ -188,18 +191,27 @@
 					bind:ref={plus}
 					variant="ghost"
 					size="sm"
+					class="shrink-0 @max-lg/text:w-7 @max-lg/text:px-0"
+					aria-label={t('tags.kind.own')}
+					{...tip(t('tags.kind.own'))}
 					onclick={() => (isNaming = true)}
-					data-action="tag-kind"><Plus data-icon="inline-start" />{t('tags.kind.new')}</Button
+					data-action="tag-kind"
+					><Plus data-icon="inline-start" /><span class="@max-lg/text:sr-only"
+						>{t('tags.kind.new')}</span
+					></Button
 				>
 			{/if}
 		</div>
 		<div
 			class={[
-				'col-start-1 row-start-1 flex flex-wrap items-center gap-2',
+				// As above: what is chosen is cut short in the button, and the row stays one row.
+				'col-start-1 row-start-1 flex min-w-0 items-center gap-2',
 				isTagging && 'invisible',
 			]}
 		>
-			<LookFor disabled={isLooking} onturn={() => suggestions.forgetAnswer(view.page)} />
+			<div class="flex min-w-0 *:min-w-0">
+				<LookFor disabled={isLooking} onturn={() => suggestions.forgetAnswer(view.page)} />
+			</div>
 			<Button
 				variant="outline"
 				size="sm"
@@ -230,7 +242,11 @@
 		{:else}
 			<div class="text-muted-foreground min-w-0 flex-1" aria-live="polite" data-tag-words>
 				{#if words}
-					<p class="text-foreground truncate">{t('prompt.quote', { words })}</p>
+					<p class="text-foreground truncate">
+						{inHand || kinds.some((kind) => view.isTagged(kind))
+							? t('prompt.quote', { words })
+							: t('tags.words.what', { words })}
+					</p>
 					{#if left > 0}<p class="truncate">{t('tags.suggest.left', { n: left })}</p>{/if}
 				{:else if left > 0}
 					<p class="text-foreground">{amountOf('tags.suggest', left)}</p>

@@ -820,6 +820,15 @@ def similar(camera: Camera) -> None:
 
 
 @shot()
+def other_words(camera: Camera) -> None:
+    camera.example("1")
+    camera.line("Mommouth").get_by_text("Mommouth").first.dblclick()
+    camera.page.locator("[data-may-be]").wait_for()
+    camera.settle()
+    camera.window()
+
+
+@shot()
 def correct(camera: Camera) -> None:
     camera.example("2")
     camera.line("gripit zing").get_by_text("zing").first.dblclick()

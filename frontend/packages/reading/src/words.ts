@@ -35,6 +35,8 @@ export interface ReaderWord {
 	box?: Quad;
 	/** Where the model looked while it wrote it, in the same pixels; unset with `box`. */
 	looked?: Looked;
+	/** What else it may be, the likeliest first; unset where the model was sure of it, or does not say. */
+	others?: readonly string[];
 }
 
 /**
@@ -42,6 +44,13 @@ export interface ReaderWord {
  * first.
  */
 export type Look = readonly (readonly [cell: number, share: number])[];
+
+/** What else the tokens `from` up to `to` of an answer may be: other words, the likeliest first. */
+export interface Others {
+	readonly from: number;
+	readonly to: number;
+	readonly words: readonly string[];
+}
 
 const CELL_HEIGHT = 16;
 const CELL_WIDTH = 64;
@@ -240,6 +249,8 @@ export interface Tokens {
 	logProbs: readonly number[];
 	/** Where the model looked for each, and how the image cells lie on the picture. */
 	looks?: { of: readonly Look[]; geometry: Geometry } | undefined;
+	/** What else some of its words may be. */
+	others?: readonly Others[] | undefined;
 }
 
 /**
@@ -248,7 +259,7 @@ export interface Tokens {
  */
 export function readerWords(
 	raw: string,
-	{ text, spans, logProbs, looks }: Tokens,
+	{ text, spans, logProbs, looks, others = [] }: Tokens,
 	about?: About,
 ): ReaderWord[] | undefined {
 	const counted = [spans, logProbs, ...(looks ? [looks.of] : [])];
@@ -257,14 +268,24 @@ export function readerWords(
 	const members = wordMembers(spans, words);
 	// Every character came from a token, so this holds unless the text has broken bytes in it.
 	if (members.some((own) => own.length === 0)) return undefined;
+	/** They are of this word alone: with a sign of the answer's own beside it in the same tokens, they are of both. */
+	const othersOf = (word: string, own: readonly number[]) =>
+		others.find(
+			({ from, to }) =>
+				from <= own[0]! &&
+				own.at(-1)! < to &&
+				text.slice(spans[from]![0], spans[to - 1]![1]).trim() === word,
+		)?.words;
 	const tenth = (v: number) => Math.round(v * 10) / 10;
 	return words.map(({ text: word, block, line }, i) => {
 		const own = members[i]!;
+		const others = othersOf(word, own);
 		const about = {
 			text: word,
 			block,
 			line,
 			certainty: Math.exp(own.reduce((sum, j) => sum + logProbs[j]!, 0)),
+			...(others && { others }),
 		};
 		if (!looks) return about;
 		const { of, geometry } = looks;

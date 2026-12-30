@@ -93,6 +93,22 @@ describe.each(PAGES)('a page %s, against the Python original', (_name, page) => 
 		expect(placeless).toEqual(got.map(({ box: _, looked: __, ...w }) => w));
 	});
 
+	it('says what else a word may be, where that is of the word alone', () => {
+		const own = wordMembers(spans, words);
+		const [first, second] = [own[0]!, own[1]!];
+		const others = [
+			{ from: first[0]!, to: first.at(-1)! + 1, words: ['Annat', 'Annan'] },
+			// Of more than one word.
+			{ from: second[0]!, to: own[2]!.at(-1)! + 1, words: ['ord'] },
+		];
+		const got = readerWords(page.answer, { ...tokens, others })!;
+		expect(got.map((w) => w.others).slice(0, 3)).toEqual([
+			['Annat', 'Annan'],
+			undefined,
+			undefined,
+		]);
+	});
+
 	it('gives no words rather than wrong ones when the tokens do not fit the answer', () => {
 		const { of, geometry } = tokens.looks;
 		for (const wrong of [

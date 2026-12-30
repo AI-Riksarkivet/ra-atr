@@ -22,6 +22,9 @@ As of 30 December 2026.
 
 **Finished lately** (26 to 30 December):
 
+- A word that the page reader was unsure of says what else it may be (RA-427): the words that it had in mind stand below the
+  line that is being corrected, and one press takes one. The text beside a page has fewer rows above it: the filter and the
+  tags have one place.
 - A reading that ended because ra-atr was closed or crashed is offered to go on the next time (RA-167): it says how many
   pages are still to be read, and one press reads those.
 - A word that the search finds is replaced in the whole volume (RA-128), such as a name that the model misread on many
@@ -128,8 +131,7 @@ As of 30 December 2026.
 
 Why, and when each is done, stands under [Later](#later).
 
-1. **RA-427:** see what else a word may be.
-2. **RA-150:** get the desktop app without building it. Waits for [D-8](#decisions).
+1. **RA-150:** get the desktop app without building it. Waits for [D-8](#decisions).
 
 ## Not planned
 
@@ -194,7 +196,6 @@ None of these has been begun.
 |---|---|---|---|
 | RA-115 | Begin with the pages that need it most | The gallery can filter by how sure a page is on average. How many unsure lines it has does not show there, nor that a table on it went wrong | The gallery shows both for each page, and sorts by them |
 | RA-183 | Transcribe by hand, without a model | Whoever draws a frame round a part of the page has it read, whether they want that or not. On a page that no model has read, nothing can be written at all, so a text that is to serve as the ground truth has to begin with a model's | What is drawn can be left empty, to be written by hand line by line |
-| RA-427 | See what else a word may be | Where the page reader is unsure of a word it had another one in mind, and the app throws that away. Words with similar letters are no help: on 31 pages with known text, 1 in 10 of those that a search brought up was a misreading | An unsure word shows the reader's second choice, and one press takes it. Measured first: how often that is the right one |
 | RA-184 | Put many regions in order at once | Each region is moved by one place at a time. If a model has read the columns of a newspaper in the wrong order, a dozen regions have to be moved a dozen places each | The regions are pressed on the page one after the other, in the order in which they are read, or are sorted by where they stand |
 | RA-418 | Suggested tags are kept until they are answered | A volume's suggestions are gone when the app is closed or reloaded, and have to be looked for again | They are there at the next visit, beside the tags, and still stand in no file |
 | RA-420 | The parts that show tags are shared with the workbench | Both have coloured words in a text, a row of labels and keys for them, built twice | They come from the `ui` repository, and look and work the same in both. How each app keeps its tags stays its own matter. **Decided on 29 December 2026**, and on 30 December that it can wait: until then the two may differ |

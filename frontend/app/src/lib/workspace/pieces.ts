@@ -23,6 +23,12 @@ function wordAt(text: string, [from, to]: Range): number | null {
 	return first === words.findLastIndex(([start]) => start < to) ? first : null;
 }
 
+/** The words that were read in a line, or in one of its cells, by their places. */
+function wordsReadIn(line: Pick<Line, 'text' | 'words'>, cell: number | null): number[] {
+	const cells = cellOfWords(line.text);
+	return wordRanges(line).flatMap((_, i) => (cell === null || cells[i] === cell ? i : []));
+}
+
 /**
  * Which of the words that were read in a line a person is at, who has this much selected in its field, or in the field of
  * its `cell`. Null where the field has more words than were read there, or fewer: nobody knows then which is which.
@@ -33,10 +39,21 @@ export function wordReadAt(
 	value: string,
 	selected: Range,
 ): number | null {
-	const cells = cellOfWords(line.text);
-	const read = wordRanges(line).flatMap((_, i) => (cell === null || cells[i] === cell ? i : []));
+	const read = wordsReadIn(line, cell);
 	const at = wordsAt(value).length === read.length ? wordAt(value, selected) : null;
 	return at === null ? null : read[at]!;
+}
+
+/** Where one of the words that were read in a line stands in its field, or in the field of its `cell`, as `wordReadAt` has it. */
+export function rangeOfWord(
+	line: Pick<Line, 'text' | 'words'>,
+	cell: number | null,
+	value: string,
+	word: number,
+): Range | null {
+	const read = wordsReadIn(line, cell);
+	const words = wordsAt(value);
+	return words.length === read.length ? (words[read.indexOf(word)] ?? null) : null;
 }
 
 /** A table, as its rows are drawn. */

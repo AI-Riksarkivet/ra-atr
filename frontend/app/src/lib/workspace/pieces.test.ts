@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { cellTexts, leastWidth, lineText, rowText, tableOf, wordReadAt, fitOf } from './pieces.ts';
+import {
+	cellTexts,
+	leastWidth,
+	lineText,
+	rowText,
+	tableOf,
+	wordReadAt,
+	fitOf,
+	rangeOfWord,
+} from './pieces.ts';
 
 const at = (x: number) => ({ x, y: 0, w: 10, h: 10 });
 const NOWHERE = { x: 0, y: 0, w: 0, h: 0 };
@@ -44,6 +53,15 @@ it('knows it in the field of a cell too', () => {
 		wordReadAt(row, cell, value, [from, from]);
 	expect([at(0, 'Eric Jansson', 7), at(2, '1882 3', 0), at(2, '1882 3', 6)]).toEqual([1, 2, 3]);
 	expect([at(1, '', 0), at(1, 'dräng', 2), at(2, '1882', 2)]).toEqual([null, null, null]);
+});
+
+it('knows where a word that was read stands in the field', () => {
+	expect(rangeOfWord(line, null, 'Kjära  Syster och', 1)).toEqual([7, 13]);
+	// Nobody knows which is which once there are more words, or fewer.
+	expect(rangeOfWord(line, null, 'Kära min Syster och', 1)).toBeNull();
+	const row = { text: 'Eric Jansson\t\t1882 3', words: line.words.concat(line.words[0]) };
+	expect(rangeOfWord(row, 2, '1882 3', 3)).toEqual([5, 6]);
+	expect(rangeOfWord(row, 0, 'Eric Jansson', 3)).toBeNull();
 });
 
 describe("a table's row", () => {

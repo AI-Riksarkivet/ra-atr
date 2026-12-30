@@ -151,6 +151,7 @@ export const EDIT_KEYS = {
 	leave: { press: ['Escape'], does: 'keys.save.not' },
 	divide: { press: ['Shift+Enter'], does: 'line.new' },
 	join: { press: ['Backspace'], does: 'keys.line.join' },
+	other: { press: ['Alt+ArrowDown'], does: 'word.others.key' },
 } as const satisfies Record<string, Key>;
 
 export const EVERYWHERE = {

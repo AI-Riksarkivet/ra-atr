@@ -119,6 +119,14 @@
 			? ({ name: 'text.certainty.missing', about: 'filter.certainty.notSent' } as const)
 			: ({ name: 'text.places.missing', about: 'text.places.about' } as const);
 	});
+	/** The row of the only region has the same figure. */
+	const isSaidBelow = $derived(
+		page.groups.length === 1 &&
+			view.blocks.length === 1 &&
+			!asText &&
+			!view.isCompared &&
+			(view.narrowed || !unknown),
+	);
 	const notes = $derived(notesNow(page));
 	/** Those above its text. The others come and go by themselves, and would push it about: see `EngineNotice`. */
 	const above = $derived(page.groups.length > 0 ? notes.filter((note) => !isOfReading(note)) : []);
@@ -429,7 +437,7 @@
 						]}
 					>
 						<Versions {page} />
-						{@render amount()}
+						{#if !isSaidBelow}{@render amount()}{/if}
 					</div>
 				{/if}
 			</div>
@@ -512,17 +520,6 @@
 	<p class="sr-only" aria-live="polite">{view.said}</p>
 </aside>
 
-{#snippet replaceButton(where?: string)}
-	<Button
-		variant="secondary"
-		size="sm"
-		class={where}
-		{...tip(t('replace.open.how'))}
-		onclick={replace}
-		data-action="replace-open">{t('replace.open')}</Button
-	>
-{/snippet}
-
 {#snippet amount()}
 	{#if !view.narrowed && unknown}
 		<button
@@ -567,7 +564,11 @@
 			</div>
 			{#if view.finds.length > 0}
 				<span
-					class="text-muted-foreground shrink-0 pl-1 text-xs whitespace-nowrap tabular-nums"
+					class={[
+						'text-muted-foreground shrink-0 pl-1 text-xs whitespace-nowrap tabular-nums',
+						// The regions' rows say how many lines the filter leaves, and the field needs the room.
+						view.at < 0 && !sought && '@max-lg/text:sr-only',
+					]}
 					data-finds
 					>{view.at < 0
 						? sought
@@ -587,9 +588,6 @@
 					() => onfollow(view.step(1)),
 					SEARCH_KEYS.next,
 				)}
-			{/if}
-			{#if sought && view.finds.length > 0 && !view.isWritten}
-				{@render replaceButton('@max-lg/text:hidden')}
 			{/if}
 			<FilterButton
 				bind:open={() => look.filterOpen && !view.isWritten, (isOpen) => (look.filterOpen = isOpen)}
@@ -645,9 +643,11 @@
 					<Empty.Title>{nothing}</Empty.Title>
 				</Empty.Header>
 				<Empty.Content>
-					<Button variant="secondary" size="sm" onclick={() => view.showAll()}
-						>{t('text.all')}</Button
-					>
+					<SimilarWords bind:query={view.query} finds={false}>
+						<Button variant="secondary" size="sm" onclick={() => view.showAll()}
+							>{t('text.all')}</Button
+						>
+					</SimilarWords>
 				</Empty.Content>
 			</Empty.Root>
 		{:else if asText}
@@ -675,7 +675,9 @@
 				onactivate={enter}
 				{onkey}
 				rowClass={({ data }) =>
-					data?.line ? 'scroll-mt-9' : 'border-border bg-card sticky top-0 z-10 border-b'}
+					data?.line
+						? `scroll-mt-9 ${sought ? 'scroll-mb-20' : ''}`
+						: 'border-border bg-card sticky top-0 z-10 border-b'}
 			>
 				{#snippet row({ node, expanded, selected, active, toggle })}
 					{const { block, line } = $derived(node.data!)}
@@ -710,12 +712,23 @@
 			</Tree>
 		{/if}
 		{#if page.groups.length > 0 && !view.narrowed}<CheckPage {page} />{/if}
-		{#if sought && page.groups.length > 0}
-			<SimilarWords bind:query={view.query} finds={view.finds.length > 0} />
-			{#if view.finds.length > 0 && !view.isWritten}
-				<!-- Where the text is narrow there is no room for it beside the search. -->
-				<div class="flex justify-center pb-4 @lg/text:hidden">{@render replaceButton()}</div>
-			{/if}
+		{#if sought && view.finds.length > 0}
+			<!-- Behind the last find, and at the lower edge while there are more of them than fit. -->
+			<SimilarWords
+				bind:query={view.query}
+				finds
+				class="bg-card border-border sticky bottom-0 z-10 border-t"
+			>
+				{#if !view.isWritten}
+					<Button
+						variant="secondary"
+						size="sm"
+						{...tip(t('replace.open.how'))}
+						onclick={replace}
+						data-action="replace-open">{t('replace.open')}</Button
+					>
+				{/if}
+			</SimilarWords>
 		{/if}
 	</div>
 {/snippet}

@@ -274,11 +274,12 @@ export function applyWords(
 		for (const [at, inLine] of Map.groupBy(inBlock, (word) => word.line)) {
 			const line = lines.get(lineIds[at]);
 			if (!line) continue;
-			const known = inLine.map(({ text, box, certainty, looked }): LineWord => ({
+			const known = inLine.map(({ text, box, certainty, looked, others }): LineWord => ({
 				text,
 				bbox: box ? placed(box) : NO_PLACE,
 				certainty,
 				looked: looked && lookedFrom(looked, from, part),
+				...(others && { others }),
 			}));
 			// A person may have corrected the line meanwhile.
 			const carried = carry(line.text, known);

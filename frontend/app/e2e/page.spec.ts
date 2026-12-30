@@ -8,6 +8,7 @@ import {
 	saveAs,
 	test,
 	theLetter,
+	turn,
 	type Box,
 } from './fixtures.ts';
 
@@ -435,4 +436,82 @@ test('a correction is undone and done again', async ({ page }) => {
 	await expect(lines(page).nth(1)).toContainText('Ålstrade Systersamt Svåger');
 	await page.keyboard.press('Control+Shift+z');
 	await expect(lines(page).nth(1)).toContainText('Älskade Systersamt Svåger');
+});
+
+test('an unsure word shows what else it may be, and a press or a key takes it', async ({
+	page,
+}) => {
+	await openExample(page, 1);
+	const first = lines(page).first();
+	await expect(first.getByText('Mommouth', { exact: true })).toHaveAttribute(
+		'aria-description',
+		/It may be Monmouth/,
+	);
+	await first.getByText('Mommouth', { exact: true }).dblclick();
+	const field = page.getByRole('textbox', { name: 'Correct the line' });
+	const words = page.getByRole('group', { name: 'It may be' });
+	const pressed = words.locator('[aria-pressed=true]');
+	await expect(pressed).toHaveText('Mommouth');
+	await words.getByRole('button', { name: 'Monmouth' }).click();
+	await expect(field).toHaveValue('Monmouth den 29/1882.');
+	await expect(pressed).toHaveText('Monmouth');
+	// The key goes on to the next one, which is the word as it was read, and the one after that.
+	await expect(field).toBeFocused();
+	await page.keyboard.press('Alt+ArrowDown');
+	await expect(field).toHaveValue('Mommouth den 29/1882.');
+	await page.keyboard.press('Alt+ArrowDown');
+	await expect(field).toHaveValue('Monmouth den 29/1882.');
+
+	// At a word that the model was sure of there is nothing to choose, and the buttons below stay where they are.
+	const save = page.getByRole('button', { name: 'Save', exact: true });
+	const place = await save.boundingBox();
+	await page.keyboard.press('End');
+	await expect(words).toBeHidden();
+	expect(await save.boundingBox()).toEqual(place);
+
+	await page.keyboard.press('Enter');
+	await expect(first).toContainText('Monmouth den 29/1882.');
+	// A person has written it: it is in no doubt any more.
+	await first.getByText('Monmouth', { exact: true }).dblclick();
+	await expect(field).toBeVisible();
+	await expect(words).toBeHidden();
+});
+
+test('the filter and the tags have one place beside the page, and a filter holds while it is shut', async ({
+	page,
+}) => {
+	await openExample(page, 1);
+	const filter = page.locator('[data-text-filter]');
+	const tags = page.locator('[data-tags]');
+	await page.locator('[data-action=filter]').click();
+	await turn(page, 'states', 'unsure');
+	await expect(lines(page)).toHaveCount(5);
+	await page.getByRole('button', { name: 'Tags', exact: true }).click();
+	await expect(tags).toBeVisible();
+	await expect(filter).toBeHidden();
+	await expect(lines(page)).toHaveCount(5);
+	await page.locator('[data-action=filter]').click();
+	await expect(filter).toBeVisible();
+	await expect(tags).toBeHidden();
+});
+
+test('what can be done with a word that was searched for stands below its lines, and in view however many they are', async ({
+	page,
+}) => {
+	await openExample(page, 2);
+	const search = page.getByRole('searchbox', { name: 'Search the page' });
+	const replace = page.locator('[data-action=replace-open]');
+	await search.fill('en');
+	await expect(replace).toBeInViewport({ ratio: 1 });
+	// The find that one goes to is not behind that row.
+	for (let i = 0; i < 20; i++) await page.keyboard.press('Enter');
+	const line = await chosenLine(page).boundingBox();
+	const button = await replace.boundingBox();
+	expect(line!.y + line!.height).toBeLessThanOrEqual(button!.y);
+
+	await search.fill('zebra');
+	await expect(replace).toHaveCount(0);
+	const similar = await page.locator('[data-action=similar]').boundingBox();
+	const all = await page.getByRole('button', { name: 'Show all the text' }).boundingBox();
+	expect(similar!.y).toBe(all!.y);
 });

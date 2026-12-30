@@ -47,6 +47,7 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++tab++ ++shift+tab++ | Save it and take the next one, the one before; in a table's row the cell beside |
 | ++shift+enter++ | Start a new line at the cursor |
 | ++backspace++ at the beginning | Join the line with the one above |
+| ++alt+arrow-down++ | At a word that the model was unsure of: the next word that it may be |
 | ++esc++ | Leave it as it was |
 
 | In an enlarged table | |

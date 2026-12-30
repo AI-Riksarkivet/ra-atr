@@ -14,6 +14,17 @@ takes the next line, ++esc++ leaves it as it was.
 *zing* was double-clicked. It is selected in the field, and marked in the strip above it and on the page
 ///
 
+### See what else a word may be
+
+Where Swemotron-HTR was unsure of a word, it often had another one in mind. Double-click the word, and they stand below the
+field under **It may be**: first the word as it was read, then the others, the likeliest first. Press one to take it, or
+go through them with ++alt+arrow-down++. In the letter, *Mommouth* may be *Monmouth*, and that is what the page says.
+
+![The first line of the letter is open for correction. Below its field stands "It may be", with "Mommouth" and "Monmouth" to choose from](../images/other-words.webp){ width="1080" height="680" loading=lazy }
+
+The others are only what the model thought of, so look at the handwriting before you take one. It says them of the pages
+that it reads on your own graphics card, not on a server or without a card.
+
 ## A line that is missing, or two in one
 
 Now and then a model leaves a line out, runs two lines together, or breaks one in two. You put that right as in any other

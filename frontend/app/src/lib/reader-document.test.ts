@@ -327,6 +327,16 @@ describe('applyWords', () => {
 		box,
 		certainty: 0.9,
 	});
+	it('keeps what else a word may be until a person has written another', () => {
+		const d = doc();
+		const read = beginRead(d, WHOLE, true);
+		applyBlocks(d, read.id, writtenIn(block(0.1, 0.1, 'Kära Syster', 0.9, 0.2, 'Text')));
+		d.lines[0].text = 'Kjära Syster';
+		const unsure = (text: string, others: string[]) => ({ ...word(text, 0, 0, undefined), others });
+		applyWords(d, read.id, [unsure('Kära', ['Kjära']), unsure('Syster', ['Systrar'])]);
+		expect(d.lines[0].words?.map((w) => w.others)).toEqual([undefined, ['Systrar']]);
+	});
+
 	const raw =
 		block(0.1, 0.1, 'Titel', 0.9, 0.2, 'Title') +
 		block(0.1, 0.3, 'Kära Syster\n\n och Svåger', 0.9, 0.6, 'Text');

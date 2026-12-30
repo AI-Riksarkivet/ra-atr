@@ -50,6 +50,12 @@
 		if (untrack(() => view.held)?.line !== line.id) bringIntoView(element);
 	};
 
+	/** What else the model had in mind for the word. */
+	function maybe(word = -1): string | undefined {
+		const others = line.words?.[word]?.others;
+		return others && t('word.maybe', { words: others.join(', ') });
+	}
+
 	const lookOf = (cell: number) => [
 		'border-border cursor-pointer scroll-mr-24 scroll-ml-12 px-2 py-1 outline-primary -outline-offset-2 transition-colors duration-(--duration-fast)',
 		cell === chosenCell ? 'bg-secondary outline-2' : cell === pointedCell && 'bg-primary/15',
@@ -76,6 +82,7 @@
 						tag && tagName(tag),
 						suggested && t('tags.maybe', { kind: tagName(suggested) }),
 						unsure !== undefined && t('word.sure', { n: Math.round(unsure * 100) }),
+						unsure !== undefined && maybe(word),
 					]
 						.filter(Boolean)
 						.join('. ') || undefined,

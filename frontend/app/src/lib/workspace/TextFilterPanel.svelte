@@ -31,8 +31,8 @@
 	});
 </script>
 
-<div {id} class="flex flex-col gap-2 px-3 pb-2" data-text-filter>
-	<div class="grid grid-cols-2 gap-5">
+<div {id} class="flex flex-col gap-2 px-3 pb-2 @md/text:flex-row @md/text:gap-5" data-text-filter>
+	<div class="grid min-w-0 flex-1 grid-cols-2 gap-5">
 		<TextRanges
 			of="line"
 			missing={view.missing}
@@ -43,7 +43,9 @@
 			}
 		/>
 	</div>
-	<div class="flex flex-wrap items-center gap-1.5">
+	<div
+		class="flex flex-wrap items-center gap-1.5 @md/text:flex-col @md/text:items-stretch @md/text:justify-end"
+	>
 		<!-- One kind alone is no choice. -->
 		{#if view.kinds.size > 1 || look.only.kinds.length > 0}
 			<KindMenu

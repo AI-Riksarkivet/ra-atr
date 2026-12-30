@@ -11,7 +11,7 @@
 	import { Textarea } from '@ui-kit/core/textarea';
 	import { cn } from '@ui-kit/core/utils';
 	import { Check, CornerDownLeft, CornerLeftUp, Trash2, X } from '@lucide/svelte';
-	import { wordRanges, type Range } from '@ra-atr/document';
+	import { isSeen, wordRanges, type Range } from '@ra-atr/document';
 	import type { PageTarget } from '@ra-atr/page-viewer';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { EDIT_KEYS, keyIn, keyOf, type Key } from '#lib/keys.ts';
@@ -20,7 +20,8 @@
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import LinePicture from './LinePicture.svelte';
-	import { cellTexts, rowText, wordReadAt } from './pieces.ts';
+	import MayBe from './MayBe.svelte';
+	import { cellTexts, rangeOfWord, rowText, wordReadAt } from './pieces.ts';
 	import { canChangeLines, remove } from './remove.ts';
 	import type { TextView } from './text-view.svelte.ts';
 
@@ -62,6 +63,19 @@
 	const shown = $derived(
 		view.focus.chosenCell?.line === line.id ? view.focus.chosenCell.cell : first,
 	);
+	/** The model had other words in mind somewhere in the line: their place is kept, for the buttons below not to move. */
+	const mayOffer = $derived(!isSeen(line) && !!line.words?.some(({ others }) => others));
+	/** What the word may be that the person is at, for as long as it is known which of those that were read it is. */
+	const offered = $derived.by(() => {
+		const { chosenWord } = view.focus;
+		const read = chosenWord?.line === line.id ? line.words?.[chosenWord.word] : undefined;
+		if (!mayOffer || !read?.others) return null;
+		const cell = own.isRow ? shown : null;
+		const text = texts[cell ?? 0];
+		const range = rangeOfWord(line, cell, text, chosenWord!.word);
+		if (!range) return null;
+		return { range, now: text.slice(...range), words: [read.text, ...read.others] };
+	});
 	const isLate = $derived(shown >= texts.length / 2);
 	let done = false;
 	/** How often what was written so far was taken while the line was still being corrected. */
@@ -135,6 +149,21 @@
 		);
 	}
 
+	/** Have this word where the person is, and keep it selected: another one takes its place. */
+	function take(word: string): void {
+		if (!offered) return;
+		const field = editor.querySelectorAll('textarea')[own.isRow ? shown : 0];
+		field.focus();
+		field.setRangeText(word, ...offered.range, 'select');
+		field.dispatchEvent(new Event('input', { bubbles: true }));
+	}
+
+	function takeOther(): void {
+		if (!offered) return;
+		const { words, now } = offered;
+		take(words[(words.indexOf(now) + 1) % words.length]);
+	}
+
 	const does: Readonly<Record<keyof typeof EDIT_KEYS, () => void>> = {
 		save: () => save(0),
 		next: () => save(1),
@@ -142,6 +171,7 @@
 		leave: cancel,
 		divide: breakHere,
 		join: joinAbove,
+		other: takeOther,
 	};
 
 	/** The keys that take the person from a row's cell to the one beside it. */
@@ -154,6 +184,7 @@
 		const { selectionStart, selectionEnd } = e.currentTarget;
 		// Before the first letter Backspace has nothing to take away. A key that is held down stops there.
 		if (key === 'join' && (selectionStart > 0 || selectionEnd > 0 || e.repeat)) return;
+		if (key === 'other' && !offered) return;
 		// In a cell a new line is a blank once it is saved.
 		if (own.isRow && (key === 'divide' || key === 'join')) return;
 		/** The row's next cell, or the one before: past the last one the keys go on to another row. */
@@ -292,6 +323,16 @@
 			{onpaste}
 			{@attach takeFocus}
 		/>
+	{/if}
+	{#if mayOffer}
+		<!-- What is pressed here leaves the keyboard in the field, too. -->
+		<div
+			class={cn('flex min-h-6 items-center', own.isRow && 'sticky left-8 w-fit px-2 pt-1')}
+			role="presentation"
+			onmousedown={(e) => e.preventDefault()}
+		>
+			{#if offered}<MayBe words={offered.words} now={offered.now} ontake={take} />{/if}
+		</div>
 	{/if}
 	<!-- The buttons leave the keyboard in the field until they are pressed: Safari would say that the field was left. -->
 	<div

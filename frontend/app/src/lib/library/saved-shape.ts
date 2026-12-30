@@ -49,6 +49,7 @@ const word = shape<LineWord>({
 			at: (value) => Float32Array.from(list(number)(value)),
 		}),
 	),
+	others: maybe(list(text)),
 });
 
 const tag = shape<Tag>({

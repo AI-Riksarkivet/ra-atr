@@ -1342,7 +1342,7 @@ function geometryOf(
 /** ra-atr: the words of a reading; their places are on the image that `geometry` is of. */
 function wordsOf(
 	runner: Runner,
-	{ looks, logProbs, newIds, raw }: Awaited<ReturnType<Runner['read']>>,
+	{ looks, logProbs, newIds, others, raw }: Awaited<ReturnType<Runner['read']>>,
 	geometry: Geometry,
 ): ReaderWord[] | undefined {
 	pieces ??= piecesOf(runner.tokenizer);
@@ -1352,6 +1352,7 @@ function wordsOf(
 			...tokenSpans(newIds, pieces),
 			logProbs,
 			looks: looks && { of: looks, geometry },
+			others,
 		});
 	} catch (e) {
 		// The text is there: a page is not lost for its words.

@@ -127,6 +127,8 @@ export interface LineWord {
 	readonly certainty?: number | undefined;
 	/** Where the model looked while it wrote it; unset where it does not say. */
 	readonly looked?: Looked | undefined;
+	/** What else it may be, as the model has it, the likeliest first; unset like `certainty`, and where it had nothing else in mind. */
+	readonly others?: readonly string[] | undefined;
 }
 
 /** Spots of the page that a model looked at while it wrote something, each with its share of the model's attention. */

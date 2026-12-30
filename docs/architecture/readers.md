@@ -237,5 +237,10 @@ A word's certainty is the probability of all its tokens together, and a line's t
 figures are beside these limits in `certainty.ts` in `@ra-atr/document`: Swemotron-HTR is right about as often as it says, Swedish
 Lion 2024 less often.
 
+Where the page reader runs on a graphics card, an unsure word also has what else it may be (`others.ts`). The runners-up of
+each token are kept while the page is written. A runner-up is only the piece in which another word begins to differ, so
+the reader writes on from there to the end of that word, with what it still holds of the page. A plain exchange of the
+one piece gives words that do not exist. A word has three others at most, and none that is less likely than 3 %.
+
 What a person has corrected or found right has no certainty any more, in a table cell by cell. The average of a region or a page
 leaves it out (`certaintyOver`): with it, the average would say more of their work than of the model.

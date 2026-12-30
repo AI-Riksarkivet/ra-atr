@@ -102,6 +102,7 @@ export {
 	tokenSpans,
 	type Geometry,
 	type Look,
+	type Others,
 	type Pieces,
 	type ReaderWord,
 } from './words.ts';

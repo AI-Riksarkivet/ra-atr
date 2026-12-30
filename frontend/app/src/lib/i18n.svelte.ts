@@ -1608,9 +1608,10 @@ const translations = {
 	// What words name
 	tags: { en: 'Tags', sv: 'Taggar' },
 	'tags.how': {
-		en: 'Press on a word, or draw over several, and then on what it names.',
-		sv: 'Tryck på ett ord, eller dra över flera, och sedan på vad det är.',
+		en: 'Or tag them yourself: press on a word, or draw over several.',
+		sv: 'Eller tagga själv: tryck på ett ord, eller dra över flera.',
 	},
+	'tags.words.what': { en: 'What is “{words}”?', sv: 'Vad är ”{words}”?' },
 	'keys.tag': {
 		en: 'While the tags are open: the chosen words name a person, a place, a date, and so on',
 		sv: 'När taggarna är öppna: de valda orden är en person, en plats, ett datum och så vidare',
@@ -1981,8 +1982,6 @@ const translations = {
 	'many.all': { en: 'all', sv: 'alla' },
 	'many.none': { en: 'nothing', sv: 'inget' },
 	'many.said': { en: '{label}: {said}', sv: '{label}: {said}' },
-	'kinds.said': { en: '{kind}: {n}', sv: '{kind}: {n}' },
-	'kinds.said.hidden': { en: '{kind}: {n}, hidden on the page', sv: '{kind}: {n}, dold på sidan' },
 	'text.only.kinds': {
 		en: 'Show only regions of these kinds',
 		sv: 'Visa bara regioner av dessa typer',
@@ -2030,7 +2029,7 @@ const translations = {
 	'line.edit': { en: 'Correct the line', sv: 'Rätta raden' },
 	'line.picture': { en: 'The line on the page', sv: 'Raden på sidan' },
 	'cell.picture': { en: 'The cell on the page', sv: 'Cellen på sidan' },
-	'line.next': { en: 'saves and takes the next', sv: 'sparar och tar nästa' },
+	'line.next': { en: 'next line', sv: 'nästa rad' },
 	'line.name': { en: 'Line {n}', sv: 'Rad {n}' },
 	'line.again': { en: 'Read this line again', sv: 'Läs den här raden igen' },
 	'line.new': { en: 'Start a new line here', sv: 'Börja en ny rad här' },
@@ -2116,9 +2115,19 @@ const translations = {
 	'line.unread': { en: 'Not read', sv: 'Inte läst' },
 	'line.failed': { en: 'This line could not be read', sv: 'Raden kunde inte läsas' },
 	'word.sure': { en: 'The model was {n} % sure', sv: 'Modellen var {n} % säker' },
+	'word.others': { en: 'It may be', sv: 'Det kan vara' },
+	'word.others.about': {
+		en: 'The model was unsure of this word. These are what else it had in mind, the likeliest first.',
+		sv: 'Modellen var osäker på det här ordet. Det här hade den också i tankarna, det troligaste först.',
+	},
+	'word.others.key': {
+		en: 'The next word that an unsure one may be',
+		sv: 'Nästa ord som ett osäkert ord kan vara',
+	},
+	'word.maybe': { en: 'It may be {words}', sv: 'Det kan vara {words}' },
 	'cell.is': { en: 'Column {n} of {total}', sv: 'Kolumn {n} av {total}' },
 	'cell.empty': { en: 'empty', sv: 'tom' },
-	'cell.next': { en: 'takes the next cell', sv: 'tar nästa cell' },
+	'cell.next': { en: 'next cell', sv: 'nästa cell' },
 	'cells.pasted.one': { en: '{n} cell pasted', sv: '{n} cell inklistrad' },
 	'cells.pasted.many': { en: '{n} cells pasted', sv: '{n} celler inklistrade' },
 	'cells.pasted.more': {
@@ -2299,10 +2308,6 @@ const translations = {
 		sv: 'Gammal stavning hittas också: kvarn hittar qwarn. Inom citattecken hittar "kvarn" bara det. kvarn | bro hittar båda, och kvarn~ även liknande ord.',
 	},
 	'search.all': { en: 'Search in all volumes', sv: 'Sök i alla volymer' },
-	'tags.only.what': {
-		en: 'Only lines with words tagged as {kind}',
-		sv: 'Bara rader med ord som är taggade som {kind}',
-	},
 	'tags.only.none': {
 		en: 'Tag people, places and dates on a page to filter by them here',
 		sv: 'Tagga personer, platser och datum på en sida för att filtrera på dem här',
@@ -2367,10 +2372,6 @@ const translations = {
 		sv: 'Liknande ord räknas också, eftersom modellen kan ha läst fel på en bokstav. De flesta av dem är andra ord.',
 	},
 	'search.similar.without': { en: 'Without similar words', sv: 'Utan liknande ord' },
-	'gallery.kinds': {
-		en: 'Show only pages with these kinds of region',
-		sv: 'Visa bara sidor med dessa typer av regioner',
-	},
 	'gallery.search': { en: 'Page number or word', sv: 'Sidnummer eller ord' },
 	'gallery.none': { en: 'No page matches', sv: 'Ingen sida stämmer' },
 	'gallery.look': { en: 'How the pages are shown', sv: 'Hur sidorna visas' },

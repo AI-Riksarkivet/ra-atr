@@ -67,20 +67,20 @@ class Look {
 		this.#keep({ own });
 	}
 
-	/** The text's filter stands open. */
+	/** The text's filter stands open. It and the tags have one place: opening either closes the other. */
 	get filterOpen(): boolean {
 		return this.#kept.filter;
 	}
 	set filterOpen(filter: boolean) {
-		this.#keep({ filter });
+		this.#keep({ filter, tags: this.tagsOpen && !filter });
 	}
 
 	/** The kinds of tag stand open over the text. */
 	get tagsOpen(): boolean {
-		return this.#kept.tags;
+		return this.#kept.tags && !this.#kept.filter;
 	}
 	set tagsOpen(tags: boolean) {
-		this.#keep({ tags });
+		this.#keep({ tags, filter: this.filterOpen && !tags });
 	}
 
 	/** How many scans stand side by side in the gallery; null: the app chooses. */
