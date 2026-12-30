@@ -71,6 +71,15 @@ when you turn the page, and ++k++ then goes only to lines that it shows.
 Only the lines with words that the model was unsure of. Those words are marked on the page as well
 ///
 
+Press **Confidence** above the lines, and each region has the lines that the model was least sure of first. Press it again
+for the surest first, and **Line** for reading order. The regions stay where they are, and so do the rows of a table. A line
+that you correct keeps its place too, so you can go on with the one below it.
+
+![A police report with three regions. In each, the least sure lines come first, with the confidence beside them](../images/sort-lines.webp){ width="1080" height="680" loading=lazy }
+/// caption
+Each page opens in reading order. Sorting changes only this list: the text itself, and what you export, stay as they are
+///
+
 When the rest of the page is right as well, choose **Mark the page as checked** below the text, or press ++shift+k++. The
 page then has a green check mark beside its number, and the gallery says **Checked** there.
 

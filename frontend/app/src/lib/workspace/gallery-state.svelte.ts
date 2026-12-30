@@ -3,18 +3,24 @@ import type { Outcome } from '#lib/engine/outcome.svelte.ts';
 import type { Volume } from '#lib/library/library.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import { OPEN, type Range } from '#lib/ui/range-filter/range.ts';
+import { BY_NUMBER } from './gallery-sort.ts';
 import type { Measures } from './TextRanges.svelte';
+
+/** Pages of any certainty, length and number of regions. */
+const ANY: Required<Measures<Range>> = { certainty: OPEN, length: OPEN, regions: OPEN };
 
 class GalleryState {
 	/** The pages shown, by what their reading has come to; all of them when none is named. */
 	show = $state.raw<readonly Outcome[]>([]);
 	query = $state('');
-	/** And by how sure the model was of them, and how much text they have. */
-	ranges = $state.raw<Measures<Range>>({ certainty: OPEN, length: OPEN });
+	/** And by how sure the model was of them, how much text they have, and how many regions. */
+	ranges = $state.raw(ANY);
 	/** And by the kinds of block that are on them, any of these. */
 	kinds = $state.raw<readonly string[]>([]);
 	/** And by what is named on them, any of these kinds of tag. */
 	tags = $state.raw<readonly string[]>([]);
+	/** The order that they are in. */
+	sort = $state.raw(BY_NUMBER);
 	filterOpen = $state(false);
 	/** What is done with the tags of many pages stands open. */
 	tagsOpen = $state(false);
@@ -57,7 +63,7 @@ class GalleryState {
 
 	/** Takes back what the filter asks for. */
 	clearFilter(): void {
-		this.ranges = { certainty: OPEN, length: OPEN };
+		this.ranges = ANY;
 		this.kinds = [];
 		this.tags = [];
 	}

@@ -15,6 +15,29 @@ import {
 const regions = (page: Page) =>
 	page.getByRole('tree', { name: 'What was read' }).locator('[role=treeitem][aria-level="1"]');
 
+test('the lines are sorted within their regions, and the next page is as it is read', async ({
+	page,
+}) => {
+	await openExample(page, '2-right');
+	const head = page.getByRole('group', { name: 'Sort the lines' });
+	const rows = page.getByRole('tree', { name: 'What was read' }).getByRole('treeitem');
+	await head.getByRole('button', { name: 'Confidence' }).click();
+	await expect(regions(page)).toHaveCount(3);
+	await expect(rows.first()).toHaveAccessibleName(/^1 Text/);
+	await expect(rows.nth(1)).toHaveAccessibleName(/^Svensson,, 77 % sure/);
+	await expect(rows.nth(2)).toHaveAccessibleName(/^fade partier zink/);
+	// A line that is found right stays where it is, and the next unsure one is chosen.
+	await rows.nth(2).click();
+	await page.keyboard.press('k');
+	await expect(rows.nth(2)).toHaveAccessibleName(/^fade partier zink.*checked/);
+	await head.getByRole('button', { name: 'Line' }).click();
+	await expect(rows.nth(2)).toHaveAccessibleName(/line 2$/);
+	await head.getByRole('button', { name: 'Confidence' }).click();
+	await page.getByRole('link', { name: 'The next page' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Examples, Page 3');
+	await expect(head.getByRole('button', { name: 'Line' })).toHaveAttribute('aria-pressed', 'true');
+});
+
 const zoom = (page: Page) => page.getByRole('status', { name: 'Zoom level' });
 
 test('regions, words and attention are shown together, and stay as they were left', async ({

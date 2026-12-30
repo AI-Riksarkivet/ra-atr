@@ -9,6 +9,7 @@
 	import { sharesOf } from '#lib/scans/pages.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { isArrangeable } from './arrangeable.ts';
+	import { figureInWords, type PageOrder } from './gallery-sort.ts';
 	import type { PageFacts } from './page-facts.svelte.ts';
 	import PageTile from './PageTile.svelte';
 
@@ -17,6 +18,7 @@
 		name,
 		high,
 		finds,
+		sortedBy,
 		query,
 		last,
 		tabStop,
@@ -33,6 +35,8 @@
 		high: number;
 		/** What is searched for was found in a text. */
 		finds: boolean;
+		/** What the pages are in order by: they say how much of it they have. */
+		sortedBy: PageOrder;
 		/** What is searched for; '' for nothing. */
 		query: string;
 		/** The page that was open last: a person who comes back from it finds it in view. */
@@ -62,6 +66,7 @@
 		share={shares[i]}
 		{high}
 		certainty={each.result === 'checked' ? null : each.certainty}
+		figure={figureInWords(each, sortedBy)}
 		tags={each.tags}
 		{finds}
 		found={query ? foundLines(page, each.text.finds(query)) : []}

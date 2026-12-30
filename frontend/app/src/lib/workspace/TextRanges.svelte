@@ -1,20 +1,23 @@
 <script lang="ts" module>
 	import type { Range } from '#lib/ui/range-filter/index.ts';
 
-	/** The two measures of a text that it is filtered by: a line of it, or a page. */
+	/** The measures of a text that it is filtered by: a line of it, or a page. */
 	export interface Measures<T> {
 		/** How sure the model was, in percent. */
 		certainty: T;
 		/** In characters. */
 		length: T;
+		/** How many regions there are; of a page only. */
+		regions?: T;
 	}
 </script>
 
-<script lang="ts">
-	// How sure the model was and how long the text is, each as a range over the spread of what there is.
+<script lang="ts" generics="Ranges extends Measures<Range>">
+	// How sure the model was and how long the text is, and of a page how many regions it has: each as a range over the spread of what there is.
 	import { amountOf } from '#lib/amounts.ts';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { isOpen, RangeFilter, scaleFor } from '#lib/ui/range-filter/index.ts';
+	import { OPEN } from '#lib/ui/range-filter/range.ts';
 
 	let {
 		of,
@@ -28,11 +31,12 @@
 		missing: 'unread' | 'notSent' | null;
 		/** What each measures; one that is not known is left out. */
 		spread: Measures<readonly number[]>;
-		ranges: Measures<Range>;
+		ranges: Ranges;
 	} = $props();
 
 	const PERCENT = { from: 0, to: 100, step: 5 };
 	const lengths = $derived(scaleFor(spread.length, ranges.length));
+	const regions = $derived(ranges.regions ?? OPEN);
 
 	const number = (n: number): string => n.toLocaleString(getLocale());
 
@@ -40,8 +44,9 @@
 		if (from === null && to === null) return t('filter.any');
 		if (to === null) return t(`filter.${what}.from`, { from: number(from!) });
 		if (from === null) return t(`filter.${what}.under`, { to: number(to) });
-		// The last length that lies in the range.
-		const last = what === 'length' ? to - 1 : to;
+		// The last one that lies in the range.
+		const last = what === 'certainty' ? to : to - 1;
+		if (what === 'regions' && from === last) return amountOf('regions', from);
 		return t(`filter.${what}.between`, { from: number(from), to: number(last) });
 	}
 
@@ -78,3 +83,15 @@
 	{sayEnd}
 	sayCount={(n, range) => `${say('length', range)}: ${count(n)}`}
 />
+{#if spread.regions}
+	<RangeFilter
+		label={t('filter.page.regions')}
+		values={spread.regions}
+		scale={scaleFor(spread.regions, regions)}
+		range={regions}
+		onRangeChange={(regions) => (ranges = { ...ranges, regions })}
+		say={(range) => say('regions', range)}
+		{sayEnd}
+		sayCount={(n, range) => `${say('regions', range)}: ${count(n)}`}
+	/>
+{/if}

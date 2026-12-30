@@ -1,10 +1,13 @@
 /** What the gallery tells of a page. Each is worked out anew only when the page changes: a volume can have a thousand. */
-import { certaintyOver, kindsOn, PageText, taggedIn } from '@ra-atr/document';
+import { certaintyOver, classKey, kindsOn, PageText, taggedIn } from '@ra-atr/document';
 import { engine } from '#lib/engine/engine.svelte.ts';
 import { reading } from '#lib/engine/reading.svelte.ts';
 import { suggestions } from '#lib/tagger/suggestions.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
-import { lengthOf } from './text-filter.ts';
+import { lengthOf, unsureOn } from './text-filter.ts';
+
+/** The kind of block that is a note in the margin. */
+export const NOTE = classKey('Marginalia');
 
 /** What a page names of one kind. */
 export interface Named {
@@ -29,8 +32,14 @@ export class PageFacts {
 			? this.page.lines.reduce((sum, line) => sum + (lengthOf(line) ?? 0), 0)
 			: null,
 	);
+	/** How many of its lines the model was unsure of that nobody has seen to since; null where it does not say. */
+	readonly unsure = $derived.by(() => (this.certainty === null ? null : unsureOn(this.page)));
+	readonly #kinds = $derived.by(() => kindsOn(this.page));
 	/** The kinds of block on it. */
-	readonly kinds = $derived.by(() => new Set(kindsOn(this.page).keys()));
+	readonly kinds = $derived.by(() => new Set(this.#kinds.keys()));
+	/** How many blocks it has, and how many of them are notes in the margin; null for a page that is not read. */
+	readonly regions = $derived.by(() => (this.length === null ? null : this.page.groups.length));
+	readonly notes = $derived.by(() => (this.length === null ? null : (this.#kinds.get(NOTE) ?? 0)));
 	/** What it names, by the kind of tag: what is only suggested so far, too. */
 	readonly tags: ReadonlyMap<string, Named> = $derived.by(() => {
 		const maybe = suggestions.on(this.page).map(({ text, tag }) => ({ text, tags: [tag] }));

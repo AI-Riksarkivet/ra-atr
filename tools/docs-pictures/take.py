@@ -273,6 +273,10 @@ class Camera:
         self.page.locator("[role=toolbar] [data-action=transcribe]").wait_for()
         self.settle(2500)
         self.click("[role=toolbar] [data-action=transcribe]")
+        self.download()
+
+    def download(self) -> None:
+        """Say yes to the download of a model, if it is asked for."""
         self.page.wait_for_timeout(600)
         download = self.page.get_by_role("button", name="Download and read")
         if download.is_visible():
@@ -699,6 +703,16 @@ def gallery(camera: Camera) -> None:
 
 
 @shot()
+def sort_pages(camera: Camera) -> None:
+    """The pages with the most unsure lines first, and the menu that says so."""
+    camera.gallery()
+    camera.click("[data-action=sort]")
+    camera.page.get_by_role("menuitemradio", name="Unsure lines").click()
+    camera.settle()
+    camera.window()
+
+
+@shot()
 def search_all(camera: Camera) -> None:
     """A search through all volumes, where only lines with a person in them are asked for."""
     camera.example("2-left")
@@ -891,6 +905,7 @@ def compare(camera: Camera) -> None:
     texts."""
     camera.read_with_lion()
     camera.click("[data-action=read-with]")
+    camera.download()
     camera.page.locator("[data-compare]").wait_for(timeout=600_000)
     camera.wait_until_read()
     # Swedish Lion reads on the processor. The other text is of a model for the graphics card, which is chosen again.
@@ -989,6 +1004,15 @@ def filter(camera: Camera) -> None:
     camera.example("1")
     camera.click("[data-action=filter]")
     tick(camera, "states", "unsure")
+    camera.settle()
+    camera.window()
+
+
+@shot()
+def sort_lines(camera: Camera) -> None:
+    """A page with several regions, the least sure lines first in each."""
+    camera.example("2-right")
+    camera.click("[data-sort=certainty]")
     camera.settle()
     camera.window()
 

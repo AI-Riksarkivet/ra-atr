@@ -12,7 +12,7 @@ What we intend to add to ra-atr, and why.
 To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
 finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
 entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-188, RA-241, RA-314 and
-RA-431.
+RA-433.
 
 ## Status
 
@@ -22,6 +22,9 @@ As of 30 December 2026.
 
 **Finished lately** (26 to 30 December):
 
+- Pages and lines can be sorted (RA-115): the gallery by confidence, unsure lines, length, regions or marginal notes, and the
+  lines within each region of a page by confidence. The gallery also filters by how many
+  regions a page has.
 - The same thing has the same name everywhere: confidence, status, region, selected pages, the list of tags. **Compare**
   stands beside the versions of the text that it compares, and no longer among the ways to show one. A line that is opened
   away from its unsure word leads to it with a button and a key.
@@ -195,7 +198,8 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-115 | Begin with the pages that need it most | The gallery can filter by how sure a page is on average. How many unsure lines it has does not show there, nor that a table on it went wrong | The gallery shows both for each page, and sorts by them |
+| RA-431 | Go from page to page in the gallery's order | Whoever has sorted the gallery by unsure lines and opens the first page comes to the next page number from there, not to the page with the next most unsure lines | The arrows and `K` go on in the order that the gallery has, and say so |
+| RA-432 | See in the gallery that a table went wrong | A page says beside a table that its rows do not fit together. In a volume of many pages nobody finds it without opening each | The gallery marks those pages, and can show only them |
 | RA-183 | Transcribe by hand, without a model | Whoever draws a frame round a part of the page has it read, whether they want that or not. On a page that no model has read, nothing can be written at all, so a text that is to serve as the ground truth has to begin with a model's | What is drawn can be left empty, to be written by hand line by line |
 | RA-184 | Put many regions in order at once | Each region is moved by one place at a time. If a model has read the columns of a newspaper in the wrong order, a dozen regions have to be moved a dozen places each | The regions are pressed on the page one after the other, in the order in which they are read, or are sorted by where they stand |
 | RA-418 | Suggested tags are kept until they are answered | A volume's suggestions are gone when the app is closed or reloaded, and have to be looked for again | They are there at the next visit, beside the tags, and still stand in no file |

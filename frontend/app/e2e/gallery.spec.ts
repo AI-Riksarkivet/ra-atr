@@ -43,3 +43,29 @@ test('pages that were selected are read one after the other, and no others', asy
 	await expect(page.getByRole('article')).toHaveCount(2);
 	expect(server.asked).toHaveLength(2);
 });
+
+test('the pages are sorted by what is left to check, and are filtered by their regions', async ({
+	page,
+}) => {
+	await page.goto('/viewer?volume=examples');
+	const first = page.getByRole('article').first();
+	await expect(first).toHaveAccessibleName('Page 1');
+	await page.getByRole('button', { name: 'Sort', exact: true }).click();
+	await page.getByRole('menuitemradio', { name: 'Unsure lines' }).click();
+	await expect(first).toHaveAccessibleName('Page 5 left');
+	await expect(first).toContainText('11 unsure lines');
+	await page.getByRole('menuitemradio', { name: 'Lowest first' }).click();
+	await expect(first).toHaveAccessibleName('Page 1');
+	await page.keyboard.press('Escape');
+	// The arrow keys go by what is seen, and the order is there still for who comes back.
+	await tile(page, '1').focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(tile(page, '3')).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Examples, Page 3');
+	await page.goBack();
+	await expect(page.getByRole('button', { name: 'Sort Unsure lines' })).toBeVisible();
+	await expect(first).toHaveAccessibleName('Page 1');
+	await page.getByRole('button', { name: 'Filter' }).click();
+	await expect(page.getByText('Regions per page')).toBeVisible();
+});

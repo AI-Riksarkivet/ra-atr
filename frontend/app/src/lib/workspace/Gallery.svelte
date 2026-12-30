@@ -33,10 +33,11 @@
 	import GalleryLook from './GalleryLook.svelte';
 	import GalleryTags from './GalleryTags.svelte';
 	import { choicesFor, layoutOf, nextTo } from './gallery-layout.ts';
+	import { inOrder, PAGE_ORDERS } from './gallery-sort.ts';
 	import { galleryOf } from './gallery-state.svelte.ts';
 	import KindMenu from './KindMenu.svelte';
 	import { look } from './look.svelte.ts';
-	import { PageFacts } from './page-facts.svelte.ts';
+	import { NOTE, PageFacts } from './page-facts.svelte.ts';
 	import { TONES } from './PageMark.svelte';
 	import { stepFrom } from './page-steps.ts';
 	import { downloadFirst, readPages, volumeLabel } from './read.ts';
@@ -44,6 +45,7 @@
 	import ScansMenu from './ScansMenu.svelte';
 	import ScanTile from './ScanTile.svelte';
 	import SimilarWords from './SimilarWords.svelte';
+	import SortMenu from './SortMenu.svelte';
 	import TagMenu from './TagMenu.svelte';
 	import { ALL_TEXT } from './text-filter.ts';
 	import TextRanges from './TextRanges.svelte';
@@ -80,6 +82,10 @@
 		for (const each of facts) for (const kind of each.kinds) on.set(kind, (on.get(kind) ?? 0) + 1);
 		return on;
 	});
+	/** By notes in the margin only where there are any. */
+	const orders = $derived(
+		PAGE_ORDERS.filter((by) => by !== 'notes' || gallery.sort.by === by || kinds.has(NOTE)),
+	);
 	/** On how many pages there is a tag of each kind, or one is suggested. */
 	const tags = $derived.by(() => {
 		const on = new Map<string, number>();
@@ -97,22 +103,21 @@
 				(!wanted || String(each.pageNumber) === wanted || each.text.has(wanted)),
 		),
 	);
-	const sure = $derived(within('certainty', found));
-	const long = $derived(within('length', found));
-	/** Of those that the other range lets through. */
+	/** Each of those that the other ranges let through. */
 	const spread = $derived({
-		certainty: long.flatMap(({ certainty }) => certainty ?? []),
-		length: sure.flatMap(({ length }) => length ?? []),
+		certainty: within('certainty').flatMap(({ certainty }) => certainty ?? []),
+		length: within('length').flatMap(({ length }) => length ?? []),
+		regions: within('regions').flatMap(({ regions }) => regions ?? []),
 	});
 	/** Why no page says how sure the model was. */
 	const missing = $derived.by(() => {
 		if (facts.some(({ certainty }) => certainty !== null)) return null;
 		return facts.some(({ length }) => length !== null) ? 'notSent' : 'unread';
 	});
-	const shown = $derived(within('length', sure));
-	const pages = $derived(shown.map(({ page }) => page));
 	/** The tiles, one a scan. */
-	const cells = $derived(byScan(shown));
+	const cells = $derived(inOrder(byScan(within()), gallery.sort));
+	const shown = $derived(cells.flat());
+	const pages = $derived(shown.map(({ page }) => page));
 	const chosen = $derived(gallery.pickedOf(volume.pages));
 	const hidden = $derived(gallery.hidden(volume.pages, pages));
 	const unread = $derived(reading.unread(volume.pages).length);
@@ -151,10 +156,15 @@
 		void goto(resolve('/search'));
 	}
 
-	/** Those that its range lets through. Unless it is set, what it is about is not worked out for the whole volume. */
-	function within(what: 'certainty' | 'length', facts: PageFacts[]): PageFacts[] {
-		const range = gallery.ranges[what];
-		return isOpen(range) ? facts : facts.filter((each) => holds(range, each[what]));
+	/**
+	 * Those that the ranges let through, whatever is asked of `but`. Unless a range is set, what it is about is not worked
+	 * out for the whole volume.
+	 */
+	function within(but?: keyof typeof gallery.ranges): PageFacts[] {
+		const set = (['certainty', 'length', 'regions'] as const).filter(
+			(what) => what !== but && !isOpen(gallery.ranges[what]),
+		);
+		return found.filter((each) => set.every((what) => holds(gallery.ranges[what], each[what])));
 	}
 
 	function factsOf(page: ImageDocument): PageFacts {
@@ -440,6 +450,7 @@
 				onclick={() => (gallery.tagsOpen = !gallery.tagsOpen)}
 				data-action="tags"><Tag data-icon="inline-start" />{t('tags')}</Button
 			>
+			<SortMenu {orders} bind:sort={gallery.sort} />
 			{#if states.length > 1}
 				<StateStrip
 					items={states}
@@ -556,7 +567,7 @@
 		{#if gallery.filterOpen}
 			<div
 				id={filterId}
-				class="border-sidebar-border bg-sidebar grid shrink-0 grid-cols-2 gap-x-6 gap-y-1 border-b px-3 pt-2 pb-1 lg:grid-cols-[repeat(2,minmax(0,18rem))_minmax(0,1fr)]"
+				class="border-sidebar-border bg-sidebar grid shrink-0 grid-cols-2 gap-x-6 gap-y-1 border-b px-3 pt-2 pb-1 lg:grid-cols-[repeat(3,minmax(0,14rem))_minmax(0,1fr)]"
 				data-gallery-filter
 			>
 				<TextRanges of="page" {missing} {spread} bind:ranges={gallery.ranges} />
@@ -615,6 +626,7 @@
 									name={scanName(cell[0].page, volume)}
 									high={near.isHere(cell[0].page.id) ? layout.picture.height : 0}
 									{finds}
+									sortedBy={gallery.sort.by}
 									query={wanted}
 									{last}
 									{tabStop}

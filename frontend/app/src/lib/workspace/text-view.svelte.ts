@@ -56,6 +56,7 @@ import {
 } from './pieces.ts';
 import { canChangeLines } from './remove.ts';
 import { withChange, withWritten, type TableChange } from './table-changes.ts';
+import { sorted } from './sort.ts';
 import type { Spot } from './table-steps.ts';
 import {
 	ALL_TEXT,
@@ -185,6 +186,34 @@ export class TextView {
 	/** Names what is asked for, of the lines and of the blocks. */
 	readonly #asking: string = $derived.by(() => JSON.stringify([this.wanted, this.#asked]));
 
+	/** The lines within each region are in the order of how sure the model was, the least sure first or last; null: as read. */
+	sort = $state<'up' | 'down' | null>(null);
+	/** Some region has lines to be sorted. The rows of a table belong where they are. */
+	readonly canSort: boolean = $derived.by(
+		() =>
+			!this.isWritten &&
+			!this.isCompared &&
+			!this.missing &&
+			this.page.groups.some(({ id, lineIds }) => lineIds.length > 1 && !this.tables.has(id)),
+	);
+	/** The order that the lines were sorted in last, and what it was made for. */
+	#ranked: { by: string; ranks: ReadonlyMap<number, number> } | null = null;
+	/**
+	 * By line: its place in that order; null where they are as they are read. It stays as it is until the person asks anew,
+	 * or the page has other lines: one that they correct would be gone from under their hands.
+	 */
+	readonly #ranks: ReadonlyMap<number, number> | null = $derived.by(() => {
+		// Formatted text is read from its beginning.
+		if (this.sort === null || !this.canSort || look.textAs === 'text') return (this.#ranked = null);
+		const ids = [...this.places.keys()];
+		const by = JSON.stringify([this.sort, ids]);
+		if (this.#ranked?.by === by) return this.#ranked.ranks;
+		const inOrder = sorted(ids, (id) => certaintyOf(this.#lines.get(id)!), this.sort === 'down');
+		const ranks = new Map(inOrder.map((id, i) => [id, i]));
+		this.#ranked = { by, ranks };
+		return ranks;
+	});
+
 	readonly blocks: ShownBlock[] = $derived.by(() => {
 		const only = this.#asked;
 		const { chosenLine, chosenGroup } = this.focus;
@@ -194,10 +223,13 @@ export class TextView {
 		const held = new Set([this.editing, edited, isKept ? chosenLine : null]);
 		const isWanted = (line: Line): boolean =>
 			(!this.wanted || this.#soughtIn.has(line.id)) && passes(line, only);
+		const ranks = this.#ranks;
 		return this.page.groups.flatMap((group, i) => {
 			const all = group.lineIds.flatMap((id) => this.#lines.get(id) ?? []);
 			const ofKind = isOfKind(group, only);
 			const lines = all.filter((line) => held.has(line.id) || (ofKind && isWanted(line)));
+			if (ranks && !this.tables.has(group.id))
+				lines.sort((a, b) => ranks.get(a.id)! - ranks.get(b.id)!);
 			const isShown =
 				lines.length > 0 || (isKept && group.id === chosenGroup) || (ofKind && !this.#part);
 			if (!isShown) return [];
@@ -298,7 +330,7 @@ export class TextView {
 			this.#room = { block: group.id, columns: table.columns };
 	}
 
-	/** The lines that are shown, in reading order. */
+	/** The lines that are shown, in the order that they stand in. */
 	readonly order: { group: string; line: number }[] = $derived(
 		this.compared?.order ??
 			this.blocks.flatMap(({ group, lines }) =>
@@ -308,6 +340,12 @@ export class TextView {
 
 	/** Every place of what is searched for; else, while only what the model doubted is shown, every doubt. */
 	readonly finds: Find[] = $derived.by(() => {
+		const finds = this.#finds();
+		if (!this.#ranks) return finds;
+		const place = new Map(this.order.map(({ line }, i) => [line, i]));
+		return finds.toSorted((a, b) => place.get(a.line)! - place.get(b.line)!);
+	});
+	#finds(): Find[] {
 		if (this.wanted) {
 			const shown = new Set(this.order.map(({ line }) => line));
 			return this.#sought.flatMap((find) => {
@@ -326,7 +364,7 @@ export class TextView {
 				})),
 			),
 		);
-	});
+	}
 
 	/** What of the page is shown, while that is not all of it: the rest steps back on the page too. */
 	readonly only: Only | null = $derived.by(() => {

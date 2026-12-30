@@ -49,6 +49,7 @@
 	import CompareView from './CompareView.svelte';
 	import { comparing } from './comparing.svelte.ts';
 	import FilterButton from './FilterButton.svelte';
+	import LineHead from './LineHead.svelte';
 	import LineRow, { nameOfLine } from './LineRow.svelte';
 	import { look } from './look.svelte.ts';
 	import NoText from './NoText.svelte';
@@ -637,6 +638,8 @@
 			<TagTools id={tagsId} {volume} {view} {onfollow} />
 		{/if}
 	{/if}
+
+	{#if view.canSort && !asText}<LineHead {view} />{/if}
 
 	<!-- As a tree it is moved through row by row; running text has nothing for the keyboard to stand on but itself. -->
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->

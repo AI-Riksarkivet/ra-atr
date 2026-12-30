@@ -1282,3 +1282,67 @@ describe('what a model suggests to tag', () => {
 		expect([maybe().length, suggestions.of(page)]).toEqual([3, 'broken']);
 	});
 });
+
+describe('lines that are sorted', () => {
+	const order = () => view.order.map(({ line }) => line);
+	/** Another line in the region of the text, surer than the second and less sure than the first. */
+	beforeEach(() => {
+		page.lines.push(line(5, 'och barnen', 0.7));
+		page.groups[1].lineIds.push(5);
+	});
+
+	it('are so within their region: the regions stay where they are', () => {
+		expect(order()).toEqual([1, 2, 3, 5, 4]);
+		view.sort = 'up';
+		expect(shown()).toEqual([
+			[1, [1]],
+			[2, [3, 5, 2]],
+			[3, [4]],
+		]);
+		view.sort = 'down';
+		expect(order()).toEqual([1, 2, 5, 3, 4]);
+		view.sort = null;
+		expect(order()).toEqual([1, 2, 3, 5, 4]);
+	});
+
+	it('are never the rows of a table', () => {
+		for (const [i, text] of ['Namn\tSumma', 'Anna\t3', 'Olof\t7'].entries())
+			Object.assign(
+				page.lines.find(({ id }) => id === [2, 3, 5][i])!,
+				{ text },
+			);
+		view.sort = 'up';
+		expect(view.tables.has('text')).toBe(true);
+		expect(order()).toEqual([1, 2, 3, 5, 4]);
+		expect(view.canSort).toBe(false);
+	});
+
+	it('stay where they are while one is corrected, and are gone through as they stand', () => {
+		view.sort = 'up';
+		expect(order()).toEqual([1, 3, 5, 2, 4]);
+		view.choose({ group: 'text', line: 3 });
+		view.keep(3, 'den hustru som dem');
+		expect(order()).toEqual([1, 3, 5, 2, 4]);
+		expect(view.stepLine(1)?.line).toBe(5);
+		// Sorted once more, it is one that is certain now.
+		view.sort = 'down';
+		expect(order()).toEqual([1, 3, 2, 5, 4]);
+	});
+
+	it('have what is searched for in their own order', () => {
+		view.sort = 'up';
+		view.query = 'den';
+		expect(order()).toEqual([3, 2]);
+		expect(view.finds.map(({ line }) => line)).toEqual([3, 3, 2]);
+	});
+
+	it('are as they are read where the text is formatted, and where nothing is known', () => {
+		view.sort = 'up';
+		look.textAs = 'text';
+		expect(order()).toEqual([1, 2, 3, 5, 4]);
+		look.textAs = 'lines';
+		expect(order()).toEqual([1, 3, 5, 2, 4]);
+		for (const line of page.lines) line.confidence = 0;
+		expect(order()).toEqual([1, 2, 3, 5, 4]);
+	});
+});

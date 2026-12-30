@@ -9,7 +9,7 @@
 	import type { FoundLine } from '@ra-atr/document';
 	import { pagePath } from '#lib/addresses.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
-	import { t } from '#lib/i18n.svelte.ts';
+	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { GALLERY_KEYS, keyOf } from '#lib/keys.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import SideMark from '#lib/scans/SideMark.svelte';
@@ -29,6 +29,7 @@
 		share,
 		high,
 		certainty,
+		figure,
 		tags,
 		finds,
 		found,
@@ -49,6 +50,8 @@
 		high: number;
 		/** How sure the model was of its words, in percent; null where it does not say. */
 		certainty: number | null;
+		/** What the pages are sorted by, of this one: it stands in the place of how sure the model was. */
+		figure: { n: number; said: string } | null;
 		/** What it names, by the kind of tag. */
 		tags: ReadonlyMap<string, Named>;
 		/** What is searched for was found in a text, of this page or of another. */
@@ -162,7 +165,15 @@
 				>
 			{/if}
 			<PageMark {page} named={!joined} />
-			{#if certainty !== null}
+			{#if figure}
+				<span class="tabular-nums" {...tip(figure.said)} data-figure
+					><span class={joined ? '@max-[17rem]/scan:hidden' : '@max-[11rem]/scan:hidden'}>{figure.said}</span
+					><span class={joined ? '@min-[17rem]/scan:hidden' : '@min-[11rem]/scan:hidden'}>{figure.n.toLocaleString(
+						getLocale(),
+					)}</span
+					></span
+				>
+			{:else if certainty !== null}
 				<span
 					class="tabular-nums @max-[10rem]/scan:hidden"
 					{...tip(t('gallery.sure', { n: Math.round(certainty) }))}
