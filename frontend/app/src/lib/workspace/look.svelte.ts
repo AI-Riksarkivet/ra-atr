@@ -90,6 +90,13 @@ class Look {
 	set galleryFilter(galleryFilter: boolean) {
 		this.#keep({ galleryFilter });
 	}
+	/** Whether the filter of the search through all volumes stands open. */
+	get searchFilter(): boolean {
+		return this.#kept.searchFilter;
+	}
+	set searchFilter(searchFilter: boolean) {
+		this.#keep({ searchFilter });
+	}
 
 	/** How many scans stand side by side in the gallery; null: the app chooses. */
 	get columns(): number | null {

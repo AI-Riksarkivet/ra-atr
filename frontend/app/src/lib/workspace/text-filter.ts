@@ -11,8 +11,10 @@ import {
 import type { ImageDocument, Line, LineGroup, LineWord } from '#lib/types.ts';
 import { holds, isOpen, OPEN, type Range as Between } from '#lib/ui/range-filter/range.ts';
 
-/** What a line asks of the person who goes through a page: the model doubted it, they changed it, it is not read. */
-export type LineState = 'unsure' | 'corrected' | 'unread';
+/**
+ * What a line asks of the person who goes through a page: the model doubted it, they changed it, they have seen to all of it, it is
+ * not read. */
+export type LineState = 'unsure' | 'corrected' | 'checked' | 'unread';
 
 export interface TextFilter {
 	/** Blocks of these kinds (`classKey`); of every kind, where none is named. */
@@ -43,11 +45,16 @@ export function doubtsIn(line: Line): Range[] {
 function statesOf(line: Line): LineState[] {
 	if (!line.complete) return ['unread'];
 	const isUnsure = doubtsIn(line).length > 0;
-	return [...(isUnsure ? ['unsure' as const] : []), ...(line.edited ? ['corrected' as const] : [])];
+	return [
+		...(isUnsure ? ['unsure' as const] : []),
+		...(line.edited ? ['corrected' as const] : []),
+		...(isSeen(line) && line.text.trim() !== '' ? ['checked' as const] : []),
+	];
 }
 
-/** The state that a person is told first. */
-export const stateOf = (line: Line): LineState | null => statesOf(line)[0] ?? null;
+/** The state that a person is told first. That a line is right as it is needs no telling. */
+export const stateOf = (line: Line): Exclude<LineState, 'checked'> | null =>
+	statesOf(line).find((state) => state !== 'checked') ?? null;
 
 export const isIn = (line: Line, state: LineState): boolean => statesOf(line).includes(state);
 

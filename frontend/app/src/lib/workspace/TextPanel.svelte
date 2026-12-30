@@ -2,9 +2,6 @@
 	// What was read on the open page, beside it: its blocks in reading order with their lines, as a tree, or running text;
 	// and the way through it, from one find of a search or one doubt of the model's to the next. What is pointed at here
 	// is lit on the page, and the other way round, through the view's `focus`.
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
-	import { pagePath } from '#lib/addresses.ts';
 	import { onMount, tick, untrack } from 'svelte';
 	import { Button } from '@ui-kit/core/button';
 	import * as Empty from '@ui-kit/core/empty';
@@ -37,7 +34,6 @@
 	import type { Volume } from '#lib/library/library.svelte.ts';
 	import { hasPlaces } from '#lib/transcriptions/content.ts';
 	import type { Line, LineGroup, Rect } from '#lib/types.ts';
-	import { replace as replacing } from '#lib/search/replace.svelte.ts';
 	import { Along } from '#lib/ui/along.ts';
 	import { beginAtTop } from '#lib/ui/from-top.svelte.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
@@ -250,13 +246,6 @@
 		const others = edits.reach(page, how);
 		return tip(others > 0 ? amountOf('replace.reach', others) : undefined);
 	};
-
-	function replace(): void {
-		view.edit(null);
-		const from = { path: pagePath(page), page: page.id };
-		replacing.begin(sought, volume, from, look.only);
-		void goto(resolve('/search'));
-	}
 
 	let list = $state<HTMLElement>();
 	/** What is drawn over in the text can be tagged, and stays so while the person writes what their own tag is called. */
@@ -669,7 +658,7 @@
 				<Empty.Content>
 					<SimilarWords bind:query={view.query} finds={false}>
 						<Button variant="secondary" size="sm" onclick={() => view.showAll()}
-							>{t('text.all')}</Button
+							>{t('filter.clear')}</Button
 						>
 					</SimilarWords>
 				</Empty.Content>
@@ -742,17 +731,7 @@
 				bind:query={view.query}
 				finds
 				class="bg-card border-border sticky bottom-0 z-10 border-t"
-			>
-				{#if !view.isWritten}
-					<Button
-						variant="secondary"
-						size="sm"
-						{...tip(t('replace.open.how'))}
-						onclick={replace}
-						data-action="replace-open">{t('replace.open')}</Button
-					>
-				{/if}
-			</SimilarWords>
+			/>
 		{/if}
 	</div>
 {/snippet}

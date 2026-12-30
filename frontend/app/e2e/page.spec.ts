@@ -532,18 +532,17 @@ test('what can be done with a word that was searched for stands below its lines,
 }) => {
 	await openExample(page, 2);
 	const search = page.getByRole('searchbox', { name: 'Search the page' });
-	const replace = page.locator('[data-action=replace-open]');
-	await search.fill('en');
-	await expect(replace).toBeInViewport({ ratio: 1 });
+	const below = page.locator('[data-action=similar]');
+	await search.fill('en | sven');
+	await expect(below).toBeInViewport({ ratio: 1 });
 	// The find that one goes to is not behind that row.
 	for (let i = 0; i < 20; i++) await page.keyboard.press('Enter');
 	const line = await chosenLine(page).boundingBox();
-	const button = await replace.boundingBox();
+	const button = await below.boundingBox();
 	expect(line!.y + line!.height).toBeLessThanOrEqual(button!.y);
 
 	await search.fill('zebra');
-	await expect(replace).toHaveCount(0);
-	const similar = await page.locator('[data-action=similar]').boundingBox();
-	const all = await page.getByRole('button', { name: 'Show all the text' }).boundingBox();
+	const similar = await below.boundingBox();
+	const all = await page.getByRole('button', { name: 'Show all', exact: true }).boundingBox();
 	expect(similar!.y).toBe(all!.y);
 });

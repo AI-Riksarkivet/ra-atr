@@ -18,7 +18,12 @@
 		wide?: boolean;
 	} = $props();
 
-	const TONES = { unsure: 'warning', corrected: 'accent', unread: 'destructive' } as const;
+	const TONES = {
+		unsure: 'warning',
+		corrected: 'accent',
+		checked: 'success',
+		unread: 'destructive',
+	} as const;
 	const choices = $derived(
 		states.map(({ state, count }) => ({ value: state, name: t(`text.only.${state}`), count })),
 	);

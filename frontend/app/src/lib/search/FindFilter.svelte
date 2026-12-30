@@ -1,79 +1,98 @@
 <script lang="ts">
-	// What is searched: one volume or all of them, regions of some kinds, lines that ask for a look or name somebody.
-	import { Button } from '@ui-kit/core/button';
-	import { Select } from '@ui-kit/core/select';
-	import { X } from '@lucide/svelte';
+	// What is searched: some volumes or all, of some years, regions of some kinds, lines that ask for a look or name somebody.
+	import type { Snippet } from 'svelte';
+	import { amountOf } from '#lib/amounts.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { library, titleOf } from '#lib/library/library.svelte.ts';
-	import { opened } from '#lib/opened.ts';
-	import { tip } from '#lib/ui/tips/index.ts';
+	import { library } from '#lib/library/library.svelte.ts';
+	import FilterColumn from '#lib/ui/FilterColumn.svelte';
+	import { isOpen, RangeFilter, scaleFor, type Range } from '#lib/ui/range-filter/index.ts';
 	import KindMenu from '#lib/workspace/KindMenu.svelte';
 	import StateMenu from '#lib/workspace/StateMenu.svelte';
 	import TagMenu from '#lib/workspace/TagMenu.svelte';
+	import TextRanges from '#lib/workspace/TextRanges.svelte';
 	import { find } from './find.svelte.ts';
+	import { SOUGHT } from './searched.ts';
+	import WithinMenu from './WithinMenu.svelte';
+	import { eachYear } from './years.ts';
 
 	let {
-		one = false,
+		id,
+		one,
+		search,
 	}: {
+		id: string;
 		/** One volume at a time is chosen, and not all of them. */
-		one?: boolean;
+		one: boolean;
+		search: Snippet;
 	} = $props();
 
-	const ALL = 'all';
 	/** What a person looks for apart from the rest, by `classKey`. */
 	const USUAL = ['text', 'marginalia', 'table'];
-	const volumes = $derived(opened.latestFirst(library.volumes));
 	const states = $derived(
-		(['unsure', 'corrected'] as const).map((state) => ({
-			state,
-			count: find.tally?.states[state] ?? 0,
-		})),
+		SOUGHT.map((state) => ({ state, count: find.tally?.states[state] ?? 0 })),
 	);
-	const asked = $derived(find.asked - (one ? 1 : 0));
+	const spread = $derived({
+		certainty: find.tally?.certainty ?? [],
+		length: find.tally?.length ?? [],
+	});
+	const missing = $derived.by(() => {
+		if (spread.certainty.length > 0) return null;
+		return spread.length[0] === undefined ? 'unread' : 'notSent';
+	});
 
-	function clear(): void {
-		const kept = one ? find.within : null;
-		find.clearFilter();
-		find.within = kept;
-	}
+	const years = $derived(eachYear(library.volumes));
+	/** One year alone is no choice. */
+	const hasYears = $derived(new Set(years).size > 1 || !isOpen(find.years));
+	const said = ({ from, to }: Range): string => {
+		if (from === null && to === null) return t('filter.any');
+		if (to === null) return t('filter.years.from', { from: String(from) });
+		if (from === null) return t('filter.years.to', { to: String(to - 1) });
+		return from === to - 1 ? String(from) : `${from}–${to - 1}`;
+	};
 </script>
 
-<div class="flex min-w-0 items-center gap-1.5" data-find-filter>
-	<div class="max-w-56 min-w-0">
-		<Select
-			size="sm"
-			ariaLabel={t('search.all.within')}
-			value={find.within ?? ALL}
-			options={[
-				...(one ? [] : [{ value: ALL, label: t('search.all.everywhere') }]),
-				...volumes.map((volume) => ({ value: volume.id, label: titleOf(volume) })),
-			]}
-			onValueChange={(to: string) => (find.within = to === ALL ? null : to)}
+<FilterColumn {id} {search} data-find-filter>
+	{#snippet menus()}
+		<WithinMenu {one} />
+		<KindMenu
+			label={t('search.all.only')}
+			found={find.tally?.kinds ?? new Map()}
+			always={USUAL}
+			bind:asked={() => find.only.kinds, (kinds) => (find.only = { ...find.only, kinds })}
+			wide
 		/>
-	</div>
-	<KindMenu
-		label={t('search.all.only')}
-		found={find.tally?.kinds ?? new Map()}
-		always={USUAL}
-		bind:asked={() => find.only.kinds, (kinds) => (find.only = { ...find.only, kinds })}
-	/>
-	<StateMenu
-		{states}
-		bind:asked={() => find.only.states, (states) => (find.only = { ...find.only, states })}
-	/>
-	<TagMenu
-		found={find.tally?.tags ?? new Map()}
-		bind:asked={() => find.only.tags, (tags) => (find.only = { ...find.only, tags })}
-	/>
-	{#if asked > 0}
-		<Button
-			variant="ghost"
-			size="icon-sm"
-			class="shrink-0"
-			aria-label={t('filter.clear')}
-			{...tip(t('filter.clear'))}
-			data-action="filter-clear"
-			onclick={clear}><X /></Button
-		>
+		<StateMenu
+			{states}
+			bind:asked={() => find.only.states, (states) => (find.only = { ...find.only, states })}
+			wide
+		/>
+		<TagMenu
+			found={find.tally?.tags ?? new Map()}
+			bind:asked={() => find.only.tags, (tags) => (find.only = { ...find.only, tags })}
+			wide
+		/>
+	{/snippet}
+	{#if hasYears && !one}
+		<RangeFilter
+			label={t('filter.years')}
+			about={t('filter.years.about')}
+			values={years}
+			scale={scaleFor(years, find.years, { first: Math.min(...years) })}
+			range={find.years}
+			onRangeChange={(asked) => (find.years = asked)}
+			say={said}
+			sayEnd={(end) => t(end === 'from' ? 'filter.lower' : 'filter.upper')}
+			sayCount={(n, range) => `${said(range)}: ${amountOf('volumes.count', n)}`}
+			sayAt={String}
+		/>
 	{/if}
-</div>
+	<TextRanges
+		of="line"
+		{missing}
+		{spread}
+		bind:ranges={
+			() => find.only, ({ certainty, length }) => (find.only = { ...find.only, certainty, length })
+		}
+		tall
+	/>
+</FilterColumn>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Line, LineGroup } from '#lib/types.ts';
-import { countOf, firstLines, isNarrow, partOf } from './searched.ts';
+import { countOf, EVERYTHING, firstLines, isNarrow, partOf, type Sought } from './searched.ts';
 
 const line = (id: number, more: Partial<Line> = {}): Line =>
 	({
@@ -26,12 +26,8 @@ const page = {
 	],
 	groups: [group('a', 'Text', [1, 2]), group('b', 'Table', [3, 4])],
 };
-const left = (
-	kinds: string[],
-	states: ('unsure' | 'corrected')[],
-	tags: string[] = [],
-): unknown => {
-	const { groups, lines } = partOf(page, { kinds, states, tags });
+const left = (kinds: string[], states: Sought[], tags: string[] = []): unknown => {
+	const { groups, lines } = partOf(page, { ...EVERYTHING, kinds, states, tags });
 	return [groups.map(({ id, lineIds }) => [id, ...lineIds]), lines.map(({ id }) => id)];
 };
 
@@ -60,8 +56,23 @@ describe('what a filter leaves of a page', () => {
 		expect(left([], ['corrected'], ['person'])).toEqual([[], []]);
 	});
 
+	it('is only what a person has seen to, corrected or not', () => {
+		const right = {
+			...page,
+			lines: page.lines.map((l) => (l.id === 1 ? { ...l, checked: true as const } : l)),
+		};
+		const { lines } = partOf(right, { ...EVERYTHING, states: ['checked'] });
+		expect(lines.map(({ id }) => id)).toEqual([1, 3]);
+	});
+
+	it('is only the lines that the model was as sure of as is asked', () => {
+		const only = { ...EVERYTHING, certainty: { from: 50, to: null } };
+		expect(isNarrow(only)).toBe(true);
+		expect(partOf(page, only).lines.map(({ id }) => id)).toEqual([1, 3, 4]);
+	});
+
 	it('is shown by its first lines, with the tags marked that are asked for', () => {
-		const only = { kinds: [], states: [], tags: ['person'] };
+		const only = { ...EVERYTHING, tags: ['person'] };
 		expect(isNarrow(only)).toBe(true);
 		const [first, ...more] = firstLines(partOf(page, only), only, 3);
 		expect(more).toEqual([]);
@@ -72,16 +83,14 @@ describe('what a filter leaves of a page', () => {
 			text: 'rad 2',
 			ranges: [[0, 5]],
 		});
-		expect(firstLines(page, { kinds: [], states: [], tags: [] }, 2).map(({ id }) => id)).toEqual([
-			1, 2,
-		]);
+		expect(firstLines(page, EVERYTHING, 2).map(({ id }) => id)).toEqual([1, 2]);
 	});
 });
 
 it('counts what can be asked for', () => {
 	const { kinds, states, tags } = countOf(page);
 	expect([...kinds.values()]).toEqual([1, 1]);
-	expect(states).toEqual({ unsure: 1, corrected: 1 });
+	expect(states).toEqual({ unsure: 1, corrected: 1, checked: 1 });
 	expect([...tags]).toEqual([
 		['person', 1],
 		['place', 1],

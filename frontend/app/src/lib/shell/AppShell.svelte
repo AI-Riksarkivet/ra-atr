@@ -74,13 +74,9 @@
 			{#if opened.volume}<SaveState volume={opened.volume} />{/if}
 			<!-- Below them are the buttons that read and export a volume, which a tip would cover. -->
 			<div class="ml-auto flex shrink-0 items-center gap-1" data-tip-side="left">
-				{#if library.volumes.length > 0}
-					<Button
-						variant="outline"
-						href={resolve('/search')}
-						aria-current={at('/search')}
-						aria-label={t('search.all')}
-					>
+				{#if library.volumes.length > 0 && !at('/search')}
+					<!-- On the search page its field stands right below. -->
+					<Button variant="outline" href={resolve('/search')} aria-label={t('search.all')}>
 						<Search data-icon="inline-start" /><span class="max-xl:hidden">{t('search.all')}</span
 						><span class="max-md:hidden xl:hidden">{t('nav.search')}</span>
 					</Button>

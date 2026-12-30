@@ -1,20 +1,27 @@
 import type { Page } from '@playwright/test';
 import { expect, lines, openExample, openFiles, scan, test, turn } from './fixtures.ts';
 
+const searchAll = (page: Page) => page.getByRole('searchbox', { name: 'Search in all volumes' });
 const gallerySearch = (page: Page) => page.getByRole('searchbox', { name: 'Page number or word' });
 const replaceWindow = (page: Page) => page.getByRole('region', { name: /^Replace in / });
 const back = (page: Page) => page.locator('[data-action=replace-leave]');
+/** Out of replacing, and to where the person was before. */
+async function leave(page: Page): Promise<void> {
+	await back(page).click();
+	await page.goBack();
+}
 const field = (page: Page) => replaceWindow(page).getByRole('textbox', { name: /^Replace in / });
 const places = (page: Page) => page.locator('[data-replace-place]');
 const chosen = (page: Page) => page.locator('[data-replace-place="chosen"]');
 const status = (page: Page) => replaceWindow(page).locator('[data-replace-status]');
 
-/** Search in the examples' gallery, and have what was found replaced. */
+/** From the examples' gallery to the search page, and have what is found there replaced. */
 async function open(page: Page, query: string): Promise<void> {
 	await page.goto('/viewer?volume=examples');
 	await expect(page.getByRole('article')).toHaveCount(8);
-	await gallerySearch(page).fill(query);
-	await page.getByRole('button', { name: 'Replace…' }).click();
+	await page.getByRole('link', { name: 'Search in all volumes' }).click();
+	await searchAll(page).fill(query);
+	await page.locator('[data-action=replace-open]').click();
 	await expect(replaceWindow(page)).toBeVisible();
 }
 
@@ -40,7 +47,7 @@ test('a word is replaced in the whole volume, and one Undo takes all of it back'
 	await expect(notice).toBeVisible();
 	// The keyboard is where the next word is typed.
 	await expect(field(page)).toBeFocused();
-	await back(page).click();
+	await leave(page);
 
 	await gallerySearch(page).fill('kopparen');
 	await expect(page.getByRole('article')).toHaveCount(2);
@@ -64,7 +71,7 @@ test('only the chosen places are replaced, and none chosen is said', async ({ pa
 	await expect(status(page)).toContainText('1 of 7 places selected');
 	await window.getByRole('button', { name: 'Replace 1 selected' }).click();
 	await expect(page.getByText('Replaced in 1 place on 1 page')).toBeVisible();
-	await back(page).click();
+	await leave(page);
 	await gallerySearch(page).fill('koppar');
 	await expect(page.getByRole('article')).toHaveCount(1);
 });
@@ -85,19 +92,17 @@ test('a word that is cut over two lines is left alone, and its page can be opene
 	await expect(page.getByRole('searchbox', { name: 'Search the page' })).toHaveValue('Carling');
 });
 
-test('from an open page it goes for the volume too, and so does the Undo there', async ({
-	page,
-}) => {
+test('it goes for the whole volume, and so does the Undo on one of its pages', async ({ page }) => {
 	await openExample(page, '2-left');
-	await page.getByRole('searchbox', { name: 'Search the page' }).fill('Johansson');
-	await page.getByRole('button', { name: 'Replace…' }).click();
+	await page.getByRole('link', { name: 'Search in all volumes' }).click();
+	await searchAll(page).fill('Johansson');
+	await page.locator('[data-action=replace-open]').click();
 	await field(page).fill('Jonsson');
 	await replaceWindow(page)
 		.getByRole('button', { name: /^Replace \d selected$/ })
 		.click();
 	await expect(page.getByText(/^Replaced in \d places on 2 pages$/)).toBeVisible();
-	await back(page).click();
-	await page.getByRole('searchbox', { name: 'Search the page' }).fill('');
+	await leave(page);
 	const first = lines(page).filter({ hasText: 'den Tobias' });
 	await expect(first).toContainText('den Tobias Jonsson i huset');
 	await first.click();
@@ -135,7 +140,7 @@ test('a page that was corrected in a second window keeps the new word there', as
 	await other.keyboard.press('End');
 	await other.keyboard.type(' zeppelinare');
 	await other.keyboard.press('Enter');
-	await back(page).click();
+	await leave(page);
 	await gallerySearch(page).fill('zeppelinare');
 	await expect(page.getByRole('article')).toHaveCount(1);
 	await page.locator('[data-gallery] [data-action=undo]').click();
@@ -154,30 +159,16 @@ test('it goes by the filter that the word was searched with, which can be change
 	await page.getByRole('menuitemradio', { name: 'Marginal note' }).click();
 	const kind = 'marginalia';
 	await open(page, 'den');
+	await expect(places(page)).not.toHaveCount(0);
 	const all = await places(page).count();
 	await back(page).click();
 
-	await page.locator('[data-gallery] [data-action=filter]').click();
 	await turn(page, 'kinds', kind);
-	await page.getByRole('button', { name: 'Replace…' }).click();
+	await page.locator('[data-action=replace-open]').click();
 	await expect(page.locator('[data-find-filter] [data-many=kinds]')).toHaveText(/Marginal note/);
 	await expect.poll(() => places(page).count()).toBeLessThan(all);
 	await turn(page, 'kinds', kind);
 	await expect(places(page)).toHaveCount(all);
-});
-
-test('on a page it takes only the lines that the filter shows, until that is let go', async ({
-	page,
-}) => {
-	await openExample(page, 4);
-	await page.getByRole('searchbox', { name: 'Search the page' }).fill('och');
-	await page.locator('[data-action=filter]').click();
-	await turn(page, 'states', 'unsure');
-	await page.locator('[data-action=replace-open]').first().click();
-	await expect(page.locator('[data-find-filter] [data-many=states]')).toHaveText(/Unsure/);
-	const some = await places(page).count();
-	await turn(page, 'states', 'unsure');
-	await expect.poll(() => places(page).count()).toBeGreaterThan(some);
 });
 
 test('Enter replaces, and Undo there takes it back', async ({ page }) => {
@@ -194,11 +185,7 @@ test('Enter replaces, and Undo there takes it back', async ({ page }) => {
 test('each place shows the word in the handwriting, and its page when that is asked for', async ({
 	page,
 }) => {
-	await openExample(page, '2-right');
-	await page.getByRole('searchbox', { name: 'Search the page' }).fill('zink');
-	await page.locator('[data-action=replace-open]').first().click();
-	// It begins on the page that the person came from.
-	await expect(page.getByRole('region', { name: 'Page 2 right' })).toBeInViewport();
+	await open(page, 'zink');
 	const last = places(page).last();
 	await expect(last).toBeInViewport();
 	await expect(last.locator('[data-replace-crop=here] img')).toBeVisible();
@@ -243,18 +230,6 @@ test('on the search page a word is replaced in one volume, which clearing the fi
 	await back(page).click();
 	await expect(replaceWindow(page)).toBeHidden();
 	await expect(page.locator('[data-found-page]')).not.toHaveCount(0);
-});
-
-test('the places begin at the page that the person came from, however many stand above', async ({
-	page,
-}) => {
-	await openExample(page, '5-left');
-	await page.getByRole('searchbox', { name: 'Search the page' }).fill('och');
-	await page.locator('[data-action=replace-open]').first().click();
-	const its = page.getByRole('region', { name: 'Page 5 left' });
-	await expect(its.getByRole('checkbox').first()).toBeInViewport();
-	await expect(its.locator('[data-replace-crop=here]').first()).toBeVisible();
-	await expect(its.getByRole('checkbox').first()).toBeInViewport();
 });
 
 test('Replace that is pressed before the volumes are there begins as soon as they are', async ({
@@ -351,10 +326,10 @@ test('replacing ends with its volume, and does not begin by itself in the next',
 		.getByRole('button', { name: /^Remove/ })
 		.click();
 	await page.getByRole('link', { name: 'Search' }).click();
-	const within = page.locator('[data-find-filter]').getByLabel('Where to search');
-	await expect(within).toContainText('All volumes');
+	const within = page.locator('[data-many=volumes]');
+	await expect(within).toContainText('all');
 	await within.click();
-	await page.getByRole('option', { name: /letter-1882/ }).click();
+	await page.locator('[data-choices]').getByText('letter-1882').click();
 	await expect(within).toContainText('letter-1882');
 	await expect(replaceWindow(page)).toBeHidden();
 });

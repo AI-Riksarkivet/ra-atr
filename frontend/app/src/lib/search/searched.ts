@@ -1,5 +1,6 @@
 /** What a filter leaves of a page for the search through all volumes, and how much there is to ask for. */
 import {
+	certaintyOf,
 	classKey,
 	foundLines,
 	taggedIn,
@@ -9,22 +10,28 @@ import {
 	type Range,
 } from '@ra-atr/document';
 import type { ImageDocument, Line } from '#lib/types.ts';
-import { doubtsIn, isIn, isOfKind } from '#lib/workspace/text-filter.ts';
+import {
+	ALL_TEXT,
+	askedFor,
+	doubtsIn,
+	isIn,
+	isOfKind,
+	lengthOf,
+	passes,
+	type TextFilter,
+} from '#lib/workspace/text-filter.ts';
 
 export type Part = Pick<ImageDocument, 'lines' | 'groups'>;
 
-/** What of the pages is searched. */
-export interface Only {
-	/** Regions of these kinds (`classKey`); of every kind, where none is named. */
-	readonly kinds: readonly string[];
-	/** Lines in one of these states; in any, where none is named. */
-	readonly states: readonly Sought[];
+/** What of the pages is searched: as the text of one page is filtered, and by its tags. */
+export interface Only extends TextFilter {
 	/** Lines with words that are tagged as one of these; tagged or not, where none is named. */
 	readonly tags: readonly string[];
 }
 
 /** What a line can be asked for by: one that is not read says nothing that could be found. */
-export type Sought = 'unsure' | 'corrected';
+export const SOUGHT = ['unsure', 'corrected', 'checked'] as const;
+export type Sought = (typeof SOUGHT)[number];
 
 /** How much there is of each in what is searched, whatever is asked for. */
 export interface Tally {
@@ -32,13 +39,15 @@ export interface Tally {
 	readonly states: Readonly<Record<Sought, number>>;
 	/** Of each kind of tag the words that have it. */
 	readonly tags: ReadonlyMap<string, number>;
+	/** Of each line how sure the model was, where that is known, and how long it is. */
+	readonly certainty: readonly number[];
+	readonly length: readonly number[];
 }
 
-export const EVERYTHING: Only = { kinds: [], states: [], tags: [] };
+export const EVERYTHING: Only = { ...ALL_TEXT, tags: [] };
 
 /** Something of the pages is asked for, and not all that stands on them. */
-export const isNarrow = ({ kinds, states, tags }: Only): boolean =>
-	kinds.length + states.length + tags.length > 0;
+export const isNarrow = (only: Only): boolean => askedFor(only) + only.tags.length > 0;
 
 /** The regions and lines of a page that are asked for. */
 export function partOf(page: Part, only: Only): Part {
@@ -46,7 +55,7 @@ export function partOf(page: Part, only: Only): Part {
 	const ofKind = new Set(groups.flatMap(({ lineIds }) => lineIds));
 	const isAsked = (line: Part['lines'][number]): boolean =>
 		ofKind.has(line.id) &&
-		(only.states.length === 0 || only.states.some((state) => isIn(line, state))) &&
+		passes(line, only) &&
 		(only.tags.length === 0 || !!line.tags?.some(({ kind }) => only.tags.includes(kind)));
 	const lines = page.lines.filter(isAsked);
 	const left = new Set(lines.map(({ id }) => id));
@@ -63,13 +72,19 @@ export function countOf({ groups, lines }: Part): Tally {
 		const kind = classKey(blockClass);
 		if (lineIds.length > 0) kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
 	}
-	const states = { unsure: 0, corrected: 0 };
+	const states = { unsure: 0, corrected: 0, checked: 0 };
 	const tags = new Map<string, number>();
+	const certainty: number[] = [];
+	const length: number[] = [];
 	for (const line of lines) {
-		for (const state of ['unsure', 'corrected'] as const) if (isIn(line, state)) states[state]++;
+		for (const state of SOUGHT) if (isIn(line, state)) states[state]++;
+		const sure = certaintyOf(line);
+		if (sure !== null) certainty.push(sure);
+		const long = lengthOf(line);
+		if (long !== null) length.push(long);
 		for (const { kind } of line.tags ?? []) tags.set(kind, (tags.get(kind) ?? 0) + 1);
 	}
-	return { kinds, states, tags };
+	return { kinds, states, tags, certainty, length };
 }
 
 /** What in a line is asked for: the words with such a tag, those that the model doubted, or all that a person changed. */

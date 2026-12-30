@@ -22,9 +22,10 @@
 		const counts = {
 			unsure: inState('unsure'),
 			corrected: inState('corrected'),
+			checked: inState('checked'),
 			unread: underWay ? 0 : inState('unread'),
 		};
-		return (['unsure', 'corrected', 'unread'] as const)
+		return (['unsure', 'corrected', 'checked', 'unread'] as const)
 			.map((state) => ({ state, count: counts[state] }))
 			.filter(
 				({ state, count }) => count > 0 || state !== 'unread' || look.only.states.includes(state),

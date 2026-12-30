@@ -85,8 +85,8 @@ page then has a green check mark beside its number, and the gallery says **Check
 
 ## The same mistake on many pages
 
-If the model has misread a name again and again, you can correct it everywhere at once. Search for it, and press
-**Replace…**. You see every place before it is changed: [Replace a word in the whole
+If the model has misread a name again and again, you can correct it everywhere at once. Press **Search in
+all volumes** at the top, type the name, and press **Replace**. You see every place before it is changed: [Replace a word in the whole
 volume](volumes.md#replace-a-word-in-the-whole-volume).
 
 ## What the percentages say

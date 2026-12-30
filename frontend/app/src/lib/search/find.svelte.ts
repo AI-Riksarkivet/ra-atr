@@ -18,6 +18,8 @@ import { library, titleOf, type Volume } from '#lib/library/library.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import type { Row } from '../../worker-meaning.ts';
 import { aboutIt, merged, type Alike } from './by-meaning.ts';
+import { isOpen, OPEN, type Range } from '#lib/ui/range-filter/range.ts';
+import { askedFor } from '#lib/workspace/text-filter.ts';
 import { meaning } from './meaning.svelte.ts';
 import {
 	countOf,
@@ -27,11 +29,13 @@ import {
 	isNarrow,
 	partOf,
 	passageOn,
+	SOUGHT,
 	type Only,
 	type Part,
 	type Tally,
 } from './searched.ts';
 import { inTurns } from './turns.ts';
+import { isFrom } from './years.ts';
 
 /** A page that fits, and what of it. */
 export interface FoundPage {
@@ -110,15 +114,17 @@ function tallyOf(page: ImageDocument): Tally {
 /** Adds up what the pages have. */
 class Sum implements Tally {
 	readonly kinds = new Map<string, number>();
-	readonly states = { unsure: 0, corrected: 0 };
-
+	readonly states = { unsure: 0, corrected: 0, checked: 0 };
 	readonly tags = new Map<string, number>();
+	readonly certainty: number[] = [];
+	readonly length: number[] = [];
 
-	add({ kinds, states, tags }: Tally): void {
+	add({ kinds, states, tags, certainty, length }: Tally): void {
 		for (const [kind, n] of kinds) this.kinds.set(kind, (this.kinds.get(kind) ?? 0) + n);
 		for (const [kind, n] of tags) this.tags.set(kind, (this.tags.get(kind) ?? 0) + n);
-		this.states.unsure += states.unsure;
-		this.states.corrected += states.corrected;
+		for (const state of SOUGHT) this.states[state] += states[state];
+		for (const sure of certainty) this.certainty.push(sure);
+		for (const long of length) this.length.push(long);
 	}
 }
 
@@ -149,7 +155,9 @@ export function amountFound({ query, pages, volumes }: Found): string {
 class Find {
 	/** It stays while the person looks at what was found, and comes back. */
 	query = $state('');
-	#within = $state<string | null>(null);
+	#volumes = $state.raw<readonly string[]>([]);
+	/** Volumes from these years. */
+	years = $state.raw<Range>(OPEN);
 	/** What of the pages alone is searched. */
 	only = $state.raw<Only>(EVERYTHING);
 	/** Of what is searched; null until it is counted. */
@@ -162,30 +170,42 @@ class Find {
 	isLong = $state(false);
 	#last = 0;
 
-	/** The volume that alone is searched; null for all of them, also once it has been closed. */
+	/** The volumes that alone are searched, by their ids; none is named: all of them, also once those have been closed. */
+	get volumes(): readonly string[] {
+		return this.#volumes.filter((id) => library.volume(id));
+	}
+	set volumes(ids: readonly string[]) {
+		this.#volumes = ids;
+	}
+
+	/** The one volume that alone is searched; null where there are several, or all. */
 	get within(): string | null {
-		return library.volume(this.#within ?? '')?.id ?? null;
+		const [first = null, second] = this.volumes;
+		return second === undefined ? first : null;
 	}
 	set within(id: string | null) {
-		this.#within = id;
+		this.#volumes = id === null ? [] : [id];
 	}
 
 	/** How many things the filter asks for. */
 	get asked(): number {
-		const { kinds, states, tags } = this.only;
-		return kinds.length + states.length + tags.length + (this.within === null ? 0 : 1);
+		const { volumes, years, only } = this;
+		return volumes.length + (isOpen(years) ? 0 : 1) + askedFor(only) + only.tags.length;
 	}
 
 	/** Search everything again. */
 	clearFilter(): void {
 		this.only = EVERYTHING;
-		this.within = null;
+		this.volumes = [];
+		this.years = OPEN;
 	}
 
 	/** The volumes that are searched. */
-	get #among(): readonly Volume[] {
-		const chosen = library.volume(this.within ?? '');
-		return chosen ? [chosen] : library.volumes;
+	get among(): readonly Volume[] {
+		const { volumes, years } = this;
+		return library.volumes.filter(
+			(volume) => (volumes.length === 0 || volumes.includes(volume.id)) && isFrom(volume, years),
+		);
 	}
 
 	/** Says after each piece of work whether the one that began it is still wanted, once the window had its turn. */
@@ -203,7 +223,7 @@ class Find {
 		const { only } = this;
 		const goesOn = this.#turns();
 		const sum = new Sum();
-		for (const { pages } of this.#among)
+		for (const { pages } of this.among)
 			for (const page of pages) {
 				if (page.lines.length > 0) {
 					readied(page, only);
@@ -216,9 +236,9 @@ class Find {
 
 	/** Looks for what is typed. A search that is under way gives way to it. */
 	async look(): Promise<void> {
-		void meaning.makeReady(this.#among.flatMap(({ pages }) => pages));
+		void meaning.makeReady(this.among.flatMap(({ pages }) => pages));
 		const query = this.query.trim();
-		if (query === '' && !isNarrow(this.only)) {
+		if (query === '' && this.asked === 0) {
 			this.found = null;
 			this.isLong = false;
 			return this.prepare();
@@ -257,7 +277,7 @@ class Find {
 		const { only } = this;
 		const sum = new Sum();
 		const searched: { page: ImageDocument; volume: Volume; part: Part }[] = [];
-		const among = this.#among;
+		const among = this.among;
 		for (const volume of among)
 			for (const page of volume.pages) {
 				if (page.lines.length === 0) continue;

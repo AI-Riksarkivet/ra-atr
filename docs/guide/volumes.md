@@ -60,9 +60,9 @@ Everything that you set counts together: **Tags: Person** and **from 10 lines** 
 A model often makes the same mistake again and again, in a name for example. You do not have to correct each place by
 itself:
 
-1. Type the word into the search above the pages, as the model wrote it: `Johanson`.
-2. Press **Replace…** beside the search. The search page opens with every place of the word. Each
-   shows the word **in the handwriting**, with a blue frame round it, and the line that was read below.
+1. Press **Search in all volumes** at the top of the window, and type the word as the model wrote it: `Johanson`.
+2. Press **Replace** at the right. Now you see every place of the word in one volume, which you can change under **Volumes**.
+   Each place shows the word **in the handwriting**, with a blue frame round it, and the line that was read below.
 3. Write in the field on the left what is to stand there: `Johansson`. Each selected line now shows the old word struck
    out, and the new one in blue beside it.
 4. Look through the places. Press one to take its tick away, where the word is right as it is. If you are in doubt, press
@@ -75,7 +75,7 @@ itself:
 Every place is shown before anything is changed. Only the lines with a tick will be
 ///
 
-**Undo**, in the notice, on the left or above the pages, takes all of it back at once, on every page. So does ++ctrl+z++.
+**Undo**, in the notice or on the left, takes all of it back at once, on every page. So does ++ctrl+z++.
 
 ![The same places after the word was replaced: only the places without a tick are left. A notice says "Replaced in 3 places on 2 pages", with the button "Undo"](../images/replace-done.webp){ width="1080" height="680" loading=lazy }
 /// caption
@@ -108,14 +108,8 @@ ra-atr says so. Undo on that page then goes back step by step. A page that you h
 keeps the new word as well, and there you have to correct it by hand. As with every change, the way back is there until
 you close ra-atr or load it anew.
 
-**Replace…** goes by your filter. If you have narrowed the text down to marginal notes, or to unsure lines, only the
-places there are listed. You see it beside the search field, and can change it there. Some filters are only above the
-pages or on a page, such as how long a line is. Then there is a tick at **Only where the filter that you came with shows
-it**: take it away to see every place.
-
-On an open page, **Replace…** stands below the lines that were found. It goes for the whole volume, and begins at that
-page. On the search page itself, press **Replace** beside the search. It goes for one volume at a time, which you choose beside
-the search field.
+**The filter counts here too.** Set **Search in** to **Marginal note**, or **Status** to **Unsure**, and only the places
+there are listed.
 
 ## Search in all volumes
 
@@ -130,22 +124,27 @@ At the left the pages that were found, with the lines that fit. At the right the
 Click on a page in the list, or go through them with ++arrow-down++ and ++arrow-up++, to see it at the right. **Open the
 page** leads to it, with its whole text and all tools; so does a double click.
 
-The buttons beside the field narrow down what is searched. Each opens a list in which you can tick several. At first
-everything is searched, and the button says **all**:
+The column on the left narrows down what is searched, as [in the gallery](#show-only-some-of-the-pages). The buttons open
+lists in which you can tick several. At first everything is searched, and they say **all**:
 
-| Button | What you can choose | An example |
+| In the column | What you can choose | An example |
 | --- | --- | --- |
-| **All volumes** | One of your volumes | You know that it is in the court book of 1874 |
+| **Volumes** | One or more of your volumes | You know that it is in one of the two court books |
 | **Search in** | **Text**, **Table**, **Marginal note**, or another kind of region. The number says how many there are; a kind that you have none of is dimmed | You look for a sum, and it stands in a table |
 | **Status** | **Unsure**: lines with words that the model was unsure of | You want to check how a name was read wherever it is in doubt |
 | | **Corrected**: lines that you have changed | You look for something that you wrote yourself |
+| | **Checked**: lines that you have corrected or marked as right | You want to quote only what somebody has looked at |
 | **Tags** | **Person**, **Place**, **Date**, or a tag of your own: lines in which words are [tagged](tags.md) so | You look for *Berg* as a surname, not as a hill |
+| **Years** | The years that the archive or library gives for a volume. It is there once your volumes are from different years. A volume without a year is left out when you choose some | You look for somebody who lived around 1720 |
+| **Confidence per line** | How sure the model was of a line | You want only what is safely read, or only what is not |
+| **Length per line** | How many characters a line has | You look for headings, which are short |
 
 You need not type anything: with **Table** alone you get every page that has a table, and with **Person** every page on
 which somebody is tagged, with the names marked. Several kinds of region, or several kinds of tag, widen the search; a kind
 of region together with a tag narrows it.
 
-The cross after them, **Show all**, takes all of it back.
+The cross beside **Filter**, **Show all**, takes all of it back. **Filter** itself closes the column when you want more room
+for the pages: what you have set still counts, and the number on the button says how much that is.
 
 - **The page that fits best comes first.** One that has all your words comes before one that has a single one, and a rare
   word counts for more than one that is on every page.

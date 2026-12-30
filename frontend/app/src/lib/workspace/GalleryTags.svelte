@@ -93,7 +93,7 @@
 		>
 	{:else}
 		<Button
-			variant={left.size > 0 ? 'outline' : 'default'}
+			variant="outline"
 			size="sm"
 			disabled={todo.length === 0 || lookedFor.chosen.length === 0 || tagRun.now !== null}
 			{...tip(how)}

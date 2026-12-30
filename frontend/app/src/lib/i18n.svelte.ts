@@ -464,6 +464,8 @@ const translations = {
 	'volumes.partly.one': { en: '{n} in part', sv: '{n} delvis' },
 	'volumes.partly.many': { en: '{n} in part', sv: '{n} delvis' },
 	'volumes.all': { en: 'Show all {n}', sv: 'Visa alla {n}' },
+	'volumes.none.read.one': { en: 'not read', sv: 'inte läst' },
+	'volumes.none.read.many': { en: 'not read', sv: 'inte lästa' },
 	'volumes.all.read.one': { en: 'read', sv: 'läst' },
 	'volumes.all.read.many': { en: 'all read', sv: 'alla lästa' },
 	'volumes.yours': { en: 'Your volumes', sv: 'Dina volymer' },
@@ -1965,6 +1967,13 @@ const translations = {
 	'filter.any': { en: 'all', sv: 'alla' },
 	'filter.lower': { en: 'lower limit', sv: 'nedre gräns' },
 	'filter.upper': { en: 'upper limit', sv: 'övre gräns' },
+	'filter.years': { en: 'Years', sv: 'År' },
+	'filter.years.about': {
+		en: 'The years that the archive or library gives for a volume. A volume without a year is left out once you choose some.',
+		sv: 'Åren som arkivet eller biblioteket anger för en volym. En volym utan årtal lämnas utanför så snart du väljer några.',
+	},
+	'filter.years.from': { en: 'from {from}', sv: 'från {from}' },
+	'filter.years.to': { en: 'to {to}', sv: 'till {to}' },
 	'filter.line.certainty': { en: 'Confidence per line', sv: 'Konfidens per rad' },
 	'filter.line.certainty.about': {
 		en: 'How sure the model was of the words in a line, on average. That is its own opinion, not a measured error rate.',
@@ -2041,6 +2050,7 @@ const translations = {
 		en: 'Only lines that you have corrected',
 		sv: 'Bara rader som du har rättat',
 	},
+	'text.only.checked': { en: 'Checked', sv: 'Granskat' },
 	'text.only.unread': { en: 'Not read', sv: 'Inte läst' },
 	'text.only.unread.what': {
 		en: 'Only lines that were found but not read',
@@ -2050,7 +2060,6 @@ const translations = {
 		en: 'Nothing on this page matches the filter',
 		sv: 'Inget på sidan stämmer med filtret',
 	},
-	'text.all': { en: 'Show all the text', sv: 'Visa all text' },
 	'regions.one': { en: '{n} region', sv: '{n} region' },
 	'regions.many': { en: '{n} regions', sv: '{n} regioner' },
 	'lines.one': { en: '{n} line', sv: '{n} rad' },
@@ -2373,13 +2382,13 @@ const translations = {
 		sv: 'Inget i dina volymer matchar filtret',
 	},
 	'search.all.how': {
-		en: 'The pages that fit best come first. Old spellings and misread letters are allowed for: Växjö finds Wexiö. In quotation marks, "kvarn" finds only that. The choices above work without a word too: Search in Table shows every table.',
-		sv: 'Sidorna som passar bäst kommer först. Gammal stavning och fellästa bokstäver räknas in: Växjö hittar Wexiö. Inom citattecken hittar "kvarn" bara det. Valen ovanför fungerar även utan ord: Sök i Tabell visar alla tabeller.',
+		en: 'The pages that fit best come first. Old spellings and misread letters are allowed for: Växjö finds Wexiö. In quotation marks, "kvarn" finds only that. The filter works without a word too: Search in Table shows every table.',
+		sv: 'Sidorna som passar bäst kommer först. Gammal stavning och fellästa bokstäver räknas in: Växjö hittar Wexiö. Inom citattecken hittar "kvarn" bara det. Filtret fungerar även utan ord: Sök i Tabell visar alla tabeller.',
 	},
 	'search.all.page': { en: 'The page that was found', sv: 'Sidan som hittades' },
 	'search.all.open': { en: 'Open the page', sv: 'Öppna sidan' },
 	'search.all.looking': { en: 'Searching…', sv: 'Söker…' },
-	'search.all.within': { en: 'Where to search', sv: 'Var du söker' },
+	'search.all.within': { en: 'Volumes', sv: 'Volymer' },
 	'search.all.only': { en: 'Search in', sv: 'Sök i' },
 	'search.all.everywhere': { en: 'All volumes', sv: 'Alla volymer' },
 	'search.all.found': { en: '{pages} in {volumes}', sv: '{pages} i {volumes}' },
@@ -2454,7 +2463,6 @@ const translations = {
 
 	// A word replaced in the whole volume
 	replace: { en: 'Replace', sv: 'Ersätt' },
-	'replace.open': { en: 'Replace…', sv: 'Ersätt…' },
 	'replace.open.how': {
 		en: 'Put another word in place of what the search has found, in the whole volume. You see each place first.',
 		sv: 'Sätt ett annat ord där sökningen har hittat något, i hela volymen. Du ser varje ställe först.',
@@ -2468,8 +2476,6 @@ const translations = {
 		sv: 'Sök efter ordet som ska ersättas',
 	},
 	'replace.in': { en: 'Replace in {volume}', sv: 'Ersätt i {volume}' },
-	'replace.back.page': { en: 'Back to the page', sv: 'Tillbaka till sidan' },
-	'replace.back.volume': { en: 'Back to the pages', sv: 'Tillbaka till sidorna' },
 	'replace.show': { en: 'Show on page', sv: 'Visa på sidan' },
 	'replace.hide': { en: 'Hide the page', sv: 'Dölj sidan' },
 	'replace.pick.forms': { en: 'Select many at once', sv: 'Välj många på en gång' },
@@ -2482,10 +2488,6 @@ const translations = {
 	'replace.case.how': {
 		en: 'Search for Berg, and only Berg is listed, not berg or BERG',
 		sv: 'Sök efter Berg, så listas bara Berg, inte berg eller BERG',
-	},
-	'replace.filtered': {
-		en: 'Only where the filter that you came with shows it',
-		sv: 'Bara där filtret som du kom med visar det',
 	},
 	'replace.how': {
 		en: 'Only the marked letters are changed. Where a place has a capital letter and you searched without one, the new word gets it too.',

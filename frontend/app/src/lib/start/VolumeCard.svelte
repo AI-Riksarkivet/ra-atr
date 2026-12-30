@@ -85,7 +85,7 @@
 				class="ml-1"
 			/>
 			{read === 0
-				? t('page.status.unread')
+				? amountOf('volumes.none.read', all)
 				: isAll
 					? amountOf('volumes.all.read', all)
 					: amountOf('volumes.read', read)}

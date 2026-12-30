@@ -761,10 +761,11 @@ def gallery_search(camera: Camera) -> None:
 @shot()
 def replace(camera: Camera) -> None:
     """A word replaced in a volume: before, with every place it stands in, and after."""
-    camera.gallery()
+    camera.open("/search", "[data-search-all]")
+    camera.settle(2000)
     camera.search("zink")
     camera.settle(2000)
-    camera.page.get_by_role("button", name="Replace…").click()
+    camera.click("[data-action=replace-open]")
     camera.page.locator("[data-replace-by]").fill("zinc")
     camera.page.locator("[data-replace-crop=here]").first.wait_for()
     camera.settle(2000)

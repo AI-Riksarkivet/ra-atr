@@ -1,9 +1,6 @@
 <script lang="ts">
 	// A volume's pages side by side: what was read on each, which are left, and where a word was found. Pages picked
 	// here are read or exported together.
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
-	import { volumePath } from '#lib/addresses.ts';
 	import { flushSync, tick, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { Button } from '@ui-kit/core/button';
@@ -19,7 +16,6 @@
 	import { edits } from '#lib/library/edits.svelte.ts';
 	import { scanName, titleOf, type Volume } from '#lib/library/library.svelte.ts';
 	import { opened } from '#lib/opened.ts';
-	import { replace as replacing } from '#lib/search/replace.svelte.ts';
 	import { byScan, tellShape, usualShape } from '#lib/scans/pages.ts';
 	import { scans } from '#lib/scans/scans.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
@@ -46,7 +42,6 @@
 	import ScanTile from './ScanTile.svelte';
 	import SimilarWords from './SimilarWords.svelte';
 	import SortMenu from './SortMenu.svelte';
-	import { ALL_TEXT } from './text-filter.ts';
 	import TurnBack from './TurnBack.svelte';
 
 	let { volume }: { volume: Volume } = $props();
@@ -144,23 +139,6 @@
 	/** A word that was replaced on several pages is taken back here as well, and replaced again. */
 	const back = $derived(edits.togetherIn(volume.id, 'undo'));
 	const forth = $derived(edits.togetherIn(volume.id, 'redo'));
-
-	/** On the pages that the filter leaves, and there in regions of the kinds that it names. */
-	function replace(): void {
-		if (!finds) return;
-		const isNarrowed =
-			gallery.show.length > 0 ||
-			gallery.tags.length > 0 ||
-			Object.values(gallery.ranges).some((range) => !isOpen(range));
-		replacing.begin(
-			wanted,
-			volume,
-			{ path: volumePath(volume.id), page: null },
-			{ ...ALL_TEXT, kinds: gallery.kinds },
-			isNarrowed ? new Set(pages.map(({ id }) => id)) : null,
-		);
-		void goto(resolve('/search'));
-	}
 
 	/**
 	 * Those that the ranges let through, whatever is asked of `but`. Unless a range is set, what it is about is not worked
@@ -425,17 +403,6 @@
 		>{t('filter.clear')}</Button
 	>
 {/snippet}
-{#snippet replaceButton(width: string)}
-	<Button
-		variant="secondary"
-		size="sm"
-		class={width}
-		aria-disabled={!finds}
-		{...tip(t(finds ? 'replace.open.how' : 'replace.open.none'))}
-		onclick={replace}
-		data-action="replace-open">{t('replace.open')}</Button
-	>
-{/snippet}
 {#snippet field(width: string)}
 	<SearchInput
 		bind:ref={searchField}
@@ -453,9 +420,6 @@
 		{#if look.galleryFilter}
 			<GalleryFilter id={filterId} {gallery} {states} {kinds} {tags} {missing} {spread} {whole}>
 				{#snippet search()}{@render field('w-full')}{/snippet}
-				{#snippet found()}
-					{#if finds}{@render replaceButton('w-full')}{/if}
-				{/snippet}
 			</GalleryFilter>
 		{/if}
 		<div class="relative flex min-w-0 flex-1 flex-col">
@@ -465,7 +429,6 @@
 				aria-label={t('gallery.tools')}
 			>
 				{#if !look.galleryFilter}{@render field('')}{/if}
-				{#if !look.galleryFilter}{@render replaceButton('')}{/if}
 				<FilterButton
 					bind:open={look.galleryFilter}
 					controls={filterId}
@@ -582,7 +545,7 @@
 					<!-- The page that a person comes back from is brought into view as its tile is made: by then, the others must
 				have their size. All rows are equally high: one whose tiles are not made yet has the height that it will have. -->
 					<ul
-						class={['mx-auto grid gap-3 p-3', chosen.length > 0 && 'pb-16']}
+						class={['grid gap-3 p-3', chosen.length > 0 && 'pb-16']}
 						style:grid-template-columns="repeat({layout.columns}, minmax(0, 1fr))"
 						style:grid-auto-rows="{layout.height}px"
 						style:max-width="{layout.width}px"

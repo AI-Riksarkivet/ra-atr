@@ -2,12 +2,10 @@
 	// A word that is replaced in a volume: every place of it, as it stands on the page and in the text, and the page itself
 	// where the person asks for it. Only what is selected is changed.
 	import { tick, untrack } from 'svelte';
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
-	import { ArrowLeft } from '@lucide/svelte';
 	import { wordsWithin } from '@ra-atr/document';
 	import { Button } from '@ui-kit/core/button';
 	import { Checkbox } from '@ui-kit/core/checkbox';
+	import * as Empty from '@ui-kit/core/empty';
 	import { Input } from '@ui-kit/core/input';
 	import { amountOf, listOf } from '#lib/amounts.ts';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
@@ -72,15 +70,11 @@
 					query,
 				),
 	);
-	const rest = $derived(replace.rest?.volume === volume.id ? replace.rest : null);
-	const asked = $derived.by(() => {
-		const { kinds, states, tags } = find.only;
-		const by = rest && replace.isRestKept ? rest : null;
-		return placesWithin(found, { ...(by?.only ?? ALL_TEXT), kinds, states, tags }).filter(
-			(place) =>
-				(by?.pages?.has(place.page.id) ?? true) && (!replace.isCaseKept || hasCaseOf(place, query)),
-		);
-	});
+	const asked = $derived(
+		placesWithin(found, { ...ALL_TEXT, ...find.only }).filter(
+			(place) => !replace.isCaseKept || hasCaseOf(place, query),
+		),
+	);
 	const places = $derived(asked.slice(0, MOST));
 
 	const of = $derived(JSON.stringify([volume.id, query]));
@@ -102,17 +96,10 @@
 			.filter(({ n }) => n > 0),
 	);
 
-	/** It begins on the page that the person came from. */
-	const first = $derived(
-		Math.max(
-			0,
-			places.findIndex(({ page }) => page.id === replace.from?.page),
-		),
-	);
 	/** It begins anew with another word or filter: a common word after another would be drawn all at once. */
 	let drawn = $derived.by(() => {
-		void [of, find.only, rest, replace.isRestKept, replace.isCaseKept];
-		return untrack(() => first) + AT_ONCE;
+		void [of, find.only, replace.isCaseKept];
+		return AT_ONCE;
 	});
 	$effect(() => {
 		if (drawn >= places.length) return;
@@ -122,7 +109,7 @@
 	const byPage = $derived([...Map.groupBy(places.slice(0, drawn), ({ page }) => page)]);
 	const near = new Near('div');
 
-	const shown = $derived(places.find(({ key }) => key === replace.shown) ?? places[first]);
+	const shown = $derived(places.find(({ key }) => key === replace.shown) ?? places[0]);
 	const beside = $derived.by((): FoundPage | null => {
 		if (!shown) return null;
 		const { page, source, group, line, range, text } = shown;
@@ -153,21 +140,6 @@
 	}
 
 	let list = $state<HTMLElement>();
-	$effect(() => {
-		const from = untrack(() => places[first]?.page.id);
-		if (untrack(() => first) === 0) return;
-		// What stands above it gets its height only as it is drawn: so more than once.
-		let left = 4;
-		let frame = requestAnimationFrame(function go() {
-			const section = [...(list?.children ?? [])].find(
-				(each) => (each as HTMLElement).dataset.scan === from,
-			);
-			if (section) bringIntoView(section, 'start');
-			if (--left > 0) frame = requestAnimationFrame(go);
-		});
-		return () => cancelAnimationFrame(frame);
-	});
-
 	let field = $state<HTMLElement | null>(null);
 	$effect(() => {
 		// The word that is to be replaced comes first.
@@ -229,19 +201,7 @@
 		if ((key === 'undo' || key === 'redo') && turn(key)) e.preventDefault();
 	}
 
-	function leave(): void {
-		const { from } = replace;
-		replace.close();
-		if (from) void goto(resolve(from.path));
-	}
-
 	const count = (n: number): string => n.toLocaleString(getLocale());
-
-	/** Where one goes on from here: to what it was asked for from. */
-	const backTo = $derived.by(() => {
-		if (!replace.from) return 'close';
-		return replace.from.page ? 'replace.back.page' : 'replace.back.volume';
-	});
 </script>
 
 <svelte:window {onkeydown} />
@@ -302,11 +262,6 @@
 				data-replace-case
 			/>{t('replace.case')}
 		</label>
-		{#if rest}
-			<label class="inline-flex cursor-pointer items-center gap-1.5 self-start text-xs">
-				<Checkbox bind:checked={replace.isRestKept} data-replace-filtered />{t('replace.filtered')}
-			</label>
-		{/if}
 		{#if open.length > 0}
 			<div role="group" aria-label={t('replace.pick.forms')} class="flex flex-wrap gap-1">
 				{@render box(open, t('replace.all'), 'all')}
@@ -359,9 +314,9 @@
 			{/if}
 		</p>
 		<div class="flex flex-col-reverse gap-2">
-			<Button variant="secondary" onclick={leave} data-action="replace-leave">
-				{#if replace.from}<ArrowLeft data-icon="inline-start" />{/if}{t(backTo)}
-			</Button>
+			<Button variant="secondary" onclick={() => replace.close()} data-action="replace-leave"
+				>{t('close')}</Button
+			>
 			<Button disabled={chosen.length === 0 || !by} onclick={make} data-action="replace"
 				>{chosen.length === 0 ? t('replace') : amountOf('replace.do', chosen.length)}</Button
 			>
@@ -376,9 +331,11 @@
 	aria-label={t('replace.pick')}
 >
 	{#if places.length === 0}
-		<p class="text-muted-foreground p-3 text-sm">
-			{t(query === '' ? 'replace.open.none' : 'replace.none')}
-		</p>
+		<Empty.Root class="h-full">
+			<Empty.Header>
+				<Empty.Title>{t(query === '' ? 'replace.open.none' : 'replace.none')}</Empty.Title>
+			</Empty.Header>
+		</Empty.Root>
 	{/if}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div bind:this={list} onkeydown={step} data-replace-list>

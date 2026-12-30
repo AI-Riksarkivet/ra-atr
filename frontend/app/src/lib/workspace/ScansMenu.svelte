@@ -4,7 +4,7 @@
 	import { Button } from '@ui-kit/core/button';
 	import * as Popover from '@ui-kit/core/popover';
 	import { Spinner } from '@ui-kit/core/spinner';
-	import { SquareSplitHorizontal } from '@lucide/svelte';
+	import { ChevronDown, SquareSplitHorizontal } from '@lucide/svelte';
 	import { amountOf } from '#lib/amounts.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { library, type Volume } from '#lib/library/library.svelte.ts';
@@ -50,6 +50,7 @@
 				{:else}
 					<SquareSplitHorizontal data-icon="inline-start" /><span class="truncate">{done}</span>
 				{/if}
+				<ChevronDown class="text-muted-foreground -mx-0.5" />
 			</Button>
 		{/snippet}
 	</Popover.Trigger>

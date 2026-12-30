@@ -5,7 +5,7 @@ import { expect, lines, openExample, openFiles, openMany, scan, test, turn } fro
 const field = (page: Page) => page.getByRole('searchbox', { name: 'Search in all volumes' });
 const found = (page: Page) => page.locator('[data-found-page]');
 const beside = (page: Page) => page.getByRole('region', { name: 'The page that was found' });
-const amount = (page: Page) => page.getByRole('search').getByRole('status');
+const amount = (page: Page) => page.locator('[data-said]');
 
 test('a search through all volumes leads to the page that fits best, and back to what was found', async ({
 	page,
@@ -91,7 +91,7 @@ test('the filter alone lists the pages, as with the people that are tagged on th
 	await field(page).fill('Johansson');
 	await expect(found(page)).toHaveCount(0);
 	await field(page).fill('');
-	await page.getByRole('button', { name: 'Show all', exact: true }).click();
+	await page.locator('[data-action=filter-clear]').click();
 	await expect(amount(page)).toBeEmpty();
 });
 
@@ -100,8 +100,8 @@ test('one volume alone can be searched', async ({ page }) => {
 	await page.goto('/search');
 	await field(page).fill('Johansson');
 	await expect(found(page)).not.toHaveCount(0);
-	await page.getByRole('combobox', { name: 'Where to search' }).click();
-	await page.getByRole('option', { name: 'royal-letter.jpg' }).click();
+	await page.locator('[data-many=volumes]').click();
+	await page.locator('[data-choices]').getByText('royal-letter.jpg').click();
 	await expect(found(page)).toHaveCount(0);
 });
 
@@ -115,7 +115,7 @@ test('a filter searches only what it asks for', async ({ page }) => {
 	await turn(page, 'states', 'unsure');
 	await expect(states).toHaveText(/Status: Unsure/);
 	await expect(amount(page)).toHaveText(/^Nothing/);
-	await page.getByRole('button', { name: 'Show all', exact: true }).click();
+	await page.locator('[data-action=filter-clear]').click();
 	await expect(found(page)).toHaveCount(2);
 	await expect(states).toHaveText(/Status: all/);
 });
@@ -222,4 +222,40 @@ test('the words are searched where the model cannot be had, and it can be tried 
 	await expect(byMeaning(page)).toHaveAttribute('aria-description', /\d pages are ready/);
 	await field(page).fill('blacksmith');
 	await expect(found(page)).toHaveCount(1);
+});
+
+test('several volumes are searched at once, and the filter has the place that it has in the gallery', async ({
+	page,
+}) => {
+	await openFiles(page, scan('royal-letter'));
+	await page.goto('/search');
+	await field(page).fill('Johansson');
+	await expect(found(page)).not.toHaveCount(0);
+	const many = await found(page).count();
+	const volumes = page.locator('[data-many=volumes]');
+	await volumes.click();
+	await page.locator('[data-choices]').getByText('royal-letter.jpg').click();
+	await expect(found(page)).toHaveCount(0);
+	await page.locator('[data-choices]').getByText('Examples', { exact: true }).click();
+	await page.keyboard.press('Escape');
+	await expect(found(page)).toHaveCount(many);
+	const filter = page.locator('[data-action=filter]');
+	await expect(filter).toHaveText(/Filter\s*2/);
+
+	// Shut, it holds, and the field is in the bar.
+	await filter.click();
+	await expect(volumes).toHaveCount(0);
+	await expect(field(page)).toHaveValue('Johansson');
+	await page.locator('[data-action=filter-clear]').click();
+	await expect(filter).toHaveText('Filter');
+	await page.reload();
+	await expect(filter).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('only lines that the model was unsure enough of are searched', async ({ page }) => {
+	await page.goto('/search');
+	await page.getByRole('slider', { name: 'Confidence per line: upper limit' }).focus();
+	for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
+	await expect(page.getByText('under 80 %')).toBeVisible();
+	await expect(found(page)).not.toHaveCount(0);
 });

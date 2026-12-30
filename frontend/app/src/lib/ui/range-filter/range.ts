@@ -38,12 +38,21 @@ function roundStep(least: number): number {
 	return [1, 2, 5].map((n) => n * power).find((step) => step >= least) ?? 10 * power;
 }
 
-/** An axis from 0 in at most `most` round steps, on which every value and the range's ends lie. */
-export function scaleFor(values: readonly number[], range: Range, most = 24): Scale {
+/** An axis from 0, or from a round number at `first`, in at most `most` round steps: every value and the range's ends lie on it. */
+export function scaleFor(
+	values: readonly number[],
+	range: Range,
+	{ first = 0, most = 24 }: { first?: number; most?: number } = {},
+): Scale {
 	const furthest = values.reduce(
 		(a, b) => Math.max(a, b),
 		Math.max(range.from ?? 0, range.to ?? 0),
 	);
-	const step = roundStep((furthest + 1) / most);
-	return { from: 0, to: Math.floor(furthest / step + 1) * step, step };
+	const least = Math.min(first, range.from ?? first);
+	const step = roundStep((furthest - least + 1) / most);
+	return {
+		from: Math.floor(least / step) * step,
+		to: Math.floor(furthest / step + 1) * step,
+		step,
+	};
 }
