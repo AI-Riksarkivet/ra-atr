@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
 import { hearNotes } from '#lib/log/note.fixtures.ts';
 import { volumeActions } from '#lib/shell/volume-actions.svelte.ts';
+import { zip } from '#lib/library/zip.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import { comparing } from '#lib/workspace/comparing.svelte.ts';
 import { fileOf, METS, pageXml } from './fixtures.ts';
@@ -93,6 +94,28 @@ describe('one transcription', () => {
 		said.length = 0;
 		expect(await importFiles(given('a.txt'), page)).toEqual({ volume, page });
 		expect(notices()).toEqual([['Page 2 has this text already', undefined]]);
+	});
+});
+
+describe('transcriptions in a ZIP', () => {
+	const zipOf = async (...names: string[]) => {
+		const entries = names.map((name) => ({
+			name,
+			data: new Blob([`text ${name}`]),
+			shrinks: true,
+		}));
+		return { files: [new File([await zip(entries)], 'text.zip')] };
+	};
+
+	it('go to their pages as those in a folder do', async () => {
+		expect(await importFiles(await zipOf('R1_00001.txt', 'R1_00003.txt'))).toMatchObject({
+			volume,
+		});
+		expect(written()).toEqual(['R1/1: text R1_00001.txt', 'R1/3: text R1_00003.txt']);
+	});
+
+	it('are missed where there are none', async () => {
+		await expect(importFiles(await zipOf('1.jpg'))).rejects.toMatchObject({ why: 'nothing' });
 	});
 });
 

@@ -1,6 +1,6 @@
 # Open Pages
 
-Pages come into ra-atr in six ways:
+Pages come into ra-atr in seven ways:
 
 - **From your computer.** Drop pictures, a PDF or a folder anywhere in the app. On the start page you can also choose them
   with a button, or paste a copied picture. JPEG, PNG, WebP, TIFF and PDF can be opened.
@@ -9,7 +9,9 @@ Pages come into ra-atr in six ways:
   pressing anything first.
 - **From another library.** The same field takes the address of a volume's IIIF manifest
   ([below](#a-volume-from-another-library)).
-- **With their transcriptions.** If the folder also holds the text of its pages, they open with it
+- **A ZIP file.** It opens as the folder would that it holds, so you need not unpack it. See
+  [below](#a-zip-file) what to do when one does not open.
+- **With their transcriptions.** If the folder or the ZIP file also holds the text of its pages, they open with it
   ([Import a transcription](import.md)).
 - **A saved volume.** A file that ends with `.ra-atr` opens as the volume that it was
   ([Take a volume along](volumes.md#take-a-volume-along)).
@@ -120,6 +122,18 @@ volume, with all their pages one after the other.
   opened.
 - Some rare kinds of TIFF cannot be shown, such as those with colours in Lab or with JPEGs of the oldest kind. Their page
   says so. Save them as JPEG or PNG.
+
+## A ZIP file
+
+Programs such as Transkribus give you a whole volume as one ZIP file. Drop it on the window, or choose it with **Choose
+files**. Its pictures become a volume, and [the transcriptions](import.md) in it go to their pages. The volume is called as
+the folder in the ZIP file is, or as the ZIP file itself.
+
+- Pictures, PDFs, transcriptions and saved volumes in it are opened. A notice tells of files of another kind. A ZIP file
+  inside another one is not opened: unpack the outer one first.
+- If it is locked with a password, or packed in a rare way, ra-atr says so. Unpack it on your computer then, and open the
+  folder.
+- Damaged files in it are named, and the others open.
 
 ## Openings, covers, empty pages and pages on their side
 

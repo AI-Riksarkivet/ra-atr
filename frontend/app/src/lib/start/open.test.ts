@@ -93,6 +93,7 @@ vi.mock('#lib/ui/drop-zone/index.ts', () => import('#lib/ui/drop-zone/files.ts')
 const { chooseMissing, goToExamples, openFiles, whyFailed } = await import('./open.ts');
 const { VolumeFileError } = await import('#lib/library/volume-file.ts');
 const { PagesError } = await import('#lib/paged-files/index.ts');
+const { zip } = await import('#lib/library/zip.ts');
 const { ImportError } = await import('#lib/transcriptions/import.ts');
 
 const given = (...names: string[]): SortedOut => ({
@@ -199,6 +200,58 @@ describe('opening', () => {
 		await openFiles({ ...given('hemligt.pdf', '1.jpg'), folder: 'Arkiv' });
 		expect(warned).toEqual([expect.stringMatching(/^hemligt\.pdf is locked with a password/)]);
 		expect(made()).toEqual([[['1.jpg'], 'Arkiv']]);
+	});
+});
+
+describe('a ZIP', () => {
+	const zipOf = async (name: string, ...paths: string[]) =>
+		new File([await zip(paths.map((name) => ({ name, data: new Blob(['a']) })))], name);
+
+	it('opens as the folder that it holds, with its transcriptions', async () => {
+		const file = await zipOf('export.zip', '7/Brev/1.jpg', '7/Brev/2.jpg', '7/Brev/page/1.xml');
+		await openFiles({ files: [file], refused: [] });
+		expect(made()).toEqual([[['1.jpg', '2.jpg'], 'Brev']]);
+		const [found, [{ files, paths }]] = imports.importWith.mock.calls[0];
+		expect(found.texts).toEqual(['1.xml']);
+		expect(files?.map(({ file }) => paths?.get(file))).toEqual([
+			'export.zip/7/Brev/1.jpg',
+			'export.zip/7/Brev/2.jpg',
+		]);
+	});
+
+	it('is a volume of its own beside other files', async () => {
+		const zips = [await zipOf('A.zip', '1.jpg'), await zipOf('B.zip', '1.jpg', 'notes.docx')];
+		await openFiles({ files: [...given('1.jpg').files, ...zips], refused: [] });
+		expect(made()).toEqual([
+			[['1.jpg'], undefined],
+			[['1.jpg'], 'A'],
+			[['1.jpg'], 'B'],
+		]);
+		expect(warned).toEqual([expect.stringMatching(/^notes\.docx was left out/)]);
+	});
+
+	it('of transcriptions alone brings them to the pages that are here', async () => {
+		imports.importFiles.mockResolvedValue({ volume: saved('R1') as Volume });
+		await openFiles({ files: [await zipOf('text.zip', '1.xml', '2.xml')], refused: [] });
+		expect(imports.importFiles.mock.calls[0][0].files.map(({ name }) => name)).toEqual([
+			'1.xml',
+			'2.xml',
+		]);
+	});
+
+	it('says why it cannot be opened, and keeps nobody from what came with it', async () => {
+		const bad = new File(['none'], 'bad.zip');
+		await expect(openFiles({ files: [bad], refused: [] })).rejects.toMatchObject({
+			why: 'broken',
+			file: 'bad.zip',
+		});
+		await openFiles({ files: [bad, ...given('1.jpg').files], refused: [] });
+		expect(warned).toEqual([expect.stringMatching(/^bad\.zip could not be opened/)]);
+		expect(made()).toEqual([[['1.jpg'], undefined]]);
+		const empty = await zipOf('empty.zip', 'notes.docx');
+		await expect(openFiles({ files: [empty], refused: [] })).rejects.toMatchObject({
+			why: 'nothing',
+		});
 	});
 });
 

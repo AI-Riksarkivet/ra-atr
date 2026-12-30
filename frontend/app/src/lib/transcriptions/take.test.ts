@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { partsOf } from '@ra-atr/document';
 import { edits } from '#lib/library/edits.svelte.ts';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
+import { DiskFile } from '#lib/disk-file.ts';
 import { hearNotes } from '#lib/log/note.fixtures.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import { fileOf, jpeg, METS, pageXml } from './fixtures.ts';
@@ -73,6 +74,16 @@ describe('the texts in files', () => {
 		]);
 		expect(JSON.stringify(notes)).not.toMatch(/Kalle|Lisa/);
 	});
+});
+
+it('a file far too large for the text of a page is not read', async () => {
+	vi.spyOn(console, 'warn').mockImplementation(() => {});
+	const file = new DiskFile({ name: '1.txt', type: '', size: 2 ** 27 }, () => {
+		throw new Error('It was read.');
+	});
+	const read = vi.spyOn(file, 'arrayBuffer');
+	expect(await textsIn({ files: [file] })).toEqual({ texts: [], damaged: ['1.txt'] });
+	expect(read).not.toHaveBeenCalled();
 });
 
 it('the scans of a new volume are known by the folders of its files', () => {

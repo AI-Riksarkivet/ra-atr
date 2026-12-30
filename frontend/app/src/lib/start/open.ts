@@ -10,6 +10,7 @@ import { getLocale, t } from '#lib/i18n.svelte.ts';
 import { inLanes } from '#lib/lanes.ts';
 import { library, titleOf, type OpenedFile, type Volume } from '#lib/library/library.svelte.ts';
 import { VolumeFileError, VOLUME_FILE } from '#lib/library/volume-file.ts';
+import { unpackZips, ZIP_FILE } from '#lib/library/zip-files.ts';
 import { note } from '#lib/log/note.ts';
 import { opened } from '#lib/opened.ts';
 import { canBeShown, lookInto, PagesError } from '#lib/paged-files/index.ts';
@@ -30,8 +31,10 @@ const PICTURES =
 	'.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.tif,.tiff,.pdf,' +
 	'image/jpeg,image/png,image/webp,image/avif,image/tiff,application/pdf';
 
-/** What can be opened: those, volumes that were saved as files, and transcriptions. */
-export const OPENED = `${PICTURES},${VOLUME_FILE},${TEXT_FILES}`;
+/** What can be opened by itself: those, volumes that were saved as files, and transcriptions. */
+const SINGLE = `${PICTURES},${VOLUME_FILE},${TEXT_FILES}`;
+/** What can be opened: that, and ZIP files with it. */
+export const OPENED = `${SINGLE},${ZIP_FILE}`;
 
 /** To the page with that number, or the only one there is; else to all of them. */
 const goTo = (volume: Volume, page?: number): Promise<void> => {
@@ -61,16 +64,20 @@ export async function leadTo(
 
 /**
  * Open the files, each volume that was saved as the one that it was. Transcriptions go to their pages, of those that are
- * opened with them or else of those that are here. Leads to what was opened, and rejects where nothing could be.
+ * opened with them or else of those that are here. A ZIP is the folder that it holds. Leads to what was opened, and rejects
+ * where nothing could be.
  */
-export async function openFiles({
-	files,
-	folder,
-	paths,
-	refused,
-	links = [],
-}: SortedOut): Promise<void> {
+export async function openFiles(given: SortedOut): Promise<void> {
 	const isHere = staysHere();
+	const {
+		files,
+		paths,
+		refused,
+		links = [],
+		parts,
+		failures: left,
+	} = await unpackZips(given, SINGLE);
+	if (files.length === 0 && left.length > 0) throw left[0];
 	const [first] = refused;
 	if (first) toast.warning(amountOf('add.skipped', refused.length, { name: first.name }));
 	if (links.length > 0) toast.warning(amountOf('add.links', links.length, { name: links[0] }));
@@ -78,6 +85,7 @@ export async function openFiles({
 	const isText = (file: AnyFile) => acceptsFile(file, TEXT_FILES);
 	const texts = { files: files.filter(isText), paths };
 	if (texts.files.length === files.length) {
+		tellOf(left);
 		const { volume, page } = await importFiles(texts);
 		if (volume.id !== opened.volumeId && isHere()) await goTo(volume, page?.pageNumber);
 		return;
@@ -89,6 +97,7 @@ export async function openFiles({
 		const { why = 'failed' } = error as Partial<PagesError | VolumeFileError>;
 		note('warning', 'files.open', 'A file could not be opened', { facts: { outcome: why }, error });
 	};
+	for (const why of left) fail(why);
 	// Before the pictures are: a scan that has its text is left as it is, and not cut into pages by itself.
 	const found = await textsIn(texts);
 	const made: NewVolume[] = [];
@@ -104,14 +113,18 @@ export async function openFiles({
 	const inFiles = await lookIntoAll(others, fail);
 	const known = (await isAnyShown(inFiles)) ? inFiles : [];
 	if (known.length === 0) for (const { file } of inFiles) fail(new PagesError('noPicture', file));
-	for (const its of folder ? [known] : volumesOf(known))
-		if (its.length > 0) made.push({ volume: library.addFiles(its, folder), files: its, paths });
+	for (const { files, folder } of parts) {
+		const own = new Set(files);
+		const here = known.filter(({ file }) => own.has(file));
+		for (const its of folder ? [here] : volumesOf(here))
+			if (its.length > 0) made.push({ volume: library.addFiles(its, folder), files: its, paths });
+	}
 	const volumes = made.map(({ volume }) => volume);
 	if (volumes.length > 0)
 		note('info', 'files.open', 'Files were opened', {
 			facts: {
 				outcome: 'opened',
-				files: files.length - failures.length,
+				files: files.length + left.length - failures.length,
 				pages: volumes.reduce((sum, { pages }) => sum + pages.length, 0),
 			},
 			took: performance.now() - began,
@@ -124,10 +137,11 @@ export async function openFiles({
 
 /** Have a person choose the files that a volume is missing once more, and put them back in their places. */
 export async function chooseMissing(volume: Volume): Promise<void> {
-	const chosen = await askForFiles(PICTURES, t('add.filter'));
+	const chosen = await askForFiles(`${PICTURES},${ZIP_FILE}`, t('add.filter'));
 	if (!chosen) return;
-	const failures: unknown[] = [];
-	const files = await lookIntoAll(chosen.files, (why) => failures.push(why));
+	const { files: all, failures: left } = await unpackZips({ ...chosen, refused: [] }, PICTURES);
+	const failures: unknown[] = [...left];
+	const files = await lookIntoAll(all, (why) => failures.push(why));
 	tellOf(failures);
 	if (library.bringBack(volume, files) === 0) toast.warning(t('kept.left.none'));
 }

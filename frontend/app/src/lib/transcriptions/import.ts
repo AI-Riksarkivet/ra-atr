@@ -3,6 +3,7 @@ import { toast } from '@ui-kit/core/toast';
 import { amountOf, listOf, partOf } from '#lib/amounts.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { library, type OpenedFile, type Volume } from '#lib/library/library.svelte.ts';
+import { unpackZips } from '#lib/library/zip-files.ts';
 import { note } from '#lib/log/note.ts';
 import { opened } from '#lib/opened.ts';
 import { numberOf } from '#lib/scans/pages.ts';
@@ -16,6 +17,7 @@ import { matchTexts, type FoundText, type Match } from './match.ts';
 import {
 	scansIn,
 	takeTexts,
+	TEXT_FILES,
 	textsIn,
 	type Taken,
 	type TextsFound,
@@ -83,12 +85,15 @@ function placesFor(texts: readonly FoundText[], page?: ImageDocument): Places {
 
 /**
  * Import transcriptions to pages that are here already: a single one to the page that it is asked for, whatever its file
- * is called, and others to the volume that is meant, by their names. Gives that volume, and the page if it is only one;
- * rejects with an `ImportError` where none of them could be used.
+ * is called, and others to the volume that is meant, by their names. Those in a ZIP are as those in a folder. Gives that
+ * volume, and the page if it is only one; rejects with an `ImportError` where none of them could be used.
  */
-export async function importFiles(files: Files, page?: ImageDocument): Promise<Imported> {
+export async function importFiles(given: Files, page?: ImageDocument): Promise<Imported> {
+	const { failures, ...files } = await unpackZips({ ...given, refused: [] }, TEXT_FILES);
+	if (files.files.length === 0 && failures.length > 0) throw failures[0];
 	const { found, places, taken } = await whileOpening(called(files), async (say) => {
 		const found = await textsIn(files);
+		found.damaged.push(...failures.map(({ file }) => file));
 		const places = placesFor(found.texts, page);
 		return {
 			found,

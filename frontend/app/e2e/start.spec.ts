@@ -1,5 +1,6 @@
-import { copyFile } from 'node:fs/promises';
-import { expect, openExample, openFiles, pictureIsThere, scan, test } from './fixtures.ts';
+import { copyFile, readFile } from 'node:fs/promises';
+import { zip } from '../src/lib/library/zip.ts';
+import { expect, lines, openExample, openFiles, pictureIsThere, scan, test } from './fixtures.ts';
 
 test('a picture of one’s own is shown at once, and stands on the start page at the next visit', async ({
 	page,
@@ -76,6 +77,39 @@ test('several pictures are one volume, in the order of their names', async ({ pa
 	await expect(
 		page.getByRole('list', { name: 'The volume’s pages' }).getByRole('listitem'),
 	).toHaveText([/letter-1882/, /norwegian-letter/, /royal-letter/]);
+});
+
+test('a ZIP opens as the folder that it holds, each picture with its transcription', async ({
+	page,
+}) => {
+	const picture = new Blob([await readFile(scan('letter-1882'))]);
+	const text = (n: number) => new Blob([`The text of page ${n}`]);
+	const file = await zip([
+		{ name: '1234/Letters/mets.xml', data: new Blob(['<mets/>']), shrinks: true },
+		// As they are, and made smaller: a program may write either.
+		{ name: '1234/Letters/0001.jpg', data: picture },
+		{ name: '1234/Letters/0002.jpg', data: picture, shrinks: true },
+		{ name: '1234/Letters/page/0001.txt', data: text(1), shrinks: true },
+		{ name: '1234/Letters/page/0002.txt', data: text(2), shrinks: true },
+	]);
+	await page.goto('/');
+	const chooser = page.waitForEvent('filechooser');
+	await page.getByRole('button', { name: 'Choose files' }).click();
+	await (
+		await chooser
+	).setFiles({
+		name: 'export_job_1.zip',
+		mimeType: 'application/zip',
+		buffer: Buffer.from(await file.arrayBuffer()),
+	});
+	await page.waitForURL('**/viewer?*');
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('Letters');
+	const address = page.url();
+	for (const n of [1, 2]) {
+		await page.goto(`${address}&page=${n}`);
+		await expect(lines(page)).toHaveText([new RegExp(`The text of page ${n}`)]);
+		await pictureIsThere(page);
+	}
 });
 
 test('a file that is no picture is refused by its name, and nothing is opened', async ({

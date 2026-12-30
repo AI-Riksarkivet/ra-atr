@@ -204,13 +204,13 @@ const translations = {
 	'add.files.many': { en: '{n} files', sv: '{n} filer' },
 	'add.dropping': { en: 'Let go to open them', sv: 'Släpp för att öppna dem' },
 	'add.kinds': {
-		en: 'JPEG, PNG, TIFF or PDF, also with their transcriptions, or a saved volume. A copied picture can be pasted.',
-		sv: 'JPEG, PNG, TIFF eller PDF, även med transkriptioner, eller en sparad volym. En kopierad bild går att klistra in.',
+		en: 'JPEG, PNG, TIFF or PDF, also with their transcriptions or in a ZIP file, or a saved volume. A copied picture can be pasted.',
+		sv: 'JPEG, PNG, TIFF eller PDF, även med transkriptioner eller i en ZIP-fil, eller en sparad volym. En kopierad bild går att klistra in.',
 	},
 	'add.folder': { en: 'Choose a folder', sv: 'Välj en mapp' },
 	'add.filter': {
-		en: 'Pictures, PDFs, transcriptions and saved volumes',
-		sv: 'Bilder, PDF:er, transkriptioner och sparade volymer',
+		en: 'Pictures, PDFs, transcriptions, ZIP files and saved volumes',
+		sv: 'Bilder, PDF:er, transkriptioner, ZIP-filer och sparade volymer',
 	},
 	'add.failed': {
 		en: 'This could not be read: {why}',
@@ -247,6 +247,14 @@ const translations = {
 	'add.unreachable': {
 		en: 'To open {name}, a part of ra-atr has to be fetched first. Check the network and try again.',
 		sv: 'För att öppna {name} måste en del av ra-atr hämtas först. Kontrollera nätverket och försök igen.',
+	},
+	'add.packed': {
+		en: '{name} is packed in a way that cannot be opened here. Unpack it first, and open its folder.',
+		sv: '{name} är packad på ett sätt som inte går att öppna här. Packa upp den först och öppna mappen.',
+	},
+	'add.nothing': {
+		en: 'There is nothing in {name} that can be opened here.',
+		sv: 'Det finns inget i {name} som kan öppnas här.',
 	},
 	'add.empty': {
 		en: 'There are no pictures in {folder}.',
@@ -315,8 +323,8 @@ const translations = {
 	},
 	'import.dropping': { en: 'Let go to import them', sv: 'Släpp för att importera dem' },
 	'import.kinds': {
-		en: 'PAGE XML, ALTO or plain text. A file goes to the page whose picture has its name: 0012.xml to 0012.jpg.',
-		sv: 'PAGE XML, ALTO eller ren text. En fil hamnar på sidan vars bild har samma namn: 0012.xml på 0012.jpg.',
+		en: 'PAGE XML, ALTO or plain text, also in a ZIP file. A file goes to the page whose picture has its name: 0012.xml to 0012.jpg.',
+		sv: 'PAGE XML, ALTO eller ren text, även i en ZIP-fil. En fil hamnar på sidan vars bild har samma namn: 0012.xml på 0012.jpg.',
 	},
 	'import.filter': { en: 'Transcriptions', sv: 'Transkriptioner' },
 	'import.refused': {

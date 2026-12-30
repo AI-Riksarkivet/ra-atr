@@ -3,7 +3,7 @@
  * asked for, and what draws it is fetched with the first of its kind.
  */
 import type { Size } from '@ra-atr/document';
-import { asBlob, type AnyBlob, type AnyFile } from '#lib/disk-file.ts';
+import { asBlob, DamagedError, type AnyBlob, type AnyFile } from '#lib/disk-file.ts';
 import { jpegSize } from '#lib/library/jpeg-size.ts';
 import { sizeAtStart, sizeOf, smaller } from '#lib/library/pictures.ts';
 import { PagesError } from './error.ts';
@@ -43,7 +43,7 @@ const OPENERS: Readonly<Record<Kind, () => Promise<{ open: (file: AnyBlob) => Pr
 /** What is read of the file; it may have been moved since it was opened, or its disk is not there any more. */
 const readOf = <T>(file: AnyBlob, reading: Promise<T>): Promise<T> =>
 	reading.catch((cause: unknown) => {
-		throw new PagesError('gone', file, { cause });
+		throw new PagesError(cause instanceof DamagedError ? 'broken' : 'gone', file, { cause });
 	});
 
 const startOf = (file: AnyBlob, bytes: number): Promise<ArrayBuffer> =>

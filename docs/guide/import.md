@@ -4,9 +4,9 @@ The text of a page may exist already: made in another program such as Transkribu
 PAGE XML, ALTO or plain text. You can search, correct and export it like any other text, and compare it with what a model
 reads.
 
-- **Together with the pictures.** Open the folder that holds both. The pages open with their text, and nothing has to be
-  read. A folder that Transkribus has exported can be opened as it is, once it is unpacked.
-- **For a volume that is open.** Drop the files or their folder on the window, or choose **Import transcriptions** in the
+- **Together with the pictures.** Open the folder or the ZIP file that holds both. The pages open with their text, and
+  nothing has to be read. The ZIP file that Transkribus exports can be opened as it is.
+- **For a volume that is open.** Drop the files, their folder or a ZIP file on the window, or choose **Import transcriptions** in the
   menu beside the volume's name.
 - **For one page.** Choose **Import a transcription** beside a page that is not read, or below the
   [list of its texts](compare.md#all-texts-of-a-page). The file may have any name then.

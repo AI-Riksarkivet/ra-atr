@@ -17,6 +17,9 @@ import type { FoundText, Match, ScanFile, ScanText } from './match.ts';
 /** The files that can hold the text of a page, as for a file input. */
 export const TEXT_FILES = TRANSCRIPTIONS.join(',');
 
+/** No page has so much text, in bytes. A ZIP can hold such a file in a thousandth of that. */
+const LARGEST = 2 ** 26;
+
 const folderOf = (path = ''): string => path.replace(/[\\/]?[^\\/]*$/, '');
 
 /** What there is in files. */
@@ -36,6 +39,7 @@ export async function textsIn({
 	let error: unknown;
 	await inLanes(files, async (file, i) => {
 		try {
+			if (file.size > LARGEST) throw new Error('It is too large to be the text of a page.');
 			const pages = readTranscription(new Uint8Array(await file.arrayBuffer()));
 			const from = { file: file.name, folder: folderOf(paths?.get(file)) };
 			texts[i] = pages

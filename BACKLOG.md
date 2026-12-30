@@ -16,7 +16,7 @@ RA-443.
 
 ## Status
 
-As of 30 December 2026.
+As of 31 December 2026.
 
 **Being done:** nothing. What comes first stands under [Next](#next).
 
@@ -24,6 +24,8 @@ As of 30 December 2026.
 
 - A person can write a page's text without a model (RA-183): a frame that is drawn on the page is read, or is left empty to
   be written in line by line.
+- A ZIP file, such as Transkribus exports, opens as the folder would that it holds, pictures with their transcriptions
+  (RA-155). Nothing of it is unpacked before it is asked for.
 - Empty pages are marked, and left out when a volume is read, as covers are (RA-226). Two in three are found; of 31,202
   written pages two were taken for empty, each with a faint date and nothing else.
 - Typing in the gallery of a long volume stays quick after all of it was scrolled past, since only the pages near the view
@@ -268,7 +270,6 @@ None of these has been begun.
 |---|---|---|---|
 | RA-421 | A single letter on parchment is not taken for a cover | The app looks at every scan first, and leaves covers and film cards out when a volume is read. A charter on a black ground looks like one to it, so it has to be read by hand | Charters of Riksarkivet's are looked at as pages, and covers and cards are found as well as before |
 | RA-180 | Say what the pictures of a folder are, in a file beside them | Whoever has scans often has a list of them, with titles, dates and reference codes. It stays outside the app today, and so do these words in every file that is exported | A CSV or JSON file in the folder gives each picture its title, date and reference code. The app shows them, and writes them into ALTO, PAGE XML and TEI |
-| RA-155 | Open a volume from Transkribus without unpacking it | What comes from there as a ZIP file has to be unpacked first | A ZIP file opens as the folder would that it holds, pictures with their transcriptions |
 | RA-156 | See where on the page a line of an imported text stands | Plain text has no places, so its lines lead nowhere on the page | Its lines get the places of those that they are like, where a model has read the page. Not tried: giving the text to the page reader, which then looks at the place of each word as if it wrote it. That would need no reading before, and would serve texts from servers that tell no places, too |
 | RA-109 | See the text that the archive already has for a page, and search in it | Riksarkivet has transcribed some of its volumes. ra-atr does not show that, and people read such pages once more | A volume with transcriptions in the archive opens with them, marked as the archive's |
 | RA-146 | Find a volume of the archive by its title | One has to know its reference code, and to look that up elsewhere | Words in the start page's field for the archive find volumes in its catalogue, those with pictures first, without a search server of our own |

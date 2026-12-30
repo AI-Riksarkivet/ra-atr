@@ -72,6 +72,9 @@ export class DiskFile {
 	}
 }
 
+/** It is there, and what is in it is not what it says of itself. */
+export class DamagedError extends Error {}
+
 /** A file that a person gives to the app. */
 export type AnyFile = File | DiskFile;
 /** A file from wherever the app has it. Its parts are read in the same way. */

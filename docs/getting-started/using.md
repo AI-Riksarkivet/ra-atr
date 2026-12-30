@@ -34,7 +34,7 @@ A page that has been read. This is page 2 of the examples that come with the app
 
 | You want to | Go to |
 |---|---|
-| open pictures, a PDF, a folder or a volume from Riksarkivet | [Open Pages](../guide/open.md) |
+| open pictures, a PDF, a folder, a ZIP file or a volume from Riksarkivet | [Open Pages](../guide/open.md) |
 | choose the model that fits your pages | [Choose What Reads](../guide/models.md) |
 | read a page, a part of one, or all of them | [Read](../guide/read.md) |
 | find a word, or see where a line stands on the page | [See and Search](../guide/look.md) |

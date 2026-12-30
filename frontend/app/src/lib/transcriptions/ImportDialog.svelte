@@ -8,9 +8,8 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { whyFailed } from '#lib/start/open.ts';
 	import { DropZone, type SortedOut } from '#lib/ui/drop-zone/index.ts';
-	import { whyNoText } from './ask.ts';
+	import { IMPORTED, whyNoText } from './ask.ts';
 	import { importFiles } from './import.ts';
-	import { TEXT_FILES } from './take.ts';
 
 	let { open = $bindable() }: { open: boolean } = $props();
 
@@ -43,7 +42,7 @@
 		<Dialog.Description>{t('import.volume.how')}</Dialog.Description>
 		<div inert={isImporting}>
 			<DropZone
-				accept={TEXT_FILES}
+				accept={IMPORTED}
 				title={t('import.drop')}
 				dropping={t('import.dropping')}
 				hint={problem ? undefined : t('import.kinds')}
