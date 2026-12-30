@@ -33,5 +33,7 @@
 			onclick={() => ontake(word)}>{word}</Button
 		>
 	{/each}
-	<Kbd>Alt ↓</Kbd>
+	<span class="text-muted-foreground flex items-center gap-1 text-xs whitespace-nowrap"
+		><Kbd>Alt ↓</Kbd>{t('word.others.next')}</span
+	>
 </div>

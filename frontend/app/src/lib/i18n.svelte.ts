@@ -1601,7 +1601,19 @@ const translations = {
 	'text.title': { en: 'Text', sv: 'Text' },
 	'text.as': { en: 'Show the text as', sv: 'Visa texten som' },
 	'text.as.lines': { en: 'Lines', sv: 'Rader' },
-	'text.as.text': { en: 'Running text', sv: 'Löptext' },
+	'text.as.text': { en: 'Formatted', sv: 'Formaterad' },
+	'text.as.lines.about': {
+		en: 'Line by line, with numbers and confidence: to check and correct.',
+		sv: 'Rad för rad, med nummer och konfidens: för att granska och rätta.',
+	},
+	'text.as.text.about': {
+		en: 'With headings and tables as on the page: to read and copy.',
+		sv: 'Med rubriker och tabeller som på sidan: för att läsa och kopiera.',
+	},
+	'text.as.compare.about': {
+		en: 'Two versions of the text beside each other.',
+		sv: 'Två versioner av texten bredvid varandra.',
+	},
 	'text.as.compare': { en: 'Compare', sv: 'Jämför' },
 	'text.search': { en: 'Search the page', sv: 'Sök på sidan' },
 
@@ -2115,16 +2127,20 @@ const translations = {
 	'line.unread': { en: 'Not read', sv: 'Inte läst' },
 	'line.failed': { en: 'This line could not be read', sv: 'Raden kunde inte läsas' },
 	'word.sure': { en: 'The model was {n} % sure', sv: 'Modellen var {n} % säker' },
-	'word.others': { en: 'It may be', sv: 'Det kan vara' },
+	'word.others': { en: 'Unsure word, choose:', sv: 'Osäkert ord, välj:' },
+	'word.others.next': { en: 'next', sv: 'nästa' },
 	'word.others.about': {
-		en: 'The model was unsure of this word. These are what else it had in mind, the likeliest first.',
-		sv: 'Modellen var osäker på det här ordet. Det här hade den också i tankarna, det troligaste först.',
+		en: 'The model hesitated between these words. The first is what it wrote, then the likeliest. Compare with the handwriting.',
+		sv: 'Modellen tvekade mellan de här orden. Först det som den skrev, sedan det troligaste. Jämför med handstilen.',
 	},
 	'word.others.key': {
-		en: 'The next word that an unsure one may be',
-		sv: 'Nästa ord som ett osäkert ord kan vara',
+		en: 'At an unsure word: the next one to choose from',
+		sv: 'På ett osäkert ord: nästa att välja på',
 	},
-	'word.maybe': { en: 'It may be {words}', sv: 'Det kan vara {words}' },
+	'word.maybe': {
+		en: 'It may be {words}: double-click to choose.',
+		sv: 'Det kan vara {words}: dubbelklicka för att välja.',
+	},
 	'cell.is': { en: 'Column {n} of {total}', sv: 'Kolumn {n} av {total}' },
 	'cell.empty': { en: 'empty', sv: 'tom' },
 	'cell.next': { en: 'next cell', sv: 'nästa cell' },

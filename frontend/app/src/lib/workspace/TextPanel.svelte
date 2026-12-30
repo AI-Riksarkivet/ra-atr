@@ -490,6 +490,7 @@
 							value={as}
 							disabled={as === 'compare' && view.isWritten}
 							class="@max-xl/text:w-7 @max-xl/text:px-0"
+							{...tip(t(`text.as.${as}.about`))}
 							data-text-as={as}
 							><Icon class="size-3.5 @xl/text:hidden" /><span class="@max-xl/text:sr-only"
 								>{t(`text.as.${as}`)}</span

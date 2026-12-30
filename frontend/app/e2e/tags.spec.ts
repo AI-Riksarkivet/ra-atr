@@ -99,11 +99,11 @@ test('a word is tagged with the keys alone, and that is undone', async ({ page }
 	await expect.poll(() => tagged(lines(page).first())).toEqual(['place Mommouth']);
 });
 
-test('words of running text are tagged, over the end of a line too', async ({ page }) => {
+test('words of the formatted text are tagged, over the end of a line too', async ({ page }) => {
 	await openExample(page, 1);
 	await page.getByRole('button', { name: 'Tags', exact: true }).click();
-	await page.getByText('Running text', { exact: true }).click();
-	const text = page.getByRole('region', { name: 'Running text' });
+	await page.getByText('Formatted', { exact: true }).click();
+	const text = page.getByRole('region', { name: 'Formatted' });
 	const at = (line: number, n: number) =>
 		text.locator('[data-line]').nth(line).locator(`[data-word="${n}"]`).first();
 	await drawOver(page, at(1, 1), at(2, 0));

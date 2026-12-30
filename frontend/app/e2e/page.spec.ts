@@ -404,7 +404,7 @@ test('the keys move a region, or a line in it, and go on with it', async ({ page
 	await expect(chosenLine(page)).toBeFocused();
 
 	// The buttons for how the text is shown move with the arrows as well, but not with Alt.
-	await page.getByRole('radio', { name: 'Running text' }).click();
+	await page.getByRole('radio', { name: 'Formatted' }).click();
 	const text = page.locator('[data-text-list]');
 	await expect(text).toHaveText(/^\s*som jemväl/);
 	await page.keyboard.press('Alt+ArrowDown');
@@ -449,7 +449,7 @@ test('an unsure word shows what else it may be, and a press or a key takes it', 
 	);
 	await first.getByText('Mommouth', { exact: true }).dblclick();
 	const field = page.getByRole('textbox', { name: 'Correct the line' });
-	const words = page.getByRole('group', { name: 'It may be' });
+	const words = page.getByRole('group', { name: 'Unsure word, choose:' });
 	const pressed = words.locator('[aria-pressed=true]');
 	await expect(pressed).toHaveText('Mommouth');
 	await words.getByRole('button', { name: 'Monmouth' }).click();

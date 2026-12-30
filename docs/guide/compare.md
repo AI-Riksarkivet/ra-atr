@@ -1,6 +1,6 @@
 # Compare Two Texts of a Page
 
-**Compare** (:lucide-columns-2:) above the text, beside **Lines** and **Running text**, shows two texts of a page beside
+**Compare** (:lucide-columns-2:) above the text, beside **Lines** and **Formatted**, shows two texts of a page beside
 each other. If the page has been read once, there is only one. Then you choose **Read with another model** there:
 
 ![The dialog "Read this page with". "Swedish Lion 2024" is chosen in the list of models, and the button below says "Read with Swedish Lion 2024"](../images/compare-with.webp){ width="712" height="832" loading=lazy }
