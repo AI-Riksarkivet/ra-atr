@@ -1,0 +1,3658 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<grammar xmlns="http://relaxng.org/ns/structure/1.0" xmlns:ns1="http://relaxng.org/ns/compatibility/annotations/1.0" datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes" ns="http://www.tei-c.org/ns/1.0">
+	<define name="macro.abContent">
+		<zeroOrMore>
+			<choice>
+				<text />
+				<ref name="model.paraPart" />
+				<ref name="ab" />
+			</choice>
+		</zeroOrMore>
+	</define>
+	<define name="macro.paraContent">
+		<zeroOrMore>
+			<choice>
+				<text />
+				<ref name="model.paraPart" />
+			</choice>
+		</zeroOrMore>
+	</define>
+	<define name="macro.limitedContent">
+		<zeroOrMore>
+			<choice>
+				<text />
+				<ref name="model.limitedPhrase" />
+				<ref name="model.inter" />
+			</choice>
+		</zeroOrMore>
+	</define>
+	<define name="macro.phraseSeq">
+		<zeroOrMore>
+			<choice>
+				<text />
+				<ref name="model.gLike" />
+				<ref name="model.attributable" />
+				<ref name="model.phrase" />
+				<ref name="model.global" />
+			</choice>
+		</zeroOrMore>
+	</define>
+	<define name="macro.specialPara">
+		<zeroOrMore>
+			<choice>
+				<text />
+				<ref name="model.gLike" />
+				<ref name="model.phrase" />
+				<ref name="model.inter" />
+				<ref name="model.divPart" />
+				<ref name="model.global" />
+			</choice>
+		</zeroOrMore>
+	</define>
+	<define name="att.anchoring.attributes">
+		<ref name="att.anchoring.attribute.anchored" />
+		<ref name="att.anchoring.attribute.targetEnd" />
+	</define>
+	<define name="att.anchoring.attribute.anchored">
+		<optional>
+			<attribute name="anchored" ns1:defaultValue="true">
+				<data type="boolean" />
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.anchoring.attribute.targetEnd">
+		<optional>
+			<attribute name="targetEnd">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.breaking.attributes">
+		<ref name="att.breaking.attribute.break" />
+	</define>
+	<define name="att.breaking.attribute.break">
+		<optional>
+			<attribute name="break">
+				<data type="token">
+					<param name="pattern">[^\p{C}\p{Z}]+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.canonical.attributes">
+		<ref name="att.canonical.attribute.key" />
+		<ref name="att.canonical.attribute.ref" />
+	</define>
+	<define name="att.canonical.attribute.key">
+		<optional>
+			<attribute name="key">
+				<data type="string" />
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.canonical.attribute.ref">
+		<optional>
+			<attribute name="ref">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.cmc.attributes">
+		<ref name="att.cmc.attribute.generatedBy" />
+	</define>
+	<define name="att.cmc.attribute.generatedBy">
+		<optional>
+			<attribute name="generatedBy">
+				<choice>
+					<value>human</value>
+					<value>template</value>
+					<value>system</value>
+					<value>bot</value>
+					<value>unspecified</value>
+					<data type="token">
+						<param name="pattern">[^\p{C}\p{Z}]+</param>
+					</data>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.w3c.attributes">
+		<ref name="att.datable.w3c.attribute.when" />
+		<ref name="att.datable.w3c.attribute.notBefore" />
+		<ref name="att.datable.w3c.attribute.notAfter" />
+		<ref name="att.datable.w3c.attribute.from" />
+		<ref name="att.datable.w3c.attribute.to" />
+	</define>
+	<define name="att.datable.w3c.attribute.when">
+		<optional>
+			<attribute name="when">
+				<choice>
+					<data type="date" />
+					<data type="gYear" />
+					<data type="gMonth" />
+					<data type="gDay" />
+					<data type="gYearMonth" />
+					<data type="gMonthDay" />
+					<data type="time" />
+					<data type="dateTime" />
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.w3c.attribute.notBefore">
+		<optional>
+			<attribute name="notBefore">
+				<choice>
+					<data type="date" />
+					<data type="gYear" />
+					<data type="gMonth" />
+					<data type="gDay" />
+					<data type="gYearMonth" />
+					<data type="gMonthDay" />
+					<data type="time" />
+					<data type="dateTime" />
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.w3c.attribute.notAfter">
+		<optional>
+			<attribute name="notAfter">
+				<choice>
+					<data type="date" />
+					<data type="gYear" />
+					<data type="gMonth" />
+					<data type="gDay" />
+					<data type="gYearMonth" />
+					<data type="gMonthDay" />
+					<data type="time" />
+					<data type="dateTime" />
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.w3c.attribute.from">
+		<optional>
+			<attribute name="from">
+				<choice>
+					<data type="date" />
+					<data type="gYear" />
+					<data type="gMonth" />
+					<data type="gDay" />
+					<data type="gYearMonth" />
+					<data type="gMonthDay" />
+					<data type="time" />
+					<data type="dateTime" />
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.w3c.attribute.to">
+		<optional>
+			<attribute name="to">
+				<choice>
+					<data type="date" />
+					<data type="gYear" />
+					<data type="gMonth" />
+					<data type="gDay" />
+					<data type="gYearMonth" />
+					<data type="gMonthDay" />
+					<data type="time" />
+					<data type="dateTime" />
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.declarable.attributes">
+		<ref name="att.declarable.attribute.default" />
+	</define>
+	<define name="att.declarable.attribute.default">
+		<optional>
+			<attribute name="default" ns1:defaultValue="false">
+				<choice>
+					<value>true</value>
+					<value>false</value>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.declaring.attributes">
+		<ref name="att.declaring.attribute.decls" />
+	</define>
+	<define name="att.declaring.attribute.decls">
+		<optional>
+			<attribute name="decls">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.duration.w3c.attributes">
+		<ref name="att.duration.w3c.attribute.dur" />
+	</define>
+	<define name="att.duration.w3c.attribute.dur">
+		<optional>
+			<attribute name="dur">
+				<data type="duration" />
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.editLike.attributes">
+		<ref name="att.editLike.attribute.evidence" />
+		<ref name="att.editLike.attribute.instant" />
+	</define>
+	<define name="att.editLike.attribute.evidence">
+		<optional>
+			<attribute name="evidence">
+				<list>
+					<oneOrMore>
+						<choice>
+							<value>internal</value>
+							<value>external</value>
+							<value>conjecture</value>
+							<data type="token">
+								<param name="pattern">[^\p{C}\p{Z}]+</param>
+							</data>
+						</choice>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.editLike.attribute.instant">
+		<optional>
+			<attribute name="instant" ns1:defaultValue="false">
+				<choice>
+					<data type="boolean" />
+					<choice>
+						<value>unknown</value>
+						<value>inapplicable</value>
+					</choice>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.edition.attributes">
+		<ref name="att.edition.attribute.ed" />
+		<ref name="att.edition.attribute.edRef" />
+	</define>
+	<define name="att.edition.attribute.ed">
+		<optional>
+			<attribute name="ed">
+				<list>
+					<oneOrMore>
+						<data type="token">
+							<param name="pattern">[^\p{C}\p{Z}]+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.edition.attribute.edRef">
+		<optional>
+			<attribute name="edRef">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.fragmentable.attributes">
+		<ref name="att.fragmentable.attribute.part" />
+	</define>
+	<define name="att.fragmentable.attribute.part">
+		<optional>
+			<attribute name="part" ns1:defaultValue="N">
+				<choice>
+					<value>Y</value>
+					<value>N</value>
+					<value>I</value>
+					<value>M</value>
+					<value>F</value>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.rendition.attributes">
+		<ref name="att.global.rendition.attribute.rend" />
+		<ref name="att.global.rendition.attribute.style" />
+		<ref name="att.global.rendition.attribute.rendition" />
+	</define>
+	<define name="att.global.rendition.attribute.rend">
+		<optional>
+			<attribute name="rend">
+				<list>
+					<oneOrMore>
+						<data type="token">
+							<param name="pattern">[^\p{C}\p{Z}]+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.rendition.attribute.style">
+		<optional>
+			<attribute name="style">
+				<data type="string" />
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.rendition.attribute.rendition">
+		<optional>
+			<attribute name="rendition">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.responsibility.attributes">
+		<ref name="att.global.responsibility.attribute.cert" />
+		<ref name="att.global.responsibility.attribute.resp" />
+	</define>
+	<define name="att.global.responsibility.attribute.cert">
+		<optional>
+			<attribute name="cert">
+				<choice>
+					<data type="double">
+						<param name="minInclusive">0</param>
+						<param name="maxInclusive">1</param>
+					</data>
+					<choice>
+						<value>high</value>
+						<value>medium</value>
+						<value>low</value>
+						<value>unknown</value>
+					</choice>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.responsibility.attribute.resp">
+		<optional>
+			<attribute name="resp">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.source.attributes">
+		<ref name="att.global.source.attribute.source" />
+	</define>
+	<define name="att.global.source.attribute.source">
+		<optional>
+			<attribute name="source">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.internetMedia.attributes">
+		<ref name="att.internetMedia.attribute.mimeType" />
+	</define>
+	<define name="att.internetMedia.attribute.mimeType">
+		<optional>
+			<attribute name="mimeType">
+				<list>
+					<oneOrMore>
+						<data type="token">
+							<param name="pattern">[^\p{C}\p{Z}]+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.placement.attributes">
+		<ref name="att.placement.attribute.place" />
+	</define>
+	<define name="att.placement.attribute.place">
+		<optional>
+			<attribute name="place">
+				<list>
+					<oneOrMore>
+						<choice>
+							<value>top</value>
+							<value>bottom</value>
+							<value>margin</value>
+							<value>opposite</value>
+							<value>overleaf</value>
+							<value>above</value>
+							<value>right</value>
+							<value>below</value>
+							<value>left</value>
+							<value>end</value>
+							<value>inline</value>
+							<value>inspace</value>
+							<data type="token">
+								<param name="pattern">[^\p{C}\p{Z}]+</param>
+							</data>
+						</choice>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.pointing.attributes">
+		<ref name="att.pointing.attribute.targetLang" />
+		<ref name="att.pointing.attribute.target" />
+		<ref name="att.pointing.attribute.evaluate" />
+	</define>
+	<define name="att.pointing.attribute.targetLang">
+		<optional>
+			<attribute name="targetLang">
+				<choice>
+					<data type="language" />
+					<choice>
+						<value />
+					</choice>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.pointing.attribute.target">
+		<optional>
+			<attribute name="target">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.pointing.attribute.evaluate">
+		<optional>
+			<attribute name="evaluate">
+				<choice>
+					<value>all</value>
+					<value>one</value>
+					<value>none</value>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.ranging.attributes">
+		<ref name="att.ranging.attribute.atLeast" />
+		<ref name="att.ranging.attribute.atMost" />
+		<ref name="att.ranging.attribute.min" />
+		<ref name="att.ranging.attribute.max" />
+		<ref name="att.ranging.attribute.confidence" />
+	</define>
+	<define name="att.ranging.attribute.atLeast">
+		<optional>
+			<attribute name="atLeast">
+				<choice>
+					<data type="double" />
+					<data type="token">
+						<param name="pattern">(\-?[\d]+/\-?[\d]+)</param>
+					</data>
+					<data type="decimal" />
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.ranging.attribute.atMost">
+		<optional>
+			<attribute name="atMost">
+				<choice>
+					<data type="double" />
+					<data type="token">
+						<param name="pattern">(\-?[\d]+/\-?[\d]+)</param>
+					</data>
+					<data type="decimal" />
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.ranging.attribute.min">
+		<optional>
+			<attribute name="min">
+				<choice>
+					<data type="double" />
+					<data type="token">
+						<param name="pattern">(\-?[\d]+/\-?[\d]+)</param>
+					</data>
+					<data type="decimal" />
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.ranging.attribute.max">
+		<optional>
+			<attribute name="max">
+				<choice>
+					<data type="double" />
+					<data type="token">
+						<param name="pattern">(\-?[\d]+/\-?[\d]+)</param>
+					</data>
+					<data type="decimal" />
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.ranging.attribute.confidence">
+		<optional>
+			<attribute name="confidence">
+				<data type="double">
+					<param name="minInclusive">0</param>
+					<param name="maxInclusive">1</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.resourced.attributes">
+		<ref name="att.resourced.attribute.url" />
+	</define>
+	<define name="att.resourced.attribute.url">
+		<attribute name="url">
+			<data type="anyURI">
+				<param name="pattern">\S+</param>
+			</data>
+		</attribute>
+	</define>
+	<define name="att.spanning.attributes">
+		<ref name="att.spanning.attribute.spanTo" />
+	</define>
+	<define name="att.spanning.attribute.spanTo">
+		<optional>
+			<attribute name="spanTo">
+				<data type="anyURI">
+					<param name="pattern">\S+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.typed.attributes">
+		<ref name="att.typed.attribute.type" />
+		<ref name="att.typed.attribute.subtype" />
+	</define>
+	<define name="att.typed.attribute.type">
+		<optional>
+			<attribute name="type">
+				<data type="token">
+					<param name="pattern">[^\p{C}\p{Z}]+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.typed.attribute.subtype">
+		<optional>
+			<attribute name="subtype">
+				<data type="token">
+					<param name="pattern">[^\p{C}\p{Z}]+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.written.attributes">
+		<ref name="att.written.attribute.hand" />
+	</define>
+	<define name="att.written.attribute.hand">
+		<optional>
+			<attribute name="hand">
+				<data type="anyURI">
+					<param name="pattern">\S+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.attributes">
+		<ref name="att.datable.custom.attributes" />
+		<ref name="att.datable.iso.attributes" />
+		<ref name="att.datable.w3c.attributes" />
+		<ref name="att.datable.attribute.period" />
+	</define>
+	<define name="att.datable.attribute.period">
+		<optional>
+			<attribute name="period">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.dimensions.attributes">
+		<ref name="att.ranging.attributes" />
+		<ref name="att.dimensions.attribute.unit" />
+		<ref name="att.dimensions.attribute.quantity" />
+		<ref name="att.dimensions.attribute.extent" />
+		<ref name="att.dimensions.attribute.precision" />
+		<ref name="att.dimensions.attribute.scope" />
+	</define>
+	<define name="att.dimensions.attribute.unit">
+		<optional>
+			<attribute name="unit">
+				<choice>
+					<value>cm</value>
+					<value>mm</value>
+					<value>in</value>
+					<value>line</value>
+					<value>char</value>
+					<data type="token">
+						<param name="pattern">[^\p{C}\p{Z}]+</param>
+					</data>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.dimensions.attribute.quantity">
+		<optional>
+			<attribute name="quantity">
+				<choice>
+					<data type="double" />
+					<data type="token">
+						<param name="pattern">(\-?[\d]+/\-?[\d]+)</param>
+					</data>
+					<data type="decimal" />
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.dimensions.attribute.extent">
+		<optional>
+			<attribute name="extent">
+				<data type="string" />
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.dimensions.attribute.precision">
+		<optional>
+			<attribute name="precision">
+				<choice>
+					<value>high</value>
+					<value>medium</value>
+					<value>low</value>
+					<value>unknown</value>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.dimensions.attribute.scope">
+		<optional>
+			<attribute name="scope">
+				<data type="token">
+					<param name="pattern">[^\p{C}\p{Z}]+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.divLike.attributes">
+		<ref name="att.fragmentable.attributes" />
+		<ref name="att.metrical.attributes" />
+		<ref name="att.divLike.attribute.org" />
+		<ref name="att.divLike.attribute.sample" />
+	</define>
+	<define name="att.divLike.attribute.org">
+		<optional>
+			<attribute name="org" ns1:defaultValue="uniform">
+				<choice>
+					<value>composite</value>
+					<value>parallel</value>
+					<value>uniform</value>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.divLike.attribute.sample">
+		<optional>
+			<attribute name="sample" ns1:defaultValue="complete">
+				<choice>
+					<value>initial</value>
+					<value>medial</value>
+					<value>final</value>
+					<value>unknown</value>
+					<value>complete</value>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.attributes">
+		<ref name="att.global.analytic.attributes" />
+		<ref name="att.global.change.attributes" />
+		<ref name="att.global.facs.attributes" />
+		<ref name="att.global.linking.attributes" />
+		<ref name="att.global.rendition.attributes" />
+		<ref name="att.global.responsibility.attributes" />
+		<ref name="att.global.source.attributes" />
+		<ref name="att.global.attribute.xmlid" />
+		<ref name="att.global.attribute.n" />
+		<ref name="att.global.attribute.xmllang" />
+		<ref name="att.global.attribute.xmlbase" />
+		<ref name="att.global.attribute.xmlspace" />
+	</define>
+	<define name="att.global.attribute.xmlid">
+		<optional>
+			<attribute name="xml:id">
+				<data type="ID" />
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.attribute.n">
+		<optional>
+			<attribute name="n">
+				<data type="string" />
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.attribute.xmllang">
+		<optional>
+			<attribute name="xml:lang">
+				<choice>
+					<data type="language" />
+					<choice>
+						<value />
+					</choice>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.attribute.xmlbase">
+		<optional>
+			<attribute name="xml:base">
+				<data type="anyURI">
+					<param name="pattern">\S+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.attribute.xmlspace">
+		<optional>
+			<attribute name="xml:space">
+				<choice>
+					<value>default</value>
+					<value>preserve</value>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.media.attributes">
+		<ref name="att.internetMedia.attributes" />
+		<ref name="att.media.attribute.width" />
+		<ref name="att.media.attribute.height" />
+		<ref name="att.media.attribute.scale" />
+	</define>
+	<define name="att.media.attribute.width">
+		<optional>
+			<attribute name="width">
+				<data type="token">
+					<param name="pattern">[\-+]?\d+(\.\d+)?(%|cm|mm|in|pt|pc|px|em|ex|ch|rem|vw|vh|vmin|vmax)</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.media.attribute.height">
+		<optional>
+			<attribute name="height">
+				<data type="token">
+					<param name="pattern">[\-+]?\d+(\.\d+)?(%|cm|mm|in|pt|pc|px|em|ex|ch|rem|vw|vh|vmin|vmax)</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.media.attribute.scale">
+		<optional>
+			<attribute name="scale">
+				<choice>
+					<data type="double" />
+					<data type="token">
+						<param name="pattern">(\-?[\d]+/\-?[\d]+)</param>
+					</data>
+					<data type="decimal" />
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.naming.attributes">
+		<ref name="att.canonical.attributes" />
+		<ref name="att.naming.attribute.role" />
+		<ref name="att.naming.attribute.nymRef" />
+	</define>
+	<define name="att.naming.attribute.role">
+		<optional>
+			<attribute name="role">
+				<list>
+					<oneOrMore>
+						<data type="token">
+							<param name="pattern">[^\p{C}\p{Z}]+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.naming.attribute.nymRef">
+		<optional>
+			<attribute name="nymRef">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="model.nameLike.agent">
+		<choice>
+			<ref name="name" />
+			<ref name="orgName" />
+			<ref name="persName" />
+		</choice>
+	</define>
+	<define name="model.segLike">
+		<choice>
+			<ref name="s" />
+			<ref name="cl" />
+			<ref name="phr" />
+			<ref name="w" />
+			<ref name="m" />
+			<ref name="c" />
+			<ref name="pc" />
+			<ref name="seg" />
+		</choice>
+	</define>
+	<define name="model.hiLike">
+		<choice>
+			<ref name="hi" />
+			<ref name="q" />
+		</choice>
+	</define>
+	<define name="model.emphLike">
+		<choice>
+			<ref name="foreign" />
+			<ref name="emph" />
+			<ref name="distinct" />
+			<ref name="mentioned" />
+			<ref name="soCalled" />
+			<ref name="gloss" />
+			<ref name="term" />
+			<ref name="title" />
+			<ref name="code" />
+			<ref name="ident" />
+		</choice>
+	</define>
+	<define name="model.highlighted">
+		<choice>
+			<ref name="model.hiLike" />
+			<ref name="model.emphLike" />
+		</choice>
+	</define>
+	<define name="model.dateLike">
+		<choice>
+			<ref name="date" />
+			<ref name="time" />
+		</choice>
+	</define>
+	<define name="model.measureLike">
+		<choice>
+			<ref name="num" />
+			<ref name="measure" />
+			<ref name="measureGrp" />
+			<ref name="unit" />
+			<ref name="dim" />
+			<ref name="height" />
+			<ref name="depth" />
+			<ref name="width" />
+			<ref name="geo" />
+		</choice>
+	</define>
+	<define name="model.egLike">
+		<choice>
+			<ref name="eg" />
+			<ref name="egXML" />
+		</choice>
+	</define>
+	<define name="model.graphicLike">
+		<choice>
+			<ref name="media" />
+			<ref name="graphic" />
+			<ref name="binaryObject" />
+			<ref name="formula" />
+		</choice>
+	</define>
+	<define name="model.offsetLike">
+		<choice>
+			<ref name="offset" />
+			<ref name="geogFeat" />
+		</choice>
+	</define>
+	<define name="model.pPart.msdesc">
+		<choice>
+			<ref name="catchwords" />
+			<ref name="dimensions" />
+			<ref name="heraldry" />
+			<ref name="locus" />
+			<ref name="locusGrp" />
+			<ref name="material" />
+			<ref name="objectType" />
+			<ref name="origDate" />
+			<ref name="origPlace" />
+			<ref name="secFol" />
+			<ref name="signatures" />
+			<ref name="stamp" />
+			<ref name="watermark" />
+		</choice>
+	</define>
+	<define name="model.pPart.editorial">
+		<choice>
+			<ref name="choice" />
+			<ref name="abbr" />
+			<ref name="expan" />
+			<ref name="ex" />
+			<ref name="am" />
+			<ref name="subst" />
+		</choice>
+	</define>
+	<define name="model.pPart.transcriptional">
+		<choice>
+			<ref name="sic" />
+			<ref name="corr" />
+			<ref name="reg" />
+			<ref name="orig" />
+			<ref name="add" />
+			<ref name="del" />
+			<ref name="unclear" />
+			<ref name="damage" />
+			<ref name="handShift" />
+			<ref name="restore" />
+			<ref name="supplied" />
+			<ref name="surplus" />
+			<ref name="secl" />
+			<ref name="mod" />
+			<ref name="redo" />
+			<ref name="retrace" />
+			<ref name="undo" />
+		</choice>
+	</define>
+	<define name="model.pPart.edit">
+		<choice>
+			<ref name="model.pPart.editorial" />
+			<ref name="model.pPart.transcriptional" />
+		</choice>
+	</define>
+	<define name="model.linePart">
+		<choice>
+			<ref name="model.hiLike" />
+			<ref name="choice" />
+			<ref name="add" />
+			<ref name="del" />
+			<ref name="unclear" />
+			<ref name="w" />
+			<ref name="c" />
+			<ref name="pc" />
+			<ref name="zone" />
+			<ref name="path" />
+			<ref name="damage" />
+			<ref name="handShift" />
+			<ref name="restore" />
+			<ref name="line" />
+			<ref name="mod" />
+			<ref name="redo" />
+			<ref name="retrace" />
+			<ref name="undo" />
+			<ref name="seg" />
+		</choice>
+	</define>
+	<define name="model.ptrLike">
+		<choice>
+			<ref name="ptr" />
+			<ref name="ref" />
+			<ref name="listRef" />
+		</choice>
+	</define>
+	<define name="model.lPart">
+		<choice>
+			<ref name="caesura" />
+			<ref name="rhyme" />
+		</choice>
+	</define>
+	<define name="model.global.meta">
+		<choice>
+			<ref name="index" />
+			<ref name="span" />
+			<ref name="spanGrp" />
+			<ref name="interp" />
+			<ref name="interpGrp" />
+			<ref name="substJoin" />
+			<ref name="listTranspose" />
+			<ref name="link" />
+			<ref name="linkGrp" />
+			<ref name="timeline" />
+			<ref name="join" />
+			<ref name="joinGrp" />
+			<ref name="alt" />
+			<ref name="altGrp" />
+			<ref name="fs" />
+			<ref name="fLib" />
+			<ref name="fvLib" />
+			<ref name="precision" />
+			<ref name="certainty" />
+			<ref name="respons" />
+		</choice>
+	</define>
+	<define name="model.milestoneLike">
+		<choice>
+			<ref name="milestone" />
+			<ref name="gb" />
+			<ref name="pb" />
+			<ref name="lb" />
+			<ref name="cb" />
+			<ref name="fw" />
+			<ref name="anchor" />
+		</choice>
+	</define>
+	<define name="model.gLike">
+		<choice>
+			<ref name="g" />
+		</choice>
+	</define>
+	<define name="model.oddDecl">
+		<choice>
+			<ref name="moduleSpec" />
+			<ref name="specGrp" />
+			<ref name="specGrpRef" />
+			<ref name="elementSpec" />
+			<ref name="classSpec" />
+			<ref name="dataSpec" />
+			<ref name="macroSpec" />
+			<ref name="outputRendition" />
+			<ref name="constraintSpec" />
+		</choice>
+	</define>
+	<define name="model.phrase.xml">
+		<choice>
+			<ref name="att" />
+			<ref name="gi" />
+			<ref name="tag" />
+			<ref name="val" />
+		</choice>
+	</define>
+	<define name="model.specDescLike">
+		<choice>
+			<ref name="specList" />
+			<ref name="specDesc" />
+		</choice>
+	</define>
+	<define name="model.biblLike">
+		<choice>
+			<ref name="bibl" />
+			<ref name="biblStruct" />
+			<ref name="listBibl" />
+			<ref name="biblFull" />
+			<ref name="msDesc" />
+		</choice>
+	</define>
+	<define name="model.headLike">
+		<choice>
+			<ref name="head" />
+		</choice>
+	</define>
+	<define name="model.labelLike">
+		<choice>
+			<ref name="desc" />
+			<ref name="label" />
+		</choice>
+	</define>
+	<define name="model.listLike">
+		<choice>
+			<ref name="list" />
+			<ref name="listApp" />
+			<ref name="listWit" />
+			<ref name="listOrg" />
+			<ref name="listEvent" />
+			<ref name="listPerson" />
+			<ref name="listPlace" />
+			<ref name="listRelation" />
+			<ref name="listObject" />
+			<ref name="listNym" />
+			<ref name="table" />
+		</choice>
+	</define>
+	<define name="model.noteLike">
+		<choice>
+			<ref name="note" />
+			<ref name="noteGrp" />
+		</choice>
+	</define>
+	<define name="model.lLike">
+		<choice>
+			<ref name="l" />
+		</choice>
+	</define>
+	<define name="model.pLike">
+		<choice>
+			<ref name="p" />
+			<ref name="ab" />
+		</choice>
+	</define>
+	<define name="model.stageLike">
+		<choice>
+			<ref name="stage" />
+			<ref name="move" />
+			<ref name="view" />
+			<ref name="camera" />
+			<ref name="sound" />
+			<ref name="caption" />
+			<ref name="tech" />
+		</choice>
+	</define>
+	<define name="model.global.edit">
+		<choice>
+			<ref name="gap" />
+			<ref name="ellipsis" />
+			<ref name="addSpan" />
+			<ref name="damageSpan" />
+			<ref name="delSpan" />
+			<ref name="space" />
+			<ref name="app" />
+			<ref name="witDetail" />
+		</choice>
+	</define>
+	<define name="model.divPart">
+		<choice>
+			<ref name="model.lLike" />
+			<ref name="model.pLike" />
+			<ref name="lg" />
+			<ref name="sp" />
+			<ref name="spGrp" />
+			<ref name="model.divPart.spoken" />
+			<ref name="graph" />
+			<ref name="tree" />
+			<ref name="eTree" />
+			<ref name="forest" />
+			<ref name="listForest" />
+		</choice>
+	</define>
+	<define name="model.placeNamePart">
+		<choice>
+			<ref name="placeName" />
+			<ref name="bloc" />
+			<ref name="country" />
+			<ref name="region" />
+			<ref name="settlement" />
+			<ref name="district" />
+			<ref name="geogName" />
+		</choice>
+	</define>
+	<define name="model.placeStateLike">
+		<choice>
+			<ref name="model.placeNamePart" />
+			<ref name="climate" />
+			<ref name="location" />
+			<ref name="population" />
+			<ref name="state" />
+			<ref name="terrain" />
+			<ref name="trait" />
+		</choice>
+	</define>
+	<define name="model.publicationStmtPart.agency">
+		<choice>
+			<ref name="publisher" />
+			<ref name="distributor" />
+			<ref name="authority" />
+		</choice>
+	</define>
+	<define name="model.publicationStmtPart.detail">
+		<choice>
+			<ref name="model.ptrLike" />
+			<ref name="address" />
+			<ref name="date" />
+			<ref name="pubPlace" />
+			<ref name="idno" />
+			<ref name="availability" />
+		</choice>
+	</define>
+	<define name="model.descLike">
+		<choice>
+			<ref name="desc" />
+		</choice>
+	</define>
+	<define name="model.quoteLike">
+		<choice>
+			<ref name="quote" />
+			<ref name="cit" />
+		</choice>
+	</define>
+	<define name="model.attributable">
+		<choice>
+			<ref name="model.quoteLike" />
+			<ref name="said" />
+			<ref name="floatingText" />
+		</choice>
+	</define>
+	<define name="model.respLike">
+		<choice>
+			<ref name="author" />
+			<ref name="editor" />
+			<ref name="respStmt" />
+			<ref name="meeting" />
+			<ref name="sponsor" />
+			<ref name="funder" />
+			<ref name="principal" />
+		</choice>
+	</define>
+	<define name="model.divWrapper">
+		<choice>
+			<ref name="meeting" />
+			<ref name="byline" />
+			<ref name="dateline" />
+			<ref name="argument" />
+			<ref name="epigraph" />
+			<ref name="salute" />
+			<ref name="docAuthor" />
+			<ref name="docDate" />
+		</choice>
+	</define>
+	<define name="model.divTopPart">
+		<choice>
+			<ref name="model.headLike" />
+			<ref name="address" />
+			<ref name="opener" />
+			<ref name="signed" />
+		</choice>
+	</define>
+	<define name="model.divTop">
+		<choice>
+			<ref name="model.divWrapper" />
+			<ref name="model.divTopPart" />
+		</choice>
+	</define>
+	<define name="model.divBottomPart">
+		<choice>
+			<ref name="address" />
+			<ref name="trailer" />
+			<ref name="closer" />
+			<ref name="signed" />
+			<ref name="postscript" />
+		</choice>
+	</define>
+	<define name="model.divBottom">
+		<choice>
+			<ref name="model.divWrapper" />
+			<ref name="model.divBottomPart" />
+		</choice>
+	</define>
+	<define name="model.addressLike">
+		<choice>
+			<ref name="email" />
+			<ref name="address" />
+			<ref name="affiliation" />
+		</choice>
+	</define>
+	<define name="model.nameLike">
+		<choice>
+			<ref name="model.nameLike.agent" />
+			<ref name="model.offsetLike" />
+			<ref name="model.placeStateLike" />
+			<ref name="rs" />
+			<ref name="idno" />
+			<ref name="lang" />
+			<ref name="model.persNamePart" />
+			<ref name="eventName" />
+			<ref name="objectName" />
+		</choice>
+	</define>
+	<define name="model.global">
+		<choice>
+			<ref name="model.global.meta" />
+			<ref name="model.milestoneLike" />
+			<ref name="model.noteLike" />
+			<ref name="model.global.edit" />
+			<ref name="model.global.spoken" />
+			<ref name="metamark" />
+			<ref name="notatedMusic" />
+			<ref name="figure" />
+		</choice>
+	</define>
+	<define name="model.pPart.data">
+		<choice>
+			<ref name="model.dateLike" />
+			<ref name="model.measureLike" />
+			<ref name="model.addressLike" />
+			<ref name="model.nameLike" />
+		</choice>
+	</define>
+	<define name="model.inter">
+		<choice>
+			<ref name="model.egLike" />
+			<ref name="model.oddDecl" />
+			<ref name="model.biblLike" />
+			<ref name="model.labelLike" />
+			<ref name="model.listLike" />
+			<ref name="model.stageLike" />
+			<ref name="model.attributable" />
+			<ref name="castList" />
+		</choice>
+	</define>
+	<define name="model.cmc">
+		<choice>
+			<ref name="post" />
+		</choice>
+	</define>
+	<define name="model.common">
+		<choice>
+			<ref name="model.divPart" />
+			<ref name="model.inter" />
+			<ref name="model.cmc" />
+			<ref name="q" />
+			<ref name="model.entryLike" />
+		</choice>
+	</define>
+	<define name="model.phrase">
+		<choice>
+			<ref name="model.segLike" />
+			<ref name="model.highlighted" />
+			<ref name="model.graphicLike" />
+			<ref name="model.pPart.msdesc" />
+			<ref name="model.pPart.edit" />
+			<ref name="model.ptrLike" />
+			<ref name="model.lPart" />
+			<ref name="model.phrase.xml" />
+			<ref name="model.specDescLike" />
+			<ref name="model.pPart.data" />
+			<ref name="ruby" />
+			<ref name="model.ptrLike.form" />
+		</choice>
+	</define>
+	<define name="model.paraPart">
+		<choice>
+			<ref name="model.gLike" />
+			<ref name="model.lLike" />
+			<ref name="model.global" />
+			<ref name="model.inter" />
+			<ref name="model.phrase" />
+			<ref name="lg" />
+		</choice>
+	</define>
+	<define name="model.limitedPhrase">
+		<choice>
+			<ref name="model.hiLike" />
+			<ref name="model.emphLike" />
+			<ref name="model.pPart.msdesc" />
+			<ref name="model.pPart.editorial" />
+			<ref name="model.ptrLike" />
+			<ref name="model.phrase.xml" />
+			<ref name="model.pPart.data" />
+		</choice>
+	</define>
+	<define name="model.divLike">
+		<choice>
+			<ref name="div" />
+		</choice>
+	</define>
+	<define name="model.divGenLike">
+		<choice>
+			<ref name="divGen" />
+		</choice>
+	</define>
+	<define name="model.div1Like">
+		<choice>
+			<ref name="div1" />
+		</choice>
+	</define>
+	<define name="model.applicationLike">
+		<choice>
+			<ref name="application" />
+		</choice>
+	</define>
+	<define name="model.teiHeaderPart">
+		<choice>
+			<ref name="encodingDesc" />
+			<ref name="profileDesc" />
+			<ref name="xenoData" />
+		</choice>
+	</define>
+	<define name="model.sourceDescPart">
+		<choice>
+			<ref name="scriptStmt" />
+			<ref name="recordingStmt" />
+		</choice>
+	</define>
+	<define name="model.encodingDescPart">
+		<choice>
+			<ref name="schemaRef" />
+			<ref name="projectDesc" />
+			<ref name="samplingDecl" />
+			<ref name="editorialDecl" />
+			<ref name="tagsDecl" />
+			<ref name="styleDefDecl" />
+			<ref name="refsDecl" />
+			<ref name="listPrefixDef" />
+			<ref name="classDecl" />
+			<ref name="geoDecl" />
+			<ref name="unitDecl" />
+			<ref name="appInfo" />
+			<ref name="charDecl" />
+			<ref name="metDecl" />
+			<ref name="transcriptionDesc" />
+			<ref name="variantEncoding" />
+			<ref name="fsdDecl" />
+			<ref name="schemaSpec" />
+			<ref name="constraintDecl" />
+		</choice>
+	</define>
+	<define name="model.resource">
+		<choice>
+			<ref name="text" />
+			<ref name="facsimile" />
+			<ref name="sourceDoc" />
+			<ref name="standOff" />
+			<ref name="fsdDecl" />
+		</choice>
+	</define>
+	<define name="att.personal.attributes">
+		<ref name="att.naming.attributes" />
+		<ref name="att.personal.attribute.full" />
+		<ref name="att.personal.attribute.sort" />
+	</define>
+	<define name="att.personal.attribute.full">
+		<optional>
+			<attribute name="full" ns1:defaultValue="yes">
+				<choice>
+					<value>yes</value>
+					<value>abb</value>
+					<value>init</value>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.personal.attribute.sort">
+		<optional>
+			<attribute name="sort">
+				<data type="nonNegativeInteger" />
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.calendarSystem.attributes">
+		<ref name="att.calendarSystem.attribute.calendar" />
+	</define>
+	<define name="att.calendarSystem.attribute.calendar">
+		<optional>
+			<attribute name="calendar">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.duration.iso.attributes">
+		<ref name="att.duration.iso.attribute.dur-iso" />
+	</define>
+	<define name="att.duration.iso.attribute.dur-iso">
+		<optional>
+			<attribute name="dur-iso">
+				<data type="token">
+					<param name="pattern">[0-9.,DHMPRSTWYZ/:+\-]+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="p">
+		<element name="p">
+			<ref name="macro.paraContent" />
+			<ref name="att.global.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.declaring.attributes" />
+			<ref name="att.fragmentable.attributes" />
+			<ref name="att.written.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="foreign">
+		<notAllowed />
+	</define>
+	<define name="emph">
+		<notAllowed />
+	</define>
+	<define name="hi">
+		<notAllowed />
+	</define>
+	<define name="distinct">
+		<notAllowed />
+	</define>
+	<define name="said">
+		<notAllowed />
+	</define>
+	<define name="quote">
+		<notAllowed />
+	</define>
+	<define name="q">
+		<notAllowed />
+	</define>
+	<define name="cit">
+		<notAllowed />
+	</define>
+	<define name="mentioned">
+		<notAllowed />
+	</define>
+	<define name="soCalled">
+		<notAllowed />
+	</define>
+	<define name="desc">
+		<element name="desc">
+			<ref name="macro.limitedContent" />
+			<ref name="att.global.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.translatable.attributes" />
+			<ref name="att.typed.attribute.subtype" />
+			<optional>
+				<attribute name="type">
+					<choice>
+						<value>deprecationInfo</value>
+						<data type="token">
+							<param name="pattern">[^\p{C}\p{Z}]+</param>
+						</data>
+					</choice>
+				</attribute>
+			</optional>
+			<empty />
+		</element>
+	</define>
+	<define name="gloss">
+		<notAllowed />
+	</define>
+	<define name="term">
+		<notAllowed />
+	</define>
+	<define name="ruby">
+		<notAllowed />
+	</define>
+	<define name="sic">
+		<notAllowed />
+	</define>
+	<define name="corr">
+		<notAllowed />
+	</define>
+	<define name="choice">
+		<notAllowed />
+	</define>
+	<define name="reg">
+		<notAllowed />
+	</define>
+	<define name="orig">
+		<notAllowed />
+	</define>
+	<define name="gap">
+		<notAllowed />
+	</define>
+	<define name="ellipsis">
+		<notAllowed />
+	</define>
+	<define name="add">
+		<notAllowed />
+	</define>
+	<define name="del">
+		<notAllowed />
+	</define>
+	<define name="unclear">
+		<notAllowed />
+	</define>
+	<define name="name">
+		<notAllowed />
+	</define>
+	<define name="rs">
+		<element name="rs">
+			<ref name="macro.phraseSeq" />
+			<ref name="att.global.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.naming.attributes" />
+			<ref name="att.typed.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="email">
+		<notAllowed />
+	</define>
+	<define name="address">
+		<notAllowed />
+	</define>
+	<define name="num">
+		<notAllowed />
+	</define>
+	<define name="measure">
+		<notAllowed />
+	</define>
+	<define name="measureGrp">
+		<notAllowed />
+	</define>
+	<define name="unit">
+		<notAllowed />
+	</define>
+	<define name="date">
+		<element name="date">
+			<zeroOrMore>
+				<choice>
+					<text />
+					<ref name="model.gLike" />
+					<ref name="model.phrase" />
+					<ref name="model.global" />
+				</choice>
+			</zeroOrMore>
+			<ref name="att.global.attributes" />
+			<ref name="att.calendarSystem.attributes" />
+			<ref name="att.canonical.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.datable.attributes" />
+			<ref name="att.dimensions.attributes" />
+			<ref name="att.duration.attributes" />
+			<ref name="att.editLike.attributes" />
+			<ref name="att.typed.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="time">
+		<notAllowed />
+	</define>
+	<define name="abbr">
+		<notAllowed />
+	</define>
+	<define name="expan">
+		<notAllowed />
+	</define>
+	<define name="ptr">
+		<notAllowed />
+	</define>
+	<define name="ref">
+		<notAllowed />
+	</define>
+	<define name="list">
+		<notAllowed />
+	</define>
+	<define name="label">
+		<element name="label">
+			<ref name="macro.phraseSeq" />
+			<ref name="att.global.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.placement.attributes" />
+			<ref name="att.typed.attributes" />
+			<ref name="att.written.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="head">
+		<element name="head">
+			<zeroOrMore>
+				<choice>
+					<text />
+					<ref name="lg" />
+					<ref name="model.gLike" />
+					<ref name="model.phrase" />
+					<ref name="model.inter" />
+					<ref name="model.lLike" />
+					<ref name="model.global" />
+				</choice>
+			</zeroOrMore>
+			<ref name="att.global.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.placement.attributes" />
+			<ref name="att.typed.attributes" />
+			<ref name="att.written.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="note">
+		<element name="note">
+			<ref name="macro.specialPara" />
+			<ref name="att.global.attributes" />
+			<ref name="att.anchoring.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.placement.attributes" />
+			<ref name="att.pointing.attributes" />
+			<ref name="att.typed.attributes" />
+			<ref name="att.written.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="noteGrp">
+		<notAllowed />
+	</define>
+	<define name="index">
+		<notAllowed />
+	</define>
+	<define name="media">
+		<notAllowed />
+	</define>
+	<define name="graphic">
+		<element name="graphic">
+			<zeroOrMore>
+				<ref name="model.descLike" />
+			</zeroOrMore>
+			<ref name="att.global.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.declaring.attributes" />
+			<ref name="att.media.attributes" />
+			<ref name="att.resourced.attributes" />
+			<ref name="att.typed.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="binaryObject">
+		<notAllowed />
+	</define>
+	<define name="milestone">
+		<notAllowed />
+	</define>
+	<define name="gb">
+		<notAllowed />
+	</define>
+	<define name="pb">
+		<element name="pb">
+			<empty />
+			<ref name="att.global.attributes" />
+			<ref name="att.breaking.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.edition.attributes" />
+			<ref name="att.spanning.attributes" />
+			<ref name="att.typed.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="lb">
+		<element name="lb">
+			<empty />
+			<ref name="att.global.attributes" />
+			<ref name="att.breaking.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.edition.attributes" />
+			<ref name="att.spanning.attributes" />
+			<ref name="att.typed.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="cb">
+		<notAllowed />
+	</define>
+	<define name="author">
+		<notAllowed />
+	</define>
+	<define name="editor">
+		<notAllowed />
+	</define>
+	<define name="respStmt">
+		<notAllowed />
+	</define>
+	<define name="title">
+		<element name="title">
+			<ref name="macro.paraContent" />
+			<ref name="att.global.attributes" />
+			<ref name="att.canonical.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.datable.attributes" />
+			<ref name="att.typed.attribute.subtype" />
+			<optional>
+				<attribute name="type">
+					<data type="token">
+						<param name="pattern">[^\p{C}\p{Z}]+</param>
+					</data>
+				</attribute>
+			</optional>
+			<optional>
+				<attribute name="level">
+					<choice>
+						<value>a</value>
+						<value>m</value>
+						<value>j</value>
+						<value>s</value>
+						<value>u</value>
+					</choice>
+				</attribute>
+			</optional>
+			<empty />
+		</element>
+	</define>
+	<define name="meeting">
+		<notAllowed />
+	</define>
+	<define name="publisher">
+		<notAllowed />
+	</define>
+	<define name="pubPlace">
+		<notAllowed />
+	</define>
+	<define name="bibl">
+		<notAllowed />
+	</define>
+	<define name="biblStruct">
+		<notAllowed />
+	</define>
+	<define name="listBibl">
+		<notAllowed />
+	</define>
+	<define name="l">
+		<notAllowed />
+	</define>
+	<define name="lg">
+		<notAllowed />
+	</define>
+	<define name="sp">
+		<notAllowed />
+	</define>
+	<define name="stage">
+		<notAllowed />
+	</define>
+	<define name="teiCorpus">
+		<notAllowed />
+	</define>
+	<define name="divGen">
+		<notAllowed />
+	</define>
+	<define name="teiHeader">
+		<element name="teiHeader">
+			<group>
+				<ref name="fileDesc" />
+				<zeroOrMore>
+					<ref name="model.teiHeaderPart" />
+				</zeroOrMore>
+				<optional>
+					<ref name="revisionDesc" />
+				</optional>
+			</group>
+			<ref name="att.global.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="fileDesc">
+		<element name="fileDesc">
+			<group>
+				<group>
+					<ref name="titleStmt" />
+					<optional>
+						<ref name="editionStmt" />
+					</optional>
+					<optional>
+						<ref name="extent" />
+					</optional>
+					<ref name="publicationStmt" />
+					<zeroOrMore>
+						<ref name="seriesStmt" />
+					</zeroOrMore>
+					<optional>
+						<ref name="notesStmt" />
+					</optional>
+				</group>
+				<oneOrMore>
+					<ref name="sourceDesc" />
+				</oneOrMore>
+			</group>
+			<ref name="att.global.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="titleStmt">
+		<element name="titleStmt">
+			<group>
+				<oneOrMore>
+					<ref name="title" />
+				</oneOrMore>
+				<zeroOrMore>
+					<ref name="model.respLike" />
+				</zeroOrMore>
+			</group>
+			<ref name="att.global.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="sponsor">
+		<notAllowed />
+	</define>
+	<define name="funder">
+		<notAllowed />
+	</define>
+	<define name="principal">
+		<notAllowed />
+	</define>
+	<define name="editionStmt">
+		<notAllowed />
+	</define>
+	<define name="extent">
+		<notAllowed />
+	</define>
+	<define name="publicationStmt">
+		<element name="publicationStmt">
+			<choice>
+				<oneOrMore>
+					<ref name="model.publicationStmtPart.agency" />
+					<zeroOrMore>
+						<ref name="model.publicationStmtPart.detail" />
+					</zeroOrMore>
+				</oneOrMore>
+				<oneOrMore>
+					<ref name="model.pLike" />
+				</oneOrMore>
+			</choice>
+			<ref name="att.global.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="distributor">
+		<notAllowed />
+	</define>
+	<define name="authority">
+		<notAllowed />
+	</define>
+	<define name="idno">
+		<notAllowed />
+	</define>
+	<define name="availability">
+		<notAllowed />
+	</define>
+	<define name="seriesStmt">
+		<notAllowed />
+	</define>
+	<define name="notesStmt">
+		<notAllowed />
+	</define>
+	<define name="sourceDesc">
+		<element name="sourceDesc">
+			<choice>
+				<oneOrMore>
+					<ref name="model.pLike" />
+				</oneOrMore>
+				<oneOrMore>
+					<choice>
+						<ref name="model.biblLike" />
+						<ref name="model.sourceDescPart" />
+						<ref name="model.listLike" />
+					</choice>
+				</oneOrMore>
+			</choice>
+			<ref name="att.global.attributes" />
+			<ref name="att.declarable.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="biblFull">
+		<notAllowed />
+	</define>
+	<define name="encodingDesc">
+		<element name="encodingDesc">
+			<oneOrMore>
+				<choice>
+					<ref name="model.encodingDescPart" />
+					<ref name="model.pLike" />
+				</choice>
+			</oneOrMore>
+			<ref name="att.global.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="schemaRef">
+		<notAllowed />
+	</define>
+	<define name="projectDesc">
+		<notAllowed />
+	</define>
+	<define name="samplingDecl">
+		<notAllowed />
+	</define>
+	<define name="editorialDecl">
+		<notAllowed />
+	</define>
+	<define name="tagsDecl">
+		<notAllowed />
+	</define>
+	<define name="styleDefDecl">
+		<notAllowed />
+	</define>
+	<define name="refsDecl">
+		<notAllowed />
+	</define>
+	<define name="listPrefixDef">
+		<notAllowed />
+	</define>
+	<define name="classDecl">
+		<notAllowed />
+	</define>
+	<define name="geoDecl">
+		<notAllowed />
+	</define>
+	<define name="unitDecl">
+		<notAllowed />
+	</define>
+	<define name="appInfo">
+		<element name="appInfo">
+			<oneOrMore>
+				<ref name="model.applicationLike" />
+			</oneOrMore>
+			<ref name="att.global.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="application">
+		<element name="application">
+			<group>
+				<oneOrMore>
+					<ref name="model.labelLike" />
+				</oneOrMore>
+				<choice>
+					<zeroOrMore>
+						<ref name="model.ptrLike" />
+					</zeroOrMore>
+					<zeroOrMore>
+						<ref name="model.pLike" />
+					</zeroOrMore>
+				</choice>
+			</group>
+			<ref name="att.global.attributes" />
+			<ref name="att.datable.attributes" />
+			<ref name="att.typed.attributes" />
+			<attribute name="ident">
+				<data type="Name" />
+			</attribute>
+			<attribute name="version">
+				<data type="token">
+					<param name="pattern">[\d]+[a-z]*[\d]*(\.[\d]+[a-z]*[\d]*){0,3}</param>
+				</data>
+			</attribute>
+			<empty />
+		</element>
+	</define>
+	<define name="profileDesc">
+		<notAllowed />
+	</define>
+	<define name="xenoData">
+		<notAllowed />
+	</define>
+	<define name="revisionDesc">
+		<notAllowed />
+	</define>
+	<define name="TEI">
+		<element name="TEI">
+			<group>
+				<ref name="teiHeader" />
+				<choice>
+					<group>
+						<oneOrMore>
+							<ref name="model.resource" />
+						</oneOrMore>
+						<zeroOrMore>
+							<ref name="TEI" />
+						</zeroOrMore>
+					</group>
+					<oneOrMore>
+						<ref name="TEI" />
+					</oneOrMore>
+				</choice>
+			</group>
+			<ref name="att.global.attributes" />
+			<ref name="att.typed.attributes" />
+			<optional>
+				<attribute name="version">
+					<data type="token">
+						<param name="pattern">[\d]+(\.[\d]+){0,2}</param>
+					</data>
+				</attribute>
+			</optional>
+			<empty />
+		</element>
+	</define>
+	<define name="text">
+		<element name="text">
+			<group>
+				<zeroOrMore>
+					<ref name="model.global" />
+				</zeroOrMore>
+				<optional>
+					<group>
+						<ref name="front" />
+						<zeroOrMore>
+							<ref name="model.global" />
+						</zeroOrMore>
+					</group>
+				</optional>
+				<choice>
+					<ref name="body" />
+					<ref name="group" />
+				</choice>
+				<zeroOrMore>
+					<ref name="model.global" />
+				</zeroOrMore>
+				<optional>
+					<group>
+						<ref name="back" />
+						<zeroOrMore>
+							<ref name="model.global" />
+						</zeroOrMore>
+					</group>
+				</optional>
+			</group>
+			<ref name="att.global.attributes" />
+			<ref name="att.declaring.attributes" />
+			<ref name="att.typed.attributes" />
+			<ref name="att.written.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="body">
+		<element name="body">
+			<group>
+				<zeroOrMore>
+					<ref name="model.global" />
+				</zeroOrMore>
+				<optional>
+					<group>
+						<ref name="model.divTop" />
+						<zeroOrMore>
+							<choice>
+								<ref name="model.global" />
+								<ref name="model.divTop" />
+							</choice>
+						</zeroOrMore>
+					</group>
+				</optional>
+				<optional>
+					<group>
+						<ref name="model.divGenLike" />
+						<zeroOrMore>
+							<choice>
+								<ref name="model.global" />
+								<ref name="model.divGenLike" />
+							</choice>
+						</zeroOrMore>
+					</group>
+				</optional>
+				<choice>
+					<oneOrMore>
+						<ref name="model.divLike" />
+						<zeroOrMore>
+							<choice>
+								<ref name="model.global" />
+								<ref name="model.divGenLike" />
+							</choice>
+						</zeroOrMore>
+					</oneOrMore>
+					<oneOrMore>
+						<ref name="model.div1Like" />
+						<zeroOrMore>
+							<choice>
+								<ref name="model.global" />
+								<ref name="model.divGenLike" />
+							</choice>
+						</zeroOrMore>
+					</oneOrMore>
+					<group>
+						<oneOrMore>
+							<choice>
+								<ref name="schemaSpec" />
+								<ref name="model.common" />
+							</choice>
+							<zeroOrMore>
+								<ref name="model.global" />
+							</zeroOrMore>
+						</oneOrMore>
+						<optional>
+							<choice>
+								<oneOrMore>
+									<ref name="model.divLike" />
+									<zeroOrMore>
+										<choice>
+											<ref name="model.global" />
+											<ref name="model.divGenLike" />
+										</choice>
+									</zeroOrMore>
+								</oneOrMore>
+								<oneOrMore>
+									<ref name="model.div1Like" />
+									<zeroOrMore>
+										<choice>
+											<ref name="model.global" />
+											<ref name="model.divGenLike" />
+										</choice>
+									</zeroOrMore>
+								</oneOrMore>
+							</choice>
+						</optional>
+					</group>
+				</choice>
+				<zeroOrMore>
+					<ref name="model.divBottom" />
+					<zeroOrMore>
+						<ref name="model.global" />
+					</zeroOrMore>
+				</zeroOrMore>
+			</group>
+			<ref name="att.global.attributes" />
+			<ref name="att.declaring.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="group">
+		<notAllowed />
+	</define>
+	<define name="floatingText">
+		<notAllowed />
+	</define>
+	<define name="div">
+		<element name="div">
+			<group>
+				<zeroOrMore>
+					<choice>
+						<ref name="model.divTop" />
+						<ref name="model.global" />
+					</choice>
+				</zeroOrMore>
+				<optional>
+					<group>
+						<choice>
+							<oneOrMore>
+								<choice>
+									<ref name="model.divLike" />
+									<ref name="model.divGenLike" />
+								</choice>
+								<zeroOrMore>
+									<ref name="model.global" />
+								</zeroOrMore>
+							</oneOrMore>
+							<group>
+								<oneOrMore>
+									<choice>
+										<ref name="schemaSpec" />
+										<ref name="model.common" />
+									</choice>
+									<zeroOrMore>
+										<ref name="model.global" />
+									</zeroOrMore>
+								</oneOrMore>
+								<zeroOrMore>
+									<choice>
+										<ref name="model.divLike" />
+										<ref name="model.divGenLike" />
+									</choice>
+									<zeroOrMore>
+										<ref name="model.global" />
+									</zeroOrMore>
+								</zeroOrMore>
+							</group>
+						</choice>
+						<zeroOrMore>
+							<ref name="model.divBottom" />
+							<zeroOrMore>
+								<ref name="model.global" />
+							</zeroOrMore>
+						</zeroOrMore>
+					</group>
+				</optional>
+			</group>
+			<ref name="att.global.attributes" />
+			<ref name="att.declaring.attributes" />
+			<ref name="att.divLike.attributes" />
+			<ref name="att.placement.attributes" />
+			<ref name="att.typed.attributes" />
+			<ref name="att.written.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="div1">
+		<notAllowed />
+	</define>
+	<define name="trailer">
+		<notAllowed />
+	</define>
+	<define name="byline">
+		<notAllowed />
+	</define>
+	<define name="dateline">
+		<notAllowed />
+	</define>
+	<define name="argument">
+		<notAllowed />
+	</define>
+	<define name="epigraph">
+		<notAllowed />
+	</define>
+	<define name="opener">
+		<notAllowed />
+	</define>
+	<define name="closer">
+		<notAllowed />
+	</define>
+	<define name="salute">
+		<notAllowed />
+	</define>
+	<define name="signed">
+		<notAllowed />
+	</define>
+	<define name="postscript">
+		<notAllowed />
+	</define>
+	<define name="docAuthor">
+		<notAllowed />
+	</define>
+	<define name="docDate">
+		<notAllowed />
+	</define>
+	<define name="front">
+		<notAllowed />
+	</define>
+	<define name="back">
+		<notAllowed />
+	</define>
+	<define name="g">
+		<notAllowed />
+	</define>
+	<define name="charDecl">
+		<notAllowed />
+	</define>
+	<define name="att.metrical.attributes">
+		<ref name="att.metrical.attribute.met" />
+		<ref name="att.metrical.attribute.real" />
+		<ref name="att.metrical.attribute.rhyme" />
+	</define>
+	<define name="att.metrical.attribute.met">
+		<optional>
+			<attribute name="met">
+				<data type="token" />
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.metrical.attribute.real">
+		<optional>
+			<attribute name="real">
+				<data type="token" />
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.metrical.attribute.rhyme">
+		<optional>
+			<attribute name="rhyme">
+				<data type="token" />
+			</attribute>
+		</optional>
+	</define>
+	<define name="metDecl">
+		<notAllowed />
+	</define>
+	<define name="caesura">
+		<notAllowed />
+	</define>
+	<define name="rhyme">
+		<notAllowed />
+	</define>
+	<define name="castList">
+		<notAllowed />
+	</define>
+	<define name="spGrp">
+		<notAllowed />
+	</define>
+	<define name="move">
+		<notAllowed />
+	</define>
+	<define name="view">
+		<notAllowed />
+	</define>
+	<define name="camera">
+		<notAllowed />
+	</define>
+	<define name="sound">
+		<notAllowed />
+	</define>
+	<define name="caption">
+		<notAllowed />
+	</define>
+	<define name="tech">
+		<notAllowed />
+	</define>
+	<define name="att.duration.attributes">
+		<ref name="att.duration.iso.attributes" />
+		<ref name="att.duration.w3c.attributes" />
+	</define>
+	<define name="model.global.spoken">
+		<choice>
+			<ref name="pause" />
+			<ref name="vocal" />
+			<ref name="kinesic" />
+			<ref name="incident" />
+			<ref name="writing" />
+			<ref name="shift" />
+		</choice>
+	</define>
+	<define name="model.divPart.spoken">
+		<choice>
+			<ref name="u" />
+			<ref name="annotationBlock" />
+		</choice>
+	</define>
+	<define name="scriptStmt">
+		<notAllowed />
+	</define>
+	<define name="recordingStmt">
+		<notAllowed />
+	</define>
+	<define name="transcriptionDesc">
+		<notAllowed />
+	</define>
+	<define name="u">
+		<notAllowed />
+	</define>
+	<define name="pause">
+		<notAllowed />
+	</define>
+	<define name="vocal">
+		<notAllowed />
+	</define>
+	<define name="kinesic">
+		<notAllowed />
+	</define>
+	<define name="incident">
+		<notAllowed />
+	</define>
+	<define name="writing">
+		<notAllowed />
+	</define>
+	<define name="shift">
+		<notAllowed />
+	</define>
+	<define name="annotationBlock">
+		<notAllowed />
+	</define>
+	<define name="post">
+		<notAllowed />
+	</define>
+	<define name="att.global.analytic.attributes">
+		<ref name="att.global.analytic.attribute.ana" />
+	</define>
+	<define name="att.global.analytic.attribute.ana">
+		<optional>
+			<attribute name="ana">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="s">
+		<notAllowed />
+	</define>
+	<define name="cl">
+		<notAllowed />
+	</define>
+	<define name="phr">
+		<notAllowed />
+	</define>
+	<define name="w">
+		<notAllowed />
+	</define>
+	<define name="m">
+		<notAllowed />
+	</define>
+	<define name="c">
+		<notAllowed />
+	</define>
+	<define name="pc">
+		<notAllowed />
+	</define>
+	<define name="span">
+		<notAllowed />
+	</define>
+	<define name="spanGrp">
+		<notAllowed />
+	</define>
+	<define name="interp">
+		<notAllowed />
+	</define>
+	<define name="interpGrp">
+		<notAllowed />
+	</define>
+	<define name="model.entryLike">
+		<choice>
+			<ref name="superEntry" />
+			<ref name="entry" />
+			<ref name="entryFree" />
+		</choice>
+	</define>
+	<define name="model.ptrLike.form">
+		<choice>
+			<ref name="oRef" />
+			<ref name="pRef" />
+		</choice>
+	</define>
+	<define name="superEntry">
+		<notAllowed />
+	</define>
+	<define name="entry">
+		<notAllowed />
+	</define>
+	<define name="entryFree">
+		<notAllowed />
+	</define>
+	<define name="lang">
+		<notAllowed />
+	</define>
+	<define name="oRef">
+		<notAllowed />
+	</define>
+	<define name="pRef">
+		<notAllowed />
+	</define>
+	<define name="msDesc">
+		<notAllowed />
+	</define>
+	<define name="catchwords">
+		<notAllowed />
+	</define>
+	<define name="dimensions">
+		<notAllowed />
+	</define>
+	<define name="dim">
+		<notAllowed />
+	</define>
+	<define name="height">
+		<notAllowed />
+	</define>
+	<define name="depth">
+		<notAllowed />
+	</define>
+	<define name="width">
+		<notAllowed />
+	</define>
+	<define name="heraldry">
+		<notAllowed />
+	</define>
+	<define name="locus">
+		<notAllowed />
+	</define>
+	<define name="locusGrp">
+		<notAllowed />
+	</define>
+	<define name="material">
+		<notAllowed />
+	</define>
+	<define name="objectType">
+		<notAllowed />
+	</define>
+	<define name="origDate">
+		<notAllowed />
+	</define>
+	<define name="origPlace">
+		<notAllowed />
+	</define>
+	<define name="secFol">
+		<notAllowed />
+	</define>
+	<define name="signatures">
+		<notAllowed />
+	</define>
+	<define name="stamp">
+		<notAllowed />
+	</define>
+	<define name="watermark">
+		<notAllowed />
+	</define>
+	<define name="att.global.facs.attributes">
+		<ref name="att.global.facs.attribute.facs" />
+	</define>
+	<define name="att.global.facs.attribute.facs">
+		<optional>
+			<attribute name="facs">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.change.attributes">
+		<ref name="att.global.change.attribute.change" />
+	</define>
+	<define name="att.global.change.attribute.change">
+		<optional>
+			<attribute name="change">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.coordinated.attributes">
+		<ref name="att.coordinated.attribute.start" />
+		<ref name="att.coordinated.attribute.ulx" />
+		<ref name="att.coordinated.attribute.uly" />
+		<ref name="att.coordinated.attribute.lrx" />
+		<ref name="att.coordinated.attribute.lry" />
+		<ref name="att.coordinated.attribute.points" />
+	</define>
+	<define name="att.coordinated.attribute.start">
+		<optional>
+			<attribute name="start">
+				<data type="anyURI">
+					<param name="pattern">\S+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.coordinated.attribute.ulx">
+		<optional>
+			<attribute name="ulx">
+				<choice>
+					<data type="double" />
+					<data type="token">
+						<param name="pattern">(\-?[\d]+/\-?[\d]+)</param>
+					</data>
+					<data type="decimal" />
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.coordinated.attribute.uly">
+		<optional>
+			<attribute name="uly">
+				<choice>
+					<data type="double" />
+					<data type="token">
+						<param name="pattern">(\-?[\d]+/\-?[\d]+)</param>
+					</data>
+					<data type="decimal" />
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.coordinated.attribute.lrx">
+		<optional>
+			<attribute name="lrx">
+				<choice>
+					<data type="double" />
+					<data type="token">
+						<param name="pattern">(\-?[\d]+/\-?[\d]+)</param>
+					</data>
+					<data type="decimal" />
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.coordinated.attribute.lry">
+		<optional>
+			<attribute name="lry">
+				<choice>
+					<data type="double" />
+					<data type="token">
+						<param name="pattern">(\-?[\d]+/\-?[\d]+)</param>
+					</data>
+					<data type="decimal" />
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.coordinated.attribute.points">
+		<optional>
+			<attribute name="points">
+				<list>
+					<data type="token">
+						<param name="pattern">(-?[0-9]+(\.[0-9]+)?,-?[0-9]+(\.[0-9]+)?(,-?[0-9]+(\.[0-9]+)?)?)</param>
+					</data>
+					<data type="token">
+						<param name="pattern">(-?[0-9]+(\.[0-9]+)?,-?[0-9]+(\.[0-9]+)?(,-?[0-9]+(\.[0-9]+)?)?)</param>
+					</data>
+					<data type="token">
+						<param name="pattern">(-?[0-9]+(\.[0-9]+)?,-?[0-9]+(\.[0-9]+)?(,-?[0-9]+(\.[0-9]+)?)?)</param>
+					</data>
+					<zeroOrMore>
+						<data type="token">
+							<param name="pattern">(-?[0-9]+(\.[0-9]+)?,-?[0-9]+(\.[0-9]+)?(,-?[0-9]+(\.[0-9]+)?)?)</param>
+						</data>
+					</zeroOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="facsimile">
+		<element name="facsimile">
+			<group>
+				<optional>
+					<ref name="front" />
+				</optional>
+				<choice>
+					<oneOrMore>
+						<choice>
+							<ref name="model.graphicLike" />
+							<ref name="surface" />
+							<ref name="surfaceGrp" />
+						</choice>
+					</oneOrMore>
+					<oneOrMore>
+						<ref name="facsimile" />
+					</oneOrMore>
+				</choice>
+				<optional>
+					<ref name="back" />
+				</optional>
+			</group>
+			<ref name="att.global.attributes" />
+			<ref name="att.declaring.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="sourceDoc">
+		<notAllowed />
+	</define>
+	<define name="surface">
+		<element name="surface">
+			<group>
+				<zeroOrMore>
+					<choice>
+						<ref name="model.global" />
+						<ref name="model.labelLike" />
+						<ref name="model.graphicLike" />
+					</choice>
+				</zeroOrMore>
+				<zeroOrMore>
+					<choice>
+						<ref name="zone" />
+						<ref name="line" />
+						<ref name="path" />
+						<ref name="surface" />
+						<ref name="surfaceGrp" />
+					</choice>
+					<zeroOrMore>
+						<ref name="model.global" />
+					</zeroOrMore>
+				</zeroOrMore>
+			</group>
+			<ref name="att.global.attributes" />
+			<ref name="att.coordinated.attributes" />
+			<ref name="att.declaring.attributes" />
+			<ref name="att.typed.attributes" />
+			<optional>
+				<attribute name="attachment">
+					<data type="token">
+						<param name="pattern">[^\p{C}\p{Z}]+</param>
+					</data>
+				</attribute>
+			</optional>
+			<optional>
+				<attribute name="flipping">
+					<data type="boolean" />
+				</attribute>
+			</optional>
+			<empty />
+		</element>
+	</define>
+	<define name="surfaceGrp">
+		<notAllowed />
+	</define>
+	<define name="zone">
+		<element name="zone">
+			<zeroOrMore>
+				<choice>
+					<text />
+					<ref name="model.gLike" />
+					<ref name="model.graphicLike" />
+					<ref name="model.global" />
+					<ref name="surface" />
+					<ref name="model.linePart" />
+				</choice>
+			</zeroOrMore>
+			<ref name="att.global.attributes" />
+			<ref name="att.coordinated.attributes" />
+			<ref name="att.typed.attributes" />
+			<ref name="att.written.attributes" />
+			<optional>
+				<attribute name="rotate" ns1:defaultValue="0">
+					<choice>
+						<data type="double" />
+						<data type="token">
+							<param name="pattern">(\-?[\d]+/\-?[\d]+)</param>
+						</data>
+						<data type="decimal" />
+					</choice>
+				</attribute>
+			</optional>
+			<empty />
+		</element>
+	</define>
+	<define name="path">
+		<notAllowed />
+	</define>
+	<define name="addSpan">
+		<notAllowed />
+	</define>
+	<define name="damage">
+		<notAllowed />
+	</define>
+	<define name="damageSpan">
+		<notAllowed />
+	</define>
+	<define name="delSpan">
+		<notAllowed />
+	</define>
+	<define name="ex">
+		<notAllowed />
+	</define>
+	<define name="fw">
+		<element name="fw">
+			<ref name="macro.phraseSeq" />
+			<ref name="att.global.attributes" />
+			<ref name="att.placement.attributes" />
+			<ref name="att.typed.attribute.subtype" />
+			<ref name="att.written.attributes" />
+			<optional>
+				<attribute name="type">
+					<data type="token">
+						<param name="pattern">[^\p{C}\p{Z}]+</param>
+					</data>
+				</attribute>
+			</optional>
+			<empty />
+		</element>
+	</define>
+	<define name="handShift">
+		<notAllowed />
+	</define>
+	<define name="am">
+		<notAllowed />
+	</define>
+	<define name="restore">
+		<notAllowed />
+	</define>
+	<define name="space">
+		<notAllowed />
+	</define>
+	<define name="subst">
+		<notAllowed />
+	</define>
+	<define name="substJoin">
+		<notAllowed />
+	</define>
+	<define name="supplied">
+		<notAllowed />
+	</define>
+	<define name="surplus">
+		<notAllowed />
+	</define>
+	<define name="secl">
+		<notAllowed />
+	</define>
+	<define name="line">
+		<notAllowed />
+	</define>
+	<define name="listTranspose">
+		<notAllowed />
+	</define>
+	<define name="metamark">
+		<notAllowed />
+	</define>
+	<define name="mod">
+		<notAllowed />
+	</define>
+	<define name="redo">
+		<notAllowed />
+	</define>
+	<define name="retrace">
+		<notAllowed />
+	</define>
+	<define name="undo">
+		<notAllowed />
+	</define>
+	<define name="app">
+		<notAllowed />
+	</define>
+	<define name="listApp">
+		<notAllowed />
+	</define>
+	<define name="witDetail">
+		<notAllowed />
+	</define>
+	<define name="listWit">
+		<notAllowed />
+	</define>
+	<define name="variantEncoding">
+		<notAllowed />
+	</define>
+	<define name="att.datable.custom.attributes">
+		<ref name="att.datable.custom.attribute.when-custom" />
+		<ref name="att.datable.custom.attribute.notBefore-custom" />
+		<ref name="att.datable.custom.attribute.notAfter-custom" />
+		<ref name="att.datable.custom.attribute.from-custom" />
+		<ref name="att.datable.custom.attribute.to-custom" />
+		<ref name="att.datable.custom.attribute.datingPoint" />
+		<ref name="att.datable.custom.attribute.datingMethod" />
+	</define>
+	<define name="att.datable.custom.attribute.when-custom">
+		<optional>
+			<attribute name="when-custom">
+				<list>
+					<oneOrMore>
+						<data type="token">
+							<param name="pattern">[^\p{C}\p{Z}]+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.custom.attribute.notBefore-custom">
+		<optional>
+			<attribute name="notBefore-custom">
+				<list>
+					<oneOrMore>
+						<data type="token">
+							<param name="pattern">[^\p{C}\p{Z}]+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.custom.attribute.notAfter-custom">
+		<optional>
+			<attribute name="notAfter-custom">
+				<list>
+					<oneOrMore>
+						<data type="token">
+							<param name="pattern">[^\p{C}\p{Z}]+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.custom.attribute.from-custom">
+		<optional>
+			<attribute name="from-custom">
+				<list>
+					<oneOrMore>
+						<data type="token">
+							<param name="pattern">[^\p{C}\p{Z}]+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.custom.attribute.to-custom">
+		<optional>
+			<attribute name="to-custom">
+				<list>
+					<oneOrMore>
+						<data type="token">
+							<param name="pattern">[^\p{C}\p{Z}]+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.custom.attribute.datingPoint">
+		<optional>
+			<attribute name="datingPoint">
+				<data type="anyURI">
+					<param name="pattern">\S+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.custom.attribute.datingMethod">
+		<optional>
+			<attribute name="datingMethod">
+				<data type="anyURI">
+					<param name="pattern">\S+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="model.persNamePart">
+		<choice>
+			<ref name="surname" />
+			<ref name="forename" />
+			<ref name="genName" />
+			<ref name="nameLink" />
+			<ref name="addName" />
+			<ref name="roleName" />
+			<ref name="persPronouns" />
+		</choice>
+	</define>
+	<define name="att.datable.iso.attributes">
+		<ref name="att.datable.iso.attribute.when-iso" />
+		<ref name="att.datable.iso.attribute.notBefore-iso" />
+		<ref name="att.datable.iso.attribute.notAfter-iso" />
+		<ref name="att.datable.iso.attribute.from-iso" />
+		<ref name="att.datable.iso.attribute.to-iso" />
+	</define>
+	<define name="att.datable.iso.attribute.when-iso">
+		<optional>
+			<attribute name="when-iso">
+				<choice>
+					<data type="date" />
+					<data type="gYear" />
+					<data type="gMonth" />
+					<data type="gDay" />
+					<data type="gYearMonth" />
+					<data type="gMonthDay" />
+					<data type="time" />
+					<data type="dateTime" />
+					<data type="token">
+						<param name="pattern">[0-9.,DHMPRSTWYZ/:+\-]+</param>
+					</data>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.iso.attribute.notBefore-iso">
+		<optional>
+			<attribute name="notBefore-iso">
+				<choice>
+					<data type="date" />
+					<data type="gYear" />
+					<data type="gMonth" />
+					<data type="gDay" />
+					<data type="gYearMonth" />
+					<data type="gMonthDay" />
+					<data type="time" />
+					<data type="dateTime" />
+					<data type="token">
+						<param name="pattern">[0-9.,DHMPRSTWYZ/:+\-]+</param>
+					</data>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.iso.attribute.notAfter-iso">
+		<optional>
+			<attribute name="notAfter-iso">
+				<choice>
+					<data type="date" />
+					<data type="gYear" />
+					<data type="gMonth" />
+					<data type="gDay" />
+					<data type="gYearMonth" />
+					<data type="gMonthDay" />
+					<data type="time" />
+					<data type="dateTime" />
+					<data type="token">
+						<param name="pattern">[0-9.,DHMPRSTWYZ/:+\-]+</param>
+					</data>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.iso.attribute.from-iso">
+		<optional>
+			<attribute name="from-iso">
+				<choice>
+					<data type="date" />
+					<data type="gYear" />
+					<data type="gMonth" />
+					<data type="gDay" />
+					<data type="gYearMonth" />
+					<data type="gMonthDay" />
+					<data type="time" />
+					<data type="dateTime" />
+					<data type="token">
+						<param name="pattern">[0-9.,DHMPRSTWYZ/:+\-]+</param>
+					</data>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.datable.iso.attribute.to-iso">
+		<optional>
+			<attribute name="to-iso">
+				<choice>
+					<data type="date" />
+					<data type="gYear" />
+					<data type="gMonth" />
+					<data type="gDay" />
+					<data type="gYearMonth" />
+					<data type="gMonthDay" />
+					<data type="time" />
+					<data type="dateTime" />
+					<data type="token">
+						<param name="pattern">[0-9.,DHMPRSTWYZ/:+\-]+</param>
+					</data>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="orgName">
+		<notAllowed />
+	</define>
+	<define name="persName">
+		<element name="persName">
+			<ref name="macro.phraseSeq" />
+			<ref name="att.global.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.datable.attributes" />
+			<ref name="att.editLike.attributes" />
+			<ref name="att.personal.attributes" />
+			<ref name="att.typed.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="surname">
+		<notAllowed />
+	</define>
+	<define name="forename">
+		<notAllowed />
+	</define>
+	<define name="genName">
+		<notAllowed />
+	</define>
+	<define name="nameLink">
+		<notAllowed />
+	</define>
+	<define name="addName">
+		<notAllowed />
+	</define>
+	<define name="roleName">
+		<notAllowed />
+	</define>
+	<define name="placeName">
+		<element name="placeName">
+			<ref name="macro.phraseSeq" />
+			<ref name="att.global.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.datable.attributes" />
+			<ref name="att.editLike.attributes" />
+			<ref name="att.personal.attributes" />
+			<ref name="att.typed.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="bloc">
+		<notAllowed />
+	</define>
+	<define name="country">
+		<notAllowed />
+	</define>
+	<define name="region">
+		<notAllowed />
+	</define>
+	<define name="settlement">
+		<notAllowed />
+	</define>
+	<define name="district">
+		<notAllowed />
+	</define>
+	<define name="offset">
+		<notAllowed />
+	</define>
+	<define name="geogName">
+		<notAllowed />
+	</define>
+	<define name="geogFeat">
+		<notAllowed />
+	</define>
+	<define name="eventName">
+		<notAllowed />
+	</define>
+	<define name="affiliation">
+		<notAllowed />
+	</define>
+	<define name="climate">
+		<notAllowed />
+	</define>
+	<define name="geo">
+		<notAllowed />
+	</define>
+	<define name="listOrg">
+		<notAllowed />
+	</define>
+	<define name="listEvent">
+		<notAllowed />
+	</define>
+	<define name="listPerson">
+		<notAllowed />
+	</define>
+	<define name="listPlace">
+		<notAllowed />
+	</define>
+	<define name="listRelation">
+		<notAllowed />
+	</define>
+	<define name="location">
+		<notAllowed />
+	</define>
+	<define name="persPronouns">
+		<notAllowed />
+	</define>
+	<define name="population">
+		<notAllowed />
+	</define>
+	<define name="state">
+		<notAllowed />
+	</define>
+	<define name="terrain">
+		<notAllowed />
+	</define>
+	<define name="trait">
+		<notAllowed />
+	</define>
+	<define name="objectName">
+		<notAllowed />
+	</define>
+	<define name="listObject">
+		<notAllowed />
+	</define>
+	<define name="listNym">
+		<notAllowed />
+	</define>
+	<define name="att.tableDecoration.attributes">
+		<ref name="att.tableDecoration.attribute.role" />
+		<ref name="att.tableDecoration.attribute.rows" />
+		<ref name="att.tableDecoration.attribute.cols" />
+	</define>
+	<define name="att.tableDecoration.attribute.role">
+		<optional>
+			<attribute name="role" ns1:defaultValue="data">
+				<choice>
+					<value>label</value>
+					<value>data</value>
+					<data type="token">
+						<param name="pattern">[^\p{C}\p{Z}]+</param>
+					</data>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.tableDecoration.attribute.rows">
+		<optional>
+			<attribute name="rows" ns1:defaultValue="1">
+				<data type="nonNegativeInteger" />
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.tableDecoration.attribute.cols">
+		<optional>
+			<attribute name="cols" ns1:defaultValue="1">
+				<data type="nonNegativeInteger" />
+			</attribute>
+		</optional>
+	</define>
+	<define name="table">
+		<element name="table">
+			<group>
+				<zeroOrMore>
+					<choice>
+						<ref name="model.headLike" />
+						<ref name="model.global" />
+					</choice>
+				</zeroOrMore>
+				<choice>
+					<oneOrMore>
+						<ref name="row" />
+						<zeroOrMore>
+							<ref name="model.global" />
+						</zeroOrMore>
+					</oneOrMore>
+					<oneOrMore>
+						<ref name="model.graphicLike" />
+						<zeroOrMore>
+							<ref name="model.global" />
+						</zeroOrMore>
+					</oneOrMore>
+				</choice>
+				<zeroOrMore>
+					<ref name="model.divBottom" />
+					<zeroOrMore>
+						<ref name="model.global" />
+					</zeroOrMore>
+				</zeroOrMore>
+			</group>
+			<ref name="att.global.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.typed.attributes" />
+			<optional>
+				<attribute name="rows">
+					<data type="nonNegativeInteger" />
+				</attribute>
+			</optional>
+			<optional>
+				<attribute name="cols">
+					<data type="nonNegativeInteger" />
+				</attribute>
+			</optional>
+			<empty />
+		</element>
+	</define>
+	<define name="row">
+		<element name="row">
+			<oneOrMore>
+				<ref name="cell" />
+			</oneOrMore>
+			<ref name="att.global.attributes" />
+			<ref name="att.tableDecoration.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="cell">
+		<element name="cell">
+			<ref name="macro.specialPara" />
+			<ref name="att.global.attributes" />
+			<ref name="att.tableDecoration.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="formula">
+		<notAllowed />
+	</define>
+	<define name="notatedMusic">
+		<notAllowed />
+	</define>
+	<define name="figure">
+		<notAllowed />
+	</define>
+	<define name="att.global.linking.attributes">
+		<ref name="att.global.linking.attribute.corresp" />
+		<ref name="att.global.linking.attribute.synch" />
+		<ref name="att.global.linking.attribute.sameAs" />
+		<ref name="att.global.linking.attribute.copyOf" />
+		<ref name="att.global.linking.attribute.next" />
+		<ref name="att.global.linking.attribute.prev" />
+		<ref name="att.global.linking.attribute.exclude" />
+		<ref name="att.global.linking.attribute.select" />
+	</define>
+	<define name="att.global.linking.attribute.corresp">
+		<optional>
+			<attribute name="corresp">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.linking.attribute.synch">
+		<optional>
+			<attribute name="synch">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.linking.attribute.sameAs">
+		<optional>
+			<attribute name="sameAs">
+				<data type="anyURI">
+					<param name="pattern">\S+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.linking.attribute.copyOf">
+		<optional>
+			<attribute name="copyOf">
+				<data type="anyURI">
+					<param name="pattern">\S+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.linking.attribute.next">
+		<optional>
+			<attribute name="next">
+				<data type="anyURI">
+					<param name="pattern">\S+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.linking.attribute.prev">
+		<optional>
+			<attribute name="prev">
+				<data type="anyURI">
+					<param name="pattern">\S+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.linking.attribute.exclude">
+		<optional>
+			<attribute name="exclude">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att.global.linking.attribute.select">
+		<optional>
+			<attribute name="select">
+				<list>
+					<oneOrMore>
+						<data type="anyURI">
+							<param name="pattern">\S+</param>
+						</data>
+					</oneOrMore>
+				</list>
+			</attribute>
+		</optional>
+	</define>
+	<define name="link">
+		<notAllowed />
+	</define>
+	<define name="linkGrp">
+		<notAllowed />
+	</define>
+	<define name="ab">
+		<element name="ab">
+			<ref name="macro.abContent" />
+			<ref name="att.global.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.declaring.attributes" />
+			<ref name="att.fragmentable.attributes" />
+			<ref name="att.typed.attributes" />
+			<ref name="att.written.attributes" />
+			<empty />
+		</element>
+	</define>
+	<define name="anchor">
+		<notAllowed />
+	</define>
+	<define name="seg">
+		<notAllowed />
+	</define>
+	<define name="timeline">
+		<notAllowed />
+	</define>
+	<define name="join">
+		<notAllowed />
+	</define>
+	<define name="joinGrp">
+		<notAllowed />
+	</define>
+	<define name="alt">
+		<notAllowed />
+	</define>
+	<define name="altGrp">
+		<notAllowed />
+	</define>
+	<define name="standOff">
+		<notAllowed />
+	</define>
+	<define name="fsdDecl">
+		<notAllowed />
+	</define>
+	<define name="fs">
+		<notAllowed />
+	</define>
+	<define name="fLib">
+		<notAllowed />
+	</define>
+	<define name="fvLib">
+		<notAllowed />
+	</define>
+	<define name="graph">
+		<notAllowed />
+	</define>
+	<define name="tree">
+		<notAllowed />
+	</define>
+	<define name="eTree">
+		<notAllowed />
+	</define>
+	<define name="forest">
+		<notAllowed />
+	</define>
+	<define name="listForest">
+		<notAllowed />
+	</define>
+	<define name="precision">
+		<notAllowed />
+	</define>
+	<define name="certainty">
+		<notAllowed />
+	</define>
+	<define name="respons">
+		<notAllowed />
+	</define>
+	<define name="att.translatable.attributes">
+		<ref name="att.translatable.attribute.versionDate" />
+	</define>
+	<define name="att.translatable.attribute.versionDate">
+		<optional>
+			<attribute name="versionDate">
+				<choice>
+					<data type="date">
+						<param name="pattern">(19[789][0-9]|[2-9][0-9]{3}).*</param>
+					</data>
+					<data type="dateTime">
+						<param name="pattern">(19[789][0-9]|[2-9][0-9]{3}).*</param>
+					</data>
+				</choice>
+			</attribute>
+		</optional>
+	</define>
+	<define name="att">
+		<notAllowed />
+	</define>
+	<define name="code">
+		<notAllowed />
+	</define>
+	<define name="eg">
+		<notAllowed />
+	</define>
+	<define name="egXML">
+		<notAllowed />
+	</define>
+	<define name="gi">
+		<notAllowed />
+	</define>
+	<define name="ident">
+		<notAllowed />
+	</define>
+	<define name="tag">
+		<notAllowed />
+	</define>
+	<define name="val">
+		<notAllowed />
+	</define>
+	<define name="specList">
+		<notAllowed />
+	</define>
+	<define name="specDesc">
+		<notAllowed />
+	</define>
+	<define name="moduleSpec">
+		<notAllowed />
+	</define>
+	<define name="schemaSpec">
+		<notAllowed />
+	</define>
+	<define name="specGrp">
+		<notAllowed />
+	</define>
+	<define name="specGrpRef">
+		<notAllowed />
+	</define>
+	<define name="elementSpec">
+		<notAllowed />
+	</define>
+	<define name="classSpec">
+		<notAllowed />
+	</define>
+	<define name="dataSpec">
+		<notAllowed />
+	</define>
+	<define name="macroSpec">
+		<notAllowed />
+	</define>
+	<define name="listRef">
+		<notAllowed />
+	</define>
+	<define name="outputRendition">
+		<notAllowed />
+	</define>
+	<define name="constraintDecl">
+		<notAllowed />
+	</define>
+	<define name="constraintSpec">
+		<notAllowed />
+	</define>
+	<start>
+		<choice>
+			<ref name="TEI" />
+			<ref name="teiCorpus" />
+		</choice>
+	</start>
+</grammar>

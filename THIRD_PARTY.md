@@ -59,8 +59,8 @@ weights.
 
 ## Schemas
 
-`frontend/packages/document/schemas` holds the published schemas of ALTO and PAGE, which the tests check the exports
-against. Their sources and licences are in [the folder's list](frontend/packages/document/schemas/README.md).
+`frontend/packages/document/schemas` holds the published schemas of ALTO and PAGE and a part of TEI's, which the
+tests check the exports against. Their sources and licences are in [the folder's list](frontend/packages/document/schemas/README.md).
 
 ## Example pictures
 

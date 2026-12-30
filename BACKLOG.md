@@ -40,6 +40,8 @@ As of 31 December 2026.
   and TEI. It joins the words that the search takes for one.
 - The baselines of a PAGE XML file from Transkribus are kept and written again (RA-157), for the lines that nobody has moved,
   divided or joined. Tried with files made for the tests, not yet with Transkribus itself.
+- A TEI file has headings as `head`, marginal notes and footnotes as `note`, and page numbers, headers and footers as `fw`
+  (RA-185). A test checks it against TEI's own rules. A kind of region with a space in its name broke them before.
 - **Kept on this computer…** in the settings names every volume and model with its size, and **Remove everything** there leaves
   nothing of the person's behind (RA-127). Tried with two windows in four browsers and in the desktop app on Linux.
 - A model's download goes on where it was cut off, also in the middle of a file (RA-165). Tried with small files; not yet with
@@ -289,7 +291,6 @@ None of these has been begun.
 |---|---|---|---|
 | RA-148 | Give corrected pages to whoever trains the models | Models learn from corrected pages. Those that people correct in ra-atr first have to be put into the right form by somebody | A volume's checked lines and pages are saved as pairs of picture and text, in the form that the training of TrOCR and of the page reader takes |
 | RA-119 | Keep what a model writes besides the letters | Nemotron writes what was printed bold or slanted, and formulas. The first is taken out today, and a formula stands there as LaTeX | Bold and slanted words are so in Markdown, Word and TEI, and a formula is shown as one |
-| RA-185 | Have the TEI file say what a region is in TEI's own way | A heading, a note in the margin or a page number stands there as a plain block with a word for its kind. TEI has an element for each, and that is what a program for editions looks for | They are `head`, `note` with its place and `fw`, and the file is checked against TEI's rules |
 | RA-120 | Take the certainty of each word into other programs | They could then show which words are in doubt, as ra-atr does | ALTO's `WC` and PAGE's `conf` are filled for words. **Waits for D-4** |
 
 ### Many pages without a person

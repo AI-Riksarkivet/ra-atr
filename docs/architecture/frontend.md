@@ -452,8 +452,8 @@ pulls. It draws when something changes, and otherwise rests.
 ### Exports
 
 `@ra-atr/document` writes a page in twelve formats (`exportPages`), as one file a page or one for the volume. A format is a file
-in `src/formats/` and a row in the table in `export.ts`; the dialog and its preview take it from there. The tests check ALTO
-and PAGE against the formats' own schemas.
+in `src/formats/` and a row in the table in `export.ts`; the dialog and its preview take it from there. The tests check ALTO,
+PAGE and TEI against the formats' own schemas.
 
 - **Word and Excel files** are a few XML files in a ZIP (`formats/office.ts`), written without a library, which keeps the app
   small. Word [takes at most 63 cells in a row](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/232ad787-a044-4a52-851d-b4544c285aab)

@@ -13,6 +13,7 @@ const alto = schema('alto-4-4.xsd').replace(
 	'xlink.xsd',
 );
 const page = schema('page-2019-07-15.xsd');
+const tei = schema('tei-part.rng');
 const xlink = [{ fileName: 'xlink.xsd', contents: schema('xlink.xsd') }];
 
 const { imageSize: _, ...unsized } = linePage();
@@ -32,6 +33,11 @@ based.lines[1]!.bbox.baseline = [
 	{ x: 0, y: 40 },
 	{ x: 400.4, y: 41 },
 ];
+const ownKinds = everyKind();
+ownKinds.groups[0]!.blockClass = 'signature mark';
+const numberAlone = everyKind();
+numberAlone.groups = numberAlone.groups.filter(({ blockClass }) => blockClass === 'Page-number');
+numberAlone.lines = numberAlone.lines.filter(({ id }) => id === numberAlone.groups[0]!.lineIds[0]);
 const cut = linePage();
 cut.lines[1]!.text = 'första ra¬';
 cut.lines[0]!.text = 'den andra';
@@ -48,6 +54,8 @@ const pages: Record<string, Page> = {
 	'a page whose size is not known': unsized,
 	'the right page of an opening': partPages().right,
 	'a page that lay on its side': partPages().turned,
+	'a page with kinds of region that other programs have words for': ownKinds,
+	'a page of nothing but its number': numberAlone,
 	'an empty page': { name: 'tom.jpg', lines: [], groups: [], imageSize: { width: 10, height: 10 } },
 };
 
@@ -65,4 +73,24 @@ it.each(Object.entries(pages))('%s is valid ALTO 4.4 and PAGE 2019-07-15', async
 		});
 	expect((await validate('alto')).errors).toEqual([]);
 	expect((await validate('page')).errors).toEqual([]);
+});
+
+it.each(Object.entries(pages))('%s keeps to TEI’s rules', async (_name, given) => {
+	const contents = previewPage(given, 'tei', undefined, { wholeWords: true }) ?? '';
+	const { errors } = await validateXML({
+		xml: [{ fileName: 'page.xml', contents }],
+		schema: [tei],
+		extension: 'relaxng',
+	});
+	expect(errors).toEqual([]);
+});
+
+it('TEI’s rules are really asked', async () => {
+	const contents = previewPage(linePage(), 'tei')!.replace('<pb', '<p>x</p><head>y</head><pb');
+	const { valid } = await validateXML({
+		xml: [{ fileName: 'page.xml', contents }],
+		schema: [tei],
+		extension: 'relaxng',
+	});
+	expect(valid).toBe(false);
 });

@@ -11,6 +11,9 @@ const NAMES: Readonly<Record<string, string>> = {
 	date: 'date',
 };
 
+/** An attribute that names a kind has no space in it. */
+const asType = (kind: string): string => kind.trim().replaceAll(/\s+/g, '_');
+
 /** The words of a line, those that a person has tagged in the element for it: `rs` for a kind of their own. */
 function tagged(text: string, tags: readonly Tag[] | undefined): string {
 	let at = 0;
@@ -18,8 +21,7 @@ function tagged(text: string, tags: readonly Tag[] | undefined): string {
 		const before = escapeXml(text.slice(at, from));
 		at = to;
 		const name = Object.hasOwn(NAMES, kind) ? NAMES[kind] : null;
-		// The value of an attribute that names a kind has no space in it.
-		const type = attributes({ type: name ? null : kind.replaceAll(' ', '_') });
+		const type = attributes({ type: name ? null : asType(kind) });
 		return `${before}<${name ?? 'rs'}${type}>${escapeXml(words)}</${name ?? 'rs'}>`;
 	});
 	return parts.join('') + escapeXml(text.slice(at));
@@ -41,6 +43,44 @@ const numberOf = ({ pageNumber, part }: Page): string | undefined =>
 
 const zone = (rect: Rect) =>
 	attributes({ ulx: rect.x, uly: rect.y, lrx: rect.x + rect.w, lry: rect.y + rect.h });
+
+interface Element {
+	name: string;
+	type?: string | null;
+	place?: string;
+}
+
+/** TEI's own elements for the kinds of region that it has one for; `fw` is what a page has beside its text. */
+const ELEMENTS: ReadonlyMap<string, Element> = new Map([
+	['', { name: 'p', type: null }],
+	['text', { name: 'p', type: null }],
+	['title', { name: 'head' }],
+	['section-header', { name: 'head' }],
+	['marginalia', { name: 'note', place: 'margin' }],
+	['footnote', { name: 'note', place: 'bottom' }],
+	['page-header', { name: 'fw', type: 'header', place: 'top' }],
+	['page-footer', { name: 'fw', type: 'footer', place: 'bottom' }],
+	['page-number', { name: 'fw', type: 'pageNum' }],
+]);
+
+/** A region as TEI has it. */
+interface Part {
+	isHead: boolean;
+	xml: string;
+}
+
+/** The regions of a page. A heading can only begin a division, and what follows it is in that. */
+function inDivisions(parts: readonly Part[]): string {
+	let isOpen = false;
+	const all = parts.map(({ isHead, xml }, i) => {
+		// Headings that follow one another are those of the same one.
+		if (!isHead || parts[i - 1]?.isHead) return xml;
+		const begin = `${isOpen ? '        </div>\n' : ''}        <div>\n`;
+		isOpen = true;
+		return begin + xml;
+	});
+	return all.join('\n') + (isOpen ? '\n        </div>' : '');
+}
 
 /** `wholeWords`: say of a line where it goes on with the last word of the one before it, and leave out the mark there. */
 export function joinTei(
@@ -67,7 +107,7 @@ export function joinTei(
 					? [`        <zone xml:id="${id}_block_${b + 1}_line_${l + 1}"${zone(place.rect)}/>`]
 					: [],
 			);
-			const own = `<zone xml:id="${id}_block_${b + 1}"${attributes({ type: block.cls ?? 'region', rotate })}${zone(rect)}`;
+			const own = `<zone xml:id="${id}_block_${b + 1}"${attributes({ type: block.cls ? asType(block.cls) : 'region', rotate })}${zone(rect)}`;
 			return lines.length
 				? [`      ${own}>\n${lines.join('\n')}\n      </zone>`]
 				: [`      ${own}/>`];
@@ -82,7 +122,7 @@ ${zones.join('\n')}
 		const parts = blocks
 			.map((block, b) => ({ block, b }))
 			.filter(({ block }) => block.lines.length > 0)
-			.map(({ block, b }) => {
+			.map(({ block, b }): Part => {
 				const facs = blockRect(block) ? `#${id}_block_${b + 1}` : null;
 				const table = blockRows(block);
 				if (table) {
@@ -91,9 +131,14 @@ ${zones.join('\n')}
 						const inside = cells.map((words) => `<cell>${words}</cell>`).join('');
 						return `          <row>${inside}</row>`;
 					});
-					return `        <table${attributes({ facs })}>\n${rows.join('\n')}\n        </table>`;
+					const xml = `        <table${attributes({ facs })}>\n${rows.join('\n')}\n        </table>`;
+					return { isHead: false, xml };
 				}
-				const plain = ['', 'text'].includes(classKey(block.cls));
+				const {
+					name,
+					type = block.cls,
+					place,
+				} = ELEMENTS.get(classKey(block.cls)) ?? { name: 'ab' };
 				const cuts = wholeWords ? cutLinesOf(block) : [];
 				const lines = block.lines.map((line, l) => {
 					const { goesOnWith, ...cut } = cuts[l] ?? {};
@@ -106,13 +151,14 @@ ${zones.join('\n')}
 					// No blank before it either: not every program knows what it says.
 					return `${goesOnWith ? '' : `${l > 0 ? '\n' : ''}          `}<lb${about}/>${tagged(words, tags)}`;
 				});
-				return `        <${plain ? 'p' : 'ab'}${attributes({ type: plain ? null : block.cls, facs })}>
+				const xml = `        <${name}${attributes({ type: type && asType(type), place, facs })}>
 ${lines.join('')}
-        </${plain ? 'p' : 'ab'}>`;
+        </${name}>`;
+				return { isHead: name === 'head', xml };
 			});
 		return `      <div type="page">
         <pb${attributes({ facs: `#${id}`, n: numberOf(page) })}/>
-${parts.length ? parts.join('\n') : '        <p/>'}
+${parts.length ? inDivisions(parts) : '        <p/>'}
       </div>`;
 	});
 
