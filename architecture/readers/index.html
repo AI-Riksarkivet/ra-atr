@@ -2243,6 +2243,10 @@ a word of it is tagged. The model leaves the memory after a minute without work.
 <code>@ra-atr/reading</code>). A word below 70 % and a line below 80 % are shown as unsure. How far to trust it was measured, and the
 figures are beside these limits in <code>certainty.ts</code> in <code>@ra-atr/document</code>: Swemotron-HTR is right about as often as it says, Swedish
 Lion 2024 less often.</p>
+<p>Where the page reader runs on a graphics card, an unsure word also has what else it may be (<code>others.ts</code>). The runners-up of
+each token are kept while the page is written. A runner-up is only the piece in which another word begins to differ, so
+the reader writes on from there to the end of that word, with what it still holds of the page. A plain exchange of the
+one piece gives words that do not exist. A word has three others at most, and none that is less likely than 3 %.</p>
 <p>What a person has corrected or found right has no certainty any more, in a table cell by cell. The average of a region or a page
 leaves it out (<code>certaintyOver</code>): with it, the average would say more of their work than of the model.</p>
 
