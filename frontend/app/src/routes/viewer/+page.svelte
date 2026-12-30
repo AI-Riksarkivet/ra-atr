@@ -13,7 +13,7 @@
 	import { library, titleOf } from '#lib/library/library.svelte.ts';
 	import { mayOpenLater, openArchive, whyNotOpened } from '#lib/library/open-archive.ts';
 	import { opened } from '#lib/opened.ts';
-	import { numberOf } from '#lib/scans/pages.ts';
+	import { byScan, numberOf } from '#lib/scans/pages.ts';
 	import PageTitle from '#lib/shell/PageTitle.svelte';
 	import Gallery from '#lib/workspace/Gallery.svelte';
 	import PageView from '#lib/workspace/PageView.svelte';
@@ -69,7 +69,7 @@
 			<Empty.Title>{t('page.notHere', { n: opened.pageName })}</Empty.Title>
 			<Empty.Description
 				>{t('page.notHere.why', {
-					pages: amountOf('pages', volume.pages.length),
+					pages: amountOf('pages', byScan(volume.pages).length),
 				})}</Empty.Description
 			>
 		</Empty.Header>

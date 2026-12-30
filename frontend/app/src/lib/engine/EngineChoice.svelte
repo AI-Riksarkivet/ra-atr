@@ -147,7 +147,7 @@
 			/>
 			<span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
 				<span id="{id}-name" class="font-medium">{model.name[locale]}</span>
-				{#if model.isAdvised && on}<Badge>{t('engine.advised')}</Badge>{/if}
+				{#if model.isAdvised && on}<Badge class="rounded-sm">{t('engine.advised')}</Badge>{/if}
 			</span>
 			<span
 				id="{id}-costs"
