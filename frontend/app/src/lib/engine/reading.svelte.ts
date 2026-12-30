@@ -21,6 +21,7 @@ import {
 import { readWords, type FoundLine, type ProtocolReader } from '@ra-atr/reading';
 import { amountOf } from '#lib/amounts.ts';
 import { hasOwnName } from '#lib/block-names.ts';
+import { windowStays } from '#lib/closing.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { freezeLists, putBack, type Content } from '#lib/library/content.ts';
 import { edits } from '#lib/library/edits.svelte.ts';
@@ -810,6 +811,7 @@ class Reading {
 			if (page.imageError) page.failure ??= { detail: page.imageError };
 		} catch (thrown) {
 			error = thrown;
+			await windowStays(signal);
 			// What it says of having been stopped is no failure.
 			if (!signal.aborted) page.failure = failureOf(thrown as Error);
 		}

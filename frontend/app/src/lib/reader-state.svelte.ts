@@ -8,6 +8,7 @@
 import type { Looked } from '@ra-atr/document';
 import { type Block, type BlockReader, splitBlocks } from '@ra-atr/reading';
 import { SvelteMap } from 'svelte/reactivity';
+import { windowStays } from './closing.ts';
 import { failureOf } from './engine/failure';
 import { Flow } from './flow';
 import { cutOut } from './library/pictures';
@@ -225,14 +226,16 @@ export class PageReaderState {
 				const more = lookedFrom(piece, shown, plan.rect);
 				this.#underWay.set(docId, { readId, looked: [...looked, more] });
 			};
-			const { blocks, words, scaledTo, ...result } = await reader.read(picture, {
-				maxSide: reader.isHere ? this.#sideFor({ ...plan, rect: shown }) : plan.maxSide,
-				isRegion: !plan.whole,
-				asTable,
-				signal,
-				onWritten,
-				onLooked,
-			});
+			const { blocks, words, scaledTo, ...result } = await reader
+				.read(picture, {
+					maxSide: reader.isHere ? this.#sideFor({ ...plan, rect: shown }) : plan.maxSide,
+					isRegion: !plan.whole,
+					asTable,
+					signal,
+					onWritten,
+					onLooked,
+				})
+				.finally(() => windowStays(signal));
 			onWritten(blocks);
 			flow.end();
 			// `finish` tells the host of the change.

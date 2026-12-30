@@ -27,6 +27,8 @@ const { cutOut } = vi.hoisted(() => ({
 	cutOut: vi.fn(async (_: Blob, _part: Rect, _sheet: Rect) => new Blob(['cut'])),
 }));
 vi.mock('./library/pictures', () => ({ cutOut }));
+const { windowStays } = vi.hoisted(() => ({ windowStays: vi.fn(async () => {}) }));
+vi.mock('./closing.ts', () => ({ windowStays }));
 const { PageReaderState } = await import('./reader-state.svelte.ts');
 
 beforeEach(() => {
@@ -94,6 +96,28 @@ it('reads a page when its picture has come', async () => {
 	await done;
 	expect(read).toHaveBeenCalledOnce();
 	expect(reader.underWay('page')).toBeUndefined();
+});
+
+it('does not take what ends with the window for the end of the page', async () => {
+	for (const ends of [
+		async () => ({ ...answer('Stock'), finish: 'length' as const }),
+		() => Promise.reject(new EndpointError('unreachable', 'http://gpu')),
+	]) {
+		const { reader, page, read } = pageThere();
+		read.mockImplementationOnce(ends);
+		let stays = () => {};
+		windowStays.mockReturnValueOnce(new Promise<void>((resolve) => (stays = resolve)));
+		const done = reader.readDocument('page', signal);
+		await vi.waitUntil(() => windowStays.mock.calls.length > 0);
+		await new Promise((resolve) => setTimeout(resolve));
+		// This is what the next visit finds, and offers to go on with.
+		expect(page.reads![0].status).toBe('reading');
+		// The person has stayed after all.
+		stays();
+		await done;
+		expect(page.reads![0].status).not.toBe('reading');
+		windowStays.mockClear();
+	}
 });
 
 it('reads it on the server that it was asked of, though another has come in its place since', async () => {
