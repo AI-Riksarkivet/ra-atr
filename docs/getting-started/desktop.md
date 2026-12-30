@@ -55,6 +55,19 @@ Windows and macOS do not know who made the app, for no certificate is on it yet.
 
 On a computer that somebody else looks after, these steps may be switched off. Then ask them to install it.
 
+## When there is a newer version
+
+A notice tells you once, with the number of the version and a button that opens its page on GitHub. Afterwards you find it in
+the help menu, the question mark at the top right. Take the file for your computer from that page and install it over the
+version you have: your volumes and models stay. The app installs nothing by itself.
+
+To know this, the app asks GitHub once a day which version is the newest. The question says nothing about you or your pages.
+Like every site that you visit, GitHub sees the internet address of your computer. Without a network the app says nothing, and
+asks later.
+
+You can switch this off in the settings, under **Newer versions of the app**. In a browser ra-atr is always the newest version,
+so the setting is not there.
+
 ## Take it away again
 
 A newer version is installed over the older one, and your volumes and models stay. When you uninstall the app, what

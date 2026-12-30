@@ -4,6 +4,9 @@ import { createSubscriber } from 'svelte/reactivity';
 /** How high the notice is that stays (`EngineNotice`), in pixels and with its distance: the passing ones come above it. */
 export const noticeRoom = $state({ taken: 0 });
 
+/** For a notice that stays until it is answered: it cannot be seen while something else lies over the page. */
+export const BEHIND = 'in-[body:has([role=menu],[role=dialog],[role=alertdialog])]:invisible';
+
 const WINDOW = 'body > :is([data-dialog-content], [data-alert-dialog-content])';
 const AT_THE_SIDE = '[data-slot="sheet-content"]';
 

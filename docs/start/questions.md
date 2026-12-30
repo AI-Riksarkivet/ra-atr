@@ -69,7 +69,8 @@ No. It writes down what stands on the page, with the old spelling. What the text
 ## Do I need the internet?
 
 In the browser, yes: ra-atr itself comes from there. Your pages still stay on your computer. The
-[desktop app](../getting-started/desktop.md) needs it only to download a model, and for pages from Riksarkivet.
+[desktop app](../getting-started/desktop.md) needs it only to download a model, for pages from Riksarkivet, and to see
+[whether there is a newer version](../getting-started/desktop.md#when-there-is-a-newer-version).
 
 ## Something does not work
 

@@ -12,6 +12,9 @@
 	import { look } from '#lib/workspace/look.svelte.ts';
 	import AccentDialog from './AccentDialog.svelte';
 	import AppearanceItems from './AppearanceItems.svelte';
+	import { newer } from './newer.svelte.ts';
+
+	const id = $props.id();
 
 	// Its dialog outlives the menu that opens it.
 	let accentOpen = $state(false);
@@ -55,6 +58,19 @@
 			<DropdownMenu.RadioItem value="hidden">{t('settings.speed.hidden')}</DropdownMenu.RadioItem>
 			<DropdownMenu.RadioItem value="shown">{t('settings.speed.shown')}</DropdownMenu.RadioItem>
 		</DropdownMenu.RadioGroup>
+		{#if isTauri()}
+			<DropdownMenu.Separator />
+			<DropdownMenu.Label>{t('newer.settings')}</DropdownMenu.Label>
+			<DropdownMenu.RadioGroup
+				bind:value={() => (newer.isOn ? 'told' : 'not'), (value) => (newer.isOn = value === 'told')}
+				aria-describedby={id}
+				data-newer
+			>
+				<DropdownMenu.RadioItem value="told">{t('newer.on')}</DropdownMenu.RadioItem>
+				<DropdownMenu.RadioItem value="not">{t('newer.off')}</DropdownMenu.RadioItem>
+			</DropdownMenu.RadioGroup>
+			<p {id} class="text-muted-foreground px-2 pb-1.5 text-xs text-pretty">{t('newer.how')}</p>
+		{/if}
 		{#if telemetry.to}
 			<DropdownMenu.Separator />
 			<DropdownMenu.Label>{t('sharing.title')}</DropdownMenu.Label>

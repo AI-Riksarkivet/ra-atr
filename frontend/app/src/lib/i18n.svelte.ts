@@ -2942,6 +2942,19 @@ const translations = {
 		sv: 'Några delar av den i det här fönstret finns inte längre på webbplatsen.',
 	},
 	'newer.load': { en: 'Load the newer version', sv: 'Ladda den nyare versionen' },
+	'newer.app': {
+		en: 'Version {version}. This one is {here}. Install it over this one: your volumes and models stay.',
+		sv: 'Version {version}. Den här är {here}. Installera den ovanpå den här: dina volymer och modeller finns kvar.',
+	},
+	'newer.show': { en: 'Show it on GitHub', sv: 'Visa den på GitHub' },
+	'newer.get': { en: 'Get version {version}', sv: 'Hämta version {version}' },
+	'newer.settings': { en: 'Newer versions of the app', sv: 'Nyare versioner av appen' },
+	'newer.on': { en: 'Say when there is one', sv: 'Säg till när det finns en' },
+	'newer.off': { en: 'Do not look for any', sv: 'Leta inte efter någon' },
+	'newer.how': {
+		en: 'The app asks GitHub once a day which version is the newest. It says nothing about you or your pages, and installs nothing.',
+		sv: 'Appen frågar GitHub en gång om dagen vilken version som är den nyaste. Den säger inget om dig eller dina sidor och installerar inget.',
+	},
 	'broke.title': { en: 'The app broke off last time', sv: 'Appen avbröts förra gången' },
 	'broke.here': { en: 'The app broke off', sv: 'Appen avbröts' },
 	'broke.load': {

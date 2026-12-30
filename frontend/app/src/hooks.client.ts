@@ -6,6 +6,7 @@ import { log } from '#lib/log/log.svelte.ts';
 import { faultOf, note, onNote } from '#lib/log/note.ts';
 import { tellFault } from '#lib/log/tell-fault.ts';
 import { keepSignature } from '#lib/private-space.ts';
+import { newer } from '#lib/shell/newer.svelte.ts';
 import { telemetry } from '#lib/telemetry/telemetry.svelte.ts';
 import { tellOfSharing } from '#lib/telemetry/tell.ts';
 import { versionText } from '#lib/version.ts';
@@ -19,7 +20,10 @@ const signatureKept = keepSignature();
 onNote((noted) => void tellFault(noted));
 void telemetry.start().then(tellOfSharing);
 watchFaults();
-if (isTauri()) void import('#lib/desktop-window.ts').then(({ actAsWindow }) => actAsWindow());
+if (isTauri()) {
+	void import('#lib/desktop-window.ts').then(({ actAsWindow }) => actAsWindow());
+	newer.start();
+}
 note('info', 'app.open', 'The app was opened', {
 	facts: { version: versionText, in: isTauri() ? 'desktop app' : 'browser' },
 });

@@ -9,6 +9,7 @@
 		BookOpen,
 		CircleQuestionMark,
 		Compass,
+		Download,
 		ExternalLink,
 		Keyboard,
 		MessageSquareWarning,
@@ -24,6 +25,7 @@
 	import { tour } from '#lib/tour/tour.svelte.ts';
 	import { GUIDE, versionText } from '#lib/version.ts';
 	import { keySheet } from './key-sheet.svelte.ts';
+	import { newer, pageOf } from './newer.svelte.ts';
 </script>
 
 <DropdownMenu.Root>
@@ -69,6 +71,20 @@
 		{#if updated.current}
 			<DropdownMenu.Item onSelect={() => location.reload()} data-action="load-newer">
 				<RefreshCw aria-hidden="true" />{t('newer.load')}
+			</DropdownMenu.Item>
+		{/if}
+		{#if newer.version}
+			{const href = $derived(pageOf(newer.version))}
+			<DropdownMenu.Item data-action="get-newer">
+				{#snippet child({ props })}
+					<a {...props} {href} target="_blank" rel="external noreferrer">
+						<Download aria-hidden="true" />{t('newer.get', {
+							version: newer.version!,
+						})}<ExternalLink class="text-muted-foreground ml-auto" aria-hidden="true" /><span class="sr-only"
+							>{t('opensNewTab')}</span
+						>
+					</a>
+				{/snippet}
 			</DropdownMenu.Item>
 		{/if}
 		<p class="text-muted-foreground px-2 py-1.5 text-xs tabular-nums" data-version>

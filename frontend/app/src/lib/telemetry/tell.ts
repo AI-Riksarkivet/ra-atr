@@ -1,11 +1,10 @@
 /** Tells a person, once, that whoever runs the app wants to know how it does, and takes their answer. */
 import { toast } from '@ui-kit/core/toast';
 import { t } from '#lib/i18n.svelte.ts';
+import { BEHIND } from '#lib/shell/notice-room.svelte.ts';
 import { telemetry } from './telemetry.svelte.ts';
 
 const NOTICE = 'sharing';
-/** It waits while something else lies over the page: it would cover the settings and the log, which have the choice too. */
-const BEHIND = 'in-[body:has([role=menu],[role=dialog],[role=alertdialog])]:invisible';
 
 export function tellOfSharing(): void {
 	const { to, isOn, isSettled } = telemetry;
@@ -13,6 +12,7 @@ export function tellOfSharing(): void {
 	const answer = (word: boolean) => () => void (telemetry.isOn = word);
 	toast(t(isOn ? 'sharing.told' : 'sharing.asked', { to }), {
 		id: NOTICE,
+		// It would cover the settings and the log, which have the choice too.
 		class: BEHIND,
 		description: t('sharing.about'),
 		duration: Infinity,

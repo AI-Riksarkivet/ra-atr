@@ -483,3 +483,7 @@ text are all in the web view. The Rust code in `frontend/app/src-tauri/src/` doe
 `computer.ts` is the seam: opening and saving files go through it, in the browser and in the desktop app alike. What the
 page may ask of the system is listed in `src-tauri/capabilities/`. The window's security policy and its headers are in
 `tauri.conf.json`.
+
+`shell/newer.svelte.ts` asks GitHub's API for the latest release, once a day at most. Of the answer it takes three numbers and
+nothing else, and it makes the address of the release's page of them. The app has no updater, because its installers are not
+signed.
