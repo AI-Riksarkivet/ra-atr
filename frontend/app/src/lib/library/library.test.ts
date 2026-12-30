@@ -243,6 +243,20 @@ describe('two windows of the app', () => {
 		expect([one.texts(), kept()]).toEqual([['half of'], ['half of']]);
 	});
 
+	it('have what is corrected in either while the reading of the page waits for its server', async () => {
+		const [one, other] = [await first(), await open()];
+		one.library.hold(one.page());
+		one.page().lines = [];
+		one.library.showFormer(one.page());
+		one.write(0, 'ONE');
+		await done();
+		expect(other.texts()).toEqual(['ONE', 'two']);
+		other.write(1, 'TWO');
+		await done();
+		expect([one.texts(), other.texts(), kept()]).toEqual(Array(3).fill(['ONE', 'TWO']));
+		expect(one.library.formerOf(one.page())?.lines.map(({ text }) => text)).toEqual(['ONE', 'TWO']);
+	});
+
 	it('write nothing over the other’s that was found out without a person', async () => {
 		const [one, other] = [await first(), await open()];
 		one.write(0, 'ONE');

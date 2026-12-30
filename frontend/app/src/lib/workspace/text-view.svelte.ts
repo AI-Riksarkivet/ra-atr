@@ -1077,8 +1077,7 @@ export class TextView {
 	 * unless the person `left` it. Of the row's other cells it says nothing.
 	 */
 	writeCell({ line: id, cell }: CellRef, written: string, left = false): boolean {
-		const line = this.#lines.get(id);
-		const cells = this.tables.get(this.groupOf(id)?.id ?? '')?.cells;
+		const { line, cells } = this.#writable(id) ?? {};
 		if (!line || !cells || cell >= cells) return false;
 		const texts = cellTexts(line.text, cells);
 		if (cellText(written) === cellText(texts[cell]))
@@ -1114,11 +1113,26 @@ export class TextView {
 	}
 
 	/**
+	 * The line that something was written for, and of a table's row how many cells it has. A reading that begins takes the
+	 * lines off the page while somebody may be writing in one: it is one of the former text's then.
+	 */
+	#writable(id: number): { line: Line; cells?: number } | null {
+		const here = this.#lines.get(id);
+		if (here) return { line: here, cells: this.tables.get(this.groupOf(id)?.id ?? '')?.cells };
+		const former = library.formerOf(this.page);
+		const lines = new Map(former?.lines.map((line) => [line.id, line]));
+		const line = lines.get(id);
+		if (!line) return null;
+		const rows = former?.groups.find(({ lineIds }) => lineIds.includes(id))?.lineIds ?? [];
+		return { line, cells: tableOf(rows.map((row) => lines.get(row)?.text ?? ''))?.cells };
+	}
+
+	/**
 	 * Take what was written for a line, and say whether it is new. `left`: the person left it, which says nothing of a
 	 * text that is the same.
 	 */
 	keep(id: number, text: string, left = false): boolean {
-		const line = this.#lines.get(id);
+		const line = this.#writable(id)?.line;
 		if (!line || (left && text === line.text && !edits.isBegun(this.page, id))) return false;
 		if (edits.isBegun(this.page, id) && text.trim() === '') {
 			this.#letGo();
@@ -1130,7 +1144,7 @@ export class TextView {
 
 	/** `takenFrom`: the name of the page's other text that it is from. */
 	#write(line: Line, text: string, takenFrom?: string): void {
-		const isRow = this.tables.has(this.groupOf(line.id)?.id ?? '');
+		const isRow = !!this.#writable(line.id)?.cells;
 		edits.write(this.page, line, isRow ? text : lineText(text), takenFrom);
 		this.#edited = { line: line.id, by: this.#asking };
 	}

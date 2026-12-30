@@ -2,7 +2,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { edits } from '#lib/library/edits.svelte.ts';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
-import type { KeptSuggestions } from '#lib/library/shelf.ts';
+import { leftInBoth, type KeptSuggestions } from '#lib/library/shelf.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import { Suggestions } from './suggestions.svelte.ts';
 
@@ -18,8 +18,9 @@ let number = 0;
 
 beforeEach(() => {
 	shelf = new Map();
-	vi.spyOn(library, 'keepSuggestions').mockImplementation(({ id }, kept) => {
-		shelf.set(id, structuredClone({ ...kept, volumeId: '', pageNumber: 0, id }));
+	vi.spyOn(library, 'keepSuggestions').mockImplementation(({ id }, kept, areNew) => {
+		const all = structuredClone({ ...kept, volumeId: '', pageNumber: 0, id });
+		shelf.set(id, areNew ? all : leftInBoth(all, shelf.get(id)));
 	});
 	vi.spyOn(library, 'suggestionsIn').mockImplementation(async () =>
 		structuredClone([...shelf.values()]),
@@ -101,4 +102,16 @@ it('what is asked while the kept ones are still to come is not written over by t
 	resolve(before);
 	await isBack;
 	expect(linesOf(suggestions.on(first))).toEqual([1]);
+});
+
+it('what is answered in either of two windows is gone from both by the next visit', async () => {
+	const one = await atTheNextVisit();
+	await one.ask(first, KINDS);
+	const other = await atTheNextVisit();
+	one.drop(first, one.on(first)[0]);
+	other.drop(first, other.on(first)[1]);
+	expect((await atTheNextVisit()).on(first)).toEqual([]);
+	// Asked anew they are all there.
+	await one.ask(first, KINDS);
+	expect(linesOf((await atTheNextVisit()).on(first))).toEqual([0, 1]);
 });

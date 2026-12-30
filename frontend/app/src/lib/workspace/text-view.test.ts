@@ -1346,3 +1346,28 @@ describe('lines that are sorted', () => {
 		expect(order()).toEqual([1, 2, 3, 5, 4]);
 	});
 });
+
+describe('what is being written when the reading of the page goes on', () => {
+	/** The lines are gone from the page, and the one that somebody writes in with them. */
+	const begin = () => {
+		library.hold(page);
+		Object.assign(page, { lines: [], groups: [] });
+	};
+	const former = () => library.formerOf(page)?.lines.map(({ text }) => text);
+
+	it('is taken into the text that the page had', () => {
+		begin();
+		expect(view.keep(3, 'den hustru som dog', true)).toBe(true);
+		expect(former()).toContain('den hustru som dog');
+		expect(view.keep(3, 'den hustru som dog', true)).toBe(false);
+		expect(view.keep(99, 'of no line')).toBe(false);
+	});
+
+	it('is taken into the cell of a table, too', () => {
+		page.lines = [line(1, 'a\tb'), line(2, 'c\td')];
+		page.groups = [block('table', 'Table', [1, 2])];
+		begin();
+		expect(view.writeCell({ line: 2, cell: 1 }, 'D', true)).toBe(true);
+		expect(former()).toEqual(['a\tb', 'c\tD']);
+	});
+});

@@ -570,6 +570,22 @@ describe('what a page said before it was read again', () => {
 		expect(textOf(page)).toBe('Anna');
 	});
 
+	it('is left out as a guess in no frame that a person has drawn, also when the page is read again', async () => {
+		const [page] = pages;
+		answers.set(page.id, ['Anna', 'Olof', 'Karin', 'Olof']);
+		for (const y of [0, 500]) {
+			reading.readRegion(page, { x: 0, y, w: 400, h: 100 });
+			await vi.waitUntil(() => !reading.busy);
+		}
+		const { readDocument } = engine.blocks;
+		vi.spyOn(engine.blocks, 'readDocument').mockImplementation(async (...asked) => {
+			await readDocument(...asked);
+			for (const line of page.lines) line.confidence = 0.1;
+		});
+		await read([page]);
+		expect([textOf(page), reading.guessesIn(page)]).toEqual(['Karin Olof', 0]);
+	});
+
 	it('is what the volume has until the new text is whole, and half of a first one is nothing', async () => {
 		const [page] = pages;
 		answers.set(page.id, ['one', 'two', 'a region']);

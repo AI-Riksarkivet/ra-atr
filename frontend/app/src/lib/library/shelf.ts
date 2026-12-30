@@ -72,6 +72,16 @@ export interface KeptSuggestions extends Answered {
 	found: readonly Suggested[];
 }
 
+/** What is left where two windows have each answered some of the same suggestions. */
+export function leftInBoth(own: KeptSuggestions, other?: KeptSuggestions): KeptSuggestions {
+	const answerOf = ({ kinds, lines }: Answered) => JSON.stringify([kinds, lines]);
+	// The page was asked anew: those are others.
+	if (!other || answerOf(own) !== answerOf(other)) return own;
+	const nameOf = ({ line, tag }: Suggested) => JSON.stringify([line, tag.kind, tag.from, tag.to]);
+	const theirs = new Set(other.found.map(nameOf));
+	return { ...own, found: own.found.filter((one) => theirs.has(nameOf(one))) };
+}
+
 /** The app is open in windows of different versions, whose shelves are not alike. */
 export interface Windows {
 	/** Others hold it as it was: this one waits until they are closed. */
@@ -251,6 +261,16 @@ export class Shelf {
 
 	keepSuggestions(kept: KeptSuggestions): Promise<void> {
 		return this.#write(['suggestions'], ([suggestions]) => suggestions.put(kept));
+	}
+
+	/** Keep what is `left` of them: what was answered in another window meanwhile is gone, too. */
+	async leaveSuggestions(left: KeptSuggestions): Promise<void> {
+		// In one transaction, so that no other window comes in between.
+		const transaction = this.#db.transaction('suggestions', 'readwrite');
+		const store = transaction.objectStore('suggestions');
+		const asked = store.get([left.volumeId, left.pageNumber, left.id]);
+		asked.onsuccess = () => store.put(leftInBoth(left, asked.result));
+		await ended(transaction);
 	}
 
 	keepThumb(volumeId: string, number: number, thumb: Blob): Promise<void> {

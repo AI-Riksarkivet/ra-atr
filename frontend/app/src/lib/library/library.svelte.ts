@@ -208,6 +208,8 @@ class Library {
 	#shown = new Set<string>();
 	/** What stood on the pages that are being read, before that; nothing where one is read for the first time. */
 	#former = new SvelteMap<string, Content>();
+	/** Those of them that have it on the page meanwhile. */
+	readonly #paused = new SvelteSet<string>();
 	/** By their scans, what stands in the versions that the shelf has not got yet; null for one that it is to let go of. */
 	#texts = new Map<string, Map<string, Content | null>>();
 	/** So many versions of opened volumes have yet to be taken from their files. */
@@ -431,8 +433,10 @@ class Library {
 			const content = contentOf(theirs[i]);
 			content.imageSize ??= $state.snapshot(page.imageSize);
 			// What is being read here comes after it, and has it as what was there before.
-			if (this.#former.has(page.id)) this.#former.set(page.id, content);
-			else Object.assign(page, theirs[i], content);
+			if (this.#former.has(page.id)) {
+				this.#former.set(page.id, content);
+				if (this.showsFormer(page)) this.showFormer(page);
+			} else Object.assign(page, theirs[i], content);
 			page.thumbUrl = thumbUrl;
 			if (thumb) page.imageError = undefined;
 			this.#count(page);
@@ -695,11 +699,17 @@ class Library {
 		return (await this.#shelf?.suggestions(id).catch(() => undefined)) ?? [];
 	}
 
-	/** They can be looked for again, as `keepMeaning` has it. */
-	keepSuggestions(page: ImageDocument, kept: Omit<KeptSuggestions, keyof Scan | 'id'>): void {
+	/** They can be looked for again, as `keepMeaning` has it. `areNew`: else they are what is left of those kept before. */
+	keepSuggestions(
+		page: ImageDocument,
+		kept: Omit<KeptSuggestions, keyof Scan | 'id'>,
+		areNew: boolean,
+	): void {
 		const { id, volumeId, pageNumber } = page;
 		if (this.page(id) !== page) return;
-		void this.#shelf?.keepSuggestions({ volumeId, pageNumber, id, ...kept }).catch(() => undefined);
+		const all = { volumeId, pageNumber, id, ...kept };
+		const how = areNew ? 'keepSuggestions' : 'leaveSuggestions';
+		void this.#shelf?.[how](all).catch(() => undefined);
 	}
 
 	/** The page is about to be read: what stands on it is what is kept, until its new text is whole. */
@@ -712,8 +722,25 @@ class Library {
 		return this.#former.get(page.id);
 	}
 
+	/** The reading waits, which may take hours: the page has its former text until it goes on. */
+	showFormer(page: ImageDocument): void {
+		const former = this.#former.get(page.id);
+		if (!former) return;
+		putBack(page, former);
+		this.#paused.add(page.id);
+	}
+
+	/** It goes on. */
+	hideFormer({ id }: ImageDocument): void {
+		this.#paused.delete(id);
+	}
+
+	/** Whether the page has its former text while its reading waits. */
+	showsFormer = ({ id }: ImageDocument): boolean => this.#paused.has(id);
+
 	/** The reading has ended. */
 	release(page: ImageDocument): void {
+		this.hideFormer(page);
 		this.#former.delete(page.id);
 	}
 
@@ -855,7 +882,8 @@ class Library {
 		const before = this.pagesBeside(first);
 		for (const { id, imageUrl } of before) {
 			if (imageUrl) URL.revokeObjectURL(imageUrl);
-			for (const at of [this.#pages, this.#fetched, this.#shown, this.#former]) at.delete(id);
+			for (const at of [this.#pages, this.#fetched, this.#shown, this.#former, this.#paused])
+				at.delete(id);
 		}
 		const at = volume.pages.findIndex(({ id }) => id === first.id);
 		volume.pages.splice(at, before.length, ...state.map(({ page }) => page));
@@ -1364,8 +1392,10 @@ class Library {
 		return async (shelf: Shelf): Promise<void> => {
 			// But for those whose volume was closed meanwhile.
 			const here = pages.filter((page) => this.#pages.has(page.id));
-			// Half a page is nothing to the others; they hear of it when it is read.
-			const whole = here.filter((page) => !this.isRead(page));
+			// Half a page is nothing to the others; they hear of it when it is read. What a person changes while the reading
+			// waits they hear of at once: they would write the former text over it.
+			const isHalf = (page: ImageDocument) => this.#former.has(page.id) && !this.showsFormer(page);
+			const whole = here.filter((page) => !this.pagesBeside(page).some(isHalf));
 			const texts = here.flatMap(({ id, volumeId, pageNumber }) =>
 				[...(this.#texts.get(id) ?? [])].map(([version, text]) => ({
 					volumeId,

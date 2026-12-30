@@ -30,6 +30,7 @@ import { OfPages } from '#lib/library/of-pages.svelte.ts';
 import { frozen } from '#lib/library/plain.ts';
 import { note } from '#lib/log/note.ts';
 import {
+	readOf,
 	addGroup,
 	clearFailedReads,
 	readerName,
@@ -60,11 +61,17 @@ type Lost = ReturnType<typeof lostWords>;
 const textsOf = (lines: readonly Line[]): string[] => lines.map(({ text }) => text);
 
 /**
- * What the page reader only guessed is no text: it is left out, and an empty page stays empty. How many lines that was. `from`: the first line
- * that is new; what a person has worked on meanwhile stays.
+ * What the page reader only guessed is no text: it is left out, and an empty page stays empty. How many lines that was.
+ * `from`: the first line that is new. What a person has worked on meanwhile stays, and so does what stands in a frame
+ * that they have drawn, which is read by itself: they say that there is something.
  */
 function dropGuesses(page: ImageDocument, from: number): number {
-	const came = page.lines.filter((line) => line.id >= from && !isWorkedOn(line));
+	const inFrames = new Set(
+		page.groups.flatMap((group) => (readOf(page, group)?.whole === false ? group.lineIds : [])),
+	);
+	const came = page.lines.filter(
+		(line) => line.id >= from && !inFrames.has(line.id) && !isWorkedOn(line),
+	);
 	const guesses = new Set(guessesOf(came).map(({ id }) => id));
 	if (guesses.size === 0) return 0;
 	for (const group of page.groups) group.lineIds = group.lineIds.filter((id) => !guesses.has(id));
@@ -166,8 +173,6 @@ class Reading {
 	#done = $state.raw<readonly ImageDocument[]>([]);
 	/** The pages whose turn it is, and whose scan is still looked at. */
 	readonly #settling = new SvelteSet<ImageDocument>();
-	/** Those in hand that have their former text while what reads them is started anew, or is away. */
-	readonly #shown = new SvelteSet<ImageDocument>();
 	/** What each scan has taken in the run under way, in milliseconds, by its id: both its pages together. */
 	#took = $state.raw<ReadonlyMap<string, number>>(new Map());
 	/** The engine that took it. */
@@ -384,7 +389,7 @@ class Reading {
 	 * waits for a server it is what the former one came to, whose text is shown.
 	 */
 	resultOf(page: ImageDocument): Outcome | null {
-		if (this.#shown.has(page)) return outcomeOf(page);
+		if (library.showsFormer(page)) return outcomeOf(page);
 		return this.#now.some((wish) => wish.page === page && !wish.rect) ? null : outcomeOf(page);
 	}
 
@@ -824,14 +829,11 @@ class Reading {
 	 */
 	async #backWith(page: ImageDocument): Promise<boolean> {
 		const former = library.formerOf(page);
-		if (former && former.groups.length > 0) {
-			putBack(page, former);
-			this.#shown.add(page);
-		}
+		if (former && former.groups.length > 0) library.showFormer(page);
 		try {
 			return await engine.ready();
 		} finally {
-			this.#shown.delete(page);
+			library.hideFormer(page);
 		}
 	}
 

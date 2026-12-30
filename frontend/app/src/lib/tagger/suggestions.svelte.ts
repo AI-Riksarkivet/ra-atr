@@ -113,9 +113,9 @@ export class Suggestions {
 		}
 	}
 
-	#keep(page: ImageDocument): void {
+	#keep(page: ImageDocument, areNew = false): void {
 		const [answered, found] = [this.#answered.get(page.id), this.#found.get(page.id)];
-		if (answered && found) library.keepSuggestions(page, { ...answered, found });
+		if (answered && found) library.keepSuggestions(page, { ...answered, found }, areNew);
 	}
 
 	of = ({ id }: ImageDocument): Asked | undefined => this.#asked.get(id);
@@ -173,7 +173,7 @@ export class Suggestions {
 			found.map(({ line, kind, from, to }) => ({ ...lines[line]!, tag: { kind, from, to } })),
 		);
 		this.#asked.set(id, found.length > 0 ? 'done' : 'nothing');
-		this.#keep(page);
+		this.#keep(page, true);
 	}
 
 	/** The kinds to look for are others now: what was said of the former ones no longer holds. */

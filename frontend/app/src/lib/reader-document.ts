@@ -328,7 +328,7 @@ export interface PlannedRead {
 
 type Read = Pick<ImageDocument, 'groups' | 'reads'>;
 
-const readOf = ({ reads }: Read, { readId }: LineGroup): PageRead | undefined =>
+export const readOf = ({ reads }: Read, { readId }: LineGroup): PageRead | undefined =>
 	reads?.find(({ id }) => id === readId);
 
 /** Whether all that is on the page are regions that a person drew or gave another box: they are what is read again. */
