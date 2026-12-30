@@ -111,13 +111,13 @@ test('a filter searches only what it asks for', async ({ page }) => {
 	await expect(found(page)).toHaveCount(2);
 	// The model was sure of these lines.
 	const states = page.locator('[data-many=states]');
-	await expect(states).toHaveText(/Lines: all/);
+	await expect(states).toHaveText(/Status: all/);
 	await turn(page, 'states', 'unsure');
-	await expect(states).toHaveText(/Lines: Unsure/);
+	await expect(states).toHaveText(/Status: Unsure/);
 	await expect(amount(page)).toHaveText(/^Nothing/);
 	await page.getByRole('button', { name: 'Show all', exact: true }).click();
 	await expect(found(page)).toHaveCount(2);
-	await expect(states).toHaveText(/Lines: all/);
+	await expect(states).toHaveText(/Status: all/);
 });
 
 test('what a person has corrected is what is found', async ({ page }) => {

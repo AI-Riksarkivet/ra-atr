@@ -33,6 +33,6 @@
 	);
 </script>
 
-<ManyMenu {label} {choices} bind:chosen={asked} all={t('kinds.all')} {onpoint} data-many="kinds">
+<ManyMenu {label} {choices} bind:chosen={asked} all={t('many.every')} {onpoint} data-many="kinds">
 	{#snippet mark(kind)}<KindMark {kind} areas={look.markLook.areas} />{/snippet}
 </ManyMenu>

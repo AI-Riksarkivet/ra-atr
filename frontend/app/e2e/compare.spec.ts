@@ -16,7 +16,9 @@ test('two readings are compared, the better lines taken over, and the page is wh
 	await page.getByRole('button', { name: 'Read again', exact: true }).click();
 	await expect(lines(page).nth(1)).toContainText('Älskade Syster samt Svåger');
 
-	await page.getByRole('radio', { name: 'Compare' }).click();
+	await page.locator('[data-action=compare]').click();
+	// The button is gone; the keyboard is on the one that leads back.
+	await expect(page.getByRole('button', { name: 'Stop comparing' })).toBeFocused();
 	const apart = page.locator('[data-compared=apart]');
 	await expect(apart).toHaveCount(2);
 	await apart.last().getByRole('button', { name: 'Use this line' }).click();
@@ -29,7 +31,8 @@ test('two readings are compared, the better lines taken over, and the page is wh
 	await page.keyboard.press('t');
 	await expect(apart).toHaveCount(1);
 
-	await page.getByRole('radio', { name: 'Lines' }).click();
+	await page.getByRole('button', { name: 'Stop comparing' }).click();
+	await expect(page.locator('[data-action=compare]')).toBeFocused();
 	await expect(lines(page)).toHaveCount(17);
 	await expect(lines(page).nth(0)).toContainText('Mommouth den 29/1882.');
 	await expect(lines(page).nth(1)).toContainText('Älskade Syster samt Svåger');

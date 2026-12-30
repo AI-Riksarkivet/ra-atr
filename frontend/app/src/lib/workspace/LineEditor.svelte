@@ -13,6 +13,7 @@
 	import { Check, CornerDownLeft, CornerLeftUp, Trash2, X } from '@lucide/svelte';
 	import { isSeen, wordRanges, type Range } from '@ra-atr/document';
 	import type { PageTarget } from '@ra-atr/page-viewer';
+	import { amountOf } from '#lib/amounts.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { EDIT_KEYS, keyIn, keyOf, type Key } from '#lib/keys.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
@@ -75,6 +76,17 @@
 		const range = rangeOfWord(line, cell, text, chosenWord!.word);
 		if (!range) return null;
 		return { range, now: text.slice(...range), words: [read.text, ...read.others] };
+	});
+	/** Where the words are that the model was unsure of, for a person who is at none of them. */
+	const unsure = $derived.by(() => {
+		if (!mayOffer || offered) return [];
+		const words = (line.words ?? []).flatMap(({ others }, word) => (others ? [word] : []));
+		return texts.flatMap((text, i) =>
+			words.flatMap((word) => {
+				const range = rangeOfWord(line, own.isRow ? i : null, text, word);
+				return range ? [{ cell: i, range }] : [];
+			}),
+		);
 	});
 	const isLate = $derived(shown >= texts.length / 2);
 	let done = false;
@@ -158,8 +170,21 @@
 		field.dispatchEvent(new Event('input', { bubbles: true }));
 	}
 
+	/** To the next word that the model was unsure of, or to the first of them again. */
+	function toUnsure(): void {
+		const fields = [...editor.querySelectorAll('textarea')];
+		const at = Math.max(0, fields.indexOf(document.activeElement as HTMLTextAreaElement));
+		const caret = fields[at].selectionEnd;
+		const next =
+			unsure.find(({ cell, range }) => cell > at || (cell === at && range[0] >= caret)) ??
+			unsure.at(0);
+		if (!next) return;
+		fields[next.cell].focus();
+		fields[next.cell].setSelectionRange(...next.range);
+	}
+
 	function takeOther(): void {
-		if (!offered) return;
+		if (!offered) return toUnsure();
 		const { words, now } = offered;
 		take(words[(words.indexOf(now) + 1) % words.length]);
 	}
@@ -184,7 +209,7 @@
 		const { selectionStart, selectionEnd } = e.currentTarget;
 		// Before the first letter Backspace has nothing to take away. A key that is held down stops there.
 		if (key === 'join' && (selectionStart > 0 || selectionEnd > 0 || e.repeat)) return;
-		if (key === 'other' && !offered) return;
+		if (key === 'other' && !offered && unsure.length === 0) return;
 		// In a cell a new line is a blank once it is saved.
 		if (own.isRow && (key === 'divide' || key === 'join')) return;
 		/** The row's next cell, or the one before: past the last one the keys go on to another row. */
@@ -331,7 +356,18 @@
 			role="presentation"
 			onmousedown={(e) => e.preventDefault()}
 		>
-			{#if offered}<MayBe words={offered.words} now={offered.now} ontake={take} />{/if}
+			{#if offered}
+				<MayBe words={offered.words} now={offered.now} ontake={take} />
+			{:else if unsure.length > 0}
+				<Button
+					size="xs"
+					variant="outline"
+					aria-keyshortcuts={keyOf(EDIT_KEYS.other)}
+					onclick={toUnsure}
+					data-action="to-unsure"
+					>{amountOf('word.unsure', unsure.length)}<Kbd aria-hidden="true">Alt ↓</Kbd></Button
+				>
+			{/if}
 		</div>
 	{/if}
 	<!-- The buttons leave the keyboard in the field until they are pressed: Safari would say that the field was left. -->

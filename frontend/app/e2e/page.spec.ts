@@ -468,6 +468,15 @@ test('an unsure word shows what else it may be, and a press or a key takes it', 
 	await page.keyboard.press('End');
 	await expect(words).toBeHidden();
 	expect(await save.boundingBox()).toEqual(place);
+	// From there the same key leads to the word that is in doubt, and changes nothing yet.
+	await expect(page.getByRole('button', { name: 'Go to the unsure word' })).toBeVisible();
+	await page.keyboard.press('Alt+ArrowDown');
+	await expect(pressed).toHaveText('Monmouth');
+	await expect(field).toHaveValue('Monmouth den 29/1882.');
+	await page.keyboard.press('End');
+	await page.getByRole('button', { name: 'Go to the unsure word' }).click();
+	await expect(pressed).toHaveText('Monmouth');
+	await expect(field).toBeFocused();
 
 	await page.keyboard.press('Enter');
 	await expect(first).toContainText('Monmouth den 29/1882.');

@@ -21,6 +21,12 @@
 	);
 </script>
 
-<ManyMenu label={t('lines')} {choices} bind:chosen={asked} all={t('lines.all')} data-many="states">
+<ManyMenu
+	label={t('text.status')}
+	{choices}
+	bind:chosen={asked}
+	all={t('many.every')}
+	data-many="states"
+>
 	{#snippet mark(state)}<StatusMark tone={TONES[state]} />{/snippet}
 </ManyMenu>

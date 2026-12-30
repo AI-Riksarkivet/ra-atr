@@ -19,7 +19,7 @@ takes the next line, ++esc++ leaves it as it was.
 Where Swemotron-HTR was unsure of a word, it often had another one in mind. Double-click the word, and they stand below the
 field under **Unsure word, choose**: first the word as it was read, then the others, the likeliest first. Press one to
 take it, or go through them with ++alt+arrow-down++. In the letter, *Mommouth* may be *Monmouth*, and that is what the
-page says.
+page says. If you have opened the line at another word, **Go to the unsure word** stands there instead.
 
 ![The first line of the letter is open for correction. Below its field stands "Unsure word, choose", with "Mommouth" and "Monmouth" to choose from](../images/other-words.webp){ width="1080" height="680" loading=lazy }
 
@@ -63,7 +63,7 @@ one key leads you through a whole volume, and you skip the pages where the model
 ![The letter is corrected. A notice in the corner says that no unsure line is left on this page, and that 4 lines are unsure on page 2. It has the button "Mark the page as checked"](../images/next-page.webp){ width="1080" height="680" loading=lazy }
 
 **Filter**, beside the search above the text, narrows the text down to unsure lines, corrected ones, or kinds of region:
-open **Lines** or **Regions** and tick them. It can also go by the confidence and the length of each line. It stays on
+open **Status** or **Regions** and tick them. It can also go by the confidence and the length of each line. It stays on
 when you turn the page, and ++k++ then goes only to lines that it shows.
 
 ![The filter is set to unsure lines. Five of 17 are left, and their doubtful words are marked on the page](../images/filter.webp){ width="1080" height="680" loading=lazy }

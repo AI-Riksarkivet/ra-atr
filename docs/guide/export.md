@@ -1,6 +1,6 @@
 # Export
 
-**Export** writes the page, the picked pages or the whole volume, with your corrections. You see what the file will hold
+**Export** writes the page, the selected pages or the whole volume, with your corrections. You see what the file will hold
 before you save it. Of several pages you see the first.
 
 ![The window "Export": at the left the twelve formats, at the right the page as it will be in Word](../images/export.webp){ width="936" height="664" loading=lazy }

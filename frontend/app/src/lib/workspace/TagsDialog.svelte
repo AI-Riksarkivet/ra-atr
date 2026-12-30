@@ -64,7 +64,7 @@
 		data-tag-index
 	>
 		<div class="flex flex-col gap-1 px-5 pt-5 pb-3">
-			<Dialog.Title>{t('tags.index.title')}</Dialog.Title>
+			<Dialog.Title>{t('tags.index')}</Dialog.Title>
 			<Dialog.Description>{titleOf(volume)}</Dialog.Description>
 		</div>
 		{#if entries.length === 0}

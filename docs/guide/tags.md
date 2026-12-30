@@ -61,8 +61,8 @@ is read wrongly, and in texts of the 1600s and before: there it misses names tha
 You do not have to open the pages one by one. The model can go through all that have been read, while you do something else.
 
 1. Open the volume, and press **Tags** (:lucide-tag:) above its pages. **Look for** has the same list as on a page.
-2. Press **Suggest tags on 40 pages**; the button says how many there are. For some pages only, pick them first: then it
-   says how many you have picked.
+2. Press **Suggest tags on 40 pages**; the button says how many there are. For some pages only, select them first: then it
+   says how many you have selected.
 3. You see which page it is at, and about how long is left. **Stop** ends it. What was found by then stays, and next
    time it goes on with the pages that are left.
 4. Under each page you see how many names were found on it, by colour. A dashed square means that they are only
@@ -96,10 +96,10 @@ cross beside it in **Look for** takes it out of the list. Words that are tagged 
 
 ## See everybody in the volume
 
-**All tags**, beside **Suggest tags** on a page and above the pages of a volume, lists every name once, in alphabetical
-order, with the pages that it stands on. Press on a page to go to the word there.
+**List of tags** has every name once, in alphabetical order, with the pages that it stands on. Open it above the pages of
+a volume, beside the tags, or on a page from the menu beside the volume's name. Press on a page to go to the word there.
 
-![The list "Tags in the volume": persons, places and dates by their names, each with links to its pages](../images/tags-list.webp){ width="712" height="494" loading=lazy }
+![The list of tags in the volume: persons, places and dates by their names, each with links to its pages](../images/tags-list.webp){ width="712" height="494" loading=lazy }
 
 Names count as the same if they are spelled alike. *Johansson* and *Tobias Johansson* are two entries, though they may
 be one man. **Save as CSV** writes the list to a file for a spreadsheet, with a row for each place.

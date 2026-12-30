@@ -13,9 +13,9 @@ The gallery of the examples. Scans 2 and 5 are openings, and have a mark for eac
   and ++0++ leaves it to the app again. The regions can be switched off there.
 - **Search.** Type a page number, or a word [as on a page](look.md#search-the-text). It is looked for in everything that is
   read and marked on the pictures, and the lines that it stands in are shown beneath.
-- **Pick.** Tick pages, or click with ++shift++ for a range, to read or export only those. Pages stay picked while a search
-  or a filter hides them, and the bar above the pages says how many of them are hidden.
-- **Without a mouse.** The arrow keys go from page to page, ++space++ picks one and ++enter++ opens it. When you come back
+- **Select.** Tick pages, or click with ++shift++ for a range, to read or export only those. Pages stay selected while a
+  search or a filter hides them, and the bar above the pages says how many of them are hidden.
+- **Without a mouse.** The arrow keys go from page to page, ++space++ selects one and ++enter++ opens it. When you come back
   from a page, you go on from it. [Keys](keys.md) has the others.
 
 ![The gallery after a search for "Johansson": one scan is left, with the name marked on it and two lines of text beneath](../images/gallery-search.webp){ width="1080" height="480" loading=lazy }
@@ -105,7 +105,7 @@ everything is searched, and the button says **all**:
 | --- | --- | --- |
 | **All volumes** | One of your volumes | You know that it is in the court book of 1874 |
 | **Search in** | **Text**, **Table**, **Marginal note**, or another kind of region. The number says how many there are; a kind that you have none of is dimmed | You look for a sum, and it stands in a table |
-| **Lines** | **Unsure**: lines with words that the model was unsure of | You want to check how a name was read wherever it is in doubt |
+| **Status** | **Unsure**: lines with words that the model was unsure of | You want to check how a name was read wherever it is in doubt |
 | | **Corrected**: lines that you have changed | You look for something that you wrote yourself |
 | **Tags** | **Person**, **Place**, **Date**, or a tag of your own: lines in which words are [tagged](tags.md) so | You look for *Berg* as a surname, not as a hill |
 
@@ -170,7 +170,7 @@ pictures that you opened. Pictures from Riksarkivet or another library are not i
 again. Open it in
 ra-atr on any computer, in a browser or in the desktop app, and go on where you were.
 
-![The menu beside the name of a volume: Rename, Import transcriptions, Compare readings, All tags in the volume, Export, Save the whole volume, Remove from this computer. Below them stands "Kept on this computer"](../images/volume-menu.webp){ width="620" height="460" loading=lazy }
+![The menu beside the name of a volume: Rename, Import transcriptions, Compare readings, List of tags in the volume, Export, Save the whole volume, Remove from this computer. Below them stands "Kept on this computer"](../images/volume-menu.webp){ width="620" height="460" loading=lazy }
 /// caption
 The menu beside the volume's name. At its foot it says where the volume is kept
 ///

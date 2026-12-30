@@ -6,7 +6,7 @@
 	import { Button } from '@ui-kit/core/button';
 	import { Kbd } from '@ui-kit/core/kbd';
 	import { Progress } from '@ui-kit/core/progress';
-	import { ArrowRight, BookUser, Plus, TextSearch, X } from '@lucide/svelte';
+	import { ArrowRight, Plus, TextSearch, X } from '@lucide/svelte';
 	import { TAG_KINDS } from '@ra-atr/document';
 	import type { PageTarget } from '@ra-atr/page-viewer';
 	import { TAGGER_SIZE } from '@ra-atr/reading';
@@ -14,7 +14,6 @@
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { takesKeys } from '#lib/keys.ts';
 	import type { Volume } from '#lib/library/library.svelte.ts';
-	import { volumeActions } from '#lib/shell/volume-actions.svelte.ts';
 	import { suggestions } from '#lib/tagger/suggestions.svelte.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
@@ -221,14 +220,6 @@
 				onclick={() => leadingOn(() => suggestions.ask(view.page, lookedFor.chosen))}
 				data-action="suggest-tags"
 				><TextSearch data-icon="inline-start" />{t('tags.suggest')}</Button
-			>
-			<Button
-				variant="ghost"
-				size="sm"
-				class="ml-auto shrink-0"
-				{...tip(t('tags.index'))}
-				onclick={() => volumeActions.ask('tags', volume)}
-				data-action="tag-index"><BookUser data-icon="inline-start" />{t('tags.index.short')}</Button
 			>
 		</div>
 	</div>

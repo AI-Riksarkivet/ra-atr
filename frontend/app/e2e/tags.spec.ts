@@ -68,8 +68,9 @@ test('words are tagged with the mouse, are listed for the volume, and stand in t
 
 	// From another page, the list leads back to the word.
 	await openExample(page, 3);
-	await page.getByRole('button', { name: 'All tags', exact: true }).click();
-	const list = page.getByRole('dialog', { name: 'Tags in the volume' });
+	await page.locator('[data-volume-menu]').click();
+	await page.getByRole('menuitem', { name: 'List of tags in the volume' }).click();
+	const list = page.getByRole('dialog', { name: 'List of tags in the volume' });
 	await expect(list.getByRole('listitem')).toHaveCount(3);
 	await list.getByRole('button', { name: /^Place/ }).click();
 	await expect(list.getByRole('listitem')).toHaveCount(1);
@@ -80,6 +81,19 @@ test('words are tagged with the mouse, are listed for the volume, and stand in t
 	await expect(list).toBeHidden();
 	await expect(page).toHaveURL(/page=1$/);
 	await expect(tools(page)).toContainText('“Mommouth”');
+});
+
+test('all that a model can look for is chosen at once, and none of it', async ({ page }) => {
+	await openExample(page, 1);
+	await page.keyboard.press('Shift+N');
+	const all = await openMany(page, 'look-for', 'all');
+	await expect(all).not.toBeChecked();
+	await all.click();
+	await expect(page.locator('[data-choices] [role=checkbox][aria-checked=false]')).toHaveCount(0);
+	await all.click();
+	await expect(page.locator('[data-choices] [role=checkbox][aria-checked=true]')).toHaveCount(0);
+	await page.keyboard.press('Escape');
+	await expect(page.locator('[data-action=suggest-tags]')).toBeDisabled();
 });
 
 test('a word is tagged with the keys alone, and that is undone', async ({ page }) => {
@@ -315,7 +329,7 @@ test('all suggestions of a volume are accepted in one step, and taken back in on
 	await expect(found.getByRole('status')).toHaveText(said!);
 });
 
-test('tags are suggested on the picked pages alone, and what fails is told', async ({ page }) => {
+test('tags are suggested on the selected pages alone, and what fails is told', async ({ page }) => {
 	await openGallery(page);
 	const gallery = page.locator('[data-gallery]');
 	await gallery.getByRole('button', { name: 'Tags', exact: true }).click();

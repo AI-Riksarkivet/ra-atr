@@ -263,7 +263,7 @@ class Camera:
     def read_with_lion(self) -> None:
         """The first example, in whose comparison Swedish Lion 2024 is chosen as the model that reads it as well."""
         self.example("1")
-        self.click("[data-text-as=compare]")
+        self.click("[data-action=compare]")
         self.click("[data-compare-none] [data-action=read-otherwise]")
         self.click('label:has([data-engine-choice="swedish-lion"])')
 
@@ -897,7 +897,7 @@ def compare(camera: Camera) -> None:
     camera.name_a_card()
     camera.choose("page-reader")
     camera.example("1")
-    camera.click("[data-text-as=compare]")
+    camera.click("[data-action=compare]")
     # As much room for the text as there is: the two stand beside each other then.
     camera.page.locator("[data-divider=after]").press("End")
     camera.click("[data-pair]:has-text('erhållit')")
@@ -907,7 +907,7 @@ def compare(camera: Camera) -> None:
     camera.settle()
     camera.window(part="full")
     camera.page.keyboard.press("Escape")
-    camera.click("[data-text-as=lines]")
+    camera.click("[data-action=compare-end]")
     camera.click("[data-action=versions]")
     camera.settle()
     camera.over("[data-action=versions]", "[data-versions]", part="texts", margin=12)
@@ -1011,7 +1011,8 @@ def tags(camera: Camera) -> None:
     camera.settle()
     camera.window()
     camera.click("[data-action=words-leave]")
-    camera.click("[data-action=tag-index]")
+    camera.click("[data-volume-menu]")
+    camera.page.get_by_role("menuitem", name="List of tags in the volume").click()
     camera.settle()
     camera.dialog("list")
 

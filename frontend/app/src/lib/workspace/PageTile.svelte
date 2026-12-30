@@ -166,9 +166,11 @@
 				<span
 					class="tabular-nums @max-[10rem]/scan:hidden"
 					{...tip(t('gallery.sure', { n: Math.round(certainty) }))}
-					>{Math.round(certainty)} %<span class="@max-[13rem]/scan:hidden"
-						>{` ${t('gallery.sure.short')}`}</span
-					></span
+					><span class="@max-[17rem]/scan:hidden"
+						>{t('block.confidence', {
+							n: Math.round(certainty),
+						})}</span
+					><span class="@min-[17rem]/scan:hidden">{Math.round(certainty)} %</span></span
 				>
 			{/if}
 		</span>

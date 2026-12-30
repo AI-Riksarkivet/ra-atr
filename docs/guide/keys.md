@@ -47,7 +47,7 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++tab++ ++shift+tab++ | Save it and take the next one, the one before; in a table's row the cell beside |
 | ++shift+enter++ | Start a new line at the cursor |
 | ++backspace++ at the beginning | Join the line with the one above |
-| ++alt+arrow-down++ | At a word that the model was unsure of: the next word that it may be |
+| ++alt+arrow-down++ | To a word that the model was unsure of; once there, the next word that it may be |
 | ++esc++ | Leave it as it was |
 
 | In an enlarged table | |
@@ -78,10 +78,10 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++home++ ++end++ | The first page, the last |
 | ++page-up++ ++page-down++ | A screen of pages up, down |
 | ++enter++ | Open the page. In the search field, go to the first page that was found |
-| ++space++ | Pick the page, or let go of it |
-| ++shift+space++ | Pick all from the last picked page to this one |
-| ++ctrl+a++ | Pick all pages shown |
-| ++esc++ | Let go of the picked pages |
+| ++space++ | Select the page, or let go of it |
+| ++shift+space++ | Select all from the last selected page to this one |
+| ++ctrl+a++ | Select all pages shown |
+| ++esc++ | Let go of the selected pages |
 | ++ctrl+z++ ++ctrl+shift+z++ | Take back a word that was replaced in the volume, replace it again |
 | ++plus++ ++minus++ | Larger pictures in fewer columns, smaller ones in more |
 | ++0++ | The app chooses the number of columns |

@@ -22,6 +22,9 @@ As of 30 December 2026.
 
 **Finished lately** (26 to 30 December):
 
+- The same thing has the same name everywhere: confidence, status, region, selected pages, the list of tags. **Compare**
+  stands beside the versions of the text that it compares, and no longer among the ways to show one. A line that is opened
+  away from its unsure word leads to it with a button and a key.
 - A word that the page reader was unsure of says what else it may be (RA-427): the words that it had in mind stand below the
   line that is being corrected, and one press takes one. The text beside a page has fewer rows above it: the filter and the
   tags have one place.
@@ -121,8 +124,6 @@ As of 30 December 2026.
   their own rows and columns. A line that the model wrote beside a table's cells is kept.
 - Two texts of a page are compared side by side, and the readings of a whole volume by their mistakes. A page is read
   with another model from there.
-- A person tags words as a person, a place, a date or a kind of their own. A list has every name in the volume with its
-  pages, and TEI, PAGE XML, Excel, CSV and JSON hold the tags.
 - Transcriptions are imported from PAGE XML, ALTO and plain text.
 - The desktop app opens folders that are larger than the computer's memory. It was tried on Mac, Windows and Linux.
 - A slow graphics card reads a page in small steps, so that the computer stays usable meanwhile.

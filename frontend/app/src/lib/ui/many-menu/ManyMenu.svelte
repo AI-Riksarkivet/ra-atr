@@ -124,6 +124,14 @@
 			{#if all !== undefined}
 				{@render row(all, isAll, () => (chosen = []))}
 				<div class="bg-border mx-2 my-1 h-px" role="presentation"></div>
+			{:else if choices.length > 1}
+				{const isEvery = $derived(choices.every(({ value }) => chosen.includes(value)))}
+				{@render row(
+					t('many.every'),
+					isEvery,
+					() => (chosen = isEvery ? [] : choices.map(({ value }) => value)),
+				)}
+				<div class="bg-border mx-2 my-1 h-px" role="presentation"></div>
 			{/if}
 			{#each choices as choice (choice.value)}
 				{@render row(choice.name, chosen.includes(choice.value), () => turn(choice.value), choice)}

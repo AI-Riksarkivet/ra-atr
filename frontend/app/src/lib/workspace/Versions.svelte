@@ -66,10 +66,16 @@
 				variant="secondary"
 				size="sm"
 				class="min-w-0 shrink"
-				aria-label={current ? `${t('versions')}: ${label}` : undefined}
+				aria-label={current ? `${t('versions.one')}: ${label}` : undefined}
 				{...tip(t('versions.what'))}
 				data-action="versions"
 			>
+				<!-- The model that is to read stands in the bar above under the same name: this is whose text is shown. -->
+				{#if current}
+					<span class="text-muted-foreground font-normal @max-md/text:hidden"
+						>{t('versions.one')}:</span
+					>
+				{/if}
 				<span class="truncate">{label}</span>
 				{#if versions.length > 0}
 					<span class="text-muted-foreground font-normal tabular-nums" data-version-count

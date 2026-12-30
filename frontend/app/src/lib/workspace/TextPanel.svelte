@@ -24,6 +24,7 @@
 		Tag,
 		TextAlignStart,
 		Undo2,
+		X,
 	} from '@lucide/svelte';
 	import { pageText, similarIn } from '@ra-atr/document';
 	import { targetOf, type PageTarget } from '@ra-atr/page-viewer';
@@ -90,9 +91,7 @@
 	const WAYS = [
 		{ as: 'lines', Icon: ListOrdered },
 		{ as: 'text', Icon: TextAlignStart },
-		{ as: 'compare', Icon: Columns2 },
 	] as const;
-	type Way = (typeof WAYS)[number]['as'];
 
 	const filterId = $props.id();
 	const tagsId = `${filterId}-tags`;
@@ -132,11 +131,14 @@
 	const above = $derived(page.groups.length > 0 ? notes.filter((note) => !isOfReading(note)) : []);
 
 	const { isFull } = $derived(comparing);
-	const as = $derived<Way>(view.isCompared ? 'compare' : look.textAs);
-	function showAs(way: Way): void {
-		if (way === 'compare') return comparing.start();
-		comparing.end();
-		look.textAs = way;
+	/** The button that is pressed is gone then: the keyboard goes to the one for the way back. */
+	async function turnComparing(isOn: boolean): Promise<void> {
+		if (isOn) comparing.start();
+		else comparing.end();
+		await tick();
+		document
+			.querySelector<HTMLElement>(`[data-action="${isOn ? 'compare-end' : 'compare'}"]`)
+			?.focus();
 	}
 	/** Give the two texts the window, or their place beside the page again. There, the button for the way back has the keyboard. */
 	async function fill(isFull: boolean): Promise<void> {
@@ -437,6 +439,19 @@
 						]}
 					>
 						<Versions {page} />
+						<!-- It is of the versions, not a way to show this one. -->
+						{#if !view.isCompared}
+							<Button
+								variant="ghost"
+								size="sm"
+								class="shrink-0"
+								disabled={view.isWritten}
+								{...tip(t('compare.about'))}
+								data-action="compare"
+								onclick={() => turnComparing(true)}
+								><Columns2 data-icon="inline-start" />{t('version.compare')}</Button
+							>
+						{/if}
 						{#if !isSaidBelow}{@render amount()}{/if}
 					</div>
 				{/if}
@@ -480,24 +495,29 @@
 					><Minimize2 /><span class="@max-3xl/text:sr-only">{t('compare.full.leave')}</span></Button
 				>
 			{:else}
-				<ToggleGroup.Root
-					bind:value={() => as, (way) => showAs(way as Way)}
-					label={t('text.as')}
-					size="sm"
-				>
-					{#each WAYS as { as, Icon } (as)}
-						<ToggleGroup.Item
-							value={as}
-							disabled={as === 'compare' && view.isWritten}
-							class="@max-xl/text:w-7 @max-xl/text:px-0"
-							{...tip(t(`text.as.${as}.about`))}
-							data-text-as={as}
-							><Icon class="size-3.5 @xl/text:hidden" /><span class="@max-xl/text:sr-only"
-								>{t(`text.as.${as}`)}</span
-							></ToggleGroup.Item
-						>
-					{/each}
-				</ToggleGroup.Root>
+				{#if view.isCompared}
+					<Button
+						variant="secondary"
+						size="sm"
+						data-action="compare-end"
+						onclick={() => turnComparing(false)}
+						><X data-icon="inline-start" />{t('compare.end')}</Button
+					>
+				{:else}
+					<ToggleGroup.Root bind:value={look.textAs} label={t('text.as')} size="sm">
+						{#each WAYS as { as, Icon } (as)}
+							<ToggleGroup.Item
+								value={as}
+								class="@max-xl/text:w-7 @max-xl/text:px-0"
+								{...tip(t(`text.as.${as}.about`))}
+								data-text-as={as}
+								><Icon class="size-3.5 @xl/text:hidden" /><span class="@max-xl/text:sr-only"
+									>{t(`text.as.${as}`)}</span
+								></ToggleGroup.Item
+							>
+						{/each}
+					</ToggleGroup.Root>
+				{/if}
 				{#if view.compared}
 					<Button
 						variant="ghost"
