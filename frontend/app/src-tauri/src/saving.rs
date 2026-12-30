@@ -26,7 +26,8 @@ impl Saving {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// The page that was writing them is gone.
+    /// The page that was writing them is gone, or the app ends: nothing is dropped by itself then. This waits for the
+    /// piece that is being written.
     pub fn forget(&self) {
         self.begun().files.clear();
     }
@@ -42,11 +43,12 @@ struct New {
 }
 
 impl New {
-    fn at(place: &Path) -> Self {
+    /// `id` keeps two apart that are saved to one place at the same time. The one that ends last stays.
+    fn at(place: &Path, id: u32) -> Self {
         // A link stays one: what it leads to is written anew.
         let place = fs::canonicalize(place).unwrap_or_else(|_| place.to_owned());
         let mut beside = place.as_os_str().to_owned();
-        beside.push(".ra-atr-saving");
+        beside.push(format!(".{}-{id}.ra-atr-saving", std::process::id()));
         Self {
             place,
             beside: beside.into(),
@@ -56,7 +58,13 @@ impl New {
 
     fn file(&mut self) -> io::Result<&mut File> {
         if self.file.is_none() {
-            self.file = Some(File::create(&self.beside)?);
+            let file = File::create_new(&self.beside)?;
+            // Whoever could read the former copy can read this one, and nobody else: from the first byte on.
+            #[cfg(unix)]
+            if let Ok(former) = fs::metadata(&self.place) {
+                let _ = file.set_permissions(former.permissions());
+            }
+            self.file = Some(file);
         }
         self.file.as_mut().ok_or_else(|| ErrorKind::NotFound.into())
     }
@@ -67,13 +75,7 @@ impl New {
 
     /// Now it is whole, and on the disk also if the computer goes off at this moment.
     fn end(mut self) -> io::Result<()> {
-        let former = fs::metadata(&self.place);
-        let file = self.file()?;
-        file.sync_all()?;
-        // Whoever could read the former copy can read this one, and nobody else.
-        if let Ok(former) = former {
-            let _ = file.set_permissions(former.permissions());
-        }
+        self.file()?.sync_all()?;
         // Windows does not rename a file that is open.
         self.file = None;
         fs::rename(&self.beside, &self.place).inspect_err(|_| {
@@ -116,7 +118,7 @@ fn begin(saving: &Saving, place: &Path) -> u32 {
     let mut begun = saving.begun();
     begun.last += 1;
     let id = begun.last;
-    begun.files.insert(id, New::at(place));
+    begun.files.insert(id, New::at(place, id));
     id
 }
 
@@ -135,10 +137,13 @@ pub fn save_piece(request: Request<'_>, saving: State<'_, Saving>) -> Result<(),
 
 /// One that fails is given up: what there is of it goes.
 fn add(saving: &Saving, id: u32, bytes: &[u8]) -> io::Result<()> {
-    let mut new = take(saving, id)?;
-    new.add(bytes)?;
-    saving.begun().files.insert(id, new);
-    Ok(())
+    let mut begun = saving.begun();
+    let new = begun.files.get_mut(&id).ok_or(ErrorKind::NotFound)?;
+    let added = new.add(bytes);
+    if added.is_err() {
+        begun.files.remove(&id);
+    }
+    added
 }
 
 /// All of it was given: it takes its name. Without `is_whole` it is given up.
@@ -148,17 +153,13 @@ pub fn save_end(id: u32, is_whole: bool, saving: State<'_, Saving>) -> Result<()
 }
 
 fn end(saving: &Saving, id: u32, is_whole: bool) -> io::Result<()> {
-    match take(saving, id) {
-        Ok(new) if is_whole => new.end(),
-        Err(error) if is_whole => Err(error),
+    // Held until the file has its name, so that the app does not end in between.
+    let mut begun = saving.begun();
+    match begun.files.remove(&id) {
+        Some(new) if is_whole => new.end(),
+        None if is_whole => Err(ErrorKind::NotFound.into()),
         _ => Ok(()),
     }
-}
-
-/// The page gives one piece after the other, so that nobody else asks for it meanwhile.
-fn take(saving: &Saving, id: u32) -> io::Result<New> {
-    let new = saving.begun().files.remove(&id);
-    new.ok_or_else(|| ErrorKind::NotFound.into())
 }
 
 #[cfg(test)]
@@ -221,10 +222,28 @@ mod tests {
         add(&saving, one, b"new").unwrap();
         add(&saving, other, b"new").unwrap();
         end(&saving, one, false).unwrap();
-        assert_eq!(folder.names(), ["a.txt", "b.ra-atr-saving"]);
+        assert_eq!(folder.names().len(), 2);
         saving.forget();
+        // A piece that comes too late does not begin it anew.
+        assert!(add(&saving, other, b"more").is_err());
         assert_eq!(folder.names(), ["a.txt"]);
         assert_eq!(fs::read(&place).unwrap(), b"former");
+    }
+
+    #[test]
+    fn keeps_two_apart_that_are_saved_to_one_place() {
+        let folder = Folder::new("two");
+        let place = folder.0.join("volume.ra-atr");
+        let saving = Saving::default();
+        let (one, other) = (begin(&saving, &place), begin(&saving, &place));
+        add(&saving, one, b"the first").unwrap();
+        add(&saving, other, b"other").unwrap();
+        add(&saving, one, b" one").unwrap();
+        end(&saving, one, true).unwrap();
+        assert_eq!(fs::read(&place).unwrap(), b"the first one");
+        end(&saving, other, true).unwrap();
+        assert_eq!(fs::read(&place).unwrap(), b"other");
+        assert_eq!(folder.names(), ["volume.ra-atr"]);
     }
 
     #[test]
@@ -260,10 +279,15 @@ mod tests {
         let saving = Saving::default();
         let id = begin(&saving, &link);
         add(&saving, id, b"new").unwrap();
+        let beside = folder
+            .names()
+            .into_iter()
+            .find(|name| name.ends_with("-saving"));
+        let mode = |path: &Path| fs::metadata(path).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode(&folder.0.join(beside.unwrap())), 0o600);
         end(&saving, id, true).unwrap();
         assert!(fs::symlink_metadata(&link).unwrap().is_symlink());
         assert_eq!(fs::read(&real).unwrap(), b"new");
-        let mode = fs::metadata(&real).unwrap().permissions().mode();
-        assert_eq!(mode & 0o777, 0o600);
+        assert_eq!(mode(&real), 0o600);
     }
 }

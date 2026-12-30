@@ -23,6 +23,8 @@ As of 30 December 2026.
 **Finished lately** (26 to 30 December):
 
 - **Volumes** and **Search** always stand at the top left. Whoever goes to the search from a page gets back to it with one press.
+- The desktop app keeps two files apart that are saved to one place at the same time, and leaves nothing half written when it is
+  closed in the middle of a save.
 - What was searched for, filtered and sorted is still there when a page is loaded again. **Back to results** stands only
   where the search has led, and a page that was found can be opened in a tab of its own.
 - The models that read line by line read no line twice any more. The one that finds the regions often gives a page's whole

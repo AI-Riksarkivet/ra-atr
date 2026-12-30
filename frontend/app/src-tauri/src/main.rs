@@ -11,6 +11,10 @@ mod models;
 mod saving;
 mod window;
 
+use tauri::{Manager, RunEvent};
+
+use crate::saving::Saving;
+
 fn main() {
     // WebKitGTK leaves out the memory that threads share, without which a model computes on one core. It is left out
     // for the sake of pages that lie beside strangers' pages; in this window there are only the app's own.
@@ -43,6 +47,11 @@ fn main() {
     let app = app.plugin(tauri_plugin_wdio_webdriver::init());
     #[cfg(target_os = "linux")]
     let app = models::serve(app);
-    app.run(tauri::generate_context!())
-        .expect("ra-atr could not open its window");
+    app.build(tauri::generate_context!())
+        .expect("ra-atr could not open its window")
+        .run(|app, event| {
+            if let RunEvent::Exit = event {
+                app.state::<Saving>().forget();
+            }
+        });
 }

@@ -549,6 +549,23 @@ class Trial:
         until(saved.exists, 20, "the saved file")
         return saved
 
+    def leaves_nothing_half_saved(self) -> str:
+        """The window closes in the middle of a save, and the app ends with it."""
+        self.app.answer({"save": str(FOLDER / "Halv.ra-atr")})
+        self.app.js(
+            """const { invoke } = globalThis.__TAURI_INTERNALS__;
+            const [id] = await invoke('save_begin', { name: '' });
+            await invoke('save_piece', new Uint8Array(1e6), { headers: { file: String(id) } });"""
+        )
+        if not list(FOLDER.glob("Halv*")):
+            raise Failed("nothing was being saved")
+        self.app.close()
+        left = list(FOLDER.glob("Halv*"))
+        self.app = self._start()
+        if left:
+            raise Failed(f"{left[0].name} was left behind")
+        return "what was written of a file is gone when the app closes before the file is whole"
+
     def reads_here(self) -> str:
         self.app.click("header button[data-engine]")
         self.app.click("[role=dialog] [data-value=here]")
@@ -629,6 +646,7 @@ def main() -> int:
         trial.step("Shows everything larger", trial.shows_all_larger)
         if given.read:
             trial.step("Reads by itself", trial.reads_here)
+        trial.step("Leaves nothing half saved", trial.leaves_nothing_half_saved)
     finally:
         trial.report()
         trial.app.kill()
