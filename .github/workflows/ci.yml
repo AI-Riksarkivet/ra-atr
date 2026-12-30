@@ -50,7 +50,7 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: bun --cwd=packages/mcp run compile
 
-  # The chart for Kubernetes, with an image named as a person names theirs.
+  # The chart for Kubernetes.
   check-chart:
     runs-on: ubuntu-latest
     steps:
@@ -61,7 +61,7 @@ jobs:
         run: |
           for on in false true; do
             helm lint --strict charts/helm-ra-atr-v0.1.0 \
-              --set image.repository=registry.example.org/ra-atr --set opentelemetry.enabled=$on
+              --set opentelemetry.enabled=$on
           done
 
   # The built app, used in the browsers that people have.

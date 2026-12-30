@@ -3,7 +3,8 @@
 
 # ── build: the locked packages, then the site ─────────────────────────────────
 # The bun that frontend/package.json names (`packageManager`), as in .dagger/main.go: a bump moves all three.
-FROM oven/bun:1.4.4-debian@sha256:93d5032fe06d163427822dc1598f420363759bb18155c9cc90eb1be05a64a19e AS build
+# The site is the same files for every processor: it is built once, on the computer that builds.
+FROM --platform=$BUILDPLATFORM oven/bun:1.4.4-debian@sha256:93d5032fe06d163427822dc1598f420363759bb18155c9cc90eb1be05a64a19e AS build
 WORKDIR /app
 
 # The manifests, the lock file and the patches first: a change to the sources alone keeps the installed packages.

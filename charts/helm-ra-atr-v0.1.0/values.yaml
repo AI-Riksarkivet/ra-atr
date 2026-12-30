@@ -3,10 +3,8 @@ replicaCount: 1
 imagePullSecrets: []
   # - name: regcred
 
-# There is no published image yet. Build one, push it to a registry that your cluster can reach, and name it here:
-# docs/getting-started/index.md#in-kubernetes. A name has small letters only.
 image:
-  repository: ""  # registry.example.org/ra-atr
+  repository: cr.hf.co/gabriel/ra-atr  # Small letters only, or no cluster takes it
   tag: ""  # appVersion from Chart.yaml, where it is empty
   pullPolicy: IfNotPresent
 

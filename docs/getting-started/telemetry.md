@@ -16,7 +16,7 @@ It never sends pictures, text, names of files, titles or codes of volumes, addre
       -e RA_ATR_OTEL_ENABLED=true \
       -e OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318 \
       -e OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production \
-      ra-atr
+      cr.hf.co/gabriel/ra-atr
     ```
 
     | Variable | |

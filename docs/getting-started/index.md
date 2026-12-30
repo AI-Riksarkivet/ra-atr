@@ -72,28 +72,28 @@ the app leaves both out. See [Configuration](configuration.md#search-backend).
 
 ## On a Web Server of Your Own
 
-The repository builds into a container that serves the app on port 80:
+A container serves the app on port 80. It is [published on Hugging Face](https://huggingface.co/containers/Gabriel/ra-atr),
+for Intel, AMD and ARM processors, and needs no login:
+
+```bash
+docker run -p 8080:80 cr.hf.co/gabriel/ra-atr
+```
+
+Open http://localhost:8080. For others to use it, [put HTTPS before it](webgpu.md#if-you-run-the-site). If you want
+to know how the app does for those who use it, switch on [telemetry](telemetry.md).
+
+To build it yourself, from the repository:
 
 ```bash
 docker build -f .docker/frontend.dockerfile -t ra-atr .
-docker run -p 8080:80 ra-atr
 ```
-
-Open http://localhost:8080. For others to use it, [put HTTPS before it](webgpu.md#if-you-run-the-site). If you want to know how the app does for those who use it, switch on [telemetry](telemetry.md).
-
-There is no published image yet, so each one builds their own.
 
 ### In Kubernetes
 
-`charts/` has a [Helm](https://helm.sh) chart. Push the image that you built to a registry that your cluster can reach, and
-name it:
+`charts/` has a [Helm](https://helm.sh) chart, which takes that image:
 
 ```bash
-docker tag ra-atr registry.example.org/ra-atr:v0.1.0
-docker push registry.example.org/ra-atr:v0.1.0
-
-helm install ra-atr charts/helm-ra-atr-v0.1.0 \
-  --set image.repository=registry.example.org/ra-atr
+helm install ra-atr charts/helm-ra-atr-v0.1.0
 ```
 
 It then says how to open the app. The container runs without root's rights and writes nothing to its own disk. For others
