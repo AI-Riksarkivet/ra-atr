@@ -84,7 +84,7 @@ Riksarkivet or at another library, it therefore asks how much of it you want:
   pages 12 to 40 and page 55.
 - **Cancel** opens nothing.
 
-![A volume of 638 pages has been found. In the field "Pages" stands 12–15, 18, and below it these pages are marked in blue among the small pictures. The button says "Open 5 pages"](../images/choose-pages.webp){ width="1080" height="800" loading=lazy }
+![A volume of 638 pages has been found. In the field "Pages" stands 12–15, 18, and below it these pages are marked in blue among the small pictures. Below them it says that a scan of two pages is cut in two, and the button says "Open 5 pages"](../images/choose-pages.webp){ width="750" height="601" loading=lazy }
 /// caption
 What you write and what you press is the same: the pages in blue are those in the field
 ///

@@ -69,6 +69,12 @@ stand in the wrong column. You find those pages without opening the others:
    the rest when you point at it: how many cells the rows have, when they do not have the same number.
 2. Press **Filter** and tick **Tables to check**. The number beside it says how many pages there are, and only they are shown.
    It is there only if the volume has such a table.
+
+    ![The gallery with "Tables to check" ticked in the filter's column. One page of eight is left, a list of a storehouse. The warning sign below it says: The rows have between 2 and 3 cells](../images/tables-to-check.webp){ width="1080" height="680" loading=lazy }
+    /// caption
+    One page of eight has a table to check. Point at the sign to see why
+    ///
+
 3. Open the first, press **Check the table**, and [put the rows in order](tables.md#put-rows-and-columns-in-order). The arrows
    above the picture lead to the next page that is marked.
 
@@ -222,7 +228,7 @@ pictures that you opened. Pictures from Riksarkivet or another library are not i
 again. Open it in
 ra-atr on any computer, in a browser or in the desktop app, and go on where you were.
 
-![The menu beside the name of a volume: Rename, Add pages, Import transcriptions, Compare readings, List of tags in the volume, Export, Save the whole volume, Remove from this computer. Below them stands "Kept on this computer"](../images/volume-menu.webp){ width="620" height="460" loading=lazy }
+![The menu beside the name of a volume: Rename, Add pages, Import transcriptions, Compare readings, List of tags in the volume, Export, Save the whole volume, Remove from this computer. Below them stands "Kept on this computer"](../images/volume-menu.webp){ width="377" height="518" loading=lazy }
 /// caption
 The menu beside the volume's name. At its foot it says where the volume is kept
 ///

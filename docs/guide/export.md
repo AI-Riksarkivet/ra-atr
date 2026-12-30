@@ -21,6 +21,11 @@ to go.
 You can go on working meanwhile, but leave ra-atr open. If you stop the reading, no file is saved, and the pages that were
 read keep their text.
 
+![The window "Export" for three pages that nobody has read. At its foot the switch "Read the 3 unread pages first" is on, and the button says "Read and save"](../images/read-and-save.webp){ width="936" height="666" loading=lazy }
+/// caption
+Three pages that nobody has read yet: they are read, and then the file is saved
+///
+
 ## Pages that are read in part
 
 If a page was only read in part, because its reading was stopped or broke off, the file has what was read of it. The window

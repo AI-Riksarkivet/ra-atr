@@ -33,6 +33,7 @@ import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from PIL import Image, ImageChops, ImageFilter
 from playwright.sync_api import (
@@ -605,8 +606,7 @@ def open_library(camera: Camera) -> None:
     camera.part(0, 0, 1080, 680)
 
 
-@shot()
-def choose_pages(camera: Camera) -> None:
+def choose_some(camera: Camera) -> None:
     """Some pages of a volume of 638."""
     camera.volumes()
     camera.click("[data-action=choose-archive]")
@@ -616,7 +616,14 @@ def choose_pages(camera: Camera) -> None:
     camera.click("[data-action=choose-pages]")
     camera.page.keyboard.type("12–15, 18")
     camera.settle(4000)
-    camera.window(800)
+
+
+@shot()
+def choose_pages(camera: Camera) -> None:
+    choose_some(camera)
+    camera.page.set_viewport_size({**WINDOW, "height": 1100})
+    camera.settle()
+    camera.over("[data-choose-pages]", margin=32)
 
 
 @shot()
@@ -785,10 +792,13 @@ def replace(camera: Camera) -> None:
 
 @shot()
 def volume_menu(camera: Camera) -> None:
-    camera.gallery()
+    """The menu of a volume from the archive, of which only some pages are open."""
+    choose_some(camera)
+    camera.click("[data-action=open-chosen]")
+    camera.settle(4000)
     camera.click("[data-volume-menu]")
     camera.settle()
-    camera.corner(620, 460)
+    camera.over("[data-volume-menu]", "[role=menu]", margin=40)
 
 
 @shot()
@@ -1139,6 +1149,17 @@ def read_part(camera: Camera) -> None:
 
 
 @shot()
+def read_and_save(camera: Camera) -> None:
+    """The window for a volume of which nothing is read yet."""
+    camera.volumes()
+    files = [EXAMPLES / f"{name}.jpg" for name in ("letter-1882", "moving-certificate-1773", "royal-letter")]
+    camera.page.locator("[data-start] input[type=file]").first.set_input_files(files)
+    camera.click("[data-gallery] [data-action=export]")
+    camera.settle()
+    camera.dialog()
+
+
+@shot()
 def export(camera: Camera) -> None:
     camera.example("2")
     camera.click("[data-action=export]")
@@ -1194,18 +1215,26 @@ CELLS = """() => [...document.querySelectorAll('b, td')].map((cell) => {
 })"""
 
 
-@shot()
-def like_a_table(camera: Camera) -> None:
-    """A table as a model may write it, with a line for each cell. It takes the place of the first example."""
+def typed(camera: Camera, page: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """A page made up for the guide, whose picture takes the place of the first example: that example, and its cells."""
     letter = json.loads((EXAMPLES / "letter-1882.json").read_text(encoding="utf-8"))
-    size, had = letter["imageSize"], letter["lines"][0]
-    stock = {"Rye": "12 barrels", "Barley": "31 barrels", "Peas": "4 barrels", "Salt": "9 sacks", "Herring": "7 kegs"}
-    camera.page.set_viewport_size(size)
-    camera.page.set_content(A_LIST + "".join(f"<tr><td>{what}<td>{much}" for what, much in stock.items()))
+    camera.page.set_viewport_size(letter["imageSize"])
+    camera.page.set_content(page)
     cells = camera.page.evaluate(CELLS)
     picture = camera.page.screenshot(type="jpeg", quality=90, scale="css")
     camera.page.set_viewport_size(WINDOW)
-    letter["lines"] = []
+    camera.page.route("**/examples/**/letter-1882.jpg", lambda way: way.fulfill(body=picture, content_type="image/jpeg"))
+    camera.page.route("**/examples/letter-1882.json", lambda way: way.fulfill(json=letter))
+    letter["groups"][0]["rect"] = {"x": 90, "y": 130, "w": letter["imageSize"]["width"] - 180, "h": 1600}
+    return letter, cells
+
+
+@shot()
+def like_a_table(camera: Camera) -> None:
+    """A table as a model may write it, with a line for each cell."""
+    stock = {"Rye": "12 barrels", "Barley": "31 barrels", "Peas": "4 barrels", "Salt": "9 sacks", "Herring": "7 kegs"}
+    letter, cells = typed(camera, A_LIST + "".join(f"<tr><td>{what}<td>{much}" for what, much in stock.items()))
+    had, letter["lines"] = letter["lines"][0], []
     for i, cell in enumerate(cells):
         box = cell["bbox"]
         looked = {"spot": [40, 40], "at": [box["x"] + box["w"] / 2, box["y"] + box["h"] / 2, 1]}
@@ -1213,11 +1242,27 @@ def like_a_table(camera: Camera) -> None:
         line = {"id": i, "bbox": {**box, "confidence": 1}, "confidence": 0.99, "words": [word]}
         letter["lines"].append({**had, **line, "text": cell["text"]})
     letter["groups"][0]["lineIds"] = list(range(len(cells)))
-    letter["groups"][0]["rect"] = {"x": 90, "y": 130, "w": size["width"] - 180, "h": 1600}
-    camera.page.route("**/examples/**/letter-1882.jpg", lambda way: way.fulfill(body=picture, content_type="image/jpeg"))
-    camera.page.route("**/examples/letter-1882.json", lambda way: way.fulfill(json=letter))
     camera.example("1")
     camera.window(484)
+
+
+@shot()
+def tables_to_check(camera: Camera) -> None:
+    """The gallery's filter on a table of three columns, in two rows of which the model has lost a cell."""
+    stock = [("Rye", "12", "barrels"), ("Barley", "31", "barrels"), ("Salt", "9", "sacks"), ("Herring", "7", "kegs")]
+    rows = "".join("<tr>" + "".join(f"<td>{cell}" for cell in row) for row in stock)
+    letter, _ = typed(camera, A_LIST + rows)
+    read = ["\t".join(row[:2] if row[0] in ("Salt", "Herring") else row) for row in stock]
+    letter["lines"] = [{**letter["lines"][i], "text": text} for i, text in enumerate(read)]
+    for line in letter["lines"]:
+        line.pop("words", None)
+    letter["groups"][0]["lineIds"] = [line["id"] for line in letter["lines"]]
+    camera.gallery()
+    camera.click("[data-action=filter]")
+    camera.page.get_by_role("checkbox", name="Tables to check").check()
+    camera.page.locator("[data-table-doubt]").hover()
+    camera.page.wait_for_timeout(1200)
+    camera.window()
 
 
 @shot(needs=("models", "card"))
