@@ -117,10 +117,11 @@ class Scans {
 
 	/**
 	 * The page is about to be shown, which its address calls `name`: its scan is made into its pages first, unless that
-	 * takes too long.
+	 * takes too long, or it has been read as it is.
 	 */
 	async open(page: ImageDocument, name: string | null): Promise<void> {
-		if (name?.endsWith('-right')) await this.settle(page, AbortSignal.timeout(SIDE_PATIENCE));
+		if (name?.endsWith('-right') && page.groups.length === 0)
+			await this.settle(page, AbortSignal.timeout(SIDE_PATIENCE));
 		else {
 			const late = new Promise((resolve) => setTimeout(resolve, PATIENCE));
 			await Promise.race([this.see(page, 'awaited'), late]);

@@ -88,6 +88,12 @@ describe('an opening', () => {
 		expect(ids()).toEqual(['1', '2', '2-right', '3', '4']);
 	});
 
+	it('that has been read is not cut by a link to its right page', async () => {
+		write(page(2));
+		await scans.open(page(2), '2-right');
+		expect(ids()).toEqual(['1', '2', '3', '4']);
+	});
+
 	it('is read uncut when it takes too long to look at it, and can be cut afterwards', async () => {
 		const small = Promise.withResolvers<Blob>();
 		vi.spyOn(library, 'smallPicture').mockReturnValueOnce(small.promise);

@@ -25,8 +25,17 @@
 	const volume = $derived(opened.volume);
 	const page = $derived(opened.page);
 
-	/** The volume of the last address: it is here, or was; or why it could not be opened. */
-	let known = $state.raw<{ id: string; failed?: string; later?: boolean } | null>(null);
+	interface Known {
+		id: string;
+		/** It is here, or was. */
+		wasHere?: boolean;
+		/** Why it could not be opened. */
+		failed?: string;
+		later?: boolean;
+	}
+
+	/** The volume of the last address. */
+	let known = $state.raw<Known | null>(null);
 	let trying = $state(false);
 
 	/** `from`: the manifest of a library's volume, whose id alone leads nowhere. */
@@ -34,7 +43,7 @@
 		trying = true;
 		try {
 			await openArchive(from);
-			known = { id };
+			known = { id, wasHere: true };
 		} catch (error) {
 			known = { id, failed: whyNotOpened(error), later: mayOpenLater(error) };
 		} finally {
@@ -52,7 +61,7 @@
 		if (!library.restored || !id) return;
 		untrack(() => {
 			if (known?.id === id) return;
-			if (volume || !pictureIdIn(id)) known = { id };
+			if (volume || !pictureIdIn(id)) known = { id, wasHere: !!volume };
 			else void open(id);
 		});
 	});
@@ -101,7 +110,7 @@
 		<DriftingInk />
 		<Empty.Root class={[PLATE, 'my-auto']}>
 			<Empty.Header>
-				{#if linked && !known?.failed}
+				{#if linked && !known?.failed && !known?.wasHere}
 					<Empty.Title class="break-all">{t('volume.linked', { host: linked })}</Empty.Title>
 					<Empty.Description>{t('volume.linked.why')}</Empty.Description>
 				{:else}
