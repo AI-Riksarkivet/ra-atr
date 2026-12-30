@@ -2189,6 +2189,8 @@ comes of it.</p>
 <h2 id="the-line-models">The line models<a class="headerlink" href="#the-line-models" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>Page → regions (RTMDet) → lines (YOLO) → text of each line (TrOCR or MiniCPM-OCR)
 </code></pre></div>
+<p>The region model often gives a page's whole text and some of its paragraphs once more. A region that lies mostly inside a larger
+one is taken into it (<code>rtmdet.ts</code>), so that no line is read twice.</p>
 <p><code>worker-state.svelte.ts</code> runs them, in workers or on this project's GPU server. The models are the profiles in
 <code>model-config.ts</code>.</p>
 <ul>
