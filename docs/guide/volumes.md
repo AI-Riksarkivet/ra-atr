@@ -90,7 +90,7 @@ On the search page itself, press **Replace** beside the search. It goes for one 
 You look for a person and do not know which volume names them. Press **Search in all volumes** at the top of the window and type the name:
 ra-atr searches everything that is read, in all of them.
 
-![The search for "Johansson smedja": at the left a list of pages with the lines that fit, at the right the picture of one of them, on which both words are marked](../images/search-all.webp){ width="1080" height="680" loading=lazy }
+![The search for "Johansson", with the filter set to words that are tagged as a person: at the left the page with the line that fits, at the right its picture, on which the name is marked](../images/search-all.webp){ width="1080" height="680" loading=lazy }
 /// caption
 At the left the pages that were found, with the lines that fit. At the right the chosen one, with the words marked on it
 ///
@@ -121,6 +121,32 @@ of region together with a tag narrows it.
 - **To have just one spelling**, put it in quotation marks: `"Johansson"`. The other
   [signs of the search on a page](look.md#search-the-text) work here as well.
 - **Volumes are found by their names**, and stand above the pages.
+
+### Search by meaning
+
+You look for thefts, but the page says that somebody has *taken* some zinc and sold it. No word is the same, so a search for
+the words does not find it. Turn on **Search by meaning**, below the filter: now pages about the same thing are found, too,
+whatever words they use.
+
+![The search page with "Search by meaning" switched on and "stöld av metall" (theft of metal) in the field. Two pages of a police report about stolen zinc are found, both marked "by meaning"; on the picture of the first, the passage is marked](../images/search-meaning.webp){ width="1080" height="680" loading=lazy }
+/// caption
+*Stöld av metall*, theft of metal, leads to a police report of 1874 about stolen zinc. Neither word stands on the page
+///
+
+1. **Turn it on.** The first time, a small model is downloaded: 135 MB. It runs on your computer, and your pages stay there.
+2. **Let it go through your pages.** It has to do that once. Beside the switch you see how many pages are ready, and soon
+   about how long the rest will take: a few seconds for the examples, some minutes for thousands of pages, and longer on an
+   old computer. You can search meanwhile. **Stop** ends it, and **Go on** takes it up again where it was.
+3. **Ask in your own words**, for example *en sjuk man som ligger till sängs*, a sick man who lies in bed.
+
+A page with **by meaning** beside its number is there for what it is about. The passage that fits is marked as a whole, and the
+words that you typed need not be in it. The other pages are found by their words, as before.
+
+- **Look at what you get.** The model is often right, but not always: a page can be in the list that has little to do with
+  your question. For a name or a place, the search by words is the better one.
+- **What is ready stays ready**, also when you close ra-atr. New pages, and those that you correct, are gone through the
+  next time that you search.
+- **In quotation marks** only the words count, as always.
 
 On a page that you opened from here, **Back to results** stands at the top of the window. It leads back to the list as you
 left it.

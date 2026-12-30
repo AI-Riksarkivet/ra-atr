@@ -3,7 +3,7 @@
 What we intend to add to ra-atr, and why.
 
 - **[Status](#status):** what is being done now, what was finished lately, and what comes after it.
-- **[Next](#next):** two things, in the order in which they are to be done.
+- **[Next](#next):** what is to be done now, in this order.
 - **[Not planned](#not-planned):** what has been decided against, and why.
 - **[Decisions](#decisions)** that are the owner's. What waits for one names it (`D-…`).
 - **[Later](#later):** everything else, by subject. Within each, what helps most comes first.
@@ -16,17 +16,11 @@ RA-431.
 
 ## Status
 
-As of 29 December 2026.
+As of 30 December 2026.
 
-**Being done next**, in this order:
+**Being done:** RA-169, a table that came back as lines. What comes after it stands under [Next](#next).
 
-| | What | Status |
-|---|---|---|
-| 1 | [A search by meaning](#1-a-search-by-meaning-ra-139) | Measured |
-
-But for RA-169, nothing under [Later](#later) has been begun, and the one above waits for no [decision](#decisions).
-
-**Finished lately** (26 to 29 December):
+**Finished lately** (26 to 30 December):
 
 - A word that the search finds is replaced in the whole volume (RA-128), such as a name that the model misread on many
   pages. Each place is shown first in the handwriting, with its line and, if asked for, its page. A person picks all or
@@ -40,6 +34,11 @@ But for RA-169, nothing under [Later](#later) has been begun, and the one above 
   or by pressing their small pictures. More of them can be added later.
 - **Search** goes through all volumes by words (RA-139). The pages that fit best come first, each with the lines that fit,
   and old spellings and misread letters are allowed for.
+- **Search by meaning** finds pages that say it in other words (RA-139): *theft of metal* leads to the page about stolen
+  zinc. It is a switch on the search page, off at first, and its model of 135 MB runs on the person's own computer. Of 42
+  questions in today's words, the right passage was among the first three for 23, and for 15 by words alone. What is
+  left: the time on an old computer has not been measured, and a search for a name alone also lists a few pages that have
+  nothing to do with it.
 - A region that is a note in the margin is called one by itself when a page is read, by where it stands (the first half of
   RA-231). It is a rule and no model, and a careful one: on the example pages it finds the one note there is, and takes
   nothing else for one. A kind that a person has chosen stays.
@@ -120,22 +119,12 @@ But for RA-169, nothing under [Later](#later) has been begun, and the one above 
 
 ## Next
 
-### 1. A search by meaning (RA-139)
+Why, and when each is done, stands under [Later](#later).
 
-**Why:** The search through all volumes goes by words. Whoever looks for *theft* does not find the page about a stolen
-horse.
-
-**How:** a switch beside the field on the search page, off until a person turns it on. A Swedish model, Saga, runs in the
-browser, after a download of about 260 MB. The two lists are merged into one. Measured on 1,421 passages of old Swedish
-with 42 questions in today's words: the right one was among the first ten for 29 by words alone, for 29 by meaning alone,
-and for 31 by both; it came first for 12, 18 and 16. EmbeddingGemma 2 had it among the first ten for 25. Measured in
-the browser on 30 December 2026, on those passages of about 70 words: on a strong graphics card that had other work, too,
-it takes 0.02 seconds a passage, on a processor 1.3 seconds with four threads and 5 with one, and there it holds 1.2 GB of
-memory. So all 1,421 take about half a minute on such a card (reckoned), and half an hour on four threads. A question
-takes 0.05 and 0.5 seconds. On the graphics of a laptop it has not been measured.
-
-**Done when:** with the switch on, a question in a person's own words leads to pages that have none of them. What was made
-ready is kept, and the download and the time are told beforehand.
+1. **RA-169:** a table that came back as lines.
+2. **RA-167:** go on with a reading that was broken off.
+3. **RA-427:** see what else a word may be.
+4. **RA-150:** get the desktop app without building it. Waits for [D-8](#decisions).
 
 ## Not planned
 
@@ -183,7 +172,7 @@ None of these has been begun.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
-| RA-169 | A table that came back as lines is offered as a table | The newest Swemotron-HTR writes fewer tables as tables. A person has to notice, and to choose "Read it as a table" for each | The app sees by where the model looked that the lines stand in columns, and offers it beside the region's name. For running text it does not. **Built, and waits for a yes** **Wanted, 30 December 2026** |
+| RA-169 | A table that came back as lines is offered as a table | The newest Swemotron-HTR writes fewer tables as tables. A person has to notice, and to choose "Read it as a table" for each | The app sees by where the model looked that the lines stand in columns, and offers it beside the region's name. For running text it does not. **Built, and waits for a yes** |
 | RA-214 | A person is told when a reading passed over a part of the page | It is rare, but the page is shown as read and nothing tells. Of 233 handwritten pages with tables, four had five lines or more left out. On page 6 right of volume `A0065848`, a server left out 32 of 37 | A page with writing that no block covers says so beside its text, and offers to read that part |
 | RA-238 | A person is told when a general model's boxes are wrong | Its regions can lie beside the writing, and the text then leads to the wrong place. On 33 printed pages, Qwen3.5-9B put at least nine words in ten into the right region on 22, and Qwen3.5-4B on 12 | The app sees by the ink that is under the regions, or is not, and says so on the page |
 | RA-231 | Notes in the margin whose lines stand among those of the text are set apart | A note that the model gives as a region of its own is recognised by now. But the page reader writes a third of such notes' lines in between the lines of the text, and neither can be read then | Those lines are taken out of the text, and are a block of their own, before or after the paragraph it belongs to. The authors of Swemotron-HTR set them apart by the places of the words (`serving/margin_notes.py` in its repository) |
@@ -219,7 +208,7 @@ None of these has been begun.
 | RA-424 | Add pages from the volume itself | Who opened ten pages of 638 has to open the same volume once more for others, and nothing in its menu says so | The volume's menu has **Add pages**, which shows the pages that are not open yet |
 | RA-425 | Say what becomes of an opening before it is opened | Five chosen scans become ten pages where each shows two, and the button says five | It is clear before or right after opening that a scan was cut in two |
 | RA-127 | See what ra-atr keeps on the computer, and remove it all | Volumes and models stay there until somebody removes them one by one, also on a computer that others use. A model alone takes 1.4 GB or more | The settings name every volume and model with the space it takes, and one button leaves nothing behind |
-| RA-167 | Go on with a reading that was broken off | A reading of many pages ends when ra-atr is closed or crashes. Opened again, it does not say so, nor which pages had been picked | It says which pages were still to be read, and one press goes on with them **Wanted, 30 December 2026** |
+| RA-167 | Go on with a reading that was broken off | A reading of many pages ends when ra-atr is closed or crashes. Opened again, it does not say so, nor which pages had been picked | It says which pages were still to be read, and one press goes on with them |
 | RA-165 | Go on with a model's download that was cut off | A file that has not come whole begins anew, and the largest has 880 MB. On a slow connection that can take many tries | What has come of a file is kept, and only the rest of it is fetched |
 | RA-180 | Say what the pictures of a folder are, in a file beside them | Whoever has scans often has a list of them, with titles, dates and reference codes. It stays outside the app today, and so do these words in every file that is exported | A CSV or JSON file in the folder gives each picture its title, date and reference code. The app shows them, and writes them into ALTO, PAGE XML and TEI |
 | RA-155 | Open a volume from Transkribus without unpacking it | What comes from there as a ZIP file has to be unpacked first | A ZIP file opens as the folder would that it holds, pictures with their transcriptions |
@@ -253,7 +242,7 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-150 | Get the desktop app without building it or signing in | There is no download. One has to build the app, or to sign in to GitHub and find the files of a run | A tag makes a release on GitHub: an installer for each system, with the version and the system in its name, and the checksums. The guide leads there, and has each warning of Windows and macOS word for word with the button to press. **Waits for D-8** **Wanted, 30 December 2026** |
+| RA-150 | Get the desktop app without building it or signing in | There is no download. One has to build the app, or to sign in to GitHub and find the files of a run | A tag makes a release on GitHub: an installer for each system, with the version and the system in its name, and the checksums. The guide leads there, and has each warning of Windows and macOS word for word with the button to press. **Waits for D-8** |
 | RA-111 | Read with the graphics card in the desktop app | On the processor a page takes minutes, on a graphics card seconds. On Mac and Windows nobody has tried it with one, for GitHub's computers have none | On a Mac with macOS 26 and on Windows, Swemotron-HTR and Nemotron read a page with WebGPU in the installed app. It takes somebody with a Mac and somebody with Windows: `tools/desktop-trial` has tried the rest |
 | RA-160 | Read on a Mac with a server that takes its time | In Safari and in the desktop app, a request ends after 60 seconds without an answer: WebKit leaves the limit to macOS ([its source](https://github.com/WebKit/WebKit/blob/webkitgtk-2.50.6/Source/WebCore/platform/network/ResourceRequestBase.cpp#L45)). This is known from the source only, nobody has tried it on a Mac | A page is read there whose server says nothing for two minutes first. `fetch` cannot ask for more, `XMLHttpRequest` can |
 | RA-161 | Trust that a picture from the archive is whole, in the desktop app on Linux, too | When a connection breaks off between two pieces of a picture, WebKitGTK takes what has come for all of it | Such a scan is asked for again. A JPEG says itself where it ends |

@@ -124,6 +124,7 @@ What takes long runs beside the window, so that it stays usable:
 | `worker-prepare.ts` | The next page's picture, cut up for the model |
 | `worker-word-places.ts` | Where each word stands on the page |
 | `worker-tagger.ts` | Which words name a person, a place or a date |
+| `worker-meaning.ts` | What a passage or a question is about, for the search by meaning |
 | `worker-tiff.ts` | TIFF files |
 
 ## When something breaks
@@ -199,7 +200,7 @@ Nothing of it leaves the browser.
 
 | Where | What |
 |---|---|
-| IndexedDB `ra-atr` | The open volumes, what was read on their pages, the pages' other texts, the pictures from the computer and all small pictures (`library/shelf.ts`) |
+| IndexedDB `ra-atr` | The open volumes, what was read on their pages, the pages' other texts, what their passages are about (for the search by meaning), the pictures from the computer and all small pictures (`library/shelf.ts`) |
 | Cache Storage | The line models, and the networks that look at scans |
 | Origin private file system | The page readers' weights |
 | Local storage | The person's choices and what was measured here (`kept.ts`; the names begin with `ra-atr-`), the log, and for a moment the line that was just corrected |
@@ -340,6 +341,29 @@ made ready at the first search, in pieces of 12 milliseconds, and again only whe
 What it finds was measured on 1,421 passages of old Swedish, with 42 questions in today's words and 14 names. The right passage
 was among the first ten for 23 questions and all 14 names. With 6 % of the letters misread, it was so for 20 and 14. BM25 on
 whole words found 16 and 13, and with misread letters 15 and 9.
+
+**By meaning.** With the switch on, `worker-meaning.ts` makes a row of 384 numbers of each passage and of the question, with
+multilingual-e5-small in 8-bit weights. Texts of like meaning have rows that point the same way (`likeness` in
+`@ra-atr/reading`). A page counts by its best passage, and only the 30 most alike count, none far behind the first. The two lists
+become one by the places in them (`merged` in `search/by-meaning.ts`): 1 / (60 + place), added up.
+
+For the 42 questions in today's words, on the same texts in passages of about 70 words:
+
+| Searched | Right one first | Among the first 3 | Among the first 10 |
+| --- | --- | --- | --- |
+| Words | 12 | 15 | 29 |
+| Meaning | 10 | 20 | 28 |
+| Both | 14 | 23 | 32 |
+
+This comparison has a script of its own, also for the words, so its figures for them are not those above. A Swedish model of 260 MB (Saga) had 16, 25 and 31 with the words, and took 1.3 seconds a passage on four threads. This one takes
+0.04 seconds, and 0.12 with one thread. It runs on the processor for everybody: 8-bit weights are made for it, and the
+graphics card stays free for the reader.
+
+Rows are kept with a byte a number, which finds as well as the numbers in full, in IndexedDB beside the text of their passage: after a
+correction only the passages that changed are made anew. With a million words on 4,008 pages that are all ready, a question took
+0.3 seconds, and 0.2 by words alone; the window never stood still for 50 milliseconds (30 December 2026, a workstation). To
+make as many pages ready takes about 12 minutes there, reckoned from the first 160. The model holds about 0.8 GB
+while it works, and leaves the memory after a minute of rest.
 
 ### Tables
 

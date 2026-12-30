@@ -49,6 +49,11 @@ another kind that is asked for. It was trained from fastino/gliner2.5-multi-v1 (
 Språkbanken, Uppsala University and Riksarkivet), SUC 3.0 (CC BY 4.0, KBLab), charters tagged by Pontus Henningsson from
 Riksarkivet's SDHK (CC BY 4.0), and older Swedish texts of Riksarkivet's (MIT).
 
+[Xenova/multilingual-e5-small](https://huggingface.co/Xenova/multilingual-e5-small), revision
+`761b726dd34fb83930e26aab4e9ac3899aa1fa78`: what a passage or a question is about. It is
+[intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT) as an ONNX graph with 8-bit
+weights.
+
 ## Schemas
 
 `frontend/packages/document/schemas` holds the published schemas of ALTO and PAGE, which the tests check the exports

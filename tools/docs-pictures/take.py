@@ -706,6 +706,17 @@ def search_all(camera: Camera) -> None:
 
 
 @shot()
+def search_meaning(camera: Camera) -> None:
+    """What a page is about is found, though it has none of the words. The model is downloaded for it."""
+    camera.open("/search", "[data-search-all]")
+    camera.page.get_by_role("switch", name="Search by meaning").click()
+    camera.page.locator("[data-by-meaning]").get_by_text("8 pages are ready.").wait_for(timeout=120_000)
+    camera.search("stöld av metall")
+    camera.settle(8000)
+    camera.window(680)
+
+
+@shot()
 def gallery_search(camera: Camera) -> None:
     camera.gallery()
     camera.search("Johansson")

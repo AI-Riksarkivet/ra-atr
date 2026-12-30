@@ -95,6 +95,14 @@ for it. It comes from
 [Gabriel/gliner2.5-swe-historical-ner-onnx](https://huggingface.co/Gabriel/gliner2.5-swe-historical-ner-onnx),
 under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
+## Searching by Meaning
+
+The [search by meaning](../guide/volumes.md#search-by-meaning) has a model of 135 MB with its tokenizer, which is downloaded
+when somebody turns the search on. It comes from
+[Xenova/multilingual-e5-small](https://huggingface.co/Xenova/multilingual-e5-small), and was made from
+[intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small), under the
+[MIT License](https://opensource.org/license/mit).
+
 ## Search Backend
 
 Optional. With it, a person can search the archive's catalogue in the app, and what is read on an archive volume line by
