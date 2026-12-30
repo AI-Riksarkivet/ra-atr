@@ -49,6 +49,9 @@ its number, and the cells that it lacks are grey. The arrows beside **2 rows dif
 than a quarter of the rows differ, the button **Enlarge** becomes a warning, **Check the table**. ra-atr only counts the
 cells for that: a table without a warning can have mistakes as well.
 
+In a volume of many pages you need not open each one to find such tables. The gallery marks these pages with the same warning
+sign, and **Filter** there has [Tables to check](volumes.md#find-the-tables-that-went-wrong).
+
 To put a row in order, click on a cell with the right button, or open **Rows and columns** (:lucide-table-2:) above the
 table:
 

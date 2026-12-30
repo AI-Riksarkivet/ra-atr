@@ -9,6 +9,7 @@
 	import { sharesOf } from '#lib/scans/pages.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { isArrangeable } from './arrangeable.ts';
+	import { doubtInWords } from './fit-in-words.ts';
 	import { figureInWords, type PageOrder } from './gallery-sort.ts';
 	import type { PageFacts } from './page-facts.svelte.ts';
 	import PageTile from './PageTile.svelte';
@@ -68,6 +69,7 @@
 		certainty={each.result === 'checked' ? null : each.certainty}
 		figure={figureInWords(each, sortedBy)}
 		tags={each.tags}
+		doubt={doubtInWords(each.doubtfulTable)}
 		{finds}
 		found={query ? foundLines(page, each.text.finds(query)) : []}
 		{query}

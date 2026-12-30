@@ -2535,6 +2535,11 @@ const translations = {
 	},
 	'search.similar.without': { en: 'Without similar words', sv: 'Utan liknande ord' },
 	'gallery.search': { en: 'Page number or word', sv: 'Sidnummer eller ord' },
+	'gallery.toCheck': { en: 'Tables to check', sv: 'Tabeller att kontrollera' },
+	'gallery.toCheck.about': {
+		en: 'Only pages with a table whose rows do not fit together. The model may have lost its place in it.',
+		sv: 'Bara sidor med en tabell vars rader inte går ihop. Modellen kan ha tappat bort sig i den.',
+	},
 	'gallery.none': { en: 'No page matches', sv: 'Ingen sida stämmer' },
 	'gallery.look': { en: 'How the pages are shown', sv: 'Hur sidorna visas' },
 	'gallery.columns': { en: 'Columns', sv: 'Kolumner' },

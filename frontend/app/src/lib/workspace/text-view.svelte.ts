@@ -48,6 +48,7 @@ import {
 	cellText,
 	cellTexts,
 	fitOf,
+	fitsOn,
 	lineText,
 	rowText,
 	tableOf,
@@ -296,19 +297,10 @@ export class TextView {
 			),
 	);
 
-	/**
-	 * By table: how its rows fit together. Of one that a model is still writing that says nothing, and what was taken from a
-	 * file no model has read.
-	 */
-	readonly fits: ReadonlyMap<string, Fit> = $derived.by(() => {
-		const { made, reads = [] } = this.page;
-		if (this.isWritten || made?.file !== undefined) return new Map();
-		const underWay = new Set(
-			reads.filter(({ status }) => status === 'reading').flatMap(({ groupIds }) => groupIds),
-		);
-		const tables = [...this.tables.keys()].filter((id) => !underWay.has(id));
-		return new Map(tables.map((id) => [id, fitOf(this.rowsOf(id))]));
-	});
+	/** By table: how its rows fit together. */
+	readonly fits: ReadonlyMap<string, Fit> = $derived.by(() =>
+		this.isWritten ? new Map() : fitsOn(this.page),
+	);
 
 	textOf(line: number): string {
 		return this.#lines.get(line)?.text ?? '';

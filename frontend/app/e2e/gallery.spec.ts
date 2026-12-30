@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { connect, expect, openExample, test } from './fixtures.ts';
+import { connect, expect, openExample, test, theLetter } from './fixtures.ts';
 
 const tile = (page: Page, name: string) =>
 	page.getByRole('link', { name: new RegExp(`^Page ${name} `) });
@@ -105,6 +105,34 @@ test('the pages are sorted by what is left to check, and are filtered by their r
 	await page.getByRole('button', { name: /^Filter/ }).click();
 	await page.reload();
 	await expect(filter).toBeVisible();
+});
+
+test('a page with a table that went wrong is marked, and the filter shows only such pages', async ({
+	page,
+}) => {
+	const letter = await theLetter();
+	const rows = ['Utdrag\t182\tjanuari', 'Utdelning\t379', 'Underhåll\t506\tmars'];
+	const lines = rows.map((text, i) => ({ ...letter.lines[i]!, text, words: undefined }));
+	const groups = [{ ...letter.groups[0]!, lineIds: lines.map(({ id }) => id) }];
+	await page.route('**/examples/letter-1882.json', (route) =>
+		route.fulfill({ json: { ...letter, lines, groups } }),
+	);
+	await page.goto('/viewer?volume=examples');
+	const mark = page.locator('[data-table-doubt]');
+	await expect(mark).toHaveCount(1);
+	await expect(mark).toHaveAttribute('aria-description', /between 2 and 3 cells/);
+	await page.locator('[data-gallery] [data-action=filter]').click();
+	const only = page.getByRole('checkbox', { name: 'Tables to check' });
+	await only.check();
+	await expect(page.getByRole('article')).toHaveCount(1);
+	// It is asked for still after the page is loaded again.
+	await page.reload();
+	await expect(only).toBeChecked();
+	await expect(page.getByRole('article')).toHaveCount(1);
+	// The page says the same of it, in the same words.
+	await expect(mark).toHaveText('Check the table');
+	await tile(page, '1').click();
+	await expect(page.locator('[data-action=enlarge-table]')).toHaveText('Check the table');
 });
 
 test('what can be done with the selected pages lies over them, and moves none', async ({

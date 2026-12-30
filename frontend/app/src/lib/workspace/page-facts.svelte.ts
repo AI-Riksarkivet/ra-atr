@@ -4,6 +4,7 @@ import { engine } from '#lib/engine/engine.svelte.ts';
 import { reading } from '#lib/engine/reading.svelte.ts';
 import { suggestions } from '#lib/tagger/suggestions.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
+import { fitsOn, type Fit } from './pieces.ts';
 import { lengthOf, unsureOn } from './text-filter.ts';
 
 /** The kind of block that is a note in the margin. */
@@ -40,6 +41,11 @@ export class PageFacts {
 	/** How many blocks it has, and how many of them are notes in the margin; null for a page that is not read. */
 	readonly regions = $derived.by(() => (this.length === null ? null : this.page.groups.length));
 	readonly notes = $derived.by(() => (this.length === null ? null : (this.#kinds.get(NOTE) ?? 0)));
+	/** The first of its tables whose rows do not fit together, as the page says beside it; null for none. */
+	readonly doubtfulTable: Fit | null = $derived.by(() => {
+		if (reading.resultOf(this.page) === null) return null;
+		return [...fitsOn(this.page).values()].find(({ isInDoubt }) => isInDoubt) ?? null;
+	});
 	/** What it names, by the kind of tag: what is only suggested so far, too. */
 	readonly tags: ReadonlyMap<string, Named> = $derived.by(() => {
 		const maybe = suggestions.on(this.page).map(({ text, tag }) => ({ text, tags: [tag] }));

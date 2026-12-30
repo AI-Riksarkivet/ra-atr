@@ -7,7 +7,7 @@ import {
 	type Piece,
 	type Range,
 } from '@ra-atr/document';
-import type { Line } from '#lib/types.ts';
+import type { ImageDocument, Line } from '#lib/types.ts';
 
 /** Which of a text's words a person is at who has this much of it selected; null for none, and for more than one. */
 function wordAt(text: string, [from, to]: Range): number | null {
@@ -109,6 +109,30 @@ export function fitOf(rows: readonly Pick<Line, 'id' | 'text' | 'checked'>[]): F
 		odd: new Set(odd.map(({ line }) => line.id)),
 		isInDoubt: widths.length > 2 && odd.length * FEW > widths.length,
 	};
+}
+
+/**
+ * By table of the page: how its rows fit together. Of one that a model is still writing that says nothing, and what was
+ * taken from a file no model has read.
+ */
+export function fitsOn({
+	made,
+	reads = [],
+	groups,
+	lines,
+}: Pick<ImageDocument, 'made' | 'reads' | 'groups' | 'lines'>): Map<string, Fit> {
+	if (made?.file !== undefined) return new Map();
+	const underWay = new Set(
+		reads.filter(({ status }) => status === 'reading').flatMap(({ groupIds }) => groupIds),
+	);
+	const byId = new Map(lines.map((line) => [line.id, line]));
+	return new Map(
+		groups.flatMap(({ id, lineIds }) => {
+			const rows = lineIds.flatMap((line) => byId.get(line) ?? []);
+			const isTable = !underWay.has(id) && rows.some(({ text }) => text.includes('\t'));
+			return isTable ? [[id, fitOf(rows)] as const] : [];
+		}),
+	);
 }
 
 /** The text of each of a row's `count` cells, to be corrected. */

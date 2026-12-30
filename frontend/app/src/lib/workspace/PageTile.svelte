@@ -6,6 +6,7 @@
 	import { cardVariants } from '@ui-kit/core/card';
 	import { Checkbox } from '@ui-kit/core/checkbox';
 	import { cn } from '@ui-kit/core/utils';
+	import { TriangleAlert } from '@lucide/svelte';
 	import type { FoundLine } from '@ra-atr/document';
 	import { pagePath } from '#lib/addresses.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
@@ -32,6 +33,7 @@
 		certainty,
 		figure,
 		tags,
+		doubt,
 		finds,
 		found,
 		query,
@@ -55,6 +57,8 @@
 		figure: { n: number; said: string } | null;
 		/** What it names, by the kind of tag. */
 		tags: ReadonlyMap<string, Named>;
+		/** Why a table on it is to be checked; null for none. */
+		doubt: string | null;
 		/** What is searched for was found in a text, of this page or of another. */
 		finds: boolean;
 		/** The lines of this page that it stands in. */
@@ -167,6 +171,18 @@
 				>
 			{/if}
 			<PageMark {page} named={!joined} />
+			{#if doubt}
+				<!-- In the words of the button beside the table. -->
+				<span
+					class="flex min-w-0 items-center gap-1"
+					{...tip(`${t('table.check')}: ${doubt}`)}
+					data-table-doubt
+					><TriangleAlert class="text-warning size-3 shrink-0" aria-hidden="true" /><span
+						class={['truncate', joined ? 'sr-only' : '@max-[17rem]/scan:sr-only']}
+						>{t('table.check')}</span
+					></span
+				>
+			{/if}
 			{#if figure}
 				<span class="tabular-nums" {...tip(figure.said)} data-figure
 					><span class={joined ? '@max-[17rem]/scan:hidden' : '@max-[11rem]/scan:hidden'}>{figure.said}</span

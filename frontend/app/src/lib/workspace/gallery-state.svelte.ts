@@ -38,6 +38,8 @@ export class GalleryState {
 	kinds = $state.raw<readonly string[]>([]);
 	/** And by what is named on them, any of these kinds of tag. */
 	tags = $state.raw<readonly string[]>([]);
+	/** And only those with a table that is to be checked. */
+	toCheck = $state(false);
 	/** The order that they are in. */
 	sort = $state.raw(BY_NUMBER);
 	/**
@@ -56,7 +58,7 @@ export class GalleryState {
 	/** `kept`: what `keep` has kept of the gallery before the page was loaded again. */
 	constructor(kept?: unknown) {
 		if (!kept) return;
-		const { query, show, ranges, kinds, tags, sort } = Object(kept);
+		const { query, show, ranges, kinds, tags, toCheck, sort } = Object(kept);
 		if (typeof query === 'string') this.query = query;
 		this.show = RESULTS.filter((result) => wordsFrom(show).includes(result));
 		const { certainty, unsure, length, regions } = Object(ranges);
@@ -68,14 +70,15 @@ export class GalleryState {
 		};
 		this.kinds = wordsFrom(kinds);
 		this.tags = wordsFrom(tags);
+		this.toCheck = toCheck === true;
 		const by = PAGE_ORDERS.find((order) => order === Object(sort).by);
 		if (by) this.sort = { by, down: Object(sort).down === true };
 	}
 
 	/** How the pages are searched, filtered and sorted is there again when the page is loaded again. */
 	keep({ id }: Pick<Volume, 'id'>): void {
-		const { query, show, ranges, kinds, tags, sort } = this;
-		keep(KEY, JSON.stringify({ id, query, show, ranges, kinds, tags, sort }), thisVisit);
+		const { query, show, ranges, kinds, tags, toCheck, sort } = this;
+		keep(KEY, JSON.stringify({ id, query, show, ranges, kinds, tags, toCheck, sort }), thisVisit);
 	}
 
 	/** Pages picked to be read or exported together, by their ids. It is another set after each change. */
@@ -115,6 +118,7 @@ export class GalleryState {
 		this.ranges = ANY;
 		this.kinds = [];
 		this.tags = [];
+		this.toCheck = false;
 	}
 
 	/** Shows all of the pages again. */

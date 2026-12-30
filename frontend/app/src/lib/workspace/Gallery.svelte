@@ -98,6 +98,8 @@
 			for (const kind of each.tags.keys()) on.set(kind, (on.get(kind) ?? 0) + 1);
 		return on;
 	});
+	/** On how many pages there is a table that is to be checked. */
+	const toCheck = $derived(facts.filter(({ doubtfulTable }) => doubtfulTable).length);
 	/** The pages that are asked for by what their reading has come to, by what is on them, and by the search. */
 	const found = $derived(
 		facts.filter(
@@ -105,6 +107,7 @@
 				(gallery.show.length === 0 || gallery.show.some((result) => result === each.result)) &&
 				(gallery.kinds.length === 0 || gallery.kinds.some((kind) => each.kinds.has(kind))) &&
 				(gallery.tags.length === 0 || gallery.tags.some((kind) => each.tags.has(kind))) &&
+				(!gallery.toCheck || each.doubtfulTable !== null) &&
 				(!wanted || String(each.pageNumber) === wanted || each.text.has(wanted)),
 		),
 	);
@@ -450,7 +453,17 @@
 				class="relative z-10 flex shrink-0 [&[inert]]:absolute [&[inert]]:inset-y-0 [&[inert]]:left-0"
 				transition:opensAside
 			>
-				<GalleryFilter id={filterId} {gallery} {states} {kinds} {tags} {missing} {spread} {whole}>
+				<GalleryFilter
+					id={filterId}
+					{gallery}
+					{states}
+					{kinds}
+					{tags}
+					{toCheck}
+					{missing}
+					{spread}
+					{whole}
+				>
 					{#snippet search()}{@render field('column')}{/snippet}
 				</GalleryFilter>
 			</div>
@@ -468,7 +481,8 @@
 					asked={gallery.show.length +
 						Object.values(gallery.ranges).filter((range) => !isOpen(range)).length +
 						gallery.kinds.length +
-						gallery.tags.length}
+						gallery.tags.length +
+						Number(gallery.toCheck)}
 					onclear={() => gallery.clearFilter()}
 				/>
 				<Button

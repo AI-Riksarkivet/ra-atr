@@ -7,7 +7,7 @@ import type { Fit } from './pieces.ts';
 const doubtOver = ({ least, most }: Fit): string => t('table.doubt', { least, most });
 
 /** What a table is to be looked at for; null where nothing speaks against it. */
-export const doubtInWords = (fit: Fit | undefined): string | null =>
+export const doubtInWords = (fit: Fit | null | undefined): string | null =>
 	fit?.isInDoubt ? `${doubtOver(fit)} ${t('table.check.about')}` : null;
 
 /** What the rows are that differ from the others. */

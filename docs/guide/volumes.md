@@ -15,8 +15,8 @@ The gallery of the examples. Scans 2 and 5 are openings, and have a mark for eac
   read and marked on the pictures, and the lines that it stands in are shown beneath.
 - **Sort.** Have the pages in another order: by confidence, by how many unsure lines are left, by how much text or how
   many regions they have, or by their marginal notes if there are any. [An example](#begin-with-the-pages-that-need-you-most).
-- **Filter.** Show only some of the pages: by status, tags, kinds of region, confidence, unsure lines, length or number of
-  regions. [How it works](#show-only-some-of-the-pages).
+- **Filter.** Show only some of the pages: by status, tags, kinds of region, tables to check, confidence, unsure lines, length
+  or number of regions. [How it works](#show-only-some-of-the-pages).
 - **Select.** Tick pages, or click with ++shift++ for a range, to read or export only those. A bar at the bottom says how
   many you have selected, with the buttons for them. Pages stay selected while a search or a filter hides them, and the bar
   says how many of them are hidden.
@@ -59,6 +59,21 @@ takes them away
 ///
 
 Everything that you set counts together: **Tags: Person** and **from 10 lines** leaves the pages that have both.
+
+### Find the tables that went wrong
+
+You have had a ledger of three hundred pages read. On some of them the model lost its place in the table, so that sums can
+stand in the wrong column. You find those pages without opening the others:
+
+1. Look for the warning sign (:lucide-triangle-alert:) under the pages. It says **Check the table** where there is room, and
+   the rest when you point at it: how many cells the rows have, when they do not have the same number.
+2. Press **Filter** and tick **Tables to check**. The number beside it says how many pages there are, and only they are shown.
+   It is there only if the volume has such a table.
+3. Open the first, press **Check the table**, and [put the rows in order](tables.md#put-rows-and-columns-in-order). The arrows
+   above the picture lead to the next page that is marked.
+
+The mark goes away when the rows fit together, or when you have marked those that differ as right. ra-atr only counts
+cells: a table without the sign can have mistakes as well.
 
 ## Replace a word in the whole volume
 

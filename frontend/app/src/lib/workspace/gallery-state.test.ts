@@ -50,12 +50,13 @@ it('a volume’s gallery is as it was left, until all is shown again; one that i
 	gallery.show = ['read'];
 	gallery.query = 'Anders';
 	gallery.kinds = ['table'];
+	gallery.toCheck = true;
 	gallery.ranges = { ...gallery.ranges, length: { from: 10, to: null } };
 	expect(galleryOf(mine)).toBe(gallery);
 	const fresh = galleryOf(volume());
 	expect(fresh).not.toBe(gallery);
 	gallery.showAll();
-	for (const what of ['show', 'query', 'kinds', 'ranges'] as const)
+	for (const what of ['show', 'query', 'kinds', 'toCheck', 'ranges'] as const)
 		expect(gallery[what], what).toEqual(fresh[what]);
 });
 
@@ -75,18 +76,20 @@ it('how the pages were filtered and sorted is there again after the page is load
 	before.ranges = { ...before.ranges, unsure: { from: 2, to: null } };
 	before.kinds = ['marginalia'];
 	before.tags = ['person'];
+	before.toCheck = true;
 	before.sort = { by: 'unsure', down: true };
 	before.keep(volume());
 
 	const after = await loaded();
 	expect(after.galleryOf({ ...volume(), id: 'R2' }).query).toBe('');
-	const { query, show, ranges, kinds, tags, sort } = after.galleryOf(volume());
-	expect({ query, show, ranges, kinds, tags, sort }).toEqual({
+	const { query, show, ranges, kinds, tags, toCheck, sort } = after.galleryOf(volume());
+	expect({ query, show, ranges, kinds, tags, toCheck, sort }).toEqual({
 		query: 'zink',
 		show: ['read', 'failed'],
 		ranges: before.ranges,
 		kinds: ['marginalia'],
 		tags: ['person'],
+		toCheck: true,
 		sort: { by: 'unsure', down: true },
 	});
 	// It was closed and opened again: that is another volume.
