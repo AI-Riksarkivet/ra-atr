@@ -106,6 +106,7 @@
 	/** Each of those that the other ranges let through. */
 	const spread = $derived({
 		certainty: within('certainty').flatMap(({ certainty }) => certainty ?? []),
+		unsure: within('unsure').flatMap(({ unsure }) => unsure ?? []),
 		length: within('length').flatMap(({ length }) => length ?? []),
 		regions: within('regions').flatMap(({ regions }) => regions ?? []),
 	});
@@ -161,7 +162,7 @@
 	 * out for the whole volume.
 	 */
 	function within(but?: keyof typeof gallery.ranges): PageFacts[] {
-		const set = (['certainty', 'length', 'regions'] as const).filter(
+		const set = (['certainty', 'unsure', 'length', 'regions'] as const).filter(
 			(what) => what !== but && !isOpen(gallery.ranges[what]),
 		);
 		return found.filter((each) => set.every((what) => holds(gallery.ranges[what], each[what])));
@@ -567,7 +568,7 @@
 		{#if gallery.filterOpen}
 			<div
 				id={filterId}
-				class="border-sidebar-border bg-sidebar grid shrink-0 grid-cols-2 gap-x-6 gap-y-1 border-b px-3 pt-2 pb-1 lg:grid-cols-[repeat(3,minmax(0,14rem))_minmax(0,1fr)]"
+				class="border-sidebar-border bg-sidebar grid shrink-0 grid-cols-2 gap-x-6 gap-y-1 border-b px-3 pt-2 pb-1 lg:grid-cols-[repeat(4,minmax(0,12rem))_minmax(0,1fr)]"
 				data-gallery-filter
 			>
 				<TextRanges of="page" {missing} {spread} bind:ranges={gallery.ranges} />

@@ -6,14 +6,19 @@ import { OPEN, type Range } from '#lib/ui/range-filter/range.ts';
 import { BY_NUMBER } from './gallery-sort.ts';
 import type { Measures } from './TextRanges.svelte';
 
-/** Pages of any certainty, length and number of regions. */
-const ANY: Required<Measures<Range>> = { certainty: OPEN, length: OPEN, regions: OPEN };
+/** Pages of any certainty and length, with any number of unsure lines and regions. */
+const ANY: Required<Measures<Range>> = {
+	certainty: OPEN,
+	unsure: OPEN,
+	length: OPEN,
+	regions: OPEN,
+};
 
 class GalleryState {
 	/** The pages shown, by what their reading has come to; all of them when none is named. */
 	show = $state.raw<readonly Outcome[]>([]);
 	query = $state('');
-	/** And by how sure the model was of them, how much text they have, and how many regions. */
+	/** And by how sure the model was of them, how much text they have, and how many unsure lines and regions. */
 	ranges = $state.raw(ANY);
 	/** And by the kinds of block that are on them, any of these. */
 	kinds = $state.raw<readonly string[]>([]);

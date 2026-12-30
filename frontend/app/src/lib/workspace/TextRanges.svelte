@@ -7,13 +7,17 @@
 		certainty: T;
 		/** In characters. */
 		length: T;
+		/** How many lines the model was unsure of that nobody has seen to; of a page only. */
+		unsure?: T;
 		/** How many regions there are; of a page only. */
 		regions?: T;
 	}
+	/** Those that are counted on a page, and what one of them is called. */
+	const COUNTED = { unsure: 'lines', regions: 'regions' } as const;
 </script>
 
 <script lang="ts" generics="Ranges extends Measures<Range>">
-	// How sure the model was and how long the text is, and of a page how many regions it has: each as a range over the spread of what there is.
+	// How sure the model was and how long the text is, and of a page how many unsure lines and regions it has: each as a range over the spread of what there is.
 	import { amountOf } from '#lib/amounts.ts';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { isOpen, RangeFilter, scaleFor } from '#lib/ui/range-filter/index.ts';
@@ -36,7 +40,6 @@
 
 	const PERCENT = { from: 0, to: 100, step: 5 };
 	const lengths = $derived(scaleFor(spread.length, ranges.length));
-	const regions = $derived(ranges.regions ?? OPEN);
 
 	const number = (n: number): string => n.toLocaleString(getLocale());
 
@@ -46,7 +49,8 @@
 		if (from === null) return t(`filter.${what}.under`, { to: number(to) });
 		// The last one that lies in the range.
 		const last = what === 'certainty' ? to : to - 1;
-		if (what === 'regions' && from === last) return amountOf('regions', from);
+		if ((what === 'unsure' || what === 'regions') && from === last)
+			return amountOf(COUNTED[what], from);
 		return t(`filter.${what}.between`, { from: number(from), to: number(last) });
 	}
 
@@ -54,6 +58,23 @@
 
 	const sayEnd = (end: keyof Range): string => t(end === 'from' ? 'filter.lower' : 'filter.upper');
 </script>
+
+{#snippet counted(what: keyof typeof COUNTED)}
+	{const values = $derived(spread[what])}
+	{const asked = $derived(ranges[what] ?? OPEN)}
+	{#if values}
+		<RangeFilter
+			label={t(`filter.page.${what}`)}
+			{values}
+			scale={scaleFor(values, asked)}
+			range={asked}
+			onRangeChange={(range) => (ranges = { ...ranges, [what]: range })}
+			say={(range) => say(what, range)}
+			{sayEnd}
+			sayCount={(n, range) => `${say(what, range)}: ${count(n)}`}
+		/>
+	{/if}
+{/snippet}
 
 {#if missing && isOpen(ranges.certainty)}
 	<div class="flex min-w-0 flex-col gap-1.5 text-xs">
@@ -73,6 +94,7 @@
 		sayCount={(n, range) => `${say('certainty', range)}: ${count(n)}`}
 	/>
 {/if}
+{#if !missing || !isOpen(ranges.unsure ?? OPEN)}{@render counted('unsure')}{/if}
 <RangeFilter
 	label={t(`filter.${of}.length`)}
 	values={spread.length}
@@ -83,15 +105,4 @@
 	{sayEnd}
 	sayCount={(n, range) => `${say('length', range)}: ${count(n)}`}
 />
-{#if spread.regions}
-	<RangeFilter
-		label={t('filter.page.regions')}
-		values={spread.regions}
-		scale={scaleFor(spread.regions, regions)}
-		range={regions}
-		onRangeChange={(regions) => (ranges = { ...ranges, regions })}
-		say={(range) => say('regions', range)}
-		{sayEnd}
-		sayCount={(n, range) => `${say('regions', range)}: ${count(n)}`}
-	/>
-{/if}
+{@render counted('regions')}

@@ -15,7 +15,8 @@ The gallery of the examples. Scans 2 and 5 are openings, and have a mark for eac
   read and marked on the pictures, and the lines that it stands in are shown beneath.
 - **Sort.** Have the pages in another order: by confidence, by how many unsure lines are left, by how much text or how
   many regions they have, or by their marginal notes if there are any. [An example](#begin-with-the-pages-that-need-you-most).
-- **Filter.** Show only some of the pages: by confidence, length, number of regions, kinds of region, or tags.
+- **Filter.** Show only some of the pages: by confidence, unsure lines, length, number of regions, kinds of
+  region, or tags.
 - **Select.** Tick pages, or click with ++shift++ for a range, to read or export only those. Pages stay selected while a
   search or a filter hides them, and the bar above the pages says how many of them are hidden.
 - **Without a mouse.** The arrow keys go from page to page, ++space++ selects one and ++enter++ opens it. When you come back

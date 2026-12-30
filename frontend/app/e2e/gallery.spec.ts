@@ -68,4 +68,11 @@ test('the pages are sorted by what is left to check, and are filtered by their r
 	await expect(first).toHaveAccessibleName('Page 1');
 	await page.getByRole('button', { name: 'Filter' }).click();
 	await expect(page.getByText('Regions per page')).toBeVisible();
+	// Only those with ten unsure lines or more.
+	const least = page.getByRole('slider', { name: 'Unsure lines: lower limit' });
+	await least.focus();
+	for (let n = 0; n < 10; n += 1) await page.keyboard.press('ArrowRight');
+	await expect(page.getByText('from 10 lines')).toBeVisible();
+	await expect(tile(page, '1')).toHaveCount(0);
+	await expect(tile(page, '4')).toBeVisible();
 });
