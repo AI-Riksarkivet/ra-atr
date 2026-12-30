@@ -19,6 +19,8 @@ const KEY = 'ra-atr-scans';
 
 /** How long somebody who turns to a page waits for its scan to be looked at, in milliseconds. */
 export const PATIENCE = 1000;
+/** And who has asked for one side of it by its address: the whole opening is not what they came for. */
+const SIDE_PATIENCE = 10_000;
 
 /** Why a scan is looked at: nobody has asked for it yet, its page has come into view, or somebody waits for it. */
 const ASKS = ['ahead', 'seen', 'awaited'] as const;
@@ -111,6 +113,18 @@ class Scans {
 		if (!this.isOn) return;
 		await this.look(page, asked);
 		await this.#arrange(page, () => !isOpen(page) && page.groups.length === 0);
+	}
+
+	/**
+	 * The page is about to be shown, which its address calls `name`: its scan is made into its pages first, unless that
+	 * takes too long.
+	 */
+	async open(page: ImageDocument, name: string | null): Promise<void> {
+		if (name?.endsWith('-right')) await this.settle(page, AbortSignal.timeout(SIDE_PATIENCE));
+		else {
+			const late = new Promise((resolve) => setTimeout(resolve, PATIENCE));
+			await Promise.race([this.see(page, 'awaited'), late]);
+		}
 	}
 
 	/** Do the same with all of the volume whose small pictures are here, once nothing else is asked for. */

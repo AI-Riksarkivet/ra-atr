@@ -23,7 +23,7 @@
 	import { library, titleOf, type Volume } from '#lib/library/library.svelte.ts';
 	import { opened } from '#lib/opened.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
-	import { PATIENCE, scans } from '#lib/scans/scans.svelte.ts';
+	import { scans } from '#lib/scans/scans.svelte.ts';
 	import { textName } from '#lib/text-names.ts';
 	import { tour } from '#lib/tour/tour.svelte.ts';
 	import type { ImageDocument, Rect } from '#lib/types.ts';
@@ -109,8 +109,9 @@
 
 	/** Show the page, cut and upright where that could be found out in time, and have the next one ready. */
 	async function show(shown: ImageDocument): Promise<void> {
-		const late = new Promise((resolve) => setTimeout(resolve, PATIENCE));
-		await Promise.race([scans.see(shown, 'awaited'), late]);
+		await scans.open(shown, opened.pageName);
+		// The address calls for the other page of its scan, which is there now, or another one is open by now.
+		if (page !== shown) return;
 		await library.show(shown);
 		// Another page is open by now, or none: the volume can have been removed meanwhile, in another window too.
 		if (page !== shown) return;

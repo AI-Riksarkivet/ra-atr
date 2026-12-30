@@ -6,7 +6,7 @@ import { library, type Volume } from '#lib/library/library.svelte.ts';
 import { jpeg } from '#lib/transcriptions/fixtures.ts';
 import type { ImageDocument, Size } from '#lib/types.ts';
 import { pageFinder } from './page-finder.ts';
-import { scans } from './scans.svelte.ts';
+import { PATIENCE, scans } from './scans.svelte.ts';
 import { tallyOf } from './tally.ts';
 
 const size = { width: 2000, height: 1000 };
@@ -100,6 +100,24 @@ describe('an opening', () => {
 		await vi.waitUntil(() => page(2).finding);
 		expect(ids()).toEqual(['1', '2', '3', '4']);
 		expect(scans.offered(page(2))).toMatchObject({ as: 'pages', at: 0.5 });
+	});
+
+	it('is waited for longer where the address asks for its right page', async () => {
+		vi.useFakeTimers();
+		try {
+			const small = Promise.withResolvers<Blob>();
+			vi.spyOn(library, 'smallPicture').mockReturnValueOnce(small.promise);
+			const opened: string[] = [];
+			void scans.open(page(2), '2').then(() => opened.push('2'));
+			void scans.open(page(2), '2-right').then(() => opened.push('2-right'));
+			await vi.advanceTimersByTimeAsync(2 * PATIENCE);
+			expect(opened).toEqual(['2']);
+			small.resolve(new Blob(['R1/2']));
+			await vi.waitUntil(() => opened.length > 1);
+			expect(ids()).toEqual(['1', '2', '2-right', '3', '4']);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it('that a person has put together stays so', async () => {
