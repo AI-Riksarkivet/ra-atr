@@ -253,6 +253,72 @@ test('the suggestions are gone through with the keys alone', async ({ page }) =>
 	await expect(tools(page).getByRole('button', { name: 'Suggest tags' })).toBeFocused();
 });
 
+async function openGallery(page: Page): Promise<void> {
+	await page.goto('/viewer?volume=examples');
+	await expect(page.locator('[data-gallery] [data-tile]').first()).toBeVisible();
+}
+
+test('tags are suggested for a whole volume, gone through page by page, and accepted at once', async ({
+	page,
+}) => {
+	await withSmallTagger(page);
+	await openGallery(page);
+	const gallery = page.locator('[data-gallery]');
+	await gallery.getByRole('button', { name: 'Tags', exact: true }).click();
+	const row = tools(page);
+	await row.getByRole('button', { name: /^Suggest tags on \d+ pages$/ }).click();
+	const found = row.locator('[data-suggested]');
+	await expect(row).toContainText('have been looked for on every page');
+	await expect(found).toContainText(/\d+ suggestions? on \d+ pages?/);
+
+	// Into the first page with any, where the first is in hand; when nothing is left there, on to the next.
+	await found.getByRole('button', { name: 'Go through them' }).click();
+	await expect(page).toHaveURL(/page=1$/);
+	await expect(tools(page)).toContainText('“Mommouth”');
+	await tools(page).getByRole('button', { name: 'Accept all' }).click();
+	await expect.poll(() => tagged(lines(page).first())).toContain('place Mommouth');
+	const next = tools(page).getByRole('button', { name: /^Go on to page/ });
+	if (await next.isVisible()) {
+		await next.click();
+		await expect(page).not.toHaveURL(/page=1$/);
+		await expect(tools(page).locator('[data-action="suggestion-yes"]')).toBeVisible();
+		await tools(page).getByRole('button', { name: 'Accept all' }).click();
+	}
+});
+
+test('all suggestions of a volume are accepted in one step, and taken back in one', async ({
+	page,
+}) => {
+	await withSmallTagger(page);
+	await openGallery(page);
+	const gallery = page.locator('[data-gallery]');
+	await gallery.getByRole('button', { name: 'Tags', exact: true }).click();
+	const row = tools(page);
+	await row.getByRole('button', { name: /^Suggest tags on/ }).click();
+	await expect(row).toContainText('have been looked for on every page');
+	const found = row.locator('[data-suggested]');
+	const said = await found.getByRole('status').textContent();
+	await found.getByRole('button', { name: 'Accept all' }).click();
+	await expect(page.getByText(/^Tagged in \d+ places? on \d+ pages?$/)).toBeVisible();
+	await expect(found).toHaveCount(0);
+	await gallery.getByRole('button', { name: 'Undo' }).click();
+	await expect(found.getByRole('status')).toHaveText(said!);
+});
+
+test('tags are suggested on the picked pages alone, and what fails is told', async ({ page }) => {
+	await openGallery(page);
+	const gallery = page.locator('[data-gallery]');
+	await gallery.getByRole('button', { name: 'Tags', exact: true }).click();
+	await gallery.locator('[data-tile] > a').first().focus();
+	await page.keyboard.press('Space');
+	const ask = tools(page).getByRole('button', { name: 'Suggest tags on 1 page', exact: true });
+	await ask.click();
+	await expect(tools(page).getByRole('alert')).toContainText('Check that the computer is online');
+	await withSmallTagger(page);
+	await ask.click();
+	await expect(tools(page).locator('[data-suggested]')).toContainText('on 1 page');
+});
+
 test('several words are chosen for one tag with the keys alone', async ({ page }) => {
 	await openExample(page, 1);
 	await page.getByRole('button', { name: 'Tags', exact: true }).click();

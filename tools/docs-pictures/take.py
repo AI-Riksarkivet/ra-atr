@@ -1001,6 +1001,17 @@ def tags_suggested(camera: Camera) -> None:
 
 
 @shot()
+def tags_volume(camera: Camera) -> None:
+    """What is suggested on all of the examples. The model is downloaded for this."""
+    camera.gallery()
+    camera.click("[data-gallery] [data-action=tags]")
+    camera.click("[data-action=suggest-pages]")
+    camera.page.get_by_text("have been looked for on every page").wait_for(timeout=120_000)
+    camera.settle()
+    camera.window()
+
+
+@shot()
 def region(camera: Camera) -> None:
     camera.example("2-right")
     camera.click("[data-testid=block-chips] button >> nth=1")

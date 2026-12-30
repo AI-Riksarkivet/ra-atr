@@ -28,6 +28,7 @@ export type Name =
 	| 'shelf.read'
 	| 'volume.export'
 	| 'volume.replace'
+	| 'volume.tags'
 	| 'volume.save'
 	| 'worker.fault';
 

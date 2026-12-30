@@ -19,12 +19,67 @@ export interface Suggested {
 	readonly tag: Tag;
 }
 
+interface TaggedLine {
+	readonly line: number;
+	readonly text: string;
+}
+
+const textOf = (page: ImageDocument): TaggedLine[] =>
+	linesInOrder(page).map(({ id, text }) => ({ line: id, text }));
+/** The same kinds are the same question, in whatever order they were chosen. */
+const askedFor = (kinds: readonly string[]): string => JSON.stringify([...kinds].sort());
+
 /** How it stands with a page: `percent` of the model is here; the names are looked for; that failed; there were none. */
 export type Asked = { readonly percent: number } | 'looking' | TaggerFailure | 'nothing' | 'done';
+
+interface Answered {
+	readonly kinds: string;
+	readonly lines: readonly TaggedLine[];
+}
+
+/** Of one page, worked out again only when that page changes: a volume has thousands of them. */
+class OnPage {
+	readonly left: readonly Suggested[];
+	/** The kinds that were looked for in the text that is there now; undefined where none were. */
+	readonly looked: string | undefined;
+
+	constructor(
+		page: ImageDocument,
+		found: ReadonlyMap<string, readonly Suggested[]>,
+		answered: ReadonlyMap<string, Answered>,
+	) {
+		this.left = $derived(thatHold(page, found.get(page.id)));
+		this.looked = $derived.by(() => {
+			const answer = answered.get(page.id);
+			if (!answer) return;
+			const now = textOf(page);
+			const isSame =
+				now.length === answer.lines.length &&
+				now.every(({ line, text }, i) => {
+					const then = answer.lines[i]!;
+					return then.line === line && then.text === text;
+				});
+			return isSame ? answer.kinds : undefined;
+		});
+	}
+}
+
+/** Those that still hold: the line says the same, and nobody has tagged a word of it. */
+function thatHold({ lines }: ImageDocument, found?: readonly Suggested[]): readonly Suggested[] {
+	if (!found?.length) return [];
+	const byId = new Map(lines.map((line) => [line.id, line]));
+	return found.filter(({ line, text, tag }) => {
+		const now = byId.get(line);
+		return now?.text === text && !now.tags?.some(({ from, to }) => from < tag.to && tag.from < to);
+	});
+}
 
 class Suggestions {
 	#found = new SvelteMap<string, readonly Suggested[]>();
 	#asked = new SvelteMap<string, Asked>();
+	/** What each page was last asked for, and its lines at that time. */
+	#answered = new SvelteMap<string, Answered>();
+	readonly #pages = new WeakMap<ImageDocument, OnPage>();
 	/** Whether the model is on this computer; null until that is known. */
 	isHere = $state<boolean | null>(null);
 
@@ -35,17 +90,28 @@ class Suggestions {
 
 	of = ({ id }: ImageDocument): Asked | undefined => this.#asked.get(id);
 
-	/** Those that still hold: the line says the same, and nobody has tagged a word of it. */
-	on({ id, lines }: ImageDocument): readonly Suggested[] {
-		const found = this.#found.get(id);
-		if (!found?.length) return [];
-		const byId = new Map(lines.map((line) => [line.id, line]));
-		return found.filter(({ line, text, tag }) => {
-			const now = byId.get(line);
-			return (
-				now?.text === text && !now.tags?.some(({ from, to }) => from < tag.to && tag.from < to)
-			);
-		});
+	/** Those that still hold, as `thatHold` has it. */
+	on = (page: ImageDocument): readonly Suggested[] => this.#on(page).left;
+
+	/** Whether these kinds were looked for on the page, and it says the same still. */
+	hasLooked = (page: ImageDocument, kinds: readonly string[]): boolean =>
+		this.#on(page).looked === askedFor(kinds);
+
+	/** Those of the pages that have suggestions left, with them. */
+	left(pages: readonly ImageDocument[]): Map<ImageDocument, readonly Suggested[]> {
+		if (this.#found.size === 0) return new Map();
+		return new Map(
+			pages.flatMap((page) => {
+				const own = this.#on(page).left;
+				return own.length > 0 ? [[page, own]] : [];
+			}),
+		);
+	}
+
+	#on(page: ImageDocument): OnPage {
+		const known = this.#pages.get(page) ?? new OnPage(page, this.#found, this.#answered);
+		this.#pages.set(page, known);
+		return known;
 	}
 
 	/** Look for names of these kinds on a page. What was suggested there before gives way to it. */
@@ -54,7 +120,7 @@ class Suggestions {
 		const asked = this.#asked.get(id);
 		if (asked === 'looking' || typeof asked === 'object') return;
 		this.#asked.set(id, 'looking');
-		const lines = linesInOrder(page).map(({ id, text }) => ({ line: id, text }));
+		const lines = textOf(page);
 		const found = await tagger.find(
 			lines.map(({ text }) => text),
 			kinds.map(wantedOf),
@@ -65,6 +131,7 @@ class Suggestions {
 			return;
 		}
 		this.isHere = true;
+		this.#answered.set(id, { kinds: askedFor(kinds), lines });
 		this.#found.set(
 			id,
 			found.map(({ line, kind, from, to }) => ({ ...lines[line]!, tag: { kind, from, to } })),

@@ -55,7 +55,7 @@ interface Step {
 	beside?: true;
 	/** The same was done on other pages, and goes back on all of them at once. */
 	together?: Together;
-	/** How many words it replaces. */
+	/** How many words it replaces, or names it tags. */
 	places?: number;
 }
 
@@ -63,6 +63,7 @@ interface Step {
 export interface Together {
 	readonly volumeId: string;
 	readonly pages: readonly string[];
+	readonly what: 'words' | 'tags';
 }
 
 /** What a change of several pages has come to, as it was made, taken back or made again. */
@@ -73,6 +74,12 @@ export interface Turned {
 	pages: number;
 	/** What is as it was: of one that is made the places that say something else by now, else its other pages. */
 	left: number;
+}
+
+/** What is to be tagged in a line. */
+export interface Tagging {
+	line: number;
+	tag: Tag;
 }
 
 /** What is to be replaced in a line, as a person has seen it. */
@@ -215,6 +222,28 @@ function replacing(
 	return { undo: put(before), redo: put(after), places };
 }
 
+/** Tags all of these on the page; null where none of their lines is there. */
+function tagging(on: Content, all: readonly Tagging[]): (Step & { places: number }) | null {
+	const byLine = Map.groupBy(all, ({ line }) => line);
+	const lines = on.lines.filter(({ id }) => byLine.has(id)).map(plain);
+	if (lines.length === 0) return null;
+	const before = new Map(lines.map(({ id, tags }) => [id, tags]));
+	const after = new Map(before);
+	let places = 0;
+	for (const { id, text } of lines)
+		for (const { tag } of byLine.get(id)!) {
+			after.set(id, withTag({ text, tags: after.get(id) }, [tag.from, tag.to], tag.kind));
+			places++;
+		}
+	const put =
+		(tags: typeof before) =>
+		(on: Content): null => {
+			for (const line of on.lines) if (tags.has(line.id)) line.tags = plain(tags.get(line.id));
+			return null;
+		};
+	return { undo: put(before), redo: put(after), places };
+}
+
 /** The changes since the scan was last made into other pages. */
 const sinceArranged = (steps: readonly Step[]): readonly Step[] =>
 	steps.slice(steps.findLastIndex(({ ofScan }) => ofScan) + 1);
@@ -309,15 +338,49 @@ class Edits {
 	 */
 	replace(volumeId: string, all: readonly Replacement[]): void {
 		const began = performance.now();
-		const byPage = Map.groupBy(all, ({ page }) => page);
+		const asked = all.reduce((sum, { changes }) => sum + changes.length, 0);
+		const { places, pages } = this.#onAll(
+			{ volumeId, what: 'words' },
+			Map.groupBy(all, ({ page }) => page),
+			replacing,
+			asked,
+		);
+		// Neither the word nor what stands there now.
+		note('info', 'volume.replace', 'A word was replaced in a volume', {
+			facts: {
+				outcome: places === asked ? 'replaced' : places > 0 ? 'incomplete' : 'nothing',
+				places,
+				pages,
+			},
+			took: performance.now() - began,
+		});
+	}
+
+	/** Tag all of these, on however many pages: one step to take back, from any of them. A page that is being read is left. */
+	tagPages(volumeId: string, all: ReadonlyMap<ImageDocument, readonly Tagging[]>): void {
+		const began = performance.now();
+		const asked = [...all.values()].reduce((sum, { length }) => sum + length, 0);
+		const { places, pages } = this.#onAll({ volumeId, what: 'tags' }, all, tagging, asked);
+		note('info', 'volume.tags', 'The suggested tags of a volume were accepted', {
+			facts: { places, pages },
+			took: performance.now() - began,
+		});
+	}
+
+	/** Makes a change on each of these pages, as one step. Says how many pages and places have it; `asked` for so many. */
+	#onAll<What>(
+		of: Omit<Together, 'pages'>,
+		byPage: ReadonlyMap<ImageDocument, readonly What[]>,
+		stepOf: (page: ImageDocument, own: readonly What[]) => (Step & { places: number }) | null,
+		asked: number,
+	): { places: number; pages: number } {
 		const steps = new Map<ImageDocument, Step & { places: number }>();
 		for (const [page, own] of byPage) {
-			const step = library.page(page.id) === page && !library.isRead(page) && replacing(page, own);
+			const step = library.page(page.id) === page && !library.isRead(page) && stepOf(page, own);
 			if (step) steps.set(page, step);
 		}
-		const asked = all.reduce((sum, { changes }) => sum + changes.length, 0);
 		const places = [...steps.values()].reduce((sum, step) => sum + step.places, 0);
-		const together: Together = { volumeId, pages: Array.from(steps.keys(), ({ id }) => id) };
+		const together: Together = { ...of, pages: Array.from(steps.keys(), ({ id }) => id) };
 		for (const [page, step] of steps) {
 			step.redo(page);
 			this.#remember(page, { ...step, together });
@@ -327,22 +390,9 @@ class Edits {
 			this.#together = [...this.#together, together].slice(-KEPT);
 			void library.keepNow();
 		}
-		// Neither the word nor what stands there now.
-		note('info', 'volume.replace', 'A word was replaced in a volume', {
-			facts: {
-				outcome: places === asked ? 'replaced' : places > 0 ? 'incomplete' : 'nothing',
-				places,
-				pages: steps.size,
-			},
-			took: performance.now() - began,
-		});
-		this.ontogether?.({
-			how: 'made',
-			of: together,
-			places,
-			pages: steps.size,
-			left: asked - places,
-		});
+		const made = { places, pages: steps.size };
+		this.ontogether?.({ how: 'made', of: together, ...made, left: asked - places });
+		return made;
 	}
 
 	/** Whether that is the last change on any of its pages, to be taken back or to be made again. */
@@ -450,24 +500,8 @@ class Edits {
 	}
 
 	/** Tag all of these at once, by the lines that they are in: one step to take back. */
-	tagAll(page: ImageDocument, all: readonly { line: number; tag: Tag }[]): void {
-		void this.#make(page, (on) => {
-			const lines = on.lines.filter(({ id }) => all.some(({ line }) => line === id)).map(plain);
-			if (lines.length === 0) return null;
-			const before = new Map(lines.map(({ id, tags }) => [id, tags]));
-			const after = new Map(before);
-			for (const { id, text } of lines)
-				for (const { line, tag } of all)
-					if (line === id)
-						after.set(id, withTag({ text, tags: after.get(id) }, [tag.from, tag.to], tag.kind));
-			const put =
-				(tags: typeof before) =>
-				(on: Content): null => {
-					for (const line of on.lines) if (tags.has(line.id)) line.tags = plain(tags.get(line.id));
-					return null;
-				};
-			return { undo: put(before), redo: put(after) };
-		});
+	tagAll(page: ImageDocument, all: readonly Tagging[]): void {
+		void this.#make(page, (on) => tagging(on, all));
 	}
 
 	/** Take a cell of a table's row as right that a person has left as it was read. Says whether that is new. */

@@ -53,6 +53,30 @@ persons, 87 places and 85 dates were such a name. Where a name begins and ends i
 takes *Constable Larsson* with the title, as the experts did. It makes more mistakes in other languages, where the text
 is read wrongly, and in texts of the 1600s and before: there it misses names that stand among long titles.
 
+## Have a whole volume tagged
+
+You do not have to open the pages one by one. The model can go through all that have been read, while you do something else.
+
+1. Open the volume, and press **Tags** (:lucide-tag:) above its pages. Tick what to look for, as on a page.
+2. Press **Suggest tags on 40 pages**; the button says how many there are. For some pages only, pick them first: then it
+   says how many you have picked.
+3. You see which page it is at, and about how long is left. **Stop** ends it. What was found by then stays, and next time
+   it goes on with the pages that are left.
+4. Press **Go through them** to say yes or no to each. When a page is done, **Go on to page …** opens the next one that has
+   suggestions.
+
+![The pages of a volume, and above them the row Tags: the kinds to look for, how many suggestions there are on how many pages, and the buttons "Go through them" and "Accept all"](../images/tags-volume.webp){ width="1080" height="680" loading=lazy }
+/// caption
+The examples have been looked through. Nothing is tagged yet
+///
+
+**Accept all** tags everything on these pages as it is suggested. That is quick, and gives you a list of the names in the
+volume at once, but the model's mistakes come along. In the test above, 4 in 100 suggested persons were wrong, 13 places and
+15 dates. **Undo** above the pages takes all of it back in one step.
+
+In a trial without a graphics card, the eight pages of the examples took ten seconds. Suggestions that you have not answered are gone when you
+close or reload the app. The tags are kept.
+
 ## A kind of your own
 
 **Your own** adds a kind, such as *ship* or *occupation*. It gets a colour and a number like the others, and it is there in

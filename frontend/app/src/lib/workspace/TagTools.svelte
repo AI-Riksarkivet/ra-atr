@@ -4,11 +4,10 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import { Button } from '@ui-kit/core/button';
 	import { cn } from '@ui-kit/core/utils';
-	import { Checkbox } from '@ui-kit/core/checkbox';
 	import { Input } from '@ui-kit/core/input';
 	import { Kbd } from '@ui-kit/core/kbd';
 	import { Progress } from '@ui-kit/core/progress';
-	import { BookUser, Plus, TextSearch, X } from '@lucide/svelte';
+	import { ArrowRight, BookUser, Plus, TextSearch, X } from '@lucide/svelte';
 	import { TAG_KINDS } from '@ra-atr/document';
 	import type { PageTarget } from '@ra-atr/page-viewer';
 	import { LEARNED_KINDS, TAGGER_SIZE } from '@ra-atr/reading';
@@ -18,7 +17,10 @@
 	import type { Volume } from '#lib/library/library.svelte.ts';
 	import { volumeActions } from '#lib/shell/volume-actions.svelte.ts';
 	import { suggestions } from '#lib/tagger/suggestions.svelte.ts';
+	import { numberOf } from '#lib/scans/pages.ts';
+	import LookFor from './LookFor.svelte';
 	import { canChangeLines } from './remove.ts';
+	import { nextWith, openSuggested } from './suggested-pages.ts';
 	import { inTagOrder, kindCalled, lookedFor, ownKinds, tagName } from './tags.svelte.ts';
 	import TagMark from './TagMark.svelte';
 	import type { TextView } from './text-view.svelte.ts';
@@ -53,6 +55,16 @@
 	const inHand = $derived(view.inHand);
 	const yes = (kind: string): string =>
 		t('tags.suggest.yes', { kind: tagName(kind).toLowerCase() });
+	/** What is suggested on the volume's other pages, and the next of them. */
+	const elsewhere = $derived.by(() => {
+		const all = suggestions.left(volume.pages);
+		all.delete(view.page);
+		return all;
+	});
+	const next = $derived(nextWith(elsewhere, volume.pages, view.page));
+	const totalElsewhere = $derived(
+		[...elsewhere.values()].reduce((sum, { length }) => sum + length, 0),
+	);
 	/** What to look for is being chosen: nothing is under way, and nothing is left to say yes to. */
 	const isAsking = $derived(asked !== 'looking' && typeof asked !== 'object' && left === 0);
 	const percent = $derived(typeof asked === 'object' ? asked.percent : null);
@@ -64,7 +76,7 @@
 	/** As high as the row was when the person asked, in pixels: the text below stays where it is while the answer comes. */
 	let tall = $state<number>();
 	/** What there is to press on once something else has taken the place of what was pressed. */
-	const NEXT = ['suggestion-yes', 'suggestions-begin', 'suggest-tags'];
+	const NEXT = ['suggestion-yes', 'suggestions-begin', 'suggestions-next', 'suggest-tags'];
 
 	/** Does it, and leads the keyboard on where it was on a button that is gone then. */
 	async function leadingOn(act: () => void | Promise<void>): Promise<void> {
@@ -254,21 +266,25 @@
 			>
 			{@render all()}
 		{:else}
-			<fieldset class="flex w-full flex-wrap items-center gap-x-3 gap-y-1.5">
-				<legend class="text-muted-foreground float-left mr-1">{t('tags.suggest.for')}</legend>
-				{#each lookedFor.choices as kind (kind)}
-					<label class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap">
-						<Checkbox
-							checked={lookedFor.has(kind)}
-							onCheckedChange={(on) => {
-								lookedFor.turn(kind, on);
-								suggestions.forgetAnswer(view.page);
-							}}
-							data-look-for={kind}
-						/>{tagName(kind)}
-					</label>
-				{/each}
-			</fieldset>
+			{#if next}
+				<div class="flex w-full items-center gap-2" data-suggested-elsewhere>
+					<p class="min-w-0 flex-1">
+						{t('tags.suggest.next.left', {
+							suggestions: amountOf('tags.suggest', totalElsewhere),
+							pages: amountOf('pages', elsewhere.size),
+						})}
+					</p>
+					<Button
+						size="sm"
+						onclick={() => openSuggested(next, elsewhere.get(next) ?? [], true)}
+						data-action="suggestions-next"
+						>{t('tags.suggest.next', { n: numberOf(next) })}<ArrowRight
+							data-icon="inline-end"
+						/></Button
+					>
+				</div>
+			{/if}
+			<div class="w-full"><LookFor onturn={() => suggestions.forgetAnswer(view.page)} /></div>
 			<Button
 				variant="outline"
 				size="sm"

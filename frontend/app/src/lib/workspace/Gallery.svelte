@@ -10,7 +10,7 @@
 	import * as Empty from '@ui-kit/core/empty';
 	import { SearchInput } from '@ui-kit/core/search-input';
 	import { StateStrip } from '@ui-kit/core/state-strip';
-	import { Download, ScanText, Square } from '@lucide/svelte';
+	import { Download, ScanText, Square, Tag } from '@lucide/svelte';
 	import { amountOf, partOf } from '#lib/amounts.ts';
 	import type { Outcome } from '#lib/engine/outcome.svelte.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
@@ -26,10 +26,12 @@
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { Near } from '#lib/ui/near.svelte.ts';
 	import { holds, isOpen } from '#lib/ui/range-filter/index.ts';
+	import { CHOSEN } from '#lib/ui/chosen.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import ExportDialog from './ExportDialog.svelte';
 	import FilterButton from './FilterButton.svelte';
 	import GalleryLook from './GalleryLook.svelte';
+	import GalleryTags from './GalleryTags.svelte';
 	import { choicesFor, layoutOf, nextTo } from './gallery-layout.ts';
 	import { galleryOf } from './gallery-state.svelte.ts';
 	import KindChips from './KindChips.svelte';
@@ -51,6 +53,7 @@
 	const RESULTS: readonly Outcome[] = ['unread', 'cover', 'read', 'checked', 'partly', 'failed'];
 
 	const filterId = $props.id();
+	const tagsId = `${filterId}-tags`;
 	const gallery = $derived(galleryOf(volume));
 	let exporting = $state(false);
 	/** The page whose scan is being cut or cropped, over the gallery. */
@@ -413,6 +416,16 @@
 					gallery.kinds.length}
 				onclear={() => gallery.clearFilter()}
 			/>
+			<Button
+				variant="ghost"
+				size="sm"
+				class={gallery.tagsOpen ? CHOSEN : ''}
+				aria-expanded={gallery.tagsOpen}
+				aria-controls={gallery.tagsOpen ? tagsId : undefined}
+				{...tip(t('gallery.tags.how'))}
+				onclick={() => (gallery.tagsOpen = !gallery.tagsOpen)}
+				data-action="tags"><Tag data-icon="inline-start" />{t('tags')}</Button
+			>
 			{#if states.length > 1}
 				<StateStrip
 					items={states}
@@ -548,6 +561,8 @@
 				{/if}
 			</div>
 		{/if}
+
+		{#if gallery.tagsOpen}<GalleryTags id={tagsId} {volume} picked={chosen} />{/if}
 
 		<!-- The room for a scroll bar is kept: the pictures would grow without one, and it would come and go. -->
 		<div

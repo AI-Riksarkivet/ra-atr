@@ -1671,6 +1671,62 @@ const translations = {
 	'tags.suggest.left.many': { en: '{n} suggestions left', sv: '{n} förslag kvar' },
 	'tags.suggest.begin': { en: 'Go through them', sv: 'Gå igenom dem' },
 	'tags.suggest.all': { en: 'Accept all', sv: 'Godta alla' },
+	'gallery.tags.how': {
+		en: 'Have people, places and dates found on many pages at once',
+		sv: 'Låt modellen hitta personer, platser och datum på många sidor på en gång',
+	},
+	'tags.suggest.pages.one': {
+		en: 'Suggest tags on {n} page',
+		sv: 'Föreslå taggar på {n} sida',
+	},
+	'tags.suggest.pages.many': {
+		en: 'Suggest tags on {n} pages',
+		sv: 'Föreslå taggar på {n} sidor',
+	},
+	'tags.suggest.pages.how': {
+		en: 'A small model looks for these in the text that has been read. It runs on this computer.',
+		sv: 'En liten modell letar efter dem i den lästa texten. Den körs på den här datorn.',
+	},
+	'tags.suggest.pages.picked': {
+		en: 'Only on the pages that you have picked.',
+		sv: 'Bara på sidorna som du har valt.',
+	},
+	'tags.suggest.pages.unread': {
+		en: 'Read the pages first: tags are looked for in their text.',
+		sv: 'Läs sidorna först: taggarna letas upp i texten.',
+	},
+	'tags.suggest.pages.done': {
+		en: 'These have been looked for on every page that is read.',
+		sv: 'De har letats efter på alla lästa sidor.',
+	},
+	'tags.suggest.pages.at': {
+		en: 'Looking for names: page {n} of {total}',
+		sv: 'Letar efter namn: sida {n} av {total}',
+	},
+	'tags.suggest.pages.left': { en: '{suggestions} on {pages}', sv: '{suggestions} på {pages}' },
+	'tags.suggest.pages.all.how': {
+		en: 'Tags everything on these pages as it is suggested, mistakes too. Undo takes it back in one step.',
+		sv: 'Taggar allt på sidorna som det föreslås, även det som är fel. Ångra tar tillbaka det i ett steg.',
+	},
+	'tags.suggest.next': { en: 'Go on to page {n}', sv: 'Fortsätt till sida {n}' },
+	'tags.suggest.next.left': {
+		en: 'Left in the volume: {suggestions} on {pages}',
+		sv: 'Kvar i volymen: {suggestions} på {pages}',
+	},
+	'tags.done.none': { en: 'Nothing was tagged', sv: 'Inget taggades' },
+	'tags.done.made': { en: 'Tagged in {places} on {pages}', sv: 'Taggat: {places} på {pages}' },
+	'tags.done.redo': {
+		en: 'Tagged again in {places} on {pages}',
+		sv: 'Taggat igen: {places} på {pages}',
+	},
+	'tags.left.made.one': {
+		en: '{n} suggestion was left: its page is being read.',
+		sv: '{n} förslag lämnades: sidan håller på att läsas.',
+	},
+	'tags.left.made.many': {
+		en: '{n} suggestions were left: their pages are being read.',
+		sv: '{n} förslag lämnades: deras sidor håller på att läsas.',
+	},
 	'tags.suggest.yes': { en: 'Yes, {kind}', sv: 'Ja, {kind}' },
 	'tags.suggest.no': { en: 'No tag', sv: 'Ingen tagg' },
 	'tags.at.page': { en: 'page {n}', sv: 'sida {n}' },

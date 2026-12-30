@@ -14,6 +14,8 @@ class GalleryState {
 	/** And by the kinds of block that are on them, any of these. */
 	kinds = $state.raw<readonly string[]>([]);
 	filterOpen = $state(false);
+	/** What is done with the tags of many pages stands open. */
+	tagsOpen = $state(false);
 	#picked = $state.raw<ReadonlySet<string>>(new Set());
 	/** Of these the ones that were the whole of their scan when they were picked. */
 	readonly #whole = new Set<string>();

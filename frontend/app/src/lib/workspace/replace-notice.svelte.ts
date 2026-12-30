@@ -15,8 +15,15 @@ export function tellTogether({ how, of, places, pages, left }: Turned): void {
 		places: amountOf('replace.places', places),
 		pages: amountOf('pages', pages),
 	};
-	const title = places === 0 ? t('replace.done.none') : t(`replace.done.${how}`, what);
-	const description = left > 0 ? amountOf(`replace.left.${how}`, left) : undefined;
+	const isTags = of.what === 'tags';
+	const title =
+		places === 0
+			? t(isTags ? 'tags.done.none' : 'replace.done.none')
+			: t(isTags && how !== 'undo' ? `tags.done.${how}` : `replace.done.${how}`, what);
+	const description =
+		left > 0
+			? amountOf(isTags && how === 'made' ? 'tags.left.made' : `replace.left.${how}`, left)
+			: undefined;
 	(left > 0 ? toast.warning : toast)(title, {
 		id: NOTICE,
 		description,
@@ -30,7 +37,9 @@ export function tellTogether({ how, of, places, pages, left }: Turned): void {
 							void edits.turn('undo', of);
 							// The notice is gone then: the keyboard goes back to where the change was begun.
 							document
-								.querySelector<HTMLElement>('[data-action="replace-open"]')
+								.querySelector<HTMLElement>(
+									isTags ? '[data-action="tags"]' : '[data-action="replace-open"]',
+								)
 								?.focus({ preventScroll: true });
 						},
 					}
