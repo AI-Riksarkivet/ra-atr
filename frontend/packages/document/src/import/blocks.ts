@@ -40,6 +40,7 @@ export function pageOf(blocks: readonly ReadBlock[]): Pick<Transcription, 'group
 				...(place?.rect ?? rect ?? { x: 0, y: 0, w: 0, h: 0 }),
 				confidence: place ? 1 : 0,
 				...(place?.polygon && { polygon: place.polygon }),
+				...(place?.baseline && { baseline: place.baseline }),
 			},
 			text: isTable ? text.replace(/^ +| +$/g, '') : text.trim(),
 			confidence: confidence ?? 0,

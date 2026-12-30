@@ -56,6 +56,7 @@ class Sheet {
 				...line.bbox,
 				...(group.reader ? block : rect(line.bbox)),
 				...(line.bbox.polygon && { polygon: line.bbox.polygon.map(at) }),
+				...(line.bbox.baseline && { baseline: line.bbox.baseline.map(at) }),
 			},
 			...(line.words && {
 				words: line.words.map((word) => ({

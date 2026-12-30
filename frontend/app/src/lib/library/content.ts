@@ -65,6 +65,7 @@ export function freezeLists(lines: readonly Pick<Line, 'words' | 'bbox'>[]): voi
 	for (const { words, bbox } of lines) {
 		Object.freeze(words);
 		Object.freeze(bbox.polygon);
+		Object.freeze(bbox.baseline);
 	}
 }
 

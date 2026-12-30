@@ -32,10 +32,14 @@ What comes along depends on the kind of file:
 | | PAGE XML | ALTO | Plain text |
 | --- | --- | --- | --- |
 | Where the lines stand on the page | Yes | Yes | No, and "Place not known" stands above the text |
+| Baselines | Yes | No | No |
 | Regions | Yes | Yes | An empty line begins a new one |
 | Tags | Yes | No | No |
 | Tables | Yes | From ra-atr's own files | Lines with a tab between their cells |
 
 - Places of single words are not taken over.
+- A baseline is the line that the letters stand on. Transkribus draws one for each line of text. ra-atr does not show them,
+  but it keeps them, and writes them again when you [export](export.md) the page as PAGE XML. You can correct the text in
+  between. If you move, divide or join a line, its baseline is left out, for it would stand in the wrong place.
 - If the file was made from a picture of another shape, such as a cropped one, the text comes without its places.
 - If there are several files for a page, PAGE XML is taken before ALTO, and ALTO before plain text.

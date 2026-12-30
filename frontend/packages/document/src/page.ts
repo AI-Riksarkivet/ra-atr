@@ -27,6 +27,8 @@ export interface BBox extends Rect {
 	confidence: number;
 	/** Its outline. A line that is put elsewhere gets another one. */
 	polygon?: readonly Readonly<Point>[];
+	/** The line that its letters stand on, from a file that said so. One that is put elsewhere has none any more. */
+	baseline?: readonly Readonly<Point>[];
 }
 
 export interface Line {

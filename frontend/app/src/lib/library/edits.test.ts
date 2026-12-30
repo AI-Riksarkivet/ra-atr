@@ -1552,6 +1552,21 @@ describe('a box that is changed', () => {
 		expect(page.groups[0].rect).toEqual(box);
 	});
 
+	it('takes the baseline of a line away, which Undo brings back, and new words for it do not', () => {
+		const [line] = page.lines;
+		const baseline = [
+			{ x: 100, y: 130 },
+			{ x: 400, y: 131 },
+		];
+		line.bbox.baseline = baseline;
+		edits.write(page, line, 'något annat');
+		expect(page.lines[0].bbox.baseline).toEqual(baseline);
+		edits.reshape(page, { group: 'group-1', line: line.id }, box);
+		expect(page.lines[0].bbox).not.toHaveProperty('baseline');
+		edits.undo(page);
+		expect(page.lines[0].bbox.baseline).toEqual(baseline);
+	});
+
 	it('is none again after Undo where the block was kept without one', () => {
 		const [group] = page.groups;
 		group.rect = undefined;

@@ -30,7 +30,7 @@ const sureOf = (words: readonly LineWord[], otherwise: number): number =>
 
 /** The box of a line cut into those of its parts: between their words, or else by how long each of them is. */
 function cutBox(
-	{ polygon: _, ...box }: BBox,
+	{ polygon: _, baseline: __, ...box }: BBox,
 	parts: readonly { text: string; words: readonly LineWord[] }[],
 ): BBox[] {
 	const spans = parts.map(({ words }) =>
@@ -105,7 +105,7 @@ export function joined(above: Line, below: Line, written: string): Line {
 		return isSeen ? seenTo(carried) : carried;
 	};
 	const words = [...wordsOf(above, above.text), ...wordsOf(below, written, isCorrected)];
-	const { polygon: _, ...box } = above.bbox;
+	const { polygon: _, baseline: __, ...box } = above.bbox;
 	const known = [above, below].filter(({ confidence }) => confidence > 0);
 	const length = known.reduce((sum, { text }) => sum + text.length, 0);
 	const sure = known.reduce((sum, { text, confidence }) => sum + confidence * text.length, 0);

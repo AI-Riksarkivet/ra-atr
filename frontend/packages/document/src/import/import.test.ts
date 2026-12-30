@@ -354,3 +354,59 @@ describe('files as they come', () => {
 		expect(lines[0]!.text).toBe('a < b & c å&unknown;');
 	});
 });
+
+describe('the baselines of a PAGE XML file', () => {
+	const lines = (...own: string[]) =>
+		one(
+			pageXml(
+				`<TextRegion id="r1"><Coords points="0,0 500,0 500,500 0,500"/>${own.join('')}</TextRegion>`,
+			),
+		);
+
+	it('go with their lines, and are written again as they were', () => {
+		const found = lines(
+			line('första', { index: 0 }),
+			`<TextLine id="l1" custom="readingOrder {index:1;}"><Coords points="10,80 110,85 110,120 10,120"/>
+			<Baseline points="10,110 60,112 110,115"/><TextEquiv><Unicode>andra</Unicode></TextEquiv></TextLine>`,
+		);
+		expect(found.lines.map(({ bbox }) => bbox.baseline)).toEqual([
+			[
+				{ x: 10, y: 50 },
+				{ x: 110, y: 50 },
+			],
+			[
+				{ x: 10, y: 110 },
+				{ x: 60, y: 112 },
+				{ x: 110, y: 115 },
+			],
+		]);
+		const page: Page = { name: '0001.jpg', imageSize: found.size!, ...found };
+		const written = previewPage(page, 'page', NOW)!;
+		expect(written).toContain(
+			'<Coords points="10,20 110,20 110,60 10,60"/>\n        <Baseline points="10,50 110,50"/>\n        <TextEquiv>',
+		);
+		expect(written).toContain('<Baseline points="10,110 60,112 110,115"/>');
+		expect(one(written).lines.map(({ bbox }) => bbox)).toEqual(found.lines.map(({ bbox }) => bbox));
+		const [group] = JSON.parse(previewPage(page, 'json', NOW)!).groups;
+		expect(group.lines[1].baseline).toHaveLength(3);
+	});
+
+	it('are none for a line without one, or with a single point, or whose place is not known', () => {
+		const text = '<TextEquiv><Unicode>ord</Unicode></TextEquiv>';
+		const found = lines(
+			`<TextLine id="a"><Coords points="10,20 110,20 110,60 10,60"/>${text}</TextLine>`,
+			`<TextLine id="b"><Coords points="10,20 110,20 110,60 10,60"/><Baseline points="10,50"/>${text}</TextLine>`,
+			`<TextLine id="c"><Coords points="0,0 500,0 500,500 0,500" conf="0"/><Baseline points="10,50 110,50"/>${text}</TextLine>`,
+		);
+		for (const { bbox } of found.lines) expect(bbox).not.toHaveProperty('baseline');
+	});
+
+	it('stand on the scan where the page is a part of it', () => {
+		const page = partPages().right;
+		page.lines[1]!.bbox.baseline = [
+			{ x: 0, y: 40 },
+			{ x: 400, y: 41 },
+		];
+		expect(previewPage(page, 'page', NOW)).toContain('<Baseline points="1000,140 1400,141"/>');
+	});
+});

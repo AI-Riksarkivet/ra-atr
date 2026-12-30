@@ -31,6 +31,7 @@ function record(page: Page) {
 				}),
 				...(place ? { bbox: place.rect } : {}),
 				...(place?.polygon ? { polygon: place.polygon } : {}),
+				...(place?.baseline ? { baseline: place.baseline } : {}),
 			})),
 		})),
 	};

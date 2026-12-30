@@ -35,8 +35,9 @@ const corners = ({ x, y, w, h }: Rect): Point[] => [
 	{ x: x + w, y: y + h },
 	{ x, y: y + h },
 ];
+const pairs = (points: readonly Point[]) => points.map((p) => `${p.x},${p.y}`).join(' ');
 const coords = (points: readonly Point[], conf?: number) =>
-	`<Coords${attributes({ points: points.map((p) => `${p.x},${p.y}`).join(' '), conf })}/>`;
+	`<Coords${attributes({ points: pairs(points), conf })}/>`;
 
 const textEquiv = (text: string, confidence: number | null, indent: string) =>
 	`${indent}<TextEquiv${attributes({ conf: confidence?.toFixed(3) })}>
@@ -63,8 +64,11 @@ function textLine(line: WrittenLine, region: Rect, id: string, index: number): s
 	const { text, place, confidence } = line;
 	const custom = `readingOrder {index:${index};}${tagsIn([line])}`;
 	const outline = place ? coords(place.polygon ?? corners(place.rect)) : coords(corners(region), 0);
+	const baseline = place?.baseline
+		? `\n        <Baseline${attributes({ points: pairs(place.baseline) })}/>`
+		: '';
 	return `      <TextLine${attributes({ id, custom })}>
-        ${outline}
+        ${outline}${baseline}
 ${textEquiv(text, confidence, '        ')}
       </TextLine>`;
 }

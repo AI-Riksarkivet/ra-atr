@@ -62,6 +62,21 @@ it('a text has its blocks named, and all of it numbered as what is read', () => 
 });
 
 describe('the places of a text', () => {
+	it('have the baselines with them, and lose them where they are of a picture of another shape', () => {
+		const text = found('page');
+		text.lines[0].bbox.baseline = [
+			{ x: 100, y: 130 },
+			{ x: 400, y: 131 },
+		];
+		const smaller = contentOfScan([text], { width: 500, height: 1000 }, made);
+		expect(smaller.lines[0].bbox.baseline).toEqual([
+			{ x: 50, y: 65 },
+			{ x: 200, y: 66 },
+		]);
+		const other = contentOfScan([text], { width: 2000, height: 1000 }, made);
+		expect(other.lines[0].bbox).not.toHaveProperty('baseline');
+	});
+
 	it('are found in the pixels of the scan, whatever size of it the file knew', () => {
 		const text = found('alto');
 		text.lines[0].bbox.polygon = [

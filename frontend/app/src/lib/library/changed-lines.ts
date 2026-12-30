@@ -100,8 +100,11 @@ export function asLine(row: Line): Line | null {
 	return { ...row, text, read, edited, takenFrom: edited ? row.takenFrom : undefined };
 }
 
-/** A line's box where a person has put it, in another place or size; the outline in it goes along. */
-export function movedTo({ polygon, ...from }: BBox, to: Rect): BBox {
+/**
+ * A line's box where a person has put it, in another place or size. The outline in it goes along; a baseline that a file
+ * had for it was that of the place before.
+ */
+export function movedTo({ polygon, baseline: _, ...from }: BBox, to: Rect): BBox {
 	const outline = polygon?.map(({ x, y }) => ({
 		x: Math.round(to.x + ((x - from.x) * to.w) / Math.max(1, from.w)),
 		y: Math.round(to.y + ((y - from.y) * to.h) / Math.max(1, from.h)),

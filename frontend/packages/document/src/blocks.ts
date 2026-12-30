@@ -3,6 +3,7 @@ import {
 	boundsOf,
 	isSeen,
 	placeOfLine,
+	type BBox,
 	type Line,
 	type LineGroup,
 	type Page,
@@ -19,7 +20,12 @@ export interface WrittenLine {
 	/** A row of a table has a tab between its cells. */
 	text: string;
 	/** Null for a page-reader line, as the model gives no position for a single one, and where nobody has found a line. */
-	place: { rect: Rect; polygon: Point[] | null } | null;
+	place: {
+		rect: Rect;
+		polygon: Point[] | null;
+		/** The line that its letters stand on, where a file has said so. */
+		baseline?: Point[] | undefined;
+	} | null;
 	/** 0 to 1; null where the engine does not say, and where a person has seen to the text. */
 	confidence: number | null;
 	/** What a person has said of words in it. */
@@ -91,11 +97,17 @@ function placeIn(
 	// Where the words of a page reader's line stand is an estimate. A file would state it as a fact.
 	const rect = group.reader ? null : placeOfLine(line, group);
 	if (!rect) return null;
-	const polygon = line.bbox.polygon?.map(({ x, y }) => {
-		const point = within({ x, y, w: 0, h: 0 }, size);
-		return { x: point.x, y: point.y };
-	});
-	return { rect: within(rect, size), polygon: polygon && polygon.length > 2 ? polygon : null };
+	const pointsOf = (points: BBox['polygon'] = []): Point[] =>
+		points.map(({ x, y }) => {
+			const point = within({ x, y, w: 0, h: 0 }, size);
+			return { x: point.x, y: point.y };
+		});
+	const [polygon, baseline] = [pointsOf(line.bbox.polygon), pointsOf(line.bbox.baseline)];
+	return {
+		rect: within(rect, size),
+		polygon: polygon.length > 2 ? polygon : null,
+		...(baseline.length > 1 && { baseline }),
+	};
 }
 
 const byPosition = (a: Line, b: Line) => a.bbox.y - b.bbox.y || a.bbox.x - b.bbox.x;
@@ -164,6 +176,7 @@ export function onScan(page: Page): OnScan {
 				place: line.place && {
 					rect: rounded(line.place.rect),
 					polygon: line.place.polygon?.map((at) => scanPoint(part, at)) ?? null,
+					baseline: line.place.baseline?.map((at) => scanPoint(part, at)),
 				},
 			})),
 		})),

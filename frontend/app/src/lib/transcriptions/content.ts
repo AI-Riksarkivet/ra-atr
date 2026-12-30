@@ -37,10 +37,15 @@ export function contentOfScan(texts: readonly FoundText[], size: Size | null, ma
 			const [from, to] = [point({ x, y }), point({ x: x + w, y: y + h })];
 			return { ...from, w: to.x - from.x, h: to.y - from.y };
 		};
-		const box = ({ polygon, ...bbox }: BBox): BBox => ({
+		const box = ({ polygon, baseline, ...bbox }: BBox): BBox => ({
 			...bbox,
 			...rect(bbox),
-			...(scale ? polygon && { polygon: polygon.map(point) } : { confidence: 0 }),
+			...(scale
+				? {
+						...(polygon && { polygon: polygon.map(point) }),
+						...(baseline && { baseline: baseline.map(point) }),
+					}
+				: { confidence: 0 }),
 		});
 		const first = lines.length;
 		for (const { rect: where, ...group } of text.groups) {

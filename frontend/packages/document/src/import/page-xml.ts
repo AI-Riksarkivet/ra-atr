@@ -1,6 +1,6 @@
 /** Reads PAGE XML, all versions of it: what Transkribus, eScriptorium and other transcription tools write. */
 import { classKey } from '../blocks.ts';
-import { type Rect } from '../page.ts';
+import { type Point, type Rect } from '../page.ts';
 import { tagKind, withTag, wordsTouched, type Tag } from '../tags.ts';
 import {
 	pageOf,
@@ -134,7 +134,7 @@ function linesIn(region: XmlNode): ReadLine[] {
 		const text = textOf(line).replaceAll('\n', ' ');
 		return {
 			text,
-			place: isSomewhere(line) ? null : placeIn(outlineOf(line)),
+			place: isSomewhere(line) ? null : placeOf(line),
 			confidence: numberIn(bestIn(line), 'conf') ?? null,
 			tags: tagsIn(line, text),
 		};
@@ -166,17 +166,25 @@ function rowsIn(cells: readonly XmlNode[]): ReadLine[] {
 	});
 }
 
-const outlineOf = (node: XmlNode) => {
-	const coords = first(node, 'Coords');
-	const points = pointsIn(coords?.attributes['points']);
+function pointsOf(node: XmlNode | undefined): Point[] {
+	const points = pointsIn(node?.attributes['points']);
 	// As it was written until 2013.
 	return points.length > 0
 		? points
-		: all(coords, 'Point').map((point) => ({
+		: all(node, 'Point').map((point) => ({
 				x: numberIn(point, 'x') ?? 0,
 				y: numberIn(point, 'y') ?? 0,
 			}));
-};
+}
+
+const outlineOf = (node: XmlNode): Point[] => pointsOf(first(node, 'Coords'));
+
+/** Where a line stands, and what its letters stand on. */
+function placeOf(line: XmlNode): ReadLine['place'] {
+	const place = placeIn(outlineOf(line));
+	const baseline = pointsOf(first(line, 'Baseline'));
+	return place && { ...place, ...(baseline.length > 1 && { baseline }) };
+}
 
 /** Of several readings of the same line, the one that the file puts first. */
 const bestIn = (node: XmlNode): XmlNode | undefined =>

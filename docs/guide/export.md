@@ -88,7 +88,8 @@ If the picture of a page could not be fetched, the page has its text only, and t
 
 - **Plain text** has only the text, line by line. **Markdown** has the headings, lists and tables too.
 - **ALTO**, **PAGE XML** and **hOCR** hold the text with its places on the picture. ALTO is for libraries and archives,
-  PAGE XML for programs such as Transkribus and eScriptorium, and hOCR is a web page.
+  PAGE XML for programs such as Transkribus and eScriptorium, and hOCR is a web page. A page that you have
+  [imported](import.md) as PAGE XML has its baselines in the file again.
 - **TEI** is for scholarly editions.
 - **JSON** has all that ra-atr knows about a page, for programs of your own.
 

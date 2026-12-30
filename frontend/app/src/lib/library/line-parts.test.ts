@@ -260,3 +260,14 @@ describe('two lines that are joined', () => {
 		expect(joined({ ...above, confidence: 0 }, below, 'ab').confidence).toBeCloseTo(0.5);
 	});
 });
+
+it('a line that is divided or joined has another place, and the baseline of none', () => {
+	const line = lineOf('Kära Syster');
+	line.bbox.baseline = [
+		{ x: 0, y: 130 },
+		{ x: 190, y: 130 },
+	];
+	for (const part of divided(line, ['Kära', 'Syster'], true))
+		expect(part.bbox).not.toHaveProperty('baseline');
+	expect(joined(line, lineOf('jag har'), 'jag har').bbox).not.toHaveProperty('baseline');
+});

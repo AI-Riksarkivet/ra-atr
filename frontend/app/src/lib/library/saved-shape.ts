@@ -68,6 +68,7 @@ const line = shape<Line>({
 		h: number,
 		confidence: number,
 		polygon: maybe(list(point)),
+		baseline: maybe(list(point)),
 	}),
 	text,
 	confidence: number,

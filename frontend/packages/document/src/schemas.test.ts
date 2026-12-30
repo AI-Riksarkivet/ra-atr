@@ -27,12 +27,18 @@ table.lines.push({ ...table.lines[2]!, id: 9, text: '\t' });
 const named = linePage();
 named.lines[0]!.tags = [{ kind: 'person', from: 0, to: 1 }];
 named.lines[1]!.tags = [{ kind: 'fartygets namn', from: 0, to: 1 }];
+const based = linePage();
+based.lines[1]!.bbox.baseline = [
+	{ x: 0, y: 40 },
+	{ x: 400.4, y: 41 },
+];
 const cut = linePage();
 cut.lines[1]!.text = 'första ra¬';
 cut.lines[0]!.text = 'den andra';
 const pages: Record<string, Page> = {
 	'a page with words that a person has tagged': named,
 	'a page with a word that is cut over two lines': cut,
+	'a page with a line that has a baseline': based,
 	'a page of reader blocks': readerPage(),
 	'a page with a table that has an empty row': table,
 	'a page with a block of every kind': everyKind(),

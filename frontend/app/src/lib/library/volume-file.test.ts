@@ -65,6 +65,10 @@ function opening(): KeptScan {
 		],
 		readCounter: 1,
 	};
+	first.lines[0].bbox.baseline = [
+		{ x: 0, y: 40 },
+		{ x: 300, y: 41 },
+	];
 	Object.assign(first.lines[0], {
 		words: [
 			{

@@ -146,12 +146,13 @@ describe('moveText', () => {
 		const from = line(0, 100, 10);
 		const page = reading(
 			[group('group-1', [0])],
-			[{ ...from, bbox: { ...from.bbox, polygon }, words }],
+			[{ ...from, bbox: { ...from.bbox, polygon, baseline: polygon.slice(0, 2) }, words }],
 		);
 		const pages = moveText([{ ...page, part: whole }], [wholeOf(scan, 90)]);
 		const [moved] = pages[0].lines;
 		expect(moved.bbox).toMatchObject({ x: 950, y: 100, w: 40, h: 400 });
 		expect(moved.bbox.polygon?.[0]).toEqual({ x: 990, y: 100 });
+		expect(moved.bbox.baseline).toEqual(moved.bbox.polygon?.slice(0, 2));
 		expect(moved.words?.[0].bbox).toEqual({ x: 960, y: 100, w: 30, h: 80 });
 		expect(moved.words?.[0].looked).toEqual({
 			spot: [16, 64],
