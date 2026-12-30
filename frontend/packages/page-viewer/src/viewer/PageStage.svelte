@@ -526,137 +526,140 @@
 >
 	{#if url !== '' && flat !== null}
 		{#key flat}
-			<ImageStage
-				{url}
-				label={page.name}
-				{wording}
-				keyboard
-				fitPadding={16}
-				{flat}
-				{beforeZoom}
-				{besideZoom}
-				canPan={() => tool === 'hand'}
-				{onready}
-				onshown={(next) => {
-					shownUrl = next;
-					failed = null;
-					onshown?.(next);
-				}}
-				onerror={({ kind, message }) => {
-					if (kind === 'gpu') drawFlat();
-					else failed = message;
-				}}
-				onviewport={() => {
-					const view = untrack(() => image);
-					if (view) ({ zoom, panX, panY } = view);
-				}}
-			>
-				<div
-					class="pointer-events-none absolute inset-0 z-10 overflow-hidden [container-type:size]"
-					style:--z={zoom}
-					style:--px="{panX}px"
-					style:--py="{panY}px"
-					aria-hidden="true"
-					onwheel={passOn}
-					data-testid="block-chips"
+			<!-- Seen through while another picture is opened, and not hidden: the keyboard may be on it. -->
+			<div class={['h-full', covered && 'opacity-0']}>
+				<ImageStage
+					{url}
+					label={page.name}
+					{wording}
+					keyboard
+					fitPadding={16}
+					{flat}
+					{beforeZoom}
+					{besideZoom}
+					canPan={() => tool === 'hand'}
+					{onready}
+					onshown={(next) => {
+						shownUrl = next;
+						failed = null;
+						onshown?.(next);
+					}}
+					onerror={({ kind, message }) => {
+						if (kind === 'gpu') drawFlat();
+						else failed = message;
+					}}
+					onviewport={() => {
+						const view = untrack(() => image);
+						if (view) ({ zoom, panX, panY } = view);
+					}}
 				>
-					{#each chips.filter(({ key }) => !held || key !== focus.chosenGroup) as chip (chip.key)}
-						{const pointedAt = $derived(
-							focus.chosenGroup === chip.key || focus.hoveredGroup === chip.key,
-						)}
-						{const transform = $derived(chipAt(chip, pointedAt))}
-						<ChipButton
-							label={pointedAt ? chip.name : chip.text}
-							aria-label={chip.name}
-							focusable={false}
-							selected={focus.chosenGroup === chip.key}
-							class={[
-								'absolute top-0 left-0 max-w-40',
-								pointedAt && 'z-1',
-								tool === 'hand' && 'pointer-events-auto',
-								only && !only.groups.has(chip.key) && 'opacity-40',
-							]}
-							style="height: {CHIP_HEIGHT_PX}px; font-size: {CHIP_FONT_PX}px; transform: {transform}"
-							data-block={chip.key}
-							onpointerenter={() => focus.point({ group: chip.key, line: null })}
-							onpointerleave={() => focus.point(null)}
-							onclick={() => focus.choose({ group: chip.key, line: null })}
-							ondblclick={() => showOnly({ group: chip.key, line: null })}
-						/>
-					{/each}
-				</div>
-				{#if boxes && held && box && room}
-					{const target = $derived({ group: held.group, line: held.line })}
-					{const name = $derived(boxes.nameOf(target))}
 					<div
-						class="pointer-events-none absolute inset-0 z-10 overflow-hidden [--frame:#3b82f6] [container-type:size]"
+						class="pointer-events-none absolute inset-0 z-10 overflow-hidden [container-type:size]"
 						style:--z={zoom}
 						style:--px="{panX}px"
 						style:--py="{panY}px"
+						aria-hidden="true"
 						onwheel={passOn}
+						data-testid="block-chips"
 					>
-						{#if side >= TINY}
-							<div
-								class="absolute top-0 left-0"
-								role="group"
-								aria-label={name}
-								style:width="calc({room.width}px * var(--z))"
-								style:height="calc({room.height}px * var(--z))"
-								style:transform="translate(var(--px), var(--py))"
-								{@attach keepKeys}
-							>
-								<Frame
-									frame={box}
-									{room}
-									words={boxes.words}
-									{pointAt}
-									small={side < CRAMPED}
-									class={[
-										'has-focus-visible:outline-2 -outline-offset-1 outline-(--frame)',
-										pulled && 'outline-2',
-									]}
-									onpull={pullTo}
-									onlet={letGo}
-									onclick={passOn}
-									data-testid="box-frame"
-								/>
-							</div>
-						{/if}
-						{#if hasBar && inView}
-							<!-- What a tooltip says of it stands over it (`data-tip-side`): under it is the box. -->
-							<div
-								class="border-border bg-card/95 text-card-foreground pointer-events-auto absolute top-0 left-0 flex items-center gap-0.5 rounded-md border p-0.5 shadow-sm backdrop-blur"
-								style:--x="{box.x}px"
-								style:--y="{box.y}px"
-								style:transform={OVER_BOX}
-								role="toolbar"
-								aria-label={name}
-								data-tip-side="top"
-								data-testid="box-bar"
-								{@attach keepKeys}
-							>
-								<button
-									type="button"
-									class="hover:bg-control focus-visible:ring-ring flex h-6 min-w-0 cursor-move touch-none items-center gap-0.5 rounded-sm pr-1.5 text-xs outline-none focus-visible:ring-2"
-									aria-label="{boxes.words.move}: {name}"
-									{...{ 'aria-description': boxes.words.how }}
-									bind:this={grip}
-									onpointerdown={pullWhole}
-									ondblclick={() => showOnly(target)}
-									onkeydown={stepWhole}
-									onkeyup={({ key }) => key in WAYS && letGo()}
-									onblur={() => letGo()}
-									data-action="move"
-								>
-									<GripVertical class="text-muted-foreground size-3.5 shrink-0" />
-									<span class="max-w-40 truncate">{name}</span>
-								</button>
-								{@render boxes.actions(target)}
-							</div>
-						{/if}
+						{#each chips.filter(({ key }) => !held || key !== focus.chosenGroup) as chip (chip.key)}
+							{const pointedAt = $derived(
+								focus.chosenGroup === chip.key || focus.hoveredGroup === chip.key,
+							)}
+							{const transform = $derived(chipAt(chip, pointedAt))}
+							<ChipButton
+								label={pointedAt ? chip.name : chip.text}
+								aria-label={chip.name}
+								focusable={false}
+								selected={focus.chosenGroup === chip.key}
+								class={[
+									'absolute top-0 left-0 max-w-40',
+									pointedAt && 'z-1',
+									tool === 'hand' && 'pointer-events-auto',
+									only && !only.groups.has(chip.key) && 'opacity-40',
+								]}
+								style="height: {CHIP_HEIGHT_PX}px; font-size: {CHIP_FONT_PX}px; transform: {transform}"
+								data-block={chip.key}
+								onpointerenter={() => focus.point({ group: chip.key, line: null })}
+								onpointerleave={() => focus.point(null)}
+								onclick={() => focus.choose({ group: chip.key, line: null })}
+								ondblclick={() => showOnly({ group: chip.key, line: null })}
+							/>
+						{/each}
 					</div>
-				{/if}
-			</ImageStage>
+					{#if boxes && held && box && room}
+						{const target = $derived({ group: held.group, line: held.line })}
+						{const name = $derived(boxes.nameOf(target))}
+						<div
+							class="pointer-events-none absolute inset-0 z-10 overflow-hidden [--frame:#3b82f6] [container-type:size]"
+							style:--z={zoom}
+							style:--px="{panX}px"
+							style:--py="{panY}px"
+							onwheel={passOn}
+						>
+							{#if side >= TINY}
+								<div
+									class="absolute top-0 left-0"
+									role="group"
+									aria-label={name}
+									style:width="calc({room.width}px * var(--z))"
+									style:height="calc({room.height}px * var(--z))"
+									style:transform="translate(var(--px), var(--py))"
+									{@attach keepKeys}
+								>
+									<Frame
+										frame={box}
+										{room}
+										words={boxes.words}
+										{pointAt}
+										small={side < CRAMPED}
+										class={[
+											'has-focus-visible:outline-2 -outline-offset-1 outline-(--frame)',
+											pulled && 'outline-2',
+										]}
+										onpull={pullTo}
+										onlet={letGo}
+										onclick={passOn}
+										data-testid="box-frame"
+									/>
+								</div>
+							{/if}
+							{#if hasBar && inView}
+								<!-- What a tooltip says of it stands over it (`data-tip-side`): under it is the box. -->
+								<div
+									class="border-border bg-card/95 text-card-foreground pointer-events-auto absolute top-0 left-0 flex items-center gap-0.5 rounded-md border p-0.5 shadow-sm backdrop-blur"
+									style:--x="{box.x}px"
+									style:--y="{box.y}px"
+									style:transform={OVER_BOX}
+									role="toolbar"
+									aria-label={name}
+									data-tip-side="top"
+									data-testid="box-bar"
+									{@attach keepKeys}
+								>
+									<button
+										type="button"
+										class="hover:bg-control focus-visible:ring-ring flex h-6 min-w-0 cursor-move touch-none items-center gap-0.5 rounded-sm pr-1.5 text-xs outline-none focus-visible:ring-2"
+										aria-label="{boxes.words.move}: {name}"
+										{...{ 'aria-description': boxes.words.how }}
+										bind:this={grip}
+										onpointerdown={pullWhole}
+										ondblclick={() => showOnly(target)}
+										onkeydown={stepWhole}
+										onkeyup={({ key }) => key in WAYS && letGo()}
+										onblur={() => letGo()}
+										data-action="move"
+									>
+										<GripVertical class="text-muted-foreground size-3.5 shrink-0" />
+										<span class="max-w-40 truncate">{name}</span>
+									</button>
+									{@render boxes.actions(target)}
+								</div>
+							{/if}
+						</div>
+					{/if}
+				</ImageStage>
+			</div>
 		{/key}
 	{/if}
 
@@ -677,7 +680,7 @@
 			{/if}
 		</div>
 	{:else if covered}
-		<div class="bg-background absolute inset-0 z-10 flex items-center justify-center">
+		<div class="absolute inset-0 z-10 flex items-center justify-center">
 			{@render waiting?.()}
 			<!-- Where there is something to look at, only a wait that is felt is told of. -->
 			<span

@@ -13,6 +13,15 @@
 	let lion: HTMLElement;
 	let look = $state({ x: 0, y: 0 });
 
+	/** What it does of itself, now and then. Between them nothing runs, so that it costs nothing. */
+	const DOES = ['blinks', 'blinks', 'sways'] as const;
+	let does = $state<(typeof DOES)[number] | 'rests'>('rests');
+	$effect(() => {
+		let next = 0;
+		const every = setInterval(() => (does = DOES[next++ % DOES.length]!), 4500);
+		return () => clearInterval(every);
+	});
+
 	function follow({ clientX, clientY, pointerType }: PointerEvent): void {
 		if (pointerType === 'touch' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		const { x, y, width, height } = lion.getBoundingClientRect();
@@ -34,7 +43,8 @@
 	style:--look-x={look.x}
 	style:--look-y={look.y}
 	aria-hidden="true"
-	data-lion
+	data-lion={does}
+	onanimationend={() => (does = 'rests')}
 >
 	<LionDrawing class="size-full overflow-visible" />
 </div>

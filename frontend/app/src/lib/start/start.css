@@ -1,7 +1,7 @@
-/* How the start page comes, the first time that it is seen (`data-arriving`): the lion unfolds, a line is written on its
-   letter, and a line of a real one is read, word by word. It says what the app does, and then it stands still. Afterwards
-   the lion only answers: its eyes follow the pointer, and it holds its letter up where files are held over the field.
-   The parts of the lion are named in `LionDrawing.svelte`. Nobody who has asked for less motion gets any of it. */
+/* How the start page comes, the first time that it is seen (`data-arriving`): a line of a real page is read, word by word,
+   and the names in it are marked, while the lion reads along. It says what the app does, and then the line stands still.
+   The lion goes on living: its eyes follow the pointer, and now and then it blinks or sways its tail (`Lion.svelte`).
+   Its parts are named in `LionDrawing.svelte`. Nobody who has asked for less motion gets any of it. */
 
 .lion-eyes {
 	transform: translate(calc(var(--look-x, 0) * 1px), calc(var(--look-y, 0) * 1px));
@@ -11,16 +11,8 @@
 	transform-origin: 196px 450px;
 }
 
-.lion-letter {
-	transform-origin: 200px 440px;
-}
-
 .lion-head {
 	transform-origin: 282px 270px;
-}
-
-.lion-mane path {
-	transform-origin: 282px 186px;
 }
 
 .lion-eyes circle {
@@ -33,101 +25,58 @@
 		transition: transform 180ms ease-out;
 	}
 
-	.lion-letter {
-		transition: transform 300ms cubic-bezier(0.2, 1.4, 0.4, 1);
+	[data-lion='blinks'] .lion-eyes circle {
+		animation: lion-blink 0.22s;
 	}
 
-	[data-start]:has([data-dragging]) .lion-letter {
-		transform: translateY(-14px) rotate(-4deg) scale(1.06);
-	}
-
-	[data-lion]:hover .lion-tail,
-	[data-start]:has([data-dragging]) .lion-tail {
-		animation: lion-sway 0.8s ease-in-out 2;
+	[data-lion='sways'] .lion-tail {
+		animation: lion-sway 1.5s ease-in-out;
 	}
 
 	[data-arriving] {
-		.lion-mane path {
-			animation: lion-unfold 0.62s calc(0.1s + var(--n) * 26ms) cubic-bezier(0.2, 1.3, 0.4, 1)
-				backwards;
-		}
-
-		.lion-edge {
-			animation: start-shown 0.3s 0.72s backwards;
-		}
-
-		.lion-letter {
-			animation: lion-lift 0.7s 0.9s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
-		}
-
-		.lion-ink path {
-			stroke-dasharray: 1;
-			animation: lion-write 0.55s calc(1.5s + var(--n) * 0.6s) linear backwards;
-		}
-
 		.lion-head {
-			animation: lion-follow 2.6s 1.5s ease-in-out;
-		}
-
-		.lion-eyes circle {
-			animation: lion-blink 4.6s 2.2s 2;
-		}
-
-		.lion-tail {
-			animation: lion-sway 1.5s 1.2s ease-in-out 3;
+			animation: lion-read 2.4s 0.7s ease-in-out;
 		}
 
 		[data-read-frame] {
-			animation: read-along 2.6s 1.5s both;
+			animation: read-along 2.1s 0.7s both;
 		}
 
 		[data-read-word] {
-			animation: start-rise 0.34s calc(1.62s + var(--n) * 0.42s) cubic-bezier(0.2, 0.8, 0.2, 1)
+			animation: start-rise 0.34s calc(0.9s + var(--n) * 0.5s) cubic-bezier(0.2, 0.8, 0.2, 1)
+				backwards;
+		}
+
+		[data-read-tag] {
+			animation: read-marked 0.4s calc(3s + var(--name) * 0.45s) cubic-bezier(0.2, 0.8, 0.2, 1)
+				backwards;
+		}
+
+		[data-read-name] {
+			animation: start-rise 0.34s calc(3.2s + var(--name) * 0.45s) cubic-bezier(0.2, 0.8, 0.2, 1)
 				backwards;
 		}
 
 		[data-rise] {
-			animation: start-rise 0.5s calc(0.2s + var(--n) * 60ms) cubic-bezier(0.2, 0.8, 0.2, 1)
+			animation: start-rise 0.5s calc(0.1s + var(--n) * 50ms) cubic-bezier(0.2, 0.8, 0.2, 1)
 				backwards;
 		}
 	}
 }
 
-@keyframes lion-unfold {
-	from {
-		transform: scale(0) rotate(-50deg);
-	}
-}
-
-@keyframes lion-lift {
-	from {
-		transform: translateY(34px) rotate(7deg);
-	}
-}
-
-@keyframes lion-write {
-	from {
-		stroke-dashoffset: 1;
-	}
-}
-
-@keyframes lion-follow {
-	20% {
-		transform: translate(-3px, 3px) rotate(-3deg);
+/* Down to the line, along it, and up again. */
+@keyframes lion-read {
+	15% {
+		transform: translate(-5px, 5px) rotate(-4deg);
 	}
 
-	80% {
-		transform: translate(3px, 3px) rotate(3deg);
+	85% {
+		transform: translate(5px, 5px) rotate(4deg);
 	}
 }
 
 @keyframes lion-blink {
-	0%,
-	4% {
-		transform: scaleY(1);
-	}
-
-	2% {
+	50% {
 		transform: scaleY(0.08);
 	}
 }
@@ -142,77 +91,57 @@
 	}
 }
 
-@keyframes start-shown {
-	from {
-		opacity: 0;
-	}
-}
-
 @keyframes start-rise {
 	from {
 		opacity: 0;
-		translate: 0 10px;
+		transform: translateY(8px);
 	}
 }
 
-/* Where the six words stand in `line.webp`, in hundredths of its width: the frame rests at each, and goes on. */
+@keyframes read-marked {
+	from {
+		transform: scaleX(0);
+	}
+}
+
+/* Where the four words stand in `line.webp`, in shares of its width: the frame rests at each, and goes on. It is moved and
+   stretched, not laid out again. */
 @keyframes read-along {
 	0% {
-		left: 2%;
-		width: 10.5%;
+		transform: translateX(1%) scaleX(0.36);
 		opacity: 0;
 	}
 
-	3%,
-	14% {
-		left: 2%;
-		width: 10.5%;
+	4%,
+	17% {
+		transform: translateX(1%) scaleX(0.36);
 		opacity: 1;
 		animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
 	}
 
-	19%,
-	30% {
-		left: 15%;
-		width: 17.5%;
+	24%,
+	41% {
+		transform: translateX(38%) scaleX(0.185);
 		opacity: 1;
 		animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
 	}
 
-	35%,
-	46% {
-		left: 36.5%;
-		width: 18.5%;
+	48%,
+	65% {
+		transform: translateX(57%) scaleX(0.255);
 		opacity: 1;
 		animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
 	}
 
-	51%,
-	62% {
-		left: 56.5%;
-		width: 15%;
+	72%,
+	89% {
+		transform: translateX(83.5%) scaleX(0.16);
 		opacity: 1;
 		animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
-	}
-
-	67%,
-	78% {
-		left: 73.5%;
-		width: 9.5%;
-		opacity: 1;
-		animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
-	}
-
-	83%,
-	95% {
-		left: 85%;
-		width: 13%;
-		opacity: 1;
 	}
 
 	100% {
-		left: 85%;
-		width: 13%;
+		transform: translateX(83.5%) scaleX(0.16);
 		opacity: 0;
 	}
 }

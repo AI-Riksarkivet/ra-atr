@@ -110,8 +110,9 @@ As of 30 December 2026.
   server.
 - The numbers of regions stand in the margin where they would cover words. The keys for the zoom work wherever the
   keyboard is.
-- The start page shows what the app does: a handwritten line becomes text before one's eyes, and the lion reads along. A
-  picture that is pressed grows into its page.
+- The start page shows what the app does: a handwritten line becomes text before one's eyes, its names are marked, and the
+  lion reads along. A letter drifts slowly behind the start page, the gallery and the viewer. A picture that is pressed
+  grows into its page, a line that is checked lights up, and a tag is painted on its word.
 - A search for words that finds nothing offers to search by meaning, with one press.
 - Several scans are cut, cropped or turned at once: they are selected in the gallery, one frame is set for all of them,
   and small pictures show what comes of each. One press takes it back (RA-437).

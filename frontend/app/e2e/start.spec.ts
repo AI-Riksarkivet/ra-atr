@@ -97,9 +97,11 @@ test('the start page shows what the app does, and moves only for whoever wants i
 	await expect(page.locator('[data-arriving]')).toBeVisible();
 	expect(await moving()).toBeGreaterThan(0);
 	await expect(
-		page.getByRole('img', { name: 'A handwritten line of a letter from 1882' }),
+		page.getByRole('img', { name: 'A handwritten line of a moving certificate from 1773' }),
 	).toBeVisible();
-	await expect(page.getByText('att sända eder bref, jag har')).toBeVisible();
+	// What was read, and the names in it.
+	const line = page.locator('[data-read-line]');
+	await expect(line).toContainText(/Philipstad\s*Place\s*d\. 25\.\s*Martii\s*1773\.\s*Date/);
 
 	// It is there already when somebody comes back.
 	await page.getByRole('link', { name: 'Search', exact: true }).click();
@@ -111,4 +113,6 @@ test('the start page shows what the app does, and moves only for whoever wants i
 	await page.reload();
 	await expect(page.locator('[data-arriving]')).toBeVisible();
 	expect(await moving()).toBe(0);
+	// The letter behind it stands still, too.
+	expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });

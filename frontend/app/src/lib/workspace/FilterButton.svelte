@@ -43,12 +43,7 @@
 				>{asked}</span
 			>
 		{/if}
-		<ChevronDown
-			class={[
-				'-mx-0.5 opacity-70 transition-transform duration-(--duration-fast)',
-				open && 'rotate-180',
-			]}
-		/>
+		<ChevronDown class="-mx-0.5 opacity-70" />
 	</Button>
 	{#if asked > 0}
 		<Button

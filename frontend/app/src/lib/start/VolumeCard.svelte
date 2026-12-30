@@ -10,6 +10,7 @@
 	import { pagePath, volumePath } from '#lib/addresses.ts';
 	import { amountOf } from '#lib/amounts.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
+	import { COMES_CLOSER } from './comes-closer.ts';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { titleOf, type Volume } from '#lib/library/library.svelte.ts';
 	import { opened } from '#lib/opened.ts';
@@ -34,7 +35,7 @@
 </script>
 
 {#snippet picture()}
-	<span class="flex h-full gap-0.5">
+	<span class={['flex h-full gap-0.5', COMES_CLOSER]}>
 		{#each face as page (page.id)}<PageFace {page} sharp={isLast} />{/each}
 	</span>
 {/snippet}
@@ -50,7 +51,7 @@
 	{#if isLast}
 		<a
 			href={resolve(place ? pagePath(place) : volumePath(volume.id))}
-			class="group/on relative z-1 block h-40 outline-none"
+			class="group/on relative z-1 block h-40 overflow-hidden outline-none"
 			aria-describedby="{id}-title {id}-place"
 			data-action="go-on"
 		>
@@ -63,7 +64,7 @@
 			>
 		</a>
 	{:else}
-		<div class="h-40">{@render picture()}</div>
+		<div class="h-40 overflow-hidden">{@render picture()}</div>
 	{/if}
 	<div class="flex min-w-0 flex-col gap-1 px-3 pt-2.5 pb-3">
 		<h3 id="{id}-title" class="truncate text-base font-medium">

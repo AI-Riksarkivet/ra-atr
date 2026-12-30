@@ -186,8 +186,8 @@ const translations = {
 		sv: 'Bilder av handskrift och tryck blir text som du kan rätta, söka i och exportera.',
 	},
 	'start.line': {
-		en: 'A handwritten line of a letter from 1882',
-		sv: 'En handskriven rad ur ett brev från 1882',
+		en: 'A handwritten line of a moving certificate from 1773',
+		sv: 'En handskriven rad ur ett flyttningsbevis från 1773',
 	},
 
 	'add.drop': {

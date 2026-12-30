@@ -295,8 +295,11 @@ request without it. So the app's address keeps it (`private-space.ts`), and work
 What it looks like and how it behaves follows Riksarkivet's workbench, so that a person who knows one knows the other. What
 has been decided besides:
 
-- **What moves says something.** At the first visit a line of the example letter is read before one's eyes, for that is what
-  the app does, and the lion follows it (`start/start.css`). Then it stands still. From one place to another the line in the
+- **What moves says something.** At the first visit a line of an example is read before one's eyes and its names are
+  marked, for that is what the app does, and the lion reads along (`start/start.css`). Then it stands still. Only the letter
+  behind the start page, the gallery and the viewer drifts on (`shell/DriftingInk.svelte`), so slowly that eight small steps
+  a second are enough: without a graphics card, sixty took some 40 % of a processor core. What somebody did is answered
+  once, where they are looking: a line that was checked lights up (`ui/answer.svelte.ts`). From one place to another the line in the
   top bar moves along, and a picture that was pressed grows into its page (`shell/going.ts`, by the browser's own view
   transitions). From page to page nothing moves. It is CSS without a library, and is left out for whoever has asked their
   computer for less motion.

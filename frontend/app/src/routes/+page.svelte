@@ -54,7 +54,7 @@
 					isEmpty && 'flex-1',
 				]}
 			>
-				<Handwriting isNew={isArriving} />
+				<Handwriting />
 				<Lion
 					class="relative -mb-3 size-28 [@media(max-height:50rem)]:size-18 [@media(max-height:43rem)]:hidden"
 				/>

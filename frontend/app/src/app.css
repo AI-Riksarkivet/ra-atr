@@ -32,20 +32,17 @@
 	--color-highlight: var(--highlight);
 	--color-ink: var(--ink);
 
-	/* Two lines are written, from the left to the right, one after the other. */
-	--animate-written: written 3.2s linear;
+	/* Down by one of its nine parts, which are all alike: so it goes on without an end or a jump. In steps of half a
+	   pixel, eight a second: nobody sees them, and without a graphics card each one is work for the processor. */
+	--animate-drift: drift 80s steps(640) infinite;
 
-	@keyframes written {
+	@keyframes drift {
 		from {
-			clip-path: polygon(0 0, 0 0, 0 50%, 0 50%, 0 100%, 0 100%);
-		}
-
-		50% {
-			clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%, 0 100%, 0 100%);
+			transform: translateY(calc(-100% / 9));
 		}
 
 		to {
-			clip-path: polygon(0 0, 100% 0, 100% 50%, 100% 50%, 100% 100%, 0 100%);
+			transform: none;
 		}
 	}
 }
@@ -75,6 +72,15 @@
 		input[type='radio']:disabled {
 			opacity: 0.5;
 		}
+	}
+
+	/* The arrow of a button that opens something points at where that is, and back again once it is open. */
+	button .lucide-chevron-down {
+		transition: rotate var(--duration-fast) var(--ease-ui-out);
+	}
+
+	button[aria-expanded='true'] .lucide-chevron-down {
+		rotate: 180deg;
 	}
 
 	/* A search field has a button of its own that clears it. WebKit on Linux draws its sign beside that one unless the

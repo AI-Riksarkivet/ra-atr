@@ -54,6 +54,7 @@
 	import TextPanel from './TextPanel.svelte';
 	import { TextView } from './text-view.svelte.ts';
 	import Toolbar from './Toolbar.svelte';
+	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 
 	let { volume, page }: { volume: Volume; page: ImageDocument } = $props();
 
@@ -381,7 +382,8 @@
 {/snippet}
 
 {#snippet picture()}
-	<div class="border-border h-full overflow-hidden md:rounded-lg md:border" data-stage>
+	<div class="border-border relative h-full overflow-hidden md:rounded-lg md:border" data-stage>
+		<DriftingInk class="text-ink/35" />
 		<!-- It is made anew to measure, or to stop measuring, how fast it draws. -->
 		{#key look.measured}
 			<PageStage

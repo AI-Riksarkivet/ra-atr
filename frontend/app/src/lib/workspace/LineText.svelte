@@ -88,10 +88,12 @@
 						.join('. ') || undefined,
 				)}
 				class={[
-					'transition-colors duration-(--duration-fast)',
+					'transition-[color,background-color,background-size] duration-(--duration-slow)',
+					'bg-linear-to-r from-(--tag)/15 to-(--tag)/15 bg-size-[0%_100%] bg-no-repeat',
 					unsure !== undefined &&
 						'decoration-warning underline decoration-dotted decoration-2 underline-offset-4',
-					tag && 'border-b-2 border-(--tag) bg-(--tag)/15',
+					// Painted on, as with a marker, when a person has tagged it.
+					tag && 'border-b-2 border-(--tag) bg-size-[100%_100%]',
 					suggested && 'border-b-2 border-dashed border-(--tag)',
 					isInHand && 'bg-(--tag)/25',
 					placed && 'cursor-pointer',

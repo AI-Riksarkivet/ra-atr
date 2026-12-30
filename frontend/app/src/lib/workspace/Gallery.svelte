@@ -45,6 +45,7 @@
 	import SimilarWords from './SimilarWords.svelte';
 	import SortMenu from './SortMenu.svelte';
 	import TurnBack from './TurnBack.svelte';
+	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 
 	let { volume }: { volume: Volume } = $props();
 
@@ -541,66 +542,69 @@
 			{#if gallery.tagsOpen}<GalleryTags id={tagsId} {volume} picked={chosen} />{/if}
 
 			<!-- The room for a scroll bar is kept: the pictures would grow without one, and it would come and go. -->
-			<div
-				class="min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]"
-				bind:clientWidth={width}
-				bind:clientHeight={height}
-			>
-				{#if pages.length === 0}
-					<Empty.Root class={wanted ? 'pt-16 pb-2' : 'h-full'}>
-						<Empty.Header>
-							<Empty.Title>{t('gallery.none')}</Empty.Title>
-						</Empty.Header>
-						{#if !wanted}{@render showAll()}{/if}
-					</Empty.Root>
-				{:else if width > 0}
-					<!-- The page that a person comes back from is brought into view as its tile is made: by then, the others must
+			<div class="relative flex min-h-0 flex-1 flex-col">
+				<DriftingInk class="text-ink/35" />
+				<div
+					class="relative min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]"
+					bind:clientWidth={width}
+					bind:clientHeight={height}
+				>
+					{#if pages.length === 0}
+						<Empty.Root class={wanted ? 'pt-16 pb-2' : 'h-full'}>
+							<Empty.Header>
+								<Empty.Title>{t('gallery.none')}</Empty.Title>
+							</Empty.Header>
+							{#if !wanted}{@render showAll()}{/if}
+						</Empty.Root>
+					{:else if width > 0}
+						<!-- The page that a person comes back from is brought into view as its tile is made: by then, the others must
 				have their size. All rows are equally high: one whose tiles are not made yet has the height that it will have. -->
-					<ul
-						class={['grid gap-3 p-3', chosen.length > 0 && 'pb-16']}
-						style:grid-template-columns="repeat({layout.columns}, minmax(0, 1fr))"
-						style:grid-auto-rows="{layout.height}px"
-						style:max-width="{layout.width}px"
-						style:--rows={layout.rows.map((high) => `${high}px`).join(' ')}
-						aria-label={t('strip.label')}
-						bind:this={list}
-						{onfocusin}
-						{@attach comeBack}
-					>
-						{#each cells as cell, i (cell[0].page.id)}
-							<li
-								class={[
-									'group/scan @container/scan relative isolate grid scroll-my-3 grid-rows-(--rows) [content-visibility:auto]',
-									cell.length > 1 && 'grid-cols-2',
-								]}
-								data-scan={cell[0].page.id}
-								{@attach near.row}
-							>
-								{#if near.has(cell[0].page.id) || Math.abs(i - start) < AT_FIRST}
-									<ScanTile
-										facts={cell}
-										name={scanName(cell[0].page, volume)}
-										high={near.isHere(cell[0].page.id) ? layout.picture.height : 0}
-										{finds}
-										sortedBy={gallery.sort.by}
-										query={wanted}
-										{last}
-										{tabStop}
-										picked={gallery.picked}
-										picking={chosen.length > 0}
-										onpick={pick}
-										onarrange={() => (arranging = [cell[0].page])}
-									/>
-								{/if}
-							</li>
-						{/each}
-					</ul>
-				{/if}
-				<SimilarWords
-					bind:query={gallery.query}
-					{finds}
-					children={pages.length === 0 && wanted ? showAll : undefined}
-				/>
+						<ul
+							class={['grid gap-3 p-3', chosen.length > 0 && 'pb-16']}
+							style:grid-template-columns="repeat({layout.columns}, minmax(0, 1fr))"
+							style:grid-auto-rows="{layout.height}px"
+							style:max-width="{layout.width}px"
+							style:--rows={layout.rows.map((high) => `${high}px`).join(' ')}
+							aria-label={t('strip.label')}
+							bind:this={list}
+							{onfocusin}
+							{@attach comeBack}
+						>
+							{#each cells as cell, i (cell[0].page.id)}
+								<li
+									class={[
+										'group/scan @container/scan relative isolate grid scroll-my-3 grid-rows-(--rows) [content-visibility:auto]',
+										cell.length > 1 && 'grid-cols-2',
+									]}
+									data-scan={cell[0].page.id}
+									{@attach near.row}
+								>
+									{#if near.has(cell[0].page.id) || Math.abs(i - start) < AT_FIRST}
+										<ScanTile
+											facts={cell}
+											name={scanName(cell[0].page, volume)}
+											high={near.isHere(cell[0].page.id) ? layout.picture.height : 0}
+											{finds}
+											sortedBy={gallery.sort.by}
+											query={wanted}
+											{last}
+											{tabStop}
+											picked={gallery.picked}
+											picking={chosen.length > 0}
+											onpick={pick}
+											onarrange={() => (arranging = [cell[0].page])}
+										/>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					{/if}
+					<SimilarWords
+						bind:query={gallery.query}
+						{finds}
+						children={pages.length === 0 && wanted ? showAll : undefined}
+					/>
+				</div>
 			</div>
 			{#if chosen.length > 0}
 				<!-- It lies over the pages: in the bar above it would move them all. -->

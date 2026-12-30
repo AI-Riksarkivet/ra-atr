@@ -1,6 +1,5 @@
 <script lang="ts">
-	// The lion with its letter, folded of paper. What moves has a name (`start.css`), and the folds of its mane and the
-	// lines on its letter have a number, for they come one after the other.
+	// The lion with its letter, folded of paper. What moves has a name (`start.css`).
 	import type { ClassValue } from 'svelte/elements';
 
 	let { class: className }: { class?: ClassValue } = $props();
@@ -188,7 +187,7 @@
 			stroke="#0b0a09"
 			stroke-width="10"
 			d="M212 276L356 280L398 356L386 440L316 480L200 480L176 392L178 330Z"
-		/><path fill="none" stroke="#0b0a09" stroke-width="5" d="M282 292L280 480" /><g class="lion-arm"
+		/><path fill="none" stroke="#0b0a09" stroke-width="5" d="M282 292L280 480" /><g
 			><path
 				fill="url(#lion-9)"
 				stroke="#f2b45b"
@@ -260,7 +259,7 @@
 			stroke="#0b0a09"
 			stroke-width="10"
 			d="M178 482L172 440L206 412L250 430L272 482Z"
-		/><g class="lion-letter"
+		/><g
 			><path
 				fill="url(#lion-19)"
 				stroke="#ffffff"
@@ -282,15 +281,9 @@
 				stroke="#2a72bd"
 				stroke-width="7"
 				transform="translate(3 24)"
-				><path style="--n:0" pathLength="1" d="M214 336q8-11 15-2t15-2 15-3 11-3" /><path
-					style="--n:1"
-					pathLength="1"
-					d="M196 364q8-11 15-2t15-2"
-				/><path style="--n:2" pathLength="1" d="M242 356q8-11 15-2t15-2 11-3" /><path
-					style="--n:3"
-					pathLength="1"
-					d="M201 391q8-11 15-2t15-2 15-3"
-				/></g
+				><path d="M214 336q8-11 15-2t15-2 15-3 11-3" /><path d="M196 364q8-11 15-2t15-2" /><path
+					d="M242 356q8-11 15-2t15-2 11-3"
+				/><path d="M201 391q8-11 15-2t15-2 15-3" /></g
 			><path
 				fill="url(#lion-21)"
 				stroke="#49a6f4"
@@ -323,135 +316,114 @@
 				d="M150 364L182 352L203 368L197 394L165 404L142 390Z"
 			/></g
 		><g class="lion-head"
-			><g class="lion-mane"
+			><g
 				><path
-					style="--n:0"
 					fill="url(#lion-25)"
 					stroke="#e98a3a"
 					stroke-width="1"
 					d="M196 60L244 12L236 92Z"
 				/><path
-					style="--n:1"
 					fill="url(#lion-26)"
 					stroke="#c96420"
 					stroke-width="1"
 					d="M244 12L276 50L322 90L236 92Z"
 				/><path
-					style="--n:2"
 					fill="url(#lion-27)"
 					stroke="#f09a4c"
 					stroke-width="1"
 					d="M276 50L338 10L322 90Z"
 				/><path
-					style="--n:3"
 					fill="url(#lion-28)"
 					stroke="#f09a4c"
 					stroke-width="1"
 					d="M338 10L356 58L372 114L322 90Z"
 				/><path
-					style="--n:4"
 					fill="url(#lion-29)"
 					stroke="#b95a1c"
 					stroke-width="1"
 					d="M356 58L456 92L372 114Z"
 				/><path
-					style="--n:5"
 					fill="url(#lion-30)"
 					stroke="#df7c2e"
 					stroke-width="1"
 					d="M456 92L424 130L394 176L372 114Z"
 				/><path
-					style="--n:6"
 					fill="url(#lion-31)"
 					stroke="#df7c2e"
 					stroke-width="1"
 					d="M424 130L478 168L394 176Z"
 				/><path
-					style="--n:7"
 					fill="url(#lion-32)"
 					stroke="#cf6a22"
 					stroke-width="1"
 					d="M478 168L434 200L394 176Z"
 				/><path
-					style="--n:8"
 					fill="url(#lion-33)"
 					stroke="#e98a3a"
 					stroke-width="1"
 					d="M434 200L452 262L350 232L394 176Z"
 				/><path
-					style="--n:9"
 					fill="url(#lion-34)"
 					stroke="#e98a3a"
 					stroke-width="1"
 					d="M452 262L386 262L350 232Z"
 				/><path
-					style="--n:10"
 					fill="url(#lion-35)"
 					stroke="#c96420"
 					stroke-width="1"
 					d="M386 262L346 302L282 268L350 232Z"
 				/><path
-					style="--n:11"
 					fill="url(#lion-36)"
 					stroke="#f09a4c"
 					stroke-width="1"
 					d="M346 302L292 282L282 268Z"
 				/><path
-					style="--n:12"
 					fill="url(#lion-37)"
 					stroke="#f09a4c"
 					stroke-width="1"
 					d="M292 282L236 306L282 268Z"
 				/><path
-					style="--n:13"
 					fill="url(#lion-38)"
 					stroke="#b95a1c"
 					stroke-width="1"
 					d="M236 306L204 276L212 236L282 268Z"
 				/><path
-					style="--n:14"
 					fill="url(#lion-39)"
 					stroke="#df7c2e"
 					stroke-width="1"
 					d="M204 276L130 280L212 236Z"
 				/><path
-					style="--n:15"
 					fill="url(#lion-40)"
 					stroke="#df7c2e"
 					stroke-width="1"
 					d="M130 280L130 218L160 182L212 236Z"
 				/><path
-					style="--n:16"
 					fill="url(#lion-41)"
 					stroke="#cf6a22"
 					stroke-width="1"
 					d="M130 218L70 190L160 182Z"
 				/><path
-					style="--n:17"
 					fill="url(#lion-42)"
 					stroke="#e98a3a"
 					stroke-width="1"
 					d="M70 190L118 138L160 182Z"
 				/><path
-					style="--n:18"
 					fill="url(#lion-43)"
 					stroke="#e98a3a"
 					stroke-width="1"
 					d="M118 138L92 72L182 116L160 182Z"
 				/><path
-					style="--n:19"
 					fill="url(#lion-44)"
 					stroke="#c96420"
 					stroke-width="1"
 					d="M92 72L160 72L182 116Z"
 				/><path
-					style="--n:20"
 					fill="url(#lion-45)"
 					stroke="#f09a4c"
 					stroke-width="1"
 					d="M160 72L196 60L236 92L182 116Z"
 				/></g
-			><g class="lion-edge"
+			><g
 				><path
 					fill="none"
 					stroke="#0b0a09"

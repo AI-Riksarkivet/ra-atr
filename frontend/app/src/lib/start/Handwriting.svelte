@@ -1,22 +1,17 @@
 <script lang="ts">
-	// Old paper, and on it two lines of the letter that comes with the app, large and faint, behind the question that the
-	// start page begins with. They are outlines, so that they are sharp at any size, and fade towards the middle, where
-	// something is written over them, and towards their end below, where the paper ends too.
-	import ink from './handwriting.svg';
-
-	let { isNew }: { /** It is written, and not there already. */ isNew: boolean } = $props();
+	// Old paper, and on it a letter, large and faint, that drifts by behind the question that the start page begins with.
+	// The same paper lies over it behind the question and what stands under it, and the page itself below, where it ends.
+	// That place is counted from the top: the field below grows when pages are chosen in it.
+	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 </script>
 
+<div aria-hidden="true" class="absolute inset-0 bg-(image:--paper)"></div>
+<DriftingInk class="text-ink" />
 <div
 	aria-hidden="true"
-	class="absolute inset-0 bg-(image:--paper) mask-[linear-gradient(black_60%,transparent)]"
+	class="absolute inset-0 bg-(image:--paper) mask-[radial-gradient(ellipse_42rem_20rem_at_50%_14rem,black_38%,rgb(0_0_0/0.7)_64%,transparent)]"
 ></div>
 <div
 	aria-hidden="true"
-	class={[
-		'bg-ink absolute inset-0 [mask-composite:intersect] [mask-position:46%_50%,center,center] [mask-size:cover,auto,auto] [mask-repeat:no-repeat]',
-		isNew && 'motion-safe:animate-written',
-	]}
-	style:mask-image="url({ink}), radial-gradient(ellipse 42rem 20rem, transparent 38%, rgb(0 0 0 /
-	0.3) 64%, black), linear-gradient(black 78%, transparent)"
+	class="from-background absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t to-transparent"
 ></div>
