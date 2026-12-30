@@ -76,6 +76,19 @@ describe('pages made ready for the search by meaning', () => {
 		expect(model.asked).toEqual(['passage: three']);
 	});
 
+	it('are searched again once they are there, also those of an earlier visit', async () => {
+		await (await opened()).makeReady([pageOf('a', 'one')]);
+		const meaning = await opened();
+		const page = pageOf('a', 'one');
+		// The question was there before the pages were.
+		expect(await meaning.ask('horse')).toBeNull();
+		await meaning.makeReady([page]);
+		expect(meaning.rounds).toBe(1);
+		// And that search changes nothing, so that it is the last.
+		await meaning.makeReady([page]);
+		expect(meaning.rounds).toBe(1);
+	});
+
 	it('wait where the person stops it, and go on from there', async () => {
 		const meaning = await opened();
 		const pages = [pageOf('a', 'one'), pageOf('b', 'two'), pageOf('c', 'three')];

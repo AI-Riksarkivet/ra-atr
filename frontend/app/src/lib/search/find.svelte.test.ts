@@ -122,3 +122,31 @@ describe('the search by words and by meaning', () => {
 		expect(meaning.failure).toBe('broken');
 	});
 });
+
+it('what was searched for, and where, is there again after the page is loaded again', async () => {
+	const store = new Map<string, string>();
+	vi.stubGlobal('sessionStorage', {
+		getItem: (name: string) => store.get(name) ?? null,
+		setItem: (name: string, value: string) => store.set(name, value),
+	});
+	find.query = 'zink';
+	// One of them has not come yet: it is kept too.
+	find.volumes = ['small', 'later'];
+	find.years = { from: 1874, to: null };
+	find.only = { ...EVERYTHING, states: ['unsure'], tags: ['person'] };
+	find.keep();
+	const { query, years, only } = find;
+	vi.resetModules();
+	const again = (await import('./find.svelte.ts')).find;
+	expect([again.query, again.years, again.only]).toEqual([query, years, only]);
+	expect(again.volumes).toEqual(['small']);
+	again.keep();
+	expect(JSON.parse(store.get('ra-atr-search')!).volumes).toEqual(['small', 'later']);
+
+	store.set('ra-atr-search', '{"query":3,"only":{"states":["moon"]},"years":"x"}');
+	vi.resetModules();
+	const odd = (await import('./find.svelte.ts')).find;
+	expect([odd.query, odd.asked]).toEqual(['', 0]);
+	vi.unstubAllGlobals();
+	find.years = { from: null, to: null };
+});

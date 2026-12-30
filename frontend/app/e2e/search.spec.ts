@@ -198,7 +198,7 @@ test('a page is found by what it is about, once that is asked for, and also on t
 	await page.reload();
 	await expect(theSwitch(page)).toBeChecked();
 	await expect(byMeaning(page)).toHaveAttribute('aria-description', /\d pages are ready/);
-	await field(page).fill('blacksmith');
+	await expect(field(page)).toHaveValue('blacksmith');
 	await expect(found(page)).toHaveCount(1);
 	await field(page).fill('"blacksmith"');
 	await expect(amount(page)).toHaveText(/^Nothing in your volumes fits/);
@@ -258,4 +258,13 @@ test('only lines that the model was unsure enough of are searched', async ({ pag
 	for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
 	await expect(page.getByText('under 80 %')).toBeVisible();
 	await expect(found(page)).not.toHaveCount(0);
+});
+
+test('a search and its filter are there after the page is loaded again', async ({ page }) => {
+	await page.goto('/search');
+	await field(page).fill('zink');
+	await expect(amount(page)).toHaveText(/^2 pages/);
+	await page.reload();
+	await expect(field(page)).toHaveValue('zink');
+	await expect(amount(page)).toHaveText(/^2 pages/);
 });

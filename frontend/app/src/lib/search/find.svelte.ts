@@ -14,11 +14,12 @@ import {
 } from '@ra-atr/document';
 import { amountOf } from '#lib/amounts.ts';
 import { t } from '#lib/i18n.svelte.ts';
+import { keep, recallJson, thisVisit, wordsFrom } from '#lib/kept.ts';
 import { library, titleOf, type Volume } from '#lib/library/library.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import type { Row } from '../../worker-meaning.ts';
 import { aboutIt, merged, type Alike } from './by-meaning.ts';
-import { isOpen, OPEN, type Range } from '#lib/ui/range-filter/range.ts';
+import { isOpen, OPEN, rangeFrom, type Range } from '#lib/ui/range-filter/range.ts';
 import { askedFor } from '#lib/workspace/text-filter.ts';
 import { meaning } from './meaning.svelte.ts';
 import {
@@ -64,6 +65,8 @@ export interface Found {
 
 /** With one of these a person says just what they want: only that spelling, one of several, similar words too. */
 const EXACT = /["“”„«»|~]/;
+/** Where the search is kept, for when the page is loaded again. */
+const KEY = 'ra-atr-search';
 /** So many lines of a page are shown. */
 const LINES = 3;
 /** So many words are looked for on the page that is opened. */
@@ -169,6 +172,29 @@ class Find {
 	/** It takes long. */
 	isLong = $state(false);
 	#last = 0;
+
+	constructor() {
+		const { query, volumes, years, only } = Object(recallJson(KEY, thisVisit));
+		if (typeof query === 'string') this.query = query;
+		this.#volumes = wordsFrom(volumes);
+		this.years = rangeFrom(years);
+		const { kinds, states, certainty, length, tags } = Object(only);
+		this.only = {
+			kinds: wordsFrom(kinds),
+			states: SOUGHT.filter((state) => wordsFrom(states).includes(state)),
+			certainty: rangeFrom(certainty),
+			length: rangeFrom(length),
+			tags: wordsFrom(tags),
+		};
+	}
+
+	/** What is searched for, and where, is there again when the page is loaded again. */
+	keep(): void {
+		const { query, years, only } = this;
+		// Also those that are not here yet: the volumes come after the page.
+		const kept = { query, volumes: this.#volumes, years, only };
+		keep(KEY, JSON.stringify(kept), thisVisit);
+	}
 
 	/** The volumes that alone are searched, by their ids; none is named: all of them, also once those have been closed. */
 	get volumes(): readonly string[] {

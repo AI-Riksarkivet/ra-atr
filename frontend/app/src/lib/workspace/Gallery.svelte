@@ -10,7 +10,6 @@
 	import { StateStrip } from '@ui-kit/core/state-strip';
 	import { Download, ScanText, Square, Tag } from '@lucide/svelte';
 	import { amountOf, partOf } from '#lib/amounts.ts';
-	import type { Outcome } from '#lib/engine/outcome.svelte.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { GALLERY_KEYS, isCovered, keyIn, takesKeys } from '#lib/keys.ts';
@@ -32,7 +31,7 @@
 	import GalleryTags from './GalleryTags.svelte';
 	import { choicesFor, layoutOf, nextTo } from './gallery-layout.ts';
 	import { inOrder, PAGE_ORDERS } from './gallery-sort.ts';
-	import { galleryOf } from './gallery-state.svelte.ts';
+	import { galleryOf, RESULTS } from './gallery-state.svelte.ts';
 	import { look } from './look.svelte.ts';
 	import { NOTE, PageFacts } from './page-facts.svelte.ts';
 	import { TONES } from './PageMark.svelte';
@@ -48,11 +47,10 @@
 
 	let { volume }: { volume: Volume } = $props();
 
-	const RESULTS: readonly Outcome[] = ['unread', 'cover', 'read', 'checked', 'partly', 'failed'];
-
 	const filterId = $props.id();
 	const tagsId = `${filterId}-tags`;
 	const gallery = $derived(galleryOf(volume));
+	$effect(() => gallery.keep(volume));
 	let exporting = $state(false);
 	/** The page whose scan is being cut or cropped, over the gallery. */
 	let arranging = $state.raw<ImageDocument | null>(null);

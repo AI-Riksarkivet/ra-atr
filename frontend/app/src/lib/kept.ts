@@ -5,6 +5,8 @@
 type Where = () => Storage;
 
 const always: Where = () => localStorage;
+/** Until the window is closed: it is there after the page was loaded again. */
+export const thisVisit: Where = () => sessionStorage;
 
 export function recall(name: string, where = always): string | null {
 	try {
@@ -22,6 +24,10 @@ export function recallJson(name: string, where = always): unknown {
 		return null;
 	}
 }
+
+/** The words of a list that was kept as JSON; none where it is no list. */
+export const wordsFrom = (kept: unknown): string[] =>
+	Array.isArray(kept) ? kept.filter((one) => typeof one === 'string') : [];
 
 /** Without a value, what was kept by that name is forgotten. */
 export function keep(name: string, value: string | undefined, where = always): void {

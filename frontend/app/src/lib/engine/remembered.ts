@@ -1,6 +1,6 @@
 /** The choice of an engine, as this browser remembers it between visits. */
 import { apiRoot, titleOf, type OwnPrompt } from '@ra-atr/reading';
-import { keep, recall, recallJson } from '#lib/kept.ts';
+import { keep, recall, recallJson, thisVisit } from '#lib/kept.ts';
 import { DEFAULT_GPU_SERVER } from '#lib/model-config.ts';
 import { browserEngine, type EngineId } from './engines.ts';
 
@@ -23,8 +23,6 @@ const PROMPTS = 'ra-atr-prompts';
 const CLAUDE_KEY = 'ra-atr-claude-key';
 
 const SERVERS: readonly EngineId[] = ['server', 'endpoint', 'model-server'];
-
-const thisVisit = () => sessionStorage;
 
 /** A key with the address of the server that it is for: other windows of the app share the address, and not the key. */
 type KeptKey = Pick<Connection, 'address' | 'key'>;

@@ -204,7 +204,7 @@ Nothing of it leaves the browser.
 | Cache Storage | The line models, and the networks that look at scans |
 | Origin private file system | The page readers' weights |
 | Local storage | The person's choices and what was measured here (`kept.ts`; the names begin with `ra-atr-`), the log, and for a moment the line that was just corrected |
-| Session storage | The key of a connected server with its address |
+| Session storage | The key of a connected server with its address, and what was searched for, filtered and sorted last, in the gallery and on the search page. It is there after the page is loaded again, also where the browser did so itself to a tab that was left for long, and goes with the window |
 
 The desktop app on Linux keeps all models in a folder instead (`model-store.ts`, `src-tauri/src/models.rs`), as the web view
 there allows them 1 GB together.

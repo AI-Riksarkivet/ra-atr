@@ -125,3 +125,26 @@ test('what can be done with the selected pages lies over them, and moves none', 
 	await tools.getByRole('button', { name: 'Clear' }).click();
 	await expect(tools).toHaveCount(0);
 });
+
+test('the order and the search of a gallery are there after the page is loaded again', async ({
+	page,
+}) => {
+	await page.goto('/viewer?volume=examples');
+	await page.getByRole('button', { name: 'Sort', exact: true }).click();
+	await page.getByRole('menuitemradio', { name: 'Unsure lines' }).click();
+	await page.keyboard.press('Escape');
+	await page.getByRole('searchbox', { name: 'Page number or word' }).fill('zink');
+	await expect(page.getByRole('article')).toHaveCount(2);
+	await page.reload();
+	await expect(page.getByRole('button', { name: 'Sort Unsure lines' })).toBeVisible();
+	await expect(page.getByRole('searchbox', { name: 'Page number or word' })).toHaveValue('zink');
+	await expect(page.getByRole('article')).toHaveCount(2);
+});
+
+test('the pages of a volume are counted as in the pager where one is asked for that is not there', async ({
+	page,
+}) => {
+	await page.goto('/viewer?volume=examples&page=99');
+	await expect(page.getByText('There is no page 99')).toBeVisible();
+	await expect(page.getByText('The volume has 6 pages.')).toBeVisible();
+});

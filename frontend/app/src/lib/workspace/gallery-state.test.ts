@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import type { Volume } from '#lib/library/library.svelte.ts';
 import { galleryOf } from './gallery-state.svelte.ts';
 
@@ -57,4 +57,51 @@ it('a volume’s gallery is as it was left, until all is shown again; one that i
 	gallery.showAll();
 	for (const what of ['show', 'query', 'kinds', 'ranges'] as const)
 		expect(gallery[what], what).toEqual(fresh[what]);
+});
+
+it('how the pages were filtered and sorted is there again after the page is loaded again, once', async () => {
+	const store = new Map<string, string>();
+	vi.stubGlobal('sessionStorage', {
+		getItem: (name: string) => store.get(name) ?? null,
+		setItem: (name: string, value: string) => store.set(name, value),
+	});
+	const loaded = async () => {
+		vi.resetModules();
+		return import('./gallery-state.svelte.ts');
+	};
+	const before = (await loaded()).galleryOf(volume());
+	before.query = 'zink';
+	before.show = ['read', 'failed'];
+	before.ranges = { ...before.ranges, unsure: { from: 2, to: null } };
+	before.kinds = ['marginalia'];
+	before.tags = ['person'];
+	before.sort = { by: 'unsure', down: true };
+	before.keep(volume());
+
+	const after = await loaded();
+	expect(after.galleryOf({ ...volume(), id: 'R2' }).query).toBe('');
+	const { query, show, ranges, kinds, tags, sort } = after.galleryOf(volume());
+	expect({ query, show, ranges, kinds, tags, sort }).toEqual({
+		query: 'zink',
+		show: ['read', 'failed'],
+		ranges: before.ranges,
+		kinds: ['marginalia'],
+		tags: ['person'],
+		sort: { by: 'unsure', down: true },
+	});
+	// It was closed and opened again: that is another volume.
+	expect(after.galleryOf(volume()).query).toBe('');
+
+	store.set(
+		'ra-atr-gallery',
+		'{"id":"R1","sort":{"by":"moon"},"ranges":3,"show":["no"],"tags":"x"}',
+	);
+	const odd = (await loaded()).galleryOf(volume());
+	expect([odd.sort.by, odd.show, odd.tags, odd.ranges.length]).toEqual([
+		'number',
+		[],
+		[],
+		{ from: null, to: null },
+	]);
+	vi.unstubAllGlobals();
 });

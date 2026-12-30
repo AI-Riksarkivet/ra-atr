@@ -1,9 +1,10 @@
 /** How a person left a volume's gallery, so that they find it the same when they come back from a page. */
 import type { Outcome } from '#lib/engine/outcome.svelte.ts';
+import { keep, recallJson, thisVisit, wordsFrom } from '#lib/kept.ts';
 import type { Volume } from '#lib/library/library.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
-import { OPEN, type Range } from '#lib/ui/range-filter/range.ts';
-import { BY_NUMBER } from './gallery-sort.ts';
+import { OPEN, rangeFrom, type Range } from '#lib/ui/range-filter/range.ts';
+import { BY_NUMBER, PAGE_ORDERS } from './gallery-sort.ts';
 import type { Measures } from './TextRanges.svelte';
 
 /** Pages of any certainty and length, with any number of unsure lines and regions. */
@@ -13,6 +14,19 @@ const ANY: Required<Measures<Range>> = {
 	length: OPEN,
 	regions: OPEN,
 };
+
+/** What the pages can be sorted out by: what their reading has come to. */
+export const RESULTS: readonly Outcome[] = [
+	'unread',
+	'cover',
+	'read',
+	'checked',
+	'partly',
+	'failed',
+];
+
+/** Where the gallery that was looked at last is kept, for when the page is loaded again. */
+const KEY = 'ra-atr-gallery';
 
 export class GalleryState {
 	/** The pages shown, by what their reading has come to; all of them when none is named. */
@@ -38,6 +52,31 @@ export class GalleryState {
 	readonly #whole = new Set<string>();
 	/** The last one picked, from which Shift picks a row of them. */
 	from: string | null = null;
+
+	/** `kept`: what `keep` has kept of the gallery before the page was loaded again. */
+	constructor(kept?: unknown) {
+		if (!kept) return;
+		const { query, show, ranges, kinds, tags, sort } = Object(kept);
+		if (typeof query === 'string') this.query = query;
+		this.show = RESULTS.filter((result) => wordsFrom(show).includes(result));
+		const { certainty, unsure, length, regions } = Object(ranges);
+		this.ranges = {
+			certainty: rangeFrom(certainty),
+			unsure: rangeFrom(unsure),
+			length: rangeFrom(length),
+			regions: rangeFrom(regions),
+		};
+		this.kinds = wordsFrom(kinds);
+		this.tags = wordsFrom(tags);
+		const by = PAGE_ORDERS.find((order) => order === Object(sort).by);
+		if (by) this.sort = { by, down: Object(sort).down === true };
+	}
+
+	/** How the pages are searched, filtered and sorted is there again when the page is loaded again. */
+	keep({ id }: Pick<Volume, 'id'>): void {
+		const { query, show, ranges, kinds, tags, sort } = this;
+		keep(KEY, JSON.stringify({ id, query, show, ranges, kinds, tags, sort }), thisVisit);
+	}
 
 	/** Pages picked to be read or exported together, by their ids. It is another set after each change. */
 	get picked(): ReadonlySet<string> {
@@ -87,11 +126,16 @@ export class GalleryState {
 
 /** A volume that is opened again has another one. */
 const galleries = new WeakMap<Volume, GalleryState>();
+/** The gallery that was looked at when the page was loaded again; empty once it is back, and unset until it is looked for. */
+let left: { id?: unknown } | undefined;
 
 export function galleryOf(volume: Volume): GalleryState {
 	const known = galleries.get(volume);
 	if (known) return known;
-	const fresh = new GalleryState();
+	left ??= Object(recallJson(KEY, thisVisit)) as { id?: unknown };
+	const isBack = left.id === volume.id;
+	const fresh = new GalleryState(isBack ? left : undefined);
+	if (isBack) left = {};
 	galleries.set(volume, fresh);
 	return fresh;
 }

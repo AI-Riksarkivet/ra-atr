@@ -44,6 +44,8 @@ class Meaning {
 	rounds = $state(0);
 
 	#ready = new WeakMap<ImageDocument, Ready>();
+	/** More is ready than when it was searched last, made now or on an earlier visit. */
+	#hasMore = false;
 	#pages: readonly ImageDocument[] = [];
 	#asked: { query: string; row: Row } | null = null;
 
@@ -89,12 +91,17 @@ class Meaning {
 			this.isBusy = false;
 			this.fetched = null;
 		}
-		if (took.length === 0) return;
-		note('info', 'search.meaning', 'Pages were made ready for the search by meaning', {
-			facts: { pages: took.length },
-			took: performance.now() - since,
-		});
+		if (took.length > 0) this.#noteWork(took.length, performance.now() - since);
+		if (!this.#hasMore) return;
+		this.#hasMore = false;
 		this.rounds++;
+	}
+
+	#noteWork(pages: number, took: number): void {
+		note('info', 'search.meaning', 'Pages were made ready for the search by meaning', {
+			facts: { pages },
+			took,
+		});
 	}
 
 	/** False once there is nothing more to do. */
@@ -155,6 +162,7 @@ class Meaning {
 				all.map(({ text, row }) => ({ text, row })),
 			);
 		this.#ready.set(page, { changes, passages: all.map(({ lines, row }) => ({ lines, row })) });
+		this.#hasMore = true;
 		return true;
 	}
 

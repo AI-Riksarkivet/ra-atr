@@ -72,6 +72,7 @@
 		// What is to stand there instead is typed first.
 		if (untrack(() => !replace.isOpen || find.query.trim() === '')) field?.focus();
 	});
+	$effect(() => find.keep());
 	$effect(() => {
 		// Asked again when a volume comes or goes, too.
 		const wait = find.query.trim() === '' || library.volumes.length === 0 ? 0 : PAUSE;

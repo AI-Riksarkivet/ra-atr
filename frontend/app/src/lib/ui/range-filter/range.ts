@@ -15,6 +15,13 @@ export interface Range {
 
 export const OPEN: Range = { from: null, to: null };
 
+/** A range that was kept as JSON; the open one where it is none. */
+export function rangeFrom(kept: unknown): Range {
+	const { from, to } = Object(kept);
+	const limit = (value: unknown): number | null => (typeof value === 'number' ? value : null);
+	return { from: limit(from), to: limit(to) };
+}
+
 export const isOpen = ({ from, to }: Range): boolean => from === null && to === null;
 
 /** Whether the range holds a value. One that is not known (null) is in the open range alone. */
