@@ -18,7 +18,7 @@
 <PageTitle of={[t('volumes.title')]} />
 
 <div class="relative flex min-h-0 w-full min-w-0 flex-1 flex-col">
-	<DriftingInk class="text-ink/35" />
+	<DriftingInk />
 	<div class="relative flex w-full min-w-0 flex-1 flex-col overflow-y-auto" data-volumes>
 		<!-- What this browser keeps is read in a moment; until then nobody knows whether there is a volume. -->
 		{#if library.restored && volumes.length > 0}

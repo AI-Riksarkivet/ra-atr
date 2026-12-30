@@ -562,7 +562,7 @@
 
 			<!-- The room for a scroll bar is kept: the pictures would grow without one, and it would come and go. -->
 			<div class="relative flex min-h-0 flex-1 flex-col">
-				<DriftingInk class="text-ink/35" />
+				<DriftingInk />
 				<div
 					class="relative min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]"
 					bind:clientWidth={width}

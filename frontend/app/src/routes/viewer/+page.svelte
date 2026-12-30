@@ -87,7 +87,7 @@
 	</div>
 {:else}
 	<div class="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
-		<DriftingInk class="text-ink/35" />
+		<DriftingInk />
 		<Empty.Root class={[PLATE, 'my-auto']}>
 			<Empty.Header>
 				<Empty.Title>{t('volume.notHere')}</Empty.Title>

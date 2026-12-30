@@ -383,7 +383,7 @@
 
 {#snippet picture()}
 	<div class="border-border relative h-full overflow-hidden md:rounded-lg md:border" data-stage>
-		<DriftingInk class="text-ink/35" />
+		<DriftingInk />
 		<!-- It is made anew to measure, or to stop measuring, how fast it draws. -->
 		{#key look.measured}
 			<PageStage

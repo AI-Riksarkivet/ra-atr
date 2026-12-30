@@ -193,7 +193,7 @@
 					</div>
 				{:else}
 					<div class="relative flex min-w-0 flex-1 overflow-hidden">
-						<DriftingInk class="text-ink/35" />
+						<DriftingInk />
 						<Empty.Root class={[PLATE, 'mt-12']}>
 							<Empty.Header>
 								{#if said}<Empty.Title aria-hidden="true">{said}</Empty.Title>{/if}

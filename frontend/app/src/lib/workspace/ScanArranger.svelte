@@ -245,7 +245,7 @@
 		<div
 			class="border-border relative min-h-0 min-w-0 flex-1 overflow-hidden md:rounded-lg md:border"
 		>
-			<DriftingInk class="text-ink/35" />
+			<DriftingInk />
 			<ScanStage
 				bind:this={stage}
 				{picture}

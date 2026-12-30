@@ -90,7 +90,7 @@
 		{/if}
 	</header>
 	<div class="border-border relative min-h-0 flex-1 overflow-hidden rounded-lg border">
-		<DriftingInk class="text-ink/35" />
+		<DriftingInk />
 		<PageStage
 			bind:this={stage}
 			{page}

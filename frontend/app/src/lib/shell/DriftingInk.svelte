@@ -16,7 +16,11 @@
 	import type { ClassValue } from 'svelte/elements';
 	import spread from './spread.webp';
 
-	let { class: className }: { /** Its colour, too: `text-…`. */ class?: ClassValue } = $props();
+	/** Faint, for something is read in front of it. */
+	const FAINT = 'text-ink/26';
+
+	let { class: className = FAINT }: { /** Its colour, too: `text-…`. */ class?: ClassValue } =
+		$props();
 
 	/** The picture's size. Its last lines go on in its first ones. */
 	const [WIDE, HIGH] = [1500, 948];

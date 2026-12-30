@@ -6,7 +6,7 @@
 </script>
 
 <div aria-hidden="true" class="absolute inset-0 bg-(image:--paper)"></div>
-<DriftingInk class="text-ink" />
+<DriftingInk class="text-ink/75" />
 <div
 	aria-hidden="true"
 	class="absolute inset-0 bg-(image:--paper) mask-[radial-gradient(ellipse_42rem_20rem_at_50%_14rem,black_38%,rgb(0_0_0/0.7)_64%,transparent)]"
