@@ -2005,6 +2005,10 @@ the rules you work under: ask whoever answers for data protection where you are.
 <td><code>ra_atr.outcome</code>: <code>replaced</code>, <code>incomplete</code> (some lines were changed meanwhile) or <code>nothing</code>. <code>ra_atr.place_count</code>, <code>ra_atr.page_count</code>. The words are not sent</td>
 </tr>
 <tr>
+<td><code>prepare search by meaning</code></td>
+<td><code>ra_atr.page_count</code>: how many pages were made ready for it, never what is on them</td>
+</tr>
+<tr>
 <td><code>save volume</code>, <code>export pages</code></td>
 <td><code>ra_atr.outcome</code>, <code>ra_atr.page_count</code>, <code>ra_atr.missing_page_count</code>, <code>ra_atr.export.format</code>. <code>ra_atr.volume.kind</code>: <code>files</code>, <code>archive</code> or <code>examples</code></td>
 </tr>
@@ -2075,6 +2079,11 @@ graphics that are built into the processor, <code>processor</code> or <code>serv
 <td><code>ra_atr.page.tags</code></td>
 <td>warning</td>
 <td>The model that suggests tags could not be fetched or run, or went on without the graphics card</td>
+</tr>
+<tr>
+<td><code>ra_atr.search.meaning</code></td>
+<td>warning</td>
+<td>The model of the search by meaning could not be fetched or run</td>
 </tr>
 <tr>
 <td><code>ra_atr.archive.open</code>, <code>ra_atr.files.open</code></td>
