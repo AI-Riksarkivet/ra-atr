@@ -26,6 +26,7 @@ import {
 	type Used,
 	type Words,
 } from '@ra-atr/reading';
+import { windowStays } from '#lib/closing.ts';
 import { getLocale, t } from '#lib/i18n.svelte.ts';
 import { findGpuServer, LOCAL_GPU_SERVERS, useGpuServer } from '#lib/gpu-client.ts';
 import { library } from '#lib/library/library.svelte.ts';
@@ -346,6 +347,8 @@ class Engine {
 			});
 			return null;
 		} catch (error) {
+			// A worker that starts while the person leaves is cut off, which is no fault of the model.
+			await windowStays();
 			return round === this.round ? { failure: failureOf(error as Error), error } : null;
 		} finally {
 			steps();
