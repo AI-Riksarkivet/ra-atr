@@ -1108,6 +1108,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#open-it-the-first-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Open it the first time
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#take-it-away-again" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1697,6 +1708,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#open-it-the-first-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Open it the first time
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#take-it-away-again" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1886,9 +1908,8 @@ backend is left out of it.</p>
 <p>It sends no usage data to anybody, unless whoever built it for you has <a href="../telemetry/">switched that on</a>. Then it says so.
 What went wrong is in <a href="../../guide/trouble/#the-log">its own log</a>.</p>
 <h2 id="install-it">Install it<a class="headerlink" href="#install-it" title="Permanent link">&para;</a></h2>
-<p>There is no download yet. <a href="#build-it">Build it</a>, or take an installer from a run of
-<a href="https://github.com/AI-Riksarkivet/ra-atr/actions/workflows/desktop.yml">the desktop workflow</a>, for which one has to be
-signed in to GitHub:</p>
+<p><a class="md-button md-button--primary" href="https://github.com/AI-Riksarkivet/ra-atr/releases/latest">Download the newest version</a></p>
+<p>Take the file for your computer. The version stands in its name, too:</p>
 <table>
 <thead>
 <tr>
@@ -1898,35 +1919,54 @@ signed in to GitHub:</p>
 </thead>
 <tbody>
 <tr>
-<td>Ubuntu 22.04, Debian 12 and newer</td>
-<td><code>.deb</code></td>
-</tr>
-<tr>
-<td>Fedora</td>
-<td><code>.rpm</code></td>
-</tr>
-<tr>
-<td>Other Linux</td>
-<td><code>.AppImage</code></td>
+<td>Windows</td>
+<td><code>windows-setup.exe</code>, or <code>windows.msi</code> to install it for everybody on the computer</td>
 </tr>
 <tr>
 <td>macOS 15.4 and newer</td>
-<td><code>.dmg</code>, one for all Macs</td>
+<td><code>macos.dmg</code>, one for all Macs</td>
 </tr>
 <tr>
-<td>Windows</td>
-<td><code>.exe</code>, or <code>.msi</code> to install it for everybody on the computer</td>
+<td>Ubuntu 22.04, Debian 12 and newer</td>
+<td><code>linux.deb</code></td>
+</tr>
+<tr>
+<td>Fedora</td>
+<td><code>linux.rpm</code></td>
+</tr>
+<tr>
+<td>Other Linux</td>
+<td><code>linux.AppImage</code>, which has to be allowed to run as a program first</td>
 </tr>
 </tbody>
 </table>
-<p>No certificate is on them, so macOS and Windows warn the first time:</p>
-<ul>
-<li><strong>macOS</strong> does not open the app until it is allowed under <em>System Settings → Privacy &amp; Security</em>
-  (<a href="https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac">Apple's guide</a>).</li>
-<li><strong>Windows</strong> says that it does not know the app; <em>More info</em> has the button that starts it all the same. Windows 11 with
-  <a href="https://learn.microsoft.com/windows/apps/develop/smart-app-control/overview">Smart App Control</a> switched on does not
-  let it start at all.</li>
-</ul>
+<h2 id="open-it-the-first-time">Open it the first time<a class="headerlink" href="#open-it-the-first-time" title="Permanent link">&para;</a></h2>
+<p>Windows and macOS do not know who made the app, for no certificate is on it yet. They warn you once.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Windows</label><label for="__tabbed_1_2">macOS</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<ol>
+<li>Open the file. A blue window says <strong>Windows protected your PC</strong>.</li>
+<li>Press <strong>More info</strong>.</li>
+<li>Press <strong>Run anyway</strong>.</li>
+</ol>
+<p>Windows 11 with
+<a href="https://learn.microsoft.com/windows/apps/develop/smart-app-control/overview">Smart App Control</a> switched on does not
+let the app start at all.</p>
+</div>
+<div class="tabbed-block">
+<ol>
+<li>Open the file, and drag ra-atr to <em>Applications</em>.</li>
+<li>Open ra-atr. macOS says that it was <strong>not opened</strong>. Press <strong>Done</strong>, and not <em>Move to Trash</em>.</li>
+<li>Open <em>System Settings → Privacy &amp; Security</em>, and scroll down to <em>Security</em>.</li>
+<li>Press <strong>Open Anyway</strong> beside ra-atr, and confirm it.</li>
+</ol>
+<p><a href="https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac">Apple's guide</a> shows it,
+too.</p>
+</div>
+</div>
+</div>
+<p>On a computer that somebody else looks after, these steps may be switched off. Then ask them to install it.</p>
 <h2 id="take-it-away-again">Take it away again<a class="headerlink" href="#take-it-away-again" title="Permanent link">&para;</a></h2>
 <p>A newer version is installed over the older one, and your volumes and models stay. When you uninstall the app, what
 happens to them depends on the system:</p>

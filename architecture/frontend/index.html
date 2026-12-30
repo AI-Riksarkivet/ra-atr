@@ -2615,11 +2615,17 @@ request without it. So the app's address keeps it (<code>private-space.ts</code>
 has been decided besides:</p>
 <ul>
 <li><strong>What moves says something.</strong> At the first visit a line of an example is read before one's eyes and its names are
-  marked, for that is what the app does, and the lion reads along (<code>start/start.css</code>). Then it stands still. Only the letter
-  behind the start page, the gallery and the viewer drifts on (<code>shell/DriftingInk.svelte</code>): in every frame with a graphics
+  marked, for that is what the app does, and the lion reads along (<code>start/start.css</code>). Then it stands still. Only the writing
+  behind the start page, the volumes, the gallery, the search and every picture of a page drifts on (<code>shell/DriftingInk.svelte</code>): in every frame with a graphics
   card, and in twelve steps a second without one. There it takes 8 to 13 % of a processor core, and sixty took some
   40 to 60 %. What somebody did is answered
-  once, where they are looking: a line that was checked lights up (<code>ui/answer.svelte.ts</code>). From one place to another the line in the
+  once, where they are looking: a line that was checked, or that Undo changed, lights up, and so do the words that a
+  person came to a page for (<code>ui/answer.svelte.ts</code>). A panel slides open in 0.16 seconds (<code>ui/opens.ts</code>). Pages that are
+  sorted, filtered or found again glide to their new places (<code>ui/glide.ts</code>): only those in view, and only by their
+  <code>transform</code>. Where they were is measured as the new order is worked out, for an <code>$effect.pre</code> runs too late: with
+  Svelte's <code>experimental.async</code> the lists are changed before it. With 1,000 pages, sorting them stops for some 0.08
+  seconds more than without. The search waits until nobody has typed for 0.25 seconds, and keeps what it found 0.4 seconds
+  longer where half a word fits nothing (<code>search/find.svelte.ts</code>). From one place to another the line in the
   top bar moves along, and a picture that was pressed grows into its page (<code>shell/going.ts</code>, by the browser's own view
   transitions). From page to page nothing moves. It is CSS without a library, and is left out for whoever has asked their
   computer for less motion.</li>
