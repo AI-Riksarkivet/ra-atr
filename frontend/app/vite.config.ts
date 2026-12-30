@@ -57,6 +57,11 @@ function crossOriginIsolation(): Plugin {
 			const page = readFileSync(new URL('./build/index.html', import.meta.url), 'utf8');
 			const policy = policyHeader(page);
 			server.middlewares.use(isolate('credentialless'));
+			// SvelteKit's preview knows the page by its addresses only; a static host gives the file, too.
+			server.middlewares.use((req, _res, next) => {
+				req.url = req.url?.replace(/^\/index\.html(?=$|\?)/, '/');
+				next();
+			});
 			server.middlewares.use((_req, res, next) => {
 				res.setHeader('Content-Security-Policy', policy);
 				next();
