@@ -303,7 +303,9 @@ has been decided besides:
   person came to a page for (`ui/answer.svelte.ts`). The icon of a button that copied turns into a tick for a moment. A
   button whose work takes a while says so itself (`ui/WaitButton.svelte`): a ring turns in it, it keeps its width and the
   keyboard, and a second press does nothing. Round the square of every Stop button a ring turns for as long as there is
-  something to stop (`ui/StopIcon.svelte`). A panel slides open in 0.16 seconds (`ui/opens.ts`). Pages that are
+  something to stop (`ui/StopIcon.svelte`). A panel slides open in 0.16 seconds (`ui/opens.ts`). A menu
+  unfolds from the button it belongs to, a tick is drawn, a switch gives while it is pressed, and the blocks of a progress
+  bar fill one after the other: those four are in the shared design system, for the other apps as well. Pages that are
   sorted, filtered or found again glide to their new places (`ui/glide.ts`): only those in view, and only by their
   `transform`. Where they were is measured as the new order is worked out, for an `$effect.pre` runs too late: with
   Svelte's `experimental.async` the lists are changed before it. With 1,000 pages, sorting them stops for some 0.08

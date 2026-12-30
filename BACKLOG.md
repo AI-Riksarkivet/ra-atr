@@ -195,7 +195,7 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-182 | Every part looks and answers alike | A person who has learnt one button, menu or field knows them all, and an app where nothing is a little off feels sure to work in. The look itself stays ([D-13](#decisions)) | Buttons, menus, fields, tabs and lists have the same heights, distances and corners wherever they stand, and the same answer to pointer, press, keyboard and waiting. What moves is short, says what happened, and is left out for whoever wants less motion. **Done so far:** panels, sorting, search, Undo, copying, and the buttons that wait or stop. **Left:** in the shared design system, menus that open from their button, a tick that is drawn, a switch that gives under the press |
+| RA-182 | Every part looks and answers alike | A person who has learnt one button, menu or field knows them all, and an app where nothing is a little off feels sure to work in. The look itself stays ([D-13](#decisions)) | Buttons, menus, fields, tabs and lists have the same heights, distances and corners wherever they stand, and the same answer to pointer, press, keyboard and waiting. What moves is short, says what happened, and is left out for whoever wants less motion. **Done so far:** panels, sorting, search, Undo, copying, the buttons that wait or stop, and in the shared design system the menus that unfold from their button, the ticks, the switches and the progress bar. **Left:** the small differences in height and distance between buttons, menus and fields that do the same |
 
 ### Reading a page
 

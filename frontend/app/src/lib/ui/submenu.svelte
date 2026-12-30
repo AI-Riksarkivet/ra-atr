@@ -16,7 +16,7 @@
 	<DropdownMenu.Portal>
 		<DropdownMenu.SubContent
 			collisionPadding={8}
-			class="bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 shadow-float z-50 max-h-(--bits-menu-content-available-height) min-w-32 overflow-x-hidden overflow-y-auto rounded-lg p-1 outline-none"
+			class="bg-popover text-popover-foreground unfolds shadow-float z-50 max-h-(--bits-menu-content-available-height) min-w-32 overflow-x-hidden overflow-y-auto rounded-lg p-1 outline-none"
 		>
 			{@render children()}
 		</DropdownMenu.SubContent>

@@ -22,7 +22,7 @@
 	"dependencies": {
 		"@lucide/svelte": "^1.95.0",
 		"@ra-atr/document": "workspace:*",
-		"@ui-kit/core": "github:AI-Riksarkivet/ui#b63bd9ab8049ccab360c44878fa6c56dd8e5c18e",
+		"@ui-kit/core": "github:AI-Riksarkivet/ui#a24a81c423e0d7f1d8bb0becd57e1c8d3943e1c3",
 		"earcut": "^3.2.4",
 		"flatbush": "^4.9.0",
 		"typegpu": "0.12.12"
