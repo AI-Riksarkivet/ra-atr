@@ -1453,6 +1453,8 @@ def reading(camera: Camera) -> None:
     """Half a page is written, and the place is lit where the model looks."""
     camera.page.add_init_script(HALF_AN_ANSWER)
     camera.choose("page-reader")
+    # The light moves with the reading, and is left out where less motion is asked for.
+    camera.page.emulate_media(reduced_motion="no-preference")
     camera.read(EXAMPLES / "letter-1882.jpg")
     camera.page.wait_for_function("document.querySelectorAll('[data-line]').length >= 12", timeout=600_000)
     camera.page.wait_for_timeout(600)

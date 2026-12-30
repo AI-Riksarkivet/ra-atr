@@ -71,7 +71,7 @@ As of 30 December 2026.
   volume and leads to each, and TEI, PAGE XML, Excel, CSV and JSON hold the tags.
 - A model suggests what to tag (RA-416): it finds people, places and dates on a page, and the person says yes or no to each.
   It looks for a kind that the person has made, too. It is a GLiNER2.5 that was trained further on old Swedish texts, and it runs
-  on the person's own computer. On texts that it had not seen, it found 96 in 100 persons, 87 places and 91 dates.
+  on the person's own computer. On texts that it had not seen, it found 96 in 100 persons, 88 places and 83 dates.
 - The app reads with the Swemotron-HTR of 26 December 2026 (RA-235). It makes fewer mistakes, above all in Danish, German
   and Norwegian hands, and is as fast. The examples have been read anew with it.
 - A computer without a graphics card shows where each word stands, too, and what the model looked at. Before, this was
@@ -118,6 +118,8 @@ As of 30 December 2026.
 - What changes is seen to change: panels slide open, sorted and filtered pages glide to their new places, new search
   results and text that is being read come in softly, a line that Undo changed lights up, and so does the word that a page
   was opened for. All of it is short, and is left out for whoever has asked their computer for less motion.
+- Every part looks and answers alike (RA-182): buttons, menus, fields, tabs and lists have the same heights and corners
+  wherever they stand. Menus unfold from their button, and ticks, switches and progress bars move.
 - The search waits for a pause in the typing, and no longer flashes at each letter.
 - A search for words that finds nothing offers to search by meaning, with one press.
 - Several scans are cut, cropped or turned at once: they are selected in the gallery, one frame is set for all of them,
@@ -191,16 +193,11 @@ Why, and when each is done, stands under [Later](#later).
 
 None of these has been begun.
 
-### The look
-
-| | What | Why | Done when |
-|---|---|---|---|
-| RA-182 | Every part looks and answers alike | A person who has learnt one button, menu or field knows them all, and an app where nothing is a little off feels sure to work in. The look itself stays ([D-13](#decisions)) | Buttons, menus, fields, tabs and lists have the same heights, distances and corners wherever they stand, and the same answer to pointer, press, keyboard and waiting. What moves is short, says what happened, and is left out for whoever wants less motion. **Done so far:** panels, sorting, search, Undo, copying, the buttons that wait or stop, and in the shared design system the menus that unfold from their button, the ticks, the switches and the progress bar. **Left:** the small differences in height and distance between buttons, menus and fields that do the same |
-
 ### Reading a page
 
 | | What | Why | Done when |
 |---|---|---|---|
+| RA-444 | A line does not stand twice where the processor reads | Without a graphics card a page is read at a smaller size, since the browser's memory ends at 4 GB. On the example "Moving certificate, 1773" the model then wrote five of the lines twice, the second time with other spellings and less confidence. With a graphics card none was doubled. People with older computers have to find and remove such lines themselves | It is measured on many pages how often this happens and at which sizes, and a line that repeats the one before it at the same place is left out, or is pointed out |
 | RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
 | RA-169 | A table that came back as lines becomes one by itself | A person has to press the button that the app offers. It is not done unasked, for the model is not good enough at it: most tables that came of such regions in a trial lacked words, some of the others were mixed up or no tables, and few were good. Each took as long as several pages | A newer page reader makes good tables of most such regions. Until then the button and the count of missing words are what helps |
 | RA-435 | An empty page stays empty | Swemotron-HTR can write rows of numbers for a page on which nothing is written. The confidence is close to 0, but the text stands there, is searched and comes with the exports | Of empty pages the text is left out, and it is said that nothing was found. No page with writing loses its text by it |

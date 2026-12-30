@@ -8,7 +8,7 @@ Let the model read one page, a whole volume, or a part of a page.
 Nemotron runs on your graphics card, the page also lights up where the model is looking. **Stop** keeps what is written so
 far. A page that had a text already gets that one back.
 
-![A letter with a yellow light on three of its lines. Beside it stand the first lines of its text](../images/reading.webp){ width="1080" height="680" loading=lazy }
+![A letter with a yellow light on some of its lines. Beside it stand the first lines of its text](../images/reading.webp){ width="1080" height="680" loading=lazy }
 /// caption
 Swemotron-HTR writes the text of a letter. The light lies on what it is reading
 ///
