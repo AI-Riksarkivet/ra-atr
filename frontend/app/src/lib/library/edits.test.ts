@@ -1412,6 +1412,37 @@ describe('a line that is divided', () => {
 	});
 });
 
+describe('the order of the regions', () => {
+	const order = () => page.groups.map(({ id }) => id);
+	beforeEach(() => {
+		page.groups = ['a', 'b', 'c', 'd'].map((id) => ({
+			id,
+			name: id,
+			lineIds: [],
+			collapsed: false,
+		}));
+	});
+
+	it('is changed as one step, however many were pressed', () => {
+		edits.order(page, ['c']);
+		expect(order()).toEqual(['c', 'a', 'b', 'd']);
+		edits.order(page, ['c', 'b'], edits.last(page));
+		edits.order(page, ['c', 'b', 'd', 'a'], edits.last(page));
+		expect(order()).toEqual(['c', 'b', 'd', 'a']);
+		edits.undo(page);
+		expect([order(), edits.canUndo(page)]).toEqual([['a', 'b', 'c', 'd'], false]);
+		edits.redo(page);
+		expect(order()).toEqual(['c', 'b', 'd', 'a']);
+	});
+
+	it('leaves alone what was done before it', () => {
+		edits.move(page, page.groups[0], 1);
+		edits.order(page, ['d'], edits.last(page));
+		edits.undo(page);
+		expect([order(), edits.canUndo(page)]).toEqual([['b', 'a', 'c', 'd'], true]);
+	});
+});
+
 describe('a region to write in', () => {
 	const rect = { x: 10, y: 20, w: 300, h: 90 };
 

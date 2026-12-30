@@ -12,6 +12,7 @@ import {
 	PageText,
 	partsOfFind,
 	placeOfLine,
+	readingOrder,
 	wordsTouched,
 	wordsWithin,
 	type Find,
@@ -757,6 +758,57 @@ export class TextView {
 	setKind(group: LineGroup, blockClass: string): PageTarget | null {
 		const isNew = this.canArrange && edits.setKind(this.page, group, blockClass);
 		return isNew ? this.#chooseWhere({ group: group.id, line: null }) : null;
+	}
+
+	/** While the regions are put in order: those that were pressed by now, one after the other. Null: they are not. */
+	#pressed = $state.raw<readonly string[] | null>(null);
+	/** The order of those that are not pressed yet. */
+	#order: readonly string[] = [];
+	/** The page's last change as it was begun, and since then the order. Another one ends it. */
+	#ordered: unknown;
+	#isOrdered = false;
+
+	get pressed(): readonly string[] | null {
+		return this.canArrange && edits.last(this.page) === this.#ordered ? this.#pressed : null;
+	}
+
+	/** Have the regions put in order: they are pressed as they are to be read. */
+	startOrder(): void {
+		this.clear();
+		this.#order = this.page.groups.map(({ id }) => id);
+		this.#ordered = edits.last(this.page);
+		this.#isOrdered = false;
+		this.#pressed = [];
+	}
+
+	/** This one is the next; or none of those with a place, where it was one. */
+	pressNext(group: string): void {
+		const { pressed } = this;
+		if (!pressed) return;
+		const isOne = pressed.includes(group);
+		this.#setOrder(isOne ? pressed.filter((id) => id !== group) : [...pressed, group]);
+	}
+
+	/** Column by column, each from its top. Those whose place nobody knows come last. */
+	orderByPlace(): void {
+		const { groups } = this.page;
+		const placed = groups.flatMap(({ id, rect }) => (rect ? { id, rect } : []));
+		this.#order = readingOrder(placed.map(({ rect }) => rect)).map((i) => placed[i]!.id);
+		this.#setOrder([]);
+	}
+
+	#setOrder(pressed: readonly string[]): void {
+		const others = this.#order.filter((id) => !pressed.includes(id));
+		edits.order(this.page, [...pressed, ...others], this.#isOrdered ? this.#ordered : undefined);
+		this.#ordered = edits.last(this.page);
+		this.#isOrdered = true;
+		this.#pressed = pressed;
+	}
+
+	/** `isKept`: they stay so. Else they are as before. */
+	endOrder(isKept: boolean): void {
+		if (!isKept && this.#isOrdered && this.pressed) edits.undo(this.page);
+		this.#pressed = null;
 	}
 
 	/** Have the chosen region one place earlier in the text, or later; a line so within its region, if it has others. */

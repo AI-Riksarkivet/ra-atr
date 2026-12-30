@@ -430,6 +430,33 @@ describe('what a person says of a region', () => {
 	});
 });
 
+describe('the regions put in order', () => {
+	const order = () => page.groups.map(({ id }) => id);
+
+	it('come as they are pressed, and one that is pressed again goes back among the others', () => {
+		const before = order();
+		view.startOrder();
+		view.pressNext(before[2]!);
+		view.pressNext(before[1]!);
+		expect(order()).toEqual([before[2], before[1], before[0]]);
+		view.pressNext(before[2]!);
+		expect([view.pressed, order()]).toEqual([[before[1]], [before[1], before[0], before[2]]]);
+		view.endOrder(false);
+		expect([view.pressed, order(), edits.canUndo(page)]).toEqual([null, before, false]);
+	});
+
+	it('are left alone once something else was done', () => {
+		const before = order();
+		view.startOrder();
+		view.pressNext(before[2]!);
+		edits.undo(page);
+		expect(view.pressed).toBeNull();
+		edits.move(page, page.groups[0]!, 1);
+		view.endOrder(false);
+		expect(order()).toEqual([before[1], before[0], before[2]]);
+	});
+});
+
 describe('a table', () => {
 	const at = (line: number, cell: number) => ({ line, cell });
 	/** What is chosen: the line, its cell, its word. */

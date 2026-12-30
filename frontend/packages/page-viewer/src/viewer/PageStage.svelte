@@ -90,6 +90,7 @@
 		looked = [],
 		look = AS_DESIGNED,
 		tool = 'hand',
+		picking = null,
 		boxes = null,
 		adjust = AS_IT_IS,
 		status = null,
@@ -122,6 +123,11 @@
 		looked?: readonly Looked[];
 		look?: MarkLook;
 		tool?: Tool;
+		/** A press picks a block, in place of choosing what lies there; those in `picked` are marked as chosen. */
+		picking?: {
+			readonly picked: readonly string[];
+			readonly onpick: (group: string) => void;
+		} | null;
 		/** Null while the boxes stay as they are. */
 		boxes?: Boxes | null;
 		adjust?: Adjust;
@@ -370,7 +376,10 @@
 				const moved = far(e) || isLetGo;
 				isLetGo = false;
 				press = null;
-				if (!moved && !view.hasCaught) focus.choose(hitAt(view, e));
+				if (moved || view.hasCaught) return;
+				const hit = hitAt(view, e);
+				if (!picking) focus.choose(hit);
+				else if (hit) picking.onpick(hit.group);
 			},
 			{ signal },
 		);
@@ -571,7 +580,9 @@
 								label={pointedAt ? chip.name : chip.text}
 								aria-label={chip.name}
 								focusable={false}
-								selected={focus.chosenGroup === chip.key}
+								selected={picking
+									? picking.picked.includes(chip.key)
+									: focus.chosenGroup === chip.key}
 								class={[
 									'absolute top-0 left-0 max-w-40',
 									pointedAt && 'z-1',
@@ -582,8 +593,11 @@
 								data-block={chip.key}
 								onpointerenter={() => focus.point({ group: chip.key, line: null })}
 								onpointerleave={() => focus.point(null)}
-								onclick={() => focus.choose({ group: chip.key, line: null })}
-								ondblclick={() => showOnly({ group: chip.key, line: null })}
+								onclick={() =>
+									picking
+										? picking.onpick(chip.key)
+										: focus.choose({ group: chip.key, line: null })}
+								ondblclick={() => !picking && showOnly({ group: chip.key, line: null })}
 							/>
 						{/each}
 					</div>

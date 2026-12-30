@@ -1,3 +1,4 @@
+import { copyFile, writeFile } from 'node:fs/promises';
 import type { Locator, Page } from '@playwright/test';
 import {
 	chosenLine,
@@ -5,7 +6,9 @@ import {
 	lines,
 	numbers,
 	openExample,
+	openFiles,
 	saveAs,
+	scan,
 	test,
 	theLetter,
 	turn,
@@ -422,6 +425,65 @@ test('a person says what a region is and when it is read, and the file has it so
 	await expect(regions(page).nth(1)).toHaveAccessibleName(/^2 Marginal note/);
 	await page.keyboard.press('Control+z');
 	await expect(regions(page).nth(1)).toHaveAccessibleName(/^2 Text/);
+});
+
+test('the regions are put in order by pressing them, or by where they stand', async ({
+	page,
+}, info) => {
+	// Two columns, which a file has row by row.
+	const picture = info.outputPath('columns.jpg');
+	await copyFile(scan('letter-1882'), picture);
+	const region = (text: string, x: number, y: number) => {
+		const coords = `<Coords points="${x},${y} ${x + 600},${y} ${x + 600},${y + 900} ${x},${y + 900}"/>`;
+		return `<TextRegion id="${text}">${coords}<TextLine id="${text}-1">${coords}<TextEquiv><Unicode>${text}</Unicode></TextEquiv></TextLine></TextRegion>`;
+	};
+	const xml = info.outputPath('columns.xml');
+	await writeFile(
+		xml,
+		`<PcGts xmlns="http://schema.primaresearch.org/PAGE/gts/pagecontent/2019-07-15"><Page imageFilename="columns.jpg" imageWidth="1511" imageHeight="2413">${region('Ett', 100, 200)}${region('Tre', 800, 200)}${region('Två', 100, 1300)}${region('Fyra', 800, 1300)}</Page></PcGts>`,
+	);
+	await openFiles(page, picture, xml);
+	const order = (...texts: string[]) => expect(lines(page)).toContainText(texts);
+	await order('Ett', 'Tre', 'Två', 'Fyra');
+
+	const bar = page.locator('[data-stage-bar]');
+	const chips = page.getByTestId('block-chips').locator('[data-block]');
+	const start = async () => {
+		await regions(page)
+			.first()
+			.getByRole('button', { name: /^More for/ })
+			.click();
+		await page.getByRole('menuitem', { name: 'Put the regions in order' }).click();
+		await expect(bar).toContainText('0 of 4');
+		// While the menu closes, nothing but it can be pressed.
+		await expect(page.locator('body')).not.toHaveCSS('pointer-events', 'none');
+	};
+	await start();
+	await chips.nth(3).click();
+	await order('Fyra', 'Ett', 'Tre', 'Två');
+	await expect(bar).toContainText('1 of 4');
+	// On the page itself, in the region "Två".
+	const stage = (await page.getByTestId('page-stage').boundingBox())!;
+	const from = (await chips.nth(3).boundingBox())!;
+	await page.mouse.click(from.x + 40, Math.min(from.y + 90, stage.y + stage.height - 60));
+	await order('Fyra', 'Två', 'Ett', 'Tre');
+	await expect(bar).toContainText('2 of 4');
+	await bar.getByRole('button', { name: 'Done' }).click();
+	await expect(bar).toHaveCount(0);
+	await page.keyboard.press('Control+z');
+	await order('Ett', 'Tre', 'Två', 'Fyra');
+
+	await start();
+	await chips.last().click();
+	await bar.getByRole('button', { name: 'Cancel' }).click();
+	await expect(bar).toHaveCount(0);
+	await order('Ett', 'Tre', 'Två', 'Fyra');
+
+	await start();
+	await bar.getByRole('button', { name: 'Sort by place' }).click();
+	await page.keyboard.press('Escape');
+	await expect(bar).toHaveCount(0);
+	await order('Ett', 'Två', 'Tre', 'Fyra');
 });
 
 test('the keys move a region, or a line in it, and go on with it', async ({ page }) => {

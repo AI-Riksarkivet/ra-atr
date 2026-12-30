@@ -2530,6 +2530,16 @@ const translations = {
 	'block.reshape': { en: 'Move or resize', sv: 'Flytta eller ändra storlek' },
 	'block.rename': { en: 'Rename', sv: 'Byt namn' },
 	'block.kind': { en: 'Kind of region', sv: 'Typ av region' },
+	'order.start': { en: 'Put the regions in order', sv: 'Ordna regionerna' },
+	'order.how': {
+		en: 'Press them in reading order',
+		sv: 'Tryck i den ordning de läses',
+	},
+	'order.byPlace': { en: 'Sort by place', sv: 'Sortera efter plats' },
+	'order.byPlace.how': {
+		en: 'Column by column, each from its top',
+		sv: 'Kolumn för kolumn, uppifrån och ned',
+	},
 	'block.earlier': { en: 'Earlier in the text', sv: 'Tidigare i texten' },
 	'block.later': { en: 'Later in the text', sv: 'Senare i texten' },
 	'block.moved': {

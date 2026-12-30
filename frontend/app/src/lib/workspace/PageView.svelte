@@ -37,6 +37,7 @@
 	import { comparing } from './comparing.svelte.ts';
 	import ExportDialog from './ExportDialog.svelte';
 	import FullComparison from './FullComparison.svelte';
+	import OrderBar from './OrderBar.svelte';
 	import FrameUse from './FrameUse.svelte';
 	import FullScreenButton from './FullScreenButton.svelte';
 	import LargeTable from './LargeTable.svelte';
@@ -77,7 +78,10 @@
 	);
 	const has = $derived(marksOf(page));
 	/** A large table has the window, and beside it the page shows nothing but the cell that the person is in. */
-	const marks = $derived(largeTable.isOn ? [] : look.marks);
+	const marks = $derived.by((): readonly Marks[] => {
+		if (largeTable.isOn) return [];
+		return view.pressed ? ['regions'] : look.marks;
+	});
 	/** A kind of block that is hidden is shown while it is asked for. */
 	const markLook = $derived.by((): MarkLook => {
 		const { areas, ...others } = look.markLook;
@@ -264,6 +268,7 @@
 		leave: () => {
 			if (largeTable.isOn) largeTable.close();
 			else if (comparing.isFull) comparing.fill(false);
+			else if (view.pressed) view.endOrder(true);
 			else if (look.tool === 'hand') view.clear();
 			else look.tool = 'hand';
 		},
@@ -405,7 +410,10 @@
 				found={largeTable.isOn && view.isCompared ? [] : view.found}
 				looked={look.marks.length > 0 ? reading.lookedOn(page) : []}
 				{tool}
-				{boxes}
+				picking={tool === 'hand' && view.pressed
+					? { picked: view.pressed, onpick: (group) => view.pressNext(group) }
+					: null}
+				boxes={view.pressed ? null : boxes}
 				adjust={look.adjust}
 				{status}
 				share={reading.takenIn(page)?.share}
@@ -422,6 +430,8 @@
 				{#if arrangeable}<ScanOffer {page} />{/if}
 				{#if tool === 'region'}
 					<FrameUse />
+				{:else if view.pressed}
+					<OrderBar {view} pressed={view.pressed} />
 				{/if}
 			</PageStage>
 		{/key}

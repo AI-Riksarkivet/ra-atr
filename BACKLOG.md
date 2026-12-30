@@ -22,6 +22,8 @@ As of 31 December 2026.
 
 **Finished lately** (26 to 31 December):
 
+- Many regions are put in order at once (RA-184): they are pressed on the page one after the other, or sorted by where they
+  stand.
 - A person can write a page's text without a model (RA-183): a frame that is drawn on the page is read, or is left empty to
   be written in line by line.
 - A page whose picture cannot be shown, or whose file is gone, is marked so in the gallery and its filter, and is not offered
@@ -259,7 +261,6 @@ None of these has been begun.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-433 | Fewer pages that only look like what was searched for | The search through all volumes also takes words that share half of their letters with the one that was typed, so that a misread word is found. "metal" then finds "Mätharen", an old name, and a short question in another language finds pages that have nothing to do with it. Tried on 30 December 2026 with stricter limits: they missed misread names, or hid pages on which the very word stands. So a limit alone does not do it | It is measured how many misread words would be missed if more of the letters had to agree, and the limit is set by that |
-| RA-184 | Put many regions in order at once | Each region is moved by one place at a time. If a model has read the columns of a newspaper in the wrong order, a dozen regions have to be moved a dozen places each | The regions are pressed on the page one after the other, in the order in which they are read, or are sorted by where they stand |
 | RA-420 | The parts that show tags are shared with the workbench | Both have coloured words in a text, a row of labels and keys for them, built twice | They come from the `ui` repository, and look and work the same in both. How each app keeps its tags stays its own matter. **Decided on 29 December 2026**, and on 30 December that it can wait: until then the two may differ |
 | RA-144 | Have replacements of one's own made in every new text | What a model always gets wrong has to be corrected anew in every volume | A list of them is applied to every new text, says how often it did, and can be taken back |
 | RA-187 | Replace a word that is cut over two lines, too | When a word is replaced in the whole volume, one that begins on one line and ends on the next is left alone, and has to be corrected by hand: nobody can tell where the new word is to be cut | The app proposes where to cut it, by where the old one was, and shows both lines before they are changed |

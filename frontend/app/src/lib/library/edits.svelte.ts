@@ -55,6 +55,8 @@ interface Step {
 	beside?: true;
 	/** The same was done on other pages, and goes back on all of them at once. */
 	together?: Together;
+	/** It put the page's blocks in another order: the one that they had before. */
+	orders?: readonly string[];
 	/** How many words it replaces, or names it tags. */
 	places?: number;
 }
@@ -739,6 +741,27 @@ class Edits {
 			return { undo: put(from), redo: put(to) };
 		});
 		return isKept !== undefined;
+	}
+
+	/**
+	 * Have the page's blocks in this order; one that is not named comes after them. It is one change with `after`, where
+	 * that put them in order and is the last one still, as `last` gives it.
+	 */
+	order(page: ImageDocument, ids: readonly string[], after?: unknown): void {
+		const done = this.#of(page).done.at(-1);
+		const last = done === after ? done : undefined;
+		const before = last?.orders ?? page.groups.map(({ id }) => id);
+		const put = (ids: readonly string[]) => (on: Content) => {
+			const at = new Map(ids.map((id, i) => [id, i]));
+			const placeOf = ({ id }: LineGroup) => at.get(id) ?? Infinity;
+			// Two of them without a place stay as they are: `Infinity - Infinity` is no number.
+			on.groups = on.groups.toSorted((a, b) => placeOf(a) - placeOf(b) || 0);
+			return null;
+		};
+		void this.#make(page, () => ({ undo: put(before), redo: put(ids), orders: before }));
+		if (!last?.orders) return;
+		const history = this.#of(page);
+		this.#histories.set(page, { ...history, done: history.done.toSpliced(-2, 1) });
 	}
 
 	/** Take a block and its lines from the page. */

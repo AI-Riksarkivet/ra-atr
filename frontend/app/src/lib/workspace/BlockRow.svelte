@@ -245,6 +245,15 @@
 			{#if view.canArrange}
 				{@render place('block.earlier', -1, PAGE_KEYS.earlier, number === 1)}
 				{@render place('block.later', 1, PAGE_KEYS.later, number === page.groups.length)}
+				<!-- Of two, one of the above does it. -->
+				{#if page.groups.length > 2}
+					<DropdownMenu.Item
+						onSelect={() => {
+							look.tool = 'hand';
+							view.startOrder();
+						}}>{t('order.start')}</DropdownMenu.Item
+					>
+				{/if}
 			{/if}
 			{#if onwrite}
 				<DropdownMenu.Item

@@ -1299,6 +1299,19 @@ def order(camera: Camera) -> None:
 
 
 @shot(needs=("models", "card"))
+def order_all(camera: Camera) -> None:
+    """The same page, whose regions are pressed one after the other."""
+    read_in_print(camera, "start/own-pages", "5-watch-it-read", format="A5")
+    from_menu(camera, 4, "Put the regions in order")
+    camera.page.get_by_role("menuitem", name="Put the regions in order").click()
+    camera.page.locator("[data-stage-bar]").wait_for()
+    for number in (1, 2):
+        camera.page.locator("[data-testid=block-chips] [data-block]").nth(number - 1).click()
+    camera.settle()
+    camera.window()
+
+
+@shot(needs=("models", "card"))
 def table_large(camera: Camera) -> None:
     """A longer table. One of its rows is broken in two first, as a model may do it."""
     read_in_print(camera, "getting-started/other-models", "which-one", "table", width="230mm", height="330mm")
