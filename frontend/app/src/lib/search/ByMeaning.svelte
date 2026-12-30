@@ -20,7 +20,7 @@
 </script>
 
 <label
-	class="flex shrink-0 cursor-pointer items-center gap-2 px-1.5 text-sm whitespace-nowrap"
+	class="flex shrink-0 cursor-pointer items-center gap-2 text-sm whitespace-nowrap"
 	{...tip(about)}
 	data-by-meaning
 >

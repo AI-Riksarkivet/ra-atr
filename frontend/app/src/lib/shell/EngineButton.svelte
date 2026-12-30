@@ -90,8 +90,10 @@
 			{/if}
 		</span>
 		<!-- Where there is no room for both, how far it is matters more than its name. -->
-		<span class={['max-w-48 truncate leading-normal max-sm:hidden', isReading && 'max-xl:hidden']}
-			>{engine.name}</span
+		<span class={['max-w-60 truncate leading-normal max-sm:hidden', isReading && 'max-xl:hidden']}
+			><span class="text-muted-foreground mr-1 font-normal max-lg:hidden"
+				>{t('engine.model')}:
+			</span>{engine.name}</span
 		>
 		<!-- Where it runs gives way to what it does. -->
 		{#if beside || on}<span

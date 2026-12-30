@@ -889,6 +889,24 @@ const translations = {
 		en: 'Medieval manuscripts in Latin, French, Spanish and German',
 		sv: 'Medeltida handskrifter på latin, franska, spanska och tyska',
 	},
+	'engine.selected': { en: 'Selected', sv: 'Vald' },
+	'engine.selected.now': { en: 'Selected now', sv: 'Vald nu' },
+	'engine.model': { en: 'Model', sv: 'Modell' },
+	small: { en: 'Small models for the text', sv: 'Små modeller för texten' },
+	'small.about': {
+		en: 'There is one for each task. They run on this computer, and leave its memory after a minute without use.',
+		sv: 'Det finns en för varje uppgift. De körs på den här datorn och lämnar minnet efter en minut utan användning.',
+	},
+	'small.tags': { en: 'Suggest tags', sv: 'Föreslå taggar' },
+	'small.tags.when': {
+		en: 'Finds names, places and dates. Loaded when you press Suggest tags.',
+		sv: 'Hittar namn, platser och datum. Laddas när du trycker på Föreslå taggar.',
+	},
+	'small.meaning': { en: 'Search by meaning', sv: 'Sök på betydelse' },
+	'small.meaning.when': {
+		en: 'Finds pages that say it in other words. Loaded once you turn it on beneath the search field.',
+		sv: 'Hittar sidor som säger det med andra ord. Laddas när du slår på det under sökfältet.',
+	},
 	'engine.advised': { en: 'Recommended', sv: 'Rekommenderas' },
 	'engine.time': { en: 'Time per page', sv: 'Tid per sida' },
 	'engine.size': { en: 'Download', sv: 'Nedladdning' },
@@ -2408,7 +2426,7 @@ const translations = {
 		en: 'Only pages that have been read can be searched.',
 		sv: 'Bara sidor som har lästs går att söka i.',
 	},
-	'search.meaning': { en: 'Also by meaning', sv: 'Även på betydelse' },
+	'search.meaning': { en: 'Search by meaning too', sv: 'Sök även på betydelse' },
 	'search.meaning.how': {
 		en: 'Also finds pages that say it in other words.',
 		sv: 'Hittar även sidor som säger det med andra ord.',

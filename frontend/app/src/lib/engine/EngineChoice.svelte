@@ -3,7 +3,7 @@
 	// takes on this computer; or a server with a graphics card of the person's own; or Claude.
 	import { Badge } from '@ui-kit/core/badge';
 	import { StatusMark } from '@ui-kit/core/status-mark';
-	import * as ToggleGroup from '@ui-kit/core/toggle-group';
+	import * as Tabs from '@ui-kit/core/tabs';
 	import { cn } from '@ui-kit/core/utils';
 	import { Check, ExternalLink } from '@lucide/svelte';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
@@ -39,10 +39,14 @@
 	const locale = $derived(getLocale());
 	const { computer } = $derived(engine);
 
-	/** Which part is on show: the one that reads, until the person looks at another. */
-	let where = $derived<'here' | 'server' | 'claude'>(
+	const PLACES = ['here', 'server', 'claude'] as const;
+	type Place = (typeof PLACES)[number];
+	/** Where the one is that reads. */
+	const selected = $derived<Place>(
 		engine.model ? 'here' : engine.id === 'claude' ? 'claude' : 'server',
 	);
+	/** Which part is on show: that one, until the person looks at another. */
+	let where = $derived<Place>(selected);
 
 	/** Pages that wait for a server which is away do not wait for it any longer. */
 	function choose({ id }: BrowserEngine): void {
@@ -53,14 +57,23 @@
 
 <div class="flex min-w-0 flex-col gap-4">
 	<div class="flex flex-col gap-2">
-		<ToggleGroup.Root bind:value={where} label={t('engine.where')}>
-			<ToggleGroup.Item value="here">{t('engine.where.here')}</ToggleGroup.Item>
-			<ToggleGroup.Item value="server">{t('engine.where.server')}</ToggleGroup.Item>
-			<ToggleGroup.Item value="claude">{t('engine.where.claude')}</ToggleGroup.Item>
-		</ToggleGroup.Root>
+		<!-- To look at another place is not to choose it: they are tabs with a line, and what reads is marked by itself. -->
+		<Tabs.Root bind:value={() => where, (to) => (where = to as Place)}>
+			<Tabs.List aria-label={t('engine.where')}>
+				{#each PLACES as place (place)}
+					<Tabs.Trigger value={place}>{t(`engine.where.${place}`)}</Tabs.Trigger>
+				{/each}
+			</Tabs.List>
+		</Tabs.Root>
 		<p class="text-muted-foreground text-sm">
 			{t(`engine.where.${where}.about`)}
 		</p>
+		{#if where !== selected}
+			<p class="text-sm" data-selected-now>
+				{t('engine.selected.now')}: <span class="font-medium">{engine.name}</span>,
+				{t(`engine.where.${selected}`).toLowerCase()}
+			</p>
+		{/if}
 	</div>
 
 	{#if where === 'server'}
@@ -147,7 +160,11 @@
 			/>
 			<span class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
 				<span id="{id}-name" class="font-medium">{model.name[locale]}</span>
-				{#if model.isAdvised && on}<Badge class="rounded-sm">{t('engine.advised')}</Badge>{/if}
+				{#if isChosen}<Badge variant="default" class="rounded-sm">{t('engine.selected')}</Badge
+					>{/if}
+				{#if model.isAdvised && on}<Badge variant="outline" class="rounded-sm"
+						>{t('engine.advised')}</Badge
+					>{/if}
 			</span>
 			<span
 				id="{id}-costs"

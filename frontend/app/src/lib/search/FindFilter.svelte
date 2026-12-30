@@ -19,11 +19,13 @@
 		id,
 		one,
 		search,
+		tools,
 	}: {
 		id: string;
 		/** One volume at a time is chosen, and not all of them. */
 		one: boolean;
 		search: Snippet;
+		tools: Snippet;
 	} = $props();
 
 	/** What a person looks for apart from the rest, by `classKey`. */
@@ -51,7 +53,7 @@
 	};
 </script>
 
-<FilterColumn {id} {search} data-find-filter>
+<FilterColumn {id} {search} {tools} data-find-filter>
 	{#snippet menus()}
 		<WithinMenu {one} />
 		<KindMenu

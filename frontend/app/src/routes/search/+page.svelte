@@ -124,6 +124,19 @@
 		/>
 	</div>
 {/snippet}
+<!-- They belong to the word in the field, and stand by it: beneath it in the column, else beside it. -->
+{#snippet withWord(inColumn: boolean)}
+	{#if !volume}<ByMeaning /><MeaningProgress />{/if}
+	<Button
+		variant="secondary"
+		size="sm"
+		class={[inColumn && 'w-full', (volume || isWanted) && CHOSEN]}
+		aria-expanded={volume !== undefined || isWanted}
+		{...tip(t('replace.open.how'))}
+		onclick={turnReplace}
+		data-action="replace-open"><ReplaceIcon data-icon="inline-start" />{t('replace')}</Button
+	>
+{/snippet}
 {#snippet amount()}
 	<p class="text-muted-foreground min-h-5 text-sm" aria-hidden="true">{said}</p>
 {/snippet}
@@ -136,6 +149,7 @@
 		{#if look.searchFilter}
 			<FindFilter id={filterId} one={volume !== undefined}>
 				{#snippet search()}{@render searchField('w-full')}{/snippet}
+				{#snippet tools()}{@render withWord(true)}{/snippet}
 			</FindFilter>
 		{/if}
 		<div class="flex min-w-0 flex-1 flex-col">
@@ -151,16 +165,7 @@
 					asked={find.asked - (volume ? 1 : 0)}
 					onclear={clear}
 				/>
-				{#if !volume}<ByMeaning /><MeaningProgress />{/if}
-				<Button
-					variant="ghost"
-					size="sm"
-					class={['ml-auto', (volume || isWanted) && CHOSEN]}
-					aria-expanded={volume !== undefined || isWanted}
-					{...tip(t('replace.open.how'))}
-					onclick={turnReplace}
-					data-action="replace-open"><ReplaceIcon data-icon="inline-start" />{t('replace')}</Button
-				>
+				{#if !look.searchFilter}{@render withWord(false)}{/if}
 			</div>
 			<div class="flex min-h-0 w-full flex-1">
 				{#if volume}

@@ -117,7 +117,7 @@ export async function openFiles(page: Page, ...paths: string[]): Promise<void> {
 export async function connect(page: Page, server: ModelServer): Promise<void> {
 	await page.getByRole('button', { name: /^Reads on/ }).click();
 	const dialog = page.getByRole('dialog', { name: 'Read with' });
-	await dialog.getByRole('radio', { name: 'On a server' }).click();
+	await dialog.getByRole('tab', { name: 'On a server' }).click();
 	await dialog.getByRole('textbox', { name: 'Address' }).fill(server.address);
 	await dialog.getByRole('button', { name: 'Connect', exact: true }).click();
 	await expect(dialog.getByRole('button', { name: 'Disconnect' })).toBeVisible();

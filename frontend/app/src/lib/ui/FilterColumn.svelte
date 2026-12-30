@@ -6,6 +6,7 @@
 	let {
 		id,
 		search,
+		tools,
 		menus,
 		children,
 		...rest
@@ -13,6 +14,8 @@
 		id: string;
 		/** The field to search in. */
 		search: Snippet;
+		/** What else there is to do with the word in the field. */
+		tools?: Snippet;
 		/** What is chosen out of a list. */
 		menus: Snippet;
 		/** What is chosen as a range. */
@@ -32,6 +35,11 @@
 	<div class="border-sidebar-border flex min-h-11 shrink-0 items-center border-b px-3 py-1">
 		{@render search()}
 	</div>
+	{#if tools}
+		<div class="border-sidebar-border flex shrink-0 flex-col gap-2 border-b px-3 py-3">
+			{@render tools()}
+		</div>
+	{/if}
 	<div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-3 py-3">
 		<div class="flex flex-col gap-1.5">{@render menus()}</div>
 		{@render children()}

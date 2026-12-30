@@ -10,6 +10,7 @@
 	import PromptField from '#lib/engine/PromptField.svelte';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import RegionsSwitch from '#lib/engine/RegionsSwitch.svelte';
+	import SmallModels from '#lib/engine/SmallModels.svelte';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyIn, keyOf, PAGE_KEYS } from '#lib/keys.ts';
 	import { readPage } from '#lib/workspace/read.ts';
@@ -72,7 +73,7 @@
 				{#if !asked.usual.isKnown}<RegionsSwitch isOn={!!asked.own?.asRegions} />{/if}
 			{:else}
 				<EngineChoice manages={!page} />
-				{#if !page}<Meanwhile />{/if}
+				{#if !page}<SmallModels /><Meanwhile />{/if}
 			{/if}
 		</div>
 		<div class="border-border flex items-center justify-end gap-2 border-t px-7 py-4">

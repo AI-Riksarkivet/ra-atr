@@ -64,7 +64,7 @@ const dialog = (page: Page) => page.getByRole('dialog');
 
 async function openClaude(page: Page): Promise<void> {
 	await page.locator('[data-engine]').click();
-	await dialog(page).getByRole('radio', { name: 'With Claude' }).click();
+	await dialog(page).getByRole('tab', { name: 'With Claude' }).click();
 }
 
 async function give(page: Page, key: string): Promise<void> {
@@ -144,4 +144,19 @@ test('Anthropic’s library is loaded once somebody connects, and not before', a
 	await give(page, KEY);
 	await expect(dialog(page).locator('[data-connected=claude]')).toBeVisible();
 	expect(await loaded()).toBe(true);
+});
+
+test('to look at another tab does not choose it, and the small models are listed', async ({
+	page,
+}) => {
+	await page.goto('/');
+	await page.locator('[data-engine]').click();
+	const now = dialog(page).locator('[data-selected-now]');
+	await expect(now).toHaveCount(0);
+	await dialog(page).getByRole('tab', { name: 'With Claude' }).click();
+	await expect(now).toHaveText('Selected now: Swemotron-HTR, on this computer');
+	await dialog(page).getByRole('tab', { name: 'On this computer' }).click();
+	await expect(now).toHaveCount(0);
+	await expect(dialog(page).locator('[data-small-model=tags]')).toContainText('126 MB');
+	await expect(dialog(page).locator('[data-small-model=meaning]')).toContainText('135 MB');
 });

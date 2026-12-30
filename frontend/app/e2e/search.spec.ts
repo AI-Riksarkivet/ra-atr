@@ -41,6 +41,17 @@ test('the way back to the results goes once the person is among the volumes', as
 	await expect(back).toHaveCount(0);
 });
 
+test('the top bar says which part of the app one is in', async ({ page }) => {
+	const volumes = page.getByRole('link', { name: 'Volumes', exact: true });
+	const search = page.getByRole('link', { name: 'Search', exact: true });
+	await openExample(page, 2);
+	await expect(volumes).toHaveAttribute('aria-current', 'true');
+	await expect(search).not.toHaveAttribute('aria-current');
+	await search.click();
+	await expect(search).toHaveAttribute('aria-current', 'page');
+	await expect(volumes).not.toHaveAttribute('aria-current');
+});
+
 test('the page that is chosen in the list is shown beside it', async ({ page }) => {
 	await page.goto('/search');
 	await field(page).fill('Johansson smedja');
@@ -160,7 +171,7 @@ test('the notes in the margin can be searched alone', async ({ page }) => {
 });
 
 const byMeaning = (page: Page) => page.locator('[data-by-meaning]');
-const theSwitch = (page: Page) => page.getByRole('switch', { name: 'Also by meaning' });
+const theSwitch = (page: Page) => page.getByRole('switch', { name: 'Search by meaning too' });
 
 /** In place of the model, one to which a blacksmith and a smedja are the same thing, and every other word is nothing. */
 async function withSmallModel(page: Page): Promise<() => number> {
