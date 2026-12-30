@@ -10,7 +10,7 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++p++ | Type the number of a page to go to |
 | ++g++ | The gallery |
 | ++ctrl+enter++ | Read the page, or read it again |
-| ++r++ | Draw a frame round what is to be read |
+| ++r++ | Draw a frame round a part of the page, to have it read or to write it yourself |
 | ++h++ | The hand: drag moves the page |
 | ++c++ | Cut, crop and turn |
 | ++f++ | Full screen |

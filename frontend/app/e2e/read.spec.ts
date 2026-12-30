@@ -16,7 +16,7 @@ const tools = (page: Page) => page.getByRole('toolbar', { name: 'Tools' });
 async function drawFrame(page: Page): Promise<void> {
 	const stage = (await page.getByTestId('page-stage').boundingBox())!;
 	const [left, top] = [stage.x + stage.width / 2 - 150, stage.y + 60];
-	await page.getByRole('radio', { name: 'Read a region' }).click();
+	await page.getByRole('radio', { name: 'Draw a region' }).click();
 	await page.mouse.move(left, top);
 	await page.mouse.down();
 	await page.mouse.move(left + 300, top + 60, { steps: 5 });

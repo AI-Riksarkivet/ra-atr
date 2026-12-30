@@ -10,10 +10,14 @@ export type PageResult = 'unread' | 'read' | 'partly' | 'failed';
 /** What is on a page, as far as that says it. */
 type Read = Pick<ImageDocument, 'groups' | 'lines' | 'reads' | 'failure' | 'nothingFound'>;
 
+/** Neither a model nor a person has put any text on it: a frame that was drawn to write in may be empty yet. */
+const isBare = ({ groups, lines }: Read): boolean =>
+	lines.length === 0 && groups.every(({ model, readId }) => !model && !readId);
+
 export function resultOf(page: Read): PageResult {
-	const { groups, lines, reads = [] } = page;
+	const { lines, reads = [] } = page;
 	const failed = !!page.failure || reads.some(({ status }) => status === 'error');
-	if (groups.length === 0) return failed ? 'failed' : foundNothing(page) ? 'read' : 'unread';
+	if (isBare(page)) return failed ? 'failed' : foundNothing(page) ? 'read' : 'unread';
 	const cut = reads.some(({ status }) => status === 'incomplete' || status === 'stopped');
 	return failed || cut || lines.some(({ complete }) => !complete) ? 'partly' : 'read';
 }

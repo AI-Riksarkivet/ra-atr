@@ -16,6 +16,8 @@ import { ALL_TEXT, type TextFilter } from './text-filter.ts';
 
 class Look {
 	tool = $state<Tool>('hand');
+	/** What becomes of a frame that is drawn on the page: a model reads it, or the person writes in it. */
+	frame = $state<'read' | 'write'>('read');
 	adjust = $state<Adjust>({ ...AS_IT_IS });
 	#kept = $state.raw<KeptLook>(keptLook.read());
 	#measured = $state(perfEnabled());

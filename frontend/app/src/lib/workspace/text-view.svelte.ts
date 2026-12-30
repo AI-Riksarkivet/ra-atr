@@ -1013,6 +1013,11 @@ export class TextView {
 		return where && this.#goOnIn(where, 0);
 	}
 
+	/** Put a region on the page, and begin its first line. */
+	writeIn(rect: Rect): PageTarget | null {
+		return this.begin(edits.addRegion(this.page, rect));
+	}
+
 	/**
 	 * Have what a person has written for a line in several, and go on in the last with the cursor before so many letters.
 	 * Of one text beside an empty one they are at the end of the line, or at its beginning: a new one is begun there.

@@ -24,6 +24,13 @@ describe('the result of a page', () => {
 	it.each([
 		['nothing was tried', page([]), 'unread', true],
 		['every line is read', page([line(true)]), 'read', false],
+		['a frame was drawn to write in', page([], { groups: [{ id: 'group-1' }] }), 'unread', true],
+		[
+			'a model found a region without text',
+			page([], { groups: [{ id: 'group-1', model: 'm' }] }),
+			'read',
+			false,
+		],
 		['some lines are not read yet', page([line(true), line(false)]), 'partly', true],
 		['the reading failed', page([], { failure: { detail: 'why' } }), 'failed', true],
 		['a read of the page reader failed', page([], { reads: [read('error')] }), 'failed', true],

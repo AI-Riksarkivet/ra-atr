@@ -13,6 +13,7 @@
 	import { engineDialog } from '#lib/shell/engine-dialog.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { JOINED } from '#lib/ui/joined.ts';
+	import { aboutText, isByHand } from '#lib/library/versions.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import { downloadFirst, readPage, readPages, volumeLabel } from './read.ts';
 	import StopIcon from '#lib/ui/StopIcon.svelte';
@@ -27,7 +28,11 @@
 
 	const underWay = $derived(reading.isAsked(page));
 	const says = $derived(
-		underWay ? 'read.stop' : page.groups.length > 0 ? 'read.again' : 'read.page',
+		underWay
+			? 'read.stop'
+			: page.groups.length > 0 && !isByHand(aboutText(page))
+				? 'read.again'
+				: 'read.page',
 	);
 	const size = $derived(underWay ? null : downloadFirst());
 	const unread = $derived(reading.unread(volume.pages).length);

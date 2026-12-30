@@ -1,6 +1,7 @@
 /** What a text of a page is called: by the file that it was loaded from, or by what has read it. */
 import { titleOf, wordsFor, type OwnPrompt } from '@ra-atr/reading';
 import { getLocale, t } from '#lib/i18n.svelte.ts';
+import { isByHand } from '#lib/library/versions.ts';
 import type { TextVersion } from '#lib/types.ts';
 
 type Known = Pick<TextVersion, 'made' | 'models'>;
@@ -8,7 +9,9 @@ type Known = Pick<TextVersion, 'made' | 'models'>;
 export type AskedFor = Pick<TextVersion, 'models' | 'prompts'>;
 
 export const textName = ({ made, models }: Known): string =>
-	made?.file ?? (models.map(titleOf).join(', ') || t('version.unknown'));
+	made?.file ??
+	(models.map(titleOf).join(', ') ||
+		t(isByHand({ made, models }) ? 'version.byHand' : 'version.unknown'));
 
 /** So many letters of a prompt tell it from another one. */
 const TELLING = 60;

@@ -56,6 +56,13 @@ On a page that has text already, what is read in the frame takes the place of th
 server that reads whole pages may not say where each line stands: there the whole region that the frame lies in is
 replaced, and ra-atr asks first.
 
+## Write it yourself
+
+You can also write the text without a model, for example when it is to be the right answer that models are measured
+against. Choose the region tool, press **Write it yourself** at the top of the picture, and draw the frame. The first line
+opens at once: type what it says, press ++shift+enter++ for the next line, and ++enter++ when you are done. No model is
+downloaded or asked.
+
 ## Read again
 
 **Read again** gives the page a new text, and keeps the one that was there, with your corrections, so that you can

@@ -194,7 +194,7 @@ test('a frame that Escape has let go of is not read, and chooses nothing', async
 	await openExample(page, 1);
 	const stage = (await page.getByTestId('page-stage').boundingBox())!;
 	const middle = stage.x + stage.width / 2;
-	await page.getByRole('radio', { name: 'Read a region' }).click();
+	await page.getByRole('radio', { name: 'Draw a region' }).click();
 	await page.mouse.move(middle - 60, stage.y + 200);
 	await page.mouse.down();
 	await page.mouse.move(middle + 60, stage.y + 300, { steps: 5 });
@@ -203,6 +203,29 @@ test('a frame that Escape has let go of is not read, and chooses nothing', async
 	await expect(chosenLine(page)).toHaveCount(0);
 	await expect(page.getByRole('alertdialog')).toHaveCount(0);
 	await expect(lines(page)).toHaveCount(17);
+});
+
+test('a person writes a region themselves, line by line, and no model is asked', async ({
+	page,
+}) => {
+	await openExample(page, 1);
+	const before = await lines(page).count();
+	const stage = (await page.getByTestId('page-stage').boundingBox())!;
+	const middle = stage.x + stage.width / 2;
+	await page.getByRole('radio', { name: 'Draw a region' }).click();
+	await page.getByRole('radio', { name: 'Write it yourself' }).click();
+	await page.mouse.move(middle - 60, stage.y + 200);
+	await page.mouse.down();
+	await page.mouse.move(middle + 60, stage.y + 300, { steps: 5 });
+	await page.mouse.up();
+	await page.keyboard.type('Första raden');
+	await page.keyboard.press('Shift+Enter');
+	await page.keyboard.type('Andra raden');
+	await page.keyboard.press('Enter');
+	await expect(lines(page)).toHaveCount(before + 2);
+	await expect(lines(page).nth(-2)).toContainText('Första raden');
+	await expect(lines(page).last()).toContainText('Andra raden');
+	await expect(page.getByRole('alertdialog')).toHaveCount(0);
 });
 
 test('with Tab a person goes from line to line, and corrects each', async ({ page }) => {

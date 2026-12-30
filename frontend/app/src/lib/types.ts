@@ -36,9 +36,9 @@ export interface PageRead {
 
 /** Where the text of a page is from. */
 export interface Made {
-	/** When its reading ended, or when its file was loaded. */
+	/** When its reading ended, when its file was loaded, or when a person began to write it. */
 	at: number;
-	/** The file that it was loaded from; unset where a model has read it. */
+	/** The file that it was loaded from; unset where a model has read it, or a person has written all of it. */
 	file?: string;
 }
 

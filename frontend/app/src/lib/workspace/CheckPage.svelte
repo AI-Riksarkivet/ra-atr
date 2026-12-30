@@ -5,6 +5,7 @@
 	import { outcomeOf } from '#lib/engine/outcome.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
+	import { aboutText, isByHand } from '#lib/library/versions.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import { checkPage, mayCheck } from './check-page.ts';
@@ -12,7 +13,8 @@
 	let { page }: { page: ImageDocument } = $props();
 </script>
 
-{#if mayCheck(page)}
+<!-- Whoever has written all of it need not be told that they have been through it. -->
+{#if mayCheck(page) && !isByHand(aboutText(page))}
 	<div class="flex min-h-8 items-center px-3 py-3 text-sm" data-check-page>
 		{#if outcomeOf(page) === 'checked'}
 			<span class="text-muted-foreground flex items-center gap-2"

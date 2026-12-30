@@ -22,6 +22,8 @@ As of 30 December 2026.
 
 **Finished lately** (26 to 31 December):
 
+- A person can write a page's text without a model (RA-183): a frame that is drawn on the page is read, or is left empty to
+  be written in line by line.
 - Empty pages are marked, and left out when a volume is read, as covers are (RA-226). Two in three are found; of 31,202
   written pages two were taken for empty, each with a faint date and nothing else.
 - Typing in the gallery of a long volume stays quick after all of it was scrolled past, since only the pages near the view
@@ -253,7 +255,6 @@ None of these has been begun.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-433 | Fewer pages that only look like what was searched for | The search through all volumes also takes words that share half of their letters with the one that was typed, so that a misread word is found. "metal" then finds "Mätharen", an old name, and a short question in another language finds pages that have nothing to do with it. Tried on 30 December 2026 with stricter limits: they missed misread names, or hid pages on which the very word stands. So a limit alone does not do it | It is measured how many misread words would be missed if more of the letters had to agree, and the limit is set by that |
-| RA-183 | Transcribe by hand, without a model | Whoever draws a frame round a part of the page has it read, whether they want that or not. On a page that no model has read, nothing can be written at all, so a text that is to serve as the ground truth has to begin with a model's | What is drawn can be left empty, to be written by hand line by line |
 | RA-184 | Put many regions in order at once | Each region is moved by one place at a time. If a model has read the columns of a newspaper in the wrong order, a dozen regions have to be moved a dozen places each | The regions are pressed on the page one after the other, in the order in which they are read, or are sorted by where they stand |
 | RA-420 | The parts that show tags are shared with the workbench | Both have coloured words in a text, a row of labels and keys for them, built twice | They come from the `ui` repository, and look and work the same in both. How each app keeps its tags stays its own matter. **Decided on 29 December 2026**, and on 30 December that it can wait: until then the two may differ |
 | RA-144 | Have replacements of one's own made in every new text | What a model always gets wrong has to be corrected anew in every volume | A list of them is applied to every new text, says how often it did, and can be taken back |

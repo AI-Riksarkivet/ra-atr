@@ -13,6 +13,10 @@ const modelsIn = ({ groups }: Content): string[] => [
 	...new Set(groups.flatMap(({ model }) => model ?? [])),
 ];
 
+/** A person has written all of it: no model has read it, and it is from no file. */
+export const isByHand = ({ made, models }: Pick<TextVersion, 'made' | 'models'>): boolean =>
+	!!made && made.file === undefined && models.length === 0;
+
 /** As text without a sign that `Origin` is put together with: JSON writes these in letters. */
 const inText = ({ words, asRegions }: OwnPrompt): string => JSON.stringify({ words, asRegions });
 

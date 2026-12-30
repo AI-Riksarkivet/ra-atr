@@ -117,6 +117,9 @@ const NOTE = 'ra-atr-correction';
 const NONE: History = { done: [], undone: [] };
 /** Of what was changed in the former text alone. */
 const NOTHING: Step = { undo: () => null, redo: () => null };
+/** Of what kind a region is that a person drew to write in, until they say otherwise. */
+const HAND_WRITTEN = 'Text';
+
 /** Changes of a page that can be taken back. */
 const KEPT = 100;
 
@@ -761,6 +764,40 @@ class Edits {
 				},
 			};
 		});
+	}
+
+	/**
+	 * Put a region on the page for a person to write in, after all others. Says where it is. Its lines have no places of
+	 * their own, as those of a page reader's block: only the frame round them is known.
+	 */
+	addRegion(page: ImageDocument, rect: Rect): Changed {
+		const n = page.groupCounter + 1;
+		const id = `group-${n}`;
+		const group: LineGroup = {
+			id,
+			name: readerName(HAND_WRITTEN, id),
+			blockClass: HAND_WRITTEN,
+			lineIds: [],
+			collapsed: false,
+			reader: true,
+			rect: { ...rect },
+		};
+		const where = { group: id, line: null };
+		const at = Date.now();
+		void this.#make(page, ({ made }) => ({
+			undo: (on) => {
+				removeGroups(on, [id]);
+				on.made = plain(made);
+				return null;
+			},
+			redo: (on) => {
+				on.groups.push(plain(group));
+				on.made ??= { at };
+				on.groupCounter = Math.max(on.groupCounter, n);
+				return where;
+			},
+		}));
+		return where;
 	}
 
 	/** Take a line from the page. Its block stays, though it was the last one in it. */

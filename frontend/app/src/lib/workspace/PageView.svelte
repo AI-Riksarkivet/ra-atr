@@ -37,6 +37,7 @@
 	import { comparing } from './comparing.svelte.ts';
 	import ExportDialog from './ExportDialog.svelte';
 	import FullComparison from './FullComparison.svelte';
+	import FrameUse from './FrameUse.svelte';
 	import FullScreenButton from './FullScreenButton.svelte';
 	import LargeTable from './LargeTable.svelte';
 	import { largeTable } from './large-table.svelte.ts';
@@ -47,7 +48,7 @@
 	import PageStrip from './PageStrip.svelte';
 	import PrintedPage from './PrintedPage.svelte';
 	import { readPage, readRegion } from './read.ts';
-	import { remove, removeChosen } from './remove.ts';
+	import { canChangeLines, remove, removeChosen } from './remove.ts';
 	import ScanArranger from './ScanArranger.svelte';
 	import SmallPage from './SmallPage.svelte';
 	import ScanOffer from './ScanOffer.svelte';
@@ -198,9 +199,11 @@
 		area?.querySelector<HTMLElement>('[data-tool=picture]')?.focus();
 	}
 
-	/** What is read in the region is chosen then. */
-	function read(rect: Rect): void {
+	/** What is read in the region is chosen then; or the person writes in it at once. */
+	function framed(rect: Rect): void {
+		if (look.frame === 'write' && !canChangeLines(page)) return void toast(t('tools.region.later'));
 		look.tool = 'hand';
+		if (look.frame === 'write') return follow(view.writeIn(rect));
 		focus.choose(null);
 		void readRegion(page, rect);
 	}
@@ -406,7 +409,7 @@
 				adjust={look.adjust}
 				{status}
 				share={reading.takenIn(page)?.share}
-				onregion={read}
+				onregion={framed}
 				onretry={() => {
 					reading.picturesAway?.tryNow();
 					return library.show(page);
@@ -418,11 +421,7 @@
 				{#snippet waiting()}<SmallPage {page} />{/snippet}
 				{#if arrangeable}<ScanOffer {page} />{/if}
 				{#if tool === 'region'}
-					<p
-						class="border-border bg-card/95 text-card-foreground pointer-events-none absolute top-3 left-1/2 z-10 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-md border px-3 py-1.5 text-xs shadow-sm backdrop-blur"
-					>
-						{t('tools.region.how')}
-					</p>
+					<FrameUse />
 				{/if}
 			</PageStage>
 		{/key}

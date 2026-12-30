@@ -4,6 +4,7 @@ import type { ImageDocument, Line, TextVersion } from '#lib/types.ts';
 import { contentOf, linesInOrder, putBack } from './content.ts';
 import { edits, type Replacement, type Turned } from './edits.svelte.ts';
 import { library, type Volume } from './library.svelte.ts';
+import { aboutText, isByHand } from './versions.ts';
 import { readBefore, type Cell, type Row } from './table-rows.ts';
 
 const size = { width: 2000, height: 1000 };
@@ -1408,6 +1409,37 @@ describe('a line that is divided', () => {
 		expect(edits.join(page, line, line.text)).toBeNull();
 		edits.removeLine(page, line);
 		expect(edits.divide(page, line, ['a', 'b'])).toBeNull();
+	});
+});
+
+describe('a region to write in', () => {
+	const rect = { x: 10, y: 20, w: 300, h: 90 };
+
+	it('is on the page after all others, empty, and goes back in one step', () => {
+		const before = contentOf(page);
+		const where = edits.addRegion(page, rect);
+		expect(where).toEqual({ group: 'group-3', line: null });
+		expect(page.groups.at(-1)).toMatchObject({ id: 'group-3', rect, lineIds: [], reader: true });
+		// A model that reads the page again reads all of it, not this frame alone.
+		expect(page.groups.at(-1)?.drawn).toBeUndefined();
+		expect(isByHand(aboutText(page))).toBe(true);
+		edits.undo(page);
+		expect(contentOf(page)).toMatchObject({ groups: before.groups, lines: before.lines });
+		expect(edits.redo(page)).toEqual(where);
+		expect(edits.addRegion(page, rect).group).toBe('group-4');
+	});
+
+	it('takes lines, each of which can be taken back', () => {
+		const where = edits.addRegion(page, rect);
+		const begun = edits.begin(page, where)!;
+		edits.write(
+			page,
+			page.lines.find(({ id }) => id === begun.line)!,
+			'by hand',
+		);
+		expect(texts(page).at(-1)).toBe('by hand');
+		edits.undo(page);
+		expect(page.groups.at(-1)).toMatchObject({ id: 'group-3', lineIds: [] });
 	});
 });
 

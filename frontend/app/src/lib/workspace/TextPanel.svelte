@@ -31,6 +31,7 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyIn, keyOf, PAGE_KEYS, SEARCH_KEYS, type Key } from '#lib/keys.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
+	import { aboutText, isByHand } from '#lib/library/versions.ts';
 	import type { Volume } from '#lib/library/library.svelte.ts';
 	import { hasPlaces } from '#lib/transcriptions/content.ts';
 	import type { Line, LineGroup, Rect } from '#lib/types.ts';
@@ -110,7 +111,7 @@
 	const asText = $derived(look.textAs === 'text');
 	/** What is not known of this text, which would leave one to wonder; null where all is. */
 	const unknown = $derived.by(() => {
-		if (underWay || view.missing !== 'notSent') return null;
+		if (underWay || view.missing !== 'notSent' || isByHand(aboutText(page))) return null;
 		// Of plain text even less is known, and that is why nothing is lit on the page.
 		return hasPlaces(page)
 			? ({ name: 'text.certainty.missing', about: 'filter.certainty.notSent' } as const)
