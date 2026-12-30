@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
-import { connect, expect, openExample, test, theLetter } from './fixtures.ts';
+import { writeFile } from 'node:fs/promises';
+import { connect, expect, openExample, openFiles, scan, test, theLetter } from './fixtures.ts';
 
 const tile = (page: Page, name: string) =>
 	page.getByRole('link', { name: new RegExp(`^Page ${name} `) });
@@ -120,6 +121,24 @@ test('the pages are sorted by what is left to check, and are filtered by their r
 	await page.getByRole('button', { name: /^Filter/ }).click();
 	await page.reload();
 	await expect(filter).toBeVisible();
+});
+
+test('a page whose picture cannot be shown is marked so, and is not offered for reading', async ({
+	page,
+}, testInfo) => {
+	const damaged = testInfo.outputPath('m-damaged.jpg');
+	await writeFile(damaged, 'no picture');
+	await openFiles(page, scan('letter-1882'), damaged, scan('royal-letter'));
+	const second = page.getByRole('article', { name: 'Page 2' });
+	await expect(second).toContainText('Cannot be shown');
+	await expect(second).toContainText('It is not a picture that can be shown here.');
+	await expect(page.getByRole('button', { name: 'Read 2 pages' })).toBeVisible();
+	await page.getByRole('button', { name: /^Cannot be shown/ }).click();
+	await expect(page.getByRole('article')).toHaveCount(1);
+	await expect(second).toBeVisible();
+	// It is found out anew at the next visit.
+	await page.reload();
+	await expect(second).toContainText('Cannot be shown');
 });
 
 test('a page with a table that went wrong is marked, and the filter shows only such pages', async ({

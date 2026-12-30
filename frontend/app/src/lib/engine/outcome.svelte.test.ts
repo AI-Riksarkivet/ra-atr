@@ -53,6 +53,24 @@ it('a cover or an empty page is left out, unless it is picked', () => {
 	expect([outcomeOf(page), isLeft(page), isLeft(page, true)]).toEqual(['read', false, false]);
 });
 
+it('a page that has no picture is not read, picked or not, and keeps what is on it', () => {
+	const [page, other] = pages;
+	const hasNone = vi.spyOn(library, 'hasNoPicture').mockImplementation((each) => each === page);
+	page.finding = { kind: 'card', opening: 0, fold: 0.5, turns: [0] };
+	expect([outcomeOf(page), isLeft(page), isLeft(page, true)]).toEqual(['noPicture', false, false]);
+	expect([outcomeOf(other), isLeft(other)]).toEqual(['unread', true]);
+	page.failure = { detail: 'It is not a picture.' };
+	expect(outcomeOf(page)).toBe('noPicture');
+	Object.assign(page, {
+		failure: undefined,
+		groups: [group],
+		lines: [{ ...line, complete: false }],
+	});
+	expect([outcomeOf(page), isLeft(page)]).toEqual(['partly', false]);
+	hasNone.mockRestore();
+	expect(isLeft(page)).toBe(true);
+});
+
 it('a page is checked once a person has seen to each of its lines, and is not read again', () => {
 	const [page] = pages;
 	Object.assign(page, { groups: [group], lines: [line, { ...line, id: 2, edited: true }] });

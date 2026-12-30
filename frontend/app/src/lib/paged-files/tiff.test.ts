@@ -9,7 +9,7 @@ class StandIn extends EventTarget {
 	asked: TiffAsk[] = [];
 	isOff = false;
 	onmessage!: (event: { data: TiffAnswer }) => void;
-	onerror!: (event: { message: string }) => void;
+	onerror!: (event: { message?: string }) => void;
 
 	constructor() {
 		super();
@@ -86,6 +86,15 @@ describe('a TIFF', () => {
 		expect(workers).toHaveLength(2);
 		workers[1].answer(0);
 		expect((await next).full).toEqual(full);
+	});
+
+	it('says that what draws it could not be fetched, which is no fault of the picture', async () => {
+		const { draw } = await open(file);
+		const drawing = draw(1, wanted);
+		await asked(1);
+		// A browser gives no message with it.
+		workers[0].onerror({});
+		await expect(drawing).rejects.toMatchObject({ why: 'unreachable' });
 	});
 
 	it('says how large its pages are without drawing them', async () => {

@@ -1,7 +1,9 @@
 # Whole Volumes
 
 The **gallery** (++g++) shows every scan with the regions that were found on it. Beneath each stand its number, a mark for
-each of its pages (read, checked, not read, failed and so on), and how sure the model was of what it read.
+each of its pages (read, checked, not read, failed and so on), and how sure the model was of what it read. A page is marked **Cannot be
+shown** if its picture is damaged or its file is gone. It is left out when the volume is read, and
+[can come back](trouble.md#pages-that-cannot-be-shown).
 
 ![Six scans with green frames round their text, each with its number and how sure the model was](../images/gallery.webp){ width="1080" height="680" loading=lazy }
 /// caption

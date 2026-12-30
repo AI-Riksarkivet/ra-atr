@@ -11,11 +11,12 @@
 		checked: 'success',
 		partly: 'warning',
 		failed: 'destructive',
+		noPicture: 'destructive',
 	};
 </script>
 
 <script lang="ts">
-	// Where a page stands: not read, left out, waiting, being read, read, checked by a person, read in part, or failed.
+	// Where a page stands: not read, left out, waiting, being read, read, checked by a person, read in part, failed, or without a picture.
 	import { Spinner } from '@ui-kit/core/spinner';
 	import { StatusMark } from '@ui-kit/core/status-mark';
 	import { Check } from '@lucide/svelte';
@@ -34,12 +35,22 @@
 		named?: boolean;
 	} = $props();
 
-	const SAID: readonly PageStatus[] = ['cover', 'empty', 'checked', 'partly', 'failed'];
+	const SAID: readonly PageStatus[] = [
+		'cover',
+		'empty',
+		'checked',
+		'partly',
+		'failed',
+		'noPicture',
+	];
 
 	const status = $derived(reading.statusOf(page));
 	const word = $derived(t(`page.status.${status}`));
 	/** While it waits, or is read again, what came in the way before is of the past. */
-	const why = $derived(status === 'failed' || status === 'partly' ? failureInWords(page) : '');
+	const why = $derived.by(() => {
+		if (status === 'noPicture') return page.imageError ?? '';
+		return status === 'failed' || status === 'partly' ? failureInWords(page) : '';
+	});
 	const isSaid = $derived(named && SAID.includes(status));
 </script>
 

@@ -658,6 +658,7 @@ const translations = {
 	'page.status.checked': { en: 'Checked', sv: 'Granskad' },
 	'page.status.partly': { en: 'Read in part', sv: 'Delvis läst' },
 	'page.status.failed': { en: 'Failed', sv: 'Misslyckades' },
+	'page.status.noPicture': { en: 'Cannot be shown', sv: 'Kan inte visas' },
 	'details.title': { en: 'About the volume', sv: 'Om volymen' },
 	'details.page': { en: 'About this page', sv: 'Om sidan' },
 	'details.try': { en: 'Try this:', sv: 'Prova:' },

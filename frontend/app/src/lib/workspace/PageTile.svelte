@@ -82,6 +82,7 @@
 	const side = $derived(page.part?.side);
 	const isRight = $derived(joined && side === 'right');
 	const isLeft = $derived(joined && !isRight);
+	const status = $derived(reading.statusOf(page));
 	const number = $derived(numberOf(page));
 	/** Several lines may have only their block's place: it is marked once. */
 	const marked = $derived([...new Set(found.flatMap(({ places }) => places))]);
@@ -146,7 +147,7 @@
 				class={[isLeft && 'mr-0', isRight && 'ml-0']}
 			/>
 			<!-- What came in the way of one that is still to be read, or need not be, is nothing to act on. -->
-			{#if page.imageError && (!page.thumbUrl || reading.statusOf(page) === 'failed')}
+			{#if page.imageError && (!page.thumbUrl || ['failed', 'noPicture'].includes(status))}
 				<span
 					class="text-destructive-ink absolute inset-x-3 top-1/2 mt-5 line-clamp-3 text-center text-xs leading-4 text-pretty @max-[10rem]/scan:hidden"
 					>{page.imageError}</span
@@ -172,7 +173,7 @@
 				>
 			{/if}
 			<!-- Half an opening has little room: only why it will not be read is said there. -->
-			<PageMark {page} named={!joined || isLeftOut(reading.statusOf(page))} />
+			<PageMark {page} named={!joined || isLeftOut(status) || status === 'noPicture'} />
 			{#if doubt}
 				<!-- In the words of the button beside the table. -->
 				<span

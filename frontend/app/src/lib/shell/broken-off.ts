@@ -52,7 +52,7 @@ export function keepOwed(owed: readonly Owed[]): void {
 const pagesOf = (ids: unknown): ImageDocument[] =>
 	(Array.isArray(ids) ? ids : [])
 		.flatMap((id) => library.page(String(id)) ?? [])
-		.filter((page) => !library.isLost(page));
+		.filter((page) => !library.hasNoPicture(page));
 
 /** Offer to go on with what an earlier visit had still to read, once its volumes are open. */
 export async function tellBrokenOff(): Promise<void> {

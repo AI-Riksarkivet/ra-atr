@@ -1756,7 +1756,7 @@ describe('an engine that reads several pages at once', () => {
 });
 
 it('leaves out the pages whose pictures are not here', () => {
-	vi.spyOn(library, 'isLost').mockImplementation(({ pageNumber }) => pageNumber === 2);
+	vi.spyOn(library, 'hasNoPicture').mockImplementation(({ pageNumber }) => pageNumber === 2);
 	const others = pages.filter(({ pageNumber }) => pageNumber !== 2);
 	expect(reading.unread(pages)).toEqual(others);
 	expect(reading.unread(pages, true)).toEqual(others);

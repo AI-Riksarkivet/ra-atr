@@ -188,6 +188,8 @@ class Library {
 	#lost = new SvelteSet<string>();
 	/** The files that are not here, and that nobody can fetch but the person, by their first scans. */
 	#missing = new SvelteSet<string>();
+	/** The person's own scans that are no picture that can be shown, by their ids. One that is shown after all is none. */
+	#unreadable = new SvelteSet<string>();
 	/** The volumes whose files are on their way to the shelf, and when that is done. */
 	#copying = new Map<Volume, Promise<void>>();
 	/** Those whose scans are being asked for, for a file of their own: each until it has the last one. */
@@ -271,6 +273,23 @@ class Library {
 		if (this.#lost.size + this.#missing.size === 0) return false;
 		const id = this.#firstOfFile(scan);
 		return this.#lost.has(id) || this.#missing.has(id);
+	}
+
+	/**
+	 * Whether there is nothing of the scan to read: its file is gone, or is no picture that can be shown here. One that did
+	 * not come over the network may come the next time.
+	 */
+	hasNoPicture(scan: Scan): boolean {
+		return this.#unreadable.has(scanId(scan.volumeId, scan.pageNumber)) || this.isLost(scan);
+	}
+
+	/** Its picture was shown, or could not be, for this reason. */
+	#noteShown({ volumeId, pageNumber }: Scan, error?: unknown): void {
+		const id = scanId(volumeId, pageNumber);
+		if (error === undefined) this.#unreadable.delete(id);
+		// What an archive sends may have been broken off on the way.
+		else if (error instanceof UnreadableError && this.volume(volumeId)?.kind === 'files')
+			this.#unreadable.add(id);
 	}
 
 	/** What was opened in this visit is still being copied: the next one finds only what is. */
@@ -433,7 +452,10 @@ class Library {
 		}
 		const thumbUrl = thumb ? URL.createObjectURL(thumb) : first.thumbUrl;
 		// It was made of its file, which that window has copied.
-		if (thumb) this.#missing.delete(this.#firstOfFile(first));
+		if (thumb) {
+			this.#missing.delete(this.#firstOfFile(first));
+			this.#noteShown(first);
+		}
 		for (const [i, page] of this.pagesBeside(first).entries()) {
 			const content = contentOf(theirs[i]);
 			content.imageSize ??= $state.snapshot(page.imageSize);
@@ -657,6 +679,7 @@ class Library {
 				this.#files,
 				this.#lost,
 				this.#missing,
+				this.#unreadable,
 				this.#documents,
 				this.#fetched,
 				this.#shown,
@@ -961,11 +984,12 @@ class Library {
 			const picture = await (part ? this.#part(page, part) : this.#whole(page));
 			if (!picture) throw new Error(t(this.isLost(page) ? 'page.noFile' : 'page.missing'));
 			const size = part ? partSize(part) : await sizeOf(picture);
-			if (!size) throw new Error(t('page.unreadable'));
+			if (!size) throw new UnreadableError(t('page.unreadable'));
 			// Its scan was made into other pages meanwhile.
 			if (page.part !== part) return await this.#fetch(page);
 			page.imageSize = size;
 			this.#unanswered.delete(page);
+			this.#noteShown(page);
 			return picture;
 		} catch (error) {
 			const isUnanswered = error instanceof ArchiveError;
@@ -973,6 +997,7 @@ class Library {
 			if (!isUnanswered || !this.#unanswered.has(page)) noPicture(error);
 			this.#unanswered[isUnanswered ? 'add' : 'delete'](page);
 			page.imageError = whyNotFetched(error);
+			this.#noteShown(page, error);
 			return null;
 		}
 	}
@@ -1351,9 +1376,11 @@ class Library {
 		if (small instanceof Error) {
 			noPicture(small);
 			scan.imageError = small.message;
+			this.#noteShown(scan, small);
 		} else {
 			const { full, picture } = small;
 			scan.imageSize ??= full;
+			this.#noteShown(scan);
 			const thumbUrl = URL.createObjectURL(picture);
 			for (const each of this.pagesBeside(scan))
 				Object.assign(each, { thumbUrl, imageError: undefined });
@@ -1569,11 +1596,15 @@ function whyNotFetched(error: unknown): string {
 		: (error as Error).message;
 }
 
+/** It is here, and is no picture that can be shown. */
+class UnreadableError extends Error {}
+
 /** Why the page of a file is not shown, as the person is told it. */
 function whyNotDrawn(cause: unknown): Error {
 	const why = cause instanceof PagesError ? cause.why : 'broken';
-	const isTold = why === 'gone' || why === 'unreachable';
-	return new Error(t(isTold ? `page.${why}` : 'page.unreadable'), { cause });
+	return why === 'gone' || why === 'unreachable'
+		? new Error(t(`page.${why}`), { cause })
+		: new UnreadableError(t('page.unreadable'), { cause });
 }
 
 /**

@@ -517,6 +517,71 @@ describe('files that the browser has no room for', () => {
 	});
 });
 
+describe('a page that has no picture', () => {
+	const without = (library: Library, { pages }: Volume) =>
+		pages.map((page) => library.hasNoPicture(page));
+
+	it('is one whose picture cannot be drawn, until it can', async () => {
+		small.mockImplementation((name) => {
+			if (name === 'b.jpg') throw new DOMException('no picture', 'InvalidStateError');
+		});
+		const { library, disksOf } = await visit();
+		const volume = add(library, disksOf('a.jpg', 'b.jpg'));
+		await done();
+		expect(without(library, volume)).toEqual([false, true]);
+		expect(volume.pages[1].imageError).toBe(t('page.unreadable'));
+		// Drawn after all, as where there was no room for it before.
+		expect(await library.picture(volume.pages[1])).not.toBeNull();
+		expect(without(library, volume)).toEqual([false, false]);
+	});
+
+	it('is found out as well where it is opened', async () => {
+		vi.stubGlobal('createImageBitmap', () => Promise.reject(new DOMException('no picture')));
+		small.mockImplementation(() => new Promise(() => {}));
+		const { library, disksOf } = await visit();
+		const volume = add(library, disksOf('a.jpg'));
+		expect(without(library, volume)).toEqual([false]);
+		expect(await library.picture(volume.pages[0])).toBeNull();
+		expect(without(library, volume)).toEqual([true]);
+	});
+
+	it('is one whose file is gone', async () => {
+		const { library, disksOf } = await visit();
+		const disks = disksOf('a.jpg', 'b.jpg');
+		disks[1].isGone = true;
+		const volume = add(library, disks);
+		await done();
+		expect(without(library, volume)).toEqual([false, true]);
+		disks[1].isGone = false;
+		await library.copyAgain(volume);
+		expect(without(library, volume)).toEqual([false, false]);
+	});
+
+	it('is none that only could not be fetched, or what draws it', async () => {
+		vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')));
+		small.mockImplementation(async (name) => {
+			const { PagesError } = await import('#lib/paged-files/index.ts');
+			throw new PagesError('unreachable', new File([], name));
+		});
+		const { library, disksOf } = await visit();
+		const own = add(library, disksOf('a.pdf'));
+		await done();
+		const archive = library.addArchive({ id: 'R1', title: '', pages: [{ number: 1 }] });
+		expect(await library.picture(archive.pages[0])).toBeNull();
+		expect([own, archive].map(({ pages }) => !!pages[0].imageError)).toEqual([true, true]);
+		expect([own, archive].map((volume) => without(library, volume))).toEqual([[false], [false]]);
+	});
+
+	it('is none of an archive’s, which may send it whole the next time', async () => {
+		vi.stubGlobal('fetch', async () => new Response('half a picture'));
+		vi.stubGlobal('createImageBitmap', () => Promise.reject(new DOMException('no picture')));
+		const { library } = await visit();
+		const archive = library.addArchive({ id: 'R1', title: '', pages: [{ number: 1 }] });
+		expect(await library.picture(archive.pages[0])).toBeNull();
+		expect(without(library, archive)).toEqual([false]);
+	});
+});
+
 describe('a file that is gone before it is on the shelf', () => {
 	it('is told of, and keeps none of the others from it', async () => {
 		const { library, disksOf } = await visit();

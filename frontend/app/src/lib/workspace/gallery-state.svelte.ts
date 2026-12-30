@@ -24,6 +24,7 @@ export const RESULTS: readonly Outcome[] = [
 	'checked',
 	'partly',
 	'failed',
+	'noPicture',
 ];
 
 /** Where the gallery that was looked at last is kept, for when the page is loaded again. */

@@ -24,6 +24,8 @@ As of 31 December 2026.
 
 - A person can write a page's text without a model (RA-183): a frame that is drawn on the page is read, or is left empty to
   be written in line by line.
+- A page whose picture cannot be shown, or whose file is gone, is marked so in the gallery and its filter, and is not offered
+  for reading (RA-121).
 - A ZIP file, such as Transkribus exports, opens as the folder would that it holds, pictures with their transcriptions
   (RA-155). Nothing of it is unpacked before it is asked for.
 - Empty pages are marked, and left out when a volume is read, as covers are (RA-226). Two in three are found; of 31,202
@@ -275,7 +277,6 @@ None of these has been begun.
 | RA-146 | Find a volume of the archive by its title | One has to know its reference code, and to look that up elsewhere | Words in the start page's field for the archive find volumes in its catalogue, those with pictures first, without a search server of our own |
 | RA-137 | Go on with the text that a PDF holds already | A PDF that another program has made searchable opens as pictures alone, and has to be read anew | It opens with that text at its places. One with none is read as now |
 | RA-116 | Cut a whole volume the way one page was cut, along a slanted gutter, and around a loose leaf | A book that was photographed at a slant has the same fault on every page, but each is cut by itself, and only with an upright line and a rectangle | The cut of one page can be given to all that look like it, its line can be tilted, and a crop can have more than four corners |
-| RA-121 | See in the gallery which pages cannot be read | A page whose picture cannot be opened looks there like one that is still to be read, and every reading of the volume tries it again | Such a page, or one whose file is gone, is marked there and is not offered for reading |
 
 ### Exports
 

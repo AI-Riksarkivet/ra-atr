@@ -29,6 +29,19 @@ files are missing. It says the same of a [saved volume](volumes.md#take-a-volume
 pictures. Press that, and **Choose files** lets you pick them once more, also together with others: ra-atr finds those that
 are missing by their names, and puts each back in its place. Until then their pages are left out when the volume is read.
 
+## Pages that cannot be shown
+
+If a picture is damaged, or is no picture that the browser can show, its page is marked **Cannot be shown** in the gallery,
+and so is one whose file is gone. Rest the pointer on the mark to see why. With **Status** in the filter you see all such
+pages together. ra-atr does not try to read them: the button that reads the volume counts only the others.
+
+- **The file is gone.** Bring it back as [above](#files-that-are-gone), and the page can be read.
+- **The picture is damaged, or of a rare kind.** Open it in another program and save it as JPEG or PNG. Open that file, or
+  the whole folder, anew.
+
+A page that could not be fetched because the network was gone is not marked so. It is fetched the next time that you open
+or read it.
+
 ## The log
 
 **Help**, the question mark at the top right, has the **Log**: what the app has done and what went wrong, in this visit

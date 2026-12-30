@@ -23,7 +23,7 @@ vi.mock('@ui-kit/core/toast', () => ({
 vi.mock('#lib/library/library.svelte.ts', () => ({
 	library: {
 		page: (id: string) => pages.get(id),
-		isLost: ({ id }: Page) => id === 'A/lost',
+		hasNoPicture: ({ id }: Page) => id === 'A/lost',
 		volumeOf: ({ volumeId }: Page) => volumeId,
 	},
 	titleOf: (volume: string) => `Volume ${volume}`,

@@ -63,7 +63,8 @@ flowchart LR
   is compared or used.
 - **`engine/reading.svelte.ts`** is the queue. It takes what a person asks for (a page, a volume, a drawn region) and gives
   it to the engine, as many at once as that reads at once. `engine/page-status.ts` says from a page alone whether it is
-  unread, read, read in part or failed, so that every part of the app says the same.
+  unread, read, read in part or failed, so that every part of the app says the same. `engine/outcome.svelte.ts` adds what
+  its scan says: that it is a cover, or that there is no picture to read (`library.hasNoPicture`).
 - **`engine/engine.svelte.ts`** is the one that reads. It is loaded when it is first needed (`ready`). Choosing another
   frees what the one before held.
 - **`engine/fit.ts`** says before a download how well a model goes with this computer. A browser tells whether it can use a

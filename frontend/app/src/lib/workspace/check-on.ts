@@ -55,7 +55,7 @@ function nextPage(from: ImageDocument, only: TextFilter): Next | undefined {
 
 /** Whether there is no text to go through on the page yet, or not all of it. */
 const isUnread = (page: ImageDocument): boolean =>
-	reading.resultOf(page) === null || ['unread', 'failed'].includes(outcomeOf(page));
+	reading.resultOf(page) === null || ['unread', 'failed', 'noPicture'].includes(outcomeOf(page));
 
 /** Why there is nothing to go on to on the page. */
 function whyNone(page: ImageDocument, isVolumeDone: boolean): string {

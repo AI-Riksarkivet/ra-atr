@@ -37,7 +37,9 @@ class Drawer {
 		worker.onerror = ({ message }) => {
 			worker.terminate();
 			this.#worker = null;
-			for (const { reject } of this.#asks.values()) reject(new Error(message));
+			// Without a word it could not be fetched.
+			const why = message ? new Error(message) : new PagesError('unreachable', new Blob());
+			for (const { reject } of this.#asks.values()) reject(why);
 			this.#asks.clear();
 		};
 		return worker;

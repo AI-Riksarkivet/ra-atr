@@ -1,13 +1,15 @@
 /** What the reading of a page has come to, as a volume's views show it. */
+import { library } from '#lib/library/library.svelte.ts';
 import { scans } from '#lib/scans/scans.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import { standingOf, wantsReading, type PageResult } from './page-status.ts';
 
 /**
  * `cover`, `empty`: it is not read, nor will it be with its volume: it is a cover or a card, or nothing is written on it.
- * `checked`: it was read, and a person has gone through it.
+ * `checked`: it was read, and a person has gone through it. `noPicture`: it cannot be read, as its file is gone or cannot be
+ * shown.
  */
-export type Outcome = PageResult | 'cover' | 'empty' | 'checked';
+export type Outcome = PageResult | 'cover' | 'empty' | 'checked' | 'noPicture';
 
 /** Whether the page is one that its volume is read without. */
 export const isLeftOut = (outcome: string): boolean => outcome === 'cover' || outcome === 'empty';
@@ -39,9 +41,11 @@ function knownOf(page: ImageDocument): Known {
 
 export function outcomeOf(page: ImageDocument): Outcome {
 	const { result } = knownOf(page);
+	if ((result === 'unread' || result === 'failed') && library.hasNoPicture(page))
+		return 'noPicture';
 	return (result === 'unread' && scans.leftOutAs(page)) || result;
 }
 
 /** Whether reading its volume reads the page. One that was `picked` is read all the same. */
 export const isLeft = (page: ImageDocument, picked = false): boolean =>
-	knownOf(page).isWanted && (picked || !isLeftOut(outcomeOf(page)));
+	knownOf(page).isWanted && !library.hasNoPicture(page) && (picked || !isLeftOut(outcomeOf(page)));
