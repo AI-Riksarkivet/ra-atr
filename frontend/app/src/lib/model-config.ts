@@ -151,18 +151,23 @@ export const MODEL_PROFILES: Record<ModelProfileId, ModelProfile> = {
 	},
 };
 
+const TAGGER_BEFORE =
+	'https://huggingface.co/Gabriel/gliner2.5-swe-historical-ner-onnx/resolve/7326311d44e7591612da4739a56a23e06230d839';
+
 /**
- * What an earlier version of the app downloaded, and none reads any more: the Swedish Lions' files until December 2026.
- * They go when the app starts (`forgetFormer` in engine/engines.ts), and give back up to four gigabytes.
+ * What an earlier version of the app downloaded, and none reads any more: the Swedish Lions' files, and the first model
+ * that suggested tags, both until December 2026. They go when the app starts (`forgetFormer` in engine/engines.ts), and
+ * give back up to four gigabytes.
  */
 export const FORMER_FILES: readonly string[] = [
-	'htr-onnx-models',
-	'swedish-lion-trocr-large-char-onnx',
-].flatMap((folder) =>
-	['encoder.onnx', 'decoder.onnx', 'tokenizer.json'].map(
-		(file) => `https://huggingface.co/carpelan/${folder}/resolve/main/${file}`,
+	...['htr-onnx-models', 'swedish-lion-trocr-large-char-onnx'].flatMap((folder) =>
+		['encoder.onnx', 'decoder.onnx', 'tokenizer.json'].map(
+			(file) => `https://huggingface.co/carpelan/${folder}/resolve/main/${file}`,
+		),
 	),
-);
+	`${TAGGER_BEFORE}/model_q4.onnx`,
+	`${TAGGER_BEFORE}/vocabulary.json`,
+];
 
 export const DEFAULT_GPU_SERVER = import.meta.env.VITE_GPU_SERVER || '';
 

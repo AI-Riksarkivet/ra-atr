@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { TAGGER_FILES } from '@ra-atr/reading';
 import {
 	FORMER_FILES,
 	getModelFetchHeaders,
@@ -15,6 +16,10 @@ describe.each(Object.values(MODEL_PROFILES))('$name.en', (profile) => {
 	it('reads none of the files that go when the app starts', () => {
 		for (const url of Object.values(getModelUrls(profile))) expect(FORMER_FILES).not.toContain(url);
 	});
+});
+
+it('does not take away the model that suggests tags', () => {
+	for (const url of Object.values(TAGGER_FILES)) expect(FORMER_FILES).not.toContain(url);
 });
 
 describe('getModelFetchHeaders', () => {

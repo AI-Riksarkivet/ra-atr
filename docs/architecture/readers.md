@@ -219,7 +219,8 @@ also looks for a kind that a person has made. For each stretch of up to 24 words
 
 It also says of each place between two words how likely a name begins or ends there. Only what lies between the 32 likeliest
 beginnings and the 32 likeliest ends is suggested (`likeliest` in `tagger.ts`). It was trained to judge no other stretches.
-Asked of all of them, it took whole phrases for names in a letter of 1613: 59 suggestions on that page in place of 43.
+Asked of all of them, the model before today's took whole phrases for names in a letter of 1613: 59 suggestions on that
+page in place of 43.
 
 On a graphics card, each piece of text is filled up to the same size. WebGPU then prepares its programs once, and not anew for
 each length: a page of 410 words took 0.6 seconds in place of 1.7 (NVIDIA Blackwell, 29 December 2026). On four threads of a

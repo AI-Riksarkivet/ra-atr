@@ -50,11 +50,13 @@ step.
 
 A suggestion is not a tag. It is not saved, and it stands in no file, until you have said yes.
 
-The model has learned from Swedish texts, most of them old. It was tested on 170 texts that it had not seen. Of the names
-that experts had marked there, it found 96 in 100 persons, 87 places and 91 dates. Of its own suggestions, 96 in 100
-persons, 87 places and 85 dates were such a name. Where a name begins and ends it says differently more often: it
-takes *Constable Larsson* with the title, as the experts did. It makes more mistakes in other languages, where the text
-is read wrongly, and in texts of the 1600s and before: there it misses names that stand among long titles.
+The model has learned from Swedish texts, most of them old. It was tested on 170 texts that it had not seen. Of the
+names that experts had marked there, it found 96 in 100 persons, 88 places and 83 dates. Of its own suggestions, 96 in
+100 persons, 88 places and 90 dates were such a name. Where a name begins and ends it says differently more often: it
+takes *Constable Larsson* with the title, as the experts did. It has also learned from handwritten records of Swedish
+and Finnish archives, so it knows names in old spelling and among long titles. It makes more mistakes in other
+languages, and where the text is read wrongly. Trades and organisations are harder for it than people, places and
+dates.
 
 ## Have a whole volume tagged
 
@@ -76,8 +78,8 @@ The examples have been looked through. Nothing is tagged yet
 ///
 
 **Accept all** tags everything on these pages as it is suggested. That is quick, and gives you a list of the names in the
-volume at once, but the model's mistakes come along. In the test above, 4 in 100 suggested persons were wrong, 13 places and
-15 dates. **Undo** above the pages takes all of it back in one step.
+volume at once, but the model's mistakes come along. In the test above, 4 in 100 suggested persons were wrong, 12 places and
+10 dates. **Undo** above the pages takes all of it back in one step.
 
 In a trial without a graphics card, the eight pages of the examples took ten seconds. Suggestions that you have not answered are gone when you
 close or reload the app. The tags are kept.

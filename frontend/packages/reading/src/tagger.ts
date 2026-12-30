@@ -5,7 +5,7 @@
  */
 
 const REPO = 'Gabriel/gliner2.5-swe-historical-ner-onnx';
-const REVISION = '7326311d44e7591612da4739a56a23e06230d839';
+const REVISION = '68676b7d49e8b82231fa28e9aacdc8784b7dd3cc';
 const at = (file: string): string => `https://huggingface.co/${REPO}/resolve/${REVISION}/${file}`;
 
 /** Where the model and its vocabulary are published. They belong together. */
