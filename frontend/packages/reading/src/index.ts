@@ -16,8 +16,6 @@ export {
 	findLibraryVolume,
 	isWebAddress,
 	LibraryError,
-	libraryVolumeOf,
-	manifestIn,
 	pictureAddress,
 	smallAddress,
 	webAddress,
@@ -38,13 +36,7 @@ export {
 	type EndpointReader,
 	type Served,
 } from './endpoint.ts';
-export {
-	FINDER_NETWORKS,
-	finderWeights,
-	pagesOn,
-	type FinderNetwork,
-	type RunFinder,
-} from './finder.ts';
+export { FINDER_NETWORKS, finderWeights, pagesOn, type FinderNetwork } from './finder.ts';
 export {
 	LEARNED_KINDS,
 	suggestionsIn,
@@ -93,7 +85,7 @@ export { isUpright } from './orientation.ts';
 export { askLeave, asksFirst, barTo, besides } from './own-network.ts';
 export { PAGE_READERS, titleOf } from './page-readers.ts';
 export type { Pictures } from './pictures.ts';
-export { classOfOpen, textLines } from './text.ts';
+export { classOfOpen } from './text.ts';
 export { Silence } from './silence.ts';
 export type { Pixels } from './thumbnail.ts';
 export {
@@ -109,4 +101,4 @@ export {
 export { grayOf } from './word-places/gray.ts';
 export type { Gray } from './word-places/ink.ts';
 export { boxed, placeable } from './word-places/known.ts';
-export { placeInTurn, placeOnPage, type LineToPlace } from './word-places/page.ts';
+export { placeOnPage, type LineToPlace } from './word-places/page.ts';

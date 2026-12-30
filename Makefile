@@ -1,7 +1,7 @@
 # ──────────────────────────────────────────────────────────────────────
 #  ra-atr — Development commands
 # ──────────────────────────────────────────────────────────────────────
-.PHONY: setup dev build mcp desktop desktop-dev desktop-check desktop-trial desktop-icons deploy lint fmt quality test test-browser telemetry telemetry-check docs-dev docs-build docs-pictures claude-bootstrap clean help
+.PHONY: setup dev build desktop desktop-dev desktop-check desktop-trial desktop-icons deploy lint fmt quality test test-browser telemetry telemetry-check docs-dev docs-build docs-pictures claude-bootstrap clean help
 
 # The tools of mise.toml, where mise is installed; else those on the PATH.
 ifneq ($(shell command -v mise 2>/dev/null),)
@@ -21,10 +21,6 @@ dev:
 ## build: production build
 build:
 	bun --cwd=frontend run build
-
-## mcp: build the MCP server as one file: frontend/packages/mcp/dist/ra-atr-mcp
-mcp:
-	bun --cwd=frontend/packages/mcp run compile
 
 ## desktop: build the desktop app and its installer for this computer (needs Rust)
 desktop:

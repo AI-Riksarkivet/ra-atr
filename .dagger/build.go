@@ -18,8 +18,3 @@ func (m *RaAtr) BuildFrontend(
 	}
 	return source.DockerBuild(options)
 }
-
-// BuildMcp builds the MCP server's container from .docker/mcp.dockerfile.
-func (m *RaAtr) BuildMcp(source *dagger.Directory) *dagger.Container {
-	return source.DockerBuild(dagger.DirectoryDockerBuildOpts{Dockerfile: ".docker/mcp.dockerfile"})
-}

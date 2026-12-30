@@ -11,10 +11,6 @@
 				"src/lib/reader/**": ["exports", "types"]
 			}
 		},
-		"packages/mcp": {
-			"entry": ["view/no-fonts.css"],
-			"typescript": { "config": ["tsconfig.json", "view/tsconfig.json"] }
-		},
 		"packages/page-viewer": {
 			"entry": ["src/gpu/**/*.pipeline.ts", "src/media/**/*.pipeline.ts"],
 			"ignoreIssues": {

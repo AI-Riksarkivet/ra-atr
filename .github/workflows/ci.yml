@@ -46,9 +46,6 @@ jobs:
       - name: Build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: bun run build
-      - name: Build the MCP server
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: bun --cwd=packages/mcp run compile
 
   # The chart for Kubernetes.
   check-chart:

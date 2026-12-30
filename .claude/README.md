@@ -10,7 +10,6 @@ make fmt      # Format the frontend in place
 make quality  # Types, lint, format, unused code
 make test     # Unit tests
 make test-browser  # The tests in frontend/app/e2e: the built app used in four browsers
-make mcp      # Build the MCP server as one file (on hold)
 make deploy   # Build and deploy to HF Space
 ```
 
@@ -40,7 +39,6 @@ ra-atr/
 │   ├── app/              # the SvelteKit 3 app
 │   ├── packages/
 │   │   ├── document/     # @ra-atr/document: a page with what was read on it, and the export formats
-│   │   ├── mcp/          # @ra-atr/mcp: the MCP server that reads scans for an assistant, and its app for the chat
 │   │   ├── reading/      # @ra-atr/reading: asking a server, understanding its answer, finding a scan's pages
 │   │   └── page-viewer/  # @ra-atr/page-viewer: the WebGPU page viewer, from Riksarkivet's workbench
 │   └── patches/          # patched dependencies
@@ -104,8 +102,6 @@ In `frontend/packages/reading/src/`, which knows nothing of a browser window:
 - `endpoint.ts`: a server with OpenAI's API as the page reader; `model-protocol.ts`: one with the workbench's protocol
 - `finder.ts`: which pages a scan shows
 - `archive.ts`: volumes and pictures of Riksarkivet's
-
-The MCP server's modules are in [its own page](../frontend/packages/mcp/ARCHITECTURE.md). It is on hold.
 
 ## Common Tasks
 

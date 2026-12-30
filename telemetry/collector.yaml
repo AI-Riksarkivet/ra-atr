@@ -2,7 +2,7 @@
 #
 # The app sends traces and logs but no metrics: each visit is short and a sender of its own, so that numbers it kept for
 # itself would never add up. Here they are made out of the traces of all visits. For that ONE collector has to get them
-# all; two with this file would each count a part. The MCP server runs for long and sends metrics of its own as well.
+# all; two with this file would each count a part.
 #
 #   docker run --rm -p 4318:4318 -e OTLP_BACKEND=http://backend:4318 \
 #     -v ./telemetry/collector.yaml:/etc/otelcol-contrib/config.yaml:ro otel/opentelemetry-collector-contrib:0.167.0

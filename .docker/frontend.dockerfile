@@ -12,7 +12,6 @@ COPY frontend/package.json frontend/bun.lock ./
 COPY frontend/patches/ patches/
 COPY frontend/app/package.json app/
 COPY frontend/packages/document/package.json packages/document/
-COPY frontend/packages/mcp/package.json packages/mcp/
 COPY frontend/packages/page-viewer/package.json packages/page-viewer/
 COPY frontend/packages/reading/package.json packages/reading/
 # --ignore-scripts: `prepare` runs `svelte-kit sync`, which needs the sources; the build does that itself.

@@ -43,7 +43,7 @@ export { csvOf } from './formats/data.ts';
 export type { PageImage } from './formats/pdf.ts';
 export { byKind, KINDS, kindName, kindsOn, type Locale } from './kinds.ts';
 export { placeBetween, roomFor, shareOf, type Room } from './between.ts';
-export { writeMarkdown as pageMarkdown, writeText as pageText } from './formats/text.ts';
+export { writeText as pageText } from './formats/text.ts';
 export {
 	asRead,
 	boundsOf,

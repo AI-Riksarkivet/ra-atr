@@ -17,7 +17,6 @@ to build between a change in one and the app.
 | `packages/document/` | `@ra-atr/document`: a page with what was read on it, and the files that it is written to and read from |
 | `packages/reading/` | `@ra-atr/reading`: asking a server, understanding its answer, and which pages a scan shows |
 | `packages/page-viewer/` | `@ra-atr/page-viewer`: a page and what was read on it, drawn with WebGPU |
-| `packages/mcp/` | A trial beside the app, on hold: see its README |
 | `patches/` | Two packages that are used with a change of ours, and why |
 
 | It is made with | For |

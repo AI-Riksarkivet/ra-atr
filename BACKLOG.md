@@ -12,7 +12,7 @@ What we intend to add to ra-atr, and why.
 To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
 finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
 entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-188, RA-241, RA-314 and
-RA-440.
+RA-441.
 
 ## Status
 
@@ -164,9 +164,9 @@ Why, and when each is done, stands under [Later](#later).
   workbench has them already, and two tools that do the same would be double work. What ra-atr exports says from which
   letter to which a tag stands, so the workbench can go on from there.
 - **More for assistants' chats (MCP).** Decided on 26 December 2026: nothing more is built for them until ra-atr runs as
-  a hosted app or API that an assistant can reach. The [MCP server](frontend/packages/mcp/README.md) that is there stays
-  as it is, beside the app, and the guide does not speak of it. What was left to do, RA-401 to RA-414, stands in
-  [its design](frontend/packages/mcp/DESIGN.md#what-is-left).
+  a hosted app or API that an assistant can reach. The trial was taken out on 30 December 2026: nobody used it, and it
+  had to be tested and kept up with each change. It is in the history up to `b1784cd`, in `frontend/packages/mcp`, with
+  what was left to do (RA-401 to RA-414) in its `DESIGN.md`.
 - **A volume saved as a website (RA-173).** Decided on 29 December 2026. Whoever wants to share a text saves it as Word,
   Excel or a searchable PDF.
 
@@ -262,7 +262,7 @@ None of these has been begun.
 |---|---|---|---|
 | RA-112 | Read and export a volume in one step | Whoever does this for one volume after another chooses the model, the pages and the format every time, and has to come back when the reading is done | Such settings have a name: which model, what is left out, which formats. One press reads a volume with them and saves the files |
 | RA-178 | Have a folder read as files arrive | Where a scanner puts its pictures into a folder, somebody still has to open and read each batch | In the desktop app, a picture that is put into a watched folder is read, and its text is saved beside it |
-| RA-143 | Have a folder or a volume read by a script | For thousands of pages, or for work that runs every night, a window is in the way | A command takes a folder, an image ID or a reference code, asks a model server, and writes the files of any export format. The MCP server has all but the command |
+| RA-143 | Have a folder or a volume read by a script | For thousands of pages, or for work that runs every night, a window is in the way | A command takes a folder, an image ID or a reference code, asks a model server, and writes the files of any export format. The MCP server that was taken out had all but the command: `git show b1784cd:frontend/packages/mcp/README.md` |
 
 ### The desktop app
 
@@ -298,7 +298,7 @@ None of these has been begun.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-205 | Every model in the app has a known origin, a licence and a fixed version | The finders of regions and of lines are the only ones without: [nobody has recorded](docs/getting-started/configuration.md#source-models-and-licences) where they come from, so nobody can say whether they may be used. They and Tridis can also change from one day to the next, for their addresses name `main` | Each names all three. Riksarkivet has finders with a licence, `rtmdet_regions` (MIT) and `yolo26s-handwritten-lines-2` (CC BY 4.0), which could take their place once they are tried on the same pages |
-| RA-303 | The built site and the MCP server carry the licence texts of what is bundled into them | Most of these licences ask for it | The site's build writes them to a file beside `licences/OpenMDW-1.1.txt`, and the settings menu links to it. `ra-atr-mcp --licences` prints those of the executable |
+| RA-303 | The built site carries the licence texts of what is bundled into it | Most of these licences ask for it | The site's build writes them to a file beside `licences/OpenMDW-1.1.txt`, and the settings menu links to it |
 | RA-145 | Whoever chooses a model sees under which licence it may be used | Swedish Lion 2026 asks for a credit (CC BY 4.0), and the app does not say so | Each model in the dialog names its licence, and the one that asks for a credit says how to give it. **Waits for RA-205** |
 | RA-312 | Small faults that were seen on the way are put right | None is worth an entry of its own, but each is in somebody's way | Swedish Lion 2024 has one name in the Swedish interface instead of two. A text whose model gives no confidence has the whole width of its panel, not the empty column beside it. The note that ra-atr is open in another window moves nothing. A page's fault is told in the language that is chosen now. The desktop app says that it passes over links in a folder. A mouse reaches the tip of a line's percentage. A region keeps the name that a person gave it while it is read again |
 | RA-305 | The updates that wait are in, or are turned down | Three pull requests of Dependabot are open, and none can go in as it is | #32 (bun 1.5.0), #33 (TruffleHog 3.101.0) and #35 (the frontend's packages) are settled. A step of bun is made in five files at once, as `tool-versions.test.ts` says. #35 brings TypeScript 7, with which `svelte-check` finds none of the page viewer's components |
@@ -312,6 +312,7 @@ None of these has been begun.
 | RA-438 | The browser tests never fail by themselves | On 30 December three failed once each in Chromium, while an image was built on the same computer: a button was "not stable" for ten seconds, a format in the export window was "outside of the viewport", and a file of the app could not be fetched. Each passed when it was run again, 74 of 74. Starting and stopping containers beside them does not bring it back | The cause is seen, and is mended in the app or in the tests |
 | RA-430 | The largest files of the app are easier to change | Six of them have 700 to 1,600 lines, `library.svelte.ts` and `text-view.svelte.ts` among them, and the small button that is on or off is written in five places | `text-view.svelte.ts` is split into the tables, the tags and the comparison, `Gallery.svelte` into its toolbar and its keys, and the button is one component. Nothing looks or works otherwise |
 | RA-308 | The viewer is one package for all of Riksarkivet's projects | ra-atr has a copy of the workbench's viewer. What is mended in one has to be carried over to the other | Both draw pages with the same package. **Waits for D-3** |
+| RA-441 | Words are placed on the page without steps | `placeInTurn` and `inTurn` in `packages/reading/src/word-places` were there for the MCP server's window, which had no worker. The app has one | Both are gone with their tests, and the functions that `yield` between steps are plain ones |
 
 ## If somebody asks for it
 

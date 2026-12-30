@@ -11,9 +11,9 @@ not required. We aim to acknowledge within a week.
 
 ## Scope
 
-In scope: the app and its packages in `frontend/` (in the browser and on the desktop, and the
-MCP server), the container images in `.docker/`, the Hugging Face Space build in `space/`, the
-Helm chart in `charts/` and the CI workflows.
+In scope: the app and its packages in `frontend/` (in the browser and on the desktop),
+the container images in `.docker/`, the Hugging Face Space build in `space/`, the Helm chart in
+`charts/` and the CI workflows.
 
 Not in scope here: the models themselves and the Hugging Face repositories they are
 downloaded from.
