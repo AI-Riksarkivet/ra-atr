@@ -22,6 +22,9 @@ As of 30 December 2026.
 
 **Finished lately** (26 to 30 December):
 
+- A volume is read and saved in one step (RA-112): **Export** has the switch **Read the unread pages first**, and the file
+  comes when the reading is done. The model and the format are remembered from the last time, so there is nothing to give a
+  name to.
 - Pictures and a video that nothing used any more are gone from the repository (RA-304).
 - The desktop app is there to download (RA-150), for Windows, macOS and Linux, under the name `se.riksarkivet.ra-atr`. A tag
   builds it, tries it on each system and puts it on GitHub's page of releases. Nobody's certificate is on it yet.
@@ -263,7 +266,6 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-112 | Read and export a volume in one step | Whoever does this for one volume after another chooses the model, the pages and the format every time, and has to come back when the reading is done | Such settings have a name: which model, what is left out, which formats. One press reads a volume with them and saves the files |
 | RA-178 | Have a folder read as files arrive | Where a scanner puts its pictures into a folder, somebody still has to open and read each batch | In the desktop app, a picture that is put into a watched folder is read, and its text is saved beside it |
 | RA-143 | Have a folder or a volume read by a script | For thousands of pages, or for work that runs every night, a window is in the way | A command takes a folder, an image ID or a reference code, asks a model server, and writes the files of any export format. The MCP server that was taken out had all but the command: `git show b1784cd:frontend/packages/mcp/README.md` |
 

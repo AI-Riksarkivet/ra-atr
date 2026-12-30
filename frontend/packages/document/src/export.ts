@@ -127,6 +127,7 @@ const WRITERS: Readonly<Record<FormatId, Format>> = {
 export interface ExportFormat {
 	id: FormatId;
 	extension: string;
+	type: string;
 	use: FormatUse;
 	/** One file can hold several pages. */
 	joins: boolean;
@@ -137,9 +138,9 @@ export interface ExportFormat {
 /** Every format. Those for the same use stand together. */
 export const EXPORT_FORMATS: readonly ExportFormat[] = (Object.keys(WRITERS) as FormatId[]).map(
 	(id) => {
-		const { extension, use, join } = WRITERS[id];
+		const { extension, type, use, join } = WRITERS[id];
 		const isPdf = id === 'pdf';
-		return { id, extension, use, joins: join !== undefined || isPdf, alwaysJoined: isPdf };
+		return { id, extension, type, use, joins: join !== undefined || isPdf, alwaysJoined: isPdf };
 	},
 );
 
@@ -149,6 +150,8 @@ export interface ExportOptions {
 	name: string;
 	/** Several pages in one file where the format can hold them, instead of a ZIP with a file for each. */
 	joined?: boolean;
+	/** A ZIP also where only one page has something for the format: the file was given its name before that was known. */
+	zip?: boolean;
 	/** A page's image, asked for by the PDF only, one page at a time. Without it the PDF's pages are white. */
 	image?(page: Page): Promise<PageImage | null>;
 	/** The page with the places of its words, asked for by the PDF only, together with its image. */
@@ -188,7 +191,16 @@ export const hasContentFor = (page: Page, format: FormatId): boolean =>
  */
 export async function exportPages(
 	given: readonly Page[],
-	{ format, name, joined = false, image, placed, onPage, now = new Date() }: ExportOptions,
+	{
+		format,
+		name,
+		joined = false,
+		zip = false,
+		image,
+		placed,
+		onPage,
+		now = new Date(),
+	}: ExportOptions,
 ): Promise<ExportedFile> {
 	const { extension, type, write, join } = WRITERS[format];
 	const pages = given.filter((page) => hasContentFor(page, format));
@@ -210,7 +222,7 @@ export async function exportPages(
 		type,
 		bytes: bytesOf(written),
 	});
-	if (pages.length === 1 && first) return file(write(first, now));
+	if (pages.length === 1 && first && !zip) return file(write(first, now));
 	if (joined && join) return file(join(pages, name, now));
 
 	const files: Zippable = {};

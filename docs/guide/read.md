@@ -30,6 +30,8 @@ A server that stops answering is [waited for](#when-a-server-does-not-answer).
 A server reads a volume. The pages that are done show their regions, and a wheel turns at those it is reading
 ///
 
+To get a file as soon as the volume is read, [read and save it in one step](export.md#read-and-save-in-one-step).
+
 ## A part of a page
 
 To read only a part, choose the region tool :lucide-square-dashed-mouse-pointer: above the picture, or press ++r++, and

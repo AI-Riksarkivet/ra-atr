@@ -7,22 +7,19 @@
 	import { Switch } from '@ui-kit/core/switch';
 	import { cn } from '@ui-kit/core/utils';
 	import { Download, Printer } from '@lucide/svelte';
-	import { EXPORT_FORMATS, exportPages, hasContentFor, type FormatId } from '@ra-atr/document';
+	import { EXPORT_FORMATS, hasContentFor, type FormatId } from '@ra-atr/document';
 	import { amountOf } from '#lib/amounts.ts';
+	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keep, recall } from '#lib/kept.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
-	import { library, nameOfFile, type Volume } from '#lib/library/library.svelte.ts';
-	import { plain } from '#lib/library/plain.ts';
-	import { note } from '#lib/log/note.ts';
-	import { atWork } from '#lib/shell/at-work.svelte.ts';
+	import { nameOfFile, type Volume } from '#lib/library/library.svelte.ts';
 	import { saveVolume } from '#lib/shell/volume-files.svelte.ts';
-	import { saveFile } from '#lib/computer.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import { readInPart, whatIsShown, withoutPicture } from './export-in-words.ts';
 	import ExportPreview from './ExportPreview.svelte';
-	import { pdfPicture, pdfWords } from './pdf-pages.ts';
+	import { readAndSave, savePages, withText } from './save-pages.svelte.ts';
 	import WaitButton from '#lib/ui/WaitButton.svelte';
 
 	let {
@@ -45,16 +42,25 @@
 	const FORMAT = 'ra-atr-export-format';
 
 	const scopes = $derived([
-		...(page ? [{ id: 'page' as const, pages: withText([page]) }] : []),
-		...(chosen.length > 0 ? [{ id: 'chosen' as const, pages: withText(chosen) }] : []),
+		...(page ? [{ id: 'page' as const, given: [page], pages: withText([page]) }] : []),
+		...(chosen.length > 0
+			? [{ id: 'chosen' as const, given: chosen, pages: withText(chosen) }]
+			: []),
 		...(volume.pages.length > 1 || !page
-			? [{ id: 'volume' as const, pages: withText(volume.pages) }]
+			? [{ id: 'volume' as const, given: volume.pages, pages: withText(volume.pages) }]
 			: []),
 	]);
 
 	let picked = $state<Scope | null>(null);
 	const scope = $derived(scopes.find(({ id }) => id === picked) ?? scopes[0]);
 	const inScope = $derived(scope?.pages ?? []);
+	/** Pages that were picked are read, covers and all. */
+	const isPicked = $derived(scope?.id !== 'volume');
+	const unread = $derived(open && scope ? reading.unread(scope.given, isPicked).length : 0);
+	/** Where nothing is read yet there is nothing else to save. */
+	let wantsReading = $derived(open && inScope.length === 0);
+	const readsFirst = $derived(wantsReading && unread > 0);
+	const saves = $derived(readsFirst ? 'export.readAndSave' : 'export.save');
 
 	let formats = $state<HTMLElement>();
 	let format = $state<FormatId>(rememberedFormat());
@@ -67,7 +73,9 @@
 	);
 	let joined = $state(true);
 	const { joins, alwaysJoined } = $derived(EXPORT_FORMATS.find(({ id }) => id === format)!);
-	const choosesJoin = $derived(pages.length > 1 && joins && !alwaysJoined);
+	const choosesJoin = $derived(
+		(readsFirst ? (scope?.given.length ?? 0) : pages.length) > 1 && joins && !alwaysJoined,
+	);
 	/** What the pages are called together, where they go into one file. */
 	const together = $derived(choosesJoin && joined ? nameOfFile(volume) : undefined);
 	/** A PDF is not shown, only told of. */
@@ -83,14 +91,6 @@
 		return [];
 	});
 
-	/** Those that there is a text of: a page that is read again goes into the file with its former one. */
-	function withText(some: readonly ImageDocument[]): ImageDocument[] {
-		return some.flatMap((each) => {
-			const finished = library.finished(each);
-			return finished && finished.groups.length > 0 ? finished : [];
-		});
-	}
-
 	function rememberedFormat(): FormatId {
 		const kept = recall(FORMAT);
 		return (EXPORT_FORMATS.find(({ id }) => id === kept) ?? EXPORT_FORMATS[0]!).id;
@@ -98,43 +98,20 @@
 
 	async function save(): Promise<void> {
 		keep(FORMAT, format);
+		const wanted = { volume, format, joined };
+		if (readsFirst) {
+			open = false;
+			return readAndSave(scope?.given ?? [], wanted, isPicked);
+		}
 		error = null;
 		without = [];
 		done = 0;
-		const missing: ImageDocument[] = [];
-		const facts = { format, pages: pages.length };
-		const began = performance.now();
 		try {
-			const copies = pages.map((each) => plain(each));
-			const isSaved = await atWork.writing(async () => {
-				const file = await exportPages(copies, {
-					format,
-					name: nameOfFile(volume),
-					joined: together !== undefined,
-					image: async (each) => {
-						const page = each as ImageDocument;
-						const picture = await pdfPicture(page.id);
-						if (!picture) missing.push(page);
-						return picture;
-					},
-					placed: (each) => pdfWords(each as ImageDocument),
-					onPage: (n) => (done = n),
-				});
-				note('info', 'volume.export', 'Pages were exported', {
-					facts: { ...facts, outcome: 'exported', missing: missing.length },
-					took: performance.now() - began,
-				});
-				return saveFile(file);
-			});
-			if (!isSaved) return;
+			const missing = await savePages(pages, wanted, (n) => (done = n));
+			if (!missing) return;
 			without = missing;
 			open = missing.length > 0;
 		} catch (failure) {
-			note('error', 'volume.export', 'Pages could not be exported', {
-				facts: { ...facts, outcome: 'failed' },
-				took: performance.now() - began,
-				error: failure,
-			});
 			error = (failure as Error).message;
 		} finally {
 			done = null;
@@ -172,18 +149,21 @@
 
 			<fieldset class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
 				<legend class="sr-only">{t('export.which')}</legend>
-				{#each scopes as { id, pages: own } (id)}
+				{#each scopes as { id, given, pages: own } (id)}
 					<label class="flex items-center gap-2 has-disabled:text-muted-foreground">
 						<input
 							type="radio"
 							class="size-4"
 							name="{group}-scope"
 							value={id}
-							disabled={own.length === 0}
+							disabled={own.length === 0 && reading.unread(given, id !== 'volume').length === 0}
 							checked={id === scope?.id}
 							onchange={() => (picked = id)}
 						/>
-						{t(`export.scope.${id}`, { n: own.length, read: amountOf('volumes.read', own.length) })}
+						{t(`export.scope.${id === 'volume' && readsFirst ? 'all' : id}`, {
+							n: own.length + (id === scope?.id && readsFirst ? unread : 0),
+							read: amountOf('volumes.read', own.length),
+						})}
 					</label>
 				{/each}
 			</fieldset>
@@ -230,7 +210,13 @@
 						{/if}
 					{:else}
 						<p class="text-muted-foreground m-auto max-w-sm p-6 text-center text-sm">
-							{t(inScope.length === 0 ? 'export.nothing' : 'export.tables.none')}
+							{t(
+								readsFirst
+									? 'export.shown.later'
+									: inScope.length === 0
+										? 'export.nothing'
+										: 'export.tables.none',
+							)}
 						</p>
 					{/if}
 				</div>
@@ -257,10 +243,23 @@
 				<Progress value={(100 * done) / pages.length} aria-label={t('export.saving')} />
 			{/if}
 			<div class="flex flex-wrap items-center justify-end gap-3">
-				{#if choosesJoin}
-					<label class="mr-auto flex items-center gap-2.5 text-sm">
-						<Switch bind:checked={joined} />{t('export.joined')}
-					</label>
+				{#if unread > 0 || choosesJoin}
+					<div class="mr-auto flex flex-col gap-2 text-sm">
+						{#if unread > 0}
+							<label
+								class="flex items-center gap-2.5"
+								{...tip(t('export.readFirst.about'))}
+								data-export-read
+							>
+								<Switch bind:checked={wantsReading} />{amountOf('export.readFirst', unread)}
+							</label>
+						{/if}
+						{#if choosesJoin}
+							<label class="flex items-center gap-2.5">
+								<Switch bind:checked={joined} />{t('export.joined')}
+							</label>
+						{/if}
+					</div>
 				{/if}
 				{#if scope?.id === 'page'}
 					<span class="mr-auto flex items-center gap-3">
@@ -284,11 +283,11 @@
 						>{t(without.length > 0 ? 'close' : 'cancel')}</Button
 					>
 					<WaitButton
-						disabled={pages.length === 0}
+						disabled={pages.length === 0 && !readsFirst}
 						isWaiting={done !== null}
 						waits={t('export.saving')}
 						onclick={save}
-						data-action="save"><Download data-icon="inline-start" />{t('export.save')}</WaitButton
+						data-action="save"><Download data-icon="inline-start" />{t(saves)}</WaitButton
 					>
 				</div>
 			</div>

@@ -2723,6 +2723,7 @@ const translations = {
 	'export.which': { en: 'Which pages', sv: 'Vilka sidor' },
 	'export.scope.page': { en: 'This page', sv: 'Den här sidan' },
 	'export.scope.chosen': { en: 'The selected pages ({read})', sv: 'De valda sidorna ({read})' },
+	'export.scope.all': { en: 'All pages ({n})', sv: 'Alla sidor ({n})' },
 	'export.scope.volume': { en: 'Every read page ({n})', sv: 'Alla lästa sidor ({n})' },
 	'export.format': { en: 'Format', sv: 'Format' },
 	'export.joined': { en: 'All pages in one file', sv: 'Alla sidor i en fil' },
@@ -2761,6 +2762,35 @@ const translations = {
 		en: '{n} pages were only read in part: {pages}. The file has as much of them as was read.',
 		sv: '{n} sidor är bara delvis lästa: {pages}. Filen får så mycket av dem som är läst.',
 	},
+	'export.readFirst.one': { en: 'Read the unread page first', sv: 'Läs den olästa sidan först' },
+	'export.readFirst.many': {
+		en: 'Read the {n} unread pages first',
+		sv: 'Läs de {n} olästa sidorna först',
+	},
+	'export.readFirst.about': {
+		en: 'With the model that is selected now. The file is saved by itself when they are read.',
+		sv: 'Med den modell som är vald nu. Filen sparas av sig själv när de är lästa.',
+	},
+	'export.readAndSave': { en: 'Read and save', sv: 'Läs och spara' },
+	'export.shown.later': {
+		en: 'Nothing is read here yet. The file is made when the pages are read.',
+		sv: 'Inget är läst här ännu. Filen skapas när sidorna är lästa.',
+	},
+	'export.begun': {
+		en: 'The file is saved when the reading is done',
+		sv: 'Filen sparas när läsningen är klar',
+	},
+	'export.begun.about.one': { en: '1 page is read first.', sv: '1 sida läses först.' },
+	'export.begun.about.many': { en: '{n} pages are read first.', sv: '{n} sidor läses först.' },
+	'export.brokenOff': {
+		en: 'The reading did not come to its end, so no file was saved.',
+		sv: 'Läsningen kom inte till sitt slut, så ingen fil sparades.',
+	},
+	'export.empty': {
+		en: 'The pages have nothing for a file of this format, so none was saved.',
+		sv: 'Sidorna har inget för en fil i det här formatet, så ingen sparades.',
+	},
+	'export.notSaved': { en: 'The file could not be saved', sv: 'Filen kunde inte sparas' },
 	'export.save': { en: 'Save the file', sv: 'Spara filen' },
 	'export.saving': { en: 'Writing the file', sv: 'Skriver filen' },
 	'export.sheets': { en: 'The sheets of the file', sv: 'Filens blad' },

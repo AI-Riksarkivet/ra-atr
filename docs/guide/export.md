@@ -11,6 +11,18 @@ The formats stand in three groups: to read and write on, for a spreadsheet, and 
 Several pages come in one file. If you switch off **All pages in one file**, or take ALTO or PAGE XML, each page gets a
 file of its own, and all of them are saved together in a ZIP file.
 
+## Read and save in one step
+
+You need not wait for a volume to be read before you export it. If some of the pages are unread, the window has the switch
+**Read the unread pages first**, with their number. Choose the format and press **Read and save**. The pages are read with
+the model that is selected, and the file is saved when they are done. In the desktop app you say at once where the file is
+to go.
+
+You can go on working meanwhile, but leave ra-atr open. If you stop the reading, no file is saved, and the pages that were
+read keep their text.
+
+## Pages that are read in part
+
 If a page was only read in part, because its reading was stopped or broke off, the file has what was read of it. The window
 says which pages those are.
 

@@ -1,4 +1,5 @@
-import { expect, lines, openExample, openFiles, saveAs, test } from './fixtures.ts';
+import { readFile } from 'node:fs/promises';
+import { connect, expect, lines, openExample, openFiles, saveAs, scan, test } from './fixtures.ts';
 
 /** What a file of each format is called, and what is found in it. */
 const FORMATS = [
@@ -44,4 +45,42 @@ test('a volume that was saved is opened in another browser with its corrections'
 	await there.getByRole('link', { name: /^Page 1 / }).click();
 	await expect(lines(there).nth(1)).toContainText('Älskade Systersamt Svåger');
 	await elsewhere.close();
+});
+
+test('the pages that are unread are read first where that is asked for, and the file comes by itself', async ({
+	page,
+	server,
+}, testInfo) => {
+	await openFiles(page, scan('letter-1882'), scan('moving-certificate-1773'));
+	await connect(page, server);
+	await page.getByRole('button', { name: 'Export' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Export' });
+	// Nothing is read yet: there is nothing else to save.
+	await expect(dialog.getByRole('switch', { name: 'Read the 2 unread pages first' })).toBeChecked();
+	await dialog.getByRole('group', { name: 'Format' }).getByText('Plain text').click();
+	const download = page.waitForEvent('download');
+	await dialog.getByRole('button', { name: 'Read and save' }).click();
+	await expect(page.getByText('The file is saved when the reading is done')).toBeVisible();
+	const file = testInfo.outputPath('both.txt');
+	await (await download).saveAs(file);
+	expect(server.asked).toHaveLength(2);
+	expect((await readFile(file, 'utf8')).match(/A letter/g)).toHaveLength(2);
+
+	// All is read now.
+	await page.getByRole('button', { name: 'Export' }).click();
+	await expect(dialog.getByRole('switch', { name: /first$/ })).toHaveCount(0);
+});
+
+test('a reading that is stopped saves no file', async ({ page, server }) => {
+	server.pause = 400;
+	await openFiles(page, scan('letter-1882'), scan('moving-certificate-1773'));
+	await connect(page, server);
+	const files: unknown[] = [];
+	page.on('download', (file) => files.push(file));
+	await page.getByRole('button', { name: 'Export' }).click();
+	await page.getByRole('button', { name: 'Read and save' }).click();
+	await expect.poll(() => server.asked.length).toBeGreaterThan(0);
+	await page.getByRole('button', { name: /^Stop/ }).first().click();
+	await expect(page.getByText('so no file was saved')).toBeVisible();
+	expect(files).toEqual([]);
 });

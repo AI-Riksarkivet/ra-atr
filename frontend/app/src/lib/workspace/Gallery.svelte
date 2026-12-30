@@ -550,7 +550,6 @@
 						<Button
 							variant="secondary"
 							size="sm"
-							disabled={reading.readIn(volume.pages) === 0}
 							onclick={() => (exporting = true)}
 							data-action="export"
 							><Download data-icon="inline-start" /><span class="max-sm:sr-only">{t('export')}</span
@@ -678,7 +677,7 @@
 					<Button
 						variant="secondary"
 						size="sm"
-						disabled={reading.readIn(chosen) === 0}
+						disabled={chosen.length === 0}
 						onclick={() => (exporting = true)}
 						data-action="export-picked"><Download data-icon="inline-start" />{exportPicked}</Button
 					>

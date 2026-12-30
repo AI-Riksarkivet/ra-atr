@@ -2,7 +2,6 @@
 	// What can be done with a volume, in whichever menu it stands.
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import { BookUser, Download, FileInput, Pencil, Save, SpellCheck, Trash2 } from '@lucide/svelte';
-	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { Volume } from '#lib/library/library.svelte.ts';
 	import { volumeActions } from './volume-actions.svelte.ts';
@@ -23,10 +22,7 @@
 <DropdownMenu.Item onSelect={() => volumeActions.ask('tags', volume)}>
 	<BookUser class="text-muted-foreground" />{t('tags.index')}
 </DropdownMenu.Item>
-<DropdownMenu.Item
-	disabled={reading.readIn(volume.pages) === 0}
-	onSelect={() => volumeActions.ask('export', volume)}
->
+<DropdownMenu.Item onSelect={() => volumeActions.ask('export', volume)}>
 	<Download class="text-muted-foreground" />{t('export')}
 </DropdownMenu.Item>
 <DropdownMenu.Item disabled={isBeingSaved(volume)} onSelect={() => void saveVolume(volume)}>
