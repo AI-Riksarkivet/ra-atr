@@ -809,7 +809,7 @@ def overview(camera: Camera) -> None:
     camera.line("gripit zing").hover()
     camera.page.wait_for_timeout(600)
     camera.number(
-        ("[data-trail] a", "left"),
+        ("[data-parts] a", "left"),
         ("header button[data-engine]", "below"),
         ("[data-tool=layers]", "below"),
         ("[role=toolbar] [data-action=transcribe]", "below"),
@@ -829,7 +829,7 @@ def words(camera: Camera) -> None:
     camera.page.locator(line).first.hover()
     camera.page.wait_for_timeout(600)
     camera.number(
-        ("[data-trail] a >> nth=1", "before"),
+        ("[data-trail] a", "below"),
         ("[data-scan='examples/2'] img", "start"),
         ("[data-testid=block-chips] button >> nth=1", "right"),
         (f"{line} [data-number]", "left"),

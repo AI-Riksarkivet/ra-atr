@@ -14,8 +14,9 @@ The whole app on one page: what is where, and which page of this guide tells mor
 A page that has been read. This is page 2 of the examples that come with the app
 ///
 
-1. **The way back.** *Volumes* leads to everything that you have opened, and the volume's name to its
-   [gallery](../guide/volumes.md). **Search**, at the right, [goes through all volumes](../guide/volumes.md#search-in-all-volumes).
+1. **Where you are.** *Volumes* leads to everything that you have opened, and *Search*
+   [goes through all volumes](../guide/volumes.md#search-in-all-volumes). Beside them stands the volume that is open: its name
+   leads to its [gallery](../guide/volumes.md).
 2. **The model** that reads, and what it runs on: your graphics card (*WebGPU*), the computer without one (*Processor*) or
    a *Server*. Press it to [choose another](../guide/models.md).
 3. **Layers** is what is drawn on the page, and [in which colours](../guide/look.md). **Picture** beside it makes the page
