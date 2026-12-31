@@ -90,6 +90,12 @@ If the picture of a page could not be fetched, the page has its text only, and t
 - **ALTO**, **PAGE XML** and **hOCR** hold the text with its places on the picture. ALTO is for libraries and archives,
   PAGE XML for programs such as Transkribus and eScriptorium, and hOCR is a web page. A page that you have
   [imported](import.md) as PAGE XML has its baselines in the file again.
+
+    How exact the places are depends on the model. From one that reads line by line, such as Swedish Lion, each line has
+    its own place. Swemotron-HTR and Nemotron only say where each region stands. ALTO and hOCR then have the lines without
+    a place, and PAGE XML has the region with all its text and no lines of its own. If the other program needs to know
+    where each line stands, read the pages with a model that [reads line by line](models.md).
+
 - **TEI** is for scholarly editions. Each region is what TEI calls it: a title or a heading is `head`, a marginal note or a
   footnote is `note` with its place, and a page number, header or footer is `fw`. What a region is, you can
   [change](correct.md) in ra-atr first.

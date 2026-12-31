@@ -4,6 +4,9 @@
 
 A table is shown as a table, and corrected cell by cell: ++tab++ takes the next cell.
 
+**A table is easily missed.** This happens often with handwritten tables: a model may write one as plain text, or leave
+out a part of it. So look at the page beside the text before you use the figures.
+
 Sometimes a model writes a table as plain lines, one for each cell. When its lines stand beside each other on the page,
 ra-atr offers **Read it as a table** above them. It then gives rows and columns, and Undo brings the lines back. The same
 choice is always in the region's menu and on its frame, for a table that ra-atr does not notice.
