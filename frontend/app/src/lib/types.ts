@@ -22,6 +22,8 @@ export interface PageRead {
 	scaledTo?: number;
 	/** So many words more came as it was read a second time, since a part of it had been passed over. */
 	gained?: number;
+	/** The boxes that the model gave do not fit the page's writing. */
+	astray?: boolean;
 	/** The longer side the user asked for ("Read it smaller"); a repeat of this read keeps it. */
 	requestedSide?: number;
 	/** A region that was read as one table, because it was one before or the person said so; a repeat keeps it. */

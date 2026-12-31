@@ -38,6 +38,10 @@ const again = vi.hoisted(() => ({
 	withPart: vi.fn((): ReturnType<typeof WithPart> => undefined),
 }));
 vi.mock('./reader/again', () => again);
+const { areAstray } = vi.hoisted(() => ({
+	areAstray: vi.fn(async (_: Blob, _boxes: Rect[]) => true),
+}));
+vi.mock('./reader/astray', () => ({ areAstray }));
 const { PageReaderState } = await import('./reader-state.svelte.ts');
 
 beforeEach(() => {
@@ -410,6 +414,19 @@ it('says where the model looks while it reads, on the page', async () => {
 		],
 		undefined,
 	]);
+});
+
+it('says that the boxes of a page lie beside its writing, where another model gave them', async () => {
+	const { reader, page } = pageThere();
+	const read = vi.fn<BlockReader['read']>(async () =>
+		answer('<x_0.1><y_0.1>Kära<x_0.5><y_0.5><class_Text>'),
+	);
+	reader.remote = { model: 'model', read };
+	await reader.readDocument('page', signal);
+	expect([areAstray.mock.lastCall![1].length, page.reads![0]!.astray]).toEqual([1, true]);
+	reader.remote = { model: 'ours', isOurs: async () => true, read };
+	await reader.readDocument('page', signal);
+	expect([areAstray.mock.calls.length, page.reads!.at(-1)!.astray]).toEqual([1, undefined]);
 });
 
 describe('the model in this browser', () => {

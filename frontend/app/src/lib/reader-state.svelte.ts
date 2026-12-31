@@ -15,6 +15,7 @@ import { Flow } from './flow';
 import { cutOut } from './library/pictures';
 import { ReaderClient } from './reader/reader.svelte';
 import { gainOf, leftOut, sideForAgain, withPart } from './reader/again';
+import { areAstray } from './reader/astray';
 import { autoSideFor } from './reader/speed';
 import { twice } from './reader/twice.svelte';
 import { PAGE_TOO_LARGE, type ReadResult } from './reader/types';
@@ -41,6 +42,9 @@ const LOAD_ATTEMPTS = 3;
 
 /** What the end of an answer makes of its read. */
 const ENDED = { stop: 'done', length: 'incomplete', stopped: 'stopped' } as const;
+
+/** Regions whose edges may cut through what stands in them. */
+const NO_LINES: ReadonlySet<string> = new Set(['Picture', 'Table', 'Formula']);
 
 /** A read that is being written. */
 interface UnderWay {
@@ -218,7 +222,7 @@ export class PageReaderState {
 			flow.come(lettersIn(blocks));
 		};
 		const finish = (
-			outcome: Pick<PageRead, 'status' | 'failure' | 'fitSide' | 'scaledTo' | 'gained'>,
+			outcome: Pick<PageRead, 'status' | 'failure' | 'fitSide' | 'scaledTo' | 'gained' | 'astray'>,
 		) =>
 			this.#change(docId, (target) => finishRead(target, readId, { ...outcome, prompt: prompt() }));
 		try {
@@ -256,6 +260,7 @@ export class PageReaderState {
 				status: ENDED[first.finish],
 				scaledTo,
 				...(more && { gained: more.gained }),
+				...((await this.#isAstray(docId, readId, image, plan, reader, signal)) && { astray: true }),
 			});
 			return true;
 		} catch (e) {
@@ -274,6 +279,23 @@ export class PageReaderState {
 		} finally {
 			this.#underWay.delete(docId);
 		}
+	}
+
+	/** The page readers place their regions well, and so do the line models: only other models are looked after. */
+	async #isAstray(
+		docId: string,
+		readId: string,
+		image: Blob,
+		{ whole }: PlannedRead,
+		reader: BlockReader,
+		signal: AbortSignal,
+	): Promise<boolean> {
+		if (!whole || reader.isHere || (await reader.isOurs?.(signal))) return false;
+		const groups = this.#host.document(docId)?.groups ?? [];
+		const boxes = groups.flatMap(({ rect, readId: by, blockClass = 'Text' }) =>
+			rect && by === readId ? [{ rect: { ...rect }, isText: !NO_LINES.has(blockClass) }] : [],
+		);
+		return areAstray(image, boxes);
 	}
 
 	#change(docId: string, change: (doc: ImageDocument) => void) {

@@ -34,6 +34,18 @@ describe('what there is to say of a page', () => {
 		expect(kinds(page(), { ...loading, status: 'read' })).toEqual([]);
 	});
 
+	it('is that the boxes seem to lie beside the writing, until a person has moved one', () => {
+		const reads = [read({ astray: true })];
+		const group = {
+			id: 'g',
+			lineIds: [],
+			rect,
+			readId: 'read-1',
+		} as unknown as ImageDocument['groups'][0];
+		expect(kinds(page({ groups: [group], reads }))).toEqual(['astray']);
+		expect(kinds(page({ groups: [{ ...group, reshaped: true }], reads }))).toEqual([]);
+	});
+
 	it('is that a server is away, where the page waits for it, and not that it failed before', () => {
 		const away = { phase: 'away' } as const;
 		const gone = page({ failure: { trouble: 'unreachable', detail: '' } });

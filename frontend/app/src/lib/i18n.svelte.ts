@@ -1712,6 +1712,10 @@ const translations = {
 		sv: 'Läst i mindre storlek, {n} px på längsta sidan.',
 	},
 
+	'reader.status.astray': {
+		en: 'The boxes do not fit the writing on this page. They may stand beside their text, or some of it was not read.',
+		sv: 'Rutorna stämmer inte med skriften på sidan. De kan stå bredvid sin text, eller så har en del inte lästs.',
+	},
 	'reader.status.placeless': {
 		en: 'The model did not say where on the page its text stands, so the picture shows no boxes for it.',
 		sv: 'Modellen sa inte var på sidan texten står, så bilden visar inga rutor för den.',

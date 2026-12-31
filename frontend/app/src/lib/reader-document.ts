@@ -322,7 +322,10 @@ export function applyWords(
 export function finishRead(
 	doc: ImageDocument,
 	readId: string,
-	outcome: Pick<PageRead, 'status' | 'failure' | 'fitSide' | 'scaledTo' | 'gained' | 'prompt'>,
+	outcome: Pick<
+		PageRead,
+		'status' | 'failure' | 'fitSide' | 'scaledTo' | 'gained' | 'astray' | 'prompt'
+	>,
 ): void {
 	const read = doc.reads?.find((r) => r.id === readId);
 	if (!read) return;

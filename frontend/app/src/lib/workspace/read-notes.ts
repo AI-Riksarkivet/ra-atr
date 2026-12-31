@@ -23,6 +23,8 @@ export type Note =
 	| { kind: 'gained'; words: number }
 	/** It was read at this size, in pixels on its longer side: the page was too large for the graphics card. */
 	| { kind: 'scaled'; side: number }
+	/** The boxes that the model gave do not fit the writing. */
+	| { kind: 'astray' }
 	/** The model that read the page has not said where anything stands. `wasAsked`: it had been asked for it. */
 	| { kind: 'placeless'; wasAsked: boolean };
 
@@ -75,6 +77,9 @@ export function notesOn(
 	if (gained) notes.push({ kind: 'gained', words: gained });
 	const side = reads.find((read) => read.scaledTo)?.scaledTo;
 	if (side) notes.push({ kind: 'scaled', side });
+	// Whoever has moved a box has seen to them.
+	if (reads.some(({ astray }) => astray) && !groups.some(({ reshaped }) => reshaped))
+		notes.push({ kind: 'astray' });
 	const ofPage = reads.find(({ whole, status }) => whole && status === 'done');
 	const found = groups.filter(({ readId }) => readId !== undefined && readId === ofPage?.id);
 	if (found.length > 0 && !found.some(({ rect }) => rect))

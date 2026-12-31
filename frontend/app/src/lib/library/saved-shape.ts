@@ -141,6 +141,7 @@ const read = shape<PageRead>({
 	fitSide: maybe(number),
 	scaledTo: maybe(number),
 	gained: maybe(number),
+	astray: maybe(flag),
 	requestedSide: maybe(number),
 	asTable: maybe(flag),
 	model: maybe(text),

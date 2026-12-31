@@ -96,6 +96,10 @@
 		<p class="text-muted-foreground text-xs" data-read-status="scaled">
 			{t('reader.status.scaled', { n: note.side })}
 		</p>
+	{:else if note.kind === 'astray'}
+		<Alert.Root variant="warning" size="sm" data-read-status="astray">
+			<Alert.Description>{t('reader.status.astray')}</Alert.Description>
+		</Alert.Root>
 	{:else if note.kind === 'placeless'}
 		<div class="flex flex-col items-start gap-2" data-read-status="placeless">
 			<p class="text-muted-foreground text-xs text-pretty">{t('reader.status.placeless')}</p>

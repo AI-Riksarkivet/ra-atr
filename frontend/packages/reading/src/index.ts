@@ -100,6 +100,7 @@ export {
 	type Pieces,
 	type ReaderWord,
 } from './words.ts';
+export { type Given, isAstray } from './astray.ts';
 export { passedOver } from './skipped.ts';
 export { leftBeside, type Passage, type ReadLine } from './beside.ts';
 export { placedLines, putIn, type Answer } from './put-in.ts';
