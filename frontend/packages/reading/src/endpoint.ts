@@ -49,6 +49,8 @@ export interface BlockReader {
 			isRegion?: boolean;
 			/** The picture shows one table: have it written as one. */
 			asTable?: boolean;
+			/** Which page of an opening it is. */
+			side?: 'left' | 'right' | undefined;
 			signal: AbortSignal;
 			/** Called with what is written so far, where the reader gives it while it writes. */
 			onWritten: (blocks: Block[]) => void;
@@ -66,8 +68,8 @@ export interface BlockAnswer {
 	words?: ReaderWord[];
 	/** The longer side that the picture was scaled down to for want of room or speed; unset: it was read as usual. */
 	scaledTo?: number;
-	/** So many words more came as the page was read a second time, since a part of it had been passed over. */
-	gained?: number;
+	/** The same with so many words more: a part of the page had been passed over, and was read after it. */
+	fuller?: { blocks: Block[]; words: ReaderWord[]; gained: number };
 }
 
 /** A model on a server. */

@@ -126,7 +126,23 @@ words and at least five more. The rule and its limits come from preparing Riksar
 were read again and most of those gained nothing. So a mere warning would mostly be false, and the page says something only
 when words came of it. Reading every page at the smaller size would not do: it makes more mistakes.
 
-A part that stands beside text that was read, such as a note in the margin, is not noticed: its rows have words.
+A part that stands beside text that was read, such as a note in the margin, is not found in this way: its rows have words.
+Shown the page again, the model mostly leaves out the same. So `beside.ts` gathers the strokes on which no word stands to
+lines and passages, and counts them in letters of the page's own size. A passage of 45 letters or more is read alone, at its
+place on an otherwise empty sheet of the page's size: as a small picture the model is less sure of it, and often writes its
+lines twice. `put-in.ts` puts the new lines into the answer: those that stand where no word of the page does, if together they
+have at least 30 letters that the text has nothing like. Pages with a table are left out. The strip of a leaf that lies under
+the page and sticks out beside it is left out too: it has a picture of its own.
+
+This rule too comes from preparing Riksarkivet's scans. There it marked 61 % of the pages that lacked 60 letters or more, 90 %
+of those that lacked 200, and 3.5 % of all others. On 287 pages the version here says of 284 the same as the one it was
+written after. It takes about a tenth of a second a page, and each passage as long as a reading.
+
+It was tried on 84 pages where a passage had been put in when the archive's scans were read. The model as it is now has the
+passage at once on 45 of them. On 23 of the others words were put in, from 8 to 229, and on 16 none were. On 20 of the 23
+the lines came in one or two places. In a crowded ledger with two columns they were mixed with those of the other column.
+
+What a person has changed on the page since the first answer is never written over: then that answer stays.
 
 A page that was made smaller for a slow card or the processor has been shown so already, and is not read again.
 

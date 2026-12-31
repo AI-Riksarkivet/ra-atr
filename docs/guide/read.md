@@ -67,17 +67,20 @@ If there is writing on the page after all, draw a frame round it as below. In a 
 
 ## When the model leaves something out
 
-Now and then Swemotron-HTR begins in the middle of a page or jumps over a paragraph, and is as sure of the rest as ever.
-ra-atr sees it on the picture: there is writing with no text to it. It then reads the page once more by itself, at a
-smaller size, where the model mostly reads all of it. The new text is taken only if it has what the first one had, and
-more.
+Now and then Swemotron-HTR begins in the middle of a page, jumps over a paragraph, or leaves out a note in the margin or
+one of two columns, and is as sure of the rest as ever. ra-atr sees it on the picture: there is writing with no text to it.
+It then reads that by itself:
 
-- **Beside the text it says** how many words came of it.
-- **It takes time on few pages**: three or four in a hundred are read twice.
-- **To turn it off**, open the choice of model at the top and switch **Read a page again if a part was passed over** off.
+- **If a part of the page's height has no text**, the whole page is read once more at a smaller size, where the model mostly
+  reads all of it. The new text is taken only if it has what the first one had, and more.
+- **If text stands beside the part**, only that part is read, and its lines are put where they belong. What the page's text
+  has already is left out.
 
-It is done for whole pages that are read in the browser at full size, and not for those that a server reads. If a part is
-still missing, such as a note in the margin, draw a frame round it as below.
+**Beside the text it says** how many words came of it. It takes time on few pages: some in a hundred. **To turn it off**, open
+the choice of model at the top and switch **Read a page again if a part was passed over** off.
+
+It is done for whole pages that are read in the browser at full size, and not for those that a server reads. A short note of
+a few words is not noticed, and not all others are either. If something is still missing, draw a frame round it as below.
 
 ## Notes in the margin
 

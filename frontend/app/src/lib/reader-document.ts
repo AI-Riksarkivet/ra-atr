@@ -5,7 +5,7 @@
  * While a block is being written it is "open". Swemotron-HTR and Nemotron write its top-left corner, its text, its
  * bottom-right corner and its class, in that order; other models say first what it is and where, or never where.
  */
-import { isTable, type Looked, notesApart } from '@ra-atr/document';
+import { isTable, isWorkedOn, type Looked, notesApart } from '@ra-atr/document';
 import {
 	type Block,
 	boxToPixels,
@@ -152,13 +152,15 @@ function heldIn(part: Rect, [x1, y1, x2, y2]: readonly [number, number, number, 
  * Put the answer so far into the document. Its boxes are fractions of what the model was `shown` of the page: what is to
  * be read, or a larger sheet round it that is blank. Line ids stay the same from one call to the next, and a block
  * that has closed is not written again, so an edit made in it while a later block streams is kept. Of the open one only
- * what is new is written: this is done for every picture on the screen while the text flows.
+ * what is new is written: this is done for every picture on the screen while the text flows. `isAnew`: it is another
+ * answer than the one that stands there, and takes its place.
  */
 export function applyBlocks(
 	doc: ImageDocument,
 	readId: string,
 	blocks: readonly Block[],
 	shown?: Rect,
+	{ isAnew = false } = {},
 ): void {
 	const read = doc.reads?.find((r) => r.id === readId);
 	if (!read) return;
@@ -170,7 +172,7 @@ export function applyBlocks(
 		const known = read.groupIds[index];
 		let group = known ? groups.get(known) : undefined;
 		// One that has closed is done, and one that the user deleted stays deleted.
-		if (known && (!group || known !== read.open)) return;
+		if (known && (!group || (known !== read.open && !isAnew))) return;
 		if (!group) {
 			doc.groupCounter++;
 			group = {
@@ -205,6 +207,8 @@ export function applyBlocks(
 		texts.forEach((text, j) => {
 			const line = group.lineIds[j] !== undefined ? lines.get(group.lineIds[j]) : undefined;
 			if (line) {
+				// They are those of what stood there.
+				if (isAnew) delete line.words;
 				line.text = text;
 				if (!isSameRect(line.bbox, bbox)) line.bbox = { ...bbox, confidence: 0 };
 				line.complete = !isOpen;
@@ -236,6 +240,26 @@ export function applyBlocks(
 		doc.lines = doc.lines.filter((l) => !lineIds.has(l.id));
 		doc.groups = doc.groups.filter((g) => !gone.has(g.id));
 	}
+}
+
+/** Whether these blocks stand on the page as the model wrote them: nobody has changed, moved or approved anything since. */
+export function isAsWritten(
+	{ groups, lines, reads }: ImageDocument,
+	readId: string,
+	blocks: readonly Block[],
+): boolean {
+	const { groupIds = [] } = reads?.find(({ id }) => id === readId) ?? {};
+	const ofPage = new Map(lines.map((line) => [line.id, line]));
+	return blocks.every((block, i) => {
+		const group = groups.find(({ id }) => id === groupIds[i]);
+		return (
+			group?.lineIds.length === block.lines.length &&
+			group.lineIds.every((id, n) => {
+				const line = ofPage.get(id);
+				return line?.text === block.lines[n] && !isWorkedOn(line);
+			})
+		);
+	});
 }
 
 /** Where on the page the model looked, of what it was `shown` of it: what lies in the `part` that was to be read. */

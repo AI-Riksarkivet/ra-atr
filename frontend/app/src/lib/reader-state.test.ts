@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Block, type BlockReader, EndpointError, splitBlocks } from '@ra-atr/reading';
+import type { PassedOverAnswer } from '../worker-passed-over.ts';
+import type { withPart as WithPart } from './reader/again.ts';
 import { PAGE_MODELS } from './reader-config.ts';
 import { applyBlocks, beginRead, finishRead } from './reader-document.ts';
 import type { ReaderClient } from './reader/reader.svelte';
@@ -30,8 +32,10 @@ vi.mock('./library/pictures', () => ({ cutOut }));
 const { windowStays } = vi.hoisted(() => ({ windowStays: vi.fn(async () => {}) }));
 vi.mock('./closing.ts', () => ({ windowStays }));
 const again = vi.hoisted(() => ({
-	sideForAgain: vi.fn(async (): Promise<number | undefined> => undefined),
+	leftOut: vi.fn(async (): Promise<PassedOverAnswer | undefined> => ({ share: 0, parts: [] })),
+	sideForAgain: vi.fn((): number | undefined => undefined),
 	gainOf: vi.fn(() => 0),
+	withPart: vi.fn((): ReturnType<typeof WithPart> => undefined),
 }));
 vi.mock('./reader/again', () => again);
 const { PageReaderState } = await import('./reader-state.svelte.ts');
@@ -447,12 +451,100 @@ describe('the model in this browser', () => {
 			return [client.read.mock.calls.length, textsOn(page)[0], page.reads![0].gained];
 		};
 		expect(await text()).toEqual([1, 'Kära', undefined]);
-		again.sideForAgain.mockResolvedValueOnce(1536);
+		again.sideForAgain.mockReturnValueOnce(1536);
 		expect(await text()).toEqual([2, 'Kära', undefined]);
-		again.sideForAgain.mockResolvedValueOnce(1536);
+		again.sideForAgain.mockReturnValueOnce(1536);
 		again.gainOf.mockReturnValueOnce(40);
 		expect(await text()).toEqual([2, 'Kära Syster', 40]);
 		expect(client.read.mock.lastCall![1]).toMatchObject({ maxSide: 1536 });
+	});
+
+	it('has the second answer on the page also where the regions of the first were written to their end', async () => {
+		const { reader, page } = pageThere();
+		page.imageSize = { width: 2000, height: 3000 };
+		reader.remote = null;
+		vi.stubGlobal('requestAnimationFrame', (draw: (now: number) => void) =>
+			setTimeout(() => draw(performance.now())),
+		);
+		const region = (top: number, text: string) =>
+			`<x_0.1><y_${top}>${text}<x_0.9><y_${top + 0.1}><class_Text>`;
+		const answers = [
+			region(0.5, 'Vän') + region(0.7, 'Lund'),
+			region(0.1, 'Kära') + region(0.5, 'Vän') + region(0.7, 'Lund'),
+		];
+		again.sideForAgain.mockReturnValueOnce(1536);
+		again.gainOf.mockReturnValueOnce(1);
+		client.read.mockImplementation(async (_image, _options, tell) => {
+			// The first one has long been on the page when the second comes.
+			if (answers.length === 1)
+				await vi.waitFor(() => expect(textsOn(page)).toEqual(['Vän', 'Lund']));
+			const raw = answers.shift()!;
+			tell!.onTokens?.({ raw } as never);
+			const size = { width: 2000, height: 3000, readWidth: 2000, readHeight: 3000 };
+			return { raw, finish: 'stop', page: size } as never;
+		});
+		await reader.readDocument('page', signal);
+		expect(textsOn(page)).toEqual(['Kära', 'Vän', 'Lund']);
+		expect(page.groups.map(({ rect }) => rect!.y)).toEqual([300, 1500, 2100]);
+	});
+
+	describe('a part beside other text that was passed over', () => {
+		const sheet = new Blob(['the part alone']);
+		const part = { x: 0, y: 0.1, w: 0.2, h: 0.1 };
+		const word = { text: 'Besvarat', block: 0, line: 0, certainty: 0.8 };
+		const fuller = {
+			blocks: splitBlocks(
+				'<x_0><y_0.1>Besvarat<x_0.2><y_0.2><class_Text><x_0.3><y_0.1>Vän<x_1><y_1><class_Text>',
+				{ finish: 'stop' },
+			),
+			words: [word],
+			gained: 1,
+		};
+		async function readWith(meanwhile?: (page: ImageDocument) => void) {
+			const { reader, page } = pageThere();
+			page.imageSize = { width: 2000, height: 3000 };
+			page.part = { rect: { x: 0, y: 0, w: 2000, h: 3000 }, turn: 0, side: 'left' } as never;
+			reader.remote = null;
+			vi.stubGlobal('requestAnimationFrame', (draw: (now: number) => void) =>
+				setTimeout(() => draw(performance.now())),
+			);
+			again.leftOut.mockResolvedValueOnce({ share: 0, parts: [{ part, sheet }] });
+			client.read.mockClear();
+			client.read.mockImplementation(async (picture, _options, tell) => {
+				if (picture === sheet) {
+					await vi.waitFor(() => expect(textsOn(page)).toEqual(['Vän']));
+					meanwhile?.(page);
+				}
+				const raw = '<x_0.3><y_0.1>Vän<x_1><y_1><class_Text>';
+				tell!.onTokens?.({ raw } as never);
+				const size = { width: 2000, height: 3000, readWidth: 2000, readHeight: 3000 };
+				const words = [{ ...word, text: 'Vän' }];
+				return { raw, finish: 'stop', page: size, words } as never;
+			});
+			await reader.readDocument('page', signal);
+			return page;
+		}
+
+		it('is read by itself and stands on the page, with its words', async () => {
+			again.withPart.mockReturnValueOnce(fuller);
+			const page = await readWith();
+			expect(client.read.mock.lastCall![0]).toBe(sheet);
+			expect(again.withPart.mock.lastCall).toMatchObject([{}, part, {}, {}, { side: 'left' }]);
+			expect(textsOn(page)).toEqual(['Besvarat', 'Vän']);
+			expect(page.lines[0]!.words![0]).toMatchObject({ text: 'Besvarat', certainty: 0.8 });
+			expect(page.lines.find(({ text }) => text === 'Vän')!.words).toBeUndefined();
+			expect(page.reads![0]).toMatchObject({ status: 'done', gained: 1 });
+		});
+
+		it('changes nothing where it brings nothing, or a person has corrected the text meanwhile', async () => {
+			const page = await readWith();
+			expect([textsOn(page), page.reads![0]!.gained]).toEqual([['Vän'], undefined]);
+			again.withPart.mockReturnValueOnce(fuller);
+			const corrected = await readWith(({ lines }) => {
+				Object.assign(lines[0]!, { text: 'Vännen', edited: true });
+			});
+			expect([textsOn(corrected), corrected.reads![0]!.gained]).toEqual([['Vännen'], undefined]);
+		});
 	});
 
 	it('reads as small as is asked for, and on the processor no larger than it can', async () => {

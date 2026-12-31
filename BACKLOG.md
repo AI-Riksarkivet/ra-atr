@@ -47,6 +47,9 @@ As of 31 December 2026.
   somebody typed shows where it stands on the scan.
 - Notes in the margin whose lines the model wrote in between those of the text are regions of their own (RA-231), before
   or after the paragraph that they belong to. A region can be joined with the one before it.
+- A part beside other text that the model passed over, such as a note in the margin or one of two columns, is read by itself
+  and put where it belongs (RA-241). Before, only a gap in the page's height was noticed. On a page with several
+  regions, what a second reading gained is there now too: it was counted and not shown.
 - A page on which the model passed over a part is read once more by itself, smaller, and the fuller text is taken (RA-214).
   Beside it stands how many words came of it.
 - A word that a model always gets wrong is replaced in every text that is read from then on (RA-144). The list is in the
@@ -301,7 +304,7 @@ None of these has been begun.
 |---|---|---|---|
 | RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
 | RA-169 | A table that came back as lines becomes one by itself | A person has to press the button that the app offers. It is not done unasked, for the model is not good enough at it: most tables that came of such regions in a trial lacked words, some of the others were mixed up or no tables, and few were good. Each took as long as several pages | A newer page reader makes good tables of most such regions. Until then the button and the count of missing words are what helps |
-| RA-241 | A part beside other text that was passed over is read by itself | A note in the margin, or one of two columns, can be left out while the text beside it is read. The app looks for rows without any word, and those rows have words. In a trial on 34 difficult pages one lost some ten lines in this way | The app finds writing that no word lies on also beside other text, and has that part read alone |
+| RA-446 | Lines that the model wrote twice within a region are left out | In a ledger of 1665 with two columns, Swemotron-HTR wrote a dozen lines a second time after the first, a little differently. Only whole regions that repeat another one are left out now | Several lines in a row that repeat those of the same region stand on the page once, and a phrase that is written there twice stays |
 | RA-238 | A person is told when a general model's boxes are wrong | Its regions can lie beside the writing, and the text then leads to the wrong place. On 33 printed pages, Qwen3.5-9B put at least nine words in ten into the right region on 22, and Qwen3.5-4B on 12 | The app sees by the ink that is under the regions, or is not, and says so on the page |
 | RA-118 | The app chooses between Swemotron-HTR and Nemotron by itself | One is for handwriting, the other for print. In a volume that has both, a person has to choose page by page | Each page is read with the better one, and says which it was. A model that tells eleven kinds of page apart, print among them, is published beside the one that cuts openings (`page_kinds.safetensors`, 608 MB: for the browser it has to become smaller) |
 

@@ -31,6 +31,7 @@ export type Name =
 	| 'volume.replace'
 	| 'page.own-words'
 	| 'page.again'
+	| 'page.part'
 	| 'volume.tags'
 	| 'volume.save'
 	| 'worker.fault';

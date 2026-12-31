@@ -1,12 +1,14 @@
 /**
  * Swemotron-HTR now and then leaves out a part of a page, and is as sure of the rest as ever. Shown the same page
  * smaller, it mostly reads all of it. So a page on which writing was passed over is read a second time, and that answer
- * is taken where it has the text of the first and more.
+ * is taken where it has the text of the first and more. Of a part beside other text, as a note in the margin, it leaves
+ * out the same again: that part is read by itself.
  *
  * The limits are those with which the archive's pages were read: of a hundred pages three
  * to four are read again, and few of these gain something.
  */
-import type { Rect } from '@ra-atr/document';
+import type { Rect, Size } from '@ra-atr/document';
+import { type Answer as PageAnswer, type Block, placedLines, putIn } from '@ra-atr/reading';
 import { overhear } from '#lib/log/note.ts';
 import type { PassedOverAnswer, PassedOverAsk } from '../../worker-passed-over.ts';
 import type { PageReport, ReadResult } from './types.ts';
@@ -29,24 +31,50 @@ const certaintyOf = ({ logProbs }: Answer): number =>
 		? 0
 		: (1.5 * logProbs.reduce((sum, one) => sum + one, 0)) / logProbs.length - 0.02;
 
-/** The longer side at which the page is to be read once more; undefined where its answer is as good as it gets. */
-export async function sideForAgain(
+/** The answer came to its end, and the model was sure enough for it to be text of the page. */
+const isUsable = (answer: Answer): boolean => answer.finish === 'stop' && certaintyOf(answer) >= SURE;
+
+/** What of the page this answer passed over; undefined where that cannot be told, or the answer is no text. */
+export async function leftOut(
 	picture: Blob,
 	answer: Seen,
-): Promise<number | undefined> {
-	const { width, height, readWidth, contentSize } = answer.page;
-	// Where it was read at a smaller size, for want of room or speed, it has been shown so already.
-	if (answer.finish !== 'stop' || readWidth !== width || certaintyOf(answer) < SURE) return;
-	const words = (answer.words ?? []).flatMap(({ box }): Rect[] => {
+	blocks: readonly Block[],
+): Promise<PassedOverAnswer | undefined> {
+	const { words = [], page } = answer;
+	if (!isUsable(answer)) return;
+	const boxes = words.flatMap(({ box }): Rect[] => {
 		if (!box) return [];
 		const [x, y, right, bottom] = box;
 		return [{ x, y, w: right - x, h: bottom - y }];
 	});
-	if (words.length === 0) return;
-	const share = await passedOverIn({ picture, words });
+	if (boxes.length === 0) return;
+	const lines = placedLines({ blocks, words }, page).map(({ text, x, y, w, h }) => ({ text, x, y, w, h }));
+	const left = await passedOverIn({ picture, words: boxes, lines });
+	if (!left) return;
+	// A table's cells hold single words and signs, and its answer has no place for a line more.
+	return isWithTable(blocks) ? { ...left, parts: [] } : left;
+}
+
+const isWithTable = (blocks: readonly Block[]) => blocks.some(({ cls }) => cls === 'Table');
+
+/** The longer side at which the page is to be read once more; undefined where its answer is as good as it gets. */
+export function sideForAgain({ page }: Seen, { share }: PassedOverAnswer): number | undefined {
+	const { width, height, contentSize } = page;
 	if (share === null || share < LEAST) return;
 	const seen = Math.max(...contentSize) / Math.max(width, height);
 	return Math.round(Math.max(width, height) * Math.min(1, seen) * SMALLER);
+}
+
+/** The page's answer with what is new in that to a part of it; undefined where it brings nothing. */
+export function withPart(
+	page: PageAnswer,
+	part: Rect,
+	answer: Answer,
+	blocks: readonly Block[],
+	{ size, side }: { size: Size; side?: 'left' | 'right' | undefined },
+): (PageAnswer & { gained: number }) | undefined {
+	if (!isUsable(answer) || isWithTable(blocks)) return;
+	return putIn(page, { part, answer: { blocks, words: answer.words ?? [] } }, size, side);
 }
 
 /** How many words more the second answer has, where it has the text of the first too; 0: the first is the better one. */
@@ -68,13 +96,13 @@ export function gainOf(first: Answer, second: Answer): number {
 const wordsIn = ({ words = [] }: Answer): string[] => words.map(({ text }) => text.toLowerCase());
 
 /** The worker is made for each question: it is asked once a page, and the next page is minutes or seconds away. */
-function passedOverIn(ask: PassedOverAsk): Promise<PassedOverAnswer> {
+function passedOverIn(ask: PassedOverAsk): Promise<PassedOverAnswer | null> {
 	const worker = overhear(
 		new Worker(new URL('../../worker-passed-over.ts', import.meta.url), { type: 'module' }),
 		'passed over',
 	);
-	return new Promise<PassedOverAnswer>((resolve) => {
-		worker.addEventListener('message', ({ data }: MessageEvent<PassedOverAnswer>) => resolve(data));
+	return new Promise<PassedOverAnswer | null>((resolve) => {
+		worker.addEventListener('message', ({ data }: MessageEvent<PassedOverAnswer | null>) => resolve(data));
 		// The text is good all the same.
 		worker.addEventListener('error', () => resolve(null));
 		worker.postMessage(ask);

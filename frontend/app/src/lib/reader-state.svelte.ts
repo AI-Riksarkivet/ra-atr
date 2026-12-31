@@ -6,7 +6,7 @@
  * The model code is in lib/reader/ (ported, see its PROVENANCE.md). This file is ra-atr's own.
  */
 import type { Looked } from '@ra-atr/document';
-import { type Block, type BlockReader, splitBlocks } from '@ra-atr/reading';
+import { type Block, type BlockAnswer, type BlockReader, splitBlocks } from '@ra-atr/reading';
 import { SvelteMap } from 'svelte/reactivity';
 import { windowStays } from './closing.ts';
 import { note } from './log/note.ts';
@@ -14,13 +14,14 @@ import { failureOf } from './engine/failure';
 import { Flow } from './flow';
 import { cutOut } from './library/pictures';
 import { ReaderClient } from './reader/reader.svelte';
-import { gainOf, sideForAgain } from './reader/again';
+import { gainOf, leftOut, sideForAgain, withPart } from './reader/again';
 import { autoSideFor } from './reader/speed';
 import { twice } from './reader/twice.svelte';
 import { PAGE_TOO_LARGE, type ReadResult } from './reader/types';
 import {
 	applyBlocks,
 	applyWords,
+	isAsWritten,
 	beginRead,
 	clearFailedReads,
 	finishRead,
@@ -231,7 +232,7 @@ export class PageReaderState {
 				const more = lookedFrom(piece, shown, plan.rect);
 				this.#underWay.set(docId, { readId, looked: [...looked, more] });
 			};
-			const { blocks, words, scaledTo, gained, ...result } = await reader
+			const { scaledTo, fuller, ...first } = await reader
 				.read(picture, {
 					maxSide: reader.isHere ? this.#sideFor({ ...plan, rect: shown }) : plan.maxSide,
 					isRegion: !plan.whole,
@@ -239,17 +240,22 @@ export class PageReaderState {
 					signal,
 					onWritten,
 					onLooked,
+					side: doc.part?.side,
 				})
 				.finally(() => windowStays(signal));
-			onWritten(blocks);
+			onWritten(first.blocks);
 			flow.end();
 			// `finish` tells the host of the change.
 			const target = this.#host.document(docId);
+			// What a person has done with the text since the first answer is worth more than some words.
+			const more = target && isAsWritten(target, readId, first.blocks) ? fuller : undefined;
+			const { blocks, words } = more ?? first;
+			if (target && more) applyBlocks(target, readId, blocks, shown, { isAnew: true });
 			if (target && words) applyWords(target, readId, words, shown);
 			finish({
-				status: ENDED[result.finish],
+				status: ENDED[first.finish],
 				scaledTo,
-				...(gained && { gained }),
+				...(more && { gained: more.gained }),
 			});
 			return true;
 		} catch (e) {
@@ -286,7 +292,7 @@ export class PageReaderState {
 
 	#readHere: BlockReader['read'] = async (
 		image,
-		{ maxSide, isRegion, asTable, signal, onWritten, onLooked },
+		{ maxSide, isRegion, asTable, signal, onWritten, onLooked, side },
 	) => {
 		const first = await this.client.read(
 			image,
@@ -300,34 +306,66 @@ export class PageReaderState {
 		const { width, height, readWidth, readHeight } = first.page;
 		const isSmaller = readWidth !== width || readHeight !== height;
 		const scaledTo = isSmaller ? Math.max(readWidth, readHeight) : undefined;
-		const isAsked = twice.wanted && !isRegion && !asTable;
-		const more = isAsked ? await this.#readAgain(image, first, signal) : undefined;
-		const { raw, finish, words } = more?.answer ?? first;
-		const blocks = splitBlocks(raw, { finish });
-		return { blocks, finish, words, scaledTo, gained: more?.gained };
+		const { raw, finish, words } = first;
+		const answer = { blocks: splitBlocks(raw, { finish }), finish, words, scaledTo };
+		// Where it was read smaller, for want of room or speed, a second reading would take as long and see no more.
+		if (!twice.wanted || isRegion || asTable || isSmaller) return answer;
+		return { ...answer, fuller: await this.#fuller(image, first, { maxSide, side, signal }) };
 	};
 
-	/** The page's answer when it is read a second time, where a part of it was passed over and is there now. */
-	async #readAgain(
+	/**
+	 * The page's answer with what it passed over at first, where some is there now: read a second time, or by itself. The
+	 * first one stands on the page meanwhile, and stays there if this is stopped or fails.
+	 */
+	async #fuller(
 		image: Blob,
 		first: ReadResult,
-		signal: AbortSignal,
-	): Promise<{ answer: ReadResult; gained: number } | undefined> {
+		{ maxSide, side, signal }: { maxSide?: number; side?: 'left' | 'right'; signal: AbortSignal },
+	): Promise<BlockAnswer['fuller']> {
 		// How often it leaves something out, and what helps, is known of this model.
 		if (this.#model !== PAGE_MODELS['page-reader']) return;
-		const maxSide = await sideForAgain(image, first);
-		if (!maxSide || signal.aborted) return;
-		const began = performance.now();
-		// The first answer stands on the page meanwhile, and stays there if this one is stopped or fails.
-		const answer = await this.client
-			.read(image, { rule: 'published', maxSide }, {}, signal)
-			.catch(() => undefined);
-		const gained = answer ? gainOf(first, answer) : 0;
-		note('info', 'page.again', 'A page was read a second time: a part had been passed over', {
-			facts: { gained },
-			took: performance.now() - began,
-		});
-		return answer && gained > 0 ? { answer, gained } : undefined;
+		const read = async (picture: Blob, maxSide?: number) => {
+			if (signal.aborted) return;
+			const began = performance.now();
+			const answer = await this.client
+				.read(picture, { rule: 'published', maxSide }, {}, signal)
+				.catch(() => undefined);
+			return answer && { answer, blocks: blocksOf(answer), took: performance.now() - began };
+		};
+		const blocksOf = ({ raw, finish }: ReadResult) => splitBlocks(raw, { finish });
+		let page = { blocks: blocksOf(first), words: first.words ?? [], gained: 0 };
+		let left = await leftOut(image, first, page.blocks);
+		const smaller = left && sideForAgain(first, left);
+		const again = smaller ? await read(image, smaller) : undefined;
+		if (again) {
+			const { answer, blocks, took } = again;
+			const gained = gainOf(first, answer);
+			note('info', 'page.again', 'A page was read a second time: a part had been passed over', {
+				facts: { gained },
+				took,
+			});
+			if (gained > 0) {
+				page = { blocks, words: answer.words ?? [], gained };
+				left = await leftOut(image, answer, blocks);
+			}
+		}
+		for (const { part, sheet } of left?.parts ?? []) {
+			const beside = await read(sheet, maxSide);
+			if (!beside) continue;
+			const { answer, blocks, took } = beside;
+			const more = withPart(page, part, answer, blocks, { size: first.page, side });
+			note('info', 'page.part', 'A part of a page was read by itself: it had been passed over', {
+				facts: { gained: more?.gained ?? 0 },
+				took,
+			});
+			if (more)
+				page = {
+					blocks: [...more.blocks],
+					words: [...more.words],
+					gained: page.gained + more.gained,
+				};
+		}
+		return page.gained > 0 && !signal.aborted ? page : undefined;
 	}
 
 	/**
