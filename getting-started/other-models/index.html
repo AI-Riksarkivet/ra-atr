@@ -2083,8 +2083,9 @@ is there to compare with:</p>
 <p><strong>Words right</strong> is what a model got on the middle one of the pages. The boxes of a page count as right where at least nine
 words in ten stand inside the box that the model gave for them. The two Qwen models read all pages twice.</p>
 <ul>
-<li><strong>Look at the boxes before you rely on them.</strong> On the other pages some of them lie beside their text, and ra-atr does not
-  notice.</li>
+<li><strong>Look at the boxes before you rely on them.</strong> On the other pages some of them lie beside their text. ra-atr
+  looks where the ink is, and says above the text if the boxes seem to miss it. In our trial it noticed four in five of the
+  pages that went badly wrong, and half of all with misplaced boxes. You can move a box, or draw one yourself.</li>
 <li><strong>It takes about twice as long</strong> as the text alone, and on some pages more than five times.</li>
 <li><strong>Some models think before they write</strong>, and vLLM has to know how they mark it. Muse Glimmer needs
   <code>--reasoning-parser muse_glimmer</code>, or its thoughts stand in the text.</li>
