@@ -2119,11 +2119,18 @@ for it. It comes from
 <a href="https://huggingface.co/Gabriel/gliner2.5-swe-historical-ner-onnx">Gabriel/gliner2.5-swe-historical-ner-onnx</a>,
 under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>.</p>
 <h2 id="searching-by-meaning">Searching by Meaning<a class="headerlink" href="#searching-by-meaning" title="Permanent link">&para;</a></h2>
-<p>The <a href="../../guide/volumes/#search-by-meaning">search by meaning</a> has a model of 135 MB with its tokenizer, which is downloaded
-when somebody turns the search on. It comes from
-<a href="https://huggingface.co/Xenova/multilingual-e5-small">Xenova/multilingual-e5-small</a>, and was made from
-<a href="https://huggingface.co/intfloat/multilingual-e5-small">intfloat/multilingual-e5-small</a>, under the
-<a href="https://opensource.org/license/mit">MIT License</a>.</p>
+<p>The <a href="../../guide/volumes/#search-by-meaning">search by meaning</a> has two models, and a computer downloads one of them, with its
+tokenizer, when somebody turns the search on:</p>
+<ul>
+<li><strong>With a graphics card of its own</strong> that has 1.5 GB free: Saga, 264 MB, from
+  <a href="https://huggingface.co/Gabriel/sv-embed-saga-v2-onnx">Gabriel/sv-embed-saga-v2-onnx</a>. It was made from
+  <a href="https://huggingface.co/naiss-se/sv-embed-saga-v2">naiss-se/sv-embed-saga-v2</a>, under the
+  <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. It took up to 1.1 GB of the card.</li>
+<li><strong>On every other computer</strong>, and where the card fails: multilingual-e5-small, 135 MB, on the processor. It comes from
+  <a href="https://huggingface.co/Xenova/multilingual-e5-small">Xenova/multilingual-e5-small</a>, and was made from
+  <a href="https://huggingface.co/intfloat/multilingual-e5-small">intfloat/multilingual-e5-small</a>, under the
+  <a href="https://opensource.org/license/mit">MIT License</a>.</li>
+</ul>
 <h2 id="search-backend">Search Backend<a class="headerlink" href="#search-backend" title="Permanent link">&para;</a></h2>
 <p>Optional. With it, a person can search the archive's catalogue in the app, and what is read on an archive volume line by
 line is saved to it as well as in the browser. What the app asks it for:</p>
