@@ -1908,8 +1908,8 @@ describe('a word that is replaced on several pages', () => {
 		expect(page.lines.map(isSeen)).toEqual([true, true]);
 	});
 
-	it('is kept once, with all of its pages', () => {
-		const kept = vi.spyOn(library, 'keepNow');
+	it('is kept in one go through all of its pages, and not once for each', () => {
+		const kept = vi.spyOn(library, 'keepInTurn');
 		edits.replace('R1', all(0, 1));
 		expect(kept).toHaveBeenCalledTimes(1);
 		kept.mockRestore();

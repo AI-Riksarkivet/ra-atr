@@ -449,7 +449,8 @@ class Edits {
 		}
 		if (steps.size > 0) {
 			this.#together = [...this.#together, together].slice(-KEPT);
-			void library.keepNow();
+			// There may be a thousand of them: the window goes on meanwhile.
+			void library.keepInTurn();
 		}
 		const made = { places, pages: steps.size };
 		this.ontogether?.({ how: 'made', of: together, ...made, left: asked - places });
@@ -510,7 +511,7 @@ class Edits {
 		}
 		if (turned.pages === 0) return null;
 		this.#together = [...this.#together.filter((other) => other !== together), together];
-		void library.keepNow();
+		void library.keepInTurn();
 		this.ontogether?.(turned);
 		return where;
 	}

@@ -105,6 +105,10 @@
 		const frame = requestAnimationFrame(() => (drawn += AT_ONCE));
 		return () => cancelAnimationFrame(frame);
 	});
+	/** So does what is left of them, or comes back, when many are changed at once. After a few the list stays where it is. */
+	function drawAnew(changed: number): void {
+		if (changed > AT_ONCE) drawn = AT_ONCE;
+	}
 	const byPage = $derived([...Map.groupBy(places.slice(0, drawn), ({ page }) => page)]);
 	const near = new Near('div');
 
@@ -156,6 +160,7 @@
 		if (chosen.length === 0 || !by) return;
 		// What stays unpicked stays so, and what Undo brings back is as it was.
 		replace.picks = { of, keys: picked };
+		drawAnew(chosen.length);
 		edits.replace(volume.id, replacementsFor(chosen, query, by));
 		if (replace.isAlways) ownWords.add({ from: query, to: by, isCaseKept: replace.isCaseKept });
 		// The button can no longer be pressed.
@@ -198,7 +203,10 @@
 	/** Says whether there was anything to take back, or to make again. */
 	function turn(how: 'undo' | 'redo'): boolean {
 		const turned = how === 'undo' ? back : forth;
-		if (turned) edits.turn(how, turned);
+		if (turned) {
+			drawAnew(turned.pages.length);
+			edits.turn(how, turned);
+		}
 		return !!turned;
 	}
 
