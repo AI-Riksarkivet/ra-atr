@@ -52,8 +52,8 @@ or less. The numbers behind that are `card` and `processor` in `frontend/app/src
 
 | Model | Memory of the graphics card, on a slow one and on a fast one | On the processor: memory of the tab | On the processor: a page of 32 lines |
 |---|---|---|---|
-| Swemotron-HTR | 2.5 and 5.1 GB | 5.1 GB | 2 min 15 s |
-| Nemotron | 2.8 and 5.2 GB | does not run there | — |
+| Swemotron-HTR | 2.4 and 5.8 GB | 5.1 GB | 2 min 15 s |
+| Nemotron | 2.4 and 5.3 GB | does not run there | — |
 | MiniCPM-OCR | 3.9 and 3.9 GB | does not run there | — |
 | Swedish Lion 2024 | uses none | 4.2 GB | 1 min 25 s |
 | Swedish Lion 2026 (large) | uses none | 4.3 GB | 4 min 45 s |
@@ -61,7 +61,8 @@ or less. The numbers behind that are `card` and `processor` in `frontend/app/src
 
 Measured in December 2026 in Chromium 151, on an RTX PRO 6000 and on four cores of a Xeon w7-3565X. The memory of the
 graphics card is the most that a model takes while it reads. For "a slow one" the page readers had the same card but worked
-as they do [on an older computer](webgpu.md#on-an-older-computer), with a page of 1,536 pixels on its longer side.
+as they do [on an older computer](webgpu.md#on-an-older-computer), with a page of 1,536 pixels on its longer side, and as on
+a card with less than 6 GB free.
 
 ### Source Models and Licences
 

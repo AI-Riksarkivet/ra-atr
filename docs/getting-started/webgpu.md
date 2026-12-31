@@ -16,7 +16,7 @@ to read. If it says something else, look it up [below](#when-it-says-something-e
 On a computer with a graphics card that the browser can use
 ///
 
-A model is a download of 1.4 to 2.6 GB, once. While it reads, it takes up to 5.2 GB of the graphics card's memory, and up to
+A model is a download of 1.4 to 2.6 GB, once. While it reads, it takes up to 5.8 GB of the graphics card's memory, and up to
 3.9 GB on [a slow card](#on-an-older-computer) ([each model's numbers](configuration.md#what-a-model-needs)). Graphics that
 are built into the processor have no memory of their own and take it from the computer's. The Swedish Lions and Tridis run
 on the processor and use no graphics card.
@@ -109,6 +109,9 @@ where the card is slow, both page readers work in another way:
   them your screen, your mouse and other programs have their turn.
 - **They take less memory.** The part of the model that looks at the picture stays on the disk, and comes onto the card a
   little at a time. The browser and the card together then take about 4 GB, and 6.5 GB on a fast card.
+- **They keep less for later.** Where less than 6 GB of the card is free, a page reader gives memory back as soon as it is
+  done with it, whether the card is slow or fast. The text is the same. It takes 2.4 GB on a slow card then instead of 3.6,
+  but on a fast card a page takes about a third longer. ra-atr looks at that by itself when the model starts.
 - **You see how far they are.** It says how much of the page the model has looked at, and in about how many minutes the
   text begins to appear.
 - **Stop works at once**, also in the middle of a page.

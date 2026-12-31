@@ -77,6 +77,7 @@ import { watchPromises } from '../log/faults';
 import { note } from '../log/note';
 import { DEVICE_UNFIT, MEMORY_FULL, MODEL_BROKEN, checkGpu, named, reasonOf, watchGpu } from '../trouble';
 import { hasRoomFor } from '../webgpu';
+import { type BuffersKept, buffersToKeep } from './room';
 /** A graph in words, for the start-up steps. */
 const GRAPH_WORDS: Record<Graph, string> = {
 	vision_encoder: 'vision encoder',
@@ -372,6 +373,7 @@ const kvOnGpu = (on: Backend, device: GPUDevice | undefined) => on === 'webgpu' 
 interface WebGpuExtras {
 	enableMatmulFp32Accumulation?: boolean;
 	validationMode?: 'disabled' | 'wgpuOnly' | 'basic' | 'full';
+	storageBufferCacheMode?: BuffersKept;
 }
 
 async function createSession(
@@ -874,9 +876,11 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 
 		// The self-check: the fused attention probed on the device the pack will read with; with `auto`, the
 		// ladder picks pack and device by it (selfcheck.ts).
-		const probeExtras: WebGpuExtras = options.validationMode
-			? { validationMode: options.validationMode }
-			: {};
+		const probeExtras: WebGpuExtras = {
+			...(options.validationMode && { validationMode: options.validationMode }),
+			// ra-atr: the runtime reads it once, with the first session.
+			...(picked.adapter && { storageBufferCacheMode: await buffersToKeep(hasRoomFor) }),
+		};
 		const facts: LadderFacts = {
 			webgpu: backend === 'webgpu' && picked.adapter !== undefined,
 			noWebgpuReason: picked.reason,

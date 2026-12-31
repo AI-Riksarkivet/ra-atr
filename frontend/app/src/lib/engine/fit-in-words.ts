@@ -32,12 +32,13 @@ export function adviceOn(verdict: Verdict): string | null {
 /** The gigabytes that the page holds beside what lies on the card. */
 const BESIDE = 1.3;
 
-/** `While it reads, it takes 3–5 GB of the graphics card’s memory.` */
+/** `While it reads, it takes 3–6 GB of the graphics card’s memory.` */
 export function memoryInWords({ card, processor }: BrowserEngine, on: Place): string {
 	if (on === 'processor') return t('engine.takes.processor', { n: processor!.memory });
 	// Graphics that are a part of the processor have the computer's memory, as the page has.
 	const besides = on === 'builtIn' ? BESIDE : 0;
-	const [from, to] = [card!.least, card!.most].map((most) => Math.round(most + besides));
+	// Rounded up: a card with 2 GB has too little for what takes 2.4.
+	const [from, to] = [card!.least, card!.most].map((most) => Math.ceil(most + besides));
 	const n = from === to ? `${to}` : `${from}–${to}`;
 	return t(on === 'card' ? 'engine.takes.card' : 'engine.takes.processor', { n });
 }

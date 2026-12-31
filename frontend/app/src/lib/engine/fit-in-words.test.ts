@@ -98,13 +98,13 @@ describe('the memory that a model takes', () => {
 
 	it('is that of the graphics card, from the least to the most', () => {
 		const ofCard = 'GB of the graphics card’s memory.';
-		expect(memoryInWords(reader, 'card')).toBe(`While it reads, it takes 3–5 ${ofCard}`);
+		expect(memoryInWords(reader, 'card')).toBe(`While it reads, it takes 3–6 ${ofCard}`);
 		// As much on every card.
 		expect(memoryInWords(lines, 'card')).toBe(`While it reads, it takes 4 ${ofCard}`);
 	});
 
 	it('is that of the computer where the graphics have none of their own', () => {
-		expect(memoryInWords(reader, 'builtIn')).toBe('While it reads, it takes 4–6 GB of memory.');
+		expect(memoryInWords(reader, 'builtIn')).toBe('While it reads, it takes 4–8 GB of memory.');
 		expect(memoryInWords(reader, 'processor')).toBe('While it reads, it takes 5 GB of memory.');
 	});
 });

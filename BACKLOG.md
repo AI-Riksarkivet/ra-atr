@@ -22,6 +22,12 @@ As of 31 December 2026.
 
 **Finished lately** (26 to 31 December):
 
+- The page readers run on graphics cards with little memory (RA-219): where less than 6 GB is free, they give memory back as
+  soon as they are done with it. On many pages in a row they took 3.6 GB on a slow card, where 2.5 was written here, and a card
+  that had just enough ran full on the first page. Now it is 2.4 GB, and the text is the same. The packs of 4 and 8 bits were
+  tried and left: 8 bits took as much memory, and changed the text of more pages.
+- A page that was found only for a word that looks like the one that was typed says so (RA-433), and comes last where one word
+  was typed. Measured on 554 misread words: no limit tells them from other words. "Mätharen" is one letter from "metal".
 - The text beside a page and the gallery are easier to change (RA-430): tables, tags, the order of regions, and the gallery's
   counting stand in files of their own. The library stays one file, for all of it shares what is saved. The buttons that are on
   or off stay as they are, for they are five different things.
@@ -258,8 +264,8 @@ As of 31 December 2026.
 
 Why, and when each is done, stands under [Later](#later).
 
-1. **RA-219:** the page readers run on graphics cards with little memory.
-2. **RA-433:** fewer pages that only look like what was searched for.
+1. **RA-447:** the Swedish model Saga for the search by meaning, on computers with a graphics card.
+2. **RA-448:** how well a drawn region is read is known, and is as good as it can be.
 3. **RA-442:** open the desktop app without a warning. Waits for Riksarkivet's certificates.
 
 The rest of what stands under Later waits for somebody else, or is upkeep that goes on.
@@ -328,7 +334,6 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-433 | Fewer pages that only look like what was searched for | The search through all volumes also takes words that share half of their letters with the one that was typed, so that a misread word is found. "metal" then finds "Mätharen", an old name, and a short question in another language finds pages that have nothing to do with it. Tried on 30 December 2026 with stricter limits: they missed misread names, or hid pages on which the very word stands. So a limit alone does not do it | It is measured how many misread words would be missed if more of the letters had to agree, and the limit is set by that |
 
 ### Volumes and files
 
@@ -341,6 +346,8 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
+| RA-447 | Saga for the search by meaning | Saga, made for Swedish by NAISS, puts the right passage first a little more often than the small model that is used now, 16 times of 42 against 14. It was left out because it takes 1.3 seconds a passage on the processor, and it was never tried on a graphics card | It is measured on a card. If it is fast enough, computers with a card use it, and the others the small one |
+| RA-448 | Drawn regions are read well | The page readers were made for whole pages. A single line that is cut out is read better on a blank sheet, and that is what they are given. For a paragraph nobody has measured it | The share of wrong characters for a drawn paragraph stands beside that of the same paragraph in the whole page, and what makes it worse is mended |
 | RA-442 | Open the desktop app without a warning | Nobody's certificate is on the installers. macOS and Windows warn, and Windows 11 with Smart App Control does not let the app start | The release signs the installers for macOS and Windows where the keys are in the repository's settings. Riksarkivet has to order both certificates: only the organisation can |
 | RA-111 | Read with the graphics card in the desktop app | On the processor a page takes minutes, on a graphics card seconds. On Mac and Windows nobody has tried it with one, for GitHub's computers have none | On a Mac with macOS 26 and on Windows, Swemotron-HTR and Nemotron read a page with WebGPU in the installed app. It takes somebody with a Mac and somebody with Windows: `tools/desktop-trial` has tried the rest |
 
@@ -348,7 +355,6 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-219 | The page readers run on graphics cards with little memory | They need 2.5 GB of it or more, which older cards do not have | A smaller pack (4 or 8 bits) passes the self-check, and is taken where the usual one does not fit |
 
 ### Upkeep
 
