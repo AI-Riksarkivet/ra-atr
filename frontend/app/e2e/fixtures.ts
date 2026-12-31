@@ -11,6 +11,12 @@ export const scan = (name: string): string =>
 
 /** What a browser writes by itself of an answer that did not come. The app says it in its own words. */
 const OF_THE_NETWORK = /Failed to load resource|Cross-Origin Request Blocked/;
+/**
+ * What the runtime of the small models writes in WebKit where a page is left while it is still loading. If its file is not
+ * to be had at all, the answer from the server is a fault by itself.
+ */
+const LEFT_WHILE_LOADING =
+	/^(wasm streaming compile failed: TypeError: Load failed|falling back to ArrayBuffer instantiation|failed to asynchronously prepare wasm: NetworkError|Aborted\(NetworkError)/;
 
 /**
  * In every test the browser finds no fault in the app, the window does not scroll, and the app asks nobody but its own
@@ -31,9 +37,9 @@ export const test = base.extend<{ server: ModelServer; mayAsk: string[] }>({
 		const faults: string[] = [];
 		page.on('pageerror', (error) => faults.push(error.stack ?? String(error)));
 		page.on('console', (message) => {
-			if (message.type() === 'error' && !OF_THE_NETWORK.test(message.text())) {
-				faults.push(message.text());
-			}
+			const text = message.text();
+			const isNoise = OF_THE_NETWORK.test(text) || LEFT_WHILE_LOADING.test(text);
+			if (message.type() === 'error' && !isNoise) faults.push(text);
 		});
 		page.on('request', (request) => {
 			const { protocol, origin, hostname } = new URL(request.url());

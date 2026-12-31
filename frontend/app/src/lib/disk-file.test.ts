@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { onDisk } from './disk-file.fixtures.ts';
-import { asBlob, asFile, isReadable } from './disk-file.ts';
+import { asBlob, asFile, DiskFile, isReadable } from './disk-file.ts';
 
 const TEXT = 'Den 4 maj 1882';
 
@@ -79,5 +79,14 @@ describe('a file from wherever the app has it', () => {
 		]);
 		expect(reads).toEqual([]);
 		expect(await Promise.all(parts.map((each) => each.text()))).toEqual(['4 maj', '4 maj']);
+	});
+
+	it('is given to the browser with its own bytes, and not as a place in a larger one', async () => {
+		const large = new File([TEXT], 'brev.zip');
+		const part = asFile(large.slice(4, 9), 'sida 1.jpg', 'image/jpeg');
+		// WebKit keeps the whole of the larger one in its database, in place of the part.
+		expect(part).toBeInstanceOf(DiskFile);
+		const whole = await asBlob(part);
+		expect([whole.size, whole.type, await whole.text()]).toEqual([5, 'image/jpeg', '4 maj']);
 	});
 });

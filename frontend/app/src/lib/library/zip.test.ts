@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { createInflateRaw } from 'node:zlib';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { onDisk } from '#lib/disk-file.fixtures.ts';
 import { asBlob, DamagedError, type AnyBlob } from '#lib/disk-file.ts';
 import { unzip, zip, type Entry } from './zip.ts';
+
+afterEach(() => void vi.unstubAllGlobals());
 
 const text = (n: number) => 'word '.repeat(n);
 const entries: Entry[] = [
@@ -111,6 +114,24 @@ const packed = (name: string, data: BlobPart) =>
 	zip([{ name, data: new Blob([data]), shrinks: true }]);
 const first = async (file: AnyBlob) => [...(await unzip(file)).values()][0];
 
+/** Unpacks no more than what is read of it, as every browser does. That of Node takes all that it can get. */
+class Unpacking {
+	readonly readable: ReadableStream<Uint8Array>;
+	readonly writable: WritableStream<Uint8Array>;
+	constructor() {
+		const inflate = createInflateRaw();
+		const done: Uint8Array[] = [];
+		inflate.on('data', (piece) => done.push(new Uint8Array(piece)));
+		const both = new TransformStream<Uint8Array, Uint8Array>({
+			async transform(piece, into) {
+				await new Promise((resolve) => inflate.write(piece, resolve));
+				for (const each of done.splice(0)) into.enqueue(each);
+			},
+		});
+		({ readable: this.readable, writable: this.writable } = both);
+	}
+}
+
 describe('a file in a ZIP that somebody else made', () => {
 	// Bytes that hardly get smaller, as those of a picture.
 	let seed = 1;
@@ -118,6 +139,7 @@ describe('a file in a ZIP that somebody else made', () => {
 
 	it('is unpacked as far as it is asked for, and whole where all of it is', async () => {
 		const zipped = new Uint8Array(await (await packed('1.jpg', noise)).arrayBuffer());
+		vi.stubGlobal('DecompressionStream', Unpacking);
 		const { file: disk, reads } = onDisk('Bok.zip', zipped);
 		const file = await (await first(disk)).file('1.jpg', 'image/jpeg');
 		expect(file).toMatchObject({ name: '1.jpg', type: 'image/jpeg', size: noise.length });

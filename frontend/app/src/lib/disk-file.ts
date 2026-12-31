@@ -84,9 +84,21 @@ export type AnyBlob = Blob | DiskFile;
 export const asBlob = async (file: AnyBlob): Promise<Blob> =>
 	file instanceof DiskFile ? file.whole() : file;
 
-/** A part of a file as a file of its own, such as one that is in a ZIP. */
-export const asFile = (part: AnyBlob, name: string, type: string): AnyFile =>
-	part instanceof DiskFile ? part.named(name, type) : new File([part], name, { type });
+/** So much is read at a time of a part, in bytes. */
+const PIECE = 2 ** 22;
+
+/**
+ * A part of a file as a file of its own, such as one that is in a ZIP. It is given to the browser with its own bytes: of a
+ * `File` that is a part of another one, WebKit keeps all of that other one in its database.
+ */
+export function asFile(part: AnyBlob, name: string, type: string): DiskFile {
+	if (part instanceof DiskFile) return part.named(name, type);
+	async function* read(from = 0, to = part.size): AsyncGenerator<Uint8Array<ArrayBuffer>> {
+		for (let at = from; at < to; at += PIECE)
+			yield new Uint8Array(await part.slice(at, Math.min(to, at + PIECE)).arrayBuffer());
+	}
+	return new DiskFile({ name, type, size: part.size }, read);
+}
 
 /** Whether it is still there to be read. */
 export const isReadable = (file: AnyBlob): Promise<boolean> =>
