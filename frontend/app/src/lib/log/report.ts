@@ -13,6 +13,7 @@ const seconds = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
 const SAID = ['of', 'outcome'];
 const AMOUNTS: Readonly<Record<Amount, string>> = {
 	files: 'files',
+	gained: 'words more',
 	imageSeconds: 's for the picture of a whole page',
 	lines: 'lines',
 	missing: 'missing',

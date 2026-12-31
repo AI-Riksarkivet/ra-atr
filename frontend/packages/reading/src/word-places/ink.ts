@@ -117,7 +117,10 @@ const times = ({ x, y, w, h }: Rect, scale: number): Rect => {
 };
 
 /** The pixels of a picture that lie in a rectangle, up to right and bottom and without them. */
-const pixelsOf = ({ x, y, w, h }: Rect, { width, height }: Pick<Gray, 'width' | 'height'>) => {
+export const pixelsOf = (
+	{ x, y, w, h }: Rect,
+	{ width, height }: Pick<Gray, 'width' | 'height'>,
+) => {
 	const inside = (value: number, most: number) => Math.min(Math.max(Math.round(value), 0), most);
 	return [
 		inside(x, width),
@@ -127,8 +130,8 @@ const pixelsOf = ({ x, y, w, h }: Rect, { width, height }: Pick<Gray, 'width' | 
 	] as const;
 };
 
-/** The picture at `scale`, each pixel the mean of those it covers. */
-function shrink({ data, width, height }: Gray, scale: number): Gray {
+/** The picture at `scale`, of at most 1, each pixel the mean of those it covers. */
+export function shrink({ data, width, height }: Gray, scale: number): Gray {
 	const w = Math.max(1, Math.round(width * scale));
 	const h = Math.max(1, Math.round(height * scale));
 	const columns = Uint32Array.from({ length: w + 1 }, (_, i) => Math.round((i * width) / w));

@@ -11,7 +11,7 @@ What we intend to add to ra-atr, and why.
 
 To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
 finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
-entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-189, RA-241, RA-314 and
+entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-189, RA-242, RA-314 and
 RA-443.
 
 ## Status
@@ -22,6 +22,7 @@ As of 31 December 2026.
 
 **Finished lately** (26 to 31 December):
 
+- A page on which the model passed over a part is read once more by itself, smaller, and the fuller text is taken. Beside it stands how many words came of it (RA-214)
 - A word that a model always gets wrong is replaced in every text that is read from then on. The list is in the settings, with its switch, and each page says how many lines it was done in and takes it back (RA-144)
 - Riksarkivet can be looked through on the start page (RA-146), by subject or by time, down to a single volume, which opens
   at a press. Nobody has to know a reference code for that any more.
@@ -274,7 +275,7 @@ None of these has been begun.
 | RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
 | RA-169 | A table that came back as lines becomes one by itself | A person has to press the button that the app offers. It is not done unasked, for the model is not good enough at it: most tables that came of such regions in a trial lacked words, some of the others were mixed up or no tables, and few were good. Each took as long as several pages | A newer page reader makes good tables of most such regions. Until then the button and the count of missing words are what helps |
 | RA-436 | The line models find all of the text | The model that finds the regions for them now and then passes over a part of a page, or cuts off the beginnings of its lines. What it does not find is not read, and nothing tells | It is measured on how many pages it happens. The regions are found by another model or widened, or the person is told |
-| RA-214 | A person is told when a reading passed over a part of the page | It is rare, but the page is shown as read and nothing tells. Of 233 handwritten pages with tables, four had five lines or more left out. On page 6 right of volume `A0065848`, a server left out 32 of 37 | A page with writing that no block covers says so beside its text, and offers to read that part |
+| RA-241 | A part beside other text that was passed over is read by itself | A note in the margin, or one of two columns, can be left out while the text beside it is read. The app looks for rows without any word, and those rows have words. In a trial on 34 difficult pages one lost some ten lines in this way | The app finds writing that no word lies on also beside other text, and has that part read alone |
 | RA-238 | A person is told when a general model's boxes are wrong | Its regions can lie beside the writing, and the text then leads to the wrong place. On 33 printed pages, Qwen3.5-9B put at least nine words in ten into the right region on 22, and Qwen3.5-4B on 12 | The app sees by the ink that is under the regions, or is not, and says so on the page |
 | RA-231 | Notes in the margin whose lines stand among those of the text are set apart | A note that the model gives as a region of its own is recognised by now. But the page reader writes a third of such notes' lines in between the lines of the text, and neither can be read then | Those lines are taken out of the text, and are a block of their own, before or after the paragraph it belongs to. The authors of Swemotron-HTR set them apart by the places of the words (`serving/margin_notes.py` in its repository) |
 | RA-118 | The app chooses between Swemotron-HTR and Nemotron by itself | One is for handwriting, the other for print. In a volume that has both, a person has to choose page by page | Each page is read with the better one, and says which it was. A model that tells eleven kinds of page apart, print among them, is published beside the one that cuts openings (`page_kinds.safetensors`, 608 MB: for the browser it has to become smaller) |

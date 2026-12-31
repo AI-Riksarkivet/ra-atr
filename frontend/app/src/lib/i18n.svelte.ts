@@ -871,6 +871,22 @@ const translations = {
 		sv: 'Datorn hålls vaken tills det här är klart, så länge fönstret syns',
 	},
 	rest: { en: 'Free the memory after reading', sv: 'Frigör minnet efter läsningen' },
+	twice: {
+		en: 'Read a page again if a part was passed over',
+		sv: 'Läs en sida igen om något hoppades över',
+	},
+	'twice.about': {
+		en: 'Now and then the model leaves out a part of a page. ra-atr sees it by the ink that has no text, and reads the page once more. That happens on three or four pages in a hundred.',
+		sv: 'Ibland utelämnar modellen en del av en sida. ra-atr ser det på bläcket som saknar text och läser sidan en gång till. Det händer på tre eller fyra sidor av hundra.',
+	},
+	'read.gained.one': {
+		en: 'A part had been passed over. The page was read a second time, which gave 1 word more.',
+		sv: 'En del hade hoppats över. Sidan lästes en gång till, vilket gav 1 ord till.',
+	},
+	'read.gained.many': {
+		en: 'A part had been passed over. The page was read a second time, which gave {n} words more.',
+		sv: 'En del hade hoppats över. Sidan lästes en gång till, vilket gav {n} ord till.',
+	},
 	'rest.about': {
 		en: 'When nothing has been read for {n} minutes, the model leaves the memory, which other programs can then use. It starts again by itself when you read.',
 		sv: 'När inget har lästs på {n} minuter lämnar modellen minnet, som andra program då kan använda. Den startar igen av sig själv när du läser.',

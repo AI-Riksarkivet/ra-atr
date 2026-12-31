@@ -37,6 +37,7 @@ export interface Signals {
 const NAMES: Readonly<Record<keyof Facts, string | null>> = {
 	engine: 'ra_atr.engine',
 	files: 'ra_atr.file_count',
+	gained: 'ra_atr.gained_word_count',
 	format: 'ra_atr.export.format',
 	imageSeconds: 'ra_atr.model.image_time',
 	in: null,

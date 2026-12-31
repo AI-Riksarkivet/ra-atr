@@ -19,6 +19,8 @@ export type Note =
 	| { kind: 'stopped' | 'incomplete' }
 	/** In so many of its lines words of the person's list were replaced, and nobody has seen to them since. */
 	| { kind: 'listed'; lines: number }
+	/** It was read a second time, since a part of it had been passed over, and so many words more came of it. */
+	| { kind: 'gained'; words: number }
 	/** It was read at this size, in pixels on its longer side: the page was too large for the graphics card. */
 	| { kind: 'scaled'; side: number }
 	/** The model that read the page has not said where anything stands. `wasAsked`: it had been asked for it. */
@@ -69,6 +71,8 @@ export function notesOn(
 		if (reads.some((read) => read.status === cut)) notes.push({ kind: cut });
 	const listed = page.lines.filter(({ partly }) => partly === 'listed').length;
 	if (listed > 0) notes.push({ kind: 'listed', lines: listed });
+	const gained = reads.find((read) => read.gained)?.gained;
+	if (gained) notes.push({ kind: 'gained', words: gained });
 	const side = reads.find((read) => read.scaledTo)?.scaledTo;
 	if (side) notes.push({ kind: 'scaled', side });
 	const ofPage = reads.find(({ whole, status }) => whole && status === 'done');

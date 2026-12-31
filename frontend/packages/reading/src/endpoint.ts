@@ -66,6 +66,8 @@ export interface BlockAnswer {
 	words?: ReaderWord[];
 	/** The longer side that the picture was scaled down to for want of room or speed; unset: it was read as usual. */
 	scaledTo?: number;
+	/** So many words more came as the page was read a second time, since a part of it had been passed over. */
+	gained?: number;
 }
 
 /** A model on a server. */

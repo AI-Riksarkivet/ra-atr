@@ -114,6 +114,22 @@ For how long the screen stood still at most is noted in the log, if it was half 
 - **What was written twice is left out** (`cleaning.ts` in `@ra-atr/reading`): a region that repeats an earlier one, and lines
   copied from one that it overlaps.
 
+### A page that was not read in full
+
+Swemotron-HTR now and then leaves out a part of a page and is sure of the rest: neither the end of its answer nor its
+certainty shows it. The picture does. `skipped.ts` looks for rows with as many strokes as those of the words that were read,
+but with no word on them. It is done in a worker (`worker-passed-over.ts`).
+
+If they make up a twentieth of the page's height, the page is read once more at three quarters of its size
+(`reader/again.ts`). That answer is taken if the model is about as sure of it, and it has six tenths of the first one's
+words and at least five more. The rule and its limits come from preparing Riksarkivet's scans, where few pages in a hundred
+were read again and most of those gained nothing. So a mere warning would mostly be false, and the page says something only
+when words came of it. Reading every page at the smaller size would not do: it makes more mistakes.
+
+A part that stands beside text that was read, such as a note in the margin, is not noticed: its rows have words.
+
+A page that was made smaller for a slow card or the processor has been shown so already, and is not read again.
+
 ### How the text appears
 
 A step brings up to 17 tokens, and a server sends what it has a few times a second. Shown as they come, the pieces would make

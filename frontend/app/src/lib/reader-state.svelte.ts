@@ -9,12 +9,15 @@ import type { Looked } from '@ra-atr/document';
 import { type Block, type BlockReader, splitBlocks } from '@ra-atr/reading';
 import { SvelteMap } from 'svelte/reactivity';
 import { windowStays } from './closing.ts';
+import { note } from './log/note.ts';
 import { failureOf } from './engine/failure';
 import { Flow } from './flow';
 import { cutOut } from './library/pictures';
 import { ReaderClient } from './reader/reader.svelte';
+import { gainOf, sideForAgain } from './reader/again';
 import { autoSideFor } from './reader/speed';
-import { PAGE_TOO_LARGE } from './reader/types';
+import { twice } from './reader/twice.svelte';
+import { PAGE_TOO_LARGE, type ReadResult } from './reader/types';
 import {
 	applyBlocks,
 	applyWords,
@@ -213,7 +216,9 @@ export class PageReaderState {
 			written = blocks;
 			flow.come(lettersIn(blocks));
 		};
-		const finish = (outcome: Pick<PageRead, 'status' | 'failure' | 'fitSide' | 'scaledTo'>) =>
+		const finish = (
+			outcome: Pick<PageRead, 'status' | 'failure' | 'fitSide' | 'scaledTo' | 'gained'>,
+		) =>
 			this.#change(docId, (target) => finishRead(target, readId, { ...outcome, prompt: prompt() }));
 		try {
 			const { asTable } = plan;
@@ -226,7 +231,7 @@ export class PageReaderState {
 				const more = lookedFrom(piece, shown, plan.rect);
 				this.#underWay.set(docId, { readId, looked: [...looked, more] });
 			};
-			const { blocks, words, scaledTo, ...result } = await reader
+			const { blocks, words, scaledTo, gained, ...result } = await reader
 				.read(picture, {
 					maxSide: reader.isHere ? this.#sideFor({ ...plan, rect: shown }) : plan.maxSide,
 					isRegion: !plan.whole,
@@ -244,6 +249,7 @@ export class PageReaderState {
 			finish({
 				status: ENDED[result.finish],
 				scaledTo,
+				...(gained && { gained }),
 			});
 			return true;
 		} catch (e) {
@@ -280,24 +286,49 @@ export class PageReaderState {
 
 	#readHere: BlockReader['read'] = async (
 		image,
-		{ maxSide, asTable, signal, onWritten, onLooked },
+		{ maxSide, isRegion, asTable, signal, onWritten, onLooked },
 	) => {
-		let scaledTo: number | undefined;
-		const { raw, finish, words } = await this.client.read(
+		const first = await this.client.read(
 			image,
 			{ rule: 'published', maxNewTokens: this.#model.maxNewTokens, maxSide, asTable },
 			{
-				onPage: (page) => {
-					if (page.readWidth !== page.width || page.readHeight !== page.height)
-						scaledTo = Math.max(page.readWidth, page.readHeight);
-				},
 				onTokens: ({ raw }) => onWritten(splitBlocks(raw)),
 				onLooked,
 			},
 			signal,
 		);
-		return { blocks: splitBlocks(raw, { finish }), finish, words, scaledTo };
+		const { width, height, readWidth, readHeight } = first.page;
+		const isSmaller = readWidth !== width || readHeight !== height;
+		const scaledTo = isSmaller ? Math.max(readWidth, readHeight) : undefined;
+		const isAsked = twice.wanted && !isRegion && !asTable;
+		const more = isAsked ? await this.#readAgain(image, first, signal) : undefined;
+		const { raw, finish, words } = more?.answer ?? first;
+		const blocks = splitBlocks(raw, { finish });
+		return { blocks, finish, words, scaledTo, gained: more?.gained };
 	};
+
+	/** The page's answer when it is read a second time, where a part of it was passed over and is there now. */
+	async #readAgain(
+		image: Blob,
+		first: ReadResult,
+		signal: AbortSignal,
+	): Promise<{ answer: ReadResult; gained: number } | undefined> {
+		// How often it leaves something out, and what helps, is known of this model.
+		if (this.#model !== PAGE_MODELS['page-reader']) return;
+		const maxSide = await sideForAgain(image, first);
+		if (!maxSide || signal.aborted) return;
+		const began = performance.now();
+		// The first answer stands on the page meanwhile, and stays there if this one is stopped or fails.
+		const answer = await this.client
+			.read(image, { rule: 'published', maxSide }, {}, signal)
+			.catch(() => undefined);
+		const gained = answer ? gainOf(first, answer) : 0;
+		note('info', 'page.again', 'A page was read a second time: a part had been passed over', {
+			facts: { gained },
+			took: performance.now() - began,
+		});
+		return answer && gained > 0 ? { answer, gained } : undefined;
+	}
 
 	/**
 	 * The longer side to scale a read to in this browser; 0: as it is. On a GPU the speed measurement found slow, a

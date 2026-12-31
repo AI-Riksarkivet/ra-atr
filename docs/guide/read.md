@@ -40,6 +40,20 @@ those lines out and says how many there were. The printed headings of an empty f
 
 If there is writing on the page after all, draw a frame round it as below. In a frame nothing is left out.
 
+## When the model leaves something out
+
+Now and then Swemotron-HTR begins in the middle of a page or jumps over a paragraph, and is as sure of the rest as ever.
+ra-atr sees it on the picture: there is writing with no text to it. It then reads the page once more by itself, at a
+smaller size, where the model mostly reads all of it. The new text is taken only if it has what the first one had, and
+more.
+
+- **Beside the text it says** how many words came of it.
+- **It takes time on few pages**: three or four in a hundred are read twice.
+- **To turn it off**, open the choice of model at the top and switch **Read a page again if a part was passed over** off.
+
+It is done for whole pages that are read in the browser at full size, and not for those that a server reads. If a part is
+still missing, such as a note in the margin, draw a frame round it as below.
+
 ## A part of a page
 
 To read only a part, choose the region tool :lucide-square-dashed-mouse-pointer: above the picture, or press ++r++, and

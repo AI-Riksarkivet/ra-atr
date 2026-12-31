@@ -30,6 +30,7 @@ export type Name =
 	| 'volume.export'
 	| 'volume.replace'
 	| 'page.own-words'
+	| 'page.again'
 	| 'volume.tags'
 	| 'volume.save'
 	| 'worker.fault';
@@ -51,6 +52,7 @@ type Word =
 
 export type Amount =
 	| 'files'
+	| 'gained'
 	| 'imageSeconds'
 	| 'lines'
 	| 'missing'

@@ -88,6 +88,10 @@
 				data-action="own-words">{t('own.see')}</Button
 			>
 		</div>
+	{:else if note.kind === 'gained'}
+		<p class="text-muted-foreground text-xs text-pretty" data-read-status="gained">
+			{amountOf('read.gained', note.words)}
+		</p>
 	{:else if note.kind === 'scaled'}
 		<p class="text-muted-foreground text-xs" data-read-status="scaled">
 			{t('reader.status.scaled', { n: note.side })}

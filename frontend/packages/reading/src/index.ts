@@ -100,6 +100,7 @@ export {
 	type Pieces,
 	type ReaderWord,
 } from './words.ts';
+export { passedOver } from './skipped.ts';
 export { grayOf } from './word-places/gray.ts';
 export type { Gray } from './word-places/ink.ts';
 export { boxed, placeable } from './word-places/known.ts';

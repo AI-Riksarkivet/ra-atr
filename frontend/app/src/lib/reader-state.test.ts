@@ -29,6 +29,11 @@ const { cutOut } = vi.hoisted(() => ({
 vi.mock('./library/pictures', () => ({ cutOut }));
 const { windowStays } = vi.hoisted(() => ({ windowStays: vi.fn(async () => {}) }));
 vi.mock('./closing.ts', () => ({ windowStays }));
+const again = vi.hoisted(() => ({
+	sideForAgain: vi.fn(async (): Promise<number | undefined> => undefined),
+	gainOf: vi.fn(() => 0),
+}));
+vi.mock('./reader/again', () => again);
 const { PageReaderState } = await import('./reader-state.svelte.ts');
 
 beforeEach(() => {
@@ -255,7 +260,7 @@ describe('a region', () => {
 
 		// The model in this browser is one of those.
 		reader.remote = null;
-		client.read.mockResolvedValue({ raw: '', finish: 'stop' } as never);
+		client.read.mockResolvedValue({ raw: '', finish: 'stop', page: {} } as never);
 		await reader.readRegion('page', line, signal);
 		expect(cutOut.mock.lastCall![2]).toEqual(sheet);
 
@@ -334,7 +339,7 @@ describe('the end of a reading', () => {
 		reader.remote = null;
 		const loop = 'och '.repeat(400);
 		const raw = `<x_0><y_0>Kära Syster\n${loop}`;
-		client.read.mockResolvedValue({ raw, finish: 'length' } as never);
+		client.read.mockResolvedValue({ raw, finish: 'length', page: {} } as never);
 		await reader.readDocument('page', signal);
 		expect(page.reads![0].status).toBe('incomplete');
 		expect(page.lines[0].text).toBe('Kära Syster');
@@ -410,15 +415,11 @@ describe('the model in this browser', () => {
 		page.imageSize = { width: 2000, height: 3000 };
 		reader.remote = null;
 		client.read.mockImplementation(async (_image, _options, tell) => {
-			tell!.onPage!({
-				width: 2000,
-				height: 3000,
-				readWidth: (fits * 2) / 3,
-				readHeight: fits,
-			} as never);
-			tell!.onTokens!({ raw: '<x_0><y_0>Kä' } as never);
-			const raw = '<x_0><y_0>Kära<x_1><y_1><class_Text>';
-			return { raw, finish: 'stop' } as never;
+			tell!.onTokens?.({ raw: '<x_0><y_0>Kä' } as never);
+			const isAgain = client.read.mock.calls.length > 1 && again.sideForAgain.mock.calls.length > 0;
+			const raw = `<x_0><y_0>Kära${isAgain ? ' Syster' : ''}<x_1><y_1><class_Text>`;
+			const read = { readWidth: (fits * 2) / 3, readHeight: fits };
+			return { raw, finish: 'stop', page: { width: 2000, height: 3000, ...read } } as never;
 		});
 		const rect = { x: 0, y: 0, w: 2000, h: 3000 };
 		if (maxSide)
@@ -437,6 +438,21 @@ describe('the model in this browser', () => {
 		expect(page.reads![0].scaledTo).toBeUndefined();
 		expect(textsOn(page)).toEqual(['Kära']);
 		expect((await asked(undefined, 1536)).page.reads![0].scaledTo).toBe(1536);
+	});
+
+	it('reads a page once more that was not read in full, and takes that answer where it has more', async () => {
+		const text = async () => {
+			vi.clearAllMocks();
+			const { page } = await asked(undefined);
+			return [client.read.mock.calls.length, textsOn(page)[0], page.reads![0].gained];
+		};
+		expect(await text()).toEqual([1, 'Kära', undefined]);
+		again.sideForAgain.mockResolvedValueOnce(1536);
+		expect(await text()).toEqual([2, 'Kära', undefined]);
+		again.sideForAgain.mockResolvedValueOnce(1536);
+		again.gainOf.mockReturnValueOnce(40);
+		expect(await text()).toEqual([2, 'Kära Syster', 40]);
+		expect(client.read.mock.lastCall![1]).toMatchObject({ maxSide: 1536 });
 	});
 
 	it('reads as small as is asked for, and on the processor no larger than it can', async () => {
