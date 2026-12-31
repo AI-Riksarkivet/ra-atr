@@ -245,6 +245,11 @@
 			{#if view.canArrange}
 				{@render place('block.earlier', -1, PAGE_KEYS.earlier, number === 1)}
 				{@render place('block.later', 1, PAGE_KEYS.later, number === page.groups.length)}
+				{#if view.canJoinRegion(group)}
+					<DropdownMenu.Item onSelect={() => onfollow(view.joinRegion(group))}
+						>{t('block.join')}</DropdownMenu.Item
+					>
+				{/if}
 				<!-- Of two, one of the above does it. -->
 				{#if page.groups.length > 2}
 					<DropdownMenu.Item

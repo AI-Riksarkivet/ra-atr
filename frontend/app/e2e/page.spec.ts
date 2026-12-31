@@ -507,6 +507,17 @@ test('the keys move a region, or a line in it, and go on with it', async ({ page
 	await expect.poll(inTurn).toEqual(['19', '4', '17']);
 	await expect(regions(page).first()).toBeFocused();
 
+	// Two regions that are one text become one, and are two again when that is taken back.
+	await regions(page)
+		.nth(1)
+		.getByRole('button', { name: /^More for/ })
+		.click();
+	await page.getByRole('menuitem', { name: 'Join with the region before' }).click();
+	await expect.poll(inTurn).toEqual(['23', '17']);
+	await expect(regions(page).first()).toBeFocused();
+	await page.keyboard.press('ControlOrMeta+z');
+	await expect.poll(inTurn).toEqual(['19', '4', '17']);
+
 	await lines(page).nth(1).click();
 	await page.keyboard.press('Alt+ArrowUp');
 	await expect(lines(page).first()).toContainText('som jemväl');

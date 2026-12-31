@@ -1281,6 +1281,34 @@ describe('a block that has another place in the text', () => {
 	});
 });
 
+describe('a block that is joined with the one before it', () => {
+	const inBlocks = () => page.groups.map(({ id, lineIds, rect }) => [id, lineIds, rect]);
+
+	it('gives that its lines, and a frame round both, until it is taken back', () => {
+		Object.assign(page.groups[0], { reader: true, rect: { x: 10, y: 10, w: 50, h: 20 } });
+		Object.assign(page.groups[1], { reader: true, rect: { x: 0, y: 40, w: 30, h: 10 } });
+		const [before, boxes] = [inBlocks(), page.lines.map(({ bbox }) => ({ ...bbox }))];
+		const both = { x: 0, y: 10, w: 60, h: 40 };
+		expect(edits.joinRegion(page, page.groups[1])).toEqual({ group: 'group-1', line: null });
+		expect(inBlocks()).toEqual([['group-1', [0, 1, 2], both]]);
+		expect(page.lines[2].bbox).toMatchObject(both);
+		expect(edits.undo(page)).toEqual({ group: 'group-2', line: null });
+		expect(inBlocks()).toEqual(before);
+		expect(page.lines.map(({ bbox }) => bbox)).toEqual(boxes);
+		expect(edits.redo(page)).toEqual({ group: 'group-1', line: null });
+		expect(inBlocks()).toEqual([['group-1', [0, 1, 2], both]]);
+	});
+
+	it('is none that comes first, nor a table, nor one whose lines have places where the others have none', () => {
+		expect(edits.joinRegion(page, page.groups[0])).toBeNull();
+		page.groups[1].blockClass = 'Table';
+		expect(edits.joinRegion(page, page.groups[1])).toBeNull();
+		Object.assign(page.groups[1], { blockClass: 'Text', reader: true });
+		expect(edits.joinRegion(page, page.groups[1])).toBeNull();
+		expect(edits.canUndo(page)).toBe(false);
+	});
+});
+
 it('a line that has another place in its block stays in that, and is taken back', () => {
 	const inBlock = () => page.groups.map(({ lineIds }) => lineIds);
 	expect(edits.moveLine(page, page.lines[1], -1)).toEqual({ group: 'group-1', line: 1 });

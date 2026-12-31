@@ -2636,6 +2636,7 @@ const translations = {
 	},
 	'block.earlier': { en: 'Earlier in the text', sv: 'Tidigare i texten' },
 	'block.later': { en: 'Later in the text', sv: 'Senare i texten' },
+	'block.join': { en: 'Join with the region before', sv: 'Slå ihop med regionen före' },
 	'block.moved': {
 		en: '{name} is region {n} of {total} now',
 		sv: '{name} är region {n} av {total} nu',

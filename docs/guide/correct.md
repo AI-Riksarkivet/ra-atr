@@ -163,3 +163,9 @@ Two regions have been pressed. Those that you have not pressed yet keep their or
 
 If you read a region again, it keeps the kind that you have given it, unless the model finds a table there, or several
 regions.
+
+### Two regions that are one
+
+A model may break a paragraph in two, or ra-atr may take a line for a note in the margin that is none. Choose **Join with
+the region before** in the menu of the second one: its lines come after those of the first, and the frame goes round both.
+Undo makes them two again. A table stays by itself.

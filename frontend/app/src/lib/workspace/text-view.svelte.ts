@@ -35,7 +35,7 @@ import { amountOf } from '#lib/amounts.ts';
 import { blockName } from '#lib/block-names.ts';
 import { reading } from '#lib/engine/reading.svelte.ts';
 import { t } from '#lib/i18n.svelte.ts';
-import { edits, type Changed } from '#lib/library/edits.svelte.ts';
+import { canBeJoined, edits, type Changed } from '#lib/library/edits.svelte.ts';
 import { library } from '#lib/library/library.svelte.ts';
 import { cellsIn, hasText, rowIn, type Row } from '#lib/library/table-rows.ts';
 import { isHere, type AnyText } from '#lib/library/versions.ts';
@@ -798,6 +798,19 @@ export class TextView {
 	setKind(group: LineGroup, blockClass: string): PageTarget | null {
 		const isNew = this.canArrange && edits.setKind(this.page, group, blockClass);
 		return isNew ? this.#chooseWhere({ group: group.id, line: null }) : null;
+	}
+
+	/** Whether a region can become one with the region before it. */
+	canJoinRegion(group: LineGroup): boolean {
+		const { groups } = this.page;
+		const above = groups[groups.findIndex(({ id }) => id === group.id) - 1];
+		return this.canArrange && !!above && canBeJoined(above, group);
+	}
+
+	/** Make it one with the region before it, and choose that; null where it cannot be. */
+	joinRegion(group: LineGroup): PageTarget | null {
+		const where = this.canJoinRegion(group) ? edits.joinRegion(this.page, group) : null;
+		return where && this.#chooseWhere(where);
 	}
 
 	/** While the regions are put in order: those that were pressed by now, one after the other. Null: they are not. */

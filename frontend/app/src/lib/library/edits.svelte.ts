@@ -8,6 +8,7 @@
  * reading comes to nothing. A change of something that both have is made in both.
  */
 import {
+	boundsOf,
 	classKey,
 	isSamePart,
 	isTable,
@@ -143,12 +144,16 @@ const FIELDS = [
 	'tags',
 ] as const satisfies (keyof Line)[];
 
+/** Whether two blocks can become one: neither is a table, and the lines of both have places of their own, or of neither. */
+export const canBeJoined = (above: LineGroup, below: LineGroup): boolean =>
+	!isTable(above) && !isTable(below) && !above.reader === !below.reader;
+
 const groupOn = (on: Content, id: string): LineGroup | undefined =>
 	on.groups.find((group) => group.id === id);
 const lineOn = (on: Content, id: number | null): Line | undefined =>
 	on.lines.find((line) => line.id === id);
 
-const linesOf = ({ lines }: Content, { lineIds }: LineGroup): Line[] => {
+const linesOf = ({ lines }: Content, { lineIds }: Pick<LineGroup, 'lineIds'>): Line[] => {
 	const own = new Set(lineIds);
 	return lines.filter(({ id }) => own.has(id));
 };
@@ -768,6 +773,45 @@ class Edits {
 			return { undo: put(from), redo: put(to) };
 		});
 		return isKept !== undefined;
+	}
+
+	/** Have a block's lines at the end of the one before it, and that one round both. Says which that is; null if none can. */
+	joinRegion(page: ImageDocument, { id }: LineGroup): Changed | null {
+		let where: Changed | null = null;
+		void this.#make(page, (on) => {
+			const at = on.groups.findIndex((group) => group.id === id);
+			const [above, below] = [on.groups[at - 1], on.groups[at]];
+			if (!above || !below || !canBeJoined(above, below)) return null;
+			const rect = boundsOf([above, below].flatMap(({ rect }) => rect ?? [])) ?? undefined;
+			const before = plain([above, below]);
+			const lineIds = [...above.lineIds, ...below.lineIds];
+			// The lines of a page reader's block have its frame for a place.
+			const boxes = above.reader
+				? linesOf(on, { lineIds }).map((line) => [line.id, plain(line.bbox)] as const)
+				: [];
+			where = { group: above.id, line: null };
+			return {
+				undo: (on) => {
+					on.groups = on.groups.flatMap((group) =>
+						group.id === above.id ? plain(before) : [group],
+					);
+					for (const [id, bbox] of boxes)
+						Object.assign(lineOn(on, id) ?? {}, { bbox: plain(bbox) });
+					return { group: id, line: null };
+				},
+				redo: (on) => {
+					on.groups = on.groups.filter((group) => group.id !== id);
+					Object.assign(groupOn(on, before[0]!.id) ?? {}, {
+						lineIds: [...lineIds],
+						rect: plain(rect),
+					});
+					for (const [id, bbox] of boxes)
+						Object.assign(lineOn(on, id) ?? {}, { bbox: { ...bbox, ...rect } });
+					return { group: before[0]!.id, line: null };
+				},
+			};
+		});
+		return where;
 	}
 
 	/** Another one after each change of the page, also one that is taken back. */
