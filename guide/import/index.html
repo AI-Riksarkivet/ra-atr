@@ -1676,7 +1676,7 @@ page. For the page that you see, the comparison opens at once:</p>
 <td>Where the lines stand on the page</td>
 <td>Yes</td>
 <td>Yes</td>
-<td>No, and "Place not known" stands above the text</td>
+<td>Only once a model has read the page too, see below</td>
 </tr>
 <tr>
 <td>Baselines</td>
@@ -1705,7 +1705,12 @@ page. For the page that you see, the comparison opens at once:</p>
 </tbody>
 </table>
 <ul>
-<li>Places of single words are not taken over.</li>
+<li>Plain text does not say where on the page it stands, and "Place not known" stands above it. Have a model
+  <a href="../read/">read the page</a> too, and then use your text again. ra-atr looks for the same words in what the model read and
+  takes their places, also where the model read a few letters wrong. So a press on a word in a transcription that you typed
+  shows you where it stands on the scan. If the two have less than half of their words in common, the text stays without
+  places.</li>
+<li>Places of single words in the files are not taken over.</li>
 <li>A baseline is the line that the letters stand on. Transkribus draws one for each line of text. ra-atr does not show them,
   but it keeps them, and writes them again when you <a href="../export/">export</a> the page as PAGE XML. You can correct the text in
   between. If you move, divide or join a line, its baseline is left out, for it would stand in the wrong place.</li>
