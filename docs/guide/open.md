@@ -116,7 +116,14 @@ file](volumes.md#take-a-volume-along) if it has to last.
 A PDF or TIFF stays one file, however many pages it has, and each page is drawn when it is needed. A folder of them is one
 volume, with all their pages one after the other.
 
-- The pages are read as pictures. Text that a PDF holds already is not taken over.
+- **Text that a PDF holds already** comes with it, each line at its place. Many scanned PDFs have such text, so that they
+  can be searched. In a large PDF it takes some seconds until all of it is there, and a notice then says on how many pages
+  it is. You can search, correct and export it as any other text.
+- Such a text is called by the file, as in "brev.pdf (the PDF's own text)". Another program has made it, and handwriting is
+  often wrong in it. Press **Read again** to have the page read by a model. The PDF's text is kept, and you can
+  [compare](compare.md) the two.
+- A PDF does not say what a table is: its cells come as many small regions. **Read again** gives you the table as one.
+- A page without text, or with nothing but signs that make no sense, opens as a picture, to be read as usual.
 - A PDF that asks for a password has to be saved without one first.
 - A damaged PDF is searched for its pages, which can take a while for a large one. A notice says that it is still being
   opened.

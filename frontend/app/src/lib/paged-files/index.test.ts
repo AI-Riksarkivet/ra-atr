@@ -25,7 +25,7 @@ const { pdf, tiff, closed, full, size } = vi.hoisted(() => {
 vi.mock('./pdf.ts', () => ({ open: pdf }));
 vi.mock('./tiff.ts', () => ({ open: tiff }));
 
-const { canBeShown, letGo, lookInto, PagesError, pictureOf, sizeIn, smallOf } =
+const { canBeShown, letGo, lookInto, ownTextIn, PagesError, pictureOf, sizeIn, smallOf } =
 	await import('./index.ts');
 
 const PDF = '%PDF-1.7 and so on';
@@ -90,7 +90,7 @@ describe('a file on the disk', () => {
 		const bytes = await new Blob([jpeg(3000, 2000), new Uint8Array(1e6)]).bytes();
 		const [picture, pages] = [onDisk('1.jpg', bytes), onDisk('1.pdf', PDF.padEnd(1e6))];
 		expect(await lookInto(picture.file)).toEqual({ pages: 1, size: { width: 3000, height: 2000 } });
-		expect(await lookInto(pages.file)).toEqual({ pages: 2 });
+		expect(await lookInto(pages.file)).toEqual({ pages: 2, mayHoldText: true });
 		expect([picture.reads, pages.reads]).toEqual([[[0, 16_384]], [[0, 16_384]]]);
 	});
 
@@ -108,7 +108,16 @@ describe('a file on the disk', () => {
 		// It has a page, whatever that is.
 		const broken = () => Promise.reject(new Error('no such page'));
 		pdf.mockResolvedValueOnce({ count: 1, draw, size: broken });
-		expect(await lookInto(file(PDF, '1.pdf'))).toEqual({ pages: 1 });
+		expect(await lookInto(file(PDF, '1.pdf'))).toEqual({ pages: 1, mayHoldText: true });
+	});
+
+	it('gives the text that a page holds, where it is a file that can', async () => {
+		const text = vi.fn(async () => null);
+		pdf.mockResolvedValueOnce({ count: 1, draw: vi.fn(), size, text });
+		const brev = file(PDF, 'brev.pdf');
+		expect(await ownTextIn(brev, 1)).toBeNull();
+		expect(text).toHaveBeenCalledWith(1);
+		expect(await ownTextIn(file('II*\0', '1.tif'), 1)).toBeNull();
 	});
 
 	it('is a picture that a browser shows once it is asked for', async () => {
@@ -291,7 +300,7 @@ describe('a file of pages', () => {
 			file: 'brev',
 		});
 		vi.doMock('./pdf.ts', () => ({ open: pdf }));
-		expect(await lookInto(file(PDF, 'brev'))).toEqual({ pages: 2 });
+		expect(await lookInto(file(PDF, 'brev'))).toEqual({ pages: 2, mayHoldText: true });
 	});
 
 	it('that could not be opened is tried again when it is asked for again', async () => {

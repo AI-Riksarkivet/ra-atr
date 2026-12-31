@@ -286,6 +286,10 @@ const translations = {
 		en: '{n} links to files or folders elsewhere were left out, {name} among them. Open what they lead to.',
 		sv: '{n} länkar till filer eller mappar på annan plats togs inte med, bland dem {name}. Öppna det som de leder till.',
 	},
+	'add.ownText': {
+		en: 'The PDF’s own text is on {pages}',
+		sv: 'PDF-filens egen text står på {pages}',
+	},
 	'list.taken': { en: 'Described in {names}: {pages}', sv: 'Beskrivna i {names}: {pages}' },
 	'list.alone': {
 		en: '{name} holds no pages. If it says what some pictures are, open it together with them.',
@@ -2020,6 +2024,7 @@ const translations = {
 	'version.current': { en: 'On the page', sv: 'På sidan' },
 	'version.read': { en: 'As it was read', sv: 'Som den lästes' },
 	'version.byHand': { en: 'Written by hand', sv: 'Skriven för hand' },
+	'version.pdf': { en: '{name} (the PDF’s own text)', sv: '{name} (PDF-filens egen text)' },
 	'version.unknown': { en: 'Model not known', sv: 'Okänd modell' },
 	'version.compare': { en: 'Compare', sv: 'Jämför' },
 	'version.compare.read': {
@@ -2123,6 +2128,7 @@ const translations = {
 	},
 	'accuracy.without': { en: 'None, compare with {name}', sv: 'Ingen, jämför med {name}' },
 	'accuracy.files': { en: 'Imported transcriptions', sv: 'Importerade transkriptioner' },
+	'accuracy.pdf': { en: 'The PDF’s own text', sv: 'PDF-filens egen text' },
 	'accuracy.checked': { en: 'Pages you have checked', sv: 'Sidor som du har granskat' },
 	'accuracy.before.one': { en: '{name} (earlier reading)', sv: '{name} (tidigare läsning)' },
 	'accuracy.before.many': {

@@ -1,7 +1,8 @@
 /**
- * The texts that the pages of a volume have, by where they are from: what models have read, what was loaded from files,
- * and what a person has gone through line by line. Only the last two can be ground truth, against which one sees what a
- * model got wrong. What another model has read shows how far the two are apart, and not which one is wrong.
+ * The texts that the pages of a volume have, by where they are from: what models have read, or a program that nobody knows
+ * where a PDF had it, what was loaded from files, and what a person has gone through line by line. Only the last two can be
+ * ground truth, against which one sees what a model got wrong. What another model has read shows how far the two are apart,
+ * and not which one is wrong.
  */
 import { amountOf } from '#lib/amounts.ts';
 import { isBare } from '#lib/engine/page-status.ts';
@@ -11,6 +12,7 @@ import {
 	aboutText,
 	asReadOf,
 	FROM_FILES,
+	FROM_PDF,
 	isCorrected,
 	isHere,
 	isWorkedOnSince,
@@ -55,8 +57,8 @@ export function namesOf(
 	if (source === FROM_FILES) return { name: t('accuracy.files'), asked: null };
 	if (source === CHECKED) return { name: t('accuracy.checked'), asked: null };
 	const read = readingOf(source);
-	const [, since] = source.split('\t');
-	const name = textName(read);
+	const [origin, since] = source.split('\t');
+	const name = origin === FROM_PDF ? t('accuracy.pdf') : textName(read);
 	return {
 		name: since ? amountOf('accuracy.before', Number(since), { name }) : name,
 		asked: promptInWords(read, among.map(readingOf)),

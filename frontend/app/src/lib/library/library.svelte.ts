@@ -22,6 +22,7 @@ import {
 	type About,
 	type Part,
 	type Size,
+	type Transcription,
 } from '@ra-atr/document';
 import {
 	ArchiveError,
@@ -43,6 +44,7 @@ import { keep, recall } from '#lib/kept.ts';
 import { note } from '#lib/log/note.ts';
 import {
 	letGo,
+	ownTextIn,
 	PagesError,
 	pictureOf,
 	sizeIn,
@@ -450,6 +452,7 @@ class Library {
 		const { right, ...left } = kept;
 		// With what stands in them: what this window had still to keep is of no list any more.
 		first.versions = left.versions;
+		first.mayHoldText = left.mayHoldText;
 		this.#texts.delete(id);
 		const theirs: KeptPage[] = right ? [left, right] : [left];
 		for (const { lines } of theirs) freezeLists(lines);
@@ -493,13 +496,18 @@ class Library {
 		const files = new Map<number, AnyFile>();
 		const documents: NonNullable<Volume['documents']> = [];
 		const scans: ImageDocument[] = [];
-		for (const { file, pages, size, about } of opened) {
+		for (const { file, pages, size, about, mayHoldText } of opened) {
 			const first = scans.length + 1;
 			files.set(first, file);
 			if (pages > 1) documents.push({ first, pages });
 			for (let page = 1; page <= pages; page++) {
 				const scan = blankPage(id, scans.length + 1, nameIn(file, page, pages));
-				scans.push({ ...scan, imageSize: size, ...(about && { about }) });
+				scans.push({
+					...scan,
+					imageSize: size,
+					...(about && { about }),
+					...(mayHoldText && { mayHoldText }),
+				});
 			}
 		}
 		const about = { id, title, kind: 'files', addedAt: Date.now() } as const;
@@ -1051,6 +1059,17 @@ class Library {
 		// The page may be a part of its scan by now, and no longer as large.
 		if (size && !page.part) page.imageSize ??= size;
 		return size;
+	}
+
+	/**
+	 * The text that the file of the page's scan holds for it, and what that file is called; null where it has none. Rejects
+	 * where the file cannot be had.
+	 */
+	async ownText(page: ImageDocument): Promise<{ text: Transcription; file: string } | null> {
+		const { file, page: number } = await this.#fileOf(page);
+		if (!file) throw new PagesError('gone', new Blob());
+		const text = await ownTextIn(file, number);
+		return text && { text, file: 'name' in file ? file.name : page.name };
 	}
 
 	/** The scan's picture as its owner has it. */

@@ -17,6 +17,7 @@ const {
 	lookInto,
 	opened,
 	openVolume,
+	takeOwnTexts,
 	told,
 	warned,
 	whileOpening,
@@ -51,6 +52,8 @@ const {
 	lookInto: vi.fn(async ({ name }: File): Promise<Contents> => ({
 		pages: Number(/(\d+)\.pdf$/.exec(name)?.[1] ?? 1),
 	})),
+	/** On so many pages it finds one. */
+	takeOwnTexts: vi.fn<(volume: Volume) => Promise<number>>(),
 	/** What was said that is no warning, with what its button does. */
 	told: [] as [text: string, press: () => void][],
 	warned: [] as string[],
@@ -87,6 +90,7 @@ vi.mock('#lib/transcriptions/import.ts', () => ({
 	...imports,
 	ImportError: class extends Error {},
 }));
+vi.mock('#lib/transcriptions/own-text.ts', () => ({ takeOwnTexts }));
 vi.mock('#lib/transcriptions/take.ts', () => ({
 	TEXT_FILES: '.xml,.txt',
 	textsIn: async ({ files }: SortedOut) => ({ texts: files.map(({ name }) => name), damaged: [] }),
@@ -115,6 +119,7 @@ beforeEach(() => {
 	told.length = 0;
 	here.isStill = true;
 	opened.volumeId = null;
+	takeOwnTexts.mockResolvedValue(0);
 	openVolume.mockImplementation(async ({ name }: File) => saved(name.split('.')[0]));
 });
 
@@ -136,6 +141,14 @@ describe('opening', () => {
 		await openFiles(given('Brev.RA-ATR'));
 		expect(library.addFiles).not.toHaveBeenCalled();
 		expect(went()).toEqual(['/viewer?volume=Brev']);
+	});
+
+	it('says on how many pages the own text of a PDF is, once it is there', async () => {
+		takeOwnTexts.mockResolvedValueOnce(2);
+		await openFiles(given('brev 3.pdf'));
+		await vi.waitFor(() =>
+			expect(told.map(([text]) => text)).toEqual(['The PDF’s own text is on 2 of 3 pages']),
+		);
 	});
 
 	it('makes a volume of each file that has several pages', async () => {

@@ -36,6 +36,7 @@ export {
 	type Measured,
 } from './compare/compare.ts';
 export type { Transcription } from './import/blocks.ts';
+export { readPdfText, type PdfPiece } from './import/pdf-text.ts';
 export { readTranscription, TRANSCRIPTIONS } from './import/import.ts';
 export { PICTURE_LISTS, readPictureList, type ListedPicture } from './import/picture-list.ts';
 export { cellOfWords, classKey, isHeading, isTable, tableRows } from './blocks.ts';

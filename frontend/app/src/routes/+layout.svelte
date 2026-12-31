@@ -16,6 +16,7 @@
 	import Cleared from '#lib/shell/Cleared.svelte';
 	import { clearOut } from '#lib/shell/clear-out.svelte.ts';
 	import { tellLost } from '#lib/shell/lost-files.ts';
+	import { takeOwnTexts } from '#lib/transcriptions/own-text.ts';
 	import { goAlong } from '#lib/shell/going.ts';
 	import { tellTogether } from '#lib/workspace/replace-notice.svelte.ts';
 	import { noticePlace, windowOver } from '#lib/shell/notice-room.svelte.ts';
@@ -35,7 +36,11 @@
 		if (clearOut.phase) return;
 		library.onlost = tellLost;
 		edits.ontogether = tellTogether;
-		void library.restore().then(() => edits.takeUp());
+		void library.restore().then(async () => {
+			edits.takeUp();
+			// The last visit may have ended before these were there.
+			for (const volume of library.volumes.slice()) await takeOwnTexts(volume);
+		});
 		void engine.start();
 		void probeBackend().then((found) => found && serverCopy.start());
 	});

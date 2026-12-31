@@ -239,14 +239,19 @@ opened pictures as they were, one JSON file for each scan with the record that I
 
 ## Files that people open
 
-A PDF or a TIFF is one file with many scans in it. `paged-files/` has three functions for the rest of the app: what is in a
-file, one page as a picture, and a small copy of one. A file that is a picture already goes through the same three, so nothing
+A PDF or a TIFF is one file with many scans in it. `paged-files/` has four functions for the rest of the app: what is in a
+file, one page as a picture, a small copy of one, and the text that a page holds. A file that is a picture goes through the same, so nothing
 else asks what kind it is. A file is known by its first bytes, not by its name.
 
 - **The file stays as it is.** A page is drawn when it is looked at or read, so a PDF of 500 scans is open at once and takes
   no more room than the file.
 - **PDF** is read and drawn by [pdf.js](https://github.com/mozilla/pdf.js), in workers. In WebKit the window has to draw the
   page itself (`WITHOUT_BITMAPS` in `pdf.ts`): a picture from pdf.js' worker arrives empty there, without an error.
+- **The text in a PDF** is taken after the volume is open (`transcriptions/own-text.ts`), eight pages at a time: all of it,
+  so that the search needs nothing of its own. A PDF of 500 pages was open in 0.4 seconds and had its texts after 11, with no
+  pause of the window over 0.15 seconds. `mayHoldText` on a page says that it was not asked yet, so the next visit goes on
+  where one ended. A PDF has only pieces of text with places: `import/pdf-text.ts` in `@ra-atr/document` makes lines and
+  regions of them, and says when they are no text. It is marked with `made.inPdf`, as nobody has said that it is right.
 - **TIFF** is read by code of our own, as the libraries that we tried lack kinds that archives have or show them wrongly.
   What it cannot read, it refuses with the reason.
 - **Folders larger than the memory.** The desktop app gets paths, and `DiskFile` (`disk-file.ts`) reads as much of a file as

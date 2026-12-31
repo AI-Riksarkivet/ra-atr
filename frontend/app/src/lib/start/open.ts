@@ -22,6 +22,7 @@ import {
 	importWith,
 	type NewVolume,
 } from '#lib/transcriptions/import.ts';
+import { takeOwnTexts } from '#lib/transcriptions/own-text.ts';
 import { TEXT_FILES, textsIn } from '#lib/transcriptions/take.ts';
 import { acceptsFile, WithheldError, type SortedOut } from '#lib/ui/drop-zone/index.ts';
 import { tellOfLinks } from './links.ts';
@@ -149,6 +150,7 @@ export async function openFiles(given: SortedOut): Promise<void> {
 		unused,
 	);
 	if (texts.files.length > 0 && volumes.length > 0) await importWith(found, made);
+	void tellOfOwnTexts(volumes);
 	if (volumes.length > 0) await leadTo(volumes, isHere());
 }
 
@@ -223,6 +225,14 @@ function tellOfLists(
 	const taken = t('list.taken', { names, pages: partOf('pages', described, pagesOf(files)) });
 	if (unused) toast.warning(taken, { description: unused, duration: 10_000 });
 	else toast.success(taken);
+}
+
+/** Take the texts that PDFs among them hold, while the person looks round already, and say where there are any. */
+async function tellOfOwnTexts(volumes: readonly Volume[]): Promise<void> {
+	let count = 0;
+	for (const volume of volumes) count += await takeOwnTexts(volume);
+	const total = volumes.reduce((sum, { pages }) => sum + pages.length, 0);
+	if (count > 0) toast.success(t('add.ownText', { pages: partOf('pages', count, total) }));
 }
 
 /** Files that were opened together: one of several pages is a volume of its own, the others are one. */

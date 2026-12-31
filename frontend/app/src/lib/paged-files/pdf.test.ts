@@ -90,6 +90,32 @@ describe('a PDF', () => {
 		expect(getPage).toHaveBeenCalledWith(2);
 	});
 
+	it('gives the text of a page where it stands in the picture of it', async () => {
+		const item = { str: 'Elskade Syster samt Svåger', width: 144, height: 12, fontName: 'f' };
+		const items = [{ type: 'beginMarkedContent' }, { ...item, transform: [12, 0, 0, 12, 72, 770] }];
+		const page = {
+			getViewport: ({ scale }: { scale: number }) => ({
+				width: 595 * scale,
+				height: 842 * scale,
+				transform: [scale, 0, 0, -scale, 0, 842 * scale],
+			}),
+			streamTextContent: () =>
+				new ReadableStream({
+					start(stream) {
+						stream.enqueue({ items, styles: { f: { ascent: 0.75, descent: -0.25 } } });
+						stream.close();
+					},
+				}),
+		};
+		const getPage = async () => page;
+		getDocument.mockImplementation(() => answer(Promise.resolve({ numPages: 1, getPage })));
+		const text = await (await open(file())).text!(1);
+		expect(text?.lines.map((line) => line.text)).toEqual(['Elskade Syster samt Svåger']);
+		// An inch from the left, and an inch from the top to the baseline: 300 dots each.
+		expect(text?.lines[0].bbox).toMatchObject({ x: 300, w: 600, h: 50 });
+		expect(text?.lines[0].bbox.y).toBeCloseTo(300 - 0.75 * 50);
+	});
+
 	it('is drawn by the window in WebKit, where a scan is lost on its way to a worker', async () => {
 		await open(file());
 		expect(asked(0)).not.toHaveProperty('isOffscreenCanvasSupported');

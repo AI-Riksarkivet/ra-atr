@@ -67,6 +67,18 @@ describe('ground truth', () => {
 		]);
 	});
 
+	it('is not what came with a PDF, which some program has read: that is measured like a model', () => {
+		const [page] = volume.pages;
+		say(page, { file: 'brev.pdf', inPdf: true, lines: ['a'] });
+		add(page, { model: HTR, lines: ['b'] });
+		expect(yardsticks().map(([source]) => isTruth(source as Source))).toEqual([false, false]);
+		add(page, { file: '1.xml', lines: ['c'] });
+		expect(readings(FROM_FILES).map(([source]) => nameOf(source as Source))).toEqual([
+			HTR,
+			'The PDF’s own text',
+		]);
+	});
+
 	it('is a page of which a person has seen every line, and not some of them', () => {
 		const [page] = volume.pages;
 		say(page, { model: HTR, lines: [{ text: 'a', checked: true }, 'b'] });

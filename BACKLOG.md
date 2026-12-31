@@ -26,6 +26,9 @@ As of 31 December 2026.
   is reckoned on all pages.
 - Any two texts of a page are compared (RA-158): what a person has corrected beside what the model had read, or two readings
   of before. In **Compare readings**, each figure opens that reading beside the ground truth.
+- A PDF that holds text opens with it, each line at its place, and it can be searched and compared with what a model reads
+  (RA-137). It is not taken as ground truth. Tried on our own PDFs, two born digital, and two
+  scanned at a library, from 1896 and 1914. Tables come as many small regions.
 - A CSV or JSON file beside the pictures says what they are (RA-180): the title, date and reference code of each are shown,
   are kept with the volume, and stand in TEI and PAGE XML. ALTO has a place for the reference code alone.
 - Many regions are put in order at once (RA-184): they are pressed on the page one after the other, or sorted by where they
@@ -290,7 +293,6 @@ None of these has been begun.
 | RA-156 | See where on the page a line of an imported text stands | Plain text has no places, so its lines lead nowhere on the page | Its lines get the places of those that they are like, where a model has read the page. Not tried: giving the text to the page reader, which then looks at the place of each word as if it wrote it. That would need no reading before, and would serve texts from servers that tell no places, too |
 | RA-109 | See the text that the archive already has for a page, and search in it | Riksarkivet has transcribed some of its volumes. ra-atr does not show that, and people read such pages once more | A volume with transcriptions in the archive opens with them, marked as the archive's |
 | RA-146 | Find a volume of the archive by its title | One has to know its reference code, and to look that up elsewhere | Words in the start page's field for the archive find volumes in its catalogue, those with pictures first, without a search server of our own |
-| RA-137 | Go on with the text that a PDF holds already | A PDF that another program has made searchable opens as pictures alone, and has to be read anew | It opens with that text at its places. One with none is read as now |
 | RA-116 | Cut a whole volume the way one page was cut, along a slanted gutter, and around a loose leaf | A book that was photographed at a slant has the same fault on every page, but each is cut by itself, and only with an upright line and a rectangle | The cut of one page can be given to all that look like it, its line can be tilted, and a crop can have more than four corners |
 
 ### Exports

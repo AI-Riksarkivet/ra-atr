@@ -11,7 +11,7 @@ The model that you choose reads the page at once, and stays chosen for the next 
 
 The text that was there is kept as a *version* of the page, and as soon as the model is done, the two stand beside each
 other. **Read again** keeps the former text too: a notice says so, and **Compare** in it shows both. A text that you
-[import](import.md) can be compared in the same way.
+[import](import.md), or that [a PDF held already](open.md#pdf-and-tiff), can be compared in the same way.
 
 ![A letter with some of its words marked. Beside it stand its lines in two columns, under "Swedish Lion 2024" and "Swemotron-HTR", with the letters that differ marked in both](../images/compare.webp){ width="1080" height="680" loading=lazy }
 /// caption

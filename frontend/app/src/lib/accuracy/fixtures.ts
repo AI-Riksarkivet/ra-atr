@@ -13,13 +13,15 @@ interface Written {
 	/** What it was asked, where a person had chosen that. */
 	prompt?: OwnPrompt;
 	file?: string;
+	/** It is the text that this file, a PDF, had of its own. */
+	inPdf?: true;
 	status?: PageRead['status'];
 }
 
 /** Later than all that were made before. */
 let at = 0;
 
-function textOf({ lines, model, prompt, file, status = 'done' }: Written): Partial<Content> {
+function textOf({ lines, model, prompt, file, inPdf, status = 'done' }: Written): Partial<Content> {
 	const [id, readId] = ['group-1', 'read-1'];
 	const rect = { x: 0, y: 0, w: 1000, h: 1000 };
 	const read: PageRead = { id: readId, rect, whole: true, status, groupIds: [id] };
@@ -44,7 +46,7 @@ function textOf({ lines, model, prompt, file, status = 'done' }: Written): Parti
 		groupCounter: 1,
 		lineCounter: lines.length,
 		reads: model ? [{ ...read, ...(prompt && { prompt }) }] : undefined,
-		made: { at: ++at, ...(file && { file }) },
+		made: { at: ++at, ...(file && { file }), ...(inPdf && { inPdf }) },
 	};
 }
 

@@ -2,7 +2,7 @@
  * Files that hold pages, a PDF or a TIFF. No browser shows them as it shows a picture: a page of one is drawn when it is
  * asked for, and what draws it is fetched with the first of its kind.
  */
-import type { Size } from '@ra-atr/document';
+import type { Size, Transcription } from '@ra-atr/document';
 import { asBlob, DamagedError, type AnyBlob, type AnyFile } from '#lib/disk-file.ts';
 import { jpegSize } from '#lib/library/jpeg-size.ts';
 import { sizeAtStart, sizeOf, smaller } from '#lib/library/pictures.ts';
@@ -29,6 +29,8 @@ export interface Pages {
 	draw: (page: number, wanted: Wanted) => Promise<Drawn>;
 	/** How large it is drawn as a whole, without drawing it. */
 	size: (page: number) => Promise<Size>;
+	/** The text that the page holds beside its picture, in a file of a kind that can; null for none that says anything. */
+	text?: (page: number) => Promise<Transcription | null>;
 	close?: () => void;
 }
 
@@ -135,6 +137,8 @@ export interface Contents {
 	pages: number;
 	/** How large its only page is, where that can be told at once. */
 	size?: Size;
+	/** Its pages can hold their text: it is a PDF. */
+	mayHoldText?: true | undefined;
 }
 
 /** So much of a picture that is read at once mostly tells its size, too. */
@@ -150,7 +154,7 @@ export async function lookInto(file: AnyFile): Promise<Contents> {
 				count === 1 ? await size(1).catch(() => null) : null,
 			])
 		: [1, await readOf(file, jpegSize(file, start))];
-	return { pages, ...(size && { size }) };
+	return { pages, ...(size && { size }), ...(kind === 'pdf' && { mayHoldText: true }) };
 }
 
 /** Whether there is something to see in the file. A picture is drawn for that, as a damaged one may begin well. */
@@ -162,6 +166,12 @@ export async function canBeShown(file: AnyFile): Promise<boolean> {
 export async function sizeIn(file: AnyBlob, page: number): Promise<Size | null> {
 	const kind = await kindOf(file);
 	return kind ? using(file, kind, ({ size }) => size(page)) : sizeAtStart(file);
+}
+
+/** The text that a page of the file holds already; null where it has none. */
+export async function ownTextIn(file: AnyBlob, page: number): Promise<Transcription | null> {
+	const kind = await kindOf(file);
+	return kind && using(file, kind, async ({ text }) => (await text?.(page)) ?? null);
 }
 
 /** A page of the file as a picture that a browser shows; the file itself where it is one. */

@@ -40,6 +40,8 @@ export interface Made {
 	at: number;
 	/** The file that it was loaded from; unset where a model has read it, or a person has written all of it. */
 	file?: string;
+	/** It stood in that file already, a PDF with its pictures: what has read it nobody knows, nor whether it is right. */
+	inPdf?: true;
 }
 
 /**
@@ -93,6 +95,8 @@ export interface ImageDocument extends Page {
 	finding?: Finding;
 	/** A person said which pages the scan is made into. */
 	arrangedByHand?: boolean;
+	/** It is a page of a PDF that was not asked yet whether it holds the page's text. Of the scan's first page, too. */
+	mayHoldText?: true | undefined;
 	/** The other texts of the scan's pages. */
 	versions?: TextVersion[];
 }
