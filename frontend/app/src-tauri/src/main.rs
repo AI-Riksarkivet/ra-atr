@@ -8,11 +8,13 @@ mod closing;
 mod memory;
 #[cfg(target_os = "linux")]
 mod models;
+mod opening;
 mod saving;
 mod window;
 
 use tauri::{Manager, RunEvent};
 
+use crate::opening::Opening;
 use crate::saving::Saving;
 
 fn main() {
@@ -37,11 +39,14 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             closing::ask_before_closing,
             memory::computer_memory,
+            opening::take_opened,
             saving::save_begin,
             saving::save_piece,
             saving::save_end,
             saving::save_show
         ])
+        // A Mac may name files before there is a window.
+        .manage(Opening::default())
         .setup(window::open);
     // It listens only where TAURI_WEBDRIVER_PORT is set, and on this computer only.
     #[cfg(feature = "trial")]
@@ -50,9 +55,13 @@ fn main() {
     let app = models::serve(app);
     app.build(tauri::generate_context!())
         .expect("ra-atr could not open its window")
-        .run(|app, event| {
-            if let RunEvent::Exit = event {
-                app.state::<Saving>().forget();
+        .run(|app, event| match event {
+            RunEvent::Exit => app.state::<Saving>().forget(),
+            // So a Mac says it, whether the app runs already or is started for it.
+            #[cfg(target_os = "macos")]
+            RunEvent::Opened { urls } => {
+                opening::hand_over(app, urls.iter().filter_map(|url| url.to_file_path().ok()));
             }
+            _ => {}
         });
 }

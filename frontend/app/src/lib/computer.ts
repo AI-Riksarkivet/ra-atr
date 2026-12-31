@@ -258,6 +258,30 @@ function dropsOnWindow(
 	return () => void watching.then((stop) => stop());
 }
 
+/**
+ * Watch for saved volumes that a person opens from outside the app, as by a double click: those that it was started with,
+ * and any that come while it runs. A browser has no such files.
+ */
+export const watchOpened = isTauri() ? openedOutside : undefined;
+
+function openedOutside(accept: string, onopened: (files: Promise<Dropped>) => void): () => void {
+	let isWatching = true;
+	// The computer gives each of them once (src-tauri/src/opening.rs).
+	const take = async (): Promise<void> => {
+		if (!isWatching) return;
+		const paths = await invoke<string[]>('take_opened');
+		if (paths.length > 0) onopened(filesAt(paths, accept));
+	};
+	const watching = import('@tauri-apps/api/window').then(({ getCurrentWindow }) =>
+		getCurrentWindow().listen('opened', take),
+	);
+	void watching.then(take);
+	return () => {
+		isWatching = false;
+		void watching.then((stop) => stop());
+	};
+}
+
 /** The files that lie there, and all that are in the folders. Nothing of them is read yet. */
 async function filesAt(paths: readonly string[], accept: string): Promise<Dropped> {
 	const [{ readDir, stat }, { basename, sep }] = await Promise.all([

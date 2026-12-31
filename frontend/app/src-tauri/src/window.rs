@@ -10,17 +10,20 @@ use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_window_state::StateFlags;
 
 use crate::closing::{self, Closing};
+use crate::opening;
 use crate::saving::Saving;
 
 /// What tauri.conf.json calls it when it names none.
 const MAIN: &str = "main";
 
-/// Another copy of the app would write over what this one keeps: whoever starts it again gets the window that is open.
+/// Another copy of the app would write over what this one keeps: whoever starts it again gets the window that is open,
+/// and in it the volume that they have started it with.
 pub fn only_one() -> TauriPlugin<Wry> {
-    tauri_plugin_single_instance::init(|app, _, _| {
+    tauri_plugin_single_instance::init(|app, start, folder| {
         if let Some(window) = app.get_webview_window(MAIN) {
             bring_forward(&window);
         }
+        opening::hand_over(app, opening::named(start, folder.as_ref()));
     })
 }
 
@@ -62,6 +65,8 @@ pub fn remembered() -> TauriPlugin<Wry> {
 pub fn open(app: &mut App) -> Result<(), Box<dyn Error>> {
     app.manage(Closing::default());
     app.manage(Saving::default());
+    let folder = std::env::current_dir().unwrap_or_default();
+    opening::hand_over(app.handle(), opening::named(std::env::args_os(), &folder));
     let mut about = app.config().app.windows[0].clone();
     // macOS 26 writes the window's title in light letters where the window's background is dark, also on a title bar that
     // is light. Without a background of our own, the letters and the bar both follow the system's look.

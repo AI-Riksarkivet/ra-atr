@@ -14,7 +14,8 @@ Pages come into ra-atr in seven ways:
 - **With their transcriptions.** If the folder or the ZIP file also holds the text of its pages, they open with it
   ([Import a transcription](import.md)). It can hold [a list of what the pictures are](#a-list-of-what-the-pictures-are), too.
 - **A saved volume.** A file that ends with `.ra-atr` opens as the volume that it was
-  ([Take a volume along](volumes.md#take-a-volume-along)).
+  ([Take a volume along](volumes.md#take-a-volume-along)). With the desktop app installed, a double click on the file
+  opens it.
 - **Examples.** Eight pages that are read already, to look round in. If you have removed them, a button brings them back.
 
 ![The start page. Under the question "What do you want to read?" is a field to drop pictures on, and below it are three volumes. On the first stands "Go on where you were"](../images/start-again.webp){ width="1080" height="680" loading=lazy }

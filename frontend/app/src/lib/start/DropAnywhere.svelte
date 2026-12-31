@@ -1,12 +1,14 @@
 <script lang="ts">
-	// Pictures dropped anywhere in the app are opened. Without this the browser would leave the app to show the picture
+	// Pictures dropped anywhere in the app are opened, and in the desktop app the volumes that are opened from outside it.
+	// Without this the browser would leave the app to show the picture
 	// itself, and a reading that is under way would be lost.
 	//
 	// The app's own pictures all have `draggable="false"`: Chrome counts one that is dragged among the files.
 	import { ImageUp } from '@lucide/svelte';
 	import { toast } from '@ui-kit/core/toast';
-	import { watchDrops } from '#lib/computer.ts';
+	import { watchDrops, watchOpened } from '#lib/computer.ts';
 	import { t } from '#lib/i18n.svelte.ts';
+	import { library } from '#lib/library/library.svelte.ts';
 	import { droppedFiles, sortOut, type Dropped } from '#lib/ui/drop-zone/index.ts';
 	import { OPENED, openFiles, whyFailed, whyRefused } from './open.ts';
 
@@ -19,6 +21,11 @@
 			ondropped: (files) => void open(files),
 		}),
 	);
+
+	$effect(() => {
+		// Not before the volumes of the last visit are back: a person is asked before one of them gives way to its file.
+		if (library.restored) return watchOpened?.(OPENED, (files) => void open(files));
+	});
 
 	const holds = (e: DragEvent, type: string): boolean => !!e.dataTransfer?.types.includes(type);
 	/** Files, and not a text or a link that is dragged within the page. */

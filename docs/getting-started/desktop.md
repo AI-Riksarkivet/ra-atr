@@ -207,12 +207,15 @@ trial on each system. It does so by hand, for a tag, and when the desktop app's 
 - `frontend/app/src-tauri/` holds the window's settings (`tauri.conf.json`), what macOS is told besides (`Info.plist`), the
   Rust that opens and closes the window and keeps the models' files on Linux (`src/`), and what the page may ask of the
   computer (`capabilities/`): open and save where the person says in the computer's own dialogs, show in its
-  folder what it has just saved, read what is dropped on the window, print, show everything larger, show a notification,
+  folder what it has just saved, read what is dropped on the window and a saved volume that is double-clicked, print, show everything larger, show a notification,
   show on the app's icon how far it is, close, and open a link in the browser.
 - Files that are dropped are taken by the window, not by the page: WebKitGTK gives a page none since 2.50.3
   ([CVE-2025-13947](https://nvd.nist.gov/vuln/detail/CVE-2025-13947)).
 - Files are chosen in the computer's own dialog, not in the web view's: WebKitGTK's hides files of a kind that the computer
   does not know, such as saved volumes.
+- A double click on a saved volume opens it. The installers for Windows and macOS and the packages for Linux tell the system
+  what such a file is; the AppImage installs nothing, so there the file is opened from within the app. The page is given
+  files that end with `.ra-atr` and no others (`frontend/app/src-tauri/src/opening.rs`).
 - A file that is saved over another takes its place only when all of it is on the disk. If the disk is full or the
   computer goes off, the former one is still there (`frontend/app/src-tauri/src/saving.rs`).
 - The window shows nobody's pages but the app's. A link to another site opens in the browser.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tells a Linux desktop what a file that ends with .ra-atr is. Without it the file is a ZIP to it, and opens as one. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+	<mime-type type="application/vnd.riksarkivet.ra-atr">
+		<comment>RA-ATR volume</comment>
+		<comment xml:lang="sv">RA-ATR-volym</comment>
+		<sub-class-of type="application/zip"/>
+		<generic-icon name="package-x-generic"/>
+		<glob pattern="*.ra-atr"/>
+	</mime-type>
+</mime-info>

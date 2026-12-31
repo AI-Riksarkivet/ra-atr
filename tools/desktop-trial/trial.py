@@ -71,10 +71,10 @@ class NoAnswer(Failed):
 class App:
     """The app's window, through the W3C WebDriver server in it."""
 
-    def __init__(self, program: Path, log: Path) -> None:
+    def __init__(self, program: Path, log: Path, file: Path | None = None) -> None:
         self.program = program
         self.begun = time.monotonic()
-        self.process = start(program, log, {"TAURI_WEBDRIVER_PORT": str(DRIVER_PORT)})
+        self.process = start(program, log, {"TAURI_WEBDRIVER_PORT": str(DRIVER_PORT)}, file)
         try:
             until(self._is_up, 60, "the app's window")
         except Failed:
@@ -182,14 +182,21 @@ class App:
         self.process.kill()
 
 
-def start(program: Path, log: Path, variables: dict[str, str]) -> subprocess.Popen[bytes]:
-    """Starts the app, and gives what ends with it. On a Mac as from the Finder: only then does `Info.plist` count."""
+def start(program: Path, log: Path, variables: dict[str, str], file: Path | None = None) -> subprocess.Popen[bytes]:
+    """Starts the app, and gives what ends with it. On a Mac as from the Finder: only then does `Info.plist` count.
+
+    With a `file` as the system does it when that is double-clicked: a Mac gives it to the app that runs.
+    """
     log.touch()
     if sys.platform == "darwin":
         given = [part for name, value in variables.items() for part in ("--env", f"{name}={value}")]
-        return subprocess.Popen(["open", "-n", "-W", *given, "--stdout", log, "--stderr", log, program.parents[2]])
+        app = program.parents[2]
+        opened = ["-a", app, file] if file else ["-n", app]
+        return subprocess.Popen(["open", "-W", *given, "--stdout", log, "--stderr", log, *opened])
     with log.open("ab") as said:
-        return subprocess.Popen([program], env={**os.environ, **variables}, stdout=said, stderr=said)
+        return subprocess.Popen(
+            [program, *([file] if file else [])], env={**os.environ, **variables}, stdout=said, stderr=said
+        )
 
 
 def keeps() -> list[Path]:
@@ -340,8 +347,8 @@ class Trial:
         self.facts: dict[str, object] = {}
         self.app = self._start()
 
-    def _start(self) -> App:
-        app = App(self.program, self.out / "app.log")
+    def _start(self, file: Path | None = None) -> App:
+        app = App(self.program, self.out / "app.log", file)
         app.wait("[data-start]", 60)
         return app
 
@@ -549,6 +556,29 @@ class Trial:
         until(saved.exists, 20, "the saved file")
         return saved
 
+    def opens_a_double_clicked_volume(self) -> str:
+        """While it runs, and when it is started for that. The same volume is there each time: the app has to ask."""
+        saved = FOLDER / "Hela åäö.ra-atr"
+        self.app.answer({"save": str(saved)})
+        self.app.click("[data-action=export]")
+        self.app.click("[role=dialog] [data-action=save-volume]")
+        until(saved.exists, 30, "the saved volume")
+
+        second = start(self.program, self.out / "app.log", {}, saved)
+        try:
+            self.app.wait("[role=alertdialog]", 20)
+            self.app.click("[role=alertdialog] button")
+        finally:
+            second.kill()
+        self.app.close()
+        self.app = self._start(saved)
+        self.app.wait("[role=alertdialog]", 30)
+        asked = self.app.js("return document.querySelector('[role=alertdialog]').innerText.replace(/\\s+/g, ' ')")
+        self.app.js("[...document.querySelectorAll('[role=alertdialog] button')].at(-1).click()")
+        until(lambda: self.app.js("return location.search.includes('volume=files')"), 30, "the volume from the file")
+        until(lambda: self._drawn(6), 30, "the pictures of the volume from the file")
+        return f"{asked!r}, both times, and it leads to the volume"
+
     def leaves_nothing_half_saved(self) -> str:
         """The window closes in the middle of a save, and the app ends with it."""
         self.app.answer({"save": str(FOLDER / "Halv.ra-atr")})
@@ -642,6 +672,7 @@ def main() -> int:
         trial.step("Starts only once", trial.starts_only_once)
         trial.step("Reads with a server", trial.reads_with_a_server)
         trial.step("Saves a file", trial.saves_a_file)
+        trial.step("Opens a double-clicked volume", trial.opens_a_double_clicked_volume)
         trial.step("Asks before it closes", trial.asks_before_closing)
         trial.step("Shows everything larger", trial.shows_all_larger)
         if given.read:

@@ -6,7 +6,8 @@
 
     uv run tools/desktop-trial/installed.py     # after `make desktop`
 
-It says whether the app's window shows its pictures, and keeps a picture of the screen. For what works in the app there is
+It says whether the app's window shows its pictures, and whether the computer opens a saved volume with it, and keeps a
+picture of the screen. For what works in the app there is
 `trial.py`.
 """
 
@@ -17,7 +18,9 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
+import zipfile
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageGrab
@@ -47,8 +50,36 @@ def install() -> Path:
         subprocess.run(["hdiutil", "detach", volume], check=True)
         subprocess.run(["codesign", "--verify", "--deep", "--strict", "--verbose=2", app], check=True)
         return app / "Contents/MacOS/ra-atr"
-    subprocess.run(["sudo", "apt-get", "install", "-y", newest("deb/*.deb")], check=True)
+    # The other two are on every desktop, and tell it which program opens what.
+    packages = [newest("deb/*.deb"), "desktop-file-utils", "libglib2.0-bin"]
+    subprocess.run(["sudo", "apt-get", "install", "-y", *packages], check=True)
     return Path("/usr/bin/ra-atr")
+
+
+def opens_volumes_with(program: Path) -> bool:
+    """Whether a double click on a saved volume leads to the app."""
+    if sys.platform == "win32":
+        import winreg
+
+        def said(key: str) -> str:
+            return winreg.QueryValue(winreg.HKEY_CLASSES_ROOT, key)
+
+        return str(program).lower() in said(rf"{said('.ra-atr')}\shell\open\command").lower()
+    with tempfile.TemporaryDirectory() as folder:
+        volume = Path(folder, "Volume åäö.ra-atr")
+        with zipfile.ZipFile(volume, "w") as parts:
+            parts.writestr("volume.json", "{}")
+        if sys.platform == "darwin":
+            # It fails where no app is known for the file. The one that runs is given it, and says that it is no volume.
+            opened = subprocess.run(["open", volume], check=False).returncode == 0
+            time.sleep(2)
+            return opened
+
+        def ask(*what: str | Path) -> str:
+            return subprocess.run(["gio", *what], check=True, capture_output=True, text=True).stdout
+
+        kind = ask("info", "-a", "standard::content-type", volume).split("content-type:")[1].strip()
+        return "ra-atr.desktop" in ask("mime", kind)
 
 
 def middle(screen: Image.Image) -> Image.Image:
@@ -86,7 +117,9 @@ def main() -> int:
             colours = new_colours(before, screen)
             if colours >= COLOURS:
                 print(f"{program} shows its first page after {seconds:.0f} seconds")
-                return 0
+                opens = opens_volumes_with(program)
+                print(f"A saved volume {'opens' if opens else 'does not open'} with it")
+                return 0 if opens else 1
             if app.poll() is not None:
                 print(f"{program} has ended by itself after {seconds:.0f} seconds, with {app.returncode}")
                 return 1

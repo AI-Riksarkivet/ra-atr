@@ -32,6 +32,10 @@ const computer = vi.hoisted(() => ({
 	stopped: 0,
 	/** The files that it was to show in their folders, by their numbers. */
 	shown: [] as number[],
+	/** The volumes that were opened from outside, and that the page has not taken. */
+	opened: [] as string[],
+	/** The window tells the page that there are some. */
+	tellOpened: async (): Promise<void> => {},
 	/** Whose size was asked for. */
 	sized: [] as string[],
 }));
@@ -50,6 +54,7 @@ vi.mock('@tauri-apps/api/core', () => ({
 		given: ArrayBuffer | { on?: boolean; isWhole?: boolean },
 		options?: { headers: { file: string } },
 	) => {
+		if (command === 'take_opened') return computer.opened.splice(0);
 		if (command === 'save_begin') return computer.place && [7, computer.place];
 		if (command === 'save_piece') {
 			if (computer.isFull) throw 'no space left';
@@ -131,7 +136,10 @@ vi.mock('@tauri-apps/api/webview', () => ({
 
 vi.mock('@tauri-apps/api/window', () => ({
 	getCurrentWindow: () => ({
-		listen: async (_: string, listener: () => Promise<void>) => void (computer.closing = listener),
+		listen: async (event: string, listener: () => Promise<void>) => {
+			computer[event === 'opened' ? 'tellOpened' : 'closing'] = listener;
+			return () => {};
+		},
 		destroy: async () => void computer.answers.push('closed'),
 	}),
 }));
@@ -215,8 +223,8 @@ describe('a window that is closed while there is something to lose', () => {
 describe('in a browser', () => {
 	it('leaves files, drops and copied pictures to the page', async () => {
 		computer.isApp = false;
-		const { copiedPicture, pick, watchDrops } = await import('./computer.ts');
-		expect([copiedPicture, pick, watchDrops]).toEqual([undefined, undefined, undefined]);
+		const { copiedPicture, pick, watchDrops, watchOpened } = await import('./computer.ts');
+		expect([copiedPicture, pick, watchDrops, watchOpened].filter(Boolean)).toEqual([]);
 	});
 
 	it('asks for files with an input that is in the page for as long as it asks', async () => {
@@ -358,6 +366,25 @@ describe('in the desktop app', () => {
 		// It is not all in that folder.
 		tell('drop', '/hem/Brev', '/hem/a.jpg');
 		expect((await dropped[2]).folder).toBeUndefined();
+	});
+
+	it('takes the volumes that were opened from outside, at the start and while it runs', async () => {
+		const { watchOpened } = await import('./computer.ts');
+		const opened: Promise<Dropped>[] = [];
+		computer.opened = ['/hem/a.jpg'];
+		const stop = watchOpened!('.jpg', (files) => void opened.push(files));
+		await vi.waitFor(() => expect(opened).toHaveLength(1));
+		expect(names(await opened[0])).toEqual([['a.jpg'], undefined]);
+		await computer.tellOpened();
+		expect(opened).toHaveLength(1);
+		computer.opened = ['/hem/b.jpg'];
+		await computer.tellOpened();
+		expect(names(await opened[1])).toEqual([['b.jpg'], undefined]);
+
+		stop();
+		computer.opened = ['/hem/a.jpg'];
+		await computer.tellOpened();
+		expect(computer.opened).toHaveLength(1);
 	});
 
 	it('does not take a link of the page for a file', async () => {

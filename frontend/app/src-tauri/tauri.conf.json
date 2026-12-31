@@ -59,6 +59,31 @@
 			"icons/icon.icns",
 			"icons/icon.ico"
 		],
+		"fileAssociations": [
+			{
+				"ext": ["ra-atr"],
+				"name": "RA-ATR volume",
+				"description": "RA-ATR volume",
+				"mimeType": "application/vnd.riksarkivet.ra-atr",
+				"rank": "Owner",
+				"exportedType": {
+					"identifier": "se.riksarkivet.ra-atr.volume",
+					"conformsTo": ["public.data"]
+				}
+			}
+		],
+		"linux": {
+			"deb": {
+				"files": {
+					"/usr/share/mime/packages/se.riksarkivet.ra-atr.xml": "linux/se.riksarkivet.ra-atr.xml"
+				}
+			},
+			"rpm": {
+				"files": {
+					"/usr/share/mime/packages/se.riksarkivet.ra-atr.xml": "linux/se.riksarkivet.ra-atr.xml"
+				}
+			}
+		},
 		"macOS": { "signingIdentity": "-", "minimumSystemVersion": "15.4" }
 	}
 }
