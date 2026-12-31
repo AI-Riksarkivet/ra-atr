@@ -268,6 +268,7 @@ class Server(BaseHTTPRequestHandler):
     """A server that reads, as vLLM answers: always the same two lines, in pieces."""
 
     between_pieces = 0.05
+    before_the_first = 0.0
 
     def _head(self, status: int, kind: str) -> None:
         self.send_response(status)
@@ -290,6 +291,7 @@ class Server(BaseHTTPRequestHandler):
             said = {"message": {"role": "assistant", "content": "x"}, "finish_reason": "length"}
             self.wfile.write(json.dumps({"choices": [said]}).encode())
             return
+        time.sleep(self.before_the_first)
         self._head(200, "text/event-stream")
         text = "\n".join(FROM_THE_SERVER)
         for piece in ("<x_0.10><y_0.10>", *text.split(" "), "<x_0.90><y_0.30><class_Text>"):
@@ -520,6 +522,18 @@ class Trial:
         until(lambda: all(line in self.app.js(TEXT) for line in FROM_THE_SERVER), 30, "the text from the server")
         return "a page's text came in pieces from a server on this computer"
 
+    def waits_for_a_slow_server(self) -> str:
+        """One that has much to do says nothing at first. A Mac gives up a request without an answer after a minute."""
+        Server.before_the_first = 75
+        try:
+            self._open_page(5)
+            self.app.click("[role=toolbar] [data-action=transcribe]")
+            until(lambda: self.app.js(f"return !!document.querySelector({STOP!r})"), 10, "the beginning of the reading")
+            until(lambda: FROM_THE_SERVER[1] in self.app.js(TEXT), 110, "the text from a server that is slow to begin")
+        finally:
+            Server.before_the_first = 0
+        return "a page's text came from a server that said nothing for 75 seconds first"
+
     def asks_before_closing(self) -> str:
         Server.between_pieces = 1
         self._open_page(4)
@@ -699,6 +713,7 @@ def main() -> int:
         trial.step("Keeps the pages", trial.keeps_them)
         trial.step("Starts only once", trial.starts_only_once)
         trial.step("Reads with a server", trial.reads_with_a_server)
+        trial.step("Waits for a slow server", trial.waits_for_a_slow_server)
         trial.step("Saves a file", trial.saves_a_file)
         trial.step("Opens a double-clicked volume", trial.opens_a_double_clicked_volume)
         trial.step("Asks before it closes", trial.asks_before_closing)
