@@ -1,17 +1,4 @@
 {
 	"$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-	"identifier": "se.riksarkivet.ra-atr.trial",
-	"app": {
-		"security": {
-			"capabilities": [
-				"main",
-				{
-					"identifier": "trial",
-					"description": "The folder that tools/desktop-trial opens files from. Nobody is there to name it in the computer's dialog, which is what lets the app into a folder otherwise.",
-					"windows": ["main"],
-					"permissions": [{ "identifier": "fs:scope", "allow": ["$HOME/ra-atr trial/**"] }]
-				}
-			]
-		}
-	}
+	"identifier": "se.riksarkivet.ra-atr.trial"
 }

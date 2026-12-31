@@ -5,6 +5,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod closing;
+mod files;
 mod memory;
 #[cfg(target_os = "linux")]
 mod models;
@@ -38,6 +39,8 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             closing::ask_before_closing,
+            files::files_at,
+            files::file_read,
             memory::computer_memory,
             opening::take_opened,
             saving::save_begin,

@@ -36,10 +36,39 @@ const computer = vi.hoisted(() => ({
 	opened: [] as string[],
 	/** The window tells the page that there are some. */
 	tellOpened: async (): Promise<void> => {},
-	/** Whose size was asked for. */
-	sized: [] as string[],
+	/** Of which kinds the size was asked for. */
+	kinds: [] as string[],
 }));
 const { disk } = computer;
+
+const bytesOf = (path: string) => computer.large.get(path) ?? new TextEncoder().encode(path);
+
+/** As src-tauri/src/files.rs. */
+function filesAt({ paths, kinds }: { paths: string[]; kinds: string[] }) {
+	computer.kinds = kinds;
+	const hidden = paths.find((path) => /\/\./.test(path));
+	if (hidden) throw `forbidden path: ${hidden}`;
+	const nameOf = (path: string) => path.split('/').filter(Boolean).at(-1)!;
+	const within = (path: string): string[] =>
+		disk.get(path)?.flatMap((name) => within(`${path.replace(/\/$/, '')}/${name}`)) ?? [path];
+	const files = paths.flatMap(within).map((path) => ({
+		path,
+		name: nameOf(path),
+		size: computer.gone.has(path) ? 0 : bytesOf(path).length,
+	}));
+	const isFolder = paths.length === 1 && disk.get(paths[0]!);
+	return {
+		files,
+		folder: isFolder ? nameOf(paths[0]!) : null,
+		links: isFolder ? ['link.jpg'] : [],
+	};
+}
+
+function fileRead({ path, from, length }: { path: string; from: number; length: number }) {
+	if (computer.gone.has(path)) throw `${path} is gone`;
+	computer.read.push(`${path} from ${from}, ${length}`);
+	return bytesOf(path).slice(from, from + length).buffer;
+}
 
 vi.mock('@ui-kit/core/toast', () => ({
 	toast: {
@@ -54,6 +83,10 @@ vi.mock('@tauri-apps/api/core', () => ({
 		given: ArrayBuffer | { on?: boolean; isWhole?: boolean },
 		options?: { headers: { file: string } },
 	) => {
+		if (command === 'files_at')
+			return filesAt(given as unknown as { paths: string[]; kinds: string[] });
+		if (command === 'file_read')
+			return fileRead(given as unknown as { path: string; from: number; length: number });
 		if (command === 'take_opened') return computer.opened.splice(0);
 		if (command === 'save_begin') return computer.place && [7, computer.place];
 		if (command === 'save_piece') {
@@ -71,54 +104,6 @@ vi.mock('@tauri-apps/api/core', () => ({
 		computer.answers.push(on ? 'waits' : 'goes');
 	},
 }));
-vi.mock('@tauri-apps/api/path', () => ({
-	basename: async (path: string) => path.split('/').filter(Boolean).at(-1),
-	sep: () => '/',
-}));
-vi.mock('@tauri-apps/plugin-fs', () => {
-	const at = (path: string): string[] | null => {
-		if (/\/\./.test(path)) throw `forbidden path: ${path}`;
-		if (computer.gone.has(path)) throw `failed to open file at path: ${path} with error: gone`;
-		return disk.get(path)!;
-	};
-	const bytesOf = (path: string) => computer.large.get(path) ?? new TextEncoder().encode(path);
-	return {
-		SeekMode: { Start: 0 },
-		stat: async (path: string) => {
-			computer.sized.push(path);
-			return { isDirectory: Array.isArray(at(path)), size: bytesOf(path).length };
-		},
-		readDir: async (path: string) =>
-			at(path)!.map((name) => {
-				const isDirectory = !!disk.get(`${path}/${name}`);
-				// A link is neither, wherever it leads.
-				const isSymlink = name.startsWith('link');
-				return { name, isDirectory, isSymlink, isFile: !isDirectory && !isSymlink };
-			}),
-		readFile: async (path: string) => {
-			at(path);
-			computer.read.push(`all of ${path}`);
-			return bytesOf(path);
-		},
-		open: async (path: string) => {
-			at(path);
-			computer.read.push(`open ${path}`);
-			let rest = bytesOf(path);
-			return {
-				seek: async (to: number) => void (rest = rest.subarray(to)),
-				read: async (into: Uint8Array) => {
-					// It may give less than was asked for.
-					const part = rest.subarray(0, Math.min(into.length, 10_000_000));
-					into.set(part);
-					rest = rest.subarray(part.length);
-					computer.read.push(`${part.length} of ${into.length}`);
-					return part.length === 0 ? null : part.length;
-				},
-				close: async () => void computer.read.push('close'),
-			};
-		},
-	};
-});
 vi.mock('@tauri-apps/plugin-dialog', () => ({
 	open: async (options: object) => {
 		computer.asked.push(options);
@@ -150,14 +135,12 @@ beforeEach(() => {
 	vi.resetModules();
 	Object.assign(computer, { isApp: true, read: [], written: [], stopped: 0, place: '/hem/ny.txt' });
 	Object.assign(computer, { said: [], asked: [], chosen: null, waits: false, answers: [] });
-	computer.sized = [];
 	computer.shown = [];
 	computer.isFull = false;
 	computer.large.clear();
 	computer.gone.clear();
 	disk.clear();
-	disk.set('/hem/Brev', ['sida 10.jpg', 'sida 2.jpg', 'anteckning.txt', '.thumbnails', 'mapp 2']);
-	disk.get('/hem/Brev')!.push('link.jpg');
+	disk.set('/hem/Brev', ['sida 10.jpg', 'sida 2.jpg', 'anteckning.txt', 'mapp 2']);
 	disk.set('/hem/Brev/mapp 2', ['sida 1.jpg']);
 	for (const file of ['Brev/anteckning.txt', 'Brev/mapp 2/sida 1.jpg', 'a.jpg', 'b.jpg'])
 		disk.set(`/hem/${file}`, null);
@@ -272,7 +255,7 @@ describe('in the desktop app', () => {
 	const before = computer.tell;
 	beforeEach(() => (computer.tell = before));
 
-	it('gives a chosen folder in order, and does not look into a hidden one', async () => {
+	it('gives a chosen folder in order', async () => {
 		const { pick } = await import('./computer.ts');
 		computer.chosen = '/hem/Brev';
 		const chosen = (await pick!('.jpg', true))!;
@@ -293,11 +276,11 @@ describe('in the desktop app', () => {
 		const { files } = (await pick!('.jpg', true))!;
 		expect(computer.read).toEqual([]);
 		// Of one that is not wanted not even its size.
-		expect(computer.sized.filter((path) => !path.endsWith('.jpg'))).toEqual(['/hem/']);
+		expect(computer.kinds).toEqual(['jpg', 'JPG']);
 		const page = files.find(({ name }) => name === 'sida 2.jpg')!;
 		expect([page.type, page.size]).toEqual(['image/jpeg', '/hem/sida 2.jpg'.length]);
 		expect(await page.text()).toBe('/hem/sida 2.jpg');
-		expect(computer.read).toEqual(['all of /hem/sida 2.jpg']);
+		expect(computer.read).toEqual([`/hem/sida 2.jpg from 0, ${2 ** 24}`]);
 	});
 
 	it('gives a file that is gone meanwhile, and says so to whoever reads it', async () => {
@@ -404,17 +387,11 @@ describe('in the desktop app', () => {
 		expect([file.name, file.type, file.size]).toEqual(['a.jpg', 'image/jpeg', bytes.length]);
 		const given = new Uint8Array(await file.arrayBuffer());
 		expect(given).toHaveLength(bytes.length);
-		expect([9_999_999, 10_000_000, 2 ** 24 + 4].map((at) => given[at] - (at % 251))).toEqual([
+		expect([2 ** 24 - 1, 2 ** 24, 2 ** 24 + 4].map((at) => given[at] - (at % 251))).toEqual([
 			0, 0, 0,
 		]);
-		const piece = `of ${2 ** 24}`;
-		expect(computer.read).toEqual([
-			'open /hem/a.jpg',
-			`10000000 ${piece}`,
-			`${2 ** 24 + 5 - 10_000_000} ${piece}`,
-			`0 ${piece}`,
-			'close',
-		]);
+		const at = [0, 2 ** 24];
+		expect(computer.read).toEqual(at.map((from) => `/hem/a.jpg from ${from}, ${2 ** 24}`));
 	});
 
 	it('reads only the part of a file that it is asked for', async () => {
@@ -427,8 +404,7 @@ describe('in the desktop app', () => {
 			const part = new Uint8Array(await file.slice(from, from + 4).arrayBuffer());
 			expect(part).toEqual(bytes.slice(from, from + 4));
 		}
-		const once = ['open /hem/a.jpg', '4 of 4', 'close'];
-		expect(computer.read).toEqual([...once, ...once]);
+		expect(computer.read).toEqual(['/hem/a.jpg from 0, 4', '/hem/a.jpg from 600, 4']);
 	});
 
 	it('does not give less of a file than it was asked for, where that has become shorter', async () => {
@@ -438,7 +414,6 @@ describe('in the desktop app', () => {
 		const [file] = (await dropped[0]).files;
 		computer.large.set('/hem/a.jpg', new Uint8Array(602));
 		await expect(file.slice(600, 604).arrayBuffer()).rejects.toThrow('byte 602');
-		expect(computer.read).toEqual(['open /hem/a.jpg', '2 of 4', '0 of 2', 'close']);
 		// All of it is what is there by now.
 		expect((await file.arrayBuffer()).byteLength).toBe(602);
 	});

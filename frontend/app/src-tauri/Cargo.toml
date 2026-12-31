@@ -17,8 +17,10 @@ trial = ["dep:tauri-plugin-wdio-webdriver"]
 tauri-build = "2.8.1"
 
 [dependencies]
+# What the program tells the page of the files that it finds.
+serde = { version = "1.0", features = ["derive"] }
 tauri = "2.13.1"
-# Where to save an export, and the files that are opened.
+# Where to save an export, and the files that are opened. The second one keeps which these are.
 tauri-plugin-dialog = "2.9.0"
 tauri-plugin-fs = "2.8.0"
 # A person in another window hears that a reading is done.

@@ -8,19 +8,10 @@ import { toast } from '@ui-kit/core/toast';
 import type { ExportedFile } from '@ra-atr/document';
 import { DiskFile } from '#lib/disk-file.ts';
 import { t } from '#lib/i18n.svelte.ts';
-import { inLanes } from '#lib/lanes.ts';
 import { typeOf } from '#lib/library/pictures.ts';
-import {
-	acceptsFile,
-	chosenFiles,
-	inOrder,
-	isLeftThere,
-	type Dropped,
-	type Found,
-} from '#lib/ui/drop-zone/files.ts';
+import { chosenFiles, inOrder, type Dropped, type Found } from '#lib/ui/drop-zone/files.ts';
 
 const dialogs = () => import('@tauri-apps/plugin-dialog');
-const files = () => import('@tauri-apps/plugin-fs');
 
 /** So much of a file goes to the computer or comes from it at one time, in bytes: some gigabytes at once are too much. */
 const PIECE = 2 ** 24;
@@ -92,35 +83,26 @@ async function saveOnComputer(
 	return { id, path };
 }
 
-/** Reads the file that lies there and was so large, for a `DiskFile`. */
+/** Reads the file that lies there, for a `DiskFile`. */
 async function* readFrom(
 	path: string,
-	size: number,
 	from = 0,
 	to = Infinity,
 ): AsyncGenerator<Uint8Array<ArrayBuffer>> {
-	const { open, readFile, SeekMode } = await files();
-	if (from === 0 && to === Infinity && size <= PIECE) {
-		yield await readFile(path);
+	let at = from;
+	// Also where nothing is wanted of it: one that is gone is to be known by that.
+	do {
+		const length = Math.min(PIECE, to - at);
+		const piece = new Uint8Array(
+			await invoke<ArrayBuffer>('file_read', { path, from: at, length }),
+		);
+		yield piece;
+		at += piece.length;
+		if (piece.length === length) continue;
+		// As a browser does with a file that has changed: whoever asks for a part of it reckons with all of that.
+		if (to < Infinity) throw new Error(`The file ends at byte ${at}, not at ${to}.`);
 		return;
-	}
-	const file = await open(path, { read: true });
-	try {
-		if (from > 0) await file.seek(from, SeekMode.Start);
-		for (let at = from; at < to;) {
-			const piece = new Uint8Array(Math.min(PIECE, to - at));
-			const read = await file.read(piece);
-			if (read === null) {
-				// As a browser does with a file that has changed: whoever asks for a part of it reckons with all of that.
-				if (to < Infinity) throw new Error(`The file ends at byte ${at}, not at ${to}.`);
-				return;
-			}
-			yield piece.subarray(0, read);
-			at += read;
-		}
-	} finally {
-		await file.close();
-	}
+	} while (at < to);
 }
 
 /**
@@ -282,46 +264,22 @@ function openedOutside(accept: string, onopened: (files: Promise<Dropped>) => vo
 	};
 }
 
-/** The files that lie there, and all that are in the folders. Nothing of them is read yet. */
-async function filesAt(paths: readonly string[], accept: string): Promise<Dropped> {
-	const [{ readDir, stat }, { basename, sep }] = await Promise.all([
-		files(),
-		import('@tauri-apps/api/path'),
-	]);
-	const found: Found[] = [];
-	const addFile = (path: string, name: string, size: number): void => {
-		const file = new DiskFile({ name, type: typeOf(name), size }, (from, to) =>
-			readFrom(path, size, from, to),
-		);
-		found.push({ path, file });
-	};
-	const listed: { path: string; name: string }[] = [];
-	const links: string[] = [];
-	const addFolder = async (folder: string): Promise<void> => {
-		const within = folder.endsWith(sep()) ? folder : folder + sep();
-		for (const { name, isDirectory, isFile, isSymlink } of await readDir(folder)) {
-			// The app may not even look into a hidden folder.
-			if (isLeftThere(name)) continue;
-			if (isDirectory) await addFolder(within + name);
-			else if (isFile) listed.push({ path: within + name, name });
-			else if (isSymlink) links.push(name);
-		}
-	};
-	let folder: string | undefined;
-	for (const path of paths) {
-		const [name, { isDirectory, size }] = await Promise.all([basename(path), stat(path)]);
-		if (isDirectory) await addFolder(path);
-		else addFile(path, name, size);
-		if (isDirectory && paths.length === 1) folder = name;
-	}
-	await inLanes(listed, async ({ path, name }) => {
-		// Of a file that is not wanted only the name is.
-		const isWanted = acceptsFile({ name, type: '' }, accept);
-		// Whoever reads one that is gone by now is told so.
-		const { size } = isWanted ? await stat(path).catch(() => GONE) : GONE;
-		addFile(path, name, size);
-	});
-	return { ...inOrder(found), folder, links };
+/** What the computer finds (src-tauri/src/files.rs). */
+interface Given {
+	files: { path: string; name: string; size: number }[];
+	folder: string | null;
+	links: string[];
 }
 
-const GONE = { size: 0 };
+/** The files that lie there, and all that are in the folders. Nothing of them is read yet. */
+async function filesAt(paths: readonly string[], accept: string): Promise<Dropped> {
+	const { files, folder, links } = await invoke<Given>('files_at', {
+		paths,
+		kinds: extensionsIn(accept),
+	});
+	const found = files.map(({ path, name, size }): Found => ({
+		path,
+		file: new DiskFile({ name, type: typeOf(name), size }, (from, to) => readFrom(path, from, to)),
+	}));
+	return { ...inOrder(found), folder: folder ?? undefined, links };
+}

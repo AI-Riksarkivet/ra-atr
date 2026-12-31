@@ -48,7 +48,7 @@ PROGRAMS = {"win32": "ra-atr.exe", "darwin": "bundle/macos/ra-atr.app/Contents/M
 EXAMPLES = ROOT / "frontend/app/static/examples"
 TYPED = ROOT / "tools/docs-pictures/typed/letter-1882.txt"
 
-# What the trial may open and save in: `src-tauri/trial.conf.json` lets the app into it. With a space in its name.
+# What the trial may open and save in: the app that is built for it lets the page into it (`src-tauri/src/window.rs`). With a space in its name.
 FOLDER = Path.home() / "ra-atr trial"
 DRIVER_PORT = 4445
 SERVER_PORT = 8123

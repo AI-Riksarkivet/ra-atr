@@ -6,6 +6,7 @@ use std::error::Error;
 use tauri::plugin::TauriPlugin;
 use tauri::webview::PageLoadEvent;
 use tauri::{App, Manager, Url, WebviewWindow, WebviewWindowBuilder, Wry};
+use tauri_plugin_fs::FsExt;
 use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_window_state::StateFlags;
 
@@ -65,6 +66,12 @@ pub fn remembered() -> TauriPlugin<Wry> {
 pub fn open(app: &mut App) -> Result<(), Box<dyn Error>> {
     app.manage(Closing::default());
     app.manage(Saving::default());
+    let given = app.fs_scope();
+    // Whoever gives the app their whole home folder does not give it what the web view keeps there.
+    given.forbid_directory(app.path().app_local_data_dir()?, true)?;
+    // Nobody is there to name a folder in the computer's dialog when the app is tried (tools/desktop-trial).
+    #[cfg(feature = "trial")]
+    given.allow_directory(app.path().home_dir()?.join("ra-atr trial"), true)?;
     let folder = std::env::current_dir().unwrap_or_default();
     opening::hand_over(app.handle(), opening::named(std::env::args_os(), &folder));
     let mut about = app.config().app.windows[0].clone();

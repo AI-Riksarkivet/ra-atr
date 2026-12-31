@@ -5,6 +5,8 @@ fn main() {
     let commands = AppManifest::new().commands(&[
         "ask_before_closing",
         "computer_memory",
+        "file_read",
+        "files_at",
         "save_begin",
         "save_piece",
         "save_end",
