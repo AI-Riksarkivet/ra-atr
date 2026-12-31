@@ -3,7 +3,7 @@
  *
  * The page is cut where white runs all the way through it: first from top to bottom (the gutter of an opening, the
  * space between columns: the left part is read before the right one), otherwise from side to side (a heading over
- * two columns). Each part is cut again. What no white divides is read from the top.
+ * two columns). Rows that stand in the same columns stay one part. Each part is cut again. What no white divides is read from the top.
  */
 import type { Rect } from './page.ts';
 
@@ -34,10 +34,25 @@ function cut(rects: readonly Rect[], indices: readonly number[], axis: Axis): nu
 	return parts;
 }
 
+const columnsOf = (rects: readonly Rect[], indices: readonly number[]): number[][] =>
+	cut(rects, indices, 'x');
+
+/** Rows from the top down, with those that go on in the columns of the one before them taken as one part. */
+function rowsOf(rects: readonly Rect[], indices: readonly number[]): number[][] {
+	const parts: number[][] = [];
+	const hasColumns = (part: readonly number[]) => cut(rects, part, 'x').length > 1;
+	for (const row of cut(rects, indices, 'y')) {
+		const before = parts.at(-1);
+		if (before && hasColumns(before) && hasColumns([...before, ...row])) before.push(...row);
+		else parts.push(row);
+	}
+	return parts;
+}
+
 function order(rects: readonly Rect[], indices: readonly number[]): number[] {
 	if (indices.length < 2) return [...indices];
-	for (const axis of ['x', 'y'] as const) {
-		const parts = cut(rects, indices, axis);
+	for (const partsOf of [columnsOf, rowsOf]) {
+		const parts = partsOf(rects, indices);
 		if (parts.length > 1) return parts.flatMap((part) => order(rects, part));
 	}
 	return [...indices].sort((a, b) => {

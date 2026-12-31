@@ -34,6 +34,22 @@ it('reads a heading over two columns first', () => {
 	).toEqual(['heading', 'left', 'right']);
 });
 
+it('reads the columns beneath a heading one after the other, also where their rows stand level', () => {
+	const rows = {
+		rightTop: [520, 200, 380, 100],
+		leftTop: [100, 200, 400, 100],
+		rightNext: [520, 320, 380, 100],
+		leftNext: [100, 320, 400, 100],
+		leftLast: [100, 440, 400, 100],
+	} as const;
+	const columns = ['leftTop', 'leftNext', 'leftLast', 'rightTop', 'rightNext'];
+	const [heading, foot] = [
+		[100, 50, 800, 100],
+		[100, 600, 800, 100],
+	];
+	expect(read({ foot, ...rows, heading } as never)).toEqual(['heading', ...columns, 'foot']);
+});
+
 it('parts regions whose boxes overlap a little', () => {
 	expect(read({ b: [495, 100, 400, 800], a: [100, 110, 400, 800] })).toEqual(['a', 'b']);
 });
