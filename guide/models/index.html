@@ -1777,7 +1777,7 @@ model that reads and what it runs on, <strong>WebGPU</strong> (your graphics car
 opens the choice. While a page is being read, no other model can be chosen: wait until it is done, or press <strong>Stop the reading</strong>
 there.</p>
 <figure>
-<p><a class="glightbox" data-type="image" href="../../images/read-with.webp"><img alt="The window &quot;Read with&quot;. Under &quot;Swedish handwriting&quot;, &quot;Printed and typed pages&quot; and &quot;Medieval manuscripts&quot; stand the models, each with the time for a page, the size of the download, its licence and a link" height="832" loading="lazy" src="../../images/read-with.webp" width="712" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../images/read-with.webp"><img alt="The window &quot;Read with&quot;. Under &quot;Swedish handwriting and old print&quot;, &quot;Typed pages and modern print&quot; and &quot;Medieval manuscripts&quot; stand the models, each with the time for a page, the size of the download, its licence and a link" height="832" loading="lazy" src="../../images/read-with.webp" width="712" /></a></p>
 <figcaption>
 <p>On a computer with a graphics card. Each model stands under the kind of pages that it reads</p>
 </figcaption>
@@ -1792,7 +1792,7 @@ there.</p>
 </thead>
 <tbody>
 <tr>
-<td>Swedish handwriting, 17<sup>th</sup>–19<sup>th</sup> century</td>
+<td>Swedish handwriting and old print, 17<sup>th</sup>–19<sup>th</sup> century</td>
 <td><a href="https://huggingface.co/Gabriel/diffu-nemotron-parse-htr">Swemotron-HTR</a> (recommended)</td>
 <td>The whole page in reading order: text, headings, tables</td>
 </tr>
@@ -1802,7 +1802,7 @@ there.</p>
 <td>The page line by line, with the exact place of each</td>
 </tr>
 <tr>
-<td>Printed and typed, in many languages</td>
+<td>Typed pages and modern print, in many languages</td>
 <td><a href="https://huggingface.co/nvidia/Nemotron-3.5-Parse">Nemotron</a></td>
 <td>The whole page in reading order: text, headings, tables, formulas</td>
 </tr>
@@ -1813,6 +1813,9 @@ there.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Is it old print?</strong> Look at the letters. In blackletter, or where a long ſ stands for an s, take Swemotron-HTR, and also for a
+printed form that is filled in by hand. Nemotron takes the ſ for an f and writes <em>fom</em> for <em>som</em>. For typed lists and for print
+as in a book of today, take Nemotron: Swemotron-HTR gets figures and years wrong there.</p>
 <p>The links lead to the models' own pages, which say who made them and how well they read. In the window it is <strong>About the
 model</strong>, and beneath it stands the model's licence. Swedish Lion 2026 asks for something in return: if you publish what you
 made with it, name Riksarkivet and the model. <strong>On a server</strong> has the models that the server offers, also
