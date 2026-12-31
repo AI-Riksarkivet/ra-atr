@@ -64,7 +64,10 @@ vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
 vi.mock('@ui-kit/core/toast', () => {
 	const tell = (text: string, { action }: { action: { onClick: () => void } }) =>
 		told.push([text, action.onClick]);
-	return { toast: Object.assign(tell, { warning: (text: string) => warned.push(text) }) };
+	const warning = (text: string, { description = '' } = {}) =>
+		warned.push([text, description].filter(Boolean).join('. '));
+	const success = (text: string) => told.push([text, () => {}]);
+	return { toast: Object.assign(tell, { warning, success }) };
 });
 vi.mock('./still-here.ts', () => ({ staysHere: () => () => here.isStill }));
 vi.mock('#lib/computer.ts', () => ({ askForFiles }));
@@ -367,6 +370,53 @@ describe('a transcription', () => {
 
 	it('says why nothing came of it', () => {
 		expect(whyFailed(new ImportError('No page is called so.'))).toBe('No page is called so.');
+	});
+});
+
+describe('a list of what the pictures are', () => {
+	const list = (name: string, text: string) => new File([text], name);
+
+	it('goes with the pictures that it is opened with, and says of how many it tells', async () => {
+		const files = [
+			...given('1.jpg', '2.jpg', 'brev 3.pdf').files,
+			list('lista.csv', 'fil;titel\n2.jpg;Kvitto\nbrev 3;Brev'),
+		];
+		await openFiles({ files, folder: 'Bok', refused: [] });
+		const [[opened]] = library.addFiles.mock.calls;
+		expect(opened.map(({ about }) => about?.title)).toEqual([undefined, 'Kvitto', 'Brev']);
+		expect(told.map(([text]) => text)).toEqual(['Described in lista.csv: 4 of 5 pages']);
+		expect(warned).toEqual([]);
+	});
+
+	it('is told of together with those that are none', async () => {
+		const files = [
+			...given('1.jpg').files,
+			list('lista.csv', 'fil,titel\n1,Brev'),
+			list('priser.csv', 'Mjöl,12'),
+		];
+		await openFiles({ files, refused: [] });
+		expect(warned).toEqual([
+			expect.stringMatching(/^Described in lista\.csv: 1 page\. priser\.csv was left out/),
+		]);
+	});
+
+	it('is named where it is of none of them', async () => {
+		const files = [...given('1.jpg').files, list('priser.csv', 'Mjöl,12'), list('a.json', '{}')];
+		await openFiles({ files, refused: [] });
+		expect(warned).toEqual([expect.stringMatching(/^2 files were left out, priser\.csv among/)]);
+		expect(told).toEqual([]);
+	});
+
+	it('is of no use by itself, nor with transcriptions of pages that are here', async () => {
+		const alone = list('lista.csv', 'fil;titel\n2.jpg;Kvitto');
+		await expect(openFiles({ files: [alone], refused: [] })).rejects.toThrow(
+			/^lista\.csv holds no pages/,
+		);
+		expect(library.addFiles).not.toHaveBeenCalled();
+		imports.importFiles.mockResolvedValue({ volume: saved('R1') as unknown as Volume });
+		await openFiles({ files: [alone, ...given('2.xml').files], refused: [] });
+		expect(imports.importFiles.mock.calls[0][0].files.map(({ name }) => name)).toEqual(['2.xml']);
+		expect(warned).toEqual([expect.stringMatching(/^lista\.csv was left out/)]);
 	});
 });
 

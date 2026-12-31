@@ -286,6 +286,19 @@ const translations = {
 		en: '{n} links to files or folders elsewhere were left out, {name} among them. Open what they lead to.',
 		sv: '{n} länkar till filer eller mappar på annan plats togs inte med, bland dem {name}. Öppna det som de leder till.',
 	},
+	'list.taken': { en: 'Described in {names}: {pages}', sv: 'Beskrivna i {names}: {pages}' },
+	'list.alone': {
+		en: '{name} holds no pages. If it says what some pictures are, open it together with them.',
+		sv: '{name} innehåller inga sidor. Om den säger vad några bilder är, öppna den tillsammans med dem.',
+	},
+	'list.left.one': {
+		en: '{name} was left out: it is no list of these pictures, with a column for the file and one for the title, date or reference code.',
+		sv: '{name} togs inte med: den är ingen lista över de här bilderna, med en kolumn för filen och en för titel, datum eller referenskod.',
+	},
+	'list.left.many': {
+		en: '{n} files were left out, {name} among them: they are no lists of these pictures, with a column for the file and one for the title, date or reference code.',
+		sv: '{n} filer togs inte med, bland dem {name}: de är inga listor över de här bilderna, med en kolumn för filen och en för titel, datum eller referenskod.',
+	},
 	'add.other': {
 		en: '{name} is not a volume that was saved in ra-atr, or it is damaged.',
 		sv: '{name} är ingen volym som sparats i ra-atr, eller så är filen skadad.',
@@ -681,6 +694,7 @@ const translations = {
 	'details.credit': { en: 'The library says', sv: 'Biblioteket säger' },
 	'details.manifest': { en: 'Manifest', sv: 'Manifest' },
 	'details.pageName': { en: 'Page', sv: 'Sida' },
+	'details.called': { en: 'Title', sv: 'Titel' },
 	'details.reference': { en: 'Reference code', sv: 'Referenskod' },
 	'details.date': { en: 'Date', sv: 'Tid' },
 	'details.creator': { en: 'Creator', sv: 'Arkivbildare' },

@@ -70,4 +70,13 @@ export class PageFacts {
 		this.page = page;
 		this.pageNumber = page.pageNumber;
 	}
+
+	/** Whether these words stand in what a list says of it. A number alone would stand in every reference code. */
+	isCalled(words: string): boolean {
+		const { title, reference } = this.page.about ?? {};
+		const low = words.toLocaleLowerCase();
+		return [title, /^\d+$/.test(words) ? undefined : reference].some((name) =>
+			name?.toLocaleLowerCase().includes(low),
+		);
+	}
 }

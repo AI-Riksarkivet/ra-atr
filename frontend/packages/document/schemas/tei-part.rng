@@ -590,6 +590,18 @@
 			</data>
 		</attribute>
 	</define>
+	<define name="att.sortable.attributes">
+		<ref name="att.sortable.attribute.sortKey" />
+	</define>
+	<define name="att.sortable.attribute.sortKey">
+		<optional>
+			<attribute name="sortKey">
+				<data type="token">
+					<param name="pattern">[^\p{C}\p{Z}]+</param>
+				</data>
+			</attribute>
+		</optional>
+	</define>
 	<define name="att.spanning.attributes">
 		<ref name="att.spanning.attribute.spanTo" />
 	</define>
@@ -1980,7 +1992,37 @@
 		<notAllowed />
 	</define>
 	<define name="idno">
-		<notAllowed />
+		<element name="idno">
+			<zeroOrMore>
+				<choice>
+					<text />
+					<ref name="model.gLike" />
+					<ref name="idno" />
+				</choice>
+			</zeroOrMore>
+			<ref name="att.global.attributes" />
+			<ref name="att.cmc.attributes" />
+			<ref name="att.datable.attributes" />
+			<ref name="att.sortable.attributes" />
+			<ref name="att.typed.attribute.subtype" />
+			<optional>
+				<attribute name="type">
+					<choice>
+						<value>ISBN</value>
+						<value>ISSN</value>
+						<value>DOI</value>
+						<value>URI</value>
+						<value>VIAF</value>
+						<value>ESTC</value>
+						<value>OCLC</value>
+						<data type="token">
+							<param name="pattern">[^\p{C}\p{Z}]+</param>
+						</data>
+					</choice>
+				</attribute>
+			</optional>
+			<empty />
+		</element>
 	</define>
 	<define name="availability">
 		<notAllowed />

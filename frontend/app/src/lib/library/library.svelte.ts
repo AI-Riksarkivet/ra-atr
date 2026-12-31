@@ -14,7 +14,15 @@
  */
 import { untrack } from 'svelte';
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
-import { isSamePart, partSize, plainName, wholeOf, type Part, type Size } from '@ra-atr/document';
+import {
+	isSamePart,
+	partSize,
+	plainName,
+	wholeOf,
+	type About,
+	type Part,
+	type Size,
+} from '@ra-atr/document';
 import {
 	ArchiveError,
 	fetchPageImage,
@@ -79,6 +87,8 @@ export interface Volume extends Omit<KeptVolume, 'pages'> {
 /** A file that a person opens, and what it holds: one page, but for some PDFs and TIFFs. */
 export interface OpenedFile extends Contents {
 	file: AnyFile;
+	/** What a list that was opened with it says that it is. */
+	about?: About | undefined;
 }
 
 /** What a volume is called. */
@@ -93,14 +103,17 @@ export const nameOfFile = (volume: Volume): string =>
 export const isOneFile = ({ documents, pages }: Volume): boolean =>
 	documents?.length === 1 && documents[0].pages === pages.at(-1)?.pageNumber;
 
-/** What a scan is called besides its number. An archive's scans have nothing else, nor have the pages of a PDF. */
+/**
+ * What a scan is called besides its number: its title, or else its file. An archive's scans have nothing else, nor have
+ * the pages of a PDF.
+ */
 export function scanName(
-	{ name, source, pageNumber }: ImageDocument,
+	{ name, source, pageNumber, about }: ImageDocument,
 	volume: Volume,
 ): string | undefined {
 	if (volume.kind === 'examples') return exampleTitle(pageNumber);
 	if (volume.origin) return pictureIn(volume.origin, pageNumber)?.label;
-	return source || isOneFile(volume) ? undefined : name;
+	return source || isOneFile(volume) ? undefined : (about?.title ?? name);
 }
 
 /** The pages that a scan is made into, with what is on them. */
@@ -480,13 +493,13 @@ class Library {
 		const files = new Map<number, AnyFile>();
 		const documents: NonNullable<Volume['documents']> = [];
 		const scans: ImageDocument[] = [];
-		for (const { file, pages, size } of opened) {
+		for (const { file, pages, size, about } of opened) {
 			const first = scans.length + 1;
 			files.set(first, file);
 			if (pages > 1) documents.push({ first, pages });
 			for (let page = 1; page <= pages; page++) {
 				const scan = blankPage(id, scans.length + 1, nameIn(file, page, pages));
-				scans.push({ ...scan, imageSize: size });
+				scans.push({ ...scan, imageSize: size, ...(about && { about }) });
 			}
 		}
 		const about = { id, title, kind: 'files', addedAt: Date.now() } as const;
@@ -1542,11 +1555,13 @@ const rightOf = ({
 	pageNumber,
 	name,
 	source,
+	about,
 	thumbUrl,
 }: ImageDocument): ImageDocument => ({
 	...blankPage(volumeId, pageNumber, name),
 	id: rightId(volumeId, pageNumber),
 	source,
+	...(about && { about }),
 	thumbUrl,
 });
 

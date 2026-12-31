@@ -116,10 +116,19 @@ ${blocks.map((_, i) => `        <RegionRefIndexed index="${i}" regionRef="region
 	const note = unplaced
 		? `    <!-- Where the text of ${unplaced} region${unplaced === 1 ? '' : 's'} stands is not known: ${unplaced === 1 ? 'it has' : 'they have'} the outline of the page, with conf="0" -->\n`
 		: '';
-	const models = modelsOf(blocks).map(
-		(model) =>
-			`\n    <MetadataItem${attributes({ type: 'processingStep', name: 'text recognition', value: model })}/>`,
-	);
+	const { title, date, reference } = page.about ?? {};
+	const items = [
+		...modelsOf(blocks).map((value) => ({
+			type: 'processingStep',
+			name: 'text recognition',
+			value,
+		})),
+		...[
+			{ type: 'other', name: 'title', value: title },
+			{ type: 'other', name: 'date', value: date },
+			{ type: 'other', name: 'reference code', value: reference },
+		].filter(({ value }) => value),
+	].map((item) => `\n    <MetadataItem${attributes(item)}/>`);
 
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <PcGts xmlns="${NAMESPACE}"
@@ -128,7 +137,7 @@ ${blocks.map((_, i) => `        <RegionRefIndexed index="${i}" regionRef="region
   <Metadata${attributes({ externalRef: page.source })}>
     <Creator>RA-ATR</Creator>
     <Created>${now.toISOString()}</Created>
-    <LastChange>${now.toISOString()}</LastChange>${models.join('')}
+    <LastChange>${now.toISOString()}</LastChange>${items.join('')}
   </Metadata>
   <Page${about}>
 ${border}${order}${note}${blocks.map((block, i) => region(block, area, i)).join('\n')}

@@ -37,7 +37,8 @@ export interface Match<Scan> {
 /** From the one that says the most of a page to the one that says the least. */
 const FORMATS = ['page', 'alto', 'txt'] as const satisfies Transcription['format'][];
 
-const keyOf = (name: string): string => plainName(name).normalize('NFC').toLowerCase();
+/** What a file is called, whatever wrote it and in whatever way: without its ending, where that is a picture's. */
+export const keyOf = (name: string): string => plainName(name).normalize('NFC').toLowerCase();
 
 /** `0012.alto.xml` and `0012.jpg.xml` are both of `0012.jpg`. */
 const fileKey = (name: string): string =>
@@ -63,10 +64,13 @@ function scanKeys({ name }: ScanFile): string[] {
 	return of ? [key, `${of}#${number}`] : [key];
 }
 
+/** The folder that a file lies in. */
+export const folderOf = (path = ''): string => path.replace(/[\\/]?[^\\/]*$/, '');
+
 const partsOf = (folder: string): string[] => folder.split(/[\\/]/).filter(Boolean);
 
 /** How many folders two files have in common, from the outermost on. */
-function inCommon(one: string, other: string): number {
+export function inCommon(one: string, other: string): number {
 	const [a, b] = [partsOf(one), partsOf(other)];
 	const at = a.findIndex((name, i) => name !== b[i]);
 	return at < 0 ? a.length : at;

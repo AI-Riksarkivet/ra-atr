@@ -108,7 +108,10 @@
 				(gallery.kinds.length === 0 || gallery.kinds.some((kind) => each.kinds.has(kind))) &&
 				(gallery.tags.length === 0 || gallery.tags.some((kind) => each.tags.has(kind))) &&
 				(!gallery.toCheck || each.doubtfulTable !== null) &&
-				(!wanted || String(each.pageNumber) === wanted || each.text.has(wanted)),
+				(!wanted ||
+					String(each.pageNumber) === wanted ||
+					each.isCalled(wanted) ||
+					each.text.has(wanted)),
 		),
 	);
 	/** Each of those that the other ranges let through. */

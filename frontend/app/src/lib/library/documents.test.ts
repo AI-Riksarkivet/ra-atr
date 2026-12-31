@@ -146,6 +146,9 @@ describe('a file of several pages', () => {
 		};
 		expect(names({ 'Brev.pdf': 2 })).toEqual([undefined, undefined]);
 		expect(names({ 'omslag.jpg': 1, 'Brev.pdf': 1 })).toEqual(['omslag.jpg', 'Brev.pdf']);
+		const about = { title: 'Omslaget' };
+		const told = library.addFiles([{ file: file('omslag.jpg'), pages: 1, about }]);
+		expect(scanName(told.pages[0], told)).toBe('Omslaget');
 		await settled(library);
 	});
 

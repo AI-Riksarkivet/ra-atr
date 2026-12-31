@@ -1,6 +1,6 @@
 /** TEI P5 (https://tei-c.org/), for editions: the text, and beside it where on which image every part stands. */
 import { blockRect, blockRows, classKey, modelsOf, onScan, type WrittenLine } from '../blocks.ts';
-import type { Page, Rect } from '../page.ts';
+import type { About, Page, Rect } from '../page.ts';
 import { cutTags, taggedIn, type Tag } from '../tags.ts';
 import { cutLinesOf, withoutMark } from '../whole-words.ts';
 import { attributes, escapeXml } from '../xml.ts';
@@ -43,6 +43,16 @@ const numberOf = ({ pageNumber, part }: Page): string | undefined =>
 
 const zone = (rect: Rect) =>
 	attributes({ ulx: rect.x, uly: rect.y, lrx: rect.x + rect.w, lry: rect.y + rect.h });
+
+/** What a list says that the picture is. */
+function described({ title, date, reference }: About = {}): string {
+	const parts = [
+		title && `<title>${escapeXml(title)}</title>`,
+		date && `<date>${escapeXml(date)}</date>`,
+		reference && `<idno>${escapeXml(reference)}</idno>`,
+	].filter(Boolean);
+	return parts.length > 0 ? `\n      <desc>${parts.join(' ')}</desc>` : '';
+}
 
 interface Element {
 	name: string;
@@ -112,7 +122,7 @@ export function joinTei(
 				? [`      ${own}>\n${lines.join('\n')}\n      </zone>`]
 				: [`      ${own}/>`];
 		});
-		return `    <surface xml:id="${id}"${zone(area)}>
+		return `    <surface xml:id="${id}"${zone(area)}>${described(page.about)}
       <graphic${attributes({ url: page.source ?? page.name, width: `${size.width}px`, height: `${size.height}px` })}/>
 ${zones.join('\n')}
     </surface>`;

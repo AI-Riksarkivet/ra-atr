@@ -345,6 +345,28 @@ describe('PAGE', () => {
 	});
 });
 
+describe('what a list says that the picture is', () => {
+	const about = { title: 'Bref <1882>', date: 'mars 1882', reference: 'SE/RA/1' };
+	const page = { ...linePage(), about };
+
+	it('stands in PAGE XML and TEI, and its reference code in ALTO, which has no place for the others', () => {
+		expect(written(page, 'page')).toContain(
+			'<MetadataItem type="other" name="title" value="Bref &lt;1882&gt;"/>',
+		);
+		expect(written(page, 'page')).toContain('name="reference code" value="SE/RA/1"/>');
+		expect(written(page, 'tei')).toContain(
+			'<desc><title>Bref &lt;1882&gt;</title> <date>mars 1882</date> <idno>SE/RA/1</idno></desc>',
+		);
+		expect(written(page, 'alto')).toContain('<documentIdentifier>SE/RA/1</documentIdentifier>');
+	});
+
+	it('stands in JSON, and nowhere where nobody has said it', () => {
+		expect(JSON.parse(written(page, 'json'))).toMatchObject({ about });
+		for (const format of ['page', 'tei', 'alto', 'json'] as const)
+			expect(written(linePage(), format)).not.toMatch(/"other"|<desc><|documentIdent|"about"/);
+	});
+});
+
 describe('a line that only a person has written', () => {
 	const page = writtenPage();
 

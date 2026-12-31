@@ -64,6 +64,7 @@ function opening(): KeptScan {
 			},
 		],
 		readCounter: 1,
+		about: { title: 'Brev till Anna', date: 'mars 1882', reference: 'A:1' },
 	};
 	first.lines[0].bbox.baseline = [
 		{ x: 0, y: 40 },

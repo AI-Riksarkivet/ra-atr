@@ -3,7 +3,7 @@ import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { toast } from '@ui-kit/core/toast';
 import { pagePath, volumePath } from '#lib/addresses.ts';
-import { amountOf, listOf } from '#lib/amounts.ts';
+import { amountOf, listOf, partOf } from '#lib/amounts.ts';
 import { askForFiles } from '#lib/computer.ts';
 import type { AnyFile } from '#lib/disk-file.ts';
 import { getLocale, t } from '#lib/i18n.svelte.ts';
@@ -25,6 +25,7 @@ import {
 import { TEXT_FILES, textsIn } from '#lib/transcriptions/take.ts';
 import { acceptsFile, WithheldError, type SortedOut } from '#lib/ui/drop-zone/index.ts';
 import { tellOfLinks } from './links.ts';
+import { LIST_FILES, whatPicturesAre } from './picture-lists.ts';
 import { staysHere } from './still-here.ts';
 
 /** Pictures that a browser can show, and files that hold pages. */
@@ -32,8 +33,8 @@ const PICTURES =
 	'.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.tif,.tiff,.pdf,' +
 	'image/jpeg,image/png,image/webp,image/avif,image/tiff,application/pdf';
 
-/** What can be opened by itself: those, volumes that were saved as files, and transcriptions. */
-const SINGLE = `${PICTURES},${VOLUME_FILE},${TEXT_FILES}`;
+/** What can be opened without being unpacked: those, volumes that were saved as files, transcriptions, and lists. */
+const SINGLE = `${PICTURES},${VOLUME_FILE},${TEXT_FILES},${LIST_FILES}`;
 /** What can be opened: that, and ZIP files with it. */
 export const OPENED = `${SINGLE},${ZIP_FILE}`;
 
@@ -65,21 +66,35 @@ export async function leadTo(
 
 /**
  * Open the files, each volume that was saved as the one that it was. Transcriptions go to their pages, of those that are
- * opened with them or else of those that are here. A ZIP is the folder that it holds. Leads to what was opened, and rejects
- * where nothing could be.
+ * opened with them or else of those that are here, and what a list says goes to the pictures that it is opened with. A ZIP is
+ * the folder that it holds. Leads to what was opened, and rejects where nothing could be.
  */
 export async function openFiles(given: SortedOut): Promise<void> {
 	const isHere = staysHere();
-	const { files, paths, refused, links, parts, failures: left } = await unpackZips(given, SINGLE);
+	const {
+		files: all,
+		paths,
+		refused,
+		links,
+		parts,
+		failures: left,
+	} = await unpackZips(given, SINGLE);
+	const isList = (file: AnyFile) => acceptsFile(file, LIST_FILES);
+	const [lists, files] = [all.filter(isList), all.filter((file) => !isList(file))];
 	if (files.length === 0 && left.length > 0) throw left[0];
+	if (files.length === 0) throw new ImportError(t('list.alone', { name: lists[0].name }));
 	const [first] = refused;
 	if (first) toast.warning(amountOf('add.skipped', refused.length, { name: first.name }));
+	const { abouts, others: strange } = await whatPicturesAre(lists, files, paths);
+	const [stranger] = strange;
+	const unused = stranger && amountOf('list.left', strange.length, { name: stranger.name });
 	tellOfLinks(links);
 	const isSaved = ({ name }: AnyFile) => name.toLowerCase().endsWith(VOLUME_FILE);
 	const isText = (file: AnyFile) => acceptsFile(file, TEXT_FILES);
 	const texts = { files: files.filter(isText), paths };
 	if (texts.files.length === files.length) {
 		tellOf(left);
+		if (unused) toast.warning(unused);
 		const { volume, page } = await importFiles(texts);
 		if (volume.id !== opened.volumeId && isHere()) await goTo(volume, page?.pageNumber);
 		return;
@@ -105,7 +120,10 @@ export async function openFiles(given: SortedOut): Promise<void> {
 	}
 	const others = files.filter((file) => !isSaved(file) && !isText(file));
 	const inFiles = await lookIntoAll(others, fail);
-	const known = (await isAnyShown(inFiles)) ? inFiles : [];
+	const known = ((await isAnyShown(inFiles)) ? inFiles : []).map((each) => {
+		const about = abouts.get(each.file);
+		return about ? { ...each, about } : each;
+	});
 	if (known.length === 0) for (const { file } of inFiles) fail(new PagesError('noPicture', file));
 	for (const { files, folder } of parts) {
 		const own = new Set(files);
@@ -125,6 +143,11 @@ export async function openFiles(given: SortedOut): Promise<void> {
 		});
 	if (volumes.length === 0 && failures.length > 0) throw failures[0];
 	tellOf(failures);
+	tellOfLists(
+		lists.filter((file) => !strange.includes(file)),
+		known,
+		unused,
+	);
 	if (texts.files.length > 0 && volumes.length > 0) await importWith(found, made);
 	if (volumes.length > 0) await leadTo(volumes, isHere());
 }
@@ -182,6 +205,24 @@ function tellOf(failures: readonly unknown[]): void {
 	const names = failures.flatMap((why) => (why as Partial<PagesError>).file ?? []);
 	const n = failures.length.toLocaleString(getLocale());
 	toast.warning(t('add.several', { n, names: listOf(names) }));
+}
+
+/**
+ * Say of how many pages the lists say what they are: a person sees by that whether they were understood. In the same
+ * notice, as one lies on top of the other, which files are no such lists (`unused`).
+ */
+function tellOfLists(
+	lists: readonly AnyFile[],
+	files: readonly OpenedFile[],
+	unused: string | undefined,
+): void {
+	const pagesOf = (of: readonly OpenedFile[]) => of.reduce((sum, { pages }) => sum + pages, 0);
+	const described = pagesOf(files.filter(({ about }) => about));
+	if (described === 0) return void (unused && toast.warning(unused));
+	const names = listOf(lists.map(({ name }) => name));
+	const taken = t('list.taken', { names, pages: partOf('pages', described, pagesOf(files)) });
+	if (unused) toast.warning(taken, { description: unused, duration: 10_000 });
+	else toast.success(taken);
 }
 
 /** Files that were opened together: one of several pages is a volume of its own, the others are one. */

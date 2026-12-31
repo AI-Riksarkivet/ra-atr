@@ -41,7 +41,11 @@ numberAlone.lines = numberAlone.lines.filter(({ id }) => id === numberAlone.grou
 const cut = linePage();
 cut.lines[1]!.text = 'första ra¬';
 cut.lines[0]!.text = 'den andra';
+const described = linePage();
+described.about = { title: 'Bref <1882> & "svar"', date: '1882-03-04', reference: 'SE/RA/1/2' };
 const pages: Record<string, Page> = {
+	'a page that a list says what it is': described,
+	'a page that a list knows only the date of': { ...linePage(), about: { date: 'omkring 1700' } },
 	'a page with words that a person has tagged': named,
 	'a page with a word that is cut over two lines': cut,
 	'a page with a line that has a baseline': based,

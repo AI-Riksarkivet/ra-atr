@@ -112,6 +112,11 @@ export function writeAlto(page: Page, now: Date, wholeWords = false): string {
     <sourceImageInformation>
       <fileName>${escapeXml(page.name)}</fileName>${
 				page.source ? `\n      <fileIdentifier>${escapeXml(page.source)}</fileIdentifier>` : ''
+			}${
+				// ALTO has no place for a title or a date.
+				page.about?.reference
+					? `\n      <documentIdentifier>${escapeXml(page.about.reference)}</documentIdentifier>`
+					: ''
 			}
     </sourceImageInformation>
 ${processing.join('\n')}

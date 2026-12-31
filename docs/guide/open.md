@@ -12,7 +12,7 @@ Pages come into ra-atr in seven ways:
 - **A ZIP file.** It opens as the folder would that it holds, so you need not unpack it. See
   [below](#a-zip-file) what to do when one does not open.
 - **With their transcriptions.** If the folder or the ZIP file also holds the text of its pages, they open with it
-  ([Import a transcription](import.md)).
+  ([Import a transcription](import.md)). It can hold [a list of what the pictures are](#a-list-of-what-the-pictures-are), too.
 - **A saved volume.** A file that ends with `.ra-atr` opens as the volume that it was
   ([Take a volume along](volumes.md#take-a-volume-along)).
 - **Examples.** Eight pages that are read already, to look round in. If you have removed them, a button brings them back.
@@ -134,6 +134,31 @@ the folder in the ZIP file is, or as the ZIP file itself.
 - If it is locked with a password, or packed in a rare way, ra-atr says so. Unpack it on your computer then, and open the
   folder.
 - Damaged files in it are named, and the others open.
+
+## A list of what the pictures are
+
+Do you have a list of your scans, with their titles, dates or reference codes? Save it from Excel or another program as
+CSV, put it in the folder with the pictures, and open the folder. Or choose the pictures and the list together. ra-atr then
+shows what each picture is:
+
+| Filename | Title | Date | Reference code |
+| --- | --- | --- | --- |
+| 0001.jpg | Letter to her sister | March 1882 | A:1 |
+| 0002.jpg | Receipt | 1883 | A:2 |
+
+- **Where you see it.** The title stands below the picture in the gallery, in the place of the file's name, and the search
+  there finds it. The button with an *i* beside a page's name shows all three.
+- **Where it goes.** It is kept with the volume, also when you [save that as a file](volumes.md#take-a-volume-along). It
+  stands in TEI and PAGE XML when you [export](export.md#the-other-formats), and the reference code in ALTO.
+- **The first row names the columns**, in English or Swedish: *File*, *Filename*, *Fil* or *Bild*; *Title*, *Titel* or
+  *Rubrik*; *Date*, *Datum*, *Datering* or *Year*; *Reference code*, *Referenskod*, *Shelfmark* or *Signum*. The column for
+  the file and one of the others are enough. Other columns are passed over.
+- **The file may stand there without its ending**: `0001` is `0001.jpg`, too. The name of a PDF counts for all its pages.
+- **A notice says how many pages are described.** If it says that the list was left out, look at the names in its first row,
+  and at how the files are written.
+
+The list can also be a JSON file, with the same names. It has to come with its pictures: to a volume that is open already it
+cannot be added.
 
 ## Openings, covers, empty pages and pages on their side
 

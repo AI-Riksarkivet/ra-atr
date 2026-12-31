@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Beside the name of what is open: what there is to know of it. That is what an example is, where it is from and what
-	// it is good to try; what the archive says of a page's volume; and of a page of the person's own, which file it is.
+	// it is good to try; what the archive says of a page's volume; and of a page of the person's own, which file it is,
+	// and what a list that came with it says.
 	import { Button } from '@ui-kit/core/button';
 	import * as Popover from '@ui-kit/core/popover';
 	import { ExternalLink, Info } from '@lucide/svelte';
@@ -43,6 +44,9 @@
 						['details.credit', volume.origin?.credit],
 					] as const)
 				: ([
+						['details.called', page?.about?.title],
+						['details.date', page?.about?.date],
+						['details.reference', page?.about?.reference],
 						['details.file', page?.name],
 						['details.size', size && t('details.pixels', { ...size })],
 					] as const)

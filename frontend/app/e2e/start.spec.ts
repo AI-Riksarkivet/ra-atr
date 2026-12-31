@@ -1,6 +1,15 @@
 import { copyFile, readFile } from 'node:fs/promises';
 import { zip } from '../src/lib/library/zip.ts';
-import { expect, lines, openExample, openFiles, pictureIsThere, scan, test } from './fixtures.ts';
+import {
+	expect,
+	lines,
+	openExample,
+	openFiles,
+	pictureIsThere,
+	saveAs,
+	scan,
+	test,
+} from './fixtures.ts';
 
 test('a picture of one’s own is shown at once, and stands on the start page at the next visit', async ({
 	page,
@@ -110,6 +119,46 @@ test('a ZIP opens as the folder that it holds, each picture with its transcripti
 		await expect(lines(page)).toHaveText([new RegExp(`The text of page ${n}`)]);
 		await pictureIsThere(page);
 	}
+});
+
+test('a list beside the pictures says what they are: on the page, in the gallery and in a file', async ({
+	page,
+}) => {
+	const picture = await readFile(scan('letter-1882'));
+	const jpeg = (name: string) => ({ name, mimeType: 'image/jpeg', buffer: picture });
+	const csv = (name: string, text: string) => ({
+		name,
+		mimeType: 'text/csv',
+		buffer: Buffer.from(text, 'latin1'),
+	});
+	await page.goto('/');
+	const chooser = page.waitForEvent('filechooser');
+	await page.getByRole('button', { name: 'Choose files' }).click();
+	await (
+		await chooser
+	).setFiles([
+		jpeg('0001.jpg'),
+		jpeg('0002.jpg'),
+		csv('lista.csv', 'Filnamn;Titel;Datum;Signum\r\n0002;Brev från <b>Växjö</b>;mars 1882;A:1\r\n'),
+		csv('priser.csv', 'Mjöl;12\r\n'),
+		{ name: '0002.txt', mimeType: 'text/plain', buffer: Buffer.from('Elskade Syster') },
+	]);
+	await page.waitForURL('**/viewer?*');
+	await expect(page.getByText('Described in lista.csv: 1 of 2 pages')).toBeVisible();
+	await expect(page.getByText('priser.csv was left out')).toBeVisible();
+	await expect(page.getByRole('main').getByText('Brev från <b>Växjö</b>')).toBeVisible();
+
+	// It is kept, and so it is there when the page is loaded anew.
+	await page.goto(`${page.url()}&page=2`);
+	await pictureIsThere(page);
+	await page.locator('[data-about]').click();
+	const about = page.locator('[data-details]');
+	await expect(about).toContainText('Brev från <b>Växjö</b>');
+	await expect(about).toContainText('mars 1882');
+	await expect(about).toContainText('A:1');
+	await page.keyboard.press('Escape');
+	const { content } = await saveAs(page, 'PAGE XML');
+	expect(content.toString()).toContain('name="title" value="Brev från &lt;b&gt;Växjö&lt;/b&gt;"');
 });
 
 test('a file that is no picture is refused by its name, and nothing is opened', async ({

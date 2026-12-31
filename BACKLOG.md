@@ -11,7 +11,7 @@ What we intend to add to ra-atr, and why.
 
 To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
 finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
-entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-188, RA-241, RA-314 and
+entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-189, RA-241, RA-314 and
 RA-443.
 
 ## Status
@@ -26,6 +26,8 @@ As of 31 December 2026.
   is reckoned on all pages.
 - Any two texts of a page are compared (RA-158): what a person has corrected beside what the model had read, or two readings
   of before. In **Compare readings**, each figure opens that reading beside the ground truth.
+- A CSV or JSON file beside the pictures says what they are (RA-180): the title, date and reference code of each are shown,
+  are kept with the volume, and stand in TEI and PAGE XML. ALTO has a place for the reference code alone.
 - Many regions are put in order at once (RA-184): they are pressed on the page one after the other, or sorted by where they
   stand.
 - A person can write a page's text without a model (RA-183): a frame that is drawn on the page is read, or is left empty to
@@ -284,7 +286,7 @@ None of these has been begun.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-421 | A single letter on parchment is not taken for a cover | The app looks at every scan first, and leaves covers and film cards out when a volume is read. A charter on a black ground looks like one to it, so it has to be read by hand | Charters of Riksarkivet's are looked at as pages, and covers and cards are found as well as before |
-| RA-180 | Say what the pictures of a folder are, in a file beside them | Whoever has scans often has a list of them, with titles, dates and reference codes. It stays outside the app today, and so do these words in every file that is exported | A CSV or JSON file in the folder gives each picture its title, date and reference code. The app shows them, and writes them into ALTO, PAGE XML and TEI |
+| RA-188 | Give a volume that is open already the list of what its pictures are | The list is taken only together with its pictures. Whoever finds it later, or has corrected it, has to open the folder once more, and then has two volumes | A CSV or JSON file that is dropped on an open volume says of its pages what they are, and that can be taken back |
 | RA-156 | See where on the page a line of an imported text stands | Plain text has no places, so its lines lead nowhere on the page | Its lines get the places of those that they are like, where a model has read the page. Not tried: giving the text to the page reader, which then looks at the place of each word as if it wrote it. That would need no reading before, and would serve texts from servers that tell no places, too |
 | RA-109 | See the text that the archive already has for a page, and search in it | Riksarkivet has transcribed some of its volumes. ra-atr does not show that, and people read such pages once more | A volume with transcriptions in the archive opens with them, marked as the archive's |
 | RA-146 | Find a volume of the archive by its title | One has to know its reference code, and to look that up elsewhere | Words in the start page's field for the archive find volumes in its catalogue, those with pictures first, without a search server of our own |

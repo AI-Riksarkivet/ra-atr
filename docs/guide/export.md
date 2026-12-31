@@ -95,6 +95,9 @@ If the picture of a page could not be fetched, the page has its text only, and t
   [change](correct.md) in ra-atr first.
 - **JSON** has all that ra-atr knows about a page, for programs of your own.
 
+If you opened the pictures with [a list of what they are](open.md#a-list-of-what-the-pictures-are), the title, the date and
+the reference code of each stand in **TEI**, **PAGE XML** and **JSON**. **ALTO** has a place for the reference code alone.
+
 ## Training data
 
 A model that reads handwriting becomes better when it is trained on pages that people have put right. **Training data** is

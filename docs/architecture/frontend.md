@@ -473,6 +473,11 @@ PAGE and TEI against the formats' own schemas.
 
 ### Imports
 
+`readPictureList` in `@ra-atr/document` makes titles, dates and reference codes of a CSV or JSON file. It knows the columns by
+the words in the head, and says that a file is no such list where the head names no file, or nothing of it: so the tables that
+the app itself exports are none. `start/picture-lists.ts` finds the picture for each row before anything is opened. What is
+said of a picture is `about` on its pages, which goes along with them into the shelf, a saved volume and the exports.
+
 `readTranscription` in `@ra-atr/document` makes regions and lines of a file's bytes: PAGE XML of every version, ALTO from
 version 2 on, and plain text. `transcriptions/` finds the scan for each file (`match.ts`) and puts the text on it (`take.ts`):
 by the file's own name first, then by the picture that it names. An imported text is a text of the page like one that was

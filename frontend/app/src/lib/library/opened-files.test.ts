@@ -912,3 +912,20 @@ describe('files that the visit before had not copied yet when it ended', () => {
 		expect(missing()).toEqual([]);
 	});
 });
+
+it('what a list says of a file is said of all its pages, and of both halves of one that is cut', async () => {
+	const { library } = await visit();
+	const about = { title: 'Brev' };
+	const volume = library.addFiles([
+		{ file: new File(['a'], '1.jpg'), pages: 1, size: { width: 200, height: 100 }, about },
+		{ file: new File(['b'], 'b.pdf'), pages: 2, about },
+		{ file: new File(['c'], 'c.jpg'), pages: 1 },
+	]);
+	const scan = { width: 200, height: 100 };
+	const half = (side: 'left' | 'right', x: number) =>
+		({ scan, side, turn: 0, rect: { x, y: 0, w: 100, h: 100 } }) as const;
+	library.arrange(volume.pages[0], [half('left', 0), half('right', 100)]);
+	expect(volume.pages.map((page) => page.about?.title ?? '')).toEqual(
+		'Brev Brev Brev Brev '.split(' '),
+	);
+});

@@ -34,3 +34,12 @@ it('a page says that a table on it went wrong where the page itself does, once i
 	state.result = null;
 	expect(doubt()).toBeNull();
 });
+
+it('a page is found by the title and the reference code of its picture, and by no number in the code', () => {
+	const about = { title: 'Brev från Växjö 1882', reference: 'SE/RA/310187/1' };
+	const page = { pageNumber: 7, groups: [], lines: [], about } as unknown as ImageDocument;
+	const facts = new PageFacts(page);
+	const words = ['växjö', '1882', 'ra/310187', '310187', '1', 'Lund'];
+	expect(words.filter((each) => facts.isCalled(each))).toEqual(['växjö', '1882', 'ra/310187', '1']);
+	expect(new PageFacts({ ...page, about: undefined }).isCalled('Brev')).toBe(false);
+});

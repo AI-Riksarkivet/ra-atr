@@ -5,6 +5,7 @@
  */
 import {
 	tagKind,
+	type About,
 	type BBox,
 	type Line,
 	type LineGroup,
@@ -182,12 +183,15 @@ const content = {
 	arrangedByHand: maybe(flag),
 };
 
+const about = shape<About>({ title: maybe(text), date: maybe(text), reference: maybe(text) });
+
 const kept = {
 	...content,
 	volumeId: text,
 	pageNumber: count,
 	name: text,
 	source: maybe(text),
+	about: maybe(about),
 	finding: maybe(finding),
 	versions: maybe(list(version)),
 };

@@ -171,6 +171,15 @@ export interface LineGroup {
 	reshaped?: boolean | undefined;
 }
 
+/** What a list beside the pictures says that one of them is. */
+export interface About {
+	title?: string;
+	/** As it is written there, which may be `omkring 1700`. */
+	date?: string;
+	/** What the archive calls it: `SE/RA/310187/1`. */
+	reference?: string;
+}
+
 export interface Page {
 	/** The scan's file name, or the archive's name for it. */
 	name: string;
@@ -182,6 +191,8 @@ export interface Page {
 	pageNumber?: number;
 	/** Where the scan is published. */
 	source?: string;
+	/** What its picture is; unset where nobody has said it. */
+	about?: About | undefined;
 	/** The page's size in pixels, where it is known. */
 	imageSize?: Size;
 	/** The part of the scan that the page is; unset: all of it, as it is. */

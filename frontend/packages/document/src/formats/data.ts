@@ -4,12 +4,13 @@ import type { Page } from '../page.ts';
 import { TAG_KINDS, taggedIn } from '../tags.ts';
 
 function record(page: Page) {
-	const { part } = page;
+	const { part, about } = page;
 	return {
 		name: page.name,
 		page: page.pageNumber,
 		side: part?.side,
 		source: page.source,
+		...(about && { about }),
 		image: part?.scan ?? page.imageSize ?? null,
 		// The page on the scan: how far it has to be turned clockwise, once it is cut out.
 		part: part && { ...part.rect, turn: part.turn },

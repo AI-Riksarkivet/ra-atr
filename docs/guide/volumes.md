@@ -14,7 +14,8 @@ The gallery of the examples. Scans 2 and 5 are openings, and have a mark for eac
   fit. The button with the small squares says how many there are, and changes it. ++plus++ and ++minus++ do so as well,
   and ++0++ leaves it to the app again. The regions can be switched off there.
 - **Search.** Type a page number, or a word [as on a page](look.md#search-the-text). It is looked for in everything that is
-  read and marked on the pictures, and the lines that it stands in are shown beneath.
+  read and marked on the pictures, and the lines that it stands in are shown beneath. Titles from
+  [a list of what the pictures are](open.md#a-list-of-what-the-pictures-are) are searched, too.
 - **Sort.** Have the pages in another order: by confidence, by how many unsure lines are left, by how much text or how
   many regions they have, or by their marginal notes if there are any. [An example](#begin-with-the-pages-that-need-you-most).
 - **Filter.** Show only some of the pages: by status, tags, kinds of region, tables to check, confidence, unsure lines, length

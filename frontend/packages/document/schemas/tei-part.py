@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 
 WRITTEN = set(
     "TEI teiHeader fileDesc titleStmt title publicationStmt p sourceDesc encodingDesc appInfo application label desc "
-    "facsimile surface graphic zone text body div pb head ab note fw table row cell lb persName placeName date rs".split()
+    "facsimile surface graphic zone text body div pb head ab note fw table row cell lb persName placeName date idno rs".split()
 )
 SPACE = "http://relaxng.org/ns/structure/1.0"
 R = f"{{{SPACE}}}"

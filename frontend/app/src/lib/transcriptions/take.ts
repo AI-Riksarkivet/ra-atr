@@ -12,15 +12,13 @@ import { trueSize } from '#lib/scans/scans.svelte.ts';
 import type { ImageDocument, Size } from '#lib/types.ts';
 import type { Dropped } from '#lib/ui/drop-zone/index.ts';
 import { contentOfScan, hasPlaces, isSameShape } from './content.ts';
-import type { FoundText, Match, ScanFile, ScanText } from './match.ts';
+import { folderOf, type FoundText, type Match, type ScanFile, type ScanText } from './match.ts';
 
 /** The files that can hold the text of a page, as for a file input. */
 export const TEXT_FILES = TRANSCRIPTIONS.join(',');
 
 /** No page has so much text, in bytes. A ZIP can hold such a file in a thousandth of that. */
 const LARGEST = 2 ** 26;
-
-const folderOf = (path = ''): string => path.replace(/[\\/]?[^\\/]*$/, '');
 
 /** What there is in files. */
 export interface TextsFound {
