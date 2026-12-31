@@ -22,6 +22,8 @@ As of 31 December 2026.
 
 **Finished lately** (26 to 31 December):
 
+- The desktop app reads the scans of a folder as they come into it, and puts the text of each beside it (RA-178). It ends
+  when the app is closed, and a folder with fewer than two scans has no gallery to start it from.
 - If the page's process ends on Windows, the desktop app loads the page again, as on Linux and macOS. Without WebView2 a
   window of the system's says so and where to get it, which Tauri does since 2.13 (RA-428).
 - The desktop app carries the licences of its Rust packages (RA-445).
@@ -323,7 +325,6 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-178 | Have a folder read as files arrive | Where a scanner puts its pictures into a folder, somebody still has to open and read each batch | In the desktop app, a picture that is put into a watched folder is read, and its text is saved beside it |
 | RA-143 | Have a folder or a volume read by a script | For thousands of pages, or for work that runs every night, a window is in the way | A command takes a folder, an image ID or a reference code, asks a model server, and writes the files of any export format. The MCP server that was taken out had all but the command: `git show b1784cd:frontend/packages/mcp/README.md` |
 
 ### The desktop app

@@ -32,6 +32,30 @@ A server reads a volume. The pages that are done show their regions, and a wheel
 
 To get a file as soon as the volume is read, [read and save it in one step](export.md#read-and-save-in-one-step).
 
+## Scans as they come
+
+If a scanner puts its pictures into a folder, the desktop app can read each of them as it arrives. You need not open every
+batch by hand.
+
+1. Open the folder with **Open a folder**. It needs at least two scans in it, so that the gallery opens.
+2. Press **New scans** above the pages.
+3. Choose whether the text is also to lie beside each scan, in the same folder: as plain text, as PAGE XML or as ALTO XML.
+4. Press **Start**.
+
+![The gallery of a folder with three pages. Above it "1 new page" is on, and below that stands what is done with new scans, with a button to stop](../images/new-scans.webp){ width="1600" height="480" loading=lazy }
+
+What is unread is read first. After that, every picture or PDF that is put into the folder, or into a folder in it, becomes a
+page of the volume and is read. The button says how many have come.
+
+- **It takes some seconds.** The app looks into the folder every five seconds, and takes a scan when it no longer grows.
+- **Your files stay as they are.** The text of `page 7.jpg` is called `page 7.txt`. If there is such a file already, it is
+  left alone, and you are told.
+- **It ends when you close the app.** To go on another day, open the folder again and press **Start**. The texts that lie
+  beside the scans open with them, and only what is new is read.
+- **If the drive is away,** the button says so, and the app goes on trying.
+
+A browser cannot look into a folder again, so the button is in the [desktop app](../getting-started/desktop.md) only.
+
 ## An empty page or form
 
 Swemotron-HTR and Nemotron often write something for a page on which nothing is written: a few figures, or the same word

@@ -271,6 +271,17 @@ interface Given {
 	links: string[];
 }
 
+/** What is in the folder now that the person has opened. */
+export const lookAgain = (place: string, accept: string): Promise<Dropped> =>
+	filesAt([place], accept);
+
+/**
+ * Put a text beside a scan that the person has opened, by this name. Whether it is there now: a file that has the name
+ * already stays as it is.
+ */
+export const putBeside = (scan: string, name: string, text: string): Promise<boolean> =>
+	invoke<boolean>('text_beside', { scan, name, text });
+
 /** The files that lie there, and all that are in the folders. Nothing of them is read yet. */
 async function filesAt(paths: readonly string[], accept: string): Promise<Dropped> {
 	const { files, folder, links } = await invoke<Given>('files_at', {
@@ -281,5 +292,5 @@ async function filesAt(paths: readonly string[], accept: string): Promise<Droppe
 		path,
 		file: new DiskFile({ name, type: typeOf(name), size }, (from, to) => readFrom(path, from, to)),
 	}));
-	return { ...inOrder(found), folder: folder ?? undefined, links };
+	return { ...inOrder(found), ...(folder && { folder, place: paths[0] }), links };
 }

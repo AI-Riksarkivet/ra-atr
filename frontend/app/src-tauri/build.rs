@@ -12,6 +12,7 @@ fn main() {
         "save_end",
         "save_show",
         "take_opened",
+        "text_beside",
     ]);
     tauri_build::try_build(Attributes::new().app_manifest(commands))
         .expect("the desktop app could not be prepared");

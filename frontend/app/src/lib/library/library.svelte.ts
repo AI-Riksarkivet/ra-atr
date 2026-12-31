@@ -493,28 +493,29 @@ class Library {
 		title = volumeName(opened.map(({ file }) => file.name)),
 	): Volume {
 		const id = this.#newId();
-		const files = new Map<number, AnyFile>();
-		const documents: NonNullable<Volume['documents']> = [];
-		const scans: ImageDocument[] = [];
-		for (const { file, pages, size, about, mayHoldText } of opened) {
-			const first = scans.length + 1;
-			files.set(first, file);
-			if (pages > 1) documents.push({ first, pages });
-			for (let page = 1; page <= pages; page++) {
-				const scan = blankPage(id, scans.length + 1, nameIn(file, page, pages));
-				scans.push({
-					...scan,
-					imageSize: size,
-					...(about && { about }),
-					...(mayHoldText && { mayHoldText }),
-				});
-			}
-		}
+		const { files, documents, scans } = scansIn(opened, id);
 		const about = { id, title, kind: 'files', addedAt: Date.now() } as const;
 		const volume = this.#add({ ...about, ...(documents.length > 0 && { documents }) }, scans);
 		this.#askToLast();
 		void this.#takeIn(volume, files);
 		return volume;
+	}
+
+	/** Add files to a volume of such, after those that it has. Their pages. */
+	addMoreFiles(volume: Volume, opened: readonly OpenedFile[]): ImageDocument[] {
+		const last = volume.pages.at(-1)?.pageNumber ?? 0;
+		const { files, documents, scans } = scansIn(opened, volume.id, last + 1);
+		if (documents.length > 0) volume.documents = [...(volume.documents ?? []), ...documents];
+		for (const [number, file] of files) this.#files.set(scanId(volume.id, number), file);
+		volume.pages = [...volume.pages, ...scans];
+		// Through the state, whose objects are the reactive ones.
+		const added = volume.pages.slice(-scans.length);
+		for (const page of added) this.#pages.set(page.id, page);
+		this.#taking.add(volume);
+		const isKept = this.#keepVolume(volume);
+		for (const page of added) this.keep(page);
+		void this.#copy(volume, [...files.keys()], isKept).then(() => this.#makeSmall(volume));
+		return added;
 	}
 
 	/** Several volumes may be opened in the same moment. */
@@ -1564,6 +1565,26 @@ class Library {
 /** What a page of the file is called: `brev-07.jpg`, as programs name them that make pictures of a PDF. */
 const nameIn = ({ name }: AnyFile, page: number, pages: number): string =>
 	pages > 1 ? `${plainName(name)}-${String(page).padStart(String(pages).length, '0')}.jpg` : name;
+
+/** The scans that are in the files, numbered from `from` on, and which scans the files begin with. */
+function scansIn(opened: readonly OpenedFile[], volumeId: string, from = 1) {
+	const files = new Map<number, AnyFile>();
+	const documents: NonNullable<Volume['documents']> = [];
+	const scans: ImageDocument[] = [];
+	for (const { file, pages, size, about, mayHoldText } of opened) {
+		const first = from + scans.length;
+		files.set(first, file);
+		if (pages > 1) documents.push({ first, pages });
+		for (let page = 1; page <= pages; page++)
+			scans.push({
+				...blankPage(volumeId, from + scans.length, nameIn(file, page, pages)),
+				imageSize: size,
+				...(about && { about }),
+				...(mayHoldText && { mayHoldText }),
+			});
+	}
+	return { files, documents, scans };
+}
 
 const isSize = (is: Size | null, wanted: Size): boolean =>
 	is?.width === wanted.width && is.height === wanted.height;

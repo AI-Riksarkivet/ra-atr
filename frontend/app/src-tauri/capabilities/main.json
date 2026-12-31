@@ -1,7 +1,7 @@
 {
 	"$schema": "../gen/schemas/desktop-schema.json",
 	"identifier": "main",
-	"description": "What the app may ask of the computer: to save a file where the person says and show it there, which files or folder to open, to read these, what is dropped on the window and saved volumes that are opened from outside, to print, to empty its web view once a person has asked for that, to show everything larger, to tell a person in another window that a reading is done and how far it is, to close its window once the person was asked, to hear how much memory there is, and to open a link in the person's browser.",
+	"description": "What the app may ask of the computer: to save a file where the person says and show it there, which files or folder to open, to read these and put a text beside one, what is dropped on the window and saved volumes that are opened from outside, to print, to empty its web view once a person has asked for that, to show everything larger, to tell a person in another window that a reading is done and how far it is, to close its window once the person was asked, to hear how much memory there is, and to open a link in the person's browser.",
 	"windows": ["main"],
 	"permissions": [
 		"allow-ask-before-closing",
@@ -13,6 +13,7 @@
 		"allow-save-piece",
 		"allow-save-show",
 		"allow-take-opened",
+		"allow-text-beside",
 		"core:event:allow-listen",
 		"core:event:allow-unlisten",
 		"core:webview:allow-clear-all-browsing-data",

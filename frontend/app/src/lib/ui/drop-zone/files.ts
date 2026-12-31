@@ -21,6 +21,8 @@ export interface Dropped {
 	files: AnyFile[];
 	/** The folder's name, where one folder is all there is. */
 	folder?: string;
+	/** Where that folder is, in the desktop app: it can be looked into again. */
+	place?: string;
 	/** Where each file lies, of those that come from a folder: two in it can have the same name. */
 	paths?: ReadonlyMap<AnyFile, string>;
 	/** The names of links in it, which are not followed: they could lead round in a circle, or out of the folder. */

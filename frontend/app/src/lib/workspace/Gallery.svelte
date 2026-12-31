@@ -45,6 +45,8 @@
 	import ScansMenu from './ScansMenu.svelte';
 	import ScanTile from './ScanTile.svelte';
 	import SimilarWords from './SimilarWords.svelte';
+	import { newScans } from './new-scans.svelte.ts';
+	import NewScansMenu from './NewScansMenu.svelte';
 	import SortMenu from './SortMenu.svelte';
 	import TurnBack from './TurnBack.svelte';
 	import DriftingInk from '#lib/shell/DriftingInk.svelte';
@@ -499,6 +501,7 @@
 					data-action="tags"><Tag data-icon="inline-start" />{t('tags')}</Button
 				>
 				<SortMenu {orders} bind:sort={gallery.sort} />
+				{#if newScans.canRead(volume)}<NewScansMenu {volume} />{/if}
 				{#if states.length > 1 && !look.galleryFilter}
 					<StateStrip
 						items={states}

@@ -1,9 +1,10 @@
 //! Files that the person has given to the app: chosen in the computer's own dialog, dropped on the window, or opened from
-//! outside. The page may read these and no others, and change none. A folder may have thousands of them on a slow drive,
-//! so nothing here waits on the thread that draws the window.
+//! outside. The page may read these and no others, and change none. It may put a text beside one of them, never over a file
+//! that is there. A folder may have thousands of them on a slow drive, so nothing here waits on the thread that draws the
+//! window.
 
 use std::fs::{self, File};
-use std::io::{self, ErrorKind, Read, Seek, SeekFrom};
+use std::io::{self, ErrorKind, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::thread;
 
@@ -69,6 +70,22 @@ pub async fn file_read(
     .map(Response::new)
 }
 
+/// Puts a text beside a scan, by the name that it is to have there. Whether it did: a file that has the name stays as it
+/// is.
+#[tauri::command]
+pub async fn text_beside(
+    scan: PathBuf,
+    name: String,
+    text: String,
+    app: AppHandle,
+) -> Result<bool, String> {
+    away(app, move |scope| {
+        allowed(scope, &scan)?;
+        put_beside(&scan, &name, &text)
+    })
+    .await
+}
+
 /// Does it on a thread that may wait for the drive.
 async fn away<T: Send + 'static>(
     app: AppHandle,
@@ -95,6 +112,34 @@ fn read(path: &Path, from: u64, length: u64) -> io::Result<Vec<u8>> {
     let mut bytes = Vec::new();
     file.take(length.min(MOST)).read_to_end(&mut bytes)?;
     Ok(bytes)
+}
+
+/// What a text ends with. A file that a computer would run is none.
+const TEXTS: [&str; 2] = ["txt", "xml"];
+
+fn put_beside(scan: &Path, name: &str, text: &str) -> io::Result<bool> {
+    let named = Path::new(name);
+    // A name and no way to another folder; on Windows `a:b.txt` would lead into the file `a`.
+    let is_name = named.file_name() == Some(named.as_os_str()) && !name.contains([':', '/', '\\']);
+    let ending = named.extension().and_then(|it| it.to_str());
+    if !is_name || !ending.is_some_and(|ending| TEXTS.contains(&ending)) {
+        return Err(ErrorKind::InvalidInput.into());
+    }
+    let place = scan.with_file_name(name);
+    let mut file = match File::create_new(&place) {
+        Ok(file) => file,
+        Err(error) if error.kind() == ErrorKind::AlreadyExists => return Ok(false),
+        Err(error) => return Err(error),
+    };
+    let written = file
+        .write_all(text.as_bytes())
+        .and_then(|()| file.sync_all());
+    if written.is_err() {
+        // Half a text would be taken for the whole.
+        drop(file);
+        let _ = fs::remove_file(&place);
+    }
+    written.map(|()| true)
 }
 
 fn given(paths: &[PathBuf], kinds: &[String]) -> io::Result<Given> {
@@ -272,6 +317,21 @@ mod tests {
         let expected: Vec<u64> = (0..100).collect();
         let found: Vec<u64> = sizes(&found).iter().map(|(_, size)| *size).collect();
         assert_eq!(found, expected);
+    }
+
+    #[test]
+    fn puts_a_text_beside_a_scan_and_never_over_a_file() {
+        let folder = Folder::new("beside");
+        let scan = folder.write("within/a.jpg", b"four");
+        assert!(put_beside(&scan, "a.txt", "Åhr 1874").unwrap());
+        let place = folder.0.join("within/a.txt");
+        assert_eq!(fs::read_to_string(&place).unwrap(), "Åhr 1874");
+        assert!(!put_beside(&scan, "a.txt", "else").unwrap());
+        assert_eq!(fs::read_to_string(&place).unwrap(), "Åhr 1874");
+        for name in ["../a.txt", "/tmp/a.txt", "a.jpg", "a.sh", "a", "..", "", "b:a.txt", "b\\a.txt"] {
+            assert!(put_beside(&scan, name, "").is_err(), "{name}");
+        }
+        assert_eq!(fs::read_dir(folder.0.join("within")).unwrap().count(), 2);
     }
 
     #[test]

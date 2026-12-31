@@ -216,7 +216,9 @@ trial on each system. It does so by hand, for a tag, and when the desktop app's 
 - A double click on a saved volume opens it. The installers for Windows and macOS and the packages for Linux tell the system
   what such a file is; the AppImage installs nothing, so there the file is opened from within the app. The page is given
   files that end with `.ra-atr` and no others (`frontend/app/src-tauri/src/opening.rs`).
-- The page may read what the person has chosen, dropped or double-clicked, and change none of it. The program lists a
+- The page may read what the person has chosen, dropped or double-clicked, and change none of it. It may put a text
+  (`.txt` or `.xml`) beside such a scan, for [scans that are read as they come](../guide/read.md#scans-as-they-come), and
+  never over a file that is there. The program lists a
   folder and reads its files beside the window's own work, so that a slow network drive does not hold the window up
   (`frontend/app/src-tauri/src/files.rs`).
 - A file that is saved over another takes its place only when all of it is on the disk. If the disk is full or the

@@ -479,6 +479,7 @@ class Trial:
         self.app.click("[data-action=choose-folder]")
         until(lambda: self._drawn(6), 60, "the pictures of the folder's six pages")
         until(lambda: self.app.js(COPIED) == 4, 60, "the copies of the four files in the app")
+        self.folder = self.app.js("return new URLSearchParams(location.search).get('volume')")
         return "a PNG, a JPEG, a TIFF and a PDF, six pages, all copied into the app"
 
     def finds_the_pages(self) -> str:
@@ -521,6 +522,28 @@ class Trial:
         self.app.click("[role=toolbar] [data-action=transcribe]")
         until(lambda: all(line in self.app.js(TEXT) for line in FROM_THE_SERVER), 30, "the text from the server")
         return "a page's text came in pieces from a server on this computer"
+
+    def reads_what_comes(self) -> str:
+        """A scanner puts its pictures into a folder: each is read, and its text is there beside it."""
+        folder = FOLDER / "Från skannern"
+        folder.mkdir()
+        scan = FOLDER / "Äldre akter 1874–1882" / "sida 1.png"
+        for n in (1, 2):
+            shutil.copy(scan, folder / f"bild {n}.png")
+        self._go_to_the_start()
+        self.app.answer({"open": str(folder)})
+        self.app.click("[data-action=choose-folder]")
+        self.app.click("[data-action=new-scans]", 60)
+        self.app.click("[data-action=start-new-scans]")
+        shutil.copy(scan, folder / "bild 3.png")
+        texts = [folder / f"bild {n}.txt" for n in (1, 2, 3)]
+        until(lambda: all(text.exists() for text in texts), 60, "the texts beside the three pictures")
+        for text in texts:
+            if any(line not in text.read_text(encoding="utf-8") for line in FROM_THE_SERVER):
+                raise Failed(f"{text.name} has not what was read")
+        self.app.click("[data-action=new-scans]")
+        self.app.click("[data-action=stop-new-scans]")
+        return "a picture came into the folder, was read, and has its text beside it"
 
     def waits_for_a_slow_server(self) -> str:
         """One that has much to do says nothing at first. A Mac gives up a request without an answer after a minute."""
@@ -672,7 +695,7 @@ class Trial:
 
     def _open_page(self, number: int) -> None:
         self._go_to_the_start()
-        self.app.click("article[data-volume^=files] h3 a")
+        self.app.click(f"article[data-volume='{self.folder}'] h3 a")
         self.app.click(f"[data-tile='{number}'] a")
         self.app.wait("[data-testid=page-stage]")
 
@@ -713,6 +736,7 @@ def main() -> int:
         trial.step("Keeps the pages", trial.keeps_them)
         trial.step("Starts only once", trial.starts_only_once)
         trial.step("Reads with a server", trial.reads_with_a_server)
+        trial.step("Reads what comes into a folder", trial.reads_what_comes)
         trial.step("Waits for a slow server", trial.waits_for_a_slow_server)
         trial.step("Saves a file", trial.saves_a_file)
         trial.step("Opens a double-clicked volume", trial.opens_a_double_clicked_volume)

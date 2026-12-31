@@ -606,6 +606,98 @@ const translations = {
 	'volume.menu': { en: 'More for {name}', sv: 'Mer för {name}' },
 	'volume.rename': { en: 'Rename', sv: 'Byt namn' },
 	'volume.addPages': { en: 'Add pages', sv: 'Lägg till sidor' },
+	newScans: {
+		en: 'New scans',
+		sv: 'Nya bilder',
+	},
+	'newScans.about': {
+		en: 'Read scans as they come into the folder',
+		sv: 'Läs bilder när de kommer in i mappen',
+	},
+	'newScans.title': {
+		en: 'Read new scans in the folder',
+		sv: 'Läs nya bilder i mappen',
+	},
+	'newScans.how': {
+		en: 'What is unread here is read now, and every picture or PDF that is put into the folder later is added and read. This goes on until you stop it or close the app.',
+		sv: 'Det som är oläst här läses nu, och varje bild eller PDF som läggs i mappen senare läggs till och läses. Det pågår tills du stoppar det eller stänger appen.',
+	},
+	'newScans.beside': {
+		en: 'Put the text beside each scan, in the same folder',
+		sv: 'Lägg texten bredvid varje bild, i samma mapp',
+	},
+	'newScans.beside.txt': {
+		en: 'As plain text',
+		sv: 'Som ren text',
+	},
+	'newScans.beside.page': {
+		en: 'As PAGE XML',
+		sv: 'Som PAGE XML',
+	},
+	'newScans.beside.alto': {
+		en: 'As ALTO XML',
+		sv: 'Som ALTO XML',
+	},
+	'newScans.beside.none': {
+		en: 'No, only in the app',
+		sv: 'Nej, bara i appen',
+	},
+	'newScans.start': {
+		en: 'Start',
+		sv: 'Börja',
+	},
+	'newScans.stop': {
+		en: 'Stop reading new scans',
+		sv: 'Sluta läsa nya bilder',
+	},
+	'newScans.waits': {
+		en: 'Waiting for new scans',
+		sv: 'Väntar på nya bilder',
+	},
+	'newScans.came.one': {
+		en: '{n} new page',
+		sv: '{n} ny sida',
+	},
+	'newScans.came.many': {
+		en: '{n} new pages',
+		sv: '{n} nya sidor',
+	},
+	'newScans.on.txt': {
+		en: 'What comes into the folder is read, and its text is put beside it as plain text. No file that is there is changed.',
+		sv: 'Det som kommer in i mappen läses, och texten läggs bredvid som ren text. Ingen fil som redan finns ändras.',
+	},
+	'newScans.on.page': {
+		en: 'What comes into the folder is read, and its text is put beside it as PAGE XML. No file that is there is changed.',
+		sv: 'Det som kommer in i mappen läses, och texten läggs bredvid som PAGE XML. Ingen fil som redan finns ändras.',
+	},
+	'newScans.on.alto': {
+		en: 'What comes into the folder is read, and its text is put beside it as ALTO XML. No file that is there is changed.',
+		sv: 'Det som kommer in i mappen läses, och texten läggs bredvid som ALTO XML. Ingen fil som redan finns ändras.',
+	},
+	'newScans.on.none': {
+		en: 'What comes into the folder is added here and read.',
+		sv: 'Det som kommer in i mappen läggs till här och läses.',
+	},
+	'newScans.away.short': {
+		en: 'The folder cannot be reached',
+		sv: 'Mappen går inte att nå',
+	},
+	'newScans.away': {
+		en: 'The folder cannot be reached, perhaps because the drive is not connected. The app goes on trying.',
+		sv: 'Mappen går inte att nå, kanske för att disken inte är ansluten. Appen fortsätter att försöka.',
+	},
+	'newScans.broken': {
+		en: '{name} has come into the folder and cannot be opened',
+		sv: '{name} har kommit in i mappen och går inte att öppna',
+	},
+	'newScans.isThere': {
+		en: 'There is a {name} in the folder already. It was left as it is.',
+		sv: 'Det finns redan en {name} i mappen. Den lämnades som den är.',
+	},
+	'newScans.notPut': {
+		en: 'The text of {name} could not be put into the folder',
+		sv: 'Texten till {name} kunde inte läggas i mappen',
+	},
 	'volume.name': { en: 'Name', sv: 'Namn' },
 	'volume.save': { en: 'Save the whole volume', sv: 'Spara hela volymen' },
 	'volume.saving': { en: 'Saving {name}', sv: 'Sparar {name}' },

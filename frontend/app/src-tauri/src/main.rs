@@ -41,6 +41,7 @@ fn main() {
             closing::ask_before_closing,
             files::files_at,
             files::file_read,
+            files::text_beside,
             memory::computer_memory,
             opening::take_opened,
             saving::save_begin,

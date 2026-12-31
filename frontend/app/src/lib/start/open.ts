@@ -26,14 +26,14 @@ import { takeOwnTexts } from '#lib/transcriptions/own-text.ts';
 import { TEXT_FILES, textsIn } from '#lib/transcriptions/take.ts';
 import { acceptsFile, WithheldError, type SortedOut } from '#lib/ui/drop-zone/index.ts';
 import { tellOfLinks } from './links.ts';
+import { newScans, SCANS } from '#lib/workspace/new-scans.svelte.ts';
 import { describeOpen } from './list-for-open.ts';
 import { LIST_FILES, whatPicturesAre } from './picture-lists.ts';
 import { staysHere } from './still-here.ts';
 
 /** Pictures that a browser can show, and files that hold pages. */
 const PICTURES =
-	'.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.tif,.tiff,.pdf,' +
-	'image/jpeg,image/png,image/webp,image/avif,image/tiff,application/pdf';
+	`${SCANS},` + 'image/jpeg,image/png,image/webp,image/avif,image/tiff,application/pdf';
 
 /** What can be opened without being unpacked: those, volumes that were saved as files, transcriptions, and lists. */
 const SINGLE = `${PICTURES},${VOLUME_FILE},${TEXT_FILES},${LIST_FILES}`;
@@ -139,7 +139,13 @@ export async function openFiles(given: SortedOut): Promise<void> {
 		const own = new Set(files);
 		const here = known.filter(({ file }) => own.has(file));
 		for (const its of folder ? [here] : volumesOf(here))
-			if (its.length > 0) made.push({ volume: library.addFiles(its, folder), files: its, paths });
+			if (its.length > 0) {
+				const volume = library.addFiles(its, folder);
+				made.push({ volume, files: its, paths });
+				// What comes into it later can be read as it comes.
+				if (given.place && folder === given.folder)
+					newScans.remember(volume, given.place, its, paths);
+			}
 	}
 	const volumes = made.map(({ volume }) => volume);
 	if (volumes.length > 0)
