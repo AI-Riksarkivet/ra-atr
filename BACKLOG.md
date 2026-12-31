@@ -252,7 +252,9 @@ As of 31 December 2026.
 
 Why, and when each is done, stands under [Later](#later).
 
-1. **RA-442:** open the desktop app without a warning. Waits for Riksarkivet's certificates.
+1. **RA-238:** a person is told when a general model's boxes are wrong.
+2. **RA-430:** the largest files of the app are easier to change.
+3. **RA-442:** open the desktop app without a warning. Waits for Riksarkivet's certificates.
 
 ## Not planned
 
@@ -335,14 +337,7 @@ None of these has been begun.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-148 | Give corrected pages to whoever trains a page reader | Checked lines are saved for the training of TrOCR already. A page reader learns from whole pages, and most pages are read by one: their lines have no place of their own, so none of them is in that file | A volume's checked pages are saved as pictures with their text and its regions. **Waits for** the form that the training takes: nothing in this repository says it |
-| RA-119 | Keep what a model writes besides the letters | Nemotron writes what was printed bold or slanted, and formulas. The first is taken out today, and a formula stands there as LaTeX | Bold and slanted words are so in Markdown, Word and TEI, and a formula is shown as one |
 | RA-120 | Take the certainty of each word into other programs | They could then show which words are in doubt, as ra-atr does | ALTO's `WC` and PAGE's `conf` are filled for words. **Waits for D-4** |
-
-### Many pages without a person
-
-| | What | Why | Done when |
-|---|---|---|---|
-| RA-143 | Have a folder or a volume read by a script | For thousands of pages, or for work that runs every night, a window is in the way | A command takes a folder, an image ID or a reference code, asks a model server, and writes the files of any export format. The MCP server that was taken out had all but the command: `git show b1784cd:frontend/packages/mcp/README.md` |
 
 ### The desktop app
 
@@ -381,6 +376,8 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
+| RA-143 | Have a folder or a volume read by a script | For thousands of pages, or for work that runs every night, a window is in the way | A command takes a folder, an image ID or a reference code, asks a model server, and writes the files of any export format. The MCP server that was taken out had all but the command: `git show b1784cd:frontend/packages/mcp/README.md` |
+| RA-119 | Keep what a model writes besides the letters | Nemotron writes what was printed bold or slanted, and formulas. The first is taken out today, and a formula stands there as LaTeX. Looked at again on 31 December 2026: of little use for archive pages. NVIDIA's own helpers leave the marks as the model wrote them, and formulas as LaTeX, so there is nothing to take over from them. The model can also be asked for plain text (`<output_plain>`) | Bold and slanted words are so in Markdown, Word and TEI, and a formula is shown as one |
 | RA-117 | A table that runs over both pages of an opening is saved as one | In a ship register, a row begins on the left page and ends on the right one. The app cannot do it by itself: of 7,390 openings with a grid on both pages, 13 % have as many rows on both, and in 18 of 24 of these that were looked at the pages are two lists of their own. Their rows, joined, would put one person's figures to another | A person says of an opening that its table goes on, sees both halves side by side, sets right where a row is missing, and it is saved with its rows joined |
 | RA-118 | The app chooses between Swemotron-HTR and Nemotron by itself | In a volume that has both handwriting and typed pages, a person chooses page by page. Looked at on 31 December 2026 with 32 printed and typed pages, eight of them read against the picture: Nemotron is better for typed lists, and Swemotron-HTR for old print, so the window now says so. What tells pages apart would have to know typed from old print, which the published network for eleven kinds of page does not, and the second model is another 1.4 GB to download | Each page is read with the better one, and says which it was |
 | RA-171 | A table is filled in from the text | Whoever looks for facts in a volume picks them out of its text by hand. A person would name columns, such as name, date and parish, and fill in one row, and a book of deaths became a table with a row for each person. The models in the browser cannot do it, and nobody has measured how often one on a server is wrong | Claude or a general model fills in a row for each entry. Each cell leads to its place on the page, and a value that is not in the text is marked. It is written in TypeScript after the example of [LangExtract](https://github.com/google/langextract), whose library is Python and too large |

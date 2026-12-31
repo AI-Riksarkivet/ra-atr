@@ -12,7 +12,7 @@
 
 	const id = $props.id();
 	const MODELS = [
-		{ what: 'finders', files: FINDER_FILES, size: FINDERS_SIZE, licences: ['MIT', 'CC BY 4.0'] },
+		{ what: 'finders', files: FINDER_FILES, size: FINDERS_SIZE, licences: ['AGPL-3.0', 'MIT'] },
 		{ what: 'tags', files: TAGGER_FILES, size: TAGGER_SIZE, licences: ['Apache-2.0'] },
 		{ what: 'meaning', files: MEANING_FILES, size: MEANING_SIZE, licences: ['MIT'] },
 	] as const satisfies readonly { licences: readonly Licence[]; [more: string]: unknown }[];

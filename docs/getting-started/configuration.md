@@ -84,11 +84,14 @@ The line models share two that find where the text is. Both are Riksarkivet's, a
 
 | Finds | Original model | Licence |
 |---|---|---|
-| Lines | [Riksarkivet/yolo26s-handwritten-lines-2](https://huggingface.co/Riksarkivet/yolo26s-handwritten-lines-2) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Lines | [Riksarkivet/yolo26s-handwritten-lines-2](https://huggingface.co/Riksarkivet/yolo26s-handwritten-lines-2) | [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) |
 | Regions | [Riksarkivet/rtmdet_regions](https://huggingface.co/Riksarkivet/rtmdet_regions) | [MIT](https://opensource.org/license/mit) |
 
-The licence for lines is the one on the model's page. The file itself names AGPL-3.0, which the tool that it was trained with
-writes into every file. The file for regions did not say where it came from, and was found in the same way as that of Tridis.
+The licence for lines is the one in the file itself, which comes from the tool that it was trained with,
+[Ultralytics](https://github.com/ultralytics/ultralytics). The model's page says CC BY 4.0. We go by the stricter of the two.
+What AGPL-3.0 asks for is there: the original model, and the program that converted it,
+[`tools/export-line-finder`](https://github.com/AI-Riksarkivet/ra-atr/tree/main/tools/export-line-finder). The app downloads
+the model when a line model is chosen; it is not a part of this repository. The file for regions did not say where it came from, and was found in the same way as that of Tridis.
 
 A model under CC BY 4.0 may be used by anybody who names its maker. If you publish what you made with one, write for example:
 "Read with Swedish Lion 2026, The Swedish National Archives (Riksarkivet), CC BY 4.0". "Read with" names each model's licence.

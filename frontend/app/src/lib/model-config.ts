@@ -59,7 +59,7 @@ export interface MiniCpmProfile extends ProfileBase {
 export type ModelProfile = TrocrProfile | MiniCpmProfile;
 
 /** Under which a model may be used. */
-export type Licence = 'Apache-2.0' | 'CC BY 4.0' | 'MIT' | 'OpenMDW-1.1';
+export type Licence = 'AGPL-3.0' | 'Apache-2.0' | 'CC BY 4.0' | 'MIT' | 'OpenMDW-1.1';
 
 /** Whoever publishes something made with the model has to name who made it. */
 export const isCreditAsked = (licence: Licence): boolean => licence === 'CC BY 4.0';
