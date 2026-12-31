@@ -2583,7 +2583,8 @@ in its <code>configmap.yaml</code>):</p>
   browser tests, sends the same. The desktop app has its own in <code>tauri.conf.json</code>.</li>
 </ul>
 <p><code>scripts/licences.ts</code> writes <code>licences/bundled.txt</code> into each build: the licence texts of all packages that are part of it. A
-package without a licence file stops the build until its terms are in <code>frontend/app/licences/</code>.</p>
+package without a licence file stops the build until its terms are in <code>frontend/app/licences/</code>. For the desktop app it asks
+<code>cargo</code> which Rust packages the program has on that system, and adds theirs.</p>
 <p><strong>A private Space of Hugging Face</strong> opens the app in a frame, with a signature in the address (<code>?__sign=…</code>), and refuses every
 request without it. So the app's address keeps it (<code>private-space.ts</code>), and workers and the stylesheet get it into theirs.</p>
 <h2 id="the-interface">The interface<a class="headerlink" href="#the-interface" title="Permanent link">&para;</a></h2>
