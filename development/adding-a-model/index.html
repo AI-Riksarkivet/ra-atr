@@ -2282,7 +2282,8 @@ published graph and says nothing. It then cannot tell where a word stands, and a
 page's picture.</p>
 </div>
 <p>For the networks that cut openings and turn pages, the revision is in <code>frontend/packages/reading/src/finder.ts</code>, and
-<code>uv run tools/page-prep/graphs.py</code> with a copy of their repository writes the graphs.</p>
+<code>uv run tools/page-prep/graphs.py</code> with a copy of their repository writes the graphs. The one that tells empty
+pages is trained by <code>tools/page-prep/empty.py</code>, and has its weights in its graph.</p>
 
 
 

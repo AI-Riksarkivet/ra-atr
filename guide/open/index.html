@@ -790,15 +790,26 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#openings-covers-and-pages-on-their-side" class="md-nav__link">
+  <a href="#a-zip-file" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Openings, covers and pages on their side
+        A ZIP file
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Openings, covers and pages on their side">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#openings-covers-empty-pages-and-pages-on-their-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Openings, covers, empty pages and pages on their side
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Openings, covers, empty pages and pages on their side">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1708,15 +1719,26 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#openings-covers-and-pages-on-their-side" class="md-nav__link">
+  <a href="#a-zip-file" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Openings, covers and pages on their side
+        A ZIP file
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Openings, covers and pages on their side">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#openings-covers-empty-pages-and-pages-on-their-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Openings, covers, empty pages and pages on their side
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Openings, covers, empty pages and pages on their side">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1828,7 +1850,7 @@
 
 
 <h1 id="open-pages">Open Pages<a class="headerlink" href="#open-pages" title="Permanent link">&para;</a></h1>
-<p>Pages come into ra-atr in six ways:</p>
+<p>Pages come into ra-atr in seven ways:</p>
 <ul>
 <li><strong>From your computer.</strong> Drop pictures, a PDF or a folder anywhere in the app. On the start page you can also choose them
   with a button, or paste a copied picture. JPEG, PNG, WebP, TIFF and PDF can be opened.</li>
@@ -1837,7 +1859,9 @@
   pressing anything first.</li>
 <li><strong>From another library.</strong> The same field takes the address of a volume's IIIF manifest
   (<a href="#a-volume-from-another-library">below</a>).</li>
-<li><strong>With their transcriptions.</strong> If the folder also holds the text of its pages, they open with it
+<li><strong>A ZIP file.</strong> It opens as the folder would that it holds, so you need not unpack it. See
+  <a href="#a-zip-file">below</a> what to do when one does not open.</li>
+<li><strong>With their transcriptions.</strong> If the folder or the ZIP file also holds the text of its pages, they open with it
   (<a href="../import/">Import a transcription</a>).</li>
 <li><strong>A saved volume.</strong> A file that ends with <code>.ra-atr</code> opens as the volume that it was
   (<a href="../volumes/#take-a-volume-along">Take a volume along</a>).</li>
@@ -1917,7 +1941,7 @@ library for the volume once more and shows the pages that are not open yet. Choo
 that are left. The pages that you have already, and their text, stay as they are.</p>
 <p>Many archives have an open book as one picture. ra-atr cuts it into its two pages, and both keep the number of the scan:
 12 left and 12 right. Five scans that you choose can therefore become ten pages. The gallery says how many were cut, and
-<a href="#openings-covers-and-pages-on-their-side">you can switch it off there</a>.</p>
+<a href="#openings-covers-empty-pages-and-pages-on-their-side">you can switch it off there</a>.</p>
 <p>No picture is fetched before you choose. In a volume that is open, the small pictures come as you scroll to them, and a
 whole picture only when you open or read its page.</p>
 <h2 id="how-long-a-volume-is-kept">How long a volume is kept<a class="headerlink" href="#how-long-a-volume-is-kept" title="Permanent link">&para;</a></h2>
@@ -1936,10 +1960,24 @@ volume, with all their pages one after the other.</p>
 <li>Some rare kinds of TIFF cannot be shown, such as those with colours in Lab or with JPEGs of the oldest kind. Their page
   says so. Save them as JPEG or PNG.</li>
 </ul>
-<h2 id="openings-covers-and-pages-on-their-side">Openings, covers and pages on their side<a class="headerlink" href="#openings-covers-and-pages-on-their-side" title="Permanent link">&para;</a></h2>
+<h2 id="a-zip-file">A ZIP file<a class="headerlink" href="#a-zip-file" title="Permanent link">&para;</a></h2>
+<p>Programs such as Transkribus give you a whole volume as one ZIP file. Drop it on the window, or choose it with <strong>Choose
+files</strong>. Its pictures become a volume, and <a href="../import/">the transcriptions</a> in it go to their pages. The volume is called as
+the folder in the ZIP file is, or as the ZIP file itself.</p>
+<ul>
+<li>Pictures, PDFs, transcriptions and saved volumes in it are opened. A notice tells of files of another kind. A ZIP file
+  inside another one is not opened: unpack the outer one first.</li>
+<li>If it is locked with a password, or packed in a rare way, ra-atr says so. Unpack it on your computer then, and open the
+  folder.</li>
+<li>Damaged files in it are named, and the others open.</li>
+</ul>
+<h2 id="openings-covers-empty-pages-and-pages-on-their-side">Openings, covers, empty pages and pages on their side<a class="headerlink" href="#openings-covers-empty-pages-and-pages-on-their-side" title="Permanent link">&para;</a></h2>
 <p>Every scan is looked at first. An opening is cut into its two pages, a page that lies on its side is turned, and a cover
-or a film card is marked as one and left out when the volume is read. The gallery says how many scans were cut and turned.
-Click there to switch any of this off.</p>
+or a film card is marked as one and left out when the volume is read. So is a page with nothing written on it: it is marked
+<strong>Empty</strong>, and the reading goes faster without it. The gallery says how many scans were cut and turned. Click there to
+switch any of this off.</p>
+<p>A page can be marked as empty that has a single faint word on it. Set the gallery's filter to <strong>Empty</strong> to look such pages
+through, and read one all the same with <strong>Read the page</strong> beside it.</p>
 <p>To do it by hand, open <strong>Picture</strong> above a page, or press the button on a scan in the gallery:</p>
 <ul>
 <li><strong>Cut at the gutter</strong> is for a scan of an open book. The gutter is the fold in the middle. Cut there, the scan becomes

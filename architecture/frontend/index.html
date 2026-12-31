@@ -2298,7 +2298,8 @@ to build between a change in one and the app.</p>
   is compared or used.</li>
 <li><strong><code>engine/reading.svelte.ts</code></strong> is the queue. It takes what a person asks for (a page, a volume, a drawn region) and gives
   it to the engine, as many at once as that reads at once. <code>engine/page-status.ts</code> says from a page alone whether it is
-  unread, read, read in part or failed, so that every part of the app says the same.</li>
+  unread, read, read in part or failed, so that every part of the app says the same. <code>engine/outcome.svelte.ts</code> adds what
+  its scan says: that it is a cover, or that there is no picture to read (<code>library.hasNoPicture</code>).</li>
 <li><strong><code>engine/engine.svelte.ts</code></strong> is the one that reads. It is loaded when it is first needed (<code>ready</code>). Choosing another
   frees what the one before held.</li>
 <li><strong><code>engine/fit.ts</code></strong> says before a download how well a model goes with this computer. A browser tells whether it can use a
@@ -2778,9 +2779,9 @@ pulls. It draws when something changes, and otherwise rests.</p>
   <code>media/image/halves.ts</code> halves it first.</li>
 </ul>
 <h3 id="exports">Exports<a class="headerlink" href="#exports" title="Permanent link">&para;</a></h3>
-<p><code>@ra-atr/document</code> writes a page in twelve formats (<code>exportPages</code>), as one file a page or one for the volume. A format is a file
-in <code>src/formats/</code> and a row in the table in <code>export.ts</code>; the dialog and its preview take it from there. The tests check ALTO
-and PAGE against the formats' own schemas.</p>
+<p><code>@ra-atr/document</code> writes a page in thirteen formats (<code>exportPages</code>), as one file a page or one for the volume. A format is a file
+in <code>src/formats/</code> and a row in the table in <code>export.ts</code>; the dialog and its preview take it from there. The tests check ALTO,
+PAGE and TEI against the formats' own schemas.</p>
 <ul>
 <li><strong>Word and Excel files</strong> are a few XML files in a ZIP (<code>formats/office.ts</code>), written without a library, which keeps the app
   small. Word <a href="https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/232ad787-a044-4a52-851d-b4544c285aab">takes at most 63 cells in a row</a>

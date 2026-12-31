@@ -1638,9 +1638,9 @@
 PAGE XML, ALTO or plain text. You can search, correct and export it like any other text, and compare it with what a model
 reads.</p>
 <ul>
-<li><strong>Together with the pictures.</strong> Open the folder that holds both. The pages open with their text, and nothing has to be
-  read. A folder that Transkribus has exported can be opened as it is, once it is unpacked.</li>
-<li><strong>For a volume that is open.</strong> Drop the files or their folder on the window, or choose <strong>Import transcriptions</strong> in the
+<li><strong>Together with the pictures.</strong> Open the folder or the ZIP file that holds both. The pages open with their text, and
+  nothing has to be read. The ZIP file that Transkribus exports can be opened as it is.</li>
+<li><strong>For a volume that is open.</strong> Drop the files, their folder or a ZIP file on the window, or choose <strong>Import transcriptions</strong> in the
   menu beside the volume's name.</li>
 <li><strong>For one page.</strong> Choose <strong>Import a transcription</strong> beside a page that is not read, or below the
   <a href="../compare/#all-texts-of-a-page">list of its texts</a>. The file may have any name then.</li>
@@ -1679,6 +1679,12 @@ page. For the page that you see, the comparison opens at once:</p>
 <td>No, and "Place not known" stands above the text</td>
 </tr>
 <tr>
+<td>Baselines</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
 <td>Regions</td>
 <td>Yes</td>
 <td>Yes</td>
@@ -1700,6 +1706,9 @@ page. For the page that you see, the comparison opens at once:</p>
 </table>
 <ul>
 <li>Places of single words are not taken over.</li>
+<li>A baseline is the line that the letters stand on. Transkribus draws one for each line of text. ra-atr does not show them,
+  but it keeps them, and writes them again when you <a href="../export/">export</a> the page as PAGE XML. You can correct the text in
+  between. If you move, divide or join a line, its baseline is left out, for it would stand in the wrong place.</li>
 <li>If the file was made from a picture of another shape, such as a cropped one, the text comes without its places.</li>
 <li>If there are several files for a page, PAGE XML is taken before ALTO, and ALTO before plain text.</li>
 </ul>

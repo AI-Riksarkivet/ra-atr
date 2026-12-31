@@ -1988,15 +1988,21 @@ gets in.</p>
 <p>Paths are in <code>frontend/app/src/lib</code>, unless they begin with a package's name.</p>
 <h2 id="from-a-scan-to-its-pages">From a scan to its pages<a class="headerlink" href="#from-a-scan-to-its-pages" title="Permanent link">&para;</a></h2>
 <p>The page readers were trained on single upright pages. An opening that is read whole comes out worse than its two pages
-read one after the other. So two small networks look at every scan first (<code>pagesOn</code> in <code>@ra-atr/reading</code>, run by
-<code>worker-page-finder.ts</code>): which pages it shows and where the fold is, which way up they stand, and whether it is a cover or
-a film card. A cover is marked, and left out when its volume is read.</p>
+read one after the other. So three small networks look at every scan first (<code>pagesOn</code> in <code>@ra-atr/reading</code>, run by
+<code>worker-page-finder.ts</code>): which pages it shows and where the fold is, which way up they stand, whether it is a cover or
+a film card, and whether anything is written on them. A cover and an empty page are marked, and left out when their volume
+is read.</p>
 <p>The file is not changed. A page knows which part of which scan it is, and which way it is turned (<code>part.ts</code> in
 <code>@ra-atr/document</code>). The scans of a folder are looked at in the background as soon as it is open (<code>scans/scans.svelte.ts</code>).
 Of an archive volume, whose pictures have to be fetched, only those that come into view or are about to be read. What a
 person arranged by hand stays, and a scan that has been read is not rearranged without being asked.</p>
 <p>According to the networks' author the cut is right on 95.5 % of 9,084 hard scans of volumes that they had not seen, and of
 4,917 pages 7 were turned wrongly. <code>tools/page-prep/graphs.py</code> writes their graphs.</p>
+<p>Whether a page is empty is told by a network of our own (<code>tools/page-prep/empty.py</code>, 178 KB with its weights, about a
+millisecond a page). It was tried on 34,000 pages of 702 volumes that it had not seen, against what a page reader had found
+there. It names 69 % of the empty pages; the others are read as before. Of the 31,202 written pages it took two for empty,
+each with a faint date and nothing else. That is the side it is meant to err on, so its limit is strict (<code>EMPTY_BELOW</code> in
+<code>finding.ts</code>).</p>
 <h2 id="the-page-readers">The page readers<a class="headerlink" href="#the-page-readers" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>Page → vision encoder → decoder with drafter → regions (rectangle, kind, text)
 </code></pre></div>

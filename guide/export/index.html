@@ -1065,6 +1065,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#words-cut-at-the-end-of-a-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Words cut at the end of a line
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#print" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1113,6 +1124,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         The other formats
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#training-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Training data
       </span>
     </span>
   </a>
@@ -1702,6 +1724,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#words-cut-at-the-end-of-a-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Words cut at the end of a line
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#print" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1750,6 +1783,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         The other formats
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#training-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Training data
       </span>
     </span>
   </a>
@@ -1863,7 +1907,7 @@
 <p><strong>Export</strong> writes the page, the selected pages or the whole volume, with your corrections. You see what the file will hold
 before you save it. Of several pages you see the first.</p>
 <figure>
-<p><a class="glightbox" data-type="image" href="../../images/export.webp"><img alt="The window &quot;Export&quot;: at the left the twelve formats, at the right the page as it will be in Word" height="664" loading="lazy" src="../../images/export.webp" width="936" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../images/export.webp"><img alt="The window &quot;Export&quot;: at the left the thirteen formats, at the right the page as it will be in Word, below the switch &quot;Join words cut at the end of a line&quot;" height="666" loading="lazy" src="../../images/export.webp" width="936" /></a></p>
 <figcaption>
 <p>The formats stand in three groups: to read and write on, for a spreadsheet, and for other programs</p>
 </figcaption>
@@ -1888,6 +1932,19 @@ read keep their text.</p>
 says which pages those are.</p>
 <p>In the desktop app you say where to save it, and the notice afterwards says where it is. <strong>Show in folder</strong> on the notice opens
 that folder with the file marked. A browser puts the file among its downloads, and has a button of its own there that shows it.</p>
+<h2 id="words-cut-at-the-end-of-a-line">Words cut at the end of a line<a class="headerlink" href="#words-cut-at-the-end-of-a-line" title="Permanent link">&para;</a></h2>
+<p>On the page a long word is often cut: one line ends in <code>un-</code> or <code>un¬</code>, and the next begins with <code>der</code>. A search in the
+file does not find <code>under</code> then. Switch on <strong>Join words cut at the end of a line</strong>, above the preview, and
+the file has the word in one piece. In ra-atr the lines stay as they are.</p>
+<ul>
+<li>In <strong>Word</strong>, <strong>plain text</strong> and <strong>Markdown</strong> the whole word stands in the line that it begins in.</li>
+<li><strong>ALTO</strong> and <strong>TEI</strong> keep the lines of the page, and say of the two parts that they are one word. A program that knows
+  the format reads them so.</li>
+</ul>
+<p>The switch is there only if the pages have such words and the format can join them. The other formats have each line as it
+stands on the page. ra-atr takes a hyphen for a cut only where the next line goes on with a small letter, so that
+<code>Karl-</code> and <code>Johan</code> stay two words. Now and then it joins two words that should have stayed apart, so look the text over if
+every letter counts.</p>
 <h2 id="print">Print<a class="headerlink" href="#print" title="Permanent link">&para;</a></h2>
 <p><strong>Print</strong>, at the foot of the window, prints the page that is open: its picture on one sheet, and its text on the next. So
 does <span class="keys"><kbd class="key-control">Ctrl</kbd><span>+</span><kbd class="key-p">P</kbd></span>, without the window. To print several pages at once, save them first, as PDF for the pictures or as Word for
@@ -1916,10 +1973,28 @@ places of single words, because it would state them as facts.</p>
 <ul>
 <li><strong>Plain text</strong> has only the text, line by line. <strong>Markdown</strong> has the headings, lists and tables too.</li>
 <li><strong>ALTO</strong>, <strong>PAGE XML</strong> and <strong>hOCR</strong> hold the text with its places on the picture. ALTO is for libraries and archives,
-  PAGE XML for programs such as Transkribus and eScriptorium, and hOCR is a web page.</li>
-<li><strong>TEI</strong> is for scholarly editions.</li>
+  PAGE XML for programs such as Transkribus and eScriptorium, and hOCR is a web page. A page that you have
+  <a href="../import/">imported</a> as PAGE XML has its baselines in the file again.</li>
+<li><strong>TEI</strong> is for scholarly editions. Each region is what TEI calls it: a title or a heading is <code>head</code>, a marginal note or a
+  footnote is <code>note</code> with its place, and a page number, header or footer is <code>fw</code>. What a region is, you can
+  <a href="../correct/">change</a> in ra-atr first.</li>
 <li><strong>JSON</strong> has all that ra-atr knows about a page, for programs of your own.</li>
 </ul>
+<h2 id="training-data">Training data<a class="headerlink" href="#training-data" title="Permanent link">&para;</a></h2>
+<p>A model that reads handwriting becomes better when it is trained on pages that people have put right. <strong>Training data</strong> is
+a ZIP file for whoever does that: each line as a small picture, and a list of what stands in each. ra-atr only saves the
+file on your computer and sends it to nobody.</p>
+<p>Only lines that you have <a href="../correct/">checked or corrected</a> are in it. If a whole page is right, mark it as checked, and all
+of its lines come along. Left out are:</p>
+<ul>
+<li>lines whose place on the page is not known. A model that reads whole pages does not say where each line stands. One that
+  reads line by line does, and so does a <a href="../import/">transcription</a> from Transkribus.</li>
+<li>the rows of tables.</li>
+</ul>
+<p>For those who train: the file is an
+<a href="https://huggingface.co/docs/datasets/image_dataset#imagefolder">imagefolder</a> with <code>metadata.jsonl</code>, which
+<code>load_dataset("imagefolder", data_files="volume.training.zip")</code> opens as it is. Each line has its <code>text</code> and the <code>page</code> that
+it is from, so that you can keep some pages for the test.</p>
 <h2 id="tags">Tags<a class="headerlink" href="#tags" title="Permanent link">&para;</a></h2>
 <p><a href="../tags/">What you have tagged</a> stands in these formats:</p>
 <ul>
