@@ -133,6 +133,43 @@ describe('a page’s picture', () => {
 		expect(await fetchPageImage('R0001203', 7)).toBeNull();
 	});
 
+	it('is asked for again where it broke off and the browser did not say so', async () => {
+		const jpeg = (...rest: number[]) => new Uint8Array([0xff, 0xd8, 1, 2, ...rest]);
+		const whole = jpeg(3, 4, 0xff, 0xd9, 0);
+		/** One after the other; with their length where the server says that. */
+		const comes = (...all: [body: Uint8Array<ArrayBuffer>, length?: number][]) => {
+			const ask = vi.fn(async () => {
+				const [body, length] = all.shift()!;
+				const headers = { 'content-type': 'image/jpeg' };
+				return new Response(body, {
+					headers: length ? { ...headers, 'content-length': `${length}` } : headers,
+				});
+			});
+			vi.stubGlobal('fetch', ask);
+			return ask;
+		};
+		const size = async () => (await fetchPageImage('R0001203', 7))?.size;
+
+		comes([whole]);
+		expect(await size()).toBe(9);
+		const ask = comes([jpeg(3)], [whole]);
+		expect(await size()).toBe(9);
+		// Not the one that the browser may have kept.
+		expect(ask).toHaveBeenLastCalledWith(
+			pageImageUrl('R0001203', 7),
+			expect.objectContaining({ cache: 'reload' }),
+		);
+		comes([jpeg(3), 9], [whole, 9]);
+		expect(await size()).toBe(9);
+		// It has all that the server has.
+		comes([jpeg(3), 5]);
+		expect(await size()).toBe(5);
+		comes([jpeg(3)], [jpeg(3)]);
+		expect(await size()).toBe(5);
+		comes([jpeg(3)], [jpeg(3, 4)]);
+		expect(await problem()).toBe('pictures: Error: The picture broke off.');
+	});
+
 	it('is still to come where the archive cannot give any now', async () => {
 		for (const status of [429, 500, 503]) {
 			answer('Not now', 'text/html', status);

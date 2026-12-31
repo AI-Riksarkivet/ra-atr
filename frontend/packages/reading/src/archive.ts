@@ -149,8 +149,43 @@ export const pageThumbUrl = (volumeId: string, page: number, height: number): st
 const isPicture = ({ ok, headers }: Response): boolean =>
 	ok && !!headers.get('content-type')?.startsWith('image/');
 
-/** The picture at that address; null when there is none. Rejects when the server is silent, busy, or breaks off. */
+/** What a JPEG ends with is looked for in so many of its last bytes: some programs write a little behind it. */
+const END_OF_JPEG = 2048;
+
+/**
+ * Whether a picture broke off on its way. A browser is to say so itself, but WebKit on Linux takes what has come for all
+ * of it. The server says how long it is; where it does not, a JPEG says itself where it ends.
+ */
+async function isCutOff(picture: Blob, headers: Headers): Promise<boolean> {
+	const length = Number(headers.get('content-length'));
+	// Of one that is packed for the way, that is the length of the pack.
+	if (length > 0 && !headers.has('content-encoding')) return picture.size < length;
+	const [start, end] = await Promise.all(
+		[picture.slice(0, 2), picture.slice(-END_OF_JPEG)].map(
+			async (part) => new Uint8Array(await part.arrayBuffer()),
+		),
+	);
+	if (start?.[0] !== 0xff || start[1] !== 0xd8) return false;
+	return !end?.some((byte, i) => byte === 0xff && end[i + 1] === 0xd9);
+}
+
+/**
+ * The picture at that address; null when there is none. Rejects when the server is silent, busy, or breaks off. One that
+ * comes twice without its end has none, and is taken as it is.
+ */
 export async function fetchPicture(address: string): Promise<Blob | null> {
+	const first = await fetchOnce(address);
+	if (!first?.isCutOff) return first && first.picture;
+	const again = await fetchOnce(address, { cache: 'reload' });
+	if (again?.isCutOff && again.picture.size !== first.picture.size)
+		throw new Error('The picture broke off.');
+	return again && again.picture;
+}
+
+async function fetchOnce(
+	address: string,
+	how: RequestInit = {},
+): Promise<{ picture: Blob; isCutOff: boolean } | null> {
 	const silent = new AbortController();
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const listen = (): void => {
@@ -159,7 +194,7 @@ export async function fetchPicture(address: string): Promise<Blob | null> {
 	};
 	try {
 		listen();
-		const res = await fetch(address, { signal: silent.signal });
+		const res = await fetch(address, { ...how, signal: silent.signal });
 		if (res.status === 429 || res.status >= 500) throw new Error(`HTTP ${res.status}`);
 		if (!isPicture(res)) return null;
 		// Over a slow line it may take minutes, but not without a word.
@@ -169,7 +204,8 @@ export async function fetchPicture(address: string): Promise<Blob | null> {
 			listen();
 			pieces.push(read.value);
 		}
-		return new Blob(pieces, { type: res.headers.get('content-type')! });
+		const picture = new Blob(pieces, { type: res.headers.get('content-type')! });
+		return { picture, isCutOff: await isCutOff(picture, res.headers) };
 	} finally {
 		clearTimeout(timer);
 	}
