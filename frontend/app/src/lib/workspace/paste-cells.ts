@@ -12,16 +12,16 @@ import type { TextView } from './text-view.svelte.ts';
  * told of: they may reach out of view, and make the table larger.
  */
 export function pasteCells(view: TextView, copied: readonly (readonly string[])[]): void {
-	const { area } = view;
+	const { area } = view.cells;
 	const { chosenCell } = view.focus;
 	if (!chosenCell || copied.length === 0) return;
 	const [[only]] = copied;
 	const isOne = copied.flat().length === 1;
-	if (isOne && !area) return void view.writeCell(chosenCell, only);
+	if (isOne && !area) return void view.cells.writeCell(chosenCell, only);
 	if (!canChangeLines(view.page)) return void toast(t('cells.later'));
 	const { rows: high, columns: wide } = area ? sizeOf(area) : { rows: 1, columns: 1 };
 	const texts = isOne ? Array<string[]>(high).fill(Array<string>(wide).fill(only)) : copied;
-	const grown = view.writeCells(texts);
+	const grown = view.cells.writeCells(texts);
 	if (!grown) return;
 	const { rows, columns } = grown;
 	const more = [
@@ -37,8 +37,8 @@ export function pasteCells(view: TextView, copied: readonly (readonly string[])[
 
 /** Take the text out of the chosen cells. */
 export function emptyCells(view: TextView): void {
-	if (!view.area) return view.emptyCell();
+	if (!view.cells.area) return view.cells.emptyCell();
 	if (!canChangeLines(view.page)) return void toast(t('cells.later'));
-	const count = view.emptyCells();
+	const count = view.cells.emptyCells();
 	if (count > 0) tellChange(view.page, amountOf('cells.emptied', count));
 }

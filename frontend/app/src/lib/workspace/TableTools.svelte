@@ -29,7 +29,10 @@
 	} = $props();
 
 	/** The chosen row and column, as they are numbered. */
-	const [row, column] = $derived([(view.spot?.row ?? 0) + 1, (view.spot?.cell ?? 0) + 1]);
+	const [row, column] = $derived([
+		(view.cells.spot?.row ?? 0) + 1,
+		(view.cells.spot?.cell ?? 0) + 1,
+	]);
 
 	let open = $state(false);
 	/** What the menu stands beside; null for its own button. */
@@ -65,17 +68,17 @@
 		cutRow: t('table.row.wasCut', { n: row }),
 		removeRow: t('table.row.removed', { n: row }),
 		removeColumn: t('table.column.removed', { n: column }),
-		removeEmptyColumns: amountOf('table.columns.cleared', view.emptyColumns),
+		removeEmptyColumns: amountOf('table.columns.cleared', view.cells.emptyColumns),
 	});
 
 	function make(change: TableChange): void {
 		const what = removed[change];
-		const to = view.changeTable(change);
+		const to = view.cells.changeTable(change);
 		if (!to) return;
 		if (what) tellChange(view.page, what);
 		onfollow(to);
 	}
-	const checkRow = (): void => onfollow(view.checkRow());
+	const checkRow = (): void => onfollow(view.cells.checkRow());
 </script>
 
 {#snippet item(
@@ -98,7 +101,7 @@
 {/snippet}
 
 {#snippet change(what: TableChange, key?: Key)}
-	{@render item(NAMES[what], () => make(what), { key, isOff: !view.canChangeTable(what) })}
+	{@render item(NAMES[what], () => make(what), { key, isOff: !view.cells.canChangeTable(what) })}
 {/snippet}
 
 <ToolGroup>
@@ -115,7 +118,7 @@
 		about={t('table.move.left.about')}
 		icon={ArrowLeftToLine}
 		key={TABLE_KEYS.moveLeft}
-		isOff={!view.canChangeTable('moveLeft')}
+		isOff={!view.cells.canChangeTable('moveLeft')}
 		onclick={() => make('moveLeft')}
 		data-action="move-left"
 	/>
@@ -124,7 +127,7 @@
 		about={t('table.move.right.about')}
 		icon={ArrowRightFromLine}
 		key={TABLE_KEYS.moveRight}
-		isOff={!view.canChangeTable('moveRight')}
+		isOff={!view.cells.canChangeTable('moveRight')}
 		onclick={() => make('moveRight')}
 		data-action="move-right"
 	/>

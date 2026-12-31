@@ -37,7 +37,7 @@ export function remove(view: TextView, { group: id, line: lineId }: PageTarget):
 /** Remove what is chosen; of a table's row the text of the cell that is. Where the person is then. */
 export function removeChosen(view: TextView): PageTarget | null {
 	const { chosenGroup, chosenLine, chosenCell } = view.focus;
-	if (chosenCell) view.emptyCell();
+	if (chosenCell) view.cells.emptyCell();
 	const group = chosenLine === null ? chosenGroup : view.groupOf(chosenLine)?.id;
 	if (chosenCell || !group || (chosenLine !== null && !canChangeLines(view.page))) return null;
 	const next = remove(view, { group, line: chosenLine });

@@ -204,7 +204,7 @@
 
 	/** One word more to tag, or one less. */
 	function grow(by: 1 | -1): boolean {
-		const next = view.grown(by);
+		const next = view.tags.grown(by);
 		const line = next && list?.querySelector(`[data-line="${next.line}"]`);
 		if (!line) return false;
 		drawOver(line, next.text, next.words);

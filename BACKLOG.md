@@ -22,6 +22,9 @@ As of 31 December 2026.
 
 **Finished lately** (26 to 31 December):
 
+- The text beside a page and the gallery are easier to change (RA-430): tables, tags, the order of regions, and the gallery's
+  counting stand in files of their own. The library stays one file, for all of it shares what is saved. The buttons that are on
+  or off stay as they are, for they are five different things.
 - A person is told when the boxes that a general model gave lie beside the writing (RA-238). They are wrong in another way on
   each page, so the app cannot put them right by itself.
 - Each release publishes its container by itself, for both kinds of processor (RA-434).
@@ -255,10 +258,9 @@ As of 31 December 2026.
 
 Why, and when each is done, stands under [Later](#later).
 
-1. **RA-430:** the largest files of the app are easier to change.
-2. **RA-222**, then **RA-219:** the page readers take less of the graphics card's memory, and run on older cards.
-3. **RA-433:** fewer pages that only look like what was searched for.
-4. **RA-442:** open the desktop app without a warning. Waits for Riksarkivet's certificates.
+1. **RA-219:** the page readers run on graphics cards with little memory.
+2. **RA-433:** fewer pages that only look like what was searched for.
+3. **RA-442:** open the desktop app without a warning. Waits for Riksarkivet's certificates.
 
 The rest of what stands under Later waits for somebody else, or is upkeep that goes on.
 
@@ -346,7 +348,6 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-222 | A page takes no more of the graphics card's memory than it needs | The page reader's cache is laid out for the longest answer, also for a page of three lines | It grows with the text |
 | RA-219 | The page readers run on graphics cards with little memory | They need 2.5 GB of it or more, which older cards do not have | A smaller pack (4 or 8 bits) passes the self-check, and is taken where the usual one does not fit |
 
 ### Upkeep
@@ -356,7 +357,6 @@ None of these has been begun.
 | RA-305 | The updates that wait are in, or are turned down | Two hold back what they bring | Bun 1.5.0 is the first of its kind and waits for one that mends what others find; a step of bun is made in five files at once, as `tool-versions.test.ts` says. TypeScript 7 waits until `svelte-check` finds the page viewer's components with it, and `@lucide/svelte` until a release after 1.97.0, whose files do not lie where it says |
 | RA-311 | The app works with a screen reader, not only by the rules for one | The automatic checks find nothing, but nobody has used it with one | Someone who uses NVDA and someone who uses VoiceOver have opened a page, read it, corrected a line and exported it, and what stopped them is put right |
 | RA-438 | The browser tests never fail by themselves | On 30 December three failed once each in Chromium, while an image was built on the same computer: a button was "not stable" for ten seconds, a format in the export window was "outside of the viewport", and a file of the app could not be fetched. Each passed when it was run again, 74 of 74. Starting and stopping containers beside them does not bring it back | The cause is seen, and is mended in the app or in the tests |
-| RA-430 | The largest files of the app are easier to change | Six of them have 700 to 1,600 lines, `library.svelte.ts` and `text-view.svelte.ts` among them, and the small button that is on or off is written in five places | `text-view.svelte.ts` is split into the tables, the tags and the comparison, `Gallery.svelte` into its toolbar and its keys, and the button is one component. Nothing looks or works otherwise |
 
 ## If somebody asks for it
 
@@ -367,6 +367,7 @@ None of these has been begun.
 | RA-148 | Give corrected pages to whoever trains a page reader | Checked lines are saved for the training of TrOCR already. A page reader learns from whole pages, and most pages are read by one: their lines have no place of their own, so none of them is in that file | A volume's checked pages are saved as pictures with their text and its regions. **Waits for** the form that the training takes: nothing in this repository says it |
 | RA-426 | Suggest tags better in texts of the 1600s | Since 30 December 2026 the model has also learned from handwritten records of Swedish and Finnish archives. In a royal letter of 1613 it now finds Gustaf Adolph and Carl Philips among their titles, but takes “Drotning til Sweriges” for a place. The names that it learned from there were marked by another model, not by people | Pages of the 1600s that people have tagged are found nearly as well as those of the 1800s. It needs such pages for the test |
 | RA-423 | Suggest tags faster | On a graphics card a page takes about two seconds, and it has not been measured on a weak computer | It is measured on one, and is faster with the same suggestions |
+| RA-222 | A page takes no more of the graphics card's memory than it needs | The page reader's cache is laid out for the longest answer, also for a page of three lines. Reckoned from its size that is at most 80 MB for Swemotron-HTR and 185 MB for Nemotron, of 2.5 GB or more, twice as much on a card without 16-bit numbers: too little to help an older card | It grows with the text |
 | RA-229 | A page takes less than a minute on the graphics of a laptop | On an Intel Iris Xe, measured by the model's author, it takes 76 to 101 s, 53 to 75 of them before the first word: the picture's encoder, and most of that its attention | It is measured at less than that. Tried by the author and given up: strips, 8 bits, windows without training, the processor. Not tried: the attention for Intel's graphics that the coming ONNX Runtime has ([#32702](https://github.com/microsoft/onnxruntime/pull/32702)) |
 | RA-239 | Know whether a reader inside the desktop program is worth it | The web views of Linux, and of Macs before macOS 26, have no WebGPU: a page takes minutes there, although the computer may have a graphics card. A runtime in the program itself (ONNX Runtime, or MLX on a Mac) could use the card. It would make the program larger, and be a second way of reading that has to give the same text | One page is read with it on one system, and it is known how long that takes, how much larger the program gets, and whether the text is the same. Then it is decided |
 | RA-227 | Swemotron-HTR and Nemotron write about 15 % faster in the browser | Of the 25 ms of a round, their drafter takes 15. Its graph hands the graphics card 323 pieces of work, at 0.03 ms each | It hands over fewer, with the same text. Counted by hand, 126 of them would go if attention, the turning of positions and the grouped convolutions were one operation each, where ONNX Runtime has them for WebGPU |

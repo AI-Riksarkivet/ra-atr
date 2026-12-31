@@ -363,7 +363,7 @@
 							data-action="find-next"
 						/>
 					{/if}
-					{#if view.area}
+					{#if view.cells.area}
 						<!-- A screen reader hears it below. -->
 						<span class="ml-auto truncate tabular-nums" aria-hidden="true" data-cells-chosen
 							>{view.said}</span

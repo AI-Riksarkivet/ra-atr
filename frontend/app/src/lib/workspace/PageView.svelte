@@ -80,7 +80,7 @@
 	/** A large table has the window, and beside it the page shows nothing but the cell that the person is in. */
 	const marks = $derived.by((): readonly Marks[] => {
 		if (largeTable.isOn) return [];
-		return view.pressed ? ['regions'] : look.marks;
+		return view.ordering.pressed ? ['regions'] : look.marks;
 	});
 	/** A kind of block that is hidden is shown while it is asked for. */
 	const markLook = $derived.by((): MarkLook => {
@@ -269,7 +269,7 @@
 		leave: () => {
 			if (largeTable.isOn) largeTable.close();
 			else if (comparing.isFull) comparing.fill(false);
-			else if (view.pressed) view.endOrder(true);
+			else if (view.ordering.pressed) view.ordering.end(true);
 			else if (look.tool === 'hand') view.clear();
 			else look.tool = 'hand';
 		},
@@ -406,15 +406,15 @@
 				look={markLook}
 				wording={stageWording()}
 				nameOf={blockName}
-				marked={[...reading.pendingOn(page), ...(look.tagsOpen ? view.markedPlaces : [])]}
+				marked={[...reading.pendingOn(page), ...(look.tagsOpen ? view.tags.markedPlaces : [])]}
 				only={marks.length > 0 ? view.only : null}
 				found={largeTable.isOn && view.isCompared ? [] : view.found}
 				looked={look.marks.length > 0 ? reading.lookedOn(page) : []}
 				{tool}
-				picking={tool === 'hand' && view.pressed
-					? { picked: view.pressed, onpick: (group) => view.pressNext(group) }
+				picking={tool === 'hand' && view.ordering.pressed
+					? { picked: view.ordering.pressed, onpick: (group) => view.ordering.press(group) }
 					: null}
-				boxes={view.pressed ? null : boxes}
+				boxes={view.ordering.pressed ? null : boxes}
 				adjust={look.adjust}
 				{status}
 				share={reading.takenIn(page)?.share}
@@ -431,8 +431,8 @@
 				{#if arrangeable}<ScanOffer {page} />{/if}
 				{#if tool === 'region'}
 					<FrameUse />
-				{:else if view.pressed}
-					<OrderBar {view} pressed={view.pressed} />
+				{:else if view.ordering.pressed}
+					<OrderBar {view} pressed={view.ordering.pressed} />
 				{/if}
 			</PageStage>
 		{/key}

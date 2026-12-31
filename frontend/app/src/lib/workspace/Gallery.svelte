@@ -23,7 +23,7 @@
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { Near } from '#lib/ui/near.svelte.ts';
 	import { opensAside } from '#lib/ui/opens.ts';
-	import { holds, isOpen } from '#lib/ui/range-filter/index.ts';
+	import { isOpen } from '#lib/ui/range-filter/index.ts';
 	import { isArrangeable } from './arrangeable.ts';
 	import { CHOSEN } from '#lib/ui/chosen.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
@@ -33,11 +33,10 @@
 	import GalleryLook from './GalleryLook.svelte';
 	import GalleryTags from './GalleryTags.svelte';
 	import { choicesFor, layoutOf, nextTo } from './gallery-layout.ts';
-	import { inOrder, PAGE_ORDERS } from './gallery-sort.ts';
+	import { inOrder } from './gallery-sort.ts';
+	import { GalleryPages } from './gallery-pages.svelte.ts';
 	import { galleryOf, RESULTS } from './gallery-state.svelte.ts';
 	import { look } from './look.svelte.ts';
-	import { NOTE, PageFacts } from './page-facts.svelte.ts';
-	import { TONES } from './PageMark.svelte';
 	import { stepFrom } from './page-steps.ts';
 	import { downloadFirst, readPages, volumeLabel } from './read.ts';
 	import { isWithin, leaveGallery } from './round.ts';
@@ -71,73 +70,12 @@
 	});
 	const searchField = $derived(look.galleryFilter ? fields.column : fields.bar);
 
-	const wanted = $derived(gallery.query.trim());
-	/** They stay when other pages come and go: they come in their hundreds while a folder's scans are cut. */
-	const known = new WeakMap<ImageDocument, PageFacts>();
-	const facts = $derived(volume.pages.map(factsOf));
-	const states = $derived(
-		RESULTS.map((value) => ({
-			value,
-			label: t(`page.status.${value}`),
-			count: facts.filter(({ result }) => result === value).length,
-			tone: TONES[value],
-		})).filter(({ value, count }) => count > 0 || gallery.show.includes(value)),
-	);
-	/** On how many pages there is a block of each kind. */
-	const kinds = $derived.by(() => {
-		const on = new Map<string, number>();
-		for (const each of facts) for (const kind of each.kinds) on.set(kind, (on.get(kind) ?? 0) + 1);
-		return on;
-	});
-	/** By notes in the margin only where there are any. */
-	const orders = $derived(
-		PAGE_ORDERS.filter((by) => by !== 'notes' || gallery.sort.by === by || kinds.has(NOTE)),
-	);
-	/** On how many pages there is a tag of each kind, or one is suggested. */
-	const tags = $derived.by(() => {
-		const on = new Map<string, number>();
-		for (const each of facts)
-			for (const kind of each.tags.keys()) on.set(kind, (on.get(kind) ?? 0) + 1);
-		return on;
-	});
-	/** On how many pages there is a table that is to be checked. */
-	const toCheck = $derived(facts.filter(({ doubtfulTable }) => doubtfulTable).length);
-	/** The pages that are asked for by what their reading has come to, by what is on them, and by the search. */
-	const found = $derived(
-		facts.filter(
-			(each) =>
-				(gallery.show.length === 0 || gallery.show.some((result) => result === each.result)) &&
-				(gallery.kinds.length === 0 || gallery.kinds.some((kind) => each.kinds.has(kind))) &&
-				(gallery.tags.length === 0 || gallery.tags.some((kind) => each.tags.has(kind))) &&
-				(!gallery.toCheck || each.doubtfulTable !== null) &&
-				(!wanted ||
-					String(each.pageNumber) === wanted ||
-					each.isCalled(wanted) ||
-					each.text.has(wanted)),
-		),
-	);
-	/** Each of those that the other ranges let through. */
-	const spread = $derived({
-		certainty: figures(within('certainty'), 'certainty'),
-		unsure: figures(within('unsure'), 'unsure'),
-		length: figures(within('length'), 'length'),
-		regions: figures(within('regions'), 'regions'),
-	});
-	const whole = $derived({
-		certainty: figures(facts, 'certainty'),
-		unsure: figures(facts, 'unsure'),
-		length: figures(facts, 'length'),
-		regions: figures(facts, 'regions'),
-	});
-	/** Why no page says how sure the model was. */
-	const missing = $derived.by(() => {
-		if (facts.some(({ certainty }) => certainty !== null)) return null;
-		return facts.some(({ length }) => length !== null) ? 'notSent' : 'unread';
-	});
+	/** What is on the pages, and those that are asked for. */
+	const about = new GalleryPages(() => volume);
 	/** What says where a tile is goes through it: they glide there. */
 	const glide = new Glide(() => list?.parentElement);
 	/** The tiles, one a scan. */
-	const cells = $derived(glide.to(inOrder(byScan(within()), gallery.sort)));
+	const cells = $derived(glide.to(inOrder(byScan(about.within()), gallery.sort)));
 	const isFiltering = $derived(glide.to(look.galleryFilter));
 	const shown = $derived(cells.flat());
 	const pages = $derived(shown.map(({ page }) => page));
@@ -161,35 +99,13 @@
 		return size ? tip(t('read.loads', { size })) : {};
 	});
 	/** The search has found something in a text, not only a page's number: then all the tiles have room for that. */
-	const finds = $derived(wanted !== '' && shown.some(({ text }) => text.has(wanted)));
+	const finds = $derived(about.wanted !== '' && shown.some(({ text }) => text.has(about.wanted)));
 	/** All that is left of the volume is asked for: the button that did it stops it. */
 	const stops = $derived(unread === 0 && volume.pages.some((page) => reading.isAsked(page)));
 
 	/** A word that was replaced on several pages is taken back here as well, and replaced again. */
 	const back = $derived(edits.togetherIn(volume.id, 'undo'));
 	const forth = $derived(edits.togetherIn(volume.id, 'redo'));
-
-	/**
-	 * Those that the ranges let through, whatever is asked of `but`. Unless a range is set, what it is about is not worked
-	 * out for the whole volume.
-	 */
-	function within(but?: keyof typeof gallery.ranges): PageFacts[] {
-		const set = (['certainty', 'unsure', 'length', 'regions'] as const).filter(
-			(what) => what !== but && !isOpen(gallery.ranges[what]),
-		);
-		return found.filter((each) => set.every((what) => holds(gallery.ranges[what], each[what])));
-	}
-
-	/** What is known of these pages in this respect. */
-	function figures(of: readonly PageFacts[], what: keyof typeof gallery.ranges): number[] {
-		return of.flatMap((each) => each[what] ?? []);
-	}
-
-	function factsOf(page: ImageDocument): PageFacts {
-		const facts = known.get(page) ?? new PageFacts(page);
-		known.set(page, facts);
-		return facts;
-	}
 
 	async function readPicked(pages: readonly ImageDocument[]): Promise<void> {
 		if (await readPages(pages, true)) gallery.letGo();
@@ -260,7 +176,7 @@
 				scans: howMany,
 				named: !!volume.pages[0] && scanName(volume.pages[0], volume) !== undefined,
 				// Also before there is any: the rows are not to move when the first one comes.
-				tagged: gallery.tagsOpen || tags.size > 0,
+				tagged: gallery.tagsOpen || about.tags.size > 0,
 				finds,
 			}),
 		),
@@ -461,13 +377,13 @@
 				<GalleryFilter
 					id={filterId}
 					{gallery}
-					{states}
-					{kinds}
-					{tags}
-					{toCheck}
-					{missing}
-					{spread}
-					{whole}
+					states={about.states}
+					kinds={about.kinds}
+					tags={about.tags}
+					toCheck={about.toCheck}
+					missing={about.missing}
+					spread={about.spread}
+					whole={about.whole}
 				>
 					{#snippet search()}{@render field('column')}{/snippet}
 				</GalleryFilter>
@@ -500,11 +416,11 @@
 					onclick={() => (gallery.tagsOpen = !gallery.tagsOpen)}
 					data-action="tags"><Tag data-icon="inline-start" />{t('tags')}</Button
 				>
-				<SortMenu {orders} bind:sort={gallery.sort} />
+				<SortMenu orders={about.orders} bind:sort={gallery.sort} />
 				{#if newScans.canRead(volume)}<NewScansMenu {volume} />{/if}
-				{#if states.length > 1 && !look.galleryFilter}
+				{#if about.states.length > 1 && !look.galleryFilter}
 					<StateStrip
-						items={states}
+						items={about.states}
 						bind:pressed={
 							() => [...gallery.show],
 							(show) => (gallery.show = RESULTS.filter((r) => show.includes(r)))
@@ -605,7 +521,7 @@
 							<Empty.Header>
 								<Empty.Title>{t('gallery.none')}</Empty.Title>
 							</Empty.Header>
-							{#if wanted}
+							{#if about.wanted}
 								<SimilarWords bind:query={gallery.query} {finds} children={showAll} />
 							{:else}{@render showAll()}{/if}
 						</Empty.Root>
@@ -640,7 +556,7 @@
 											high={near.isHere(cell[0].page.id) ? layout.picture.height : 0}
 											{finds}
 											sortedBy={gallery.sort.by}
-											query={wanted}
+											query={about.wanted}
 											{last}
 											{tabStop}
 											picked={gallery.picked}

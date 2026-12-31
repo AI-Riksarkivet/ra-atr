@@ -18,9 +18,10 @@
 		size="xs"
 		{...tip(t('order.byPlace.how'))}
 		data-action="order-by-place"
-		onclick={() => view.orderByPlace()}>{t('order.byPlace')}</Button
+		onclick={() => view.ordering.byPlace()}>{t('order.byPlace')}</Button
 	>
-	<Button variant="ghost" size="xs" onclick={() => view.endOrder(false)}>{t('cancel')}</Button>
-	<Button size="xs" data-action="order-done" onclick={() => view.endOrder(true)}>{t('done')}</Button
+	<Button variant="ghost" size="xs" onclick={() => view.ordering.end(false)}>{t('cancel')}</Button>
+	<Button size="xs" data-action="order-done" onclick={() => view.ordering.end(true)}
+		>{t('done')}</Button
 	>
 </StageBar>

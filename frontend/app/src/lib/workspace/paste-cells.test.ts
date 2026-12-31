@@ -18,18 +18,15 @@ const [writeCell, writeCells] = [vi.fn(), vi.fn()];
 const own = { emptyCell: vi.fn(), emptyCells: vi.fn() };
 const view = {
 	page,
-	area: null as Area | null,
-	...own,
 	focus: { chosenCell: { line: 2, cell: 1 } },
-	writeCell,
-	writeCells,
+	cells: { area: null as Area | null, ...own, writeCell, writeCells },
 };
 const asView = view as unknown as TextView;
 
 beforeEach(() => {
 	vi.clearAllMocks();
 	state.canChange = true;
-	view.area = null;
+	view.cells.area = null;
 	writeCells.mockReturnValue({ rows: 0, columns: 0 });
 });
 
@@ -66,7 +63,7 @@ it('many cannot be taken while the page is read, and that is said', () => {
 });
 
 it('one text goes into each of the cells that are chosen, where they are several', () => {
-	view.area = { top: 0, bottom: 1, left: 1, right: 2 };
+	view.cells.area = { top: 0, bottom: 1, left: 1, right: 2 };
 	pasteCells(asView, [['ditto']]);
 	expect(writeCells).toHaveBeenCalledWith([
 		['ditto', 'ditto'],
@@ -81,7 +78,7 @@ it('one text goes into each of the cells that are chosen, where they are several
 it('one cell is emptied without a word, and of several it is said how many had a text', () => {
 	emptyCells(asView);
 	expect(own.emptyCell).toHaveBeenCalledTimes(1);
-	view.area = { top: 0, bottom: 1, left: 1, right: 2 };
+	view.cells.area = { top: 0, bottom: 1, left: 1, right: 2 };
 	own.emptyCells.mockReturnValue(3);
 	emptyCells(asView);
 	expect(tellChange).toHaveBeenLastCalledWith(page, '3 cells emptied');

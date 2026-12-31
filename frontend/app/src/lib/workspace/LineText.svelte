@@ -31,9 +31,9 @@
 	} = $props();
 
 	const found = $derived(view.foundIn(line.id));
-	const pieces = $derived(piecesOf(line, found.ranges, [], view.suggestedIn(line.id)));
+	const pieces = $derived(piecesOf(line, found.ranges, [], view.tags.suggestedIn(line.id)));
 	/** The words of the suggestion that is to be answered. */
-	const inHand = $derived(view.inHand?.line === line.id ? view.inHand.tag : undefined);
+	const inHand = $derived(view.tags.inHand?.line === line.id ? view.tags.inHand.tag : undefined);
 	/** By word: the cell it stands in. */
 	const cellOf = $derived(cells === undefined ? [] : cellOfWords(line.text));
 

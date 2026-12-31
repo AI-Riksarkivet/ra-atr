@@ -53,7 +53,7 @@
 	});
 
 	/** All that are chosen, where they are several. */
-	const area = $derived(view.area);
+	const area = $derived(view.cells.area);
 	const [left, right] = $derived([area?.left ?? 0, area?.right ?? -1]);
 
 	/** The cell that is being written in, and the text that it is in: by its end the page may be another one. */
@@ -79,7 +79,7 @@
 
 	function choose({ row, cell }: Spot): void {
 		const line = rows[row].id;
-		view.unpick();
+		view.cells.unpick();
 		onfollow(view.choose({ group: block, line, cell: { line, cell } }));
 	}
 
@@ -101,24 +101,24 @@
 
 	/** Choose all up to that cell too, and have it in view: the chosen one stays the one that is written in. */
 	function chooseTo(to: Spot): void {
-		const from = view.corner;
+		const from = view.cells.corner;
 		if (to.row === from?.row && to.cell === from.cell) return;
-		view.pickTo(to);
+		view.cells.pickTo(to);
 		const cell = elementAt(to);
 		if (cell) comeIntoView(cell);
 		toEdge(from, to);
 	}
 
 	function goTo(way: Way, by?: number): void {
-		const to = stepIn({ rows: rows.length, cells }, view.corner, way, by);
+		const to = stepIn({ rows: rows.length, cells }, view.cells.corner, way, by);
 		if (to) chooseTo(to);
 	}
 
 	/** Whole rows or columns. The chosen cell is one of them already. */
 	const pickRows = (from: number, to: number): void =>
-		view.pick({ row: from, cell: 0 }, { row: to, cell: cells - 1 });
+		view.cells.pick({ row: from, cell: 0 }, { row: to, cell: cells - 1 });
 	const pickColumns = (from: number, to: number): void =>
-		view.pick({ row: 0, cell: from }, { row: rows.length - 1, cell: to });
+		view.cells.pick({ row: 0, cell: from }, { row: rows.length - 1, cell: to });
 
 	/** As many rows as are in view, but for one that one knows again. */
 	const inView = (): number =>
@@ -128,7 +128,7 @@
 
 	function write(isNew: boolean): void {
 		if (!chosen) return;
-		view.unpick();
+		view.cells.unpick();
 		writing = { of: view, line: rows[chosen.row].id, cell: chosen.cell, isNew };
 		// At once: the letter that was typed goes into the field then, also one that takes two keys.
 		flushSync();
@@ -144,7 +144,7 @@
 	function save({ of, line, cell }: Writing, text: string, way: Way | null): void {
 		if (way) stop();
 		else writing = null;
-		of.writeCell({ line, cell }, text, way === null);
+		of.cells.writeCell({ line, cell }, text, way === null);
 		if (way) go(way);
 	}
 
@@ -196,7 +196,7 @@
 		else if (key === 'unpick') {
 			// With one cell alone it is the way back to the page.
 			if (!area) return;
-			view.unpick();
+			view.cells.unpick();
 		} else if (key === 'all') pickColumns(0, cells - 1);
 		else if (key === 'more') goTo(WAYS[e.key]!);
 		else if (key === 'moreFar') {
@@ -206,8 +206,8 @@
 			else goTo(WAYS[e.key]!, inView());
 		} else if (key === 'checkRow') {
 			// Held down it would say of row after row that it is right.
-			if (!e.repeat) onfollow(view.checkRow());
-		} else if (key === 'moveRight' || key === 'moveLeft') onfollow(view.changeTable(key));
+			if (!e.repeat) onfollow(view.cells.checkRow());
+		} else if (key === 'moveRight' || key === 'moveLeft') onfollow(view.cells.changeTable(key));
 		else if (key === 'ends') go(e.key === 'Home' ? 'rowStart' : 'rowEnd');
 		else if (key === 'corners') go(e.key === 'Home' ? 'start' : 'end');
 		else go(WAYS[e.key]!, key === 'screens' ? inView() : 1);
@@ -298,7 +298,7 @@
 		if (ways.length === 0) return;
 		onward = setInterval(() => {
 			for (const way of ways) {
-				const to = stepIn({ rows: rows.length, cells }, view.corner, way);
+				const to = stepIn({ rows: rows.length, cells }, view.cells.corner, way);
 				if (!to) continue;
 				reach({ at: to });
 				// Of a whole row or column that part which is in view.
@@ -347,12 +347,12 @@
 	/** What is chosen stays so where the menu is asked for on it, with that cell for the menu to begin from. */
 	function pressForMenu(target: EventTarget | null): boolean {
 		const place = placeOf(target);
-		const [had, corner] = [area, view.corner];
+		const [had, corner] = [area, view.cells.corner];
 		const isIn = place?.on === 'cells' && had && corner && holds(had, place.at);
 		const is = press(target);
 		dragged = null;
 		if (isIn)
-			view.pick(
+			view.cells.pick(
 				{ row: had.top + had.bottom - corner.row, cell: had.left + had.right - corner.cell },
 				corner,
 			);
@@ -411,7 +411,7 @@
 		return () => {
 			clearInterval(onward);
 			// In the list beside the page a cell is chosen alone.
-			view.unpick();
+			view.cells.unpick();
 		};
 	});
 </script>

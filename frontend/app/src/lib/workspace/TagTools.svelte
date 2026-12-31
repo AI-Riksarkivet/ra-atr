@@ -44,9 +44,9 @@
 	const used = $derived(
 		new Set(view.page.lines.flatMap(({ tags = [] }) => tags.map(({ kind }) => kind))),
 	);
-	const found = $derived(view.suggested.map(({ tag }) => tag.kind));
+	const found = $derived(view.tags.suggested.map(({ tag }) => tag.kind));
 	const kinds = $derived(inTagOrder([...TAG_KINDS, ...ownKinds.all, ...used, ...found]));
-	const words = $derived(view.markedText);
+	const words = $derived(view.tags.markedText);
 
 	/** The first row is for the words. */
 	const isTagging = $derived(words !== '');
@@ -54,8 +54,8 @@
 	let isChoosing = $state(false);
 
 	const asked = $derived(suggestions.of(view.page));
-	const left = $derived(view.suggested.length);
-	const inHand = $derived(view.inHand);
+	const left = $derived(view.tags.suggested.length);
+	const inHand = $derived(view.tags.inHand);
 	const yes = (kind: string): string =>
 		t('tags.suggest.yes', { kind: tagName(kind).toLowerCase() });
 	/** What is suggested on the volume's other pages, and the next of them. */
@@ -106,18 +106,18 @@
 
 	function leaveWords(): void {
 		getSelection()?.removeAllRanges();
-		view.leaveWords();
+		view.tags.leaveWords();
 	}
 
 	const decide = (kind: string | null): void =>
 		void leadingOn(() => {
-			onfollow(view.decide(kind));
+			onfollow(view.tags.decide(kind));
 			if (left === 0) leaveWords();
 		});
 
 	function press(kind: string): void {
 		if (inHand) decide(kind);
-		else if (words) view.tagAs(view.isTagged(kind) ? null : kind);
+		else if (words) view.tags.tagAs(view.tags.isTagged(kind) ? null : kind);
 	}
 
 	/** Before the page hears it, which has a use of its own for `1`. */
@@ -159,9 +159,9 @@
 		>
 			<TagAs
 				{kinds}
-				isTagged={(kind) => view.isTagged(kind)}
+				isTagged={(kind) => view.tags.isTagged(kind)}
 				onpress={press}
-				onown={(kind) => words && view.tagAs(kind)}
+				onown={(kind) => words && view.tags.tagAs(kind)}
 				bind:open={isChoosing}
 			/>
 			<Button
@@ -236,7 +236,7 @@
 				{:else if left > 0}
 					<Button
 						size="sm"
-						onclick={() => leadingOn(() => onfollow(view.toSuggestion(0)))}
+						onclick={() => leadingOn(() => onfollow(view.tags.toSuggestion(0)))}
 						data-action="suggestions-begin">{t('tags.suggest.begin')}</Button
 					>
 				{/if}
@@ -246,7 +246,7 @@
 						size="sm"
 						onclick={() =>
 							leadingOn(() => {
-								view.acceptAll();
+								view.tags.acceptAll();
 								leaveWords();
 							})}
 						data-action="suggestions-all">{t('tags.suggest.all')}</Button

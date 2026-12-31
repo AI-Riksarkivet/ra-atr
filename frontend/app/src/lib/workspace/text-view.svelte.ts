@@ -4,7 +4,6 @@
  */
 import {
 	areSeen,
-	boundsOf,
 	cellOfWords,
 	certaintyOf,
 	certaintyOver,
@@ -12,12 +11,9 @@ import {
 	PageText,
 	partsOfFind,
 	placeOfLine,
-	readingOrder,
-	wordsTouched,
 	wordsWithin,
 	type Find,
 	type Range,
-	type Tag,
 } from '@ra-atr/document';
 import {
 	foundOn,
@@ -37,9 +33,8 @@ import { reading } from '#lib/engine/reading.svelte.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { canBeJoined, edits, type Changed } from '#lib/library/edits.svelte.ts';
 import { library } from '#lib/library/library.svelte.ts';
-import { cellsIn, hasText, rowIn, type Row } from '#lib/library/table-rows.ts';
+import { cellsIn } from '#lib/library/table-rows.ts';
 import { isHere, type AnyText } from '#lib/library/versions.ts';
-import { suggestions, type Suggested } from '#lib/tagger/suggestions.svelte.ts';
 import { textName } from '#lib/text-names.ts';
 import type { ImageDocument, Line, LineGroup, Rect } from '#lib/types.ts';
 import { InView } from '#lib/ui/in-view.svelte.ts';
@@ -47,22 +42,13 @@ import { ComparedPage, type Pair } from './compared-page.svelte.ts';
 import { comparing, contentOfText } from './comparing.svelte.ts';
 import { largeTable } from './large-table.svelte.ts';
 import { look } from './look.svelte.ts';
-import {
-	cellText,
-	cellTexts,
-	fitOf,
-	fitsOn,
-	lineText,
-	rowText,
-	tableOf,
-	type Fit,
-	type Table,
-} from './pieces.ts';
+import { fitsOn, lineText, tableOf, type Fit, type Table } from './pieces.ts';
+import { RegionOrder } from './region-order.svelte.ts';
 import { canChangeLines } from './remove.ts';
-import { emptyColumns, withChange, withWritten, type TableChange } from './table-changes.ts';
 import { sorted } from './sort.ts';
-import { areaOf, holds, sizeOf, type Area } from './table-area.ts';
-import type { Spot } from './table-steps.ts';
+import { sizeOf } from './table-area.ts';
+import { TextCells } from './text-cells.svelte.ts';
+import { TextTags } from './text-tags.svelte.ts';
 import {
 	ALL_TEXT,
 	asksForLines,
@@ -305,6 +291,10 @@ export class TextView {
 	readonly fits: ReadonlyMap<string, Fit> = $derived.by(() =>
 		this.isWritten ? new Map() : fitsOn(this.page),
 	);
+
+	lineOf(id: number): Line | undefined {
+		return this.#lines.get(id);
+	}
 
 	textOf(line: number): string {
 		return this.#lines.get(line)?.text ?? '';
@@ -550,7 +540,7 @@ export class TextView {
 		const { after, line } = own;
 		const text = this.tables.has(after.group) ? line.text : lineText(line.text);
 		const added = edits.addLine(this.page, after, { ...line, text, takenFrom });
-		if (added && this.#extra === pair.id) this.#chooseWhere(added);
+		if (added && this.#extra === pair.id) this.chooseWhere(added);
 	}
 
 	/** Where on the page what is chosen is to be brought into view. */
@@ -613,17 +603,17 @@ export class TextView {
 	}
 
 	/** The table that the chosen line is a row of. */
-	get #table(): Table | undefined {
+	get tableInHand(): Table | undefined {
 		return this.tables.get(this.groupOf(this.focus.chosenLine)?.id ?? '');
 	}
 
 	/** Go along the chosen line: in a table from cell to cell, else from word to word. */
 	stepAlong(by: 1 | -1): PageTarget | null {
-		const table = this.#table;
+		const table = this.tableInHand;
 		if (!table) return this.stepWord(by);
 		const { chosenLine, chosenCell } = this.focus;
 		const cell = (chosenCell?.cell ?? -1) + by;
-		return cell < table.cells ? this.#chooseIn(chosenLine!, cell < 0 ? {} : { cell }) : null;
+		return cell < table.cells ? this.chooseIn(chosenLine!, cell < 0 ? {} : { cell }) : null;
 	}
 
 	/** Choose the next word of the chosen line, or the one before; before the first is the line itself. */
@@ -635,124 +625,11 @@ export class TextView {
 		const before = cellOfWords(line.text).filter((cell) => cell < (chosenCell?.cell ?? 0)).length;
 		let word = chosenWord ? chosenWord.word + by : by > 0 ? before : before - 1;
 		while (line.words[word]?.bbox.w === 0) word += by;
-		return word < line.words.length ? this.#chooseIn(line.id, word < 0 ? {} : { word }) : null;
+		return word < line.words.length ? this.chooseIn(line.id, word < 0 ? {} : { word }) : null;
 	}
 
-	/**
-	 * The words that are marked for a tag: those that were drawn over, else the chosen word with all that is tagged with it,
-	 * else what stands in the chosen cell. By their places in each line.
-	 */
-	readonly marked: readonly { line: Line; words: Range }[] = $derived.by(() => {
-		const { chosenWord, chosenCell } = this.focus;
-		const on = (id: number, words: Range | null) => {
-			const line = this.#lines.get(id);
-			return line && words ? [{ line, words }] : [];
-		};
-		if (this.drawn.length > 0)
-			return this.drawn.flatMap(({ line, range }) =>
-				on(line, wordsTouched(this.textOf(line), range)),
-			);
-		if (chosenWord) {
-			const { line, word } = chosenWord;
-			const tag =
-				this.#lines.get(line)?.tags?.find(({ from, to }) => from <= word && word < to) ??
-				this.inHand?.tag;
-			return on(line, tag ? [tag.from, tag.to] : [word, word + 1]);
-		}
-		if (!chosenCell) return [];
-		const cells = cellOfWords(this.textOf(chosenCell.line));
-		const from = cells.indexOf(chosenCell.cell);
-		return on(chosenCell.line, from < 0 ? null : [from, cells.lastIndexOf(chosenCell.cell) + 1]);
-	});
-
-	/** Round them on the page, where they are more than the one word that is chosen: a frame in each line. */
-	readonly markedPlaces: readonly Rect[] = $derived.by(() =>
-		this.marked.flatMap(({ line, words: [from, to] }) => {
-			const places = to - from > 1 && line.placed ? (line.words ?? []).slice(from, to) : [];
-			return boundsOf(places.map(({ bbox }) => bbox).filter(({ w }) => w > 0)) ?? [];
-		}),
-	);
-
-	/** What they say; '' for none. */
-	readonly markedText: string = $derived.by(() =>
-		this.marked
-			.map(({ line: { text }, words }) => (text.match(/\S+/g) ?? []).slice(...words).join(' '))
-			.join(' '),
-	);
-
-	/** The words of the chosen line that are marked once there is one more of them, or one less; null where that cannot be. */
-	grown(by: 1 | -1): { line: number; text: string; words: Range } | null {
-		const [first, ...more] = this.marked;
-		if (!first || more.length > 0 || this.#table) return null;
-		const { line, words } = first;
-		const to = words[1] + by;
-		const isThere = to > words[0] && to <= (line.text.match(/\S+/g) ?? []).length;
-		return isThere ? { line: line.id, text: line.text, words: [words[0], to] } : null;
-	}
-
-	/** Whether all of them are of that kind. */
-	isTagged = (kind: string): boolean =>
-		this.marked.length > 0 &&
-		this.marked.every(({ line: { tags = [] }, words: [from, to] }) =>
-			tags.some((tag) => tag.kind === kind && tag.from <= from && tag.to >= to),
-		);
-
-	/** Say what they name; null: nothing any more. */
-	tagAs(kind: string | null): void {
-		if (!canChangeLines(this.page)) return;
-		for (const { line, words } of this.marked) edits.tag(this.page, line, words, kind);
-	}
-
-	/** What a model takes for names on this page, where nobody has said yet whether they are: in the order of the text. */
-	readonly suggested: readonly Suggested[] = $derived.by(() => suggestions.on(this.page));
-	readonly #suggested: ReadonlyMap<number, readonly Tag[]> = $derived(
-		new Map(
-			[...Map.groupBy(this.suggested, ({ line }) => line)].map(([line, all]) => [
-				line,
-				all.map(({ tag }) => tag),
-			]),
-		),
-	);
-	suggestedIn = (line: number): readonly Tag[] | undefined => this.#suggested.get(line);
-
-	/** The suggestion that the chosen word is of. */
-	readonly inHand: Suggested | undefined = $derived.by(() => {
-		const { chosenWord } = this.focus;
-		return this.suggested.find(
-			({ line, tag }) =>
-				line === chosenWord?.line && tag.from <= chosenWord.word && chosenWord.word < tag.to,
-		);
-	});
-
-	/** Choose the suggestion at that place among them; after the last comes the first. */
-	toSuggestion(at: number): PageTarget | null {
-		const next = this.suggested[at] ?? this.suggested[0];
-		if (!next) return null;
-		this.drawn = [];
-		return this.#chooseIn(next.line, { word: next.tag.from });
-	}
-
-	/** Say what the suggestion in hand is, or with null that it is nothing, and have the next one. */
-	decide(kind: string | null): PageTarget | null {
-		const { inHand } = this;
-		if (!inHand) return null;
-		const at = this.suggested.indexOf(inHand);
-		if (kind === null) suggestions.drop(this.page, inHand);
-		else this.tagAs(kind);
-		return this.toSuggestion(at);
-	}
-
-	/** Take all that is left as it is suggested. */
-	acceptAll(): void {
-		if (canChangeLines(this.page)) edits.tagAll(this.page, this.suggested);
-	}
-
-	/** No words are marked for a tag any more; the line is still chosen. */
-	leaveWords(): void {
-		this.drawn = [];
-		const { chosenLine } = this.focus;
-		if (chosenLine !== null) this.#chooseIn(chosenLine, {});
-	}
+	/** The words that are marked for a tag, their tags, and what a model suggests. */
+	readonly tags = new TextTags(this);
 
 	/** The block that a line is in. */
 	groupOf(line: number | null): LineGroup | undefined {
@@ -762,7 +639,7 @@ export class TextView {
 	}
 
 	/** Choose a cell or a word of a line, or the line itself. */
-	#chooseIn(line: number, { cell, word }: { cell?: number; word?: number }): PageTarget | null {
+	chooseIn(line: number, { cell, word }: { cell?: number; word?: number }): PageTarget | null {
 		const group = this.groupOf(line);
 		if (!group) return null;
 		return this.choose({
@@ -797,7 +674,7 @@ export class TextView {
 	/** Say of what kind a region is, and choose it; null where that is nothing new. */
 	setKind(group: LineGroup, blockClass: string): PageTarget | null {
 		const isNew = this.canArrange && edits.setKind(this.page, group, blockClass);
-		return isNew ? this.#chooseWhere({ group: group.id, line: null }) : null;
+		return isNew ? this.chooseWhere({ group: group.id, line: null }) : null;
 	}
 
 	/** Whether a region can become one with the region before it. */
@@ -810,63 +687,11 @@ export class TextView {
 	/** Make it one with the region before it, and choose that; null where it cannot be. */
 	joinRegion(group: LineGroup): PageTarget | null {
 		const where = this.canJoinRegion(group) ? edits.joinRegion(this.page, group) : null;
-		return where && this.#chooseWhere(where);
+		return where && this.chooseWhere(where);
 	}
 
-	/** While the regions are put in order: those that were pressed by now, one after the other. Null: they are not. */
-	#pressed = $state.raw<readonly string[] | null>(null);
-	/** How they stood before, and the order of those that are not pressed yet. */
-	#before: readonly string[] = [];
-	#order: readonly string[] = [];
-	/** The page as that has left it: any other change ends it. */
-	#ordered = $state.raw<object | null>(null);
-	#isOrdered = false;
-
-	get pressed(): readonly string[] | null {
-		return this.canArrange && edits.stateOf(this.page) === this.#ordered ? this.#pressed : null;
-	}
-
-	/** Have the regions put in order: they are pressed as they are to be read. */
-	startOrder(): void {
-		this.clear();
-		this.#before = this.page.groups.map(({ id }) => id);
-		this.#order = this.#before;
-		this.#ordered = edits.stateOf(this.page);
-		this.#isOrdered = false;
-		this.#pressed = [];
-	}
-
-	/** This one is the next; or none of those with a place, where it was one. */
-	pressNext(group: string): void {
-		const { pressed } = this;
-		if (!pressed) return;
-		const isOne = pressed.includes(group);
-		this.#setOrder(isOne ? pressed.filter((id) => id !== group) : [...pressed, group]);
-	}
-
-	/** Column by column, each from its top. Those whose place nobody knows come last. */
-	orderByPlace(): void {
-		const { groups } = this.page;
-		const placed = groups.flatMap(({ id, rect }) => (rect ? { id, rect } : []));
-		this.#order = readingOrder(placed.map(({ rect }) => rect)).map((i) => placed[i]!.id);
-		this.#setOrder([]);
-	}
-
-	#setOrder(pressed: readonly string[]): void {
-		const others = this.#order.filter((id) => !pressed.includes(id));
-		const last = this.#isOrdered ? edits.last(this.page) : undefined;
-		edits.order(this.page, [...pressed, ...others], last);
-		this.#ordered = edits.stateOf(this.page);
-		this.#isOrdered = true;
-		this.#pressed = pressed;
-	}
-
-	/** `isKept`: they stay so. Else they are as before. */
-	endOrder(isKept: boolean): void {
-		const isAsBefore = this.page.groups.every(({ id }, i) => id === this.#before[i]);
-		if ((!isKept || isAsBefore) && this.#isOrdered && this.pressed) edits.undo(this.page);
-		this.#pressed = null;
-	}
+	/** The regions while a person puts them in order. */
+	readonly ordering = new RegionOrder(this);
 
 	/** Have the chosen region one place earlier in the text, or later; a line so within its region, if it has others. */
 	moveChosen(by: 1 | -1): PageTarget | null {
@@ -877,7 +702,7 @@ export class TextView {
 		const line = group.lineIds.length > 1 ? this.#lines.get(chosenLine ?? -1) : undefined;
 		if (line ? !edits.moveLine(page, line, by) : !edits.move(page, group, by)) return null;
 		const where = { group: group.id, line: chosenLine, cell: chosenCell?.cell };
-		const target = this.#chooseWhere(where);
+		const target = this.chooseWhere(where);
 		this.#movedTo = line
 			? t('line.moved', { n: this.places.get(line.id)! })
 			: t('block.moved', {
@@ -895,8 +720,8 @@ export class TextView {
 	readonly said: string = $derived.by(() => {
 		if (this.editing !== null) return '';
 		if (this.#movedTo) return this.#movedTo;
-		if (this.area) {
-			const { rows, columns } = sizeOf(this.area);
+		if (this.cells.area) {
+			const { rows, columns } = sizeOf(this.cells.area);
 			return t('cells.chosen', {
 				n: rows * columns,
 				rows: amountOf('table.rows', rows),
@@ -914,7 +739,7 @@ export class TextView {
 		const sure = own.flatMap(({ certainty }) => certainty ?? []);
 		const text = chosenWord ? own[0]?.text : line.text.split('\t')[chosenCell!.cell]?.trim();
 		return [
-			chosenCell && t('cell.is', { n: chosenCell.cell + 1, total: this.#table?.cells ?? 1 }),
+			chosenCell && t('cell.is', { n: chosenCell.cell + 1, total: this.tableInHand?.cells ?? 1 }),
 			text || t('cell.empty'),
 			sure.length > 0 && t('word.sure', { n: Math.round(100 * sureOfLine(sure)) }),
 		]
@@ -953,13 +778,13 @@ export class TextView {
 		const where = edits[by](this.page);
 		const now = this.#lines.get(where?.line ?? -1);
 		if (!where || where.cell !== undefined || !now || !this.tables.has(where.group))
-			return where && this.#chooseWhere(where);
+			return where && this.chooseWhere(where);
 		const had = before.get(now.id) ?? [];
 		const cell = saidInCells(now).findIndex((said, i) => said !== had[i]);
 		// None of them, where the whole row was found right: the person stays in the column that they were in.
 		return cell < 0
 			? this.#show(this.goTo({ group: where.group, line: now.id }))
-			: this.#chooseWhere({ ...where, cell });
+			: this.chooseWhere({ ...where, cell });
 	}
 
 	/** Have it shown, though it was chosen before. */
@@ -969,7 +794,7 @@ export class TextView {
 	}
 
 	/** Choose what was changed. */
-	#chooseWhere({ group, line, cell }: Changed): PageTarget {
+	chooseWhere({ group, line, cell }: Changed): PageTarget {
 		return this.#show(
 			this.choose({
 				group,
@@ -979,99 +804,8 @@ export class TextView {
 		);
 	}
 
-	/** The table that a cell is chosen in, and what a change of it begins with: the cells of its rows. */
-	readonly #built: string | undefined = $derived.by(
-		() => this.groupOf(this.focus.chosenCell?.line ?? null)?.id,
-	);
-	readonly #rows: readonly Row[] = $derived(
-		this.tables.has(this.#built ?? '') ? this.rowsOf(this.#built!).map(rowIn) : [],
-	);
-	/** How many cells a row of it has, as a rule. */
-	readonly #usual: number = $derived(fitOf(this.rowsOf(this.#built ?? '')).usual);
-	/** Where the chosen cell is in it. */
-	readonly spot: Spot | null = $derived.by(() => {
-		const { chosenCell } = this.focus;
-		const row = this.#rows.findIndex(({ line }) => line === chosenCell?.line);
-		return row < 0 ? null : { row, cell: chosenCell!.cell };
-	});
-
-	/** The corners of the cells that are chosen together, for as long as the person is `at` one of them. */
-	#several = $state.raw<{ at: CellRef; from: CellRef; to: CellRef } | null>(null);
-	readonly #corners: { from: Spot; to: Spot } | null = $derived.by(() => {
-		const { at, from, to } = this.#several ?? {};
-		const here = this.focus.chosenCell;
-		if (!at || !from || !to || at.line !== here?.line || at.cell !== here.cell) return null;
-		const last = (this.tables.get(this.#built ?? '')?.cells ?? 1) - 1;
-		const [a, b] = [from, to].map(({ line, cell }) => ({
-			row: this.#rows.findIndex((row) => row.line === line),
-			cell: Math.min(cell, last),
-		}));
-		return a!.row < 0 || b!.row < 0 ? null : { from: a!, to: b! };
-	});
-	/** The chosen cells of the table where they are several; null for one alone. The chosen cell is one of them. */
-	readonly area: Area | null = $derived(
-		this.#corners && areaOf(this.#corners.from, this.#corners.to),
-	);
-	/** The corner that moves while more of them are chosen. */
-	readonly corner: Spot | null = $derived(this.#corners?.to ?? this.spot);
-
-	/** Choose all cells between these two, one of which the person is at. */
-	pick(from: Spot, to: Spot): void {
-		const { chosenCell: at } = this.focus;
-		const refOf = ({ row, cell }: Spot) => ({ line: this.#rows[row]!.line!, cell });
-		const isOne = from.row === to.row && from.cell === to.cell;
-		this.#several = at && !isOne ? { at, from: refOf(from), to: refOf(to) } : null;
-	}
-
-	/** Choose all up to that one: from where the others began, or else from the chosen cell. */
-	pickTo(to: Spot): void {
-		const [from, { spot }] = [this.#corners?.from, this];
-		if (spot) this.pick(from && holds(areaOf(from, to), spot) ? from : spot, to);
-	}
-
-	/** Have the chosen cell chosen alone. */
-	unpick(): void {
-		this.#several = null;
-	}
-
-	/** How many columns of the table have no text at all, and can be removed. */
-	readonly emptyColumns: number = $derived.by(() => emptyColumns(this.#rows).length);
-
-	#withChange = (rows: readonly Row[], change: TableChange) =>
-		this.spot && withChange(rows, this.spot, change, this.#usual);
-
-	/** Whether the table can be changed so at the chosen cell. */
-	canChangeTable(change: TableChange): boolean {
-		return canChangeLines(this.page) && this.#withChange(this.#rows, change) !== null;
-	}
-
-	/** Change how the table is built, from the chosen cell on, and choose the cell that the person is in then. */
-	changeTable(change: TableChange): PageTarget | null {
-		const { chosenCell } = this.focus;
-		if (!chosenCell || !this.canChangeTable(change)) return null;
-		const where = edits.changeTable(this.page, this.#built!, chosenCell, (rows) =>
-			this.#withChange(rows, change),
-		);
-		this.unpick();
-		return where && this.#chooseWhere(where);
-	}
-
-	/**
-	 * Take the row of the chosen cell as right, and go on to the table's next one in doubt: one that the model was unsure
-	 * of, or with another number of cells than the others. From the last it is round to the first.
-	 */
-	checkRow(): PageTarget | null {
-		const [here, group] = [this.focus.chosenCell?.line, this.#built];
-		if (here === undefined || group === undefined || !this.tables.has(group)) return null;
-		this.keep(here, this.textOf(here));
-		const rows = this.rowsOf(group).map(({ id }) => id);
-		const at = rows.indexOf(here);
-		const odd = this.fits.get(group)?.odd;
-		const next = [...rows.slice(at + 1), ...rows.slice(0, at)].find(
-			(line) => odd?.has(line) || this.#isUnsure({ line }),
-		);
-		return this.goTo({ group, line: next ?? here });
-	}
+	/** The cells of the table that the chosen one is in. */
+	readonly cells = new TextCells(this);
 
 	/**
 	 * Where the page is to be compared and has no other text, nothing is shown of the one that it has. Once a line is asked
@@ -1122,11 +856,11 @@ export class TextView {
 	}
 
 	/** Whether the model was unsure of the line, and nobody has seen to it since. */
-	#isUnsure = ({ line }: { line: number }): boolean => stateOf(this.#lines.get(line)!) === 'unsure';
+	isUnsure = ({ line }: { line: number }): boolean => stateOf(this.#lines.get(line)!) === 'unsure';
 
 	/** One of the lines that are shown is in doubt still. */
 	get isInDoubt(): boolean {
-		return this.order.some(this.#isUnsure);
+		return this.order.some(this.isUnsure);
 	}
 
 	/**
@@ -1139,9 +873,9 @@ export class TextView {
 		const at = this.order.findIndex(({ line }) => line === this.focus.chosenLine);
 		const here = this.order[at];
 		const next = [...this.order.slice(at + 1), ...this.order.slice(0, Math.max(at, 0))].find(
-			this.#isUnsure,
+			this.isUnsure,
 		);
-		if (here && this.#isUnsure(here)) this.keep(here.line, this.#lines.get(here.line)!.text);
+		if (here && this.isUnsure(here)) this.keep(here.line, this.#lines.get(here.line)!.text);
 		else if (!next) return null;
 		return this.choose(next ?? here);
 	}
@@ -1238,78 +972,10 @@ export class TextView {
 	}
 
 	/**
-	 * Take what was written in a cell of a table, and say whether that is new. The same text says that the cell is right,
-	 * unless the person `left` it. Of the row's other cells it says nothing.
-	 */
-	writeCell({ line: id, cell }: CellRef, written: string, left = false): boolean {
-		const { line, cells } = this.#writable(id) ?? {};
-		if (!line || !cells || cell >= cells) return false;
-		const texts = cellTexts(line.text, cells);
-		if (cellText(written) === cellText(texts[cell]))
-			return !left && edits.checkCell(this.page, line, cell);
-		return this.keep(id, rowText(texts.with(cell, written), line.text.split('\t').length));
-	}
-
-	/**
-	 * Take what was copied from many cells into the chosen one and those after and below it, row by row and as one change;
-	 * where several are chosen, from the first of these on. Says by how many rows and columns the table had to grow for it;
-	 * null where nothing of it was new.
-	 */
-	writeCells(texts: readonly (readonly string[])[]): { rows: number; columns: number } | null {
-		const { area, spot } = this;
-		const from = area ? { row: area.top, cell: area.left } : spot;
-		const size = () => [this.#rows.length, this.tables.get(this.#built ?? '')?.cells ?? 0] as const;
-		const [rows, columns] = size();
-		if (!from || !this.#writeFrom(from, texts, from)) return null;
-		const [rowsNow, columnsNow] = size();
-		const wide = Math.max(1, ...texts.map(({ length }) => length));
-		this.pick(from, {
-			row: Math.min(from.row + texts.length, rowsNow) - 1,
-			cell: Math.min(from.cell + wide, columnsNow) - 1,
-		});
-		return { rows: rowsNow - rows, columns: columnsNow - columns };
-	}
-
-	/** Take the text out of all chosen cells, as one change. Says how many of them had one. */
-	emptyCells(): number {
-		const { area, spot } = this;
-		if (!area || !spot) return 0;
-		const { top, bottom, left, right } = area;
-		const { rows, columns } = sizeOf(area);
-		const count = this.#rows
-			.slice(top, bottom + 1)
-			.flatMap(({ cells }) => cells.slice(left, right + 1))
-			.filter(hasText).length;
-		const none = Array<string[]>(rows).fill(Array<string>(columns).fill(''));
-		return count > 0 && this.#writeFrom({ row: top, cell: left }, none, spot) ? count : 0;
-	}
-
-	/** Write these into the table from that cell on, with the person at `at` then. Says whether any of it was new. */
-	#writeFrom(from: Spot, texts: readonly (readonly string[])[], at: Spot): boolean {
-		const { chosenCell } = this.focus;
-		const group = this.#built;
-		if (!chosenCell || !group || !canChangeLines(this.page)) return false;
-		const usual = this.#usual;
-		const where = edits.changeTable(this.page, group, chosenCell, (rows) => {
-			const written = withWritten(rows, from, texts, usual);
-			return written && { ...written, at };
-		});
-		if (where) this.#chooseWhere(where);
-		return where !== null;
-	}
-
-	/** Take the text out of the chosen cell. */
-	emptyCell(): void {
-		const { chosenCell: cell } = this.focus;
-		if (!cell || !this.writeCell(cell, '')) return;
-		this.focus.choose({ group: this.groupOf(cell.line)!.id, line: cell.line, cell });
-	}
-
-	/**
 	 * The line that something was written for, and of a table's row how many cells it has. A reading that begins takes the
 	 * lines off the page while somebody may be writing in one: it is one of the former text's then.
 	 */
-	#writable(id: number): { line: Line; cells?: number } | null {
+	writable(id: number): { line: Line; cells?: number } | null {
 		const here = this.#lines.get(id);
 		if (here) return { line: here, cells: this.tables.get(this.groupOf(id)?.id ?? '')?.cells };
 		const former = library.formerOf(this.page);
@@ -1325,7 +991,7 @@ export class TextView {
 	 * text that is the same.
 	 */
 	keep(id: number, text: string, left = false): boolean {
-		const line = this.#writable(id)?.line;
+		const line = this.writable(id)?.line;
 		if (!line || (left && text === line.text && !edits.isBegun(this.page, id))) return false;
 		if (edits.isBegun(this.page, id) && text.trim() === '') {
 			this.#letGo();
@@ -1337,7 +1003,7 @@ export class TextView {
 
 	/** `takenFrom`: the name of the page's other text that it is from. */
 	#write(line: Line, text: string, takenFrom?: string): void {
-		const isRow = !!this.#writable(line.id)?.cells;
+		const isRow = !!this.writable(line.id)?.cells;
 		edits.write(this.page, line, isRow ? text : lineText(text), takenFrom);
 		this.#edited = { line: line.id, by: this.#asking };
 	}

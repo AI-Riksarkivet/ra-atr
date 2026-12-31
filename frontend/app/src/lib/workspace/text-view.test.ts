@@ -436,42 +436,45 @@ describe('the regions put in order', () => {
 
 	it('come as they are pressed, and one that is pressed again goes back among the others', () => {
 		const before = order();
-		view.startOrder();
-		view.pressNext(before[2]!);
-		view.pressNext(before[1]!);
+		view.ordering.start();
+		view.ordering.press(before[2]!);
+		view.ordering.press(before[1]!);
 		expect(order()).toEqual([before[2], before[1], before[0]]);
-		view.pressNext(before[2]!);
-		expect([view.pressed, order()]).toEqual([[before[1]], [before[1], before[0], before[2]]]);
-		view.endOrder(false);
-		expect([view.pressed, order(), edits.canUndo(page)]).toEqual([null, before, false]);
+		view.ordering.press(before[2]!);
+		expect([view.ordering.pressed, order()]).toEqual([
+			[before[1]],
+			[before[1], before[0], before[2]],
+		]);
+		view.ordering.end(false);
+		expect([view.ordering.pressed, order(), edits.canUndo(page)]).toEqual([null, before, false]);
 	});
 
 	it('are left alone once something else was done', () => {
 		const before = order();
-		view.startOrder();
-		view.pressNext(before[2]!);
+		view.ordering.start();
+		view.ordering.press(before[2]!);
 		edits.undo(page);
-		expect(view.pressed).toBeNull();
+		expect(view.ordering.pressed).toBeNull();
 		edits.move(page, page.groups[0]!, 1);
-		view.endOrder(false);
+		view.ordering.end(false);
 		expect(order()).toEqual([before[1], before[0], before[2]]);
 	});
 
 	it('do not go on once that was taken back again', () => {
-		view.startOrder();
-		view.pressNext(order()[2]!);
+		view.ordering.start();
+		view.ordering.press(order()[2]!);
 		edits.write(page, page.lines[0]!, 'something else');
 		edits.undo(page);
-		expect(view.pressed).toBeNull();
+		expect(view.ordering.pressed).toBeNull();
 	});
 
 	it('are no change where they end as they were', () => {
 		const [, , last] = order();
-		view.startOrder();
-		view.pressNext(last!);
-		view.pressNext(last!);
-		view.endOrder(true);
-		expect([edits.canUndo(page), view.pressed]).toEqual([false, null]);
+		view.ordering.start();
+		view.ordering.press(last!);
+		view.ordering.press(last!);
+		view.ordering.end(true);
+		expect([edits.canUndo(page), view.ordering.pressed]).toEqual([false, null]);
 	});
 });
 
@@ -587,15 +590,15 @@ describe('a table', () => {
 	it('has the text taken out of the cell that is chosen, which stays chosen', () => {
 		// A word of it that is chosen is not there any more.
 		view.choose({ group: 'text', line: 2, cell: at(2, 1), word: { line: 2, word: 2 } });
-		view.emptyCell();
+		view.cells.emptyCell();
 		expect(chosen()).toEqual([2, 1, undefined]);
 		expect(page.lines[1]).toMatchObject({ text: 'Anders Persson\t\tdaler', edited: true });
 		view.choose({ group: 'text', line: 2, cell: at(2, 2) });
-		view.emptyCell();
+		view.cells.emptyCell();
 		// As many cells as the row had before.
 		expect(page.lines[1].text).toBe('Anders Persson\t\t');
 		expect(chosen()).toEqual([2, 2, undefined]);
-		view.emptyCell();
+		view.cells.emptyCell();
 		view.goBack('undo');
 		view.goBack('undo');
 		expect(page.lines[1].text).toBe('Anders Persson\t12\tdaler');
@@ -622,36 +625,36 @@ describe('a table', () => {
 	});
 
 	it('is written in cell by cell, and says nothing of a cell that was left as it is', () => {
-		expect(view.writeCell(at(2, 1), ' 13\t½ \n')).toBe(true);
+		expect(view.cells.writeCell(at(2, 1), ' 13\t½ \n')).toBe(true);
 		expect(page.lines[1]).toMatchObject({ text: 'Anders Persson\t13 ½\tdaler', edited: true });
 		// A cell is right where a person says so, and not where they only leave it.
 		sureOf(page.lines[2], 0.5, 0);
-		expect(view.writeCell(at(3, 0), 'Lars', true)).toBe(false);
+		expect(view.cells.writeCell(at(3, 0), 'Lars', true)).toBe(false);
 		expect(page.lines[2].words![0].certainty).toBe(0.5);
-		expect(view.writeCell(at(3, 0), 'Lars')).toBe(true);
+		expect(view.cells.writeCell(at(3, 0), 'Lars')).toBe(true);
 		expect(page.lines[2].words![0].certainty).toBeUndefined();
 		view.goBack('undo');
 		expect([chosen(), page.lines[2].words![0].certainty]).toEqual([[3, 0, undefined], 0.5]);
 		// Nor is anything said of one beside it that the model wrote with two blanks.
 		page.lines[2].text = 'Lars  Olof\t\t';
-		expect(view.writeCell(at(3, 1), '')).toBe(false);
+		expect(view.cells.writeCell(at(3, 1), '')).toBe(false);
 		expect(page.lines[2]).toMatchObject({ text: 'Lars  Olof\t\t' });
 		expect(page.lines[2].checked).toBeUndefined();
 		// A row that is shorter than the others gets as many cells as it needs.
 		page.lines[2].text = 'Lars';
-		expect(view.writeCell(at(3, 2), 'mark')).toBe(true);
+		expect(view.cells.writeCell(at(3, 2), 'mark')).toBe(true);
 		expect(page.lines[2].text).toBe('Lars\t\tmark');
 		// It is no cell of a table, or none that this one has.
-		expect(view.writeCell(at(1, 0), 'Anno')).toBe(false);
-		expect([view.writeCell(at(3, 3), 'mark'), view.writeCell(at(9, 0), 'mark')]).toEqual([
-			false,
-			false,
-		]);
+		expect(view.cells.writeCell(at(1, 0), 'Anno')).toBe(false);
+		expect([
+			view.cells.writeCell(at(3, 3), 'mark'),
+			view.cells.writeCell(at(9, 0), 'mark'),
+		]).toEqual([false, false]);
 		expect(page.lines[2].text).toBe('Lars\t\tmark');
 	});
 
 	it('has the cell chosen that got its text back, or lost it again', () => {
-		view.writeCell(at(2, 2), 'mark');
+		view.cells.writeCell(at(2, 2), 'mark');
 		view.choose({ group: 'title', line: 1 });
 		expect(view.goBack('undo')).toMatchObject({ line: 2, cell: at(2, 2) });
 		view.choose({ group: 'title', line: 1 });
@@ -670,36 +673,39 @@ describe('a table', () => {
 
 	it('is built otherwise from the chosen cell on, and has the person in the same cell after a way back', () => {
 		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
-		expect(view.changeTable('moveRight')).toMatchObject({ line: 2, cell: at(2, 2) });
+		expect(view.cells.changeTable('moveRight')).toMatchObject({ line: 2, cell: at(2, 2) });
 		expect(page.lines[1]).toMatchObject({ text: 'Anders Persson\t\t12\tdaler', edited: true });
 		expect(chosen()).toEqual([2, 2, undefined]);
 		// The text goes back over the empty cell that it came from.
-		expect(view.canChangeTable('moveLeft')).toBe(true);
+		expect(view.cells.canChangeTable('moveLeft')).toBe(true);
 		expect(view.goBack('undo')).toMatchObject({ line: 2, cell: at(2, 1) });
 		expect(page.lines[1].text).toBe('Anders Persson\t12\tdaler');
 		expect(view.goBack('redo')).toMatchObject({ line: 2, cell: at(2, 2) });
 		// What stands in the cell before stays.
 		view.goBack('undo');
-		expect([view.canChangeTable('moveLeft'), view.changeTable('moveLeft')]).toEqual([false, null]);
+		expect([view.cells.canChangeTable('moveLeft'), view.cells.changeTable('moveLeft')]).toEqual([
+			false,
+			null,
+		]);
 		expect(page.lines[1].text).toBe('Anders Persson\t12\tdaler');
 	});
 
 	it('takes cells that were copied, from the chosen one on, and says by how much it had to grow', () => {
 		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
 		const texts = () => view.rowsOf('text').map(({ text }) => text);
-		expect(view.writeCells([['13'], ['14']])).toEqual({ rows: 0, columns: 0 });
+		expect(view.cells.writeCells([['13'], ['14']])).toEqual({ rows: 0, columns: 0 });
 		expect(texts()).toEqual(['Anders Persson\t13\tdaler', 'Lars\t14\t']);
 		expect(chosen()).toEqual([2, 1, undefined]);
-		expect(view.writeCells([['15', 'mark', 'x'], [], ['16'], ['17']])).toEqual({
+		expect(view.cells.writeCells([['15', 'mark', 'x'], [], ['16'], ['17']])).toEqual({
 			rows: 2,
 			columns: 1,
 		});
 		expect(texts()).toEqual(['Anders Persson\t15\tmark\tx', 'Lars\t14\t', '\t16\t', '\t17\t']);
 		expect(view.goBack('undo')).toMatchObject({ line: 2, cell: at(2, 1) });
 		expect(texts()).toEqual(['Anders Persson\t13\tdaler', 'Lars\t14\t']);
-		expect(view.writeCells([['13'], ['14']])).toBeNull();
+		expect(view.cells.writeCells([['13'], ['14']])).toBeNull();
 		view.choose({ group: 'title', line: 1 });
-		expect(view.writeCells([['13'], ['14']])).toBeNull();
+		expect(view.cells.writeCells([['13'], ['14']])).toBeNull();
 	});
 
 	describe('with several cells chosen', () => {
@@ -708,52 +714,52 @@ describe('a table', () => {
 		beforeEach(() => void view.choose({ group: 'text', line: 2, cell: at(2, 1) }));
 
 		it('has them from the chosen cell on, until another one is chosen', () => {
-			expect(view.area).toBeNull();
-			view.pickTo(spot(1, 2));
-			expect(view.area).toEqual({ top: 0, bottom: 1, left: 1, right: 2 });
+			expect(view.cells.area).toBeNull();
+			view.cells.pickTo(spot(1, 2));
+			expect(view.cells.area).toEqual({ top: 0, bottom: 1, left: 1, right: 2 });
 			expect(chosen()).toEqual([2, 1, undefined]);
 			expect(view.said).toBe('4 cells chosen: 2 rows, 2 columns');
-			view.pickTo(spot(1, 0));
-			expect(view.area).toEqual({ top: 0, bottom: 1, left: 0, right: 1 });
-			view.pickTo(spot(0, 1));
-			expect(view.area).toBeNull();
-			view.pickTo(spot(1, 1));
+			view.cells.pickTo(spot(1, 0));
+			expect(view.cells.area).toEqual({ top: 0, bottom: 1, left: 0, right: 1 });
+			view.cells.pickTo(spot(0, 1));
+			expect(view.cells.area).toBeNull();
+			view.cells.pickTo(spot(1, 1));
 			view.choose({ group: 'text', line: 3, cell: at(3, 1) });
-			expect(view.area).toBeNull();
+			expect(view.cells.area).toBeNull();
 		});
 
 		it('has a whole column from its first row on, though the person is in another one', () => {
 			view.choose({ group: 'text', line: 3, cell: at(3, 1) });
-			view.pick(spot(0, 1), spot(1, 1));
-			expect(view.area).toEqual({ top: 0, bottom: 1, left: 1, right: 1 });
+			view.cells.pick(spot(0, 1), spot(1, 1));
+			expect(view.cells.area).toEqual({ top: 0, bottom: 1, left: 1, right: 1 });
 			// One more beside it is as high.
-			view.pickTo(spot(1, 2));
-			expect(view.area).toEqual({ top: 0, bottom: 1, left: 1, right: 2 });
+			view.cells.pickTo(spot(1, 2));
+			expect(view.cells.area).toEqual({ top: 0, bottom: 1, left: 1, right: 2 });
 			// The chosen cell is always one of them.
-			view.pickTo(spot(0, 2));
-			expect(view.area).toEqual({ top: 0, bottom: 1, left: 1, right: 2 });
-			view.unpick();
-			expect(view.area).toBeNull();
+			view.cells.pickTo(spot(0, 2));
+			expect(view.cells.area).toEqual({ top: 0, bottom: 1, left: 1, right: 2 });
+			view.cells.unpick();
+			expect(view.cells.area).toBeNull();
 		});
 
 		it('empties them in one step, and says how many had a text', () => {
 			view.choose({ group: 'text', line: 3, cell: at(3, 1) });
-			view.pickTo(spot(0, 0));
-			expect(view.emptyCells()).toBe(3);
+			view.cells.pickTo(spot(0, 0));
+			expect(view.cells.emptyCells()).toBe(3);
 			expect(texts()).toEqual(['\t\tdaler', '\t\t']);
-			expect([chosen(), view.area?.top]).toEqual([[3, 1, undefined], 0]);
-			expect(view.emptyCells()).toBe(0);
+			expect([chosen(), view.cells.area?.top]).toEqual([[3, 1, undefined], 0]);
+			expect(view.cells.emptyCells()).toBe(0);
 			view.goBack('undo');
 			expect(texts()).toEqual(['Anders Persson\t12\tdaler', 'Lars\t\t']);
-			expect(view.area).toEqual({ top: 0, bottom: 1, left: 0, right: 1 });
+			expect(view.cells.area).toEqual({ top: 0, bottom: 1, left: 0, right: 1 });
 		});
 
 		it('leaves the words, places and tags of the other cells as they are', () => {
 			const [row] = view.rowsOf('text');
 			edits.tag(page, row, [0, 2], 'person');
 			const before = structuredClone(contentOf(page).lines[1]!);
-			view.pickTo(spot(0, 2));
-			view.emptyCells();
+			view.cells.pickTo(spot(0, 2));
+			view.cells.emptyCells();
 			expect(view.rowsOf('text')[0]).toMatchObject({
 				words: before.words!.slice(0, 2),
 				tags: before.tags,
@@ -764,19 +770,19 @@ describe('a table', () => {
 
 		it('takes copied cells from their first one on, and has those chosen then', () => {
 			view.choose({ group: 'text', line: 3, cell: at(3, 1) });
-			view.pickTo(spot(0, 0));
-			view.writeCells([['A', 'B', 'C', 'D']]);
+			view.cells.pickTo(spot(0, 0));
+			view.cells.writeCells([['A', 'B', 'C', 'D']]);
 			expect(texts()).toEqual(['A\tB\tC\tD', 'Lars\t\t']);
-			expect(view.area).toEqual({ top: 0, bottom: 0, left: 0, right: 3 });
+			expect(view.cells.area).toEqual({ top: 0, bottom: 0, left: 0, right: 3 });
 			view.goBack('undo');
 			expect(texts()[0]).toBe('Anders Persson\t12\tdaler');
 		});
 
 		it('lets go of them where the table is built otherwise', () => {
-			view.pickTo(spot(1, 2));
-			view.changeTable('rowBelow');
+			view.cells.pickTo(spot(1, 2));
+			view.cells.changeTable('rowBelow');
 			view.goBack('undo');
-			expect(view.area).toBeNull();
+			expect(view.cells.area).toBeNull();
 		});
 	});
 
@@ -800,7 +806,7 @@ describe('a table', () => {
 
 	it('gets a row, with as many cells as the others have, and the person in it', () => {
 		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
-		const to = view.changeTable('rowBelow')!;
+		const to = view.cells.changeTable('rowBelow')!;
 		expect(view.rowsOf('text').map(({ id, text }) => [id, text])).toEqual([
 			[2, 'Anders Persson\t12\tdaler'],
 			[to.line, '\t\t'],
@@ -813,10 +819,10 @@ describe('a table', () => {
 
 	it('has a row without a word looked for on the page where the nearest one before it stands', () => {
 		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
-		const below = view.changeTable('rowBelow')!;
+		const below = view.cells.changeTable('rowBelow')!;
 		expect(view.nearOnPage(below)).toMatchObject({ line: 2, cell: at(2, 1) });
 		view.goBack('undo');
-		const above = view.changeTable('rowAbove')!;
+		const above = view.cells.changeTable('rowAbove')!;
 		expect(view.nearOnPage(above)).toMatchObject({ line: 2, cell: at(2, 1) });
 		// One that has words stands where they do, also with an empty cell chosen; and so does a line of another block.
 		const own = { group: 'text', line: 3, cell: at(3, 2) };
@@ -834,7 +840,7 @@ describe('a table', () => {
 
 	it('has both readings in a row that was made of two', () => {
 		view.choose({ group: 'text', line: 3, cell: at(3, 0) });
-		expect(view.changeTable('joinRow')).toMatchObject({ line: 2, cell: at(2, 0) });
+		expect(view.cells.changeTable('joinRow')).toMatchObject({ line: 2, cell: at(2, 0) });
 		expect(view.rowsOf('text').map(({ text, read }) => [text, read])).toEqual([
 			['Anders Persson Lars\t12\tdaler', 'Anders Persson\t12\tdaler\nLars\t\t'],
 		]);
@@ -842,15 +848,18 @@ describe('a table', () => {
 
 	it('is built otherwise only where a cell of it is chosen, and not while its page is read', () => {
 		view.choose({ group: 'text', line: 2 });
-		expect(view.canChangeTable('rowBelow')).toBe(false);
+		expect(view.cells.canChangeTable('rowBelow')).toBe(false);
 		view.choose({ group: 'title', line: 1 });
-		expect(view.changeTable('rowBelow')).toBeNull();
+		expect(view.cells.changeTable('rowBelow')).toBeNull();
 		view.choose({ group: 'text', line: 2, cell: at(2, 0) });
-		expect(view.canChangeTable('rowBelow')).toBe(true);
+		expect(view.cells.canChangeTable('rowBelow')).toBe(true);
 		// Its lines are counted then: the words that come last are given to them by their places.
 		state.pages = [page];
 		view = new TextView(page, focus);
-		expect([view.canChangeTable('rowBelow'), view.changeTable('rowBelow')]).toEqual([false, null]);
+		expect([view.cells.canChangeTable('rowBelow'), view.cells.changeTable('rowBelow')]).toEqual([
+			false,
+			null,
+		]);
 		expect(view.rowsOf('text')).toHaveLength(2);
 	});
 
@@ -868,17 +877,17 @@ describe('a table', () => {
 		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
 		const checked = () => page.lines.filter(({ checked }) => checked).map(({ id }) => id);
 		// The third has fewer cells than the others, and of the fifth the model was unsure.
-		expect(view.checkRow()).toMatchObject({ line: 3, cell: at(3, 1) });
-		expect(view.checkRow()).toMatchObject({ line: 5, cell: at(5, 1) });
+		expect(view.cells.checkRow()).toMatchObject({ line: 3, cell: at(3, 1) });
+		expect(view.cells.checkRow()).toMatchObject({ line: 5, cell: at(5, 1) });
 		expect(checked()).toEqual([2, 3]);
 		// None is left in the table, and the line above it is no row of it.
-		expect(view.checkRow()).toMatchObject({ line: 5, cell: at(5, 1) });
+		expect(view.cells.checkRow()).toMatchObject({ line: 5, cell: at(5, 1) });
 		expect(checked()).toEqual([2, 3, 5]);
 		expect(view.goBack('undo')).toMatchObject({ line: 5, cell: at(5, 1) });
 		expect(view.goBack('undo')).toMatchObject({ line: 3, cell: at(3, 1) });
 		expect(checked()).toEqual([2]);
 		view.choose({ group: 'title', line: 1 });
-		expect(view.checkRow()).toBeNull();
+		expect(view.cells.checkRow()).toBeNull();
 		expect(checked()).toEqual([2]);
 	});
 
@@ -1319,26 +1328,26 @@ describe('the words that are to be tagged', () => {
 
 	it('are the word that is chosen', () => {
 		view.choose({ group: 'text', line: 2, word: { line: 2, word: 0 } });
-		expect(view.markedText).toBe('Anno');
+		expect(view.tags.markedText).toBe('Anno');
 		// The page shows by itself which word is chosen.
-		expect(view.markedPlaces).toEqual([]);
-		view.tagAs('date');
+		expect(view.tags.markedPlaces).toEqual([]);
+		view.tags.tagAs('date');
 		expect(tags(2)).toEqual([{ kind: 'date', from: 0, to: 1 }]);
-		expect([view.isTagged('date'), view.isTagged('place')]).toEqual([true, false]);
+		expect([view.tags.isTagged('date'), view.tags.isTagged('place')]).toEqual([true, false]);
 	});
 
 	it('are all that are tagged with it, once it is', () => {
 		view.choose({ group: 'text', line: 2 });
 		view.drawn = [{ line: 2, range: [6, 24] }];
-		expect(view.markedText).toBe('1750 den 14 Januarii');
-		expect(view.markedPlaces).toEqual([
+		expect(view.tags.markedText).toBe('1750 den 14 Januarii');
+		expect(view.tags.markedPlaces).toEqual([
 			boundsOf(page.lines[1].words!.slice(1, 5).map((w) => w.bbox)),
 		]);
-		view.tagAs('date');
+		view.tags.tagAs('date');
 		view.drawn = [];
 		view.choose({ group: 'text', line: 2, word: { line: 2, word: 4 } });
-		expect(view.markedText).toBe('1750 den 14 Januarii');
-		view.tagAs(null);
+		expect(view.tags.markedText).toBe('1750 den 14 Januarii');
+		view.tags.tagAs(null);
 		expect(tags(2)).toBeUndefined();
 	});
 
@@ -1347,8 +1356,8 @@ describe('the words that are to be tagged', () => {
 			{ line: 2, range: [17, Infinity] },
 			{ line: 3, range: [0, 2] },
 		];
-		expect(view.markedText).toBe('Januarii den');
-		view.tagAs('date');
+		expect(view.tags.markedText).toBe('Januarii den');
+		view.tags.tagAs('date');
 		expect([tags(2), tags(3)]).toEqual([
 			[{ kind: 'date', from: 4, to: 5 }],
 			[{ kind: 'date', from: 0, to: 1 }],
@@ -1357,10 +1366,10 @@ describe('the words that are to be tagged', () => {
 
 	it('are none where only a line is chosen, and are left alone while the page is read', () => {
 		view.choose({ group: 'text', line: 2 });
-		expect(view.markedText).toBe('');
+		expect(view.tags.markedText).toBe('');
 		view.choose({ group: 'text', line: 2, word: { line: 2, word: 0 } });
 		state.pages = [page];
-		view.tagAs('date');
+		view.tags.tagAs('date');
 		expect(tags(2)).toBeUndefined();
 	});
 });
@@ -1368,7 +1377,7 @@ describe('the words that are to be tagged', () => {
 describe('what a model suggests to tag', () => {
 	const tags = (line: number) => page.lines.find(({ id }) => id === line)!.tags;
 	const maybe = () =>
-		view.suggested.map(({ line, tag }) => `${line} ${tag.kind} ${tag.from}-${tag.to}`);
+		view.tags.suggested.map(({ line, tag }) => `${line} ${tag.kind} ${tag.from}-${tag.to}`);
 
 	beforeEach(async () => {
 		found.names = [
@@ -1382,28 +1391,28 @@ describe('what a model suggests to tag', () => {
 	it('is no tag until a person says so, and is then gone from the suggestions', () => {
 		expect(maybe()).toEqual(['1 place 0-1', '2 date 0-5', '3 person 1-2']);
 		expect(page.lines.some(({ tags }) => tags)).toBe(false);
-		view.toSuggestion(1);
-		expect(view.markedText).toBe('Anno 1750 den 14 Januarii');
-		view.decide('date');
+		view.tags.toSuggestion(1);
+		expect(view.tags.markedText).toBe('Anno 1750 den 14 Januarii');
+		view.tags.decide('date');
 		expect(tags(2)).toEqual([{ kind: 'date', from: 0, to: 5 }]);
 		expect(maybe()).toEqual(['1 place 0-1', '3 person 1-2']);
-		expect(view.markedText).toBe('hustru');
+		expect(view.tags.markedText).toBe('hustru');
 		edits.undo(page);
 		expect(maybe()).toHaveLength(3);
 	});
 
 	it('can be something else, or nothing', () => {
-		view.toSuggestion(0);
-		view.decide('person');
+		view.tags.toSuggestion(0);
+		view.tags.decide('person');
 		expect(tags(1)).toEqual([{ kind: 'person', from: 0, to: 1 }]);
-		view.decide(null);
+		view.tags.decide(null);
 		expect([tags(2), maybe()]).toEqual([undefined, ['3 person 1-2']]);
-		expect(view.decide(null)).toBeNull();
+		expect(view.tags.decide(null)).toBeNull();
 		expect([maybe(), suggestions.of(page)]).toEqual([[], 'done']);
 	});
 
 	it('is accepted all at once, and taken back so', () => {
-		view.acceptAll();
+		view.tags.acceptAll();
 		expect([tags(1), tags(2), tags(3)].every((all) => all?.length === 1)).toBe(true);
 		expect(maybe()).toEqual([]);
 		edits.undo(page);
@@ -1508,7 +1517,7 @@ describe('what is being written when the reading of the page goes on', () => {
 		page.lines = [line(1, 'a\tb'), line(2, 'c\td')];
 		page.groups = [block('table', 'Table', [1, 2])];
 		begin();
-		expect(view.writeCell({ line: 2, cell: 1 }, 'D', true)).toBe(true);
+		expect(view.cells.writeCell({ line: 2, cell: 1 }, 'D', true)).toBe(true);
 		expect(former()).toEqual(['a\tb', 'c\tD']);
 	});
 });

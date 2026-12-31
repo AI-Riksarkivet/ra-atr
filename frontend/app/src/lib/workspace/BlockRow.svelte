@@ -255,7 +255,7 @@
 					<DropdownMenu.Item
 						onSelect={() => {
 							look.tool = 'hand';
-							view.startOrder();
+							view.ordering.start();
 						}}>{t('order.start')}</DropdownMenu.Item
 					>
 				{/if}
