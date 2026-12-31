@@ -1942,25 +1942,25 @@ built into the site: a site that is already built does not see a change.</p>
 <td>MiniCPM-OCR 2026 (diffu)</td>
 <td>Handwriting, line by line</td>
 <td>The graphics card</td>
-<td>2.6 GB</td>
+<td>2.4 GB</td>
 </tr>
 <tr>
 <td>Swedish Lion 2024</td>
 <td>Handwriting, line by line</td>
 <td>The processor</td>
-<td>1.9 GB</td>
+<td>1.7 GB</td>
 </tr>
 <tr>
 <td>Swedish Lion 2026 (large)</td>
 <td>Handwriting, line by line and character by character</td>
 <td>The processor</td>
-<td>2.4 GB</td>
+<td>2.2 GB</td>
 </tr>
 <tr>
 <td>Tridis</td>
 <td>Medieval manuscripts, line by line</td>
 <td>The processor</td>
-<td>2.6 GB</td>
+<td>2.4 GB</td>
 </tr>
 </tbody>
 </table>
@@ -2075,9 +2075,33 @@ at the top right) and press <strong>Licences</strong>. In the desktop app it is 
 </tbody>
 </table>
 <p>The files of Tridis do not say where they come from: we found the original by comparing 26 of their weights with it.</p>
-<p>The two models that find regions and lines for the line models are in
-<a href="https://huggingface.co/carpelan/htr-onnx-models">carpelan/htr-onnx-models</a>. Their original models and licences are not
-recorded.</p>
+<p>The line models share two that find where the text is. Both are Riksarkivet's, and lie in
+<a href="https://huggingface.co/Gabriel/htr-finders-onnx">Gabriel/htr-finders-onnx</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Finds</th>
+<th>Original model</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lines</td>
+<td><a href="https://huggingface.co/Riksarkivet/yolo26s-handwritten-lines-2">Riksarkivet/yolo26s-handwritten-lines-2</a></td>
+<td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td>
+</tr>
+<tr>
+<td>Regions</td>
+<td><a href="https://huggingface.co/Riksarkivet/rtmdet_regions">Riksarkivet/rtmdet_regions</a></td>
+<td><a href="https://opensource.org/license/mit">MIT</a></td>
+</tr>
+</tbody>
+</table>
+<p>The licence for lines is the one on the model's page. The file itself names AGPL-3.0, which the tool that it was trained with
+writes into every file. The file for regions did not say where it came from, and was found in the same way as that of Tridis.</p>
+<p>A model under CC BY 4.0 may be used by anybody who names its maker. If you publish what you made with one, write for example:
+"Read with Swedish Lion 2026, The Swedish National Archives (Riksarkivet), CC BY 4.0". "Read with" names each model's licence.</p>
 <h2 id="cutting-openings">Cutting Openings<a class="headerlink" href="#cutting-openings" title="Permanent link">&para;</a></h2>
 <p>Two small networks look at every scan before it is read, cut openings and turn pages (see
 <a href="../../architecture/readers/#from-a-scan-to-its-pages">From a scan to its pages</a>). A third one, which comes with the app,

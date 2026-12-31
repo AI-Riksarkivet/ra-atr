@@ -1832,12 +1832,12 @@ the service, and the library would get a second place to keep volumes in.</p>
 </ul>
 <h2 id="two-ways-to-read-a-page">Two ways to read a page<a class="headerlink" href="#two-ways-to-read-a-page" title="Permanent link">&para;</a></h2>
 <pre class="mermaid"><code>flowchart LR
-  page([A page]) --&gt;|line models| regions[Its regions&lt;br&gt;RTMDet] --&gt; lines[The lines&lt;br&gt;in each&lt;br&gt;YOLO] --&gt; text[Text of&lt;br&gt;each line&lt;br&gt;TrOCR or&lt;br&gt;MiniCPM‑OCR]
+  page([A page]) --&gt;|line models| regions[Its regions&lt;br&gt;RTMDet] --&gt; lines[Its lines,&lt;br&gt;put into them&lt;br&gt;YOLO] --&gt; text[Text of&lt;br&gt;each line&lt;br&gt;TrOCR or&lt;br&gt;MiniCPM‑OCR]
   page --&gt;|page reader| all[Its regions with their text&lt;br&gt;Swemotron‑HTR&lt;br&gt;or Nemotron]</code></pre>
 <ul>
 <li><strong>A page reader</strong> reads the whole page at once and gives it as regions in the order of reading, each with a rectangle, a
   kind and its text. It understands headings and tables, but does not say where each line stands.</li>
-<li><strong>The line models</strong> work one after the other: one finds the regions, one the lines in each, and one reads line by line. So
+<li><strong>The line models</strong> work one after the other: one finds the regions, one every line of the page, and one reads line by line. So
   the place of every line is known.</li>
 </ul>
 <p>Both run in the browser or on a server. In the browser the page readers and MiniCPM-OCR use the graphics card (WebGPU), and

@@ -2097,23 +2097,24 @@ character needs ByT5's. The tool refuses others before it begins.</p>
 <span class="w">        </span><span class="nx">sv</span><span class="o">:</span><span class="w"> </span><span class="s1">'Läser rad för rad, även finska, från 1500- till 1900-talet.'</span><span class="p">,</span>
 <span class="w">    </span><span class="p">},</span>
 <span class="w">    </span><span class="nx">repo</span><span class="o">:</span><span class="w"> </span><span class="s1">'Kansallisarkisto/multicentury-htr-model'</span><span class="p">,</span><span class="w"> </span><span class="c1">// (2)!</span>
+<span class="w">    </span><span class="nx">licence</span><span class="o">:</span><span class="w"> </span><span class="s1">'Apache-2.0'</span><span class="p">,</span><span class="w"> </span><span class="c1">// (4)!</span>
 <span class="w">    </span><span class="nx">reader</span><span class="o">:</span><span class="w"> </span><span class="s1">'trocr'</span><span class="p">,</span>
 <span class="w">    </span><span class="nx">baseUrl</span><span class="o">:</span><span class="w"> </span><span class="s1">'http://localhost:5173/models/multicentury'</span><span class="p">,</span><span class="w"> </span><span class="c1">// (3)!</span>
-<span class="w">    </span><span class="nx">detectionBaseUrl</span><span class="o">:</span><span class="w"> </span><span class="kt">FINDERS</span><span class="p">,</span><span class="w"> </span><span class="c1">// (4)!</span>
 <span class="w">    </span><span class="nx">lineImage</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">width</span><span class="o">:</span><span class="w"> </span><span class="kt">1024</span><span class="p">,</span><span class="w"> </span><span class="nx">height</span><span class="o">:</span><span class="w"> </span><span class="kt">192</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="c1">// (5)!</span>
 <span class="w">    </span><span class="nx">processor</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">memory</span><span class="o">:</span><span class="w"> </span><span class="kt">4</span><span class="p">,</span><span class="w"> </span><span class="nx">minutes</span><span class="o">:</span><span class="w"> </span><span class="kt">5</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="c1">// (6)!</span>
-<span class="w">    </span><span class="nx">modelSizes</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">layout</span><span class="o">:</span><span class="w"> </span><span class="kt">102</span><span class="p">,</span><span class="w"> </span><span class="nx">yolo</span><span class="o">:</span><span class="w"> </span><span class="kt">239</span><span class="p">,</span><span class="w"> </span><span class="nx">encoder</span><span class="o">:</span><span class="w"> </span><span class="kt">1317</span><span class="p">,</span><span class="w"> </span><span class="nx">decoder</span><span class="o">:</span><span class="w"> </span><span class="kt">914</span><span class="p">,</span><span class="w"> </span><span class="nx">tokenizer</span><span class="o">:</span><span class="w"> </span><span class="kt">3</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="c1">// (7)!</span>
+<span class="w">    </span><span class="nx">modelSizes</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="nx">FINDER_SIZES</span><span class="p">,</span><span class="w"> </span><span class="nx">encoder</span><span class="o">:</span><span class="w"> </span><span class="kt">1317</span><span class="p">,</span><span class="w"> </span><span class="nx">decoder</span><span class="o">:</span><span class="w"> </span><span class="kt">914</span><span class="p">,</span><span class="w"> </span><span class="nx">tokenizer</span><span class="o">:</span><span class="w"> </span><span class="kt">3</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="c1">// (7)!</span>
 <span class="p">},</span>
 </code></pre></div>
 <ol>
 <li>The pages that it is for: <code>handwriting</code>, <code>print</code> or <code>medieval</code>. "Read with" lists it with the other models for them.</li>
 <li>The original model on Hugging Face. <strong>About the model</strong> leads there.</li>
 <li>The folder with its files. Until they are published, the development server has them.</li>
-<li>The folder with the two models that find regions and lines.</li>
-<li>The size that the tool printed.</li>
+<li>The licence on its page: the person who chooses the model sees it. One that is not in <code>Licence</code> yet is added there.</li>
+<li>The size that the tool printed. With <code>trim</code> you can leave out a share of the line's box above and below, if you have
+    measured that it helps.</li>
 <li>What it takes on the processor: gigabytes of memory, and minutes for a page of 32 lines on four cores. By this "Read
     with" tells people whether their computer can run it, so <a href="#4-measure-what-it-needs">measure it</a>.</li>
-<li>What each file weighs, in megabytes as the tool prints them. The first two are the shared ones.</li>
+<li>What each file weighs, in megabytes as the tool prints them. <code>FINDER_SIZES</code> are the two shared ones.</li>
 </ol>
 <p>Every text is needed in English and in Swedish. That is all the code it takes.</p>
 <h3 id="3-try-it">3. Try it<a class="headerlink" href="#3-try-it" title="Permanent link">&para;</a></h3>
