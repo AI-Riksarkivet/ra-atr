@@ -73,7 +73,7 @@ table:
 - Whole rows and columns can be inserted and removed.
 - **Remove empty columns** removes every column that has no text in any row, all in one step.
 
-![A menu over the table: four entries for the chosen cell, six for row 7 and three for column 1](../images/table-large-menu.webp){ width="399" height="538" loading=lazy }
+![A menu over the table: four entries for the chosen cell, six for row 7 and four for column 1](../images/table-large-menu.webp){ width="399" height="570" loading=lazy }
 /// caption
 What can be done with the chosen cell, its row and its column. Here **Join with the row above** is the right one
 ///
