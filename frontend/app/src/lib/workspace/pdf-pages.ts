@@ -24,12 +24,10 @@ export const pdfPicture = async (id: string): Promise<PageImage | null> =>
 export async function linePictures(
 	{ id, imageSize }: ImageDocument,
 	places: readonly Rect[],
-): Promise<Uint8Array[] | null> {
+): Promise<Blob[] | null> {
 	const page = library.page(id);
 	const whole = page && ((await library.picture(page)) ?? (await library.picture(page)));
-	if (!whole) return null;
-	const cuts = await cutPlaces(whole, imageSize, places);
-	return Promise.all(cuts.map(async (cut) => new Uint8Array(await cut.arrayBuffer())));
+	return whole ? cutPlaces(whole, imageSize, places) : null;
 }
 
 /**

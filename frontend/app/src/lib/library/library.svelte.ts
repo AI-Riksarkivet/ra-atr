@@ -29,7 +29,7 @@ import {
 	type LibraryVolume,
 } from '@ra-atr/reading';
 import type { CatalogResult } from '#lib/api.ts';
-import { asBlob, isReadable, type AnyBlob, type AnyFile } from '#lib/disk-file.ts';
+import { asBlob, DamagedError, isReadable, type AnyBlob, type AnyFile } from '#lib/disk-file.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { keep, recall } from '#lib/kept.ts';
 import { note } from '#lib/log/note.ts';
@@ -1239,13 +1239,14 @@ class Library {
 			if (!file || this.volume(volume.id) !== volume) break;
 			const isWanted = () => this.#files.get(id) === file;
 			await this.#put(fileAt(id), async (shelf) => {
-				const isThere = await copyTo(shelf, volume.id, number, file, isWanted);
+				const came = await copyTo(shelf, volume.id, number, file, isWanted);
 				if (!isWanted()) return;
-				if (isThere) {
+				if (came === 'kept') {
 					// It is had from the shelf from now on.
 					this.#files.delete(id);
 					letGo(file);
-				} else this.#lost.add(id);
+					// Another disk would not help one that is damaged: its page says what it is.
+				} else if (came === 'gone') this.#lost.add(id);
 				// There was no room for it before, and it is tried again by itself.
 				if (!this.#copying.has(volume)) this.onlost?.(volume);
 			});
@@ -1608,8 +1609,8 @@ function whyNotDrawn(cause: unknown): Error {
 }
 
 /**
- * Copy a file that a person has opened to the shelf; false where the file itself cannot be read, or where it is not wanted
- * any more by the time it was.
+ * Copy a file that a person has opened to the shelf, and say what came of it: it is `gone` where it cannot be read, or is not
+ * wanted any more by the time it was.
  */
 async function copyTo(
 	shelf: Shelf,
@@ -1617,16 +1618,17 @@ async function copyTo(
 	number: number,
 	file: AnyFile,
 	isWanted: () => boolean,
-): Promise<boolean> {
-	const whole = await asBlob(file).catch(() => null);
-	if (!whole || !isWanted()) return false;
+): Promise<'kept' | 'gone' | 'damaged'> {
+	const whole = await asBlob(file).catch((why: unknown) => why);
+	if (whole instanceof DamagedError) return 'damaged';
+	if (!(whole instanceof Blob) || !isWanted()) return 'gone';
 	try {
 		await shelf.keepPicture(volumeId, number, whole);
-		return true;
+		return 'kept';
 	} catch (error) {
 		// A browser reads its own files only now.
 		if (await isReadable(file)) throw error;
-		return false;
+		return 'gone';
 	}
 }
 

@@ -2,6 +2,7 @@
 import {
 	EXPORT_FORMATS,
 	exportPages,
+	exportTraining,
 	fileName,
 	hasContentFor,
 	pageName,
@@ -16,9 +17,10 @@ import { reading } from '#lib/engine/reading.svelte.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { library, nameOfFile, type Volume } from '#lib/library/library.svelte.ts';
 import { plain } from '#lib/library/plain.ts';
+import { zip } from '#lib/library/zip.ts';
 import { note } from '#lib/log/note.ts';
 import { atWork } from '#lib/shell/at-work.svelte.ts';
-import { resultOf } from '#lib/engine/page-status.ts';
+import { isBare, resultOf } from '#lib/engine/page-status.ts';
 import { PATIENCE, scans } from '#lib/scans/scans.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import { withoutPicture } from './export-in-words.ts';
@@ -38,7 +40,7 @@ export interface Wanted {
 export function withText(some: readonly ImageDocument[]): ImageDocument[] {
 	return some.flatMap((each) => {
 		const finished = library.finished(each);
-		return finished && finished.groups.length > 0 ? finished : [];
+		return finished && !isBare(finished) ? finished : [];
 	});
 }
 
@@ -47,32 +49,42 @@ async function made(
 	pages: readonly ImageDocument[],
 	{ volume, format, joined, wholeWords }: Wanted,
 	more: { onPage?: (n: number) => void; zip?: boolean } = {},
-): Promise<{ file: ExportedFile; missing: ImageDocument[] }> {
+): Promise<{
+	file: ExportedFile | Awaited<ReturnType<typeof exportTraining>>;
+	missing: ImageDocument[];
+}> {
 	const missing: ImageDocument[] = [];
 	const began = performance.now();
-	const file = await exportPages(
-		pages.map((each) => plain(each)),
-		{
-			format,
-			name: nameOfFile(volume),
-			joined,
-			wholeWords,
-			image: async (each) => {
-				const page = each as ImageDocument;
-				const picture = await pdfPicture(page.id);
-				if (!picture) missing.push(page);
-				return picture;
-			},
-			placed: (each) => pdfWords(each as ImageDocument),
-			cut: async (each, places) => {
-				const page = each as ImageDocument;
-				const pictures = await linePictures(page, places);
-				if (!pictures) missing.push(page);
-				return pictures;
-			},
-			...more,
-		},
-	);
+	const some = pages.map((each) => plain(each));
+	const name = nameOfFile(volume);
+	/** What there is no picture for is told of. */
+	const orMissing = <T>(page: ImageDocument, of: T | null): T | null => {
+		if (!of) missing.push(page);
+		return of;
+	};
+	const file =
+		format === 'training'
+			? await exportTraining(some, {
+					name,
+					cut: async (each, places) => {
+						const page = each as ImageDocument;
+						return orMissing(page, await linePictures(page, places));
+					},
+					pack: zip,
+					...more,
+				})
+			: await exportPages(some, {
+					format,
+					name,
+					joined,
+					wholeWords,
+					image: async (each) => {
+						const page = each as ImageDocument;
+						return orMissing(page, await pdfPicture(page.id));
+					},
+					placed: (each) => pdfWords(each as ImageDocument),
+					...more,
+				});
 	note('info', 'volume.export', 'Pages were exported', {
 		facts: { format, pages: pages.length, outcome: 'exported', missing: missing.length },
 		took: performance.now() - began,

@@ -7,6 +7,7 @@ import { unpackZips } from '#lib/library/zip-files.ts';
 import { note } from '#lib/log/note.ts';
 import { opened } from '#lib/opened.ts';
 import { numberOf } from '#lib/scans/pages.ts';
+import { tellOfLinks } from '#lib/start/links.ts';
 import { volumeActions } from '#lib/shell/volume-actions.svelte.ts';
 import { whileOpening } from '#lib/shell/while-opening.ts';
 import type { ImageDocument } from '#lib/types.ts';
@@ -24,7 +25,7 @@ import {
 	type VolumeScan,
 } from './take.ts';
 
-type Files = Pick<Dropped, 'files' | 'paths'>;
+type Files = Pick<Dropped, 'files' | 'paths' | 'links'>;
 
 /** Nothing came of the files. Its message says to the person why. */
 export class ImportError extends Error {}
@@ -90,6 +91,7 @@ function placesFor(texts: readonly FoundText[], page?: ImageDocument): Places {
  */
 export async function importFiles(given: Files, page?: ImageDocument): Promise<Imported> {
 	const { failures, ...files } = await unpackZips({ ...given, refused: [] }, TEXT_FILES);
+	tellOfLinks(files.links);
 	if (files.files.length === 0 && failures.length > 0) throw failures[0];
 	const { found, places, taken } = await whileOpening(called(files), async (say) => {
 		const found = await textsIn(files);

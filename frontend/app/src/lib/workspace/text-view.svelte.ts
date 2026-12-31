@@ -762,21 +762,23 @@ export class TextView {
 
 	/** While the regions are put in order: those that were pressed by now, one after the other. Null: they are not. */
 	#pressed = $state.raw<readonly string[] | null>(null);
-	/** The order of those that are not pressed yet. */
+	/** How they stood before, and the order of those that are not pressed yet. */
+	#before: readonly string[] = [];
 	#order: readonly string[] = [];
-	/** The page's last change as it was begun, and since then the order. Another one ends it. */
-	#ordered: unknown;
+	/** The page as that has left it: any other change ends it. */
+	#ordered = $state.raw<object | null>(null);
 	#isOrdered = false;
 
 	get pressed(): readonly string[] | null {
-		return this.canArrange && edits.last(this.page) === this.#ordered ? this.#pressed : null;
+		return this.canArrange && edits.stateOf(this.page) === this.#ordered ? this.#pressed : null;
 	}
 
 	/** Have the regions put in order: they are pressed as they are to be read. */
 	startOrder(): void {
 		this.clear();
-		this.#order = this.page.groups.map(({ id }) => id);
-		this.#ordered = edits.last(this.page);
+		this.#before = this.page.groups.map(({ id }) => id);
+		this.#order = this.#before;
+		this.#ordered = edits.stateOf(this.page);
 		this.#isOrdered = false;
 		this.#pressed = [];
 	}
@@ -799,15 +801,17 @@ export class TextView {
 
 	#setOrder(pressed: readonly string[]): void {
 		const others = this.#order.filter((id) => !pressed.includes(id));
-		edits.order(this.page, [...pressed, ...others], this.#isOrdered ? this.#ordered : undefined);
-		this.#ordered = edits.last(this.page);
+		const last = this.#isOrdered ? edits.last(this.page) : undefined;
+		edits.order(this.page, [...pressed, ...others], last);
+		this.#ordered = edits.stateOf(this.page);
 		this.#isOrdered = true;
 		this.#pressed = pressed;
 	}
 
 	/** `isKept`: they stay so. Else they are as before. */
 	endOrder(isKept: boolean): void {
-		if (!isKept && this.#isOrdered && this.pressed) edits.undo(this.page);
+		const isAsBefore = this.page.groups.every(({ id }, i) => id === this.#before[i]);
+		if ((!isKept || isAsBefore) && this.#isOrdered && this.pressed) edits.undo(this.page);
 		this.#pressed = null;
 	}
 

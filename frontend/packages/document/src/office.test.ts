@@ -1,6 +1,6 @@
 import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { exportPages, outlinePage, previewPage, type FormatId } from './export.ts';
+import { exportPages, outlinePage, previewPage, type ExportOptions } from './export.ts';
 import { linePage, partPages, readerPage } from './fixtures.ts';
 import { sheetXml, type Sheet } from './formats/xlsx.ts';
 import { readXml, type XmlNode } from './import/xml.ts';
@@ -33,7 +33,7 @@ function page(name: string, ...blocks: [cls: string, ...lines: string[]][]): Pag
 }
 
 /** The parts of a file of Word's or Excel's, by where they lie in it. */
-async function partsIn(pages: Page[], format: FormatId, joined = true) {
+async function partsIn(pages: Page[], format: ExportOptions['format'], joined = true) {
 	const file = await exportPages(pages, { format, name: 'Dombok 1882', joined, now: NOW });
 	const parts = Object.entries(unzipSync(file.bytes)).map(
 		([path, bytes]) => [path, new TextDecoder().decode(bytes)] as const,

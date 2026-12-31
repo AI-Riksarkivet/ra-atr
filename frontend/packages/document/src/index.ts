@@ -1,6 +1,7 @@
 export {
 	EXPORT_FORMATS,
 	exportPages,
+	exportTraining,
 	fileName,
 	hasContentFor,
 	outlinePage,

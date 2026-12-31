@@ -4,6 +4,7 @@
  * model got wrong. What another model has read shows how far the two are apart, and not which one is wrong.
  */
 import { amountOf } from '#lib/amounts.ts';
+import { isBare } from '#lib/engine/page-status.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
 import { aboutText, FROM_FILES, originOf, readersOf, type Origin } from '#lib/library/versions.ts';
@@ -61,8 +62,7 @@ function textsOf(page: ImageDocument): Map<Source, TextVersion | null> {
 		.versionsOf(page)
 		.map((version) => ({ about: version, text: version }));
 	// While the page is read, what stands on it is not whole.
-	if (page.groups.length > 0 && !library.isRead(page))
-		all.unshift({ about: aboutText(page), text: null });
+	if (!isBare(page) && !library.isRead(page)) all.unshift({ about: aboutText(page), text: null });
 
 	const texts = new Map<Source, TextVersion | null>();
 	const readings: typeof all = [];

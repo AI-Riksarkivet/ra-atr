@@ -11,7 +11,7 @@ export type PageResult = 'unread' | 'read' | 'partly' | 'failed';
 type Read = Pick<ImageDocument, 'groups' | 'lines' | 'reads' | 'failure' | 'nothingFound'>;
 
 /** Neither a model nor a person has put any text on it: a frame that was drawn to write in may be empty yet. */
-const isBare = ({ groups, lines }: Read): boolean =>
+export const isBare = ({ groups, lines }: Pick<Read, 'groups' | 'lines'>): boolean =>
 	lines.length === 0 && groups.every(({ model, readId }) => !model && !readId);
 
 export function resultOf(page: Read): PageResult {
@@ -50,8 +50,8 @@ export const standingOf = (page: Read): PageResult | 'checked' =>
 	isChecked(page) ? 'checked' : resultOf(page);
 
 /** The page was read, and there is no text on it. */
-export const foundNothing = ({ groups, nothingFound, reads = [] }: Read): boolean =>
-	groups.length === 0 && (!!nothingFound || reads.some(({ status }) => status === 'done'));
+export const foundNothing = (page: Read): boolean =>
+	isBare(page) && (!!page.nothingFound || !!page.reads?.some(({ status }) => status === 'done'));
 
 /** A line that the model is no surer of is a guess, where that is so for at least this share of the page's lines. */
 const GUESS = { sure: 0.2, share: 0.5 };
@@ -82,7 +82,7 @@ export function isAsReadBy(
 	const { groups, lines, reads = [], made } = page;
 	if (resultOf(page) !== 'read' || made?.file !== undefined || lines.some(isWorkedOn)) return false;
 	if (!reads.every((read) => read.asTable || isSamePrompt(read.prompt, prompt))) return false;
-	const readers = (groups.length > 0 ? groups : reads).flatMap(({ model }) => model ?? []);
+	const readers = (isBare(page) ? reads : groups).flatMap(({ model }) => model ?? []);
 	return readers.length > 0 && readers.every((name) => titleOf(name) === titleOf(model));
 }
 

@@ -51,6 +51,14 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
+it('the copy has the lines of a page that a person has written a region on, but for that one', async () => {
+	const [left] = open().pages;
+	write(left, 'read line by line', place);
+	edits.addRegion(left, { x: 0, y: 500, w: 100, h: 100 });
+	await vi.advanceTimersByTimeAsync(5000);
+	expect(save.mock.lastCall?.[2]).toMatchObject([{ lines: [{ text: 'read line by line' }] }]);
+});
+
 describe('the copy of an opening that was cut', () => {
 	it('has every line where it stands on the scan, and comes back onto its page', async () => {
 		const [left, right] = open().pages;

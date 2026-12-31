@@ -11,7 +11,13 @@ import { joinTei } from './formats/tei.ts';
 import { hasTables, joinTables, writeTables } from './formats/tables.ts';
 import { joinMarkdown, joinText, writeMarkdown, writeText } from './formats/text.ts';
 import { sheetsOf, writeXlsx, type Sheet } from './formats/xlsx.ts';
-import { hasPairs, writeList, writeTraining, type Cut } from './formats/training.ts';
+import {
+	hasPairs,
+	writeList,
+	trainingFiles,
+	type Cut,
+	type PackedFile,
+} from './formats/training.ts';
 import { zipped } from './formats/zip.ts';
 import { withWholeWords } from './whole-words.ts';
 
@@ -185,7 +191,8 @@ export const EXPORT_FORMATS: readonly ExportFormat[] = (Object.keys(WRITERS) as 
 );
 
 export interface ExportOptions {
-	format: FormatId;
+	/** Training data has a way of its own: `exportTraining`. */
+	format: Exclude<FormatId, 'training'>;
 	/** What the pages are together: the file's name when there are several, without an extension. */
 	name: string;
 	/** Several pages in one file where the format can hold them, instead of a ZIP with a file for each. */
@@ -198,8 +205,6 @@ export interface ExportOptions {
 	image?(page: Page): Promise<PageImage | null>;
 	/** The page with the places of its words, asked for by the PDF only, together with its image. */
 	placed?(page: Page): Promise<Page>;
-	/** The pictures of some of a page's lines, asked for by the training data only, one page at a time. */
-	cut?: Cut;
 	/** Called after each page of a file with pictures. */
 	onPage?(done: number): void;
 	/** The time written into the files; now, unless a test says otherwise. */
@@ -261,7 +266,6 @@ export async function exportPages(
 		wholeWords = false,
 		image,
 		placed,
-		cut,
 		onPage,
 		now = new Date(),
 	}: ExportOptions,
@@ -273,14 +277,6 @@ export async function exportPages(
 	const [first] = pages;
 	const whole = fileName(pages.length === 1 && first ? pageName(first) : name);
 
-	if (format === 'training') {
-		const bytes = await writeTraining(namedApart(pages), {
-			now,
-			cut: cut ?? (() => Promise.resolve(null)),
-			onPage,
-		});
-		return { name: `${whole}${extension}`, type, bytes };
-	}
 	if (!write) {
 		const bytes = await writePdf(pages, {
 			name: whole,
@@ -303,6 +299,26 @@ export async function exportPages(
 	for (const [base, page] of namedApart(pages))
 		files[`${base}${extension}`] = bytesOf(write(page, now, wholeWords));
 	return { name: `${whole}.zip`, type: 'application/zip', bytes: zipped(files, now) };
+}
+
+export interface TrainingOptions extends Pick<ExportOptions, 'name' | 'onPage'> {
+	/** The pictures of some of a page's lines, asked for one page at a time. */
+	cut: Cut;
+	/** A ZIP of what comes. The pictures of a whole volume may be larger than the memory, so they are not kept here. */
+	pack(files: AsyncIterable<PackedFile>): Promise<Blob>;
+}
+
+/** The lines that a person has seen to as pictures with their text, in one ZIP. */
+export async function exportTraining(
+	given: readonly Page[],
+	{ name, cut, pack, onPage }: TrainingOptions,
+): Promise<Omit<ExportedFile, 'bytes'> & { bytes: Blob }> {
+	const { extension, type } = WRITERS.training;
+	const pages = given.filter((page) => hasContentFor(page, 'training'));
+	const [first] = pages;
+	const whole = fileName(pages.length === 1 && first ? pageName(first) : name);
+	const bytes = await pack(trainingFiles(namedApart(pages), cut, onPage));
+	return { name: `${whole}${extension}`, type, bytes };
 }
 
 /** What a file is asked for that is looked at before it is saved. */

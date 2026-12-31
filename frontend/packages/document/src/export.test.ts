@@ -5,6 +5,7 @@ import {
 	exportPages,
 	hasContentFor,
 	previewPage,
+	type ExportOptions,
 	type FormatId,
 } from './export.ts';
 import { cutPage, linePage, partPages, readerPage, writtenPage } from './fixtures.ts';
@@ -67,9 +68,11 @@ describe('the list of formats', () => {
 
 describe('what every format keeps to', () => {
 	// Those with pictures have tests of their own.
-	const formats = EXPORT_FORMATS.filter(({ hasPictures }) => !hasPictures).map(({ id }) => id);
+	const formats = EXPORT_FORMATS.filter(({ hasPictures }) => !hasPictures)
+		.map(({ id }) => id)
+		.filter((id) => id !== 'training');
 	/** What the file says. Of a Word or an Excel file, which is a ZIP, without the parts that say how it looks. */
-	async function said(page: Page, format: FormatId): Promise<string> {
+	async function said(page: Page, format: ExportOptions['format']): Promise<string> {
 		const preview = previewPage(page, format, NOW);
 		if (preview !== null) return preview;
 		const { bytes } = await exportPages([page], { format, name: 'x', now: NOW });
@@ -401,7 +404,7 @@ describe('several pages', () => {
 	});
 	it('are one file when they are joined and the format can hold them', async () => {
 		const options = { name: 'Volym', joined: true, now: NOW };
-		const one = async (format: FormatId) =>
+		const one = async (format: ExportOptions['format']) =>
 			text((await exportPages(pages, { format, ...options })).bytes);
 		expect(await one('txt')).toMatch(
 			/^\[A&B\.jpg\]\n\nBref[^]*\n\n\n\[page\.jpg\]\n\nförsta raden/,

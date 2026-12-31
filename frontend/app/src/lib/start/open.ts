@@ -24,6 +24,7 @@ import {
 } from '#lib/transcriptions/import.ts';
 import { TEXT_FILES, textsIn } from '#lib/transcriptions/take.ts';
 import { acceptsFile, WithheldError, type SortedOut } from '#lib/ui/drop-zone/index.ts';
+import { tellOfLinks } from './links.ts';
 import { staysHere } from './still-here.ts';
 
 /** Pictures that a browser can show, and files that hold pages. */
@@ -69,18 +70,11 @@ export async function leadTo(
  */
 export async function openFiles(given: SortedOut): Promise<void> {
 	const isHere = staysHere();
-	const {
-		files,
-		paths,
-		refused,
-		links = [],
-		parts,
-		failures: left,
-	} = await unpackZips(given, SINGLE);
+	const { files, paths, refused, links, parts, failures: left } = await unpackZips(given, SINGLE);
 	if (files.length === 0 && left.length > 0) throw left[0];
 	const [first] = refused;
 	if (first) toast.warning(amountOf('add.skipped', refused.length, { name: first.name }));
-	if (links.length > 0) toast.warning(amountOf('add.links', links.length, { name: links[0] }));
+	tellOfLinks(links);
 	const isSaved = ({ name }: AnyFile) => name.toLowerCase().endsWith(VOLUME_FILE);
 	const isText = (file: AnyFile) => acceptsFile(file, TEXT_FILES);
 	const texts = { files: files.filter(isText), paths };

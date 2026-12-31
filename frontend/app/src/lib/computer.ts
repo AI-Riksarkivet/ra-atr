@@ -27,7 +27,7 @@ const PIECE = 2 ** 24;
 
 /** `bytes` may be what makes them, which begins once it is known where the file goes. */
 export type NewFile = Omit<ExportedFile, 'bytes'> & {
-	bytes: ExportedFile['bytes'] | (() => Promise<Blob>);
+	bytes: ExportedFile['bytes'] | Blob | (() => Promise<Blob>);
 };
 
 /** A file that was saved. */

@@ -56,6 +56,11 @@ const written = () =>
 		.toSorted();
 const notices = () => said.map(([text, about]) => [text, (about as Notice)?.description]);
 
+it('a folder with links in it is imported without what they lead to, and says so', async () => {
+	await importFiles({ ...given('a.txt'), links: ['b.txt'] }, volume.pages[0]);
+	expect(said.map(([text]) => text)).toContainEqual(expect.stringMatching(/^b\.txt was left out/));
+});
+
 describe('one transcription', () => {
 	it('goes to the page that it is asked for, whatever it is called', async () => {
 		const [, page] = volume.pages;

@@ -19,6 +19,12 @@ const canHave = (cls: string | null | undefined, lines: readonly Pick<Line, 'tex
 	!NO_WORDS.includes(classKey(cls)) &&
 	!lines.some(isRow);
 
+/** `in- och utförsel`: that hyphen stands for what both words end with. (`samt` is itself the end of many a word.) */
+const STANDS_FOR_MORE = /[-=]\s*$/;
+const JOINS_TWO = /^(?:och|ock|eller)$/i;
+const isLeftOpen = (text: string, below: string): boolean =>
+	STANDS_FOR_MORE.test(text) && JOINS_TWO.test(below);
+
 const firstWord = (text: string): string => /\S+/.exec(text)?.[0] ?? '';
 
 /** Of each of these lines, which follow one another. */
@@ -28,7 +34,7 @@ function cutLines(texts: readonly string[]): CutLine[] {
 	let below = '';
 	for (let i = texts.length - 1; i >= 0; i--) {
 		const text = texts[i]!;
-		const mark = below ? markOfCut(text, texts[i + 1]) : -1;
+		const mark = below && !isLeftOpen(text, below) ? markOfCut(text, texts[i + 1]) : -1;
 		const from = text.slice(0, Math.max(mark, 0)).search(/\S+$/);
 		const own = firstWord(text);
 		if (from >= 0) {

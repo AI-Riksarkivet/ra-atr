@@ -602,6 +602,19 @@ describe('a file that is gone before it is on the shelf', () => {
 		expect(saved.map(({ isMissing }) => isMissing)).toEqual([false, true, false]);
 	});
 
+	it('is not taken for one that is gone where it is damaged', async () => {
+		const { library } = await visit();
+		// The library's own class: each visit has the modules anew.
+		const { DamagedError, DiskFile } = await import('#lib/disk-file.ts');
+		const file = new DiskFile({ name: 'a.jpg', type: 'image/jpeg', size: 9 }, async function* () {
+			yield new Uint8Array(9);
+			throw new DamagedError('Damaged: "a.jpg"');
+		});
+		const volume = library.addFiles([{ file, pages: 1 }]);
+		await done();
+		expect([kept(), library.lostOf(volume)]).toEqual([[], []]);
+	});
+
 	it('is told of while the others are still being copied, and not they', async () => {
 		const { library, disksOf } = await visit();
 		const disks = disksOf('a.jpg', 'b.jpg', 'c.jpg');

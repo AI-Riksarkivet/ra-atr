@@ -82,13 +82,15 @@ class ServerCopy {
 /**
  * The page as the server keeps it: its finished lines, where they stand on the scan. A page with a block of the page
  * reader's is left out: the server's format has a box for every line and no place for a block's class, so the block would
- * come back as lines stacked on each other in places the model never gave.
+ * come back as lines stacked on each other in places the model never gave. Of a region that a person has written on a page
+ * that was read line by line, the same holds: only that one is left out.
  */
 function savedGroups(page: ImageDocument): TranscriptionGroup[] {
-	if (page.groups.some(({ reader }) => reader)) return [];
+	if (page.groups.some(({ reader, model }) => reader && model)) return [];
 	const lines = new Map(page.lines.map((line) => [line.id, line]));
 	const onScan = (rect: Rect): Rect => (page.part ? scanRect(page.part, rect) : { ...rect });
-	return page.groups.flatMap(({ name, rect, lineIds }) => {
+	return page.groups.flatMap(({ name, rect, lineIds, reader }) => {
+		if (reader) return [];
 		const done = lineIds
 			.map((id) => lines.get(id)!)
 			.filter(({ complete, text }) => complete && text.trim() !== '');

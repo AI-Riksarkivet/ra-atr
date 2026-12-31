@@ -3,13 +3,11 @@
  * as TrOCR: a folder of pictures and `metadata.jsonl`, which says what stands in each. `load_dataset("imagefolder")`
  * takes it as it is (https://huggingface.co/docs/datasets/image_dataset#imagefolder).
  */
-import type { Zippable } from 'fflate';
 import { isRow, writtenBlocks } from '../blocks.ts';
 import { isSeen, pageName, type Page, type Rect } from '../page.ts';
-import { zipped } from './zip.ts';
 
 /** The pictures of these places of a page as JPEGs, in their order; null where the page's picture is not there. */
-export type Cut = (page: Page, places: readonly Rect[]) => Promise<Uint8Array[] | null>;
+export type Cut = (page: Page, places: readonly Rect[]) => Promise<Blob[] | null>;
 
 interface Pair {
 	place: Rect;
@@ -47,12 +45,21 @@ const listOf = (page: Page, base: string, pairs: readonly Pair[]): string =>
 /** What the list says of a page's lines. `base`: what their pictures are called after. */
 export const writeList = (page: Page, base: string): string => listOf(page, base, pairsOn(page));
 
-export async function writeTraining(
+/** Something that goes into a ZIP. */
+export interface PackedFile {
+	name: string;
+	data: Blob;
+	/** It gets smaller, as text does. */
+	shrinks?: boolean;
+}
+
+/** The pictures page by page, and last what stands in them. */
+export async function* trainingFiles(
 	pages: readonly (readonly [base: string, page: Page])[],
-	{ now, cut, onPage }: { now: Date; cut: Cut; onPage?: ((done: number) => void) | undefined },
-): Promise<Uint8Array<ArrayBuffer>> {
-	const files: Zippable = {};
-	let list = '';
+	cut: Cut,
+	onPage?: (done: number) => void,
+): AsyncGenerator<PackedFile> {
+	const list: string[] = [];
 	for (const [index, [base, page]] of pages.entries()) {
 		const pairs = pairsOn(page);
 		const places = pairs.map(({ place }) => place);
@@ -60,13 +67,10 @@ export async function writeTraining(
 		// oxlint-disable-next-line no-await-in-loop
 		const pictures = await cut(page, places);
 		if (pictures) {
-			list += listOf(page, base, pairs);
-			// A JPEG gets no smaller.
-			for (const [i, picture] of pictures.entries())
-				files[pictureName(base, i)] = [picture, { level: 0 }];
+			list.push(listOf(page, base, pairs));
+			for (const [i, data] of pictures.entries()) yield { name: pictureName(base, i), data };
 		}
 		onPage?.(index + 1);
 	}
-	files['metadata.jsonl'] = new TextEncoder().encode(list);
-	return zipped(files, now);
+	yield { name: 'metadata.jsonl', data: new Blob(list), shrinks: true };
 }

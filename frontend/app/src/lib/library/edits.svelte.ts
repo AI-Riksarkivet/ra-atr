@@ -20,6 +20,7 @@ import {
 	type Tag,
 } from '@ra-atr/document';
 import { hasOwnName } from '#lib/block-names.ts';
+import { isBare } from '#lib/engine/page-status.ts';
 import { resize } from '#lib/engine/regions.ts';
 import { keep, recall, recallJson } from '#lib/kept.ts';
 import { readerName, removeGroups } from '#lib/reader-document.ts';
@@ -743,6 +744,11 @@ class Edits {
 		return isKept !== undefined;
 	}
 
+	/** Another one after each change of the page, also one that is taken back. */
+	stateOf(page: ImageDocument): object {
+		return this.#of(page);
+	}
+
 	/**
 	 * Have the page's blocks in this order; one that is not named comes after them. It is one change with `after`, where
 	 * that put them in order and is the last one still, as `last` gives it.
@@ -1071,7 +1077,7 @@ class Edits {
 				former.lines.some(isWorkedOn) ||
 				former.groups.some(({ kindByHand }) => kindByHand) ||
 				!isSameAgain(former, page);
-			const isKept = isWhole && isOther;
+			const isKept = isWhole && isOther && !isBare(former);
 			const version = isKept ? library.putVersion(page, former) : undefined;
 			const step = exchange(page, { text: former, isKept, ...(version && { version }) }, isKept);
 			// It comes under the changes that were made to its text.

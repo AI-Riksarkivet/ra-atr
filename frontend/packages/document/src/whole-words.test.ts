@@ -36,6 +36,12 @@ describe('a word that is cut over two lines, written in one piece', () => {
 		expect(whole(page, 'txt')).toBe('Han kom under,\noch\nsedan');
 		expect(previewPage(page, 'txt', NOW)).toBe('Han kom un¬\nder, och\nsedan');
 	});
+	it('is not made of a part that is left out before "och" or "eller"', () => {
+		const page = pageWith(['in-', 'och utförsel, kyrko-', 'eller skol-', 'och un-', 'der']);
+		expect(whole(page, 'txt')).toBe('in-\noch utförsel, kyrko-\neller skol-\noch under');
+		// That mark is for a cut word alone.
+		expect(whole(pageWith(['d¬', 'och']), 'txt')).toBe('doch');
+	});
 	it('takes its line with it where that has nothing else, also over three lines', () => {
 		expect(whole(pageWith(['un¬', 'der']), 'txt')).toBe('under');
 		expect(whole(pageWith(['Riks-', 'dags=', 'man i', 'Lund']), 'txt')).toBe(

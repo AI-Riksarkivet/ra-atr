@@ -455,6 +455,23 @@ describe('the regions put in order', () => {
 		view.endOrder(false);
 		expect(order()).toEqual([before[1], before[0], before[2]]);
 	});
+
+	it('do not go on once that was taken back again', () => {
+		view.startOrder();
+		view.pressNext(order()[2]!);
+		edits.write(page, page.lines[0]!, 'something else');
+		edits.undo(page);
+		expect(view.pressed).toBeNull();
+	});
+
+	it('are no change where they end as they were', () => {
+		const [, , last] = order();
+		view.startOrder();
+		view.pressNext(last!);
+		view.pressNext(last!);
+		view.endOrder(true);
+		expect([edits.canUndo(page), view.pressed]).toEqual([false, null]);
+	});
 });
 
 describe('a table', () => {

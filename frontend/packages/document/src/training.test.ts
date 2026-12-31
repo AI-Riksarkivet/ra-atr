@@ -1,10 +1,9 @@
-import { unzipSync } from 'fflate';
 import { describe, expect, it, vi } from 'vitest';
-import { exportPages, hasContentFor, previewPage, type ExportOptions } from './export.ts';
+import { exportTraining, hasContentFor, previewPage } from './export.ts';
 import { linePage, readerPage } from './fixtures.ts';
+import type { Cut, PackedFile } from './formats/training.ts';
 import type { Page, Rect } from './page.ts';
 
-const NOW = new Date('2026-12-31T10:00:00Z');
 /** Two lines: the first one was corrected, and nobody has seen to the second. */
 function corrected(name = 'page.jpg'): Page {
 	const page = linePage();
@@ -13,14 +12,22 @@ function corrected(name = 'page.jpg'): Page {
 }
 /** A picture says which place it is of. */
 const cut = async (_page: Page, places: readonly Rect[]) =>
-	places.map(({ x, y, w, h }) => new TextEncoder().encode(`${x} ${y} ${w} ${h}`));
-const options: ExportOptions = { format: 'training', name: 'Volym', now: NOW, cut };
+	places.map(({ x, y, w, h }) => new Blob([`${x} ${y} ${w} ${h}`]));
+/** What was handed over to be packed, and in which order. */
+let packed: [name: string, text: string][] = [];
+const pack = async (files: AsyncIterable<PackedFile>) => {
+	packed = [];
+	for await (const { name, data } of files) packed.push([name, await data.text()]);
+	return new Blob(['packed']);
+};
 
-async function filesOf(pages: readonly Page[], more: Partial<ExportOptions> = {}) {
-	const { bytes, name, type } = await exportPages(pages, { ...options, ...more });
-	const files = Object.fromEntries(
-		Object.entries(unzipSync(bytes)).map(([name, file]) => [name, new TextDecoder().decode(file)]),
-	);
+async function filesOf(
+	pages: readonly Page[],
+	more: { cut?: Cut; onPage?: (n: number) => void } = {},
+) {
+	const { bytes, name, type } = await exportTraining(pages, { name: 'Volym', cut, pack, ...more });
+	expect(await bytes.text()).toBe('packed');
+	const files = Object.fromEntries(packed);
 	const { 'metadata.jsonl': list = '', ...pictures } = files;
 	const rows = list
 		.trimEnd()

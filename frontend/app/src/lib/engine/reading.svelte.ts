@@ -52,7 +52,7 @@ import { engine } from './engine.svelte.ts';
 import { failureOf, type Failure } from './failure.ts';
 import { isLeft, isLeftOut, outcomeOf, type Outcome } from './outcome.svelte.ts';
 import { notePace } from './pace.ts';
-import { failedRead, failureOn, guessesOf, standingOf } from './page-status.ts';
+import { failedRead, failureOn, guessesOf, isBare, standingOf } from './page-status.ts';
 import { givingWay, makeRoom } from './regions.ts';
 import { watchScreen } from './standstill.ts';
 import { leftInWords, timeLeft } from './time-left.ts';
@@ -723,7 +723,7 @@ class Reading {
 
 	/** The right page of an opening comes straight after the left one. */
 	async #cut(wish: Wish): Promise<void> {
-		const { page, corrected, course } = wish;
+		const { page, corrected, course, unlessCover } = wish;
 		if (!wish.scan) return;
 		const { length } = library.pagesBeside(page);
 		const { signal } = course.stop;
@@ -741,7 +741,10 @@ class Reading {
 		const [, right] = library.pagesBeside(page);
 		if (!right || this.isAsked(right) || (length > 1 && !isLeft(right, true))) return;
 		const after = this.#waiting.findIndex(isSame(wish)) + 1;
-		this.#waiting = this.#waiting.toSpliced(after, 0, { ...wishFor(right), corrected });
+		this.#waiting = this.#waiting.toSpliced(after, 0, {
+			...wishFor(right, { unlessCover }),
+			corrected,
+		});
 		this.#work();
 	}
 
@@ -793,7 +796,7 @@ class Reading {
 		if (!former) return trouble;
 		const came = page.lines.filter(({ id }) => id >= lineCounter || id === line);
 		const setback =
-			former.groups.length > 0 &&
+			!isBare(former) &&
 			!edits.changedWhileRead(page) &&
 			((isCorrected ? null : this.#setback(wish, came, trouble)) ??
 				(correctedOn(former, wish) > corrected ? ({ why: 'corrected' } as const) : null));
@@ -803,7 +806,7 @@ class Reading {
 			this.#setbacks.set(page, setback);
 		} else nameNotes(page, former, lineCounter);
 		const [isBack, isWhole] = [!!setback, !rect];
-		const isFirst = former.groups.length === 0;
+		const isFirst = isBare(former);
 		if (!isBack && page.groups.length > 0 && (isWhole || isFirst)) page.made = { at: Date.now() };
 		const version = edits.readAgain(page, former, { isBack, isWhole });
 		if (version) this.#formers.set(page, version);
@@ -1080,7 +1083,7 @@ const whenAborted = (signal: AbortSignal): Promise<void> =>
 function dueNow(wish: Wish): Wish | null {
 	const { page, volume, part, rect, unlessCover } = wish;
 	if (library.volumeOf(page) !== volume) return null;
-	if (unlessCover && scans.leftOutAs(page)) return null;
+	if (unlessCover && isLeftOut(outcomeOf(page))) return null;
 	const now = library.page(page.id);
 	if (!rect || (now && isSamePart(now.part, part))) return now ? { ...wish, page: now } : null;
 	const onScan = part ? scanRect(part, rect) : rect;

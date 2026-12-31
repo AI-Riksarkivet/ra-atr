@@ -74,6 +74,9 @@ describe('the result of a page', () => {
 		expect(foundNothing(page([]))).toBe(false);
 		expect(foundNothing(page([], { reads: [read('error')] }))).toBe(false);
 		expect(foundNothing(page([], { reads: [read('done')] }))).toBe(true);
+		// A frame that was drawn on it since is as empty as the page.
+		const framed = page([], { reads: [read('done')], groups: [{ id: 'group-1' }] });
+		expect([foundNothing(framed), resultOf(framed)]).toEqual([true, 'read']);
 	});
 });
 

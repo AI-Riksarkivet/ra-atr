@@ -113,8 +113,10 @@ const { engine, answers, scans, notePace, watchScreen, waits } = vi.hoisted(() =
 	const scans = {
 		/** False: there was no picture to look at. */
 		settle: vi.fn(async (_page: unknown, _tooLong: AbortSignal): Promise<void | false> => {}),
-		leftOutAs: ({ finding }: { finding?: { kind: string } }) =>
-			finding?.kind === 'card' ? 'cover' : null,
+		/** The pages that nothing is written on, by their ids. */
+		empty: new Set<string>(),
+		leftOutAs: ({ id, finding }: { id: string; finding?: { kind: string } }) =>
+			finding?.kind === 'card' ? 'cover' : scans.empty.has(id) ? 'empty' : null,
 	};
 	/** Before the archive is asked again: after how many tries each wait was, and what ends the last one. */
 	const waits = { after: [] as number[], end: () => {} };
@@ -1801,6 +1803,50 @@ describe('a cover or a card', () => {
 		reading.readRegion(pages[1], { x: 0, y: 0, w: 100, h: 100 });
 		await vi.waitUntil(() => !reading.busy);
 		expect(readOnes()).toEqual([1, 2]);
+	});
+});
+
+describe('a page with nothing on it', () => {
+	afterEach(() => scans.empty.clear());
+
+	it('is left out also where it is the right one of an opening that is cut when its turn comes', async () => {
+		scans.empty.add('R1/2-right');
+		scans.settle.mockImplementation(async (page) => {
+			if (page === pages[1]) edits.arrange(pages[1], halves, false);
+		});
+		await read(reading.unread(pages));
+		const right = library.page('R1/2-right')!;
+		expect([right.reads ?? [], reading.statusOf(right)]).toEqual([[], 'empty']);
+		expect(reading.statusOf(pages[1])).toBe('read');
+	});
+
+	it('is read with its volume once a person had it read and that was broken off', async () => {
+		scans.empty.add('R1/1');
+		answers.set('R1/1', [full, full]);
+		reading.readPage(pages[0]);
+		await vi.waitUntil(() => !reading.busy);
+		expect(reading.unread(pages.slice(0, 1))).toEqual(pages.slice(0, 1));
+		answers.set('R1/1', ['the page']);
+		await read(reading.unread(pages.slice(0, 1)));
+		expect(textOf(pages[0])).toBe('the page');
+	});
+});
+
+describe('a page with a frame to write in, and nothing in that yet', () => {
+	it('has no former text once it was read, and has its frame again where that is taken back', async () => {
+		edits.addRegion(pages[0], { x: 0, y: 0, w: 100, h: 100 });
+		answers.set('R1/1', ['the page']);
+		await read(pages.slice(0, 1));
+		expect([textOf(pages[0]), library.versionsOf(pages[0])]).toEqual(['the page', []]);
+		edits.undo(pages[0]);
+		expect(pages[0].groups.map(({ rect }) => rect)).toEqual([{ x: 0, y: 0, w: 100, h: 100 }]);
+	});
+
+	it('is read when the model finds nothing on it, and not tried again each time', async () => {
+		edits.addRegion(pages[0], { x: 0, y: 0, w: 100, h: 100 });
+		answers.set('R1/1', ['']);
+		await read(pages.slice(0, 1));
+		expect([reading.statusOf(pages[0]), reading.unread(pages.slice(0, 1))]).toEqual(['read', []]);
 	});
 });
 
