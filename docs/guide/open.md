@@ -196,6 +196,9 @@ switch any of this off.
 A page can be marked as empty that has a single faint word on it. Set the gallery's filter to **Empty** to look such pages
 through, and read one all the same with **Read the page** beside it.
 
+A letter from Riksarkivet's register of medieval letters (SDHK) is always taken for one page. With its seals, on a black
+ground, it can look like a cover or an open book.
+
 To do it by hand, open **Picture** above a page, or press the button on a scan in the gallery:
 
 - **Cut at the gutter** is for a scan of an open book. The gutter is the fold in the middle. Cut there, the scan becomes

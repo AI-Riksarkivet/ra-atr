@@ -65,7 +65,7 @@ export {
 	piecesOf,
 	rowOf,
 } from './meaning.ts';
-export { arrangementFor, isOpening, type Automatic, type Finding } from './finding.ts';
+export { arrangementFor, asOneSheet, isOpening, type Automatic, type Finding } from './finding.ts';
 export {
 	protocolReader,
 	type FoundBlock,

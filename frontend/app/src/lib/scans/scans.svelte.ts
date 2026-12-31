@@ -5,7 +5,7 @@
  */
 import { SvelteSet } from 'svelte/reactivity';
 import { partsOf, type Arrangement } from '@ra-atr/document';
-import { arrangementFor, type Automatic } from '@ra-atr/reading';
+import { arrangementFor, asOneSheet, type Automatic } from '@ra-atr/reading';
 import { keep, recallJson } from '#lib/kept.ts';
 import { opened } from '#lib/opened.ts';
 import { edits } from '#lib/library/edits.svelte.ts';
@@ -203,7 +203,7 @@ class Scans {
 			look.hasPicture = !!picture;
 			const finding = picture && (await pageFinder.find(picture));
 			if (finding) {
-				page.finding = finding;
+				page.finding = isLetter(page) ? asOneSheet(finding) : finding;
 				library.keepFound(page);
 			}
 			this.#waiting.delete(look);
@@ -230,6 +230,13 @@ class Scans {
 		if (size && this.offered(page) && may()) edits.arrange(first, partsOf(how, size), false);
 	}
 }
+
+/**
+ * Whether its volume is one of Riksarkivet's register of medieval letters (SDHK): a sheet of parchment on a black ground,
+ * with its seals. Of 61 of them the networks took one for a cover and three for openings.
+ */
+const isLetter = (page: ImageDocument): boolean =>
+	!!library.volumeOf(page)?.origin?.address.startsWith('https://lbiiif.riksarkivet.se/sdhk!');
 
 /** Whether a person has the page's scan before them. */
 function isOpen(page: ImageDocument): boolean {

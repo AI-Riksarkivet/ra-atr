@@ -78,6 +78,19 @@ export function openingIn(
 
 export const isOpening = ({ opening }: Pick<Finding, 'opening'>): boolean => opening >= CUT_FROM;
 
+/** What is known of a scan that shows one written sheet, as its archive says, whatever it looks like. */
+export function asOneSheet(finding: Finding): Finding {
+	const { empty } = finding;
+	return {
+		...finding,
+		kind: 'one',
+		opening: 0,
+		// Those of an opening are its halves'.
+		turns: isOpening(finding) ? [0] : finding.turns,
+		...(empty && { empty: [empty.every(Boolean)] }),
+	};
+}
+
 /** From how likely the page is turned by 0, 90, 180 and 270 degrees counter-clockwise. */
 export function turnIn(turns: ArrayLike<number>): Turn {
 	const at = largest(turns);

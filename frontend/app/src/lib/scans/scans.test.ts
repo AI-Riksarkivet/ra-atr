@@ -63,6 +63,45 @@ beforeEach(() => {
 	found.set('R1/2', opening);
 });
 
+describe('a letter of the archive’s register of medieval ones', () => {
+	const letter = (name: string) => {
+		const address = `https://lbiiif.riksarkivet.se/${name}/manifest`;
+		const pages = [{ number: 1, size, image: 'https://lbiiif.riksarkivet.se/1' }];
+		return library.addLibrary({ title: 'Letter', address, pages } as never);
+	};
+	const cover: Finding = { kind: 'card', opening: 0.04, fold: 0.5, turns: [0], empty: [false] };
+
+	it('is one sheet, whatever it looks like: it is read, and not cut', async () => {
+		scans.automatic = { cut: true, turn: true, skip: true };
+		for (const [name, seen] of [
+			['sdhk!1', cover],
+			['sdhk!2', opening],
+		] as const) {
+			const { pages } = letter(name);
+			found.set(pages[0].id, seen);
+			await scans.see(pages[0]);
+			expect([pages.length, pages[0].finding?.kind]).toEqual([1, 'one']);
+			expect(scans.leftOutAs(pages[0])).toBe(null);
+		}
+	});
+
+	it('has an empty back, which is left out', async () => {
+		scans.automatic = { cut: true, turn: true, skip: true };
+		const { pages } = letter('sdhk!3');
+		found.set(pages[0].id, { ...cover, empty: [true] });
+		await scans.see(pages[0]);
+		expect(scans.leftOutAs(pages[0])).toBe('empty');
+	});
+
+	it('is told by its address: in another volume a cover stays one', async () => {
+		scans.automatic = { cut: true, turn: true, skip: true };
+		const { pages } = letter('arkis!R1');
+		found.set(pages[0].id, cover);
+		await scans.see(pages[0]);
+		expect(scans.leftOutAs(pages[0])).toBe('cover');
+	});
+});
+
 describe('an opening', () => {
 	it('becomes its two pages when it comes into view, and a single page stays as it is', async () => {
 		await Promise.all(volume.pages.map((each) => scans.see(each)));
