@@ -2,17 +2,19 @@
 	// The person's own settings: how the app looks and which language it speaks. Last, under which licences its parts are.
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import { Button } from '@ui-kit/core/button';
-	import { ExternalLink, HardDrive, Scale, Settings } from '@lucide/svelte';
+	import { ExternalLink, HardDrive, Replace, Scale, Settings } from '@lucide/svelte';
 	import { isTauri } from '@tauri-apps/api/core';
 	import { asset } from '$app/paths';
 	import { saveFile } from '#lib/computer.ts';
 	import { getLocale, setLocale, t, type Locale } from '#lib/i18n.svelte.ts';
+	import { ownWords } from '#lib/library/own-words.svelte.ts';
 	import { signed } from '#lib/private-space.ts';
 	import { telemetry } from '#lib/telemetry/telemetry.svelte.ts';
 	import { look } from '#lib/workspace/look.svelte.ts';
 	import AccentDialog from './AccentDialog.svelte';
 	import AppearanceItems from './AppearanceItems.svelte';
 	import KeptHere from './KeptHere.svelte';
+	import OwnWords from './OwnWords.svelte';
 	import { newer } from './newer.svelte.ts';
 
 	const id = $props.id();
@@ -90,6 +92,9 @@
 			</DropdownMenu.RadioGroup>
 		{/if}
 		<DropdownMenu.Separator />
+		<DropdownMenu.Item onSelect={() => (ownWords.isOpen = true)} data-action="own-words">
+			<Replace class="text-muted-foreground" />{t('own.open')}
+		</DropdownMenu.Item>
 		<DropdownMenu.Item onSelect={() => (keptOpen = true)} data-action="kept-here">
 			<HardDrive class="text-muted-foreground" />{t('here.open')}
 		</DropdownMenu.Item>
@@ -114,3 +119,4 @@
 
 <AccentDialog bind:open={accentOpen} />
 <KeptHere bind:open={keptOpen} />
+<OwnWords bind:open={ownWords.isOpen} />

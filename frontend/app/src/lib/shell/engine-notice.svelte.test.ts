@@ -25,7 +25,10 @@ const { engineNotice } = await import('./engine-notice.svelte.ts');
 const { engine, reading, opened } = stands.all as unknown as {
 	engine: { told: string; absence: object | null; failure: object | null };
 	reading: { picturesAway: object | null };
-	opened: { volume?: { kind: string }; page?: { groups: object[]; status: string } };
+	opened: {
+		volume?: { kind: string };
+		page?: { groups: object[]; lines?: object[]; status: string };
+	};
 };
 const [files, archive] = [{ kind: 'files' }, { kind: 'archive' }];
 const withText = { groups: [{}], status: 'read' };
@@ -76,7 +79,7 @@ it('leaves it to a page that waits for its text to say so in the place of that',
 	reading.picturesAway = {};
 	expect(engineNotice.isShown).toBe(false);
 	// A page that nobody has asked for waits for nothing, and says nothing.
-	opened.page = { groups: [], status: 'unread' };
+	opened.page = { groups: [], lines: [], status: 'unread' };
 	expect(engineNotice.isShown).toBe(true);
 });
 

@@ -140,6 +140,26 @@ you close ra-atr or load it anew.
 **The filter counts here too.** Set **Search in** to **Marginal note**, or **Status** to **Unsure**, and only the places
 there are listed.
 
+### Have it done in every new text
+
+If a model always gets a word wrong, you can have it put right as soon as a page has been read. Tick **Also in every text
+read from now on** before you press **Replace**. Or write the words yourself: open the settings (the cog at the top right)
+and choose **Words replaced in new texts**.
+
+![The window "Words replaced in new texts". At the top is a switch, below it two fields, "The model writes" and "It should be", and the button "Add". The list says that Pehrsson becomes Persson, and Johanson Johansson](../images/own-words.webp){ width="552" height="386" loading=lazy }
+/// caption
+The list, with the switch that turns it off
+///
+
+- **Only whole words are replaced**, and only when they are spelled as in the list. *Pehrssons* stays when the list says
+  *Pehrsson*.
+- **The page says when it happened**: "Words from your list were replaced in 2 lines". **Take back** gives you what the model
+  read.
+- **The lines still count as unchecked.** Nobody has looked at them yet, so ra-atr does not take them for your corrections.
+- **Texts that you have already stay as they are**, and so do transcriptions that you import.
+
+The list is kept in this browser and holds for all volumes.
+
 ## Search in all volumes
 
 You look for a person and do not know which volume names them. Press **Search** at the top of the window and type the name:

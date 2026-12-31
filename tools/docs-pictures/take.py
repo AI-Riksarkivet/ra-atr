@@ -621,6 +621,21 @@ def look_through(camera: Camera) -> None:
     camera.over("[data-look-through]", margin=48)
 
 
+@shot()
+def own_words(camera: Camera) -> None:
+    """The list of words that are replaced in every new text."""
+    camera.volumes()
+    camera.click("header [aria-label=Settings]")
+    camera.click("[role=menu] [data-action=own-words]")
+    fields = camera.page.locator("[data-own-words] form input")
+    for wrong, right in (("Johanson", "Johansson"), ("Pehrsson", "Persson")):
+        fields.nth(0).fill(wrong)
+        fields.nth(1).fill(right)
+        fields.nth(1).press("Enter")
+    camera.settle()
+    camera.dialog()
+
+
 def choose_some(camera: Camera) -> None:
     """Some pages of a volume of 638."""
     camera.volumes()

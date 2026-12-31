@@ -8,6 +8,8 @@ class Replace {
 	typed = $state('');
 	/** Only places with the capitals of the search. */
 	isCaseKept = $state(false);
+	/** The word is replaced in every text that is read from now on, too. */
+	isAlways = $state(false);
 	/** The page stands beside the places: only when the person wants to see more than the word. */
 	isPageOpen = $state(false);
 	/** The place that the person is at, by its key: that is shown on the page. */
@@ -22,7 +24,7 @@ class Replace {
 	}
 
 	close(): void {
-		this.isOpen = this.isPageOpen = this.isCaseKept = false;
+		this.isOpen = this.isPageOpen = this.isCaseKept = this.isAlways = false;
 		this.shown = this.picks = null;
 		this.typed = '';
 	}

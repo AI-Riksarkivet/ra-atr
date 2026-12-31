@@ -29,6 +29,7 @@ export type Name =
 	| 'shelf.read'
 	| 'volume.export'
 	| 'volume.replace'
+	| 'page.own-words'
 	| 'volume.tags'
 	| 'volume.save'
 	| 'worker.fault';

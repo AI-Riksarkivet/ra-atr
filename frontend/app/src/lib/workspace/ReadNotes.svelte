@@ -8,6 +8,8 @@
 	import FailureNote from '#lib/engine/FailureNote.svelte';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
+	import { edits } from '#lib/library/edits.svelte.ts';
+	import { ownWords } from '#lib/library/own-words.svelte.ts';
 	import type { ImageDocument, PageRead } from '#lib/types.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import type { Note } from './read-notes.ts';
@@ -70,6 +72,22 @@
 				{/if}
 			</Alert.Description>
 		</Alert.Root>
+	{:else if note.kind === 'listed'}
+		<div class="flex flex-wrap items-center gap-2" data-read-status="listed">
+			<p class="text-muted-foreground text-xs">{amountOf('own.on', note.lines)}</p>
+			<Button
+				size="xs"
+				variant="secondary"
+				onclick={() => edits.takeListedBack(page)}
+				data-action="own-words-undo">{t('own.back')}</Button
+			>
+			<Button
+				size="xs"
+				variant="ghost"
+				onclick={() => (ownWords.isOpen = true)}
+				data-action="own-words">{t('own.see')}</Button
+			>
+		</div>
 	{:else if note.kind === 'scaled'}
 		<p class="text-muted-foreground text-xs" data-read-status="scaled">
 			{t('reader.status.scaled', { n: note.side })}

@@ -25,6 +25,8 @@ import { windowStays } from '#lib/closing.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { freezeLists, putBack, type Content } from '#lib/library/content.ts';
 import { edits } from '#lib/library/edits.svelte.ts';
+import { ownWords } from '#lib/library/own-words.svelte.ts';
+import { ownWordsOn } from '#lib/workspace/own-words-on.ts';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
 import { OfPages } from '#lib/library/of-pages.svelte.ts';
 import { frozen } from '#lib/library/plain.ts';
@@ -810,6 +812,10 @@ class Reading {
 		if (!isBack && page.groups.length > 0 && (isWhole || isFirst)) page.made = { at: Date.now() };
 		const version = edits.readAgain(page, former, { isBack, isWhole });
 		if (version) this.#formers.set(page, version);
+		if (!isBack) {
+			const lines = new Set(came.map(({ id }) => id));
+			edits.replaceListed(page, ownWordsOn(page, ownWords.now, lines));
+		}
 		const isOne = page.groups.some((group) => group.lineIds[0] === came[0]?.id && isTable(group));
 		if (asTable && isOne && !isBack) {
 			const now = new Set(page.lines.map(({ id }) => id));

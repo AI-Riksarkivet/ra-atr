@@ -55,7 +55,7 @@ export interface Line {
 	 * A word of it was replaced in the whole volume, and nobody has read the rest of the line: what the model doubted there
 	 * is in doubt still.
 	 */
-	partly?: boolean | undefined;
+	partly?: boolean | 'listed' | undefined;
 	/** Another text of the page that a person has taken this one from: the name of what has read it, or of its file. */
 	takenFrom?: string | undefined;
 	/** A person has looked at what the model read and left it as it is; of a table's row what they have not corrected. */
@@ -79,12 +79,17 @@ export interface Line {
 	tags?: readonly Tag[] | undefined;
 }
 
-/** There is a person's work in the line: they have written in it, or found it right, or said what a word of it names. */
+/**
+ * There is a person's work in the line: they have written in it, or found it right, or said what a word of it names. One
+ * where only words of their list were replaced (`listed`) nobody has looked at.
+ */
 export const isWorkedOn = ({
 	edited,
+	partly,
 	checked,
 	tags,
-}: Pick<Line, 'edited' | 'checked' | 'tags'>): boolean => !!edited || !!checked || !!tags?.length;
+}: Pick<Line, 'edited' | 'partly' | 'checked' | 'tags'>): boolean =>
+	(!!edited && partly !== 'listed') || !!checked || !!tags?.length;
 
 /** It is a row of a table, or what is left of one, or a part of one. */
 const isOfRow = ({ text, read }: Pick<Line, 'text' | 'read'>): boolean =>

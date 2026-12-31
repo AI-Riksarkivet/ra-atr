@@ -107,7 +107,7 @@ function savedGroups(page: ImageDocument): TranscriptionGroup[] {
 					text: line.text,
 					// The model was so sure of what it had read, and not of what a person says.
 					confidence: isSeen(line) ? 1 : line.confidence,
-					source: line.edited ? 'human' : 'htr',
+					source: line.edited && line.partly !== 'listed' ? 'human' : 'htr',
 					contributor: '',
 				};
 			}),

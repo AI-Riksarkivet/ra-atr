@@ -77,7 +77,7 @@ const line = shape<Line>({
 	failed: maybe(text),
 	edited: maybe(flag),
 	read: maybe(text),
-	partly: maybe(flag),
+	partly: maybe((value) => (value === 'listed' ? value : flag(value))),
 	takenFrom: maybe(text),
 	checked: maybe(flag),
 	reshaped: maybe(flag),

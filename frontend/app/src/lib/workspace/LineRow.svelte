@@ -203,7 +203,13 @@
 						]}
 						{...tip(
 							line.edited
-								? t(line.partly ? 'line.partly' : 'row.partly')
+								? t(
+										line.partly === 'listed'
+											? 'line.listed.unsure'
+											: line.partly
+												? 'line.partly'
+												: 'row.partly',
+									)
 								: [t('line.sure', { n: percent }), lineState === 'unsure' && t('line.sure.check')]
 										.filter(Boolean)
 										.join(' '),

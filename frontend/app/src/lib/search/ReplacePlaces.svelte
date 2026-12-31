@@ -11,6 +11,7 @@
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { GALLERY_KEYS, keyIn, takesKeys } from '#lib/keys.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
+	import { ownWords } from '#lib/library/own-words.svelte.ts';
 	import { library, titleOf, type Volume } from '#lib/library/library.svelte.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
@@ -149,6 +150,7 @@
 		// What stays unpicked stays so, and what Undo brings back is as it was.
 		replace.picks = { of, keys: picked };
 		edits.replace(volume.id, replacementsFor(chosen, query, by));
+		if (replace.isAlways) ownWords.add({ from: query, to: by, isCaseKept: replace.isCaseKept });
 		// The button can no longer be pressed.
 		await tick();
 		field?.focus();
@@ -259,6 +261,13 @@
 				{...tip(t('replace.case.how'))}
 				data-replace-case
 			/>{t('replace.case')}
+		</label>
+		<label class="inline-flex cursor-pointer items-center gap-1.5 self-start text-xs">
+			<Checkbox
+				bind:checked={replace.isAlways}
+				{...tip(t('replace.always.how'))}
+				data-replace-always
+			/>{t('replace.always')}
 		</label>
 		{#if open.length > 0}
 			<div role="group" aria-label={t('replace.pick.forms')} class="flex flex-wrap gap-1">

@@ -199,13 +199,14 @@ const putLines =
 function replacing(
 	page: ImageDocument,
 	all: readonly Replacement[],
+	isListed = false,
 ): (Step & { places: number }) | null {
 	const [before, after] = [new Map<number, Partial<Line>>(), new Map<number, Partial<Line>>()];
 	const lines = new Map(page.lines.map((line) => [line.id, line]));
 	let places = 0;
 	for (const { line: id, text, changes } of all) {
 		const line = plain(lines.get(id));
-		const now = line?.text === text && replacedIn(line, changes);
+		const now = line?.text === text && replacedIn(line, changes, isListed);
 		if (!now) continue;
 		const was = Object.fromEntries(FIELDS.map((field) => [field, line[field]]));
 		before.set(id, was);
@@ -353,7 +354,7 @@ class Edits {
 		const { places, pages } = this.#onAll(
 			{ volumeId, what: 'words' },
 			Map.groupBy(all, ({ page }) => page),
-			replacing,
+			(page, own) => replacing(page, own),
 			asked,
 		);
 		// Neither the word nor what stands there now.
@@ -364,6 +365,31 @@ class Edits {
 				pages,
 			},
 			took: performance.now() - began,
+		});
+	}
+
+	/** Replace what the person has in their list on a page that has just been read: one step to take back. */
+	replaceListed(page: ImageDocument, all: readonly Replacement[]): void {
+		if (all.length === 0) return;
+		void this.#make(page, () => replacing(page, all, true));
+		const places = all.reduce((sum, { changes }) => sum + changes.length, 0);
+		note('info', 'page.own-words', "Words of the person's list were replaced in a new text", {
+			facts: { places },
+		});
+	}
+
+	/** Have those lines say again what was read there, however long ago that was. */
+	takeListedBack(page: ImageDocument): void {
+		void this.#make(page, (on) => {
+			const lines = on.lines.filter(({ partly }) => partly === 'listed').map(plain);
+			if (lines.length === 0) return null;
+			const put = (all: readonly Line[]) => (on: Content) => {
+				const by = new Map(all.map((line) => [line.id, line]));
+				on.lines = on.lines.map((line) => by.get(line.id) ?? line);
+				return null;
+			};
+			const read = lines.map((line) => ({ ...line, ...writtenFor(line, line.read ?? line.text) }));
+			return { undo: put(lines), redo: put(read) };
 		});
 	}
 

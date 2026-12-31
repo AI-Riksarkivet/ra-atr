@@ -17,6 +17,8 @@ export type Note =
 	| { kind: 'setback'; why: Exclude<Setback['why'], 'stopped'> }
 	/** The text is not all there is. */
 	| { kind: 'stopped' | 'incomplete' }
+	/** In so many of its lines words of the person's list were replaced, and nobody has seen to them since. */
+	| { kind: 'listed'; lines: number }
 	/** It was read at this size, in pixels on its longer side: the page was too large for the graphics card. */
 	| { kind: 'scaled'; side: number }
 	/** The model that read the page has not said where anything stands. `wasAsked`: it had been asked for it. */
@@ -65,6 +67,8 @@ export function notesOn(
 	}
 	for (const cut of ['stopped', 'incomplete'] as const)
 		if (reads.some((read) => read.status === cut)) notes.push({ kind: cut });
+	const listed = page.lines.filter(({ partly }) => partly === 'listed').length;
+	if (listed > 0) notes.push({ kind: 'listed', lines: listed });
 	const side = reads.find((read) => read.scaledTo)?.scaledTo;
 	if (side) notes.push({ kind: 'scaled', side });
 	const ofPage = reads.find(({ whole, status }) => whole && status === 'done');

@@ -22,6 +22,7 @@ As of 31 December 2026.
 
 **Finished lately** (26 to 31 December):
 
+- A word that a model always gets wrong is replaced in every text that is read from then on. The list is in the settings, with its switch, and each page says how many lines it was done in and takes it back (RA-144)
 - Riksarkivet can be looked through on the start page (RA-146), by subject or by time, down to a single volume, which opens
   at a press. Nobody has to know a reference code for that any more.
 - Cells of an enlarged table are copied and pasted in Firefox, too.
@@ -277,7 +278,6 @@ None of these has been begun.
 | RA-238 | A person is told when a general model's boxes are wrong | Its regions can lie beside the writing, and the text then leads to the wrong place. On 33 printed pages, Qwen3.5-9B put at least nine words in ten into the right region on 22, and Qwen3.5-4B on 12 | The app sees by the ink that is under the regions, or is not, and says so on the page |
 | RA-231 | Notes in the margin whose lines stand among those of the text are set apart | A note that the model gives as a region of its own is recognised by now. But the page reader writes a third of such notes' lines in between the lines of the text, and neither can be read then | Those lines are taken out of the text, and are a block of their own, before or after the paragraph it belongs to. The authors of Swemotron-HTR set them apart by the places of the words (`serving/margin_notes.py` in its repository) |
 | RA-118 | The app chooses between Swemotron-HTR and Nemotron by itself | One is for handwriting, the other for print. In a volume that has both, a person has to choose page by page | Each page is read with the better one, and says which it was. A model that tells eleven kinds of page apart, print among them, is published beside the one that cuts openings (`page_kinds.safetensors`, 608 MB: for the browser it has to become smaller) |
-| RA-117 | A table that runs over both pages of an opening is saved as one | In an account book, a row often begins on the left page and ends on the right one. Cut in two, each half lacks the columns of the other | It leaves in Word, Excel, Markdown, CSV and TEI with its rows joined. Which openings have one is known (`across` in `finding.ts` of the reading package) |
 
 ### Correcting a text
 
@@ -285,7 +285,6 @@ None of these has been begun.
 |---|---|---|---|
 | RA-433 | Fewer pages that only look like what was searched for | The search through all volumes also takes words that share half of their letters with the one that was typed, so that a misread word is found. "metal" then finds "Mätharen", an old name, and a short question in another language finds pages that have nothing to do with it. Tried on 30 December 2026 with stricter limits: they missed misread names, or hid pages on which the very word stands. So a limit alone does not do it | It is measured how many misread words would be missed if more of the letters had to agree, and the limit is set by that |
 | RA-420 | The parts that show tags are shared with the workbench | Both have coloured words in a text, a row of labels and keys for them, built twice | They come from the `ui` repository, and look and work the same in both. How each app keeps its tags stays its own matter. **Decided on 29 December 2026**, and on 30 December that it can wait: until then the two may differ |
-| RA-144 | Have replacements of one's own made in every new text | What a model always gets wrong has to be corrected anew in every volume | A list of them is applied to every new text, says how often it did, and can be taken back |
 | RA-187 | Replace a word that is cut over two lines, too | When a word is replaced in the whole volume, one that begins on one line and ends on the next is left alone, and has to be corrected by hand: nobody can tell where the new word is to be cut | The app proposes where to cut it, by where the old one was, and shows both lines before they are changed |
 
 ### Volumes and files
@@ -360,6 +359,7 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
+| RA-117 | A table that runs over both pages of an opening is saved as one | In a ship register, a row begins on the left page and ends on the right one. The app cannot do it by itself: of 7,390 openings with a grid on both pages, 13 % have as many rows on both, and in 18 of 24 of these that were looked at the pages are two lists of their own. Their rows, joined, would put one person's figures to another | A person says of an opening that its table goes on, sees both halves side by side, sets right where a row is missing, and it is saved with its rows joined |
 | RA-171 | A table is filled in from the text | Whoever looks for facts in a volume picks them out of its text by hand. A person would name columns, such as name, date and parish, and fill in one row, and a book of deaths became a table with a row for each person. The models in the browser cannot do it, and nobody has measured how often one on a server is wrong | Claude or a general model fills in a row for each entry. Each cell leads to its place on the page, and a value that is not in the text is marked. It is written in TypeScript after the example of [LangExtract](https://github.com/google/langextract), whose library is Python and too large |
 | RA-174 | Personal data can be blacked out before a page is passed on | A volume can hold what not everybody may see | Words that a person picks are covered in the picture and left out of the text of an export, and the volume keeps both |
 | RA-175 | A person can leave a note at a line or a page | A doubt or a find cannot be written down where it belongs | The note is in the saved volume and in TEI, and the gallery shows which pages have one |

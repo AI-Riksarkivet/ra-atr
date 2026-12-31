@@ -91,6 +91,7 @@ export function wantsReading(page: ImageDocument): boolean {
 	const result = resultOf(page);
 	if (result !== 'partly') return result !== 'read';
 	return (
-		!page.lines.some(({ edited }) => edited) && !page.reads?.some((r) => r.status === 'incomplete')
+		!page.lines.some(({ edited, partly }) => edited && partly !== 'listed') &&
+		!page.reads?.some((r) => r.status === 'incomplete')
 	);
 }

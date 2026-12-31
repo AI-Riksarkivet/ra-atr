@@ -81,7 +81,12 @@ function tagsOver(
 }
 
 /** What changes in the line with these, which are of its text as it is; null where that says the same again. */
-export function replacedIn(line: Line, changes: readonly Change[]): Partial<Line> | null {
+/** `isListed`: by the person's list, and nobody has seen it. */
+export function replacedIn(
+	line: Line,
+	changes: readonly Change[],
+	isListed = false,
+): Partial<Line> | null {
 	// From its end on: the others keep their places.
 	const { text, words, tags } = changes
 		.toSorted((a, b) => b.range[0] - a.range[0])
@@ -96,7 +101,7 @@ export function replacedIn(line: Line, changes: readonly Change[]): Partial<Line
 		read,
 		edited,
 		// A table's row tells by its words whether something of it is in doubt.
-		partly: (edited && !isRow(text) && !isSeen(line)) || undefined,
+		partly: isListed ? edited && 'listed' : (edited && !isRow(text) && !isSeen(line)) || undefined,
 		takenFrom: undefined,
 		stale: true,
 		...(isOfModel && { confidence: sureOfLine(words!.map(({ certainty = 1 }) => certainty)) }),

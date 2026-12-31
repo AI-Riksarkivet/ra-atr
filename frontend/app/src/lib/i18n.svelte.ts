@@ -2799,6 +2799,44 @@ const translations = {
 		en: 'Search for Berg, and only Berg is listed, not berg or BERG',
 		sv: 'Sök efter Berg, så listas bara Berg, inte berg eller BERG',
 	},
+	'replace.always': {
+		en: 'Also in every text read from now on',
+		sv: 'Även i varje text som läses från och med nu',
+	},
+	'replace.always.how': {
+		en: 'The word goes into a list that you find in the settings. Only the exact word is replaced, and each page says that it was.',
+		sv: 'Ordet läggs i en lista som du hittar i inställningarna. Bara just det ordet ersätts, och varje sida säger att det har skett.',
+	},
+	'own.open': { en: 'Words replaced in new texts', sv: 'Ord som ersätts i nya texter' },
+	'own.about': {
+		en: 'What a model always gets wrong is put right as soon as a page has been read. Only whole words that are written as here are replaced. Texts that you have already stay as they are.',
+		sv: 'Det som en modell alltid läser fel rättas så snart en sida är läst. Bara hela ord som är skrivna som här ersätts. Texter som du redan har ändras inte.',
+	},
+	'own.on.switch': { en: 'Replace them in new texts', sv: 'Ersätt dem i nya texter' },
+	'own.from': { en: 'The model writes', sv: 'Modellen skriver' },
+	'own.to': { en: 'It should be', sv: 'Det ska vara' },
+	'own.add': { en: 'Add', sv: 'Lägg till' },
+	'own.none': { en: 'No words yet', sv: 'Inga ord än' },
+	'own.case': { en: 'match case', sv: 'skilj på stora och små' },
+	'own.remove': { en: 'Remove {from}', sv: 'Ta bort {from}' },
+	'own.on.one': {
+		en: 'Words from your list were replaced in {n} line',
+		sv: 'Ord från din lista ersattes på {n} rad',
+	},
+	'own.on.many': {
+		en: 'Words from your list were replaced in {n} lines',
+		sv: 'Ord från din lista ersattes på {n} rader',
+	},
+	'own.back': { en: 'Take back', sv: 'Ta tillbaka' },
+	'own.see': { en: 'See the list', sv: 'Visa listan' },
+	'line.listed': {
+		en: 'A word was replaced here from your list',
+		sv: 'Ett ord ersattes här från din lista',
+	},
+	'line.listed.unsure': {
+		en: 'A word was replaced here from your list. The others are still in doubt.',
+		sv: 'Ett ord ersattes här från din lista. De andra är fortfarande osäkra.',
+	},
 	'replace.how': {
 		en: 'Only the marked letters are changed. Where a place has a capital letter and you searched without one, the new word gets it too.',
 		sv: 'Bara de markerade bokstäverna ändras. Där ett ställe har stor bokstav och du sökte utan, får det nya ordet det också.',

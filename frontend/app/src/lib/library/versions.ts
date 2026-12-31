@@ -44,7 +44,8 @@ export function aboutText(text: Content): Omit<TextVersion, 'id'> {
 		models: modelsIn(text),
 		...(prompts.length > 0 && { prompts }),
 		lines: text.lines.length,
-		seen: text.lines.filter(isWorkedOn).length,
+		// Also where only words of the person's list were replaced: it is not all as the model read it.
+		seen: text.lines.filter((line) => line.edited || isWorkedOn(line)).length,
 	};
 }
 export const versionOf = (text: Content, id: string): TextVersion => ({ id, ...aboutText(text) });
@@ -174,7 +175,10 @@ export function isSameAgain(...both: [one: Content, other: Content]): boolean {
 		JSON.stringify([
 			modelsIn(text),
 			promptsIn(text).map(inText),
-			linesInOrder(text).map(({ text, tags }) => [text, tags ?? []]),
+			linesInOrder(text).map(({ text, read, partly, tags }) => [
+				partly === 'listed' ? read : text,
+				tags ?? [],
+			]),
 		]),
 	);
 	return one === other;

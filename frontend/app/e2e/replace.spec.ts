@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, lines, openExample, openFiles, scan, test, turn } from './fixtures.ts';
+import { connect, expect, lines, openExample, openFiles, scan, test, turn } from './fixtures.ts';
 
 const searchAll = (page: Page) => page.getByRole('searchbox', { name: 'Search in all volumes' });
 const gallerySearch = (page: Page) => page.getByRole('searchbox', { name: 'Page number or word' });
@@ -332,4 +332,55 @@ test('replacing ends with its volume, and does not begin by itself in the next',
 	await page.locator('[data-choices]').getByText('letter-1882').click();
 	await expect(within).toContainText('letter-1882');
 	await expect(replaceWindow(page)).toBeHidden();
+});
+
+test('what a model always gets wrong is put right in every page that is read from then on', async ({
+	page,
+	server,
+}) => {
+	await openFiles(page, scan('letter-1882'));
+	await connect(page, server);
+	await page.getByRole('button', { name: 'Settings' }).click();
+	await page.getByRole('menuitem', { name: 'Words replaced in new texts' }).click();
+	const list = page.getByRole('dialog', { name: 'Words replaced in new texts' });
+	await list.getByRole('textbox', { name: 'The model writes' }).fill('Pehrsson');
+	await list.getByRole('textbox', { name: 'It should be' }).fill('Persson');
+	await list.getByRole('button', { name: 'Add' }).click();
+	await expect(list.getByRole('listitem')).toHaveCount(1);
+	await page.keyboard.press('Escape');
+
+	const tools = page.getByRole('toolbar', { name: 'Tools' });
+	await tools.getByRole('button', { name: 'Read the page' }).click();
+	await expect(lines(page).last()).toContainText('Oluf Persson');
+	const said = page.getByText('Words from your list were replaced in 1 line');
+	await expect(said).toBeVisible();
+	await page.getByRole('button', { name: 'Take back' }).click();
+	await expect(lines(page).last()).toContainText('Oluf Pehrsson');
+	await expect(said).toBeHidden();
+	await page.getByRole('button', { name: 'Undo' }).first().click();
+	await expect(lines(page).last()).toContainText('Oluf Persson');
+
+	// To read the page again takes no work of the person's away, so nothing is asked.
+	await page.getByRole('button', { name: 'Read again', exact: true }).click();
+	await expect(lines(page).last()).toContainText('Oluf Persson');
+	await expect(page.getByRole('alertdialog')).toHaveCount(0);
+	await page.reload();
+	await expect(said).toBeVisible();
+});
+
+test('a word that is replaced in a volume goes into the list where the person wants that', async ({
+	page,
+}) => {
+	await open(page, 'zink');
+	await field(page).fill('koppar');
+	await replaceWindow(page)
+		.getByRole('checkbox', { name: 'Also in every text read from now on' })
+		.click();
+	await replaceWindow(page).getByRole('button', { name: 'Replace 3 selected' }).click();
+	await page.getByRole('button', { name: 'Settings' }).click();
+	await page.getByRole('menuitem', { name: 'Words replaced in new texts' }).click();
+	const list = page.getByRole('dialog', { name: 'Words replaced in new texts' });
+	await expect(list.getByRole('listitem')).toContainText('zink');
+	await list.getByRole('button', { name: 'Remove zink' }).click();
+	await expect(list.getByText('No words yet')).toBeVisible();
 });
