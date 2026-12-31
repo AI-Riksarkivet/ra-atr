@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { draw, TEXT } from './fixtures.ts';
 import { inkOf } from './ink.ts';
 import { rowsIn, slopeOfRows } from './rows.ts';
-import { allOf } from './steps.ts';
 
 /** Rows 48 pixels apart, the first one's middle at 100. */
 const print = { y: 100, pitch: 48 };
@@ -12,7 +11,7 @@ describe('rowsIn', () => {
 	it('finds the rows of print, each from its first letter to its last', () => {
 		const { page, lines } = draw({ ...print, slope: 0.02 });
 		const ink = inkOf(page, print.pitch);
-		const slope = allOf(slopeOfRows(ink, [block]));
+		const slope = slopeOfRows(ink, [block]);
 		expect(slope).toBeCloseTo(0.02, 2);
 		const { strips, apart, clear } = rowsIn(ink, block, 40, slope);
 		expect(strips).toHaveLength(TEXT.length);

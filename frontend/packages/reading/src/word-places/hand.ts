@@ -3,7 +3,6 @@ import { shareOf, type Point, type Rect, type Room } from '@ra-atr/document';
 import type { Asked } from './align.ts';
 import type { Ink } from './ink.ts';
 import { placeWords } from './place.ts';
-import { each, type Steps } from './steps.ts';
 import { columnsOf, inkWeights, leanOf, median, stripOf, stripsNear, type Strip } from './strip.ts';
 
 /** A block of a page that a page reader read. */
@@ -51,21 +50,15 @@ const UNDER = 0.34;
 const SURE = 1.6;
 
 /** The box of each row's words; null for a word that has no place. `inkAt`: the page's ink for rows so far apart. */
-export function* placeRows(
-	rows: readonly Row[],
-	inkAt: (pitch: number) => Ink,
-): Steps<(Rect | null)[][]> {
-	yield;
+export function placeRows(rows: readonly Row[], inkAt: (pitch: number) => Ink): (Rect | null)[][] {
 	const apart = pitchOf(rows);
 	const ink = inkAt(apart);
 	const { scale } = ink;
 	const pitch = apart * scale;
-	yield;
-	const strips = yield* stripsOf(rows, ink, pitch);
-	yield;
+	const strips = stripsOf(rows, ink, pitch);
 	const weights = inkWeights(ink, strips, pitch);
-	const lean = yield* leanOf(ink, strips, pitch, weights);
-	const asked = yield* each(rows, (row, i) => ({
+	const lean = leanOf(ink, strips, pitch, weights);
+	const asked = rows.map((row, i) => ({
 		columns: columnsOf(ink, strips[i]!, pitch, lean, weights),
 		words: row.words.map(({ text, near }): Asked => {
 			if (!near) return { text, near: null };
@@ -77,7 +70,7 @@ export function* placeRows(
 		}),
 		isThought: !!row.about || row.words.some(({ near }) => near),
 	}));
-	const placed = yield* placeWords(asked, pitch);
+	const placed = placeWords(asked, pitch);
 	return placed.map((ranges, i) =>
 		ranges.map((range) => range && boxOn(strips[i]!, range, pitch, scale)),
 	);
@@ -101,10 +94,10 @@ function pitchOf(rows: readonly Row[]): number {
 }
 
 /** Where each row runs on the ink. */
-function* stripsOf(rows: readonly Row[], ink: Ink, pitch: number): Steps<Strip[]> {
+function stripsOf(rows: readonly Row[], ink: Ink, pitch: number): Strip[] {
 	const { scale } = ink;
 	const thought = rows.filter(({ outline, strip }) => !outline && !strip);
-	const near = yield* stripsNear(
+	const near = stripsNear(
 		thought.map(({ words, about, block, from, to }) => {
 			const known = about ? [shareOf(about)] : words.flatMap(({ near }) => near ?? []);
 			const reach = 1.5 * SURE * median(known.map(({ h }) => h));
@@ -133,7 +126,7 @@ function* stripsOf(rows: readonly Row[], ink: Ink, pitch: number): Steps<Strip[]
 		pitch,
 	);
 	let at = 0;
-	return yield* each(rows, ({ outline, strip }) => {
+	return rows.map(({ outline, strip }) => {
 		if (outline)
 			return stripOf(
 				outline.map(({ x, y }) => [x, y]),

@@ -7,7 +7,6 @@ import { lettersOf } from './align.ts';
 import { divide, type Part, type Word } from './divide.ts';
 import type { Ink } from './ink.ts';
 import { LETTER, rowsIn } from './rows.ts';
-import type { Steps } from './steps.ts';
 import { median, smooth, type Strip } from './strip.ts';
 
 /** A word of a table, in the order of the text. */
@@ -47,19 +46,17 @@ const MOSTLY_CLEAR = 0.7;
  * The rows of a table, all in pixels of the page. `pitch` is the most that they are thought to be apart, and `slope`
  * the page's.
  */
-export function* rowsOfTable(
+export function rowsOfTable(
 	rect: Rect,
 	words: readonly CellWord[],
 	pitch: number,
 	inkAt: (pitch: number) => Ink,
 	slope: number,
-): Steps<TableOnInk> {
+): TableOnInk {
 	let best: ReturnType<typeof layOut> = null;
 	for (const closer of CLOSER) {
 		const apart = pitch / closer;
-		yield;
 		const ink = inkAt(apart);
-		yield;
 		const tried = layOut(rect, words, apart, ink, slope);
 		if (tried && tried.cost < (best?.cost ?? Infinity)) best = tried;
 	}

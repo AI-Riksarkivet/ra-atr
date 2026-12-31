@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import type { Rect } from '@ra-atr/document';
 import { check, drawTable } from './fixtures.ts';
 import { placeOnPage } from './page.ts';
-import { allOf } from './steps.ts';
 import { rowsOfTable } from './table.ts';
 
 const CELLS = [
@@ -146,7 +145,7 @@ describe('rowsOfTable', () => {
 		cells.map((cell) => ({ ...cell, text, near: { ...at(cell), w: 24, h: 12 } }));
 
 	it('gives no more height to wide letters than there is from one row to the next', () => {
-		const { rows, clear } = allOf(rowsOfTable(rect, words('117'), 22, () => ink, 0));
+		const { rows, clear } = rowsOfTable(rect, words('117'), 22, () => ink, 0);
 		expect(clear).toBe(true);
 		expect(rows.map(({ parts }) => parts.map(({ word }) => word))).toEqual(
 			[0, 2, 4, 6, 8, 1, 3, 5, 7, 9].map((word) => [word]),
@@ -158,7 +157,7 @@ describe('rowsOfTable', () => {
 		const other = words('117').map((word, i) => {
 			return { ...word, text: i % 3 === 0 ? 'Västernorrlandsposten' : '7' };
 		});
-		expect(allOf(rowsOfTable(rect, other, 22, () => ink, 0))).toEqual({ rows: [], clear: true });
+		expect(rowsOfTable(rect, other, 22, () => ink, 0)).toEqual({ rows: [], clear: true });
 	});
 
 	it('says so where there is no white between most of them', () => {
@@ -168,7 +167,7 @@ describe('rowsOfTable', () => {
 				joined.mask.fill(200, y * 400 + 62 + 200 * column, y * 400 + 66 + 200 * column);
 		};
 		join(0);
-		expect(allOf(rowsOfTable(rect, words('117'), 22, () => joined, 0)).clear).toBe(false);
-		expect(allOf(rowsOfTable(rect, words('117'), 22, () => ink, 0)).clear).toBe(true);
+		expect(rowsOfTable(rect, words('117'), 22, () => joined, 0).clear).toBe(false);
+		expect(rowsOfTable(rect, words('117'), 22, () => ink, 0).clear).toBe(true);
 	});
 });

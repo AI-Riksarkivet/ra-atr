@@ -4,7 +4,6 @@
  */
 import type { Rect } from '@ra-atr/document';
 import type { Ink } from './ink.ts';
-import type { Steps } from './steps.ts';
 import {
 	energy,
 	LEAST_APART,
@@ -28,11 +27,10 @@ export const pitchOfRow = ({ w, h }: Rect, letters: number): number =>
 	Math.min(2 * h, w / (LETTER * Math.max(1, letters)));
 
 /** The slope at which the rows of a page's largest blocks stand out most. */
-export function* slopeOfRows(ink: Ink, blocks: readonly Rect[]): Steps<number> {
+export function slopeOfRows(ink: Ink, blocks: readonly Rect[]): number {
 	const largest = blocks.toSorted((a, b) => b.w * b.h - a.w * a.h).slice(0, 8);
 	let [best, most] = [0, -1];
 	for (let step = -16; step <= 16; step++) {
-		yield;
 		const slope = step * 0.0025;
 		let value = 0;
 		for (const { x, y, w, h } of largest) {

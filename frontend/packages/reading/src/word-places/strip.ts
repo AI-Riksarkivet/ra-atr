@@ -1,7 +1,6 @@
 /** Where the lines of a page run, found on its ink, and what ink stands in each column of one. */
 import type { Columns } from './align.ts';
 import type { Ink } from './ink.ts';
-import { each, type Steps } from './steps.ts';
 
 /** A line's run in pixels of the ink: the middle of its small letters, `mid` at column `from` and `slope` down a column. */
 export interface Strip {
@@ -197,13 +196,12 @@ function rowIn(
  * The strips of lines that are only thought to be somewhere, all in pixels of the ink: each on the row of ink nearest
  * to where it is thought to be, over its own stretch, so that a note in the margin does not take the line beside it.
  */
-export function* stripsNear(lines: readonly Thought[], ink: Ink, pitch: number): Steps<Strip[]> {
+export function stripsNear(lines: readonly Thought[], ink: Ink, pitch: number): Strip[] {
 	const guess = slopeOf(lines.map(({ points }) => points));
 	const wide = lines.toSorted((a, b) => b.to - b.from - (a.to - a.from)).slice(0, 12);
 	let slope = guess;
 	let most = -1;
 	for (let s = guess - 0.04; s <= guess + 0.0401; s += 0.005) {
-		yield;
 		let value = 0;
 		for (const { from, to, points } of wide) {
 			const y = rowAt(points, s, (from + to) / 2);
@@ -212,7 +210,7 @@ export function* stripsNear(lines: readonly Thought[], ink: Ink, pitch: number):
 		value *= 1 - 2 * Math.abs(s - guess);
 		if (value > most) [most, slope] = [value, s];
 	}
-	const found = yield* each(lines, (line) => {
+	const found = lines.map((line) => {
 		const { from, to, points } = line;
 		const middle = (from + to) / 2;
 		const thought = rowIn(ink, line, pitch, slope) ?? rowAt(points, slope, middle);
@@ -225,7 +223,7 @@ export function* stripsNear(lines: readonly Thought[], ink: Ink, pitch: number):
 		return { from, to, middle, thought, top, full, rows, row: thought };
 	});
 	for (let round = 0; round < ROUNDS; round++)
-		yield* each(found, (line, i) => {
+		found.forEach((line, i) => {
 			const rivals = found.flatMap((other, k) => {
 				const shared = Math.min(line.to, other.to) - Math.max(line.from, other.from);
 				if (k === i || shared < STACKED * Math.min(line.to - line.from, other.to - other.from))
@@ -249,7 +247,7 @@ export function* stripsNear(lines: readonly Thought[], ink: Ink, pitch: number):
 				if (worth > best) [best, line.row] = [worth, y];
 			});
 		});
-	return yield* each(found, ({ from, to, middle, row }) =>
+	return found.map(({ from, to, middle, row }) =>
 		settle(ink, { from, to, mid: row - slope * (middle - from), slope }, pitch, 0.18),
 	);
 }
@@ -283,17 +281,16 @@ export function inkWeights(ink: Ink, strips: readonly Strip[], pitch: number): F
 }
 
 /** How far the hand leans: columns to the right a row up, the lean that leaves the clearest white between letters. */
-export function* leanOf(
+export function leanOf(
 	ink: Ink,
 	strips: readonly Strip[],
 	pitch: number,
 	weights: Float32Array,
-): Steps<number> {
+): number {
 	const some = strips.toSorted((a, b) => b.to - b.from - (a.to - a.from)).slice(0, 10);
 	let best = 0;
 	let most = -1;
 	for (let lean = -0.3; lean <= 1.21; lean += 0.1) {
-		yield;
 		let value = 0;
 		for (const strip of some) {
 			const { ink: columns } = columnsOf(ink, strip, pitch, lean, weights);

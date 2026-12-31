@@ -10,7 +10,6 @@ import { placeRows, type Block, type Row } from './hand.ts';
 import { groundsIn, inkOf, isLight, PITCH_PX, type Gray, type Ink, type Table } from './ink.ts';
 import { rowsByLooks } from './looks.ts';
 import { pitchOfBlock, pitchOfRow, rowsIn, slopeOfRows } from './rows.ts';
-import { allOf, inTurn, type Steps } from './steps.ts';
 import { median, type Strip } from './strip.ts';
 import { rowsOfTable, type CellWord } from './table.ts';
 
@@ -29,25 +28,14 @@ export interface LineToPlace {
 	readonly columns?: readonly number[];
 }
 
-/** Each word's box; null for a word that has no place. */
-export const placeOnPage = (page: Gray, lines: readonly LineToPlace[]): (Rect | null)[][] =>
-	allOf(placing(page, lines));
-
-/** The same with pauses in between, for whoever has no worker for it: on a full page it takes a second or two. */
-export const placeInTurn = (
-	page: Gray,
-	lines: readonly LineToPlace[],
-	pause: () => Promise<unknown>,
-): Promise<(Rect | null)[][]> => inTurn(placing(page, lines), pause);
-
 /** Rows whose distances differ by less than this factor share an ink: it takes long to work out. */
 const SHARED = 1.15;
 
-function* placing(page: Gray, lines: readonly LineToPlace[]): Steps<(Rect | null)[][]> {
+/** Each word's box; null for a word that has no place. */
+export function placeOnPage(page: Gray, lines: readonly LineToPlace[]): (Rect | null)[][] {
 	const known = lines.map(withinBlock);
 	const light = groundsOf(page, known).filter((rect) => isLight(page, rect));
 	const tables = tablesOf(known);
-	yield;
 	const inks = new Map<number, Ink>();
 	const inkAt = (pitch: number) => {
 		// Under the first the page is at its own size.
@@ -59,8 +47,8 @@ function* placing(page: Gray, lines: readonly LineToPlace[]): Steps<(Rect | null
 	const out = lines.map(({ words }): (Rect | null)[] => words.map(() => null));
 	/** How much of a word stands in its box: one that goes on in the next row is shown where most of it is. */
 	const held = lines.map(({ words }) => words.map(() => 0));
-	for (const rows of bySize(yield* rowsOf(known, inkAt))) {
-		const placed = yield* placeRows(rows, inkAt);
+	for (const rows of bySize(rowsOf(known, inkAt))) {
+		const placed = placeRows(rows, inkAt);
 		placed.forEach((boxes, i) =>
 			boxes.forEach((box, k) => {
 				const { line, word, share } = rows[i]!.words[k]!;
@@ -119,8 +107,8 @@ const pitchOfTable = ({ rect, lines }: Block, words: readonly string[]) =>
 	Math.min(rect.h / lines, pitchOfBlock(rect, lettersIn(words)));
 
 /** The rows of writing that the lines stand on; none for a line that nothing is known of. */
-function* rowsOf(lines: readonly LineToPlace[], inkAt: (pitch: number) => Ink): Steps<Row[]> {
-	const found = yield* rowsOfBlocks(lines, inkAt);
+function rowsOf(lines: readonly LineToPlace[], inkAt: (pitch: number) => Ink): Row[] {
+	const found = rowsOfBlocks(lines, inkAt);
 	const done = lines.map(() => new Set<number>());
 	for (const { words } of found) for (const { line, word } of words) done[line]!.add(word);
 	const thought = lines.flatMap(({ words, near, ...line }, i): Row[] => {
@@ -193,7 +181,7 @@ const HIGHER = 1.4;
  * The rows that were found on the ink of blocks, with the words divided among them: where a model wrote several rows as
  * one line, and wherever it is clearer from the ink than from the model where a row runs.
  */
-function* rowsOfBlocks(lines: readonly LineToPlace[], inkAt: (pitch: number) => Ink): Steps<Row[]> {
+function rowsOfBlocks(lines: readonly LineToPlace[], inkAt: (pitch: number) => Ink): Row[] {
 	const asked = blocksOf(lines).flatMap(({ block, words }) => {
 		const texts = words.map(({ text }) => text);
 		if (block.table) return [{ block, words, wraps: false, pitch: pitchOfTable(block, texts) }];
@@ -209,13 +197,12 @@ function* rowsOfBlocks(lines: readonly LineToPlace[], inkAt: (pitch: number) => 
 	const onInk = ({ x, y, w, h }: Rect) => {
 		return { x: x * scale, y: y * scale, w: w * scale, h: h * scale };
 	};
-	const slope = yield* slopeOfRows(
+	const slope = slopeOfRows(
 		ink,
 		asked.map(({ block }) => onInk(block.rect)),
 	);
 	const found: Row[] = [];
 	for (const { block, words, wraps, pitch } of asked) {
-		yield;
 		const rowOf = (parts: readonly Part[], strip: Strip, high: number): Row => {
 			return {
 				words: parts.map(({ word, text, share, first }) => {
@@ -230,7 +217,7 @@ function* rowsOfBlocks(lines: readonly LineToPlace[], inkAt: (pitch: number) => 
 			};
 		};
 		if (block.table) {
-			const { rows, clear } = yield* rowsOfTable(block.rect, words, pitch, inkAt, slope);
+			const { rows, clear } = rowsOfTable(block.rect, words, pitch, inkAt, slope);
 			if (clear) found.push(...rows.map(({ parts, strip, size }) => rowOf(parts, strip, size)));
 			else found.push(...rowsOfCells(block, words, pitch));
 			continue;
