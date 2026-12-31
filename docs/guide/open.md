@@ -199,8 +199,10 @@ through, and read one all the same with **Read the page** beside it.
 To do it by hand, open **Picture** above a page, or press the button on a scan in the gallery:
 
 - **Cut at the gutter** is for a scan of an open book. The gutter is the fold in the middle. Cut there, the scan becomes
-  two pages, and each is read by itself.
-- **Crop** keeps what is inside a frame. The rest is not shown and not read.
+  two pages, and each is read by itself. If the book lay askew, pull the upper or the lower end of the line until it
+  follows the fold.
+- **Crop** keeps what is inside a frame. The rest is not shown and not read. For a loose leaf that lies askew, choose
+  **Free corners** and pull each corner to the leaf's own.
 - **Turn** is for a page that lies on its side or is upside down.
 
 ++c++ opens the same window. Your files stay as they are.
@@ -210,13 +212,19 @@ To do it by hand, open **Picture** above a page, or press the button on a scan i
 The blue line is where the scan is cut. Pull it to the fold, and the two pages below at the right follow
 ///
 
+![A scan of a single leaf on a black ground. A blue line with four squares goes round the leaf, which is not quite straight](../images/crop-corners.webp){ width="1080" height="680" loading=lazy }
+/// caption
+**Free corners** follow a leaf that is not straight. The small squares between the corners make more of them, for a torn
+edge
+///
+
 ### Several scans at once
 
 A volume is often photographed in one way, with the same dark edge around every page. You need not crop them one by one:
 
 1. Select the scans in the gallery, with the box in their corner.
 2. Press **Cut or crop**, in the bar that comes up below.
-3. Set the frame, the cut or the turn on the first of them.
+3. Set the frame, the cut or the turn on the first of them. A cut that leans, and free corners, are given to all too.
 4. Look at the small pictures at the right: they show what comes of each. Press one to see it large.
 5. Press **Done**. **Undo** takes it back for all of them.
 

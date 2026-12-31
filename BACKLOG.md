@@ -22,6 +22,8 @@ As of 31 December 2026.
 
 **Finished lately** (26 to 31 December):
 
+- A cut can lean with the book, and a loose leaf is kept by its own corners, for one scan or for all that are selected
+  (RA-116).
 - The line models find text that they passed over before (RA-436). The lines are looked for on the whole page and no longer only
   in the regions, by a newer and smaller model of Riksarkivet's: 42 MB instead of 239.
 - Two columns side by side are read one after the other by the line models too, also beneath a heading.
@@ -317,7 +319,6 @@ None of these has been begun.
 | RA-421 | A single letter on parchment is not taken for a cover | The app looks at every scan first, and leaves covers and film cards out when a volume is read. A charter on a black ground looks like one to it, so it has to be read by hand | Charters of Riksarkivet's are looked at as pages, and covers and cards are found as well as before |
 | RA-109 | See the text that the archive already has for a page, and search in it | Riksarkivet has transcribed some of its volumes. ra-atr does not show that, and people read such pages once more | A volume with transcriptions in the archive opens with them, marked as the archive's. Its picture server names a page's ALTO file and lets a browser search in one volume, with the place of each word; whether a browser may fetch the ALTO file itself has to be tried on another network than ours |
 | RA-146 | Search all titles in the archive at once | The archive can be looked through by subject and time, one list at a time. Whoever knows a word of the title still has to know which list it is in | Words in the start page's field for the archive find volumes in its catalogue, those with pictures first, without a search server of our own. The picture server has no such search. Whether the catalogue lets a browser ask it has to be tried on another network than ours |
-| RA-116 | Cut a whole volume the way one page was cut, along a slanted gutter, and around a loose leaf | A book that was photographed at a slant has the same fault on every page, but each is cut by itself, and only with an upright line and a rectangle | The cut of one page can be given to all that look like it, its line can be tilted, and a crop can have more than four corners |
 
 ### Exports
 

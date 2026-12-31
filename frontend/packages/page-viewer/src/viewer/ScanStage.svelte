@@ -1,16 +1,26 @@
 <script lang="ts" module>
-	import type { Rect } from '@ra-atr/document';
+	import type { Point, Rect } from '@ra-atr/document';
 	import type { FrameWording } from './Frame.svelte';
 
 	/**
 	 * How a scan is made into pages: cut in two from its top to its bottom, or cropped to a frame; null for neither. In
-	 * shares of its width and height.
+	 * shares of its width and height. `foot`: where a cut ends at the bottom, if it is not upright.
+	 * `corners`: those of what is kept, where each is moved by itself.
 	 */
-	export type ScanMark = { cut: number } | { crop: Rect } | null;
+	export type ScanMark =
+		| { cut: number; foot?: number }
+		| { crop: Rect; corners?: readonly Point[] }
+		| null;
 
 	/** What the marks are called, in the language of the app that shows them. */
 	export interface ScanWording extends FrameWording {
 		cut: string;
+		/** The upper and the lower end of the cut. */
+		ends: readonly [head: string, foot: string];
+		/** A corner that is moved by itself, counted from 1, and where it is in percent. */
+		corner: (n: number, x: number, y: number) => string;
+		/** What the square between two such corners is for. */
+		between: string;
 	}
 </script>
 
@@ -21,12 +31,12 @@
 	import { on } from 'svelte/events';
 	import { untrack, type Snippet } from 'svelte';
 	import { Spinner } from '@ui-kit/core/spinner';
-	import type { Point } from '@ra-atr/document';
 	import { acquireGpu } from '#lib/gpu/core/host.ts';
 	import ImageStage from '#lib/media/image/ImageStage.svelte';
 	import type { ImageView } from '#lib/media/image/ImageView.ts';
 	import type { StageWording } from '#lib/wording.ts';
 	import { follow } from './follow.ts';
+	import Corners from './Corners.svelte';
 	import Frame from './Frame.svelte';
 	import { frameBetween, holdsPoint, movedBy, SHARES, within } from './frame.ts';
 	import Handle from './Handle.svelte';
@@ -39,6 +49,7 @@
 		words,
 		wording,
 		onmark,
+		oncorners,
 		children,
 	}: {
 		/** The address of the scan's picture; '' while it is fetched. */
@@ -50,6 +61,8 @@
 		words: ScanWording;
 		wording: StageWording;
 		onmark: (mark: ScanMark) => void;
+		/** The corners of what is kept were moved. */
+		oncorners: (corners: Point[]) => void;
 		/** Floats over the stage. */
 		children?: Snippet;
 	} = $props();
@@ -64,7 +77,8 @@
 	const url = $derived.by(() => (lastUrl = picture || lastUrl));
 	const covered = $derived(picture === '' || shownUrl !== picture);
 
-	const crop = $derived(mark && 'crop' in mark ? mark.crop : null);
+	const corners = $derived(mark && 'crop' in mark ? mark.corners : undefined);
+	const crop = $derived(mark && 'crop' in mark && !corners ? mark.crop : null);
 	const cropping = $derived(crop !== null);
 
 	/** Where the pointer is on the scan, in shares; outside of it below 0 or above 1. */
@@ -99,14 +113,34 @@
 		});
 	}
 
-	const cutAt = (at: number): ScanMark => ({
-		cut: within(at, SHARES.least, 1 - SHARES.least),
-	});
+	/** A cut between these two ends. */
+	function cutAt(head: number, foot: number): ScanMark {
+		const [cut, end] = [head, foot].map((at) => within(at, SHARES.least, 1 - SHARES.least));
+		return cut === end ? { cut: cut! } : { cut: cut!, foot: end! };
+	}
+	/** The whole cut moved, which leans as it did. */
+	function cutMoved([head, foot]: readonly [number, number], by: number): ScanMark {
+		const [least, most] = [Math.min(head, foot), Math.max(head, foot)];
+		const far = within(by, SHARES.least - least, 1 - SHARES.least - most);
+		return cutAt(head + far, foot + far);
+	}
+	/** One end of it moved, the upper (0) or the lower one. It becomes upright where it is all but that. */
+	function endMoved([head, foot]: readonly [number, number], end: number, by: number): ScanMark {
+		const [stays, at] = end === 0 ? [foot, head + by] : [head, foot + by];
+		const to = Math.abs(at - stays) < SHARES.step / 2 ? stays : at;
+		return end === 0 ? cutAt(to, stays) : cutAt(stays, to);
+	}
 
 	function pullingCut(e: PointerEvent & { currentTarget: HTMLElement }): void {
 		if (!mark || !('cut' in mark)) return;
-		const { cut: from } = mark;
-		pull(e, e.currentTarget, (by) => cutAt(from + by.x));
+		const from = [mark.cut, mark.foot ?? mark.cut] as const;
+		pull(e, e.currentTarget, (by) => cutMoved(from, by.x));
+	}
+
+	function pullingEnd(e: PointerEvent & { currentTarget: HTMLElement }, end: number): void {
+		if (!mark || !('cut' in mark)) return;
+		const from = [mark.cut, mark.foot ?? mark.cut] as const;
+		pull(e, e.currentTarget, (by) => endMoved(from, end, by.x));
 	}
 
 	// A press on the picture itself moves the frame that is under it, or draws a new one.
@@ -194,6 +228,11 @@
 						>
 							{#if 'cut' in mark}
 								{const { cut } = $derived(mark)}
+								{const foot = $derived(mark.foot ?? mark.cut)}
+								{const middle = $derived((cut + foot) / 2)}
+								{const lean = $derived(
+									Math.atan2((foot - cut) * image.imageWidth, image.imageHeight) * (180 / Math.PI),
+								)}
 								{#each names as name, i (i)}
 									<span
 										class="bg-card/90 text-card-foreground border-border absolute top-2 -translate-x-1/2 rounded-sm border px-2 py-1 text-xs whitespace-nowrap shadow-sm"
@@ -202,20 +241,49 @@
 								{/each}
 								<Handle
 									label={words.cut}
-									at={cut}
+									at={middle}
 									across
+									skew={lean}
 									says={words.at}
 									class="inset-y-0 w-7 -translate-x-1/2 cursor-ew-resize"
 									onpointerdown={pullingCut}
-									onstep={(by) => onmark(cutAt(cut + by * SHARES.step))}
+									onstep={(by) => onmark(cutMoved([cut, foot], by * SHARES.step))}
 								>
 									<span
 										class="bg-primary absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 shadow-[0_0_0_1px_var(--background)]"
 									></span>
 									<span
-										class="border-background bg-primary absolute top-1/2 left-1/2 h-10 w-3 -translate-1/2 rounded-full border-2"
+										class="border-background bg-primary absolute top-1/2 left-1/2 h-10 w-3 -translate-1/2 rounded-xs border-2"
 									></span>
 								</Handle>
+								{#each [cut, foot] as at, end (end)}
+									<Handle
+										label={words.ends[end]!}
+										{at}
+										across
+										says={words.at}
+										class={[
+											'size-7 -translate-x-1/2 cursor-ew-resize',
+											end === 0 ? '-top-3.5' : '-bottom-3.5',
+										]}
+										onpointerdown={(e) => pullingEnd(e, end)}
+										onstep={(by) => onmark(endMoved([cut, foot], end, by * SHARES.step))}
+									>
+										<span
+											class="border-background bg-primary absolute top-1/2 left-1/2 size-3 -translate-1/2 rounded-xs border-2"
+										></span>
+									</Handle>
+								{/each}
+							{:else if corners}
+								{const stage = $derived(image)}
+								<Corners
+									{corners}
+									size={{ width: image.imageWidth * zoom, height: image.imageHeight * zoom }}
+									says={words.corner}
+									between={words.between}
+									pointAt={(e) => shareAt(stage, e)}
+									onpull={oncorners}
+								/>
 							{:else}
 								{const stage = $derived(image)}
 								<!-- What is left out lies in the shade. -->

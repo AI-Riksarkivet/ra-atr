@@ -66,7 +66,7 @@ import {
 } from './examples.ts';
 import { libraryId } from './library-id.ts';
 import { otherWindows, type News } from './other-windows.ts';
-import { partOf, sizeOf, THUMB_HEIGHT } from './pictures.ts';
+import { partOf, sizeOf, THUMB_HEIGHT, withinOutline } from './pictures.ts';
 import { plain } from './plain.ts';
 import {
 	Shelf,
@@ -1134,10 +1134,10 @@ class Library {
 		if (this.volumeOf(page)?.kind === 'archive') {
 			// The archive cuts it out itself, which is half as much to fetch.
 			const cut = await fetchPageImage(page.volumeId, page.pageNumber, part).catch(() => null);
-			if (cut && isSize(await sizeOf(cut), partSize(part))) return cut;
+			if (cut && isSize(await sizeOf(cut), partSize(part))) return withinOutline(cut, part);
 		} else if (this.volumeOf(page)?.kind === 'library') {
 			const cut = await this.#ofLibrary(page, part).catch(() => null);
-			if (cut && isSize(await sizeOf(cut), partSize(part))) return cut;
+			if (cut && isSize(await sizeOf(cut), partSize(part))) return withinOutline(cut, part);
 		}
 		const whole = await this.#whole(page);
 		return whole && partOf(whole, part);

@@ -1,12 +1,14 @@
 <script lang="ts">
 	// A line across a picture, or down it, that is moved with the pointer or, once it has the focus, with the arrow keys.
 	import type { Snippet } from 'svelte';
+	import type { ClassValue } from 'svelte/elements';
 
 	let {
 		label,
 		at,
 		across,
 		place = null,
+		skew = 0,
 		says,
 		class: className,
 		onpointerdown,
@@ -22,9 +24,11 @@
 		across: boolean;
 		/** Where it stands in the element that it is in, 0 to 1; null: at `at`. */
 		place?: number | null;
+		/** How far it leans, in degrees: with its lower end to the right. */
+		skew?: number;
 		/** Where it is, in words. */
 		says: (percent: number) => string;
-		class?: string;
+		class?: ClassValue;
 		onpointerdown: (e: PointerEvent & { currentTarget: HTMLElement }) => void;
 		onclick?: (e: MouseEvent) => void;
 		/** An arrow key was pressed, for so many steps. */
@@ -52,6 +56,7 @@
 	]}
 	style:left={across ? stand : undefined}
 	style:top={across ? undefined : stand}
+	style:transform={skew ? `skewX(${skew}deg)` : undefined}
 	aria-label={label}
 	aria-orientation={across ? 'horizontal' : 'vertical'}
 	aria-valuemin={0}

@@ -15,6 +15,7 @@ export {
 export type { DocumentPart } from './formats/docx.ts';
 export type { Sheet } from './formats/xlsx.ts';
 export {
+	croppedTo,
 	arrangementOf,
 	AS_SCANNED,
 	isSamePart,
@@ -73,6 +74,7 @@ export {
 export {
 	pagePoint,
 	pageRect,
+	isOnPart,
 	partSize,
 	scanPoint,
 	scanRect,

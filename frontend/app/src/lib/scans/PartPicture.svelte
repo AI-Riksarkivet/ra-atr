@@ -17,7 +17,13 @@
 		onload?: (size: Size) => void;
 	} = $props();
 
-	const { rect, turn, scan } = $derived(part);
+	const { rect, turn, scan, outline } = $derived(part);
+	const clip = $derived(
+		outline &&
+			`polygon(evenodd, ${outline
+				.map(({ x, y }) => `${(100 * (x - rect.x)) / rect.w}% ${(100 * (y - rect.y)) / rect.h}%`)
+				.join()})`,
+	);
 	const lies = $derived(turn % 180 !== 0);
 
 	/** The address that no picture came from. */
@@ -36,6 +42,7 @@
 		style:width="{lies ? (100 * rect.w) / rect.h : 100}%"
 		style:height="{lies ? (100 * rect.h) / rect.w : 100}%"
 		style:transform="translate(-50%, -50%) rotate({turn}deg)"
+		style:clip-path={clip}
 	>
 		<img
 			{src}

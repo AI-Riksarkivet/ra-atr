@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 import { connect, expect, openExample, openFiles, scan, test, theLetter } from './fixtures.ts';
 
@@ -213,6 +213,55 @@ test('several scans are cropped in the same way, and are as before with one pres
 	await notice.hover();
 	await page.getByRole('button', { name: 'Undo' }).last().click();
 	await expect(page.getByText('2 scans are as they were')).toBeVisible();
+});
+
+test('a cut leans with the book, and a loose leaf is kept by its own corners', async ({ page }) => {
+	const saved = () => expect(page.getByText('Saving', { exact: true })).toHaveCount(0);
+	const pull = async (what: Locator, x: number, y: number) => {
+		await what.hover();
+		const box = (await what.boundingBox())!;
+		await page.mouse.down();
+		await page.mouse.move(box.x + box.width / 2 + x, box.y + box.height / 2 + y, { steps: 4 });
+		await page.mouse.up();
+	};
+	const done = () => page.getByRole('button', { name: 'Done', exact: true }).click();
+
+	await openExample(page, '2-left');
+	await page.keyboard.press('c');
+	const [head, foot] = ['Upper', 'Lower'].map((end) =>
+		page.getByRole('slider', { name: `${end} end of the cut` }),
+	) as [Locator, Locator];
+	await expect(head).toBeVisible();
+	const upright = await head.getAttribute('aria-valuenow');
+	await pull(foot, -30, 0);
+	await expect(head).toHaveAttribute('aria-valuenow', upright!);
+	await expect(foot).not.toHaveAttribute('aria-valuenow', upright!);
+	const leans = await foot.getAttribute('aria-valuenow');
+	await done();
+	await expect(page.getByText('The cut of page 2 is moved.')).toBeVisible();
+	await saved();
+
+	await openExample(page, 3);
+	await page.keyboard.press('c');
+	await page.getByRole('radio', { name: 'Crop' }).check({ force: true });
+	await page.getByRole('radio', { name: 'Free corners' }).click();
+	const corners = page.getByRole('button', { name: /^Corner \d, at/ });
+	await expect(corners).toHaveCount(4);
+	await pull(page.locator('[data-between="2"]'), 0, -40);
+	await expect(corners).toHaveCount(5);
+	await done();
+	await expect(page.getByText('Page 3 is cropped.')).toBeVisible();
+	await saved();
+
+	// Both are as they were left.
+	await openExample(page, 3);
+	await page.keyboard.press('c');
+	await expect(corners).toHaveCount(5);
+	await corners.nth(3).press('Delete');
+	await expect(corners).toHaveCount(4);
+	await openExample(page, '2-left');
+	await page.keyboard.press('c');
+	await expect(foot).toHaveAttribute('aria-valuenow', leans!);
 });
 
 test('the order and the search of a gallery are there after the page is loaded again', async ({

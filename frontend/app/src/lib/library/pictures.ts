@@ -1,5 +1,5 @@
 /** Pictures as the browser takes them in: their size, small copies, and parts of them. */
-import { partSize, type Part, type Rect, type Size } from '@ra-atr/document';
+import { pagePoint, partSize, type Part, type Rect, type Size } from '@ra-atr/document';
 import { Halves } from '@ra-atr/page-viewer/halves';
 import { isUpright } from '@ra-atr/reading';
 import { asBlob, type AnyBlob } from '#lib/disk-file.ts';
@@ -123,6 +123,26 @@ const TURNS = [
 	[0, -1],
 ] as const;
 
+/** Whatever is drawn from now on is only seen inside the page's outline. */
+function keepWithin(context: OffscreenCanvasRenderingContext2D, part: Part): void {
+	if (!part.outline) return;
+	context.beginPath();
+	for (const corner of part.outline) {
+		const { x, y } = pagePoint(part, corner);
+		context.lineTo(x, y);
+	}
+	context.clip('evenodd');
+}
+
+/** The picture of a page that was cut out as a rectangle, blank outside of the page's outline. */
+export async function withinOutline(picture: Blob, part: Part): Promise<Blob> {
+	if (!part.outline) return picture;
+	const { rect: _, turn: __, ...rest } = part;
+	const [size, corners] = [partSize(part), part.outline.map((at) => pagePoint(part, at))];
+	const rect = { x: 0, y: 0, w: size.width, h: size.height };
+	return partOf(picture, { ...rest, rect, turn: 0, scan: size, outline: corners });
+}
+
 /**
  * The part of a scan that is a page, upright, as a JPEG. It has the part's size also where the picture's size is not the
  * one that the scan was said to have: what is read on the page stands in the part's own pixels.
@@ -136,6 +156,7 @@ export async function partOf(picture: Blob, part: Part): Promise<Blob> {
 		context.imageSmoothingQuality = 'high';
 		context.fillStyle = '#fff';
 		context.fillRect(0, 0, width, height);
+		keepWithin(context, part);
 		const [cos, sin] = TURNS[part.turn / 90];
 		context.setTransform(cos, sin, -sin, cos, width / 2, height / 2);
 		const { x, y, w, h } = part.rect;

@@ -102,7 +102,9 @@ export function writePageXml(page: Page, now: Date): string {
 		// From -180 to 180.
 		orientation: (turn > 180 ? turn - 360 : turn) || null,
 	});
-	const border = page.part ? `    <Border>${coords(corners(area))}</Border>\n` : '';
+	const border = page.part
+		? `    <Border>${coords(page.part.outline ?? corners(area))}</Border>\n`
+		: '';
 	const unplaced = blocks.filter((block) => !blockRect(block)).length;
 
 	const order = blocks.length

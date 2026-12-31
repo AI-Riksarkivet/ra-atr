@@ -1811,13 +1811,22 @@ const translations = {
 		sv: 'Behåller det som är innanför en ram. Resten maskas: det visas inte och läses inte.',
 	},
 	'scan.as.pages.how': {
-		en: 'Pull the line to the fold. The arrow keys move it a little at a time.',
-		sv: 'Dra linjen till vecket. Piltangenterna flyttar den lite i taget.',
+		en: 'Pull the line to the fold. If the book lies askew, pull an end of the line. The arrow keys move it a little at a time.',
+		sv: 'Dra linjen till vecket. Ligger boken snett, dra i linjens ena ände. Piltangenterna flyttar den lite i taget.',
 	},
 	'scan.as.crop.how': {
 		en: 'Pull the frame’s edges and corners, or draw a new frame outside of it.',
 		sv: 'Dra i ramens kanter och hörn, eller rita en ny ram utanför den.',
 	},
+	'scan.corners.how': {
+		en: 'Pull each corner to where the leaf has its own. The small squares between them make more corners. Delete takes away the one you have chosen.',
+		sv: 'Dra varje hörn dit bladet har sitt. De små rutorna mellan dem ger fler hörn. Delete tar bort det du har valt.',
+	},
+	'scan.shape': { en: 'What is kept', sv: 'Det som behålls' },
+	'scan.shape.frame': { en: 'A frame', sv: 'En ram' },
+	'scan.shape.corners': { en: 'Free corners', sv: 'Fria hörn' },
+	'scan.corner': { en: 'Corner {n}, at {x} % and {y} %', sv: 'Hörn {n}, vid {x} % och {y} %' },
+	'scan.corner.more': { en: 'Pull to make another corner', sv: 'Dra för att få ett hörn till' },
 	'scan.as.turn': { en: 'Turn', sv: 'Vrid' },
 	'scan.as.turn.about': {
 		en: 'For a page that lies on its side or is upside down',
@@ -1879,6 +1888,8 @@ const translations = {
 		sv: '{n} av {total} bilder är genomgångna. De andra gås igenom när de syns, och innan de läses.',
 	},
 	'scan.cut': { en: 'Where the scan is cut', sv: 'Var bilden delas' },
+	'scan.cut.head': { en: 'Upper end of the cut', sv: 'Delningens övre ände' },
+	'scan.cut.foot': { en: 'Lower end of the cut', sv: 'Delningens nedre ände' },
 	'scan.edge.left': { en: 'Left edge', sv: 'Vänster kant' },
 	'scan.edge.top': { en: 'Top edge', sv: 'Övre kant' },
 	'scan.edge.right': { en: 'Right edge', sv: 'Höger kant' },

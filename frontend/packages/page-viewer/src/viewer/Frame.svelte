@@ -83,7 +83,7 @@
 {#snippet grip()}
 	<span
 		class={[
-			'border-background absolute top-1/2 left-1/2 -translate-1/2 rounded-full border-2 bg-(--frame)',
+			'border-background absolute top-1/2 left-1/2 -translate-1/2 rounded-xs border-2 bg-(--frame)',
 			small ? 'size-2.5' : 'size-3',
 		]}
 	></span>

@@ -35,6 +35,7 @@ const part = shape<Part>({
 	turn: one(0, 90, 180, 270),
 	scan: size,
 	side: maybe(one('left', 'right')),
+	outline: maybe(list(point)),
 });
 
 const word = shape<LineWord>({

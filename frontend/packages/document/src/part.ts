@@ -16,6 +16,8 @@ export interface Part {
 	scan: Size;
 	/** Which page of an opening it is; unset where the scan has one page. */
 	side?: 'left' | 'right' | undefined;
+	/** The corners of what is the page's own in `rect`, on the scan; unset where all of it is. The rest is left blank. */
+	outline?: Point[] | undefined;
 }
 
 /** The size of a picture after it was turned. */
@@ -53,6 +55,18 @@ export function pagePoint({ rect: { x, y, w, h }, turn }: Part, at: Point): Poin
 		case 270:
 			return { x: down, y: w - right };
 	}
+}
+
+/** Whether a point of the scan is on the page. */
+export function isOnPart({ rect, outline }: Part, { x, y }: Point): boolean {
+	if (x < rect.x || x >= rect.x + rect.w || y < rect.y || y >= rect.y + rect.h) return false;
+	if (!outline) return true;
+	// A line from the point to the right crosses the outline an odd number of times.
+	return outline.reduce((isIn, a, i) => {
+		const b = outline.at(i - 1)!;
+		const crosses = a.y > y !== b.y > y && x < a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y);
+		return crosses ? !isIn : isIn;
+	}, false);
 }
 
 /** The same rectangle, with its corners where `to` puts them. */

@@ -3,6 +3,7 @@
  * stands on, and a block that lies over two pages becomes one on each.
  */
 import {
+	isOnPart,
 	pagePoint,
 	pageRect,
 	partSize,
@@ -130,10 +131,8 @@ interface Piece {
 function* piecesOf(from: readonly Placed[], to: readonly Part[]): Generator<Piece> {
 	/** The new page that a point of an old one is on. */
 	const pageAt = (part: Part, at: Point): number => {
-		const { x, y } = scanPoint(part, at);
-		return to.findIndex(
-			({ rect }) => x >= rect.x && x < rect.x + rect.w && y >= rect.y && y < rect.y + rect.h,
-		);
+		const place = scanPoint(part, at);
+		return to.findIndex((part) => isOnPart(part, place));
 	};
 	for (const [p, { part, groups, lines, reads = [] }] of from.entries()) {
 		const byId = new Map(lines.map((line) => [line.id, line]));

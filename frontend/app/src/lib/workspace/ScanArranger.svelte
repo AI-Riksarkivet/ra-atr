@@ -4,9 +4,11 @@
 	import { onDestroy, untrack } from 'svelte';
 	import { Button } from '@ui-kit/core/button';
 	import { Spinner } from '@ui-kit/core/spinner';
+	import * as ToggleGroup from '@ui-kit/core/toggle-group';
 	import { BookOpen, Crop, RectangleVertical, RotateCcw, RotateCw } from '@lucide/svelte';
 	import {
 		arrangementOf,
+		croppedTo,
 		partSize,
 		partsOf,
 		turnedBy,
@@ -93,7 +95,11 @@
 	const parts = $derived(partsOf(how, scan));
 	const { turn } = $derived(how);
 	const mark = $derived<ScanMark>(
-		how.as === 'pages' ? { cut: how.at } : how.as === 'crop' ? { crop: how.to } : null,
+		how.as === 'pages'
+			? { cut: how.at, ...(how.foot !== undefined && { foot: how.foot }) }
+			: how.as === 'crop'
+				? { crop: how.to, ...(how.corners && { corners: how.corners }) }
+				: null,
 	);
 	const previews = $derived(madeOf(first));
 	/** Its turn to be read may come while a person is at this. */
@@ -159,8 +165,28 @@
 	});
 
 	function onmark(mark: ScanMark): void {
-		if (how.as === 'pages' && mark && 'cut' in mark) set({ ...how, at: mark.cut });
+		if (how.as === 'pages' && mark && 'cut' in mark) {
+			const { foot: _, ...rest } = how;
+			set({ ...rest, at: mark.cut, ...(mark.foot !== undefined && { foot: mark.foot }) });
+		}
 		if (how.as === 'crop' && mark && 'crop' in mark) set({ ...how, to: mark.crop });
+	}
+
+	/** Keep a frame, or what lies between corners of its own. They begin where the frame is, and end in one round them. */
+	function shape(as: string): void {
+		if (how.as !== 'crop') return;
+		const { x, y, w, h } = how.to;
+		const [right, bottom] = [x + w, y + h];
+		if (as === 'frame') set({ as: 'crop', turn, to: how.to });
+		else
+			set(
+				croppedTo(turn, [
+					{ x, y },
+					{ x: right, y },
+					{ x: right, y: bottom },
+					{ x, y: bottom },
+				]),
+			);
 	}
 
 	/** Turn one of the two pages, which can lie in the scan in another way than the other. */
@@ -259,6 +285,9 @@
 				]}
 				words={{
 					cut: t('scan.cut'),
+					ends: [t('scan.cut.head'), t('scan.cut.foot')],
+					corner: (n, x, y) => t('scan.corner', { n, x, y }),
+					between: t('scan.corner.more'),
 					edges: {
 						left: t('scan.edge.left'),
 						top: t('scan.edge.top'),
@@ -269,6 +298,7 @@
 				}}
 				wording={stageWording()}
 				{onmark}
+				oncorners={(corners) => set(croppedTo(turn, corners))}
 			/>
 		</div>
 		<aside
@@ -299,7 +329,11 @@
 								<span id="{id}-{as}-about" class="text-muted-foreground text-xs text-pretty">
 									{t(`scan.as.${as}.about`)}
 									{#if how.as === as && as !== 'whole'}
-										<span class="text-foreground mt-1 block">{t(`scan.as.${as}.how`)}</span>
+										<span class="text-foreground mt-1 block"
+											>{t(
+												how.as === 'crop' && how.corners ? 'scan.corners.how' : `scan.as.${as}.how`,
+											)}</span
+										>
 									{/if}
 								</span>
 							</span>
@@ -307,6 +341,20 @@
 					{/each}
 				</div>
 			</fieldset>
+
+			{#if how.as === 'crop'}
+				<div class="flex flex-col items-start gap-2">
+					<h3 class="text-muted-foreground text-xs font-medium">{t('scan.shape')}</h3>
+					<ToggleGroup.Root
+						bind:value={() => (how.as === 'crop' && how.corners ? 'corners' : 'frame'), shape}
+						label={t('scan.shape')}
+						size="sm"
+					>
+						<ToggleGroup.Item value="frame">{t('scan.shape.frame')}</ToggleGroup.Item>
+						<ToggleGroup.Item value="corners">{t('scan.shape.corners')}</ToggleGroup.Item>
+					</ToggleGroup.Root>
+				</div>
+			{/if}
 
 			<div class="flex flex-col gap-2">
 				<h3 class="text-muted-foreground text-xs font-medium">{t('scan.as.turn')}</h3>

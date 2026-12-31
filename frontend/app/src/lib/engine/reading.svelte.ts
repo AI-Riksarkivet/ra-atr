@@ -5,7 +5,7 @@
  */
 import { SvelteSet } from 'svelte/reactivity';
 import {
-	centredIn,
+	isOnPart,
 	isSamePart,
 	isWorkedOn,
 	isTable,
@@ -1099,7 +1099,8 @@ function dueNow(wish: Wish): Wish | null {
 	const now = library.page(page.id);
 	if (!rect || (now && isSamePart(now.part, part))) return now ? { ...wish, page: now } : null;
 	const onScan = part ? scanRect(part, rect) : rect;
-	const home = library.pagesBeside(page).find(({ part }) => !part || centredIn(onScan, part.rect));
+	const middle = { x: onScan.x + onScan.w / 2, y: onScan.y + onScan.h / 2 };
+	const home = library.pagesBeside(page).find(({ part }) => !part || isOnPart(part, middle));
 	if (!home) return null;
 	// Its line has another id there, and what was too large was another picture.
 	return {

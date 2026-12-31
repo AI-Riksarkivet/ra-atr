@@ -13,7 +13,11 @@ function record(page: Page) {
 		...(about && { about }),
 		image: part?.scan ?? page.imageSize ?? null,
 		// The page on the scan: how far it has to be turned clockwise, once it is cut out.
-		part: part && { ...part.rect, turn: part.turn },
+		part: part && {
+			...part.rect,
+			turn: part.turn,
+			...(part.outline && { outline: part.outline }),
+		},
 		groups: onScan(page).blocks.map((block) => ({
 			name: block.name,
 			class: block.cls,

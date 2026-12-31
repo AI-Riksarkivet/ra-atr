@@ -56,6 +56,8 @@ STEP = (460, 288)
 """Smaller still: four of these stand beside and below each other on the first page of the guide."""
 DENSITY = 2
 TIMEOUT = 15_000
+# The corners of the leaf on page 3 of the examples, in shares of its scan.
+LEAF = [(0.085, 0.087), (0.915, 0.092), (0.93, 0.892), (0.075, 0.912)]
 """How many milliseconds a thing may be waited for that comes at once."""
 
 CARD = ["--enable-unsafe-webgpu", "--enable-features=Vulkan", "--use-angle=vulkan"]
@@ -853,6 +855,26 @@ def cut(camera: Camera) -> None:
     camera.example("2")
     camera.page.keyboard.press("c")
     camera.settle(2000)
+    camera.window()
+
+
+@shot()
+def crop_corners(camera: Camera) -> None:
+    """A leaf that lies a little askew, each corner pulled to its own."""
+    camera.example("3")
+    camera.page.keyboard.press("c")
+    camera.click("[data-scan-as=crop]")
+    camera.page.get_by_text("Free corners", exact=True).click()
+    camera.settle(1000)
+    for corner, (x, y) in enumerate(LEAF):
+        grip = camera.page.locator(f"[data-corner='{corner}']")
+        grip.hover()
+        stage = camera.page.locator("[data-testid=scan-marks]").bounding_box()
+        assert stage
+        camera.page.mouse.down()
+        camera.page.mouse.move(stage["x"] + x * stage["width"], stage["y"] + y * stage["height"], steps=4)
+        camera.page.mouse.up()
+    camera.settle(500)
     camera.window()
 
 
