@@ -98,25 +98,29 @@ test('several cells of an enlarged table are chosen, emptied, copied and pasted,
 test('what is copied goes to a spreadsheet as cells, and comes from there', async ({ page }) => {
 	await enlarged(page);
 	const given = await page.getByRole('grid').evaluate((grid) => {
-		const copied = new DataTransfer();
-		grid.dispatchEvent(new ClipboardEvent('copy', { clipboardData: copied, bubbles: true }));
-		return copied.getData('text/plain');
+		const copy = new ClipboardEvent('copy', { clipboardData: new DataTransfer(), bubbles: true });
+		grid.dispatchEvent(copy);
+		return copy.clipboardData!.getData('text/plain');
 	});
 	expect(given).toBe('Utdrag');
 	await cell(page, 1, 1).click();
 	await cell(page, 2, 0).click({ modifiers: ['Shift'] });
 	const several = await page.getByRole('grid').evaluate((grid) => {
-		const copied = new DataTransfer();
-		grid.dispatchEvent(new ClipboardEvent('copy', { clipboardData: copied, bubbles: true }));
-		return [copied.getData('text/plain'), copied.getData('text/html')];
+		const copy = new ClipboardEvent('copy', { clipboardData: new DataTransfer(), bubbles: true });
+		grid.dispatchEvent(copy);
+		return ['text/plain', 'text/html'].map((type) => copy.clipboardData!.getData(type));
 	});
 	expect(several[0]).toBe('Utdelning\t379\n""""\t506');
 	expect(several[1]).toContain('<td>Utdelning</td><td>379</td>');
 	// It goes in from the first of the chosen cells on, whichever of them was pressed on.
 	await page.getByRole('grid').evaluate((grid) => {
-		const pasted = new DataTransfer();
-		pasted.setData('text/plain', 'a\tb\r\nc\td\r\n');
-		grid.dispatchEvent(new ClipboardEvent('paste', { clipboardData: pasted, bubbles: true }));
+		const paste = new ClipboardEvent('paste', {
+			clipboardData: new DataTransfer(),
+			bubbles: true,
+		});
+		// Firefox gives the event a clipboard of its own.
+		paste.clipboardData!.setData('text/plain', 'a\tb\r\nc\td\r\n');
+		grid.dispatchEvent(paste);
 	});
 	await expect.poll(() => texts(page)).toEqual([AS_READ[0], 'a|b||mars', 'c|d||mars', AS_READ[3]]);
 });

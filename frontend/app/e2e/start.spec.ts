@@ -113,6 +113,8 @@ test('a ZIP opens as the folder that it holds, each picture with its transcripti
 	});
 	await page.waitForURL('**/viewer?*');
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Letters');
+	// Whoever leaves before that is asked.
+	await expect(page.getByText('Saving', { exact: true })).toHaveCount(0);
 	const address = page.url();
 	for (const n of [1, 2]) {
 		await page.goto(`${address}&page=${n}`);

@@ -335,6 +335,15 @@
 		return true;
 	}
 
+	function paste(e: ClipboardEvent): void {
+		if (!chosen || !e.clipboardData || isField(e.target)) return;
+		pasteCells(view, copiedCells(e.clipboardData));
+		e.preventDefault();
+	}
+
+	/** Firefox tells the page and not the table that has the keyboard, as no text in it is marked. */
+	const hasKeyboard = (): boolean => !!grid?.contains(document.activeElement);
+
 	/** What is chosen stays so where the menu is asked for on it, with that cell for the menu to begin from. */
 	function pressForMenu(target: EventTarget | null): boolean {
 		const place = placeOf(target);
@@ -407,6 +416,12 @@
 	});
 </script>
 
+<svelte:document
+	oncopy={(e) => hasKeyboard() && copy(e)}
+	oncut={(e) => hasKeyboard() && copy(e) && emptyCells(view)}
+	onpaste={(e) => hasKeyboard() && paste(e)}
+/>
+
 <svelte:window
 	onkeydowncapture={onkeydown}
 	onpointerdowncapture={() => (isAskedByKey = false)}
@@ -452,13 +467,6 @@
 			drag(e);
 		}}
 		onpointerleave={() => view.focus.point(null)}
-		oncopy={copy}
-		oncut={(e) => copy(e) && emptyCells(view)}
-		onpaste={(e) => {
-			if (!chosen || !e.clipboardData || isField(e.target)) return;
-			pasteCells(view, copiedCells(e.clipboardData));
-			e.preventDefault();
-		}}
 	>
 		<thead bind:offsetHeight={band}>
 			<tr>
