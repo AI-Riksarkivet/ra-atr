@@ -41,7 +41,7 @@
 		"@tauri-apps/plugin-dialog": "^2.9.0",
 		"@tauri-apps/plugin-notification": "^2.8.1",
 		"@ui-kit/core": "github:AI-Riksarkivet/ui#a24a81c423e0d7f1d8bb0becd57e1c8d3943e1c3",
-		"bits-ui": "2.24.3",
+		"bits-ui": "2.24.4",
 		"gsap": "^3.15.1",
 		"onnxruntime-web": "1.31.1",
 		"pdfjs-dist": "6.5.438",
@@ -59,7 +59,7 @@
 		"onnxruntime-common": "1.31.1",
 		"svelte": "^5.60.2",
 		"svelte-check": "^4.8.2",
-		"typescript": "^6.0.3",
+		"typescript": "^7.1.2",
 		"vite": "^8.4.6",
 		"vitest": "^5.1.2"
 	}
