@@ -2,8 +2,9 @@
 import {
 	FINDER_NETWORKS,
 	finderWeights,
-	MEANING_FILES,
 	PAGE_READERS,
+	SAGA,
+	SMALL,
 	TAGGER_FILES,
 } from '@ra-atr/reading';
 import {
@@ -178,7 +179,7 @@ export async function modelsHere(): Promise<ModelHere[]> {
 		...BROWSER_ENGINES.map(async (engine) => ({ name: engine.name, bytes: await own(engine) })),
 		...Object.entries({
 			tags: Object.values(TAGGER_FILES),
-			meaning: Object.values(MEANING_FILES),
+			meaning: [SAGA, SMALL].flatMap(({ files }) => Object.values(files)),
 			finders: [...finders],
 		} as const).map(async ([name, files]) => ({
 			name: name as 'tags' | 'meaning' | 'finders',

@@ -2,26 +2,34 @@
 	// The models that the app has besides the one that reads: there is nothing to choose, but a person can see that they
 	// are there, what each is for, when it is loaded, and whether it has been downloaded.
 	import { onMount } from 'svelte';
-	import { MEANING_FILES, MEANING_SIZE, TAGGER_FILES, TAGGER_SIZE } from '@ra-atr/reading';
+	import { TAGGER_FILES, TAGGER_SIZE } from '@ra-atr/reading';
 	import { Check } from '@lucide/svelte';
 	import { megabytes } from '#lib/amounts.ts';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { howMuchIsKept } from '#lib/model-cache.ts';
+	import { meaning } from '#lib/search/meaning.svelte.ts';
 	import { FINDER_FILES, FINDERS_SIZE, type Licence } from '#lib/model-config.ts';
 	import ModelPage from './ModelPage.svelte';
 
 	const id = $props.id();
-	const MODELS = [
+	const MODELS = $derived([
 		{ what: 'finders', files: FINDER_FILES, size: FINDERS_SIZE, licences: ['AGPL-3.0', 'MIT'] },
 		{ what: 'tags', files: TAGGER_FILES, size: TAGGER_SIZE, licences: ['Apache-2.0'] },
-		{ what: 'meaning', files: MEANING_FILES, size: MEANING_SIZE, licences: ['MIT'] },
-	] as const satisfies readonly { licences: readonly Licence[]; [more: string]: unknown }[];
+		{
+			what: 'meaning',
+			files: meaning.model.files,
+			size: meaning.model.size,
+			licences: [meaning.model.id === 'saga' ? 'Apache-2.0' : 'MIT'],
+		},
+	] as const satisfies readonly { licences: readonly Licence[]; [more: string]: unknown }[]);
 
 	/** Whose files these are on Hugging Face, from a file's address. */
 	const repoOf = (url: string): string => new URL(url).pathname.split('/resolve/')[0]!.slice(1);
 
 	let kept = $state.raw<readonly string[]>([]);
 	onMount(async () => {
+		// Which one it is hangs on the graphics card.
+		await meaning.seeModel();
 		const amounts = await Promise.all(
 			MODELS.map(({ files }) => howMuchIsKept(Object.values(files)).catch(() => 'none')),
 		);

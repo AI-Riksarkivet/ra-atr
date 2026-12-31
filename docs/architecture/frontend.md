@@ -387,27 +387,38 @@ What it finds was measured on 1,421 passages of old Swedish, with 42 questions i
 was among the first ten for 23 questions and all 14 names. With 6 % of the letters misread, it was so for 20 and 14. BM25 on
 whole words found 16 and 13, and with misread letters 15 and 9.
 
-**By meaning.** With *Meaning* chosen instead of *Words*, `worker-meaning.ts` makes a row of 384 numbers of each passage and of the question, with
-multilingual-e5-small in 8-bit weights. Texts of like meaning have rows that point the same way (`likeness` in
-`@ra-atr/reading`). A page counts by its best passage, and only the 30 most alike count, none far behind the first. The two lists
-become one by the places in them (`merged` in `search/by-meaning.ts`): 1 / (60 + place), added up.
+**By meaning.** With *Meaning* chosen instead of *Words*, `worker-meaning.ts` makes a row of numbers of each passage and of the
+question. Texts of like meaning have rows that point the same way (`likeness` in `@ra-atr/reading`). A page counts by its best
+passage, and only the 30 most alike count, none far behind the first. The two lists become one by the places in them (`merged`
+in `search/by-meaning.ts`): 1 / (60 + place), added up.
 
-For the 42 questions in today's words, on the same texts in passages of about 70 words:
+There are two models (`packages/reading/src/meaning.ts`), and `search/meaning-model.ts` says which one a computer gets:
+
+- **Saga** (`sv-embed-saga-v2`, made for Swedish by NAISS, in 4 bits) on a graphics card that is not a part of the processor
+  and has 1.5 GB free. Of its 1,024 numbers the first 512 are kept, which find as well.
+- **multilingual-e5-small**, in 8 bits, on the processor for all others, and for the rest of the visit where the card fails.
+
+Rows of the two say nothing of each other. A row's length tells whose it is, and those of the other model are kept: on another
+day the card may have room, or none. For the 42 questions in today's words, on the same texts in passages of about 70 words:
 
 | Searched | Right one first | Among the first 3 | Among the first 10 |
 | --- | --- | --- | --- |
 | Words | 12 | 15 | 29 |
-| Meaning | 10 | 20 | 28 |
-| Both | 14 | 23 | 32 |
+| Small model | 10 | 20 | 28 |
+| Small model and words | 14 | 23 | 32 |
+| Saga | 18 | 26 | 29 |
+| Saga and words | 18 | 26 | 34 |
 
-This comparison has a script of its own, also for the words, so its figures for them are not those above. A Swedish model of 260 MB (Saga) had 16, 25 and 31 with the words, and took 1.3 seconds a passage on four threads. This one takes
-0.04 seconds, and 0.12 with one thread. It runs on the processor for everybody: 8-bit weights are made for it, and the
-graphics card stays free for the reader.
+This comparison has a script of its own, also for the words, so its figures for them are not those above. The limits of Saga
+were chosen on the same questions, which makes its last row look a little better than it is. On a strong card Saga took 0.055
+seconds a passage, and 0.011 with sixteen at once; on the processor with four threads one second or more. The small model takes
+0.04 there, and 0.12 with one thread. Passages of fewer than four words are left out for Saga: "Christina 15." was more like
+every question than the right answers were, also like a word without meaning.
 
 Rows are kept with a byte a number, which finds as well as the numbers in full, in IndexedDB beside the text of their passage: after a
 correction only the passages that changed are made anew. With a million words on 4,008 pages that are all ready, a question took
-0.3 seconds, and 0.2 by words alone; the window never stood still for 50 milliseconds (30 December 2026, a workstation). To
-make as many pages ready takes about 12 minutes there, reckoned from the first 160. The model holds about 0.8 GB
+0.3 seconds, and 0.2 by words alone; the window never stood still for 50 milliseconds (30 December 2026, a workstation). With the
+small model, to make as many pages ready takes about 12 minutes there, reckoned from the first 160. It holds about 0.8 GB
 while it works, and leaves the memory after a minute of rest.
 
 ### Tables

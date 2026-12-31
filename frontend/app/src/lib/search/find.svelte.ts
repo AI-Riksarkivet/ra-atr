@@ -381,7 +381,7 @@ class Find {
 				}
 			for (const { page: at, lines: ids, isAbout } of merged(
 				[...worded, ...similar],
-				aboutIt(alike),
+				aboutIt(alike, meaning.model),
 			)) {
 				const { page, volume, part } = searched[at];
 				if (isAbout) {

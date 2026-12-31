@@ -39,8 +39,9 @@ The app has a few more models that help. There is nothing to choose, and the win
 | [Suggest tags](tags.md) | Finds names, places and dates in the text | When you press **Suggest tags** |
 | [Search by meaning](volumes.md#search-by-meaning) | Finds pages that say it in other words | Once you choose **Meaning** beneath the search field |
 
-Each is downloaded the first time, 126 to 144 MB, and starts from your computer after that. Until you use them, nothing of
-them is downloaded. Those for tags and meaning leave the memory a minute after their last work.
+Each is downloaded the first time, 126 to 264 MB, and starts from your computer after that. Until you use them, nothing of
+them is downloaded. The search by meaning has a better model for
+computers with a graphics card, and a smaller one for the others. Those for tags and meaning leave the memory a minute after their last work.
 
 ## What the window says of your computer
 

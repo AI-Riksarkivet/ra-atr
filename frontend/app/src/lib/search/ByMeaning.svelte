@@ -1,11 +1,12 @@
 <script lang="ts">
 	// Whether the words are looked for or what they mean, beside the field that it is about.
-	import { MEANING_SIZE } from '@ra-atr/reading';
 	import * as ToggleGroup from '@ui-kit/core/toggle-group';
 	import { amountOf, megabytes } from '#lib/amounts.ts';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import { meaning } from './meaning.svelte.ts';
+
+	void meaning.seeModel();
 
 	const about = $derived.by(() => {
 		const { isOn, progress } = meaning;
@@ -14,7 +15,7 @@
 			t('search.meaning.how'),
 			isReady
 				? `${amountOf('search.meaning.all', progress.total)}.`
-				: t('search.meaning.fetch', { size: megabytes(MEANING_SIZE, getLocale()) }),
+				: t('search.meaning.fetch', { size: megabytes(meaning.model.size, getLocale()) }),
 		].join(' ');
 	});
 </script>

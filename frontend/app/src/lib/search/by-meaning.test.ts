@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SMALL } from '@ra-atr/reading';
 import { aboutIt, merged, type Alike } from './by-meaning.ts';
 
 const like = (page: number, like: number): Alike => ({ page, lines: [page], like });
@@ -6,13 +7,18 @@ const like = (page: number, like: number): Alike => ({ page, lines: [page], like
 describe('the pages that are about something', () => {
 	it('are the most alike, the best first, and none that is far behind it', () => {
 		const all = [like(0, 0.82), like(1, 0.87), like(2, 0.85), like(3, 0.83)];
-		expect(aboutIt(all).map(({ page }) => page)).toEqual([1, 2]);
+		expect(aboutIt(all, SMALL).map(({ page }) => page)).toEqual([1, 2]);
 	});
 
 	it('are none where nothing is much like it, and never more than thirty', () => {
-		expect(aboutIt([like(0, 0.79), like(1, 0.78)])).toEqual([]);
-		expect(aboutIt([])).toEqual([]);
-		expect(aboutIt(Array.from({ length: 50 }, (_, i) => like(i, 0.85)))).toHaveLength(30);
+		expect(aboutIt([like(0, 0.79), like(1, 0.78)], SMALL)).toEqual([]);
+		expect(aboutIt([], SMALL)).toEqual([]);
+		expect(
+			aboutIt(
+				Array.from({ length: 50 }, (_, i) => like(i, 0.85)),
+				SMALL,
+			),
+		).toHaveLength(30);
 	});
 });
 

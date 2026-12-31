@@ -1,5 +1,6 @@
 /** Which pages are about what was asked, and how they stand among those that have its words. */
 import type { Fit } from '@ra-atr/document';
+import type { MeaningModel } from '@ra-atr/reading';
 
 /** A page by its place among those that were searched, and its passage that is most like the question. */
 export interface Alike {
@@ -9,18 +10,16 @@ export interface Alike {
 	readonly like: number;
 }
 
-/**
- * Every text is somewhat like every other. Hardly any passage that answered one of 42 questions was less like it than the
- * first; what is further than the second from the best one, or comes after so many, is as good as anything.
- */
-const LEAST = 0.8;
-const BEHIND = 0.03;
+/** What comes after so many is as good as anything. */
 const MOST = 30;
 
-/** Those that are about it, the best first. */
-export function aboutIt(all: readonly Alike[]): Alike[] {
+/** Those that are about it, the best first, by the limits of the model that says how alike they are. */
+export function aboutIt(
+	all: readonly Alike[],
+	limits: Pick<MeaningModel, 'least' | 'behind'>,
+): Alike[] {
 	const sorted = all.toSorted((a, b) => b.like - a.like || a.page - b.page);
-	const least = Math.max(LEAST, (sorted[0]?.like ?? 0) - BEHIND);
+	const least = Math.max(limits.least, (sorted[0]?.like ?? 0) - limits.behind);
 	return sorted.slice(0, MOST).filter(({ like }) => like >= least);
 }
 

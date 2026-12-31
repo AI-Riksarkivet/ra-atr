@@ -1,4 +1,5 @@
 /** Asks the worker that says what texts are about (`worker-meaning.ts`). */
+import type { MeaningModel } from '@ra-atr/reading';
 import { overhear } from '#lib/log/note.ts';
 import type { MeaningAnswer, MeaningAsk, MeaningFailure, Row } from '../../worker-meaning.ts';
 
@@ -19,13 +20,20 @@ class Meanings {
 	#count = 0;
 	#rest: ReturnType<typeof setTimeout> | undefined;
 
-	/** The row of a text, or why there is none. `fetched`: how much of the model is here, in percent. */
-	of(text: string, fetched: (percent: number) => void = () => {}): Promise<Row | NoRow> {
+	/**
+	 * The row of a text, or why there is none. `fetched`: how much of the model is here, in percent. Before another model
+	 * is asked, `stop`.
+	 */
+	of(
+		text: string,
+		{ id: model }: MeaningModel,
+		fetched: (percent: number) => void = () => {},
+	): Promise<Row | NoRow> {
 		const id = this.#count++;
 		clearTimeout(this.#rest);
 		return new Promise((done) => {
 			this.#asks.set(id, { done, fetched });
-			(this.#worker ??= this.#start()).postMessage({ id, text } satisfies MeaningAsk);
+			(this.#worker ??= this.#start()).postMessage({ id, text, model } satisfies MeaningAsk);
 		});
 	}
 

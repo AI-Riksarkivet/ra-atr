@@ -220,8 +220,9 @@ for words finds nothing, it offers the same with a button.
 *Stöld av metall*, theft of metal, leads to a police report of 1874 about stolen zinc. Neither word stands on the page
 ///
 
-1. **Choose Meaning.** The first time, a small model is downloaded: 135 MB. It runs on your computer, and your pages stay
-   there.
+1. **Choose Meaning.** The first time, a model is downloaded. On a computer with a graphics card of its own that is Saga, a Swedish
+   model of 264 MB, and on others a smaller one of 135 MB, which finds somewhat less. Either runs on your computer, and your
+   pages stay there.
 2. **Let it go through your pages.** It has to do that once. Beneath it you see how many pages are ready, and soon
    about how long the rest will take: a few seconds for the examples, some minutes for thousands of pages, and longer on
    an old computer. You can search meanwhile. **Stop** ends it, and **Go on** takes it up again where it was.
@@ -232,6 +233,8 @@ words that you typed need not be in it. Pages that do have your words are still 
 
 - **Look at what you get.** The model is often right, but not always: a page can be in the list that has little to do with
   your question. For a name or a place, **Words** is the better one.
+- **Very short passages**, of fewer than four words, are only found by their words where Saga is used: they say too little to
+  be about something.
 - **What is ready stays ready**, also when you close ra-atr. New pages, and those that you correct, are gone through the
   next time that you search.
 - **In quotation marks** only the words count, as always.

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { SMALL } from '@ra-atr/reading';
 import type { Row } from '../../worker-meaning.ts';
 
 const page = (id: string, ...texts: string[]) => ({
@@ -45,6 +46,10 @@ const rowFor = (text: string): Row =>
 	Int8Array.from({ length: 384 }, (_, i) => (i === (/häst|märr/.test(text) ? 0 : 1) ? 127 : 0));
 let question: Promise<Row | 'broken'>;
 let questions = 0;
+vi.mock('./meaning-model.ts', () => ({
+	suitedModel: async () => SMALL,
+	hasRoom: async () => true,
+}));
 vi.mock('./meanings.ts', () => ({
 	meanings: {
 		of: async (text: string) => {
@@ -102,7 +107,7 @@ describe('the search by words and by meaning', () => {
 		question = Promise.resolve(rowFor('häst'));
 		find.within = 'small';
 		await find.look();
-		await vi.waitFor(() => expect(meaning.progress?.total).toBe(2));
+		await vi.waitFor(() => expect(meaning.progress?.done).toBe(2));
 		find.query = 'hyra till häst';
 		await find.look();
 		expect(names()).toEqual([['mare', true]]);

@@ -22,6 +22,10 @@ As of 31 December 2026.
 
 **Finished lately** (26 to 31 December):
 
+- The search by meaning uses the Swedish model Saga where the computer has a graphics card (RA-447). Of 42 questions it puts the
+  right passage first for 18, and among the first ten for 34; the small model did so for 14 and 32. The small one stays for
+  computers without a card, where Saga takes a second a passage. On a card it takes a hundredth, so that large volumes are
+  made ready there as well (RA-440).
 - The page readers run on graphics cards with little memory (RA-219): where less than 6 GB is free, they give memory back as
   soon as they are done with it. On many pages in a row they took 3.6 GB on a slow card, where 2.5 was written here, and a card
   that had just enough ran full on the first page. Now it is 2.4 GB, and the text is the same. The packs of 4 and 8 bits were
@@ -264,9 +268,8 @@ As of 31 December 2026.
 
 Why, and when each is done, stands under [Later](#later).
 
-1. **RA-447:** the Swedish model Saga for the search by meaning, on computers with a graphics card.
-2. **RA-448:** how well a drawn region is read is known, and is as good as it can be.
-3. **RA-442:** open the desktop app without a warning. Waits for Riksarkivet's certificates.
+1. **RA-448:** how well a drawn region is read is known, and is as good as it can be.
+2. **RA-442:** open the desktop app without a warning. Waits for Riksarkivet's certificates.
 
 The rest of what stands under Later waits for somebody else, or is upkeep that goes on.
 
@@ -346,7 +349,6 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-447 | Saga for the search by meaning | Saga, made for Swedish by NAISS, puts the right passage first a little more often than the small model that is used now, 16 times of 42 against 14. It was left out because it takes 1.3 seconds a passage on the processor, and it was never tried on a graphics card | It is measured on a card. If it is fast enough, computers with a card use it, and the others the small one |
 | RA-448 | Drawn regions are read well | The page readers were made for whole pages. A single line that is cut out is read better on a blank sheet, and that is what they are given. For a paragraph nobody has measured it | The share of wrong characters for a drawn paragraph stands beside that of the same paragraph in the whole page, and what makes it worse is mended |
 | RA-442 | Open the desktop app without a warning | Nobody's certificate is on the installers. macOS and Windows warn, and Windows 11 with Smart App Control does not let the app start | The release signs the installers for macOS and Windows where the keys are in the repository's settings. Riksarkivet has to order both certificates: only the organisation can |
 | RA-111 | Read with the graphics card in the desktop app | On the processor a page takes minutes, on a graphics card seconds. On Mac and Windows nobody has tried it with one, for GitHub's computers have none | On a Mac with macOS 26 and on Windows, Swemotron-HTR and Nemotron read a page with WebGPU in the installed app. It takes somebody with a Mac and somebody with Windows: `tools/desktop-trial` has tried the rest |
@@ -379,7 +381,6 @@ None of these has been begun.
 | RA-227 | Swemotron-HTR and Nemotron write about 15 % faster in the browser | Of the 25 ms of a round, their drafter takes 15. Its graph hands the graphics card 323 pieces of work, at 0.03 ms each | It hands over fewer, with the same text. Counted by hand, 126 of them would go if attention, the turning of positions and the grouped convolutions were one operation each, where ONNX Runtime has them for WebGPU |
 | RA-228 | They write faster still where the work is always the same | Handing over the pieces takes about 16 of the 25 ms of a round | The decoder and the drafter run from recorded commands (`enableGraphCapture`), which leaves that out. It needs graphs whose sizes never change, so the model has to be exported anew. **Waits for RA-222** |
 | RA-307 | The design system has what was made here and knows nothing of ra-atr | Riksarkivet's other apps could use these parts, and a fault in one would be mended for all | These are in `@ui-kit/core`, with their stories and tests: the drop zone, the step track, the menu beside an entry of another menu, the tree with rows of one's own, the filter over a distribution, the panes, the one tooltip of an app and the scrolling that leaves the focus alone (`frontend/app/src/lib/ui`), and the styles for high contrast (`frontend/app/src/app.css`). So is the change to the menus of Bits UI (`frontend/patches`), which the workbench needs as well. Its appearance menu and its colour picker take their words from the app, and the picker also the colours a person keeps and ready ones that are no single colour; the app has its own of both only for want of that (`shell/AppearanceItems.svelte`, and `look/ColourPicker.svelte` in `packages/page-viewer`) |
-| RA-440 | Large volumes are made ready for the search by meaning on the graphics card | With full weights and eight passages at a time a strong card took 3.9 ms a passage, and the processor 46 ms with four threads. The 8-bit weights that the app has now are slower on the card, 266 ms. The full ones are 470 MB against 118 MB, so they are for large volumes only, or in 16 or 4 bits first | 4,000 pages are ready in about a minute on a strong card, nobody downloads more than they need, and the reader does not have to wait for it |
 | RA-120 | Take the certainty of each word into other programs | They could then show which words are in doubt, as ra-atr does | ALTO's `WC` and PAGE's `conf` are filled for words. **Waits for D-4** |
 | RA-308 | The viewer is one package for all of Riksarkivet's projects | ra-atr has a copy of the workbench's viewer. What is mended in one has to be carried over to the other | Both draw pages with the same package. **Waits for D-3** |
 | RA-143 | Have a folder or a volume read by a script | For thousands of pages, or for work that runs every night, a window is in the way | A command takes a folder, an image ID or a reference code, asks a model server, and writes the files of any export format. The MCP server that was taken out had all but the command: `git show b1784cd:frontend/packages/mcp/README.md` |

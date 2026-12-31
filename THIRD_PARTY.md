@@ -57,6 +57,11 @@ marked.
 [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT) as an ONNX graph with 8-bit
 weights.
 
+[Gabriel/sv-embed-saga-v2-onnx](https://huggingface.co/Gabriel/sv-embed-saga-v2-onnx), revision
+`077169763ae4ca1c2d1307d0c0de210a40e5e7f6`: the same, on computers with a graphics card. It is
+[naiss-se/sv-embed-saga-v2](https://huggingface.co/naiss-se/sv-embed-saga-v2) (Apache License 2.0) as an ONNX graph with
+4-bit weights.
+
 ## Schemas
 
 `frontend/packages/document/schemas` holds the published schemas of ALTO and PAGE and a part of TEI's, which the

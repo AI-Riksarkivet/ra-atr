@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ImageDocument } from '#lib/types.ts';
+import { SAGA, SMALL } from '@ra-atr/reading';
 import type { Row } from '../../worker-meaning.ts';
 
 const shelf = new Map<string, readonly { text: string; row: Row }[]>();
@@ -13,6 +14,11 @@ vi.mock('#lib/library/library.svelte.ts', () => ({
 	},
 }));
 const model = { asked: [] as string[], answer: async (_: string): Promise<unknown> => null };
+const here = { model: SMALL, hasRoom: true };
+vi.mock('./meaning-model.ts', () => ({
+	suitedModel: async () => here.model,
+	hasRoom: async () => here.hasRoom,
+}));
 vi.mock('./meanings.ts', () => ({
 	meanings: {
 		of: (text: string) => {
@@ -49,6 +55,7 @@ beforeEach(() => {
 	changes.clear();
 	model.asked = [];
 	model.answer = async (text) => rowFor(text);
+	Object.assign(here, { model: SMALL, hasRoom: true });
 });
 
 describe('pages made ready for the search by meaning', () => {
@@ -129,5 +136,38 @@ describe('pages made ready for the search by meaning', () => {
 		await meaning.makeReady([pageOf('a', 'one')]);
 		expect(await meaning.ask('horse')).toBeNull();
 		expect(model.asked).toEqual([]);
+	});
+
+	it('are made by the better model where there is a card, and by the small one once that fails', async () => {
+		here.model = SAGA;
+		const [one, two] = ['one of four words', 'two of four words'];
+		const saga = Int8Array.from({ length: SAGA.numbers }, () => 1);
+		// To this one a scrap is like any question.
+		const pages = [pageOf('a', one, 'a scrap'), pageOf('b', two)];
+		model.answer = async () => saga;
+		await (await opened()).makeReady(pages);
+		expect(model.asked).toEqual([one, two]);
+
+		const meaning = await opened();
+		model.asked = [];
+		await meaning.makeReady(pages);
+		expect(model.asked).toEqual([]);
+		model.answer = async (text) => (text.startsWith('query: ') ? rowFor(text) : 'broken');
+		expect(await meaning.ask('horse')).toBeNull();
+		expect(meaning).toMatchObject({ model: SMALL, failure: null });
+		model.answer = async (text) => rowFor(text);
+		await meaning.makeReady(pages);
+		expect(meaning.progress).toMatchObject({ done: 2 });
+		expect(await meaning.ask('horse')).toHaveLength(SMALL.numbers);
+		// What each of them has made is kept.
+		expect(shelf.get('a')!.map(({ row }) => row.length)).toEqual(
+			[SAGA, SMALL, SMALL].map(({ numbers }) => numbers),
+		);
+	});
+
+	it('are made by the small model where the card has no room', async () => {
+		Object.assign(here, { model: SAGA, hasRoom: false });
+		await (await opened()).makeReady([pageOf('a', 'one')]);
+		expect(model.asked).toEqual(['passage: one']);
 	});
 });

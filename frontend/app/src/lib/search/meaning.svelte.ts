@@ -1,6 +1,6 @@
 /** The search by meaning: whether it is wanted, and what each page is about, made ready once and kept. */
 import { passagesOf } from '@ra-atr/document';
-import { AS_PASSAGE, AS_QUESTION, likeness } from '@ra-atr/reading';
+import { likeness, SMALL, type MeaningModel } from '@ra-atr/reading';
 import { leftInWords, timeLeft } from '#lib/engine/time-left.ts';
 import { keep, recall } from '#lib/kept.ts';
 import { library } from '#lib/library/library.svelte.ts';
@@ -8,6 +8,7 @@ import { note } from '#lib/log/note.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import type { MeaningFailure, Row } from '../../worker-meaning.ts';
 import type { Alike } from './by-meaning.ts';
+import { hasRoom, suitedModel } from './meaning-model.ts';
 import { meanings, type NoRow } from './meanings.ts';
 import type { Part } from './searched.ts';
 import { inTurns } from './turns.ts';
@@ -43,6 +44,11 @@ class Meaning {
 	/** One more each time that it is worth searching again: pages have been made ready, or a failure may be over. */
 	rounds = $state(0);
 
+	/** The one that this computer has use for, once that has been seen. */
+	model = $state.raw<MeaningModel>(SMALL);
+	#seen: Promise<void> | null = null;
+	#hasLooked = false;
+
 	#ready = new WeakMap<ImageDocument, Ready>();
 	/** More is ready than when it was searched last, made now or on an earlier visit. */
 	#hasMore = false;
@@ -72,6 +78,28 @@ class Meaning {
 		this.rounds++;
 	}
 
+	/** Which model it is to be: a person is told of it before it is fetched. */
+	seeModel(): Promise<void> {
+		return (this.#seen ??= suitedModel().then((model) => void (this.model = model)));
+	}
+
+	/** Before the first text of a visit. */
+	async #settle(): Promise<void> {
+		await this.seeModel();
+		if (this.#hasLooked) return;
+		this.#hasLooked = true;
+		if (!(await hasRoom(this.model))) this.model = SMALL;
+	}
+
+	/** Where the graphics card fails, the small model does it all on the processor, for the rest of the visit. */
+	#useSmall(): void {
+		meanings.stop();
+		this.model = SMALL;
+		this.#ready = new WeakMap();
+		this.#asked = null;
+		this.rounds++;
+	}
+
 	get #isWanted(): boolean {
 		return this.isOn && !this.isStopped && this.failure === null;
 	}
@@ -86,6 +114,7 @@ class Meaning {
 		const since = performance.now();
 		const took: number[] = [];
 		try {
+			await this.#settle();
 			while (this.#isWanted && (await this.#round(took)));
 		} finally {
 			this.isBusy = false;
@@ -142,34 +171,46 @@ class Meaning {
 	 * model is not asked. False where something is missing still.
 	 */
 	async #make(page: ImageDocument, fetched: ((percent: number) => void) | null): Promise<boolean> {
+		const { model } = this;
 		const changes = library.changesOf(page);
-		const passages = passagesOf(page);
-		const kept = new Map((await library.meaningOf(page)).map(({ text, row }) => [text, row]));
-		let made = 0;
-		for (const { text } of passages) {
-			if (kept.has(text)) continue;
+		const passages = passagesOf(page).filter(
+			({ text }) => text.split(/\s+/).length >= model.fewest,
+		);
+		const texts = new Set(passages.map(({ text }) => text));
+		const earlier = (await library.meaningOf(page)).filter(({ text }) => texts.has(text));
+		const isOurs = ({ row }: { row: Row }): boolean => row.length === model.numbers;
+		const kept = new Map(earlier.filter(isOurs).map(({ text, row }) => [text, row]));
+		const missing = [...texts].filter((text) => !kept.has(text));
+		if (missing.length > 0) {
 			if (!fetched) return false;
-			const row = await meanings.of(AS_PASSAGE + text, fetched);
-			this.fetched = null;
-			if (!this.#isRow(row)) return false;
-			kept.set(text, row);
-			made++;
-		}
-		const all = passages.map(({ lines, text }) => ({ lines, text, row: kept.get(text)! }));
-		if (made > 0)
-			library.keepMeaning(
-				page,
-				all.map(({ text, row }) => ({ text, row })),
+			const rows = await Promise.all(
+				missing.map((text) => meanings.of(model.asPassage + text, model, fetched)),
 			);
+			this.fetched = null;
+			for (const [i, row] of rows.entries()) {
+				if (!this.#isRow(row, model)) return false;
+				kept.set(missing[i]!, row);
+			}
+		}
+		if (model !== this.model) return false;
+		const all = passages.map(({ lines, text }) => ({ lines, text, row: kept.get(text)! }));
+		// What the other model has made stays: on another day the card may have room for it, or none.
+		if (missing.length > 0)
+			library.keepMeaning(page, [
+				...earlier.filter((one) => !isOurs(one)),
+				...[...kept].map(([text, row]) => ({ text, row })),
+			]);
 		this.#ready.set(page, { changes, passages: all.map(({ lines, row }) => ({ lines, row })) });
 		this.#hasMore = true;
 		return true;
 	}
 
 	/** Where it is none, that is said. */
-	#isRow(row: Row | NoRow): row is Row {
+	#isRow(row: Row | NoRow, of: MeaningModel): row is Row {
 		if (typeof row !== 'string') return true;
-		if (row !== 'stopped') this.failure = row;
+		if (row === 'broken' && of !== SMALL) {
+			if (this.model === of) this.#useSmall();
+		} else if (row !== 'stopped') this.failure = row;
 		return false;
 	}
 
@@ -182,8 +223,9 @@ class Meaning {
 	async ask(query: string): Promise<Row | null> {
 		if (this.#asked?.query === query) return this.#asked.row;
 		if (this.failure || !this.#pages.some((page) => this.#readyOf(page))) return null;
-		const row = await meanings.of(AS_QUESTION + query);
-		if (!this.#isRow(row)) return null;
+		const { model } = this;
+		const row = await meanings.of(model.asQuestion + query, model);
+		if (!this.#isRow(row, model) || model !== this.model) return null;
 		this.#asked = { query, row };
 		return row;
 	}

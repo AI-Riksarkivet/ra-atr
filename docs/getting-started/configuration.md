@@ -115,11 +115,17 @@ under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 ## Searching by Meaning
 
-The [search by meaning](../guide/volumes.md#search-by-meaning) has a model of 135 MB with its tokenizer, which is downloaded
-when somebody turns the search on. It comes from
-[Xenova/multilingual-e5-small](https://huggingface.co/Xenova/multilingual-e5-small), and was made from
-[intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small), under the
-[MIT License](https://opensource.org/license/mit).
+The [search by meaning](../guide/volumes.md#search-by-meaning) has two models, and a computer downloads one of them, with its
+tokenizer, when somebody turns the search on:
+
+- **With a graphics card of its own** that has 1.5 GB free: Saga, 264 MB, from
+  [Gabriel/sv-embed-saga-v2-onnx](https://huggingface.co/Gabriel/sv-embed-saga-v2-onnx). It was made from
+  [naiss-se/sv-embed-saga-v2](https://huggingface.co/naiss-se/sv-embed-saga-v2), under the
+  [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). It took up to 1.1 GB of the card.
+- **On every other computer**, and where the card fails: multilingual-e5-small, 135 MB, on the processor. It comes from
+  [Xenova/multilingual-e5-small](https://huggingface.co/Xenova/multilingual-e5-small), and was made from
+  [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small), under the
+  [MIT License](https://opensource.org/license/mit).
 
 ## Search Backend
 

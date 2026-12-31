@@ -2857,8 +2857,8 @@ const translations = {
 		sv: 'Hittar sidor som handlar om samma sak, med dina ord eller andra.',
 	},
 	'search.meaning.fetch': {
-		en: 'A small model on this computer goes through your pages once. It is downloaded the first time: {size}.',
-		sv: 'En liten modell på den här datorn går igenom dina sidor en gång. Den laddas ner första gången: {size}.',
+		en: 'A model on this computer goes through your pages once. It is downloaded the first time: {size}.',
+		sv: 'En modell på den här datorn går igenom dina sidor en gång. Den laddas ner första gången: {size}.',
 	},
 	'search.meaning.fetching': {
 		en: 'Downloading the model: {n} %',
