@@ -833,6 +833,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#when-the-model-leaves-something-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When the model leaves something out
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes-in-the-margin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Notes in the margin
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-part-of-a-page" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1719,6 +1741,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#when-the-model-leaves-something-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When the model leaves something out
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes-in-the-margin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Notes in the margin
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-part-of-a-page" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1903,6 +1947,29 @@ A server that stops answering is <a href="#when-a-server-does-not-answer">waited
 over and over. They hardly believe in it themselves. If at least half of a page's lines are such guesses, ra-atr leaves
 those lines out and says how many there were. The printed headings of an empty form stay.</p>
 <p>If there is writing on the page after all, draw a frame round it as below. In a frame nothing is left out.</p>
+<h2 id="when-the-model-leaves-something-out">When the model leaves something out<a class="headerlink" href="#when-the-model-leaves-something-out" title="Permanent link">&para;</a></h2>
+<p>Now and then Swemotron-HTR begins in the middle of a page or jumps over a paragraph, and is as sure of the rest as ever.
+ra-atr sees it on the picture: there is writing with no text to it. It then reads the page once more by itself, at a
+smaller size, where the model mostly reads all of it. The new text is taken only if it has what the first one had, and
+more.</p>
+<ul>
+<li><strong>Beside the text it says</strong> how many words came of it.</li>
+<li><strong>It takes time on few pages</strong>: three or four in a hundred are read twice.</li>
+<li><strong>To turn it off</strong>, open the choice of model at the top and switch <strong>Read a page again if a part was passed over</strong> off.</li>
+</ul>
+<p>It is done for whole pages that are read in the browser at full size, and not for those that a server reads. If a part is
+still missing, such as a note in the margin, draw a frame round it as below.</p>
+<h2 id="notes-in-the-margin">Notes in the margin<a class="headerlink" href="#notes-in-the-margin" title="Permanent link">&para;</a></h2>
+<p>A model reads a page from top to bottom, and often writes the lines of a note in between those of the text beside it, so
+that neither can be read. After Swemotron-HTR has read a page of running text, ra-atr looks at where the words stand and
+takes such a note out: it becomes a region of its own, a <strong>Marginal note</strong>.</p>
+<ul>
+<li><strong>A heading or a name</strong> in the margin comes before the paragraph that it stands beside.</li>
+<li><strong>Words that were added to the text</strong> come after that paragraph.</li>
+<li><strong>No word is changed or lost.</strong> Only the order is another.</li>
+</ul>
+<p>It is not done on pages with many figures, such as accounts, where everything stands beside something. If a line was taken
+for a note and is none, <a href="../correct/#two-regions-that-are-one">join it with the text again</a>.</p>
 <h2 id="a-part-of-a-page">A part of a page<a class="headerlink" href="#a-part-of-a-page" title="Permanent link">&para;</a></h2>
 <p>To read only a part, choose the region tool <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-square-dashed-mouse-pointer" viewBox="0 0 24 24"><path d="M12.034 12.681a.498.498 0 0 1 .647-.647l9 3.5a.5.5 0 0 1-.033.943l-3.444 1.068a1 1 0 0 0-.66.66l-1.067 3.443a.5.5 0 0 1-.943.033zM5 3a2 2 0 0 0-2 2M19 3a2 2 0 0 1 2 2M5 21a2 2 0 0 1-2-2M9 3h1M9 21h2M14 3h1M3 9v1M21 9v2M3 14v1"/></svg></span> above the picture, or press <span class="keys"><kbd class="key-r">R</kbd></span>, and
 draw a frame round it. The part is read as soon as you let go of the mouse.</p>

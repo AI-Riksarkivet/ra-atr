@@ -1537,6 +1537,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#a-page-that-was-not-read-in-full" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A page that was not read in full
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#how-the-text-appears" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1790,6 +1801,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Decoding
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-page-that-was-not-read-in-full" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A page that was not read in full
       </span>
     </span>
   </a>
@@ -2122,6 +2144,17 @@ they are used:</p>
 <li><strong>What was written twice is left out</strong> (<code>cleaning.ts</code> in <code>@ra-atr/reading</code>): a region that repeats an earlier one, and lines
   copied from one that it overlaps.</li>
 </ul>
+<h3 id="a-page-that-was-not-read-in-full">A page that was not read in full<a class="headerlink" href="#a-page-that-was-not-read-in-full" title="Permanent link">&para;</a></h3>
+<p>Swemotron-HTR now and then leaves out a part of a page and is sure of the rest: neither the end of its answer nor its
+certainty shows it. The picture does. <code>skipped.ts</code> looks for rows with as many strokes as those of the words that were read,
+but with no word on them. It is done in a worker (<code>worker-passed-over.ts</code>).</p>
+<p>If they make up a twentieth of the page's height, the page is read once more at three quarters of its size
+(<code>reader/again.ts</code>). That answer is taken if the model is about as sure of it, and it has six tenths of the first one's
+words and at least five more. The rule and its limits come from preparing Riksarkivet's scans, where few pages in a hundred
+were read again and most of those gained nothing. So a mere warning would mostly be false, and the page says something only
+when words came of it. Reading every page at the smaller size would not do: it makes more mistakes.</p>
+<p>A part that stands beside text that was read, such as a note in the margin, is not noticed: its rows have words.</p>
+<p>A page that was made smaller for a slow card or the processor has been shown so already, and is not read again.</p>
 <h3 id="how-the-text-appears">How the text appears<a class="headerlink" href="#how-the-text-appears" title="Permanent link">&para;</a></h3>
 <p>A step brings up to 17 tokens, and a server sends what it has a few times a second. Shown as they come, the pieces would make
 the text jump. So the letters flow (<code>flow.ts</code>), as fast as the pieces come on the average, and never more than a second behind.
@@ -2192,6 +2225,11 @@ comes of it.</p>
   sure, it says nothing: beside a table, with two columns, and on a page wider than high that is not half of an opening. Only
   regions that were read just now are looked at, and never one whose kind a person has said. A page reader's order stays; where
   the order comes from the places alone (<code>readingOrder</code>), the note goes before the paragraph that it stands beside.</li>
+<li><strong>Lines of a note that Swemotron-HTR wrote in between those of the text are taken out</strong> (<code>notesApart</code> in <code>notes-apart.ts</code>),
+  by where their words stand beside the column of the long lines. The note comes before the paragraph that begins there, or
+  after the one it was added to, and the region becomes two at that place. The rule is that of the model's authors. It was
+  made for running text, so three more limits keep it from others: figures are at most 3 % of the letters, the notes at most
+  a quarter of the lines, and a note has at least eight letters. Of 393 pages with columns of figures, one was changed.</li>
 <li>A reading that hits the length limit or breaks off is marked incomplete, and one that a person stopped is marked stopped.</li>
 </ul>
 <h2 id="the-line-models">The line models<a class="headerlink" href="#the-line-models" title="Permanent link">&para;</a></h2>
