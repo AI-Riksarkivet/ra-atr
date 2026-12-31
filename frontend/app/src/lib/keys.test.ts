@@ -54,6 +54,15 @@ describe('which key was pressed', () => {
 		expect(keyIn(GALLERY_KEYS, press('a'))).toBeUndefined();
 	});
 
+	it('chooses more cells of a table with Shift, and moves its row with Alt too', () => {
+		const right = (held: Partial<KeyboardEvent>) => keyIn(TABLE_KEYS, press('ArrowRight', held));
+		expect([right({}), right({ shiftKey: true })]).toEqual(['beside', 'more']);
+		expect(right({ shiftKey: true, altKey: true })).toBe('moveRight');
+		expect(keyIn(TABLE_KEYS, press('End', { shiftKey: true, ctrlKey: true }))).toBe('moreFar');
+		expect(keyIn(TABLE_KEYS, press('PageDown', { shiftKey: true }))).toBe('moreFar');
+		expect(keyIn(TABLE_KEYS, press('f', { ctrlKey: true }))).toBe('find');
+	});
+
 	it('zooms the open page from wherever the keyboard is', () => {
 		const zooms = ['+', '=', '-', '0', '1'].map((key) => keyIn(PAGE_KEYS, press(key)));
 		expect(zooms).toEqual(['zoomIn', 'zoomIn', 'zoomOut', 'fit', 'actualSize']);

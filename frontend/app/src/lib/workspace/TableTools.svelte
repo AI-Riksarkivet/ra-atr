@@ -9,6 +9,7 @@
 	import { keyOf, TABLE_KEYS, type Key } from '#lib/keys.ts';
 	import MenuKeys from '#lib/ui/menu-keys.svelte';
 	import { tip } from '#lib/ui/tips/index.ts';
+	import { amountOf } from '#lib/amounts.ts';
 	import { tellChange } from './change-notice.svelte.ts';
 	import type { TableChange } from './table-changes.ts';
 	import type { TextView } from './text-view.svelte.ts';
@@ -56,6 +57,7 @@
 		columnBefore: 'table.column.before',
 		columnAfter: 'table.column.after',
 		removeColumn: 'table.column.remove',
+		removeEmptyColumns: 'table.columns.empty',
 	} as const satisfies Record<TableChange, TranslationKey>;
 
 	/** What has taken text away from a part of the table that may not be in view. */
@@ -63,6 +65,7 @@
 		cutRow: t('table.row.wasCut', { n: row }),
 		removeRow: t('table.row.removed', { n: row }),
 		removeColumn: t('table.column.removed', { n: column }),
+		removeEmptyColumns: amountOf('table.columns.cleared', view.emptyColumns),
 	});
 
 	function make(change: TableChange): void {
@@ -185,6 +188,7 @@
 			{@render change('columnBefore')}
 			{@render change('columnAfter')}
 			{@render change('removeColumn')}
+			{@render change('removeEmptyColumns')}
 		</DropdownMenu.Content>
 	</DropdownMenu.Root>
 </ToolGroup>

@@ -148,7 +148,17 @@ const translations = {
 		en: 'Correct the cell; typing writes it anew',
 		sv: 'Rätta cellen; att skriva ersätter den',
 	},
-	'keys.cell.empty': { en: 'Empty the cell', sv: 'Töm cellen' },
+	'keys.cell.empty': { en: 'Empty the chosen cells', sv: 'Töm de valda cellerna' },
+	'keys.cells.more': { en: 'Choose several cells', sv: 'Välj flera celler' },
+	'keys.cells.far': {
+		en: 'Choose to the end of the row or the table, or a screenful more',
+		sv: 'Välj till radens eller tabellens slut, eller en skärm till',
+	},
+	'keys.cells.all': { en: 'Choose the whole table', sv: 'Välj hela tabellen' },
+	'keys.cells.unpick': {
+		en: 'Let go of the chosen cells; once more: back to the page',
+		sv: 'Släpp de valda cellerna; en gång till: tillbaka till sidan',
+	},
 	'keys.pages': { en: 'Gallery', sv: 'Galleri' },
 	'keys.tile.beside': {
 		en: 'The page beside, above or below',
@@ -2395,9 +2405,15 @@ const translations = {
 		en: 'They did not fit, so the table has grown by {what}.',
 		sv: 'De fick inte plats, så tabellen har vuxit med {what}.',
 	},
+	'cells.emptied.one': { en: '{n} cell emptied', sv: '{n} cell tömd' },
+	'cells.emptied.many': { en: '{n} cells emptied', sv: '{n} celler tömda' },
+	'cells.chosen': {
+		en: '{n} cells chosen: {rows}, {columns}',
+		sv: '{n} celler valda: {rows}, {columns}',
+	},
 	'cells.later': {
-		en: 'The page is being read. Cells can be pasted when that is done.',
-		sv: 'Sidan läses just nu. Celler kan klistras in när det är klart.',
+		en: 'The page is being read. Several cells can be changed at once when that is done.',
+		sv: 'Sidan läses just nu. Flera celler kan ändras på en gång när det är klart.',
 	},
 	'row.edit': { en: 'Correct the row', sv: 'Rätta raden' },
 	// A table with the window to itself
@@ -2482,6 +2498,16 @@ const translations = {
 	'table.column.after': { en: 'Insert a column after', sv: 'Infoga en kolumn efter' },
 	'table.column.remove': { en: 'Remove the column', sv: 'Ta bort kolumnen' },
 	'table.column.removed': { en: 'Column {n} was removed', sv: 'Kolumn {n} togs bort' },
+	'table.columns.empty': { en: 'Remove empty columns', sv: 'Ta bort tomma kolumner' },
+	'table.columns.cleared.one': {
+		en: '{n} empty column was removed',
+		sv: '{n} tom kolumn togs bort',
+	},
+	'table.columns.cleared.many': {
+		en: '{n} empty columns were removed',
+		sv: '{n} tomma kolumner togs bort',
+	},
+	'table.search': { en: 'Search the table', sv: 'Sök i tabellen' },
 	'table.before': { en: 'The table before', sv: 'Föregående tabell' },
 	'table.next': { en: 'The next table', sv: 'Nästa tabell' },
 	'table.export': { en: 'Export the table', sv: 'Exportera tabellen' },

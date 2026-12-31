@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { cellsInText } from './copied-cells.ts';
+import { cellsAsHtml, cellsAsText, cellsInText } from './copied-cells.ts';
 
 it('a tab stands between two cells, and a line end behind each row', () => {
 	const copied = 'Olof\t1882\r\nLars\t1883\r\n';
@@ -25,4 +25,24 @@ it('a ditto mark is a sign like any other, and holds nothing together', () => {
 		['"', '"'],
 		['"', '"'],
 	]);
+});
+
+it('is given to a spreadsheet with a tab between two cells, and in quotes where a sign would part them', () => {
+	expect(
+		cellsAsText([
+			['Olof', '1882'],
+			['', '3'],
+		]),
+	).toBe('Olof\t1882\n\t3');
+	// A ditto mark by itself would hold all the cells together up to the next one.
+	expect(cellsAsText([['"', 'a "b"', 'a\tb', 'a\nb']])).toBe('""""\t"a ""b"""\t"a\tb"\t"a\nb"');
+});
+
+it('is given as a table too, in which no text is a part of the page', () => {
+	expect(
+		cellsAsHtml([
+			['<b>', 'a & b'],
+			['"', ''],
+		]),
+	).toBe('<table><tr><td>&lt;b></td><td>a &amp; b</td></tr><tr><td>"</td><td></td></tr></table>');
 });

@@ -30,7 +30,9 @@ export type TableChange =
 	| 'removeRow'
 	| 'columnBefore'
 	| 'columnAfter'
-	| 'removeColumn';
+	| 'removeColumn'
+	/** Remove every column that has no text in any row. */
+	| 'removeEmptyColumns';
 
 const EMPTY: Cell = { text: '', words: [] };
 const isEmpty = (cell: Cell | undefined): boolean => cell?.text.trim() === '';
@@ -56,6 +58,19 @@ const joined = (above: Cell = EMPTY, below: Cell = EMPTY): Cell => {
 /** How many cells the longest row has. */
 const mostIn = (rows: readonly Row[]): number =>
 	rows.reduce((most, { cells }) => Math.max(most, cells.length), 0);
+
+/**
+ * The columns without a text in any row, from 0. A table has two at least: where only one has a text, the first of the
+ * empty ones is none of these.
+ */
+export function emptyColumns(rows: readonly Row[]): number[] {
+	const all = mostIn(rows);
+	const table = rows.filter(hasColumns);
+	const empty = Array.from({ length: all }, (_, i) => i).filter((i) =>
+		table.every(({ cells }) => !cells[i] || isEmpty(cells[i])),
+	);
+	return empty.slice(Math.max(0, empty.length - Math.max(0, all - 2)));
+}
 
 /** The table once that is changed at the chosen cell; null where it cannot be, or would change nothing. */
 export function withChange(...asked: Parameters<typeof changedAt>): Changed | null {
@@ -165,6 +180,24 @@ function changedAt(
 					hasColumns(each) ? { ...each, cells: atLeast(each.cells.toSpliced(cell, 1), 2) } : each,
 				),
 				at: { row, cell },
+			};
+		}
+		case 'removeEmptyColumns': {
+			const empty = new Set(emptyColumns(rows));
+			if (empty.size === 0) return null;
+			return {
+				rows: rows.map((each) =>
+					hasColumns(each)
+						? {
+								...each,
+								cells: atLeast(
+									each.cells.filter((_, i) => !empty.has(i)),
+									2,
+								),
+							}
+						: each,
+				),
+				at: { row, cell: cell - [...empty].filter((i) => i < cell).length },
 			};
 		}
 	}

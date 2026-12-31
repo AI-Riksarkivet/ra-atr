@@ -7,6 +7,7 @@ import { edits } from '#lib/library/edits.svelte.ts';
 import { library } from '#lib/library/library.svelte.ts';
 import type { ImageDocument, Line, LineGroup, TextVersion } from '#lib/types.ts';
 import { comparing } from './comparing.svelte.ts';
+import { largeTable } from './large-table.svelte.ts';
 import { look } from './look.svelte.ts';
 import { ALL_TEXT, type TextFilter } from './text-filter.ts';
 import { suggestions } from '#lib/tagger/suggestions.svelte.ts';
@@ -699,6 +700,102 @@ describe('a table', () => {
 		expect(view.writeCells([['13'], ['14']])).toBeNull();
 		view.choose({ group: 'title', line: 1 });
 		expect(view.writeCells([['13'], ['14']])).toBeNull();
+	});
+
+	describe('with several cells chosen', () => {
+		const texts = () => view.rowsOf('text').map(({ text }) => text);
+		const spot = (row: number, cell: number) => ({ row, cell });
+		beforeEach(() => void view.choose({ group: 'text', line: 2, cell: at(2, 1) }));
+
+		it('has them from the chosen cell on, until another one is chosen', () => {
+			expect(view.area).toBeNull();
+			view.pickTo(spot(1, 2));
+			expect(view.area).toEqual({ top: 0, bottom: 1, left: 1, right: 2 });
+			expect(chosen()).toEqual([2, 1, undefined]);
+			expect(view.said).toBe('4 cells chosen: 2 rows, 2 columns');
+			view.pickTo(spot(1, 0));
+			expect(view.area).toEqual({ top: 0, bottom: 1, left: 0, right: 1 });
+			view.pickTo(spot(0, 1));
+			expect(view.area).toBeNull();
+			view.pickTo(spot(1, 1));
+			view.choose({ group: 'text', line: 3, cell: at(3, 1) });
+			expect(view.area).toBeNull();
+		});
+
+		it('has a whole column from its first row on, though the person is in another one', () => {
+			view.choose({ group: 'text', line: 3, cell: at(3, 1) });
+			view.pick(spot(0, 1), spot(1, 1));
+			expect(view.area).toEqual({ top: 0, bottom: 1, left: 1, right: 1 });
+			// One more beside it is as high.
+			view.pickTo(spot(1, 2));
+			expect(view.area).toEqual({ top: 0, bottom: 1, left: 1, right: 2 });
+			// The chosen cell is always one of them.
+			view.pickTo(spot(0, 2));
+			expect(view.area).toEqual({ top: 0, bottom: 1, left: 1, right: 2 });
+			view.unpick();
+			expect(view.area).toBeNull();
+		});
+
+		it('empties them in one step, and says how many had a text', () => {
+			view.choose({ group: 'text', line: 3, cell: at(3, 1) });
+			view.pickTo(spot(0, 0));
+			expect(view.emptyCells()).toBe(3);
+			expect(texts()).toEqual(['\t\tdaler', '\t\t']);
+			expect([chosen(), view.area?.top]).toEqual([[3, 1, undefined], 0]);
+			expect(view.emptyCells()).toBe(0);
+			view.goBack('undo');
+			expect(texts()).toEqual(['Anders Persson\t12\tdaler', 'Lars\t\t']);
+			expect(view.area).toEqual({ top: 0, bottom: 1, left: 0, right: 1 });
+		});
+
+		it('leaves the words, places and tags of the other cells as they are', () => {
+			const [row] = view.rowsOf('text');
+			edits.tag(page, row, [0, 2], 'person');
+			const before = structuredClone(contentOf(page).lines[1]!);
+			view.pickTo(spot(0, 2));
+			view.emptyCells();
+			expect(view.rowsOf('text')[0]).toMatchObject({
+				words: before.words!.slice(0, 2),
+				tags: before.tags,
+			});
+			view.goBack('undo');
+			expect(structuredClone(contentOf(page).lines[1]!)).toEqual(before);
+		});
+
+		it('takes copied cells from their first one on, and has those chosen then', () => {
+			view.choose({ group: 'text', line: 3, cell: at(3, 1) });
+			view.pickTo(spot(0, 0));
+			view.writeCells([['A', 'B', 'C', 'D']]);
+			expect(texts()).toEqual(['A\tB\tC\tD', 'Lars\t\t']);
+			expect(view.area).toEqual({ top: 0, bottom: 0, left: 0, right: 3 });
+			view.goBack('undo');
+			expect(texts()[0]).toBe('Anders Persson\t12\tdaler');
+		});
+
+		it('lets go of them where the table is built otherwise', () => {
+			view.pickTo(spot(1, 2));
+			view.changeTable('rowBelow');
+			view.goBack('undo');
+			expect(view.area).toBeNull();
+		});
+	});
+
+	it('is searched from find to find by itself, whatever the list beside the page shows', () => {
+		look.only = { ...ALL_TEXT, states: ['corrected'] };
+		page.lines[0].text = 'Lars';
+		view.choose({ group: 'text', line: 2, cell: at(2, 1) });
+		view.query = 'Lars';
+		largeTable.isOn = true;
+		expect(view.findsIn('text')).toHaveLength(1);
+		expect(view.step(1, 'text')).toMatchObject({ line: 3, cell: at(3, 0) });
+		expect(view.step(1, 'text')).toMatchObject({ line: 3 });
+		expect(view.foundIn(3).current).toBe(0);
+		// A row that knows no words has its cell all the same.
+		page.lines[2] = { ...page.lines[2], text: '\t\tLars', words: undefined };
+		expect(view.step(-1, 'text')).toMatchObject({ line: 3, cell: at(3, 2) });
+		view.query = 'nobody';
+		expect(view.step(1, 'text')).toBeNull();
+		largeTable.isOn = false;
 	});
 
 	it('gets a row, with as many cells as the others have, and the person in it', () => {

@@ -1,4 +1,4 @@
-/** What was copied in a spreadsheet, or in a table elsewhere, as its cells: row by row. */
+/** Cells as they are copied from a spreadsheet, or from a table elsewhere, and given to one: row by row. */
 
 /** Where the text of a cell goes on in a new line: nothing else stands between the words there. */
 const BREAKS = 'br, p, div, li, tr';
@@ -38,3 +38,22 @@ export function cellsInText(text: string): string[][] {
  */
 export const copiedCells = (copied: Pick<DataTransfer, 'getData'>): string[][] =>
 	cellsInHtml(copied.getData('text/html')) ?? cellsInText(copied.getData('text/plain'));
+
+/** Such a program takes a cell for one that has these in it only where it stands in quotes. */
+const PARTS = /["\t\r\n]/;
+
+/** Cells as text, as `cellsInText` has it. */
+export const cellsAsText = (rows: readonly (readonly string[])[]): string =>
+	rows
+		.map((row) =>
+			row.map((text) => (PARTS.test(text) ? `"${text.replaceAll('"', '""')}"` : text)).join('\t'),
+		)
+		.join('\n');
+
+const escaped = (text: string): string => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+
+/** Cells as a table, which needs no quotes: ditto marks come back from it as they were. */
+export const cellsAsHtml = (rows: readonly (readonly string[])[]): string => {
+	const cells = (row: readonly string[]) => row.map((text) => `<td>${escaped(text)}</td>`).join('');
+	return `<table>${rows.map((row) => `<tr>${cells(row)}</tr>`).join('')}</table>`;
+};

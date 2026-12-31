@@ -5,6 +5,7 @@
 	import { Button } from '@ui-kit/core/button';
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import * as Empty from '@ui-kit/core/empty';
+	import { SearchInput } from '@ui-kit/core/search-input';
 	import {
 		ChevronDown,
 		ChevronUp,
@@ -23,12 +24,13 @@
 	import { copy } from '#lib/clipboard.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
+	import { keyIn, keyOf, PAGE_KEYS, SEARCH_KEYS, TABLE_KEYS } from '#lib/keys.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
 	import type { Volume } from '#lib/library/library.svelte.ts';
 	import { saveCsv } from '#lib/save-csv.ts';
 	import { Panes } from '#lib/ui/panes/index.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
+	import { cellsAsText } from './copied-cells.ts';
 	import { oddRowsInWords } from './fit-in-words.ts';
 	import FullScreenButton from './FullScreenButton.svelte';
 	import { chooseIn, largeTable, stepOdd, tableOn } from './large-table.svelte.ts';
@@ -57,6 +59,7 @@
 	} = $props();
 
 	let grid = $state<ReturnType<typeof TableGrid>>();
+	let field = $state<HTMLElement | null>(null);
 	let tools = $state<ReturnType<typeof TableTools>>();
 
 	const page = $derived(view.page);
@@ -74,6 +77,11 @@
 		const rows = view.rowsOf(block).length;
 		return `${amountOf('table.rows', rows)} · ${amountOf('table.columns', cells)}`;
 	});
+
+	/** The finds of what is searched for in the table, and the number of the one that is stepped to; 0 for none yet. */
+	const finds = $derived(block !== null && view.wanted ? view.findsIn(block) : []);
+	const found = $derived(finds.indexOf(view.finds[view.at]) + 1);
+	const stepFind = (by: 1 | -1) => block !== null && onfollow(view.step(by, block));
 
 	const fit = $derived(view.fits.get(block ?? ''));
 	const isAsked = $derived(reading.isAsked(page));
@@ -104,6 +112,11 @@
 		});
 	});
 
+	/** After a press with the pointer the keys are the table's again. Who came to the button by them stays on it. */
+	function giveKeysBack({ target, detail }: MouseEvent): void {
+		if (detail > 0 && (target as Element).closest('button[data-action]')) grid?.takeKeys();
+	}
+
 	/** Something was chosen from a menu of the toolbar: the table has the keyboard again. */
 	let hasActed = false;
 
@@ -119,10 +132,7 @@
 	role="toolbar"
 	aria-label={t('table.tools')}
 	data-print="hide"
-	onclick={({ target, detail }) => {
-		// After a press with the pointer the keys are the table's again. Who came to the button by them stays on it.
-		if (detail > 0 && (target as Element).closest('button[data-action]')) grid?.takeKeys();
-	}}
+	onclick={giveKeysBack}
 >
 	{#if volume.pages.length > 1}<Pager {volume} {page} />{/if}
 	{#if block !== null}
@@ -243,7 +253,7 @@
 					<DropdownMenu.Item
 						onSelect={() => {
 							hasActed = true;
-							void copy({ text: rows().join('\n') });
+							void copy({ text: cellsAsText(tableRows(rows()) ?? []) });
 						}}
 						data-action="copy-table"><Copy />{t('table.copy')}</DropdownMenu.Item
 					>
@@ -296,6 +306,70 @@
 					>
 				</Empty.Root>
 			{:else}
+				<div
+					class="border-border flex h-10 shrink-0 items-center gap-1 border-b px-2 text-xs"
+					role="presentation"
+					onclick={giveKeysBack}
+				>
+					<!-- Enter goes from find to find. Escape clears the field, and is the way back to the table. -->
+					<span
+						role="presentation"
+						onkeydowncapture={(e) => {
+							// Its button is pressed with Enter itself.
+							if (e.isComposing || e.target !== field) return;
+							const key = keyIn(SEARCH_KEYS, e);
+							if (key) stepFind(key === 'before' ? -1 : 1);
+							else if (e.key === 'Escape') {
+								view.query = '';
+								grid?.takeKeys();
+							} else return;
+							e.preventDefault();
+							e.stopPropagation();
+						}}
+					>
+						<SearchInput
+							bind:ref={field}
+							bind:value={view.query}
+							size="sm"
+							label={t('table.search')}
+							clearLabel={t('search.clear')}
+							aria-keyshortcuts={keyOf(TABLE_KEYS.find)}
+							{...tip(t('search.how'))}
+							class="w-64"
+							data-table-search
+						/>
+					</span>
+					{#if view.wanted}
+						<span
+							class="text-muted-foreground shrink-0 pl-1 tabular-nums"
+							role="status"
+							data-table-finds
+							>{found > 0 ? t('n.of', { n: found, total: finds.length }) : finds.length}</span
+						>
+						<ToolButton
+							label={t('text.find.before')}
+							icon={ChevronUp}
+							key={SEARCH_KEYS.before}
+							isOff={finds.length === 0}
+							onclick={() => stepFind(-1)}
+							data-action="find-before"
+						/>
+						<ToolButton
+							label={t('text.find.next')}
+							icon={ChevronDown}
+							key={SEARCH_KEYS.next}
+							isOff={finds.length === 0}
+							onclick={() => stepFind(1)}
+							data-action="find-next"
+						/>
+					{/if}
+					{#if view.area}
+						<!-- A screen reader hears it below. -->
+						<span class="ml-auto truncate tabular-nums" aria-hidden="true" data-cells-chosen
+							>{view.said}</span
+						>
+					{/if}
+				</div>
 				{#key block}
 					<TableGrid
 						bind:this={grid}
@@ -304,6 +378,10 @@
 						label="{name}, {amount}"
 						{onfollow}
 						onmenu={(place) => tools?.openAt(place)}
+						onfind={() => {
+							field?.focus();
+							(field as HTMLInputElement | null)?.select();
+						}}
 					/>
 				{/key}
 				<p class="sr-only" aria-live="polite">{view.said}</p>

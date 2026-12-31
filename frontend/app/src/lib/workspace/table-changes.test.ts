@@ -224,6 +224,25 @@ describe('a column', () => {
 		// One column makes no table.
 		expect(made(['a|b', 'c|d'], [0, 0], 'removeColumn', 2)).toBeNull();
 	});
+
+	it('goes with all others that have no text in any row, and the person stays in the text they were at', () => {
+		expect(made(['Räkning', '|a|| |b', '|c|||d|', '|e'], [1, 4], 'removeEmptyColumns', 5)).toEqual([
+			['1: Räkning', '2: a|b', '3: c|d', '4: e|'],
+			[1, 1],
+		]);
+		// From a column that goes, the person is in the one that takes its place.
+		expect(made(['a||b', 'c||d'], [1, 1], 'removeEmptyColumns')).toEqual([
+			['1: a|b', '2: c|d'],
+			[1, 1],
+		]);
+		expect(made(['a|b', '|c'], [0, 0], 'removeEmptyColumns', 2)).toBeNull();
+		// One column makes no table: an empty one stays beside it.
+		expect(made(['a|||', 'b|||'], [0, 0], 'removeEmptyColumns', 4)).toEqual([
+			['1: a|', '2: b|'],
+			[0, 0],
+		]);
+		expect(made(['a|', 'b|'], [0, 0], 'removeEmptyColumns', 2)).toBeNull();
+	});
 });
 
 describe('cells that were copied elsewhere', () => {

@@ -48,6 +48,8 @@ As of 31 December 2026.
   (RA-185). A test checks it against TEI's own rules. A kind of region with a space in its name broke them before.
 - **Training data** in the export window has the lines that a person has checked or corrected, as pictures with their text
   (RA-148). It is the form that TrOCR is trained on. Tried with Hugging Face's `datasets`; nobody has trained on it yet.
+- An enlarged table is worked in as in a spreadsheet (RA-166). Several cells are chosen, copied, pasted and emptied at once,
+  also to and from a spreadsheet, each as one step for Undo. Empty columns go in one step, and Ctrl+F finds a word there.
 - **Kept on this computer…** in the settings names every volume and model with its size, and **Remove everything** there leaves
   nothing of the person's behind (RA-127). Tried with two windows in four browsers and in the desktop app on Linux.
 - A model's download goes on where it was cut off, also in the middle of a file (RA-165). Tried with small files; not yet with
@@ -276,7 +278,6 @@ None of these has been begun.
 | RA-420 | The parts that show tags are shared with the workbench | Both have coloured words in a text, a row of labels and keys for them, built twice | They come from the `ui` repository, and look and work the same in both. How each app keeps its tags stays its own matter. **Decided on 29 December 2026**, and on 30 December that it can wait: until then the two may differ |
 | RA-144 | Have replacements of one's own made in every new text | What a model always gets wrong has to be corrected anew in every volume | A list of them is applied to every new text, says how often it did, and can be taken back |
 | RA-187 | Replace a word that is cut over two lines, too | When a word is replaced in the whole volume, one that begins on one line and ends on the next is left alone, and has to be corrected by hand: nobody can tell where the new word is to be cut | The app proposes where to cut it, by where the old one was, and shows both lines before they are changed |
-| RA-166 | Work in an enlarged table as in a spreadsheet | Cells are copied, pasted and emptied one at a time, which is slow in a large table | Several cells are chosen at once, copied, pasted and emptied, also to and from a spreadsheet. Empty columns go in one step, and a word is found without leaving the table |
 
 ### Volumes and files
 

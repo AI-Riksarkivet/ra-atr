@@ -98,8 +98,27 @@ export const TABLE_KEYS = {
 	screens: { press: ['PageUp', 'PageDown'], does: 'keys.cell.screens' },
 	write: { press: ['Enter', 'F2'], does: 'keys.cell.write' },
 	empty: { press: ['Delete', 'Backspace'], does: 'keys.cell.empty' },
+	more: {
+		press: ['Shift+ArrowLeft', 'Shift+ArrowUp', 'Shift+ArrowRight', 'Shift+ArrowDown'],
+		does: 'keys.cells.more',
+	},
+	moreFar: {
+		press: [
+			'Shift+Home',
+			'Shift+End',
+			'Shift+PageUp',
+			'Shift+PageDown',
+			'Mod+Shift+Home',
+			'Mod+Shift+End',
+		],
+		does: 'keys.cells.far',
+	},
+	all: { press: ['Mod+A'], does: 'keys.cells.all' },
+	unpick: { press: ['Escape'], does: 'keys.cells.unpick' },
 	moveRight: { press: ['Alt+Shift+ArrowRight'], does: 'table.move.right' },
 	moveLeft: { press: ['Alt+Shift+ArrowLeft'], does: 'table.move.left' },
+	// The browser's own search would find a word too, but not the cell. In the field that this leads to it is the browser's.
+	find: { press: ['Mod+F'], does: 'table.search' },
 	// The list's own key for this, with Alt: letters write here.
 	checkRow: { press: ['Alt+K'], does: 'table.row.right' },
 } as const satisfies Record<string, Key>;

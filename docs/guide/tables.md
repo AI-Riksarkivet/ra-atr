@@ -34,8 +34,20 @@ cell that you are in. The first row and the first column stay in view where ther
 You write as in a spreadsheet. A letter begins the cell anew, and ++enter++ opens it to be corrected. Then ++enter++
 saves and goes down, and ++tab++ saves and goes on along the row. [Keys](keys.md) has the others.
 
-Cells that you copy in Excel or another spreadsheet can be pasted here. They go into the chosen cell and those after and
-below it. If there are too few rows or columns for them, the table grows, and the app says by how much.
+To choose several cells, drag over them, or hold ++shift++ and press the arrow keys or click on the last one. A click on
+the number of a row or a column chooses all of it, and ++ctrl+a++ the whole table. Above the table stands how many they
+are. ++delete++ empties them, ++ctrl+c++ copies them and ++ctrl+x++ cuts them. Each of these is one step for Undo.
+++esc++ lets go of them.
+
+What you copy can be pasted into Excel, LibreOffice or Google Sheets, where it comes as cells. What you copy there can be
+pasted here with ++ctrl+v++:
+
+- It goes into the first of the chosen cells and those after and below it, over what stands there.
+- If there are too few rows or columns for it, the table grows, and the app says by how much.
+- If you have copied a single text, it goes into every chosen cell.
+
+**Search the table**, or ++ctrl+f++, finds a word without leaving the table. ++enter++ goes to the next cell that has it, and
+++shift+enter++ to the one before. ++esc++ brings you back to the table, in the cell that was found.
 
 ![A printed table above, and the same table in rows and columns below it. Rows 6 and 7 have a warning sign and end in grey. "Apache 2.0" stands in the first column of row 7, and is marked on the page in the third](../images/table-large.webp){ width="1080" height="680" loading=lazy }
 /// caption
@@ -59,6 +71,7 @@ table:
 - **Join with the row above** makes one row out of two halves. **Start a new row here** does the opposite.
 - **Remove the rest of the row** cuts off what a model went on writing.
 - Whole rows and columns can be inserted and removed.
+- **Remove empty columns** removes every column that has no text in any row, all in one step.
 
 ![A menu over the table: four entries for the chosen cell, six for row 7 and three for column 1](../images/table-large-menu.webp){ width="399" height="538" loading=lazy }
 /// caption

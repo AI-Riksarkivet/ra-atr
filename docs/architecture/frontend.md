@@ -413,7 +413,11 @@ stands in. No model gives the places of cells: on the page a cell is the box rou
   rows have is the usual one. If more than one row in four has another, the table is in doubt.
 - **Each change of its rows and columns** (`workspace/table-changes.ts`) is a function from the rows to new ones, and one step
   for Undo. The words go along with their cell. What the model had read stays with the rows (`read`), so that the model is
-  measured as before.
+  measured as before. Several cells that are pasted or emptied at once go the same way (`withWritten`).
+- **Several chosen cells** are the `area` of the page's text (`text-view.svelte.ts`), kept by the ids of their rows. The
+  page knows of one chosen cell only, which is always one of them.
+- **Copied cells** leave as tabbed text and as an HTML table (`workspace/copied-cells.ts`). A table is taken first when they
+  are pasted: in text, nobody can tell a quoted cell from ditto marks.
 
 ### Two texts of a page
 
