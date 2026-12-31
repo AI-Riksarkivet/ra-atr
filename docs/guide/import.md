@@ -31,13 +31,18 @@ What comes along depends on the kind of file:
 
 | | PAGE XML | ALTO | Plain text |
 | --- | --- | --- | --- |
-| Where the lines stand on the page | Yes | Yes | No, and "Place not known" stands above the text |
+| Where the lines stand on the page | Yes | Yes | Only once a model has read the page too, see below |
 | Baselines | Yes | No | No |
 | Regions | Yes | Yes | An empty line begins a new one |
 | Tags | Yes | No | No |
 | Tables | Yes | From ra-atr's own files | Lines with a tab between their cells |
 
-- Places of single words are not taken over.
+- Plain text does not say where on the page it stands, and "Place not known" stands above it. Have a model
+  [read the page](read.md) too, and then use your text again. ra-atr looks for the same words in what the model read and
+  takes their places, also where the model read a few letters wrong. So a press on a word in a transcription that you typed
+  shows you where it stands on the scan. If the two have less than half of their words in common, the text stays without
+  places.
+- Places of single words in the files are not taken over.
 - A baseline is the line that the letters stand on. Transkribus draws one for each line of text. ra-atr does not show them,
   but it keeps them, and writes them again when you [export](export.md) the page as PAGE XML. You can correct the text in
   between. If you move, divide or join a line, its baseline is left out, for it would stand in the wrong place.

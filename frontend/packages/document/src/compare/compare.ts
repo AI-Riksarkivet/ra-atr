@@ -50,7 +50,8 @@ export interface Comparison {
 /** What says that a word goes on in the next line. Every transcription has a sign of its own for it. */
 const HYPHEN = /(?<=.)[-¬=⸗‐‑\u00ad]$/;
 
-function wordsOf(lines: readonly string[]): Word[] {
+/** The words of these lines, as they are compared. */
+export function wordsOf(lines: readonly string[]): Word[] {
 	return lines.flatMap((text, line) => {
 		const words = Array.from(text.matchAll(/\S+/g), ({ 0: word, index }): Word => ({
 			text: word.normalize('NFC'),
@@ -156,6 +157,9 @@ function between(a: readonly Word[], b: readonly Word[]) {
 		? { steps: apart, parts, moved: ofA }
 		: { steps: inOrder, parts: [whole], moved: new Set<number>() };
 }
+
+/** Which words of the one text stand for which of the other, wherever they stand there. */
+export const stepsBetween = (a: readonly Word[], b: readonly Word[]): Step[] => between(a, b).steps;
 
 /** How far the parts of the two texts are apart. */
 function amountApart(parts: readonly Part[], a: readonly Word[], b: readonly Word[]): Amount {

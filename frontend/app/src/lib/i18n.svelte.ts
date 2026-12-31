@@ -2043,8 +2043,8 @@ const translations = {
 	'text.certainty.missing': { en: 'Confidence not known', sv: 'Konfidens inte känd' },
 	'text.places.missing': { en: 'Place not known', sv: 'Plats inte känd' },
 	'text.places.about': {
-		en: 'The file does not say where on the page the text stands. Read the page too, and Compare shows the two beside each other, with their places.',
-		sv: 'Filen säger inte var på sidan texten står. Läs sidan också, så visar Jämför de två bredvid varandra, med deras platser.',
+		en: 'The file does not say where on the page the text stands. Read the page too, and then use this text again: it gets its places from what was read.',
+		sv: 'Filen säger inte var på sidan texten står. Läs sidan också och använd sedan den här texten igen: den får sina platser från det som lästes.',
 	},
 
 	// The page's texts, one after another, and two of them beside each other

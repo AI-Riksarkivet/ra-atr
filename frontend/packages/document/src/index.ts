@@ -35,6 +35,7 @@ export {
 	type Comparison,
 	type Measured,
 } from './compare/compare.ts';
+export { placedAs } from './compare/places.ts';
 export type { Transcription } from './import/blocks.ts';
 export { readPdfText, type PdfPiece } from './import/pdf-text.ts';
 export { readTranscription, TRANSCRIPTIONS } from './import/import.ts';

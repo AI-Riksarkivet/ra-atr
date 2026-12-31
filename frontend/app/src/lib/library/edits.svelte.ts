@@ -14,6 +14,7 @@ import {
 	isTable,
 	isWorkedOn,
 	placeBetween,
+	placedAs,
 	type Part,
 	withTag,
 	type Range,
@@ -26,6 +27,7 @@ import { resize } from '#lib/engine/regions.ts';
 import { keep, recall, recallJson } from '#lib/kept.ts';
 import { readerName, removeGroups } from '#lib/reader-document.ts';
 import { note } from '#lib/log/note.ts';
+import { hasPlaces } from '#lib/transcriptions/content.ts';
 import type { ImageDocument, Line, LineGroup, TextVersion } from '#lib/types.ts';
 import { asLine, builtWith, canBeRight, movedTo, newRow, writtenFor } from './changed-lines.ts';
 import { contentOf, putBack, type Content } from './content.ts';
@@ -1057,7 +1059,10 @@ class Edits {
 		if (!text || !this.#isFree(page, version)) return false;
 		// One of another part of the scan has more in it than comes on this page, and stays where it is.
 		const isKept = isSamePart(text.part, contentOf(page).part);
-		const away = { text: textOn(text, page), isKept, ...(isKept && { version }) };
+		const own = textOn(text, page);
+		// One from plain text says nothing of where it stands. What was read of the same page does.
+		const places = hasPlaces(own) ? null : placedAs(own, page);
+		const away = { text: { ...own, ...places }, isKept, ...(isKept && { version }) };
 		const step = exchange(page, away, page.groups.length > 0);
 		this.#go('redo', step, page);
 		void this.#did(page, step);

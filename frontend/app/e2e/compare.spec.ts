@@ -1,4 +1,5 @@
 import { connect, expect, lines, numbers, openExample, test, theLetter } from './fixtures.ts';
+import { writeFile } from 'node:fs/promises';
 
 test('two readings are compared, the better lines taken over, and the page is whole when one leaves', async ({
 	page,
@@ -73,4 +74,26 @@ test('what a person has corrected is held against what was read, and two former 
 	await expect(page.getByRole('button', { name: 'Use this text' })).toHaveCount(0);
 	await page.keyboard.press('d');
 	await expect(apart.locator('[aria-current=true]')).toHaveCount(1);
+});
+
+test('a typed text gets its places from what a model has read of the page', async ({
+	page,
+}, info) => {
+	const typed = info.outputPath('letter.txt');
+	await writeFile(typed, ['Monmouth den 29/1 1882.', '', 'Älskade Syster samt Svåger'].join('\n'));
+	await openExample(page, 1);
+	await page.locator('[data-action=versions]').click();
+	const asked = page.waitForEvent('filechooser');
+	await page.locator('[data-versions] [data-action=import]').click();
+	await (await asked).setFiles(typed);
+	await page.getByRole('button', { name: 'Use this text' }).click();
+	await page.getByRole('button', { name: 'Stop comparing' }).click();
+	await expect(lines(page)).toHaveCount(2);
+	await expect(page.getByText('Place not known')).toHaveCount(0);
+	// Each of its regions has a frame on the page, the second one below the first.
+	const tops = () =>
+		numbers(page).evaluateAll((all) => all.map((each) => each.getBoundingClientRect().top));
+	await expect.poll(async () => (await tops()).length).toBe(2);
+	const [first, second] = await tops();
+	expect(second).toBeGreaterThan(first!);
 });

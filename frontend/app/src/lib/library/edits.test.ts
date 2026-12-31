@@ -988,6 +988,32 @@ describe('the other texts of a page', () => {
 		expect([texts(page).length, versions()]).toEqual([3, ['Second model,2']]);
 	});
 
+	it('get their places from what was read, where they came from a file that knows none', async () => {
+		const where = { x: 5, y: 60, w: 40, h: 10 };
+		const file = {
+			groups: [{ id: 'group-1', name: 'One', lineIds: [0], collapsed: false, reader: true }],
+			lines: [
+				{ ...line(0, 0), text: 'Kära Moder', bbox: { x: 0, y: 0, w: 0, h: 0, confidence: 0 } },
+			],
+			groupCounter: 1,
+			lineCounter: 1,
+			made: { at: 1, file: 'letter.txt' },
+		};
+		page.lines[0].text = 'Kära Modor';
+		page.lines[0].words = ['Kära', 'Modor'].map((text) => ({ text, bbox: where }));
+		page.groups = [{ ...page.groups[0], lineIds: [0] }];
+		expect(await edits.load(page, file)).toBe('version');
+		expect(await edits.use(page, library.versionsOf(page)[0])).toBe(true);
+		expect(texts(page)).toEqual(['Kära Moder']);
+		expect(page.groups[0].rect).toEqual(where);
+		expect(page.lines[0].words?.map(({ text, bbox }) => [text, bbox])).toEqual([
+			['Kära', where],
+			['Moder', where],
+		]);
+		// It is the same text as before, and is not taken twice.
+		expect(await edits.load(page, file)).toBeNull();
+	});
+
 	it('are not put on a page that is being read, nor on one whose volume was closed', async () => {
 		read(page, 'Second model', ['two'], 2);
 		const [version] = library.versionsOf(page);

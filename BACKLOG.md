@@ -22,6 +22,8 @@ As of 31 December 2026.
 
 **Finished lately** (26 to 31 December):
 
+- A transcription in plain text gets its places from what a model has read of the same page (RA-156): a press on a word that
+  somebody typed shows where it stands on the scan.
 - Notes in the margin whose lines the model wrote in between those of the text are regions of their own (RA-231), before
   or after the paragraph that they belong to. A region can be joined with the one before it.
 - A page on which the model passed over a part is read once more by itself, smaller, and the fuller text is taken (RA-214).
@@ -296,7 +298,6 @@ None of these has been begun.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-421 | A single letter on parchment is not taken for a cover | The app looks at every scan first, and leaves covers and film cards out when a volume is read. A charter on a black ground looks like one to it, so it has to be read by hand | Charters of Riksarkivet's are looked at as pages, and covers and cards are found as well as before |
-| RA-156 | See where on the page a line of an imported text stands | Plain text has no places, so its lines lead nowhere on the page | Its lines get the places of those that they are like, where a model has read the page. Not tried: giving the text to the page reader, which then looks at the place of each word as if it wrote it. That would need no reading before, and would serve texts from servers that tell no places, too |
 | RA-109 | See the text that the archive already has for a page, and search in it | Riksarkivet has transcribed some of its volumes. ra-atr does not show that, and people read such pages once more | A volume with transcriptions in the archive opens with them, marked as the archive's. Its picture server names a page's ALTO file and lets a browser search in one volume, with the place of each word; whether a browser may fetch the ALTO file itself has to be tried on another network than ours |
 | RA-146 | Search all titles in the archive at once | The archive can be looked through by subject and time, one list at a time. Whoever knows a word of the title still has to know which list it is in | Words in the start page's field for the archive find volumes in its catalogue, those with pictures first, without a search server of our own. The picture server has no such search. Whether the catalogue lets a browser ask it has to be tried on another network than ours |
 | RA-116 | Cut a whole volume the way one page was cut, along a slanted gutter, and around a loose leaf | A book that was photographed at a slant has the same fault on every page, but each is cut by itself, and only with an upright line and a rectangle | The cut of one page can be given to all that look like it, its line can be tilted, and a crop can have more than four corners |
