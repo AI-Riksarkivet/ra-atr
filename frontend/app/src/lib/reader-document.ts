@@ -5,7 +5,7 @@
  * While a block is being written it is "open". Swemotron-HTR and Nemotron write its top-left corner, its text, its
  * bottom-right corner and its class, in that order; other models say first what it is and where, or never where.
  */
-import { isTable, type Looked } from '@ra-atr/document';
+import { isTable, type Looked, notesApart } from '@ra-atr/document';
 import {
 	type Block,
 	boxToPixels,
@@ -313,6 +313,32 @@ export function finishRead(
 	const lineIds = new Set(group.lineIds);
 	for (const line of doc.lines) if (lineIds.has(line.id)) line.complete = true;
 	if (lineIds.size === 0) doc.groups = doc.groups.filter(({ id }) => id !== group.id);
+}
+
+/**
+ * Take the notes in the margin out of the text of a page that was read just now, each as a region of its own beside the
+ * paragraph it belongs to. The page reader writes many of them in between the lines of the text.
+ */
+export function setNotesApart(doc: Pick<ImageDocument, 'groups' | 'lines' | 'groupCounter'>): void {
+	const parts = notesApart(doc);
+	if (!parts) return;
+	const lines = new Map(doc.lines.map((line) => [line.id, line]));
+	const kept = new Set<LineGroup>();
+	doc.groups = parts.map(({ from, lineIds, rect, isNote }) => {
+		let group = from;
+		if (isNote || kept.has(from)) {
+			doc.groupCounter++;
+			const id = `group-${doc.groupCounter}`;
+			const blockClass = isNote ? 'Marginalia' : from.blockClass;
+			group = { ...from, id, blockClass, name: readerName(blockClass ?? '', id) };
+		} else kept.add(from);
+		group.lineIds = lineIds;
+		if (rect) {
+			group.rect = rect;
+			for (const id of lineIds) lines.get(id)!.bbox = { ...rect, confidence: 0 };
+		}
+		return group;
+	});
 }
 
 export interface PlannedRead {

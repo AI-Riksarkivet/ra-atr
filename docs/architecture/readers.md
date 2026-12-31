@@ -189,6 +189,11 @@ comes of it.
   sure, it says nothing: beside a table, with two columns, and on a page wider than high that is not half of an opening. Only
   regions that were read just now are looked at, and never one whose kind a person has said. A page reader's order stays; where
   the order comes from the places alone (`readingOrder`), the note goes before the paragraph that it stands beside.
+- **Lines of a note that Swemotron-HTR wrote in between those of the text are taken out** (`notesApart` in `notes-apart.ts`),
+  by where their words stand beside the column of the long lines. The note comes before the paragraph that begins there, or
+  after the one it was added to, and the region becomes two at that place. The rule is that of the model's authors. It was
+  made for running text, so three more limits keep it from others: figures are at most 3 % of the letters, the notes at most
+  a quarter of the lines, and a note has at least eight letters. Of 393 pages with columns of figures, one was changed.
 - A reading that hits the length limit or breaks off is marked incomplete, and one that a person stopped is marked stopped.
 
 ## The line models

@@ -38,6 +38,7 @@ import {
 	readerName,
 	removeGroups,
 	rereadPlan,
+	setNotesApart,
 } from '#lib/reader-document.ts';
 import { scans } from '#lib/scans/scans.svelte.ts';
 import type {
@@ -806,7 +807,12 @@ class Reading {
 			putBack(page, former);
 			this.#guesses.delete(page);
 			this.#setbacks.set(page, setback);
-		} else nameNotes(page, former, lineCounter);
+		} else {
+			const isWholeRead = line === undefined && !rect && page.reads?.at(-1)?.whole;
+			const isBySwemotron = !engine.served && engine.model?.id === 'page-reader';
+			if (isWholeRead && isBySwemotron && !edits.changedWhileRead(page)) setNotesApart(page);
+			nameNotes(page, former, lineCounter);
+		}
 		const [isBack, isWhole] = [!!setback, !rect];
 		const isFirst = isBare(former);
 		if (!isBack && page.groups.length > 0 && (isWhole || isFirst)) page.made = { at: Date.now() };

@@ -54,6 +54,19 @@ more.
 It is done for whole pages that are read in the browser at full size, and not for those that a server reads. If a part is
 still missing, such as a note in the margin, draw a frame round it as below.
 
+## Notes in the margin
+
+A model reads a page from top to bottom, and often writes the lines of a note in between those of the text beside it, so
+that neither can be read. After Swemotron-HTR has read a page of running text, ra-atr looks at where the words stand and
+takes such a note out: it becomes a region of its own, a **Marginal note**.
+
+- **A heading or a name** in the margin comes before the paragraph that it stands beside.
+- **Words that were added to the text** come after that paragraph.
+- **No word is changed or lost.** Only the order is another.
+
+It is not done on pages with many figures, such as accounts, where everything stands beside something. If a line was taken
+for a note and is none, [join it with the text again](correct.md#two-regions-that-are-one).
+
 ## A part of a page
 
 To read only a part, choose the region tool :lucide-square-dashed-mouse-pointer: above the picture, or press ++r++, and

@@ -2420,6 +2420,32 @@ describe('a note in the margin', () => {
 		expect(page.groups[0].kindByHand).toBeUndefined();
 	});
 
+	it('is taken out of the text that Swemotron-HTR wrote it into', async () => {
+		const [page] = pages;
+		const lines = Array.from({ length: 12 }, (_, i) => `Rad ${'abcdefghijkl'[i]} av texten`);
+		lines.splice(6, 0, 'Olof Persson');
+		const reader = find([{ ...text, box: [0, 0, 1, 1], lines }]);
+		const write = reader.getMockImplementation()!;
+		reader.mockImplementation(async (id, ...rest) => {
+			await write(id, ...rest);
+			library.page(id)!.lines.forEach((line, i) => {
+				const isNote = line.text === 'Olof Persson';
+				const bbox = { x: isNote ? 0 : 40, y: 5 * (i > 5 ? i - 1 : i), w: isNote ? 20 : 60, h: 4 };
+				line.words = [{ text: line.text, bbox }];
+			});
+		});
+		const regions = () => page.groups.map(({ name, lineIds }) => [name, lineIds.length]);
+		await read([page]);
+		expect(regions()).toEqual([['Text 1', 13]]);
+
+		engine.model = { id: 'page-reader' };
+		await read([page]);
+		engine.model = null;
+		expect(regions().map(([, lines]) => lines)).toEqual([5, 1, 7]);
+		expect(page.groups[1].blockClass).toBe('Marginalia');
+		expect(new Set(page.groups.map(({ id }) => id)).size).toBe(3);
+	});
+
 	it('is what a person says it is from then on, though the page beside it is read', async () => {
 		const [page] = pages;
 		find();

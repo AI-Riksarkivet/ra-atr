@@ -22,8 +22,12 @@ As of 31 December 2026.
 
 **Finished lately** (26 to 31 December):
 
-- A page on which the model passed over a part is read once more by itself, smaller, and the fuller text is taken. Beside it stands how many words came of it (RA-214)
-- A word that a model always gets wrong is replaced in every text that is read from then on. The list is in the settings, with its switch, and each page says how many lines it was done in and takes it back (RA-144)
+- Notes in the margin whose lines the model wrote in between those of the text are regions of their own (RA-231), before
+  or after the paragraph that they belong to. A region can be joined with the one before it.
+- A page on which the model passed over a part is read once more by itself, smaller, and the fuller text is taken (RA-214).
+  Beside it stands how many words came of it.
+- A word that a model always gets wrong is replaced in every text that is read from then on (RA-144). The list is in the
+  settings, with its switch, and each page says how many lines it was done in and takes it back.
 - Riksarkivet can be looked through on the start page (RA-146), by subject or by time, down to a single volume, which opens
   at a press. Nobody has to know a reference code for that any more.
 - Cells of an enlarged table are copied and pasted in Firefox, too.
@@ -277,7 +281,6 @@ None of these has been begun.
 | RA-436 | The line models find all of the text | The model that finds the regions for them now and then passes over a part of a page, or cuts off the beginnings of its lines. What it does not find is not read, and nothing tells | It is measured on how many pages it happens. The regions are found by another model or widened, or the person is told |
 | RA-241 | A part beside other text that was passed over is read by itself | A note in the margin, or one of two columns, can be left out while the text beside it is read. The app looks for rows without any word, and those rows have words. In a trial on 34 difficult pages one lost some ten lines in this way | The app finds writing that no word lies on also beside other text, and has that part read alone |
 | RA-238 | A person is told when a general model's boxes are wrong | Its regions can lie beside the writing, and the text then leads to the wrong place. On 33 printed pages, Qwen3.5-9B put at least nine words in ten into the right region on 22, and Qwen3.5-4B on 12 | The app sees by the ink that is under the regions, or is not, and says so on the page |
-| RA-231 | Notes in the margin whose lines stand among those of the text are set apart | A note that the model gives as a region of its own is recognised by now. But the page reader writes a third of such notes' lines in between the lines of the text, and neither can be read then | Those lines are taken out of the text, and are a block of their own, before or after the paragraph it belongs to. The authors of Swemotron-HTR set them apart by the places of the words (`serving/margin_notes.py` in its repository) |
 | RA-118 | The app chooses between Swemotron-HTR and Nemotron by itself | One is for handwriting, the other for print. In a volume that has both, a person has to choose page by page | Each page is read with the better one, and says which it was. A model that tells eleven kinds of page apart, print among them, is published beside the one that cuts openings (`page_kinds.safetensors`, 608 MB: for the browser it has to become smaller) |
 
 ### Correcting a text

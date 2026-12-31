@@ -104,6 +104,7 @@ export {
 	type ReadyPage,
 } from './ranking.ts';
 export { marginNotes, withNotesInPlace } from './margin.ts';
+export { notesApart, type RegionPart } from './notes-apart.ts';
 export { hasCutWords } from './whole-words.ts';
 export { readingOrder } from './reading-order.ts';
 export {
