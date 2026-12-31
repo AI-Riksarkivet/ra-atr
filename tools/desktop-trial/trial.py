@@ -528,22 +528,22 @@ class Trial:
         folder = FOLDER / "Från skannern"
         folder.mkdir()
         scan = FOLDER / "Äldre akter 1874–1882" / "sida 1.png"
-        for n in (1, 2):
-            shutil.copy(scan, folder / f"bild {n}.png")
         self._go_to_the_start()
         self.app.answer({"open": str(folder)})
         self.app.click("[data-action=choose-folder]")
         self.app.click("[data-action=new-scans]", 60)
         self.app.click("[data-action=start-new-scans]")
-        shutil.copy(scan, folder / "bild 3.png")
-        texts = [folder / f"bild {n}.txt" for n in (1, 2, 3)]
-        until(lambda: all(text.exists() for text in texts), 60, "the texts beside the three pictures")
+        texts = [folder / f"bild {n}.txt" for n in (1, 2)]
+        for text in texts:
+            shutil.copy(scan, text.with_suffix(".png"))
+            until(text.exists, 60, f"{text.name} beside its picture")
         for text in texts:
             if any(line not in text.read_text(encoding="utf-8") for line in FROM_THE_SERVER):
                 raise Failed(f"{text.name} has not what was read")
         self.app.click("[data-action=new-scans]")
         self.app.click("[data-action=stop-new-scans]")
-        return "a picture came into the folder, was read, and has its text beside it"
+        self.app.wait("[data-new-scans=off]")
+        return "two pictures came into an empty folder, one by one: each was read, and has its text beside it"
 
     def waits_for_a_slow_server(self) -> str:
         """One that has much to do says nothing at first. A Mac gives up a request without an answer after a minute."""

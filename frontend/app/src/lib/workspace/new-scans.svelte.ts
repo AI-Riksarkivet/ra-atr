@@ -75,6 +75,7 @@ class NewScans {
 		const folder: Folder = { place, known: new Set(paths.values()), sources: [] };
 		addSources(folder, files, paths, 1);
 		this.#folders.set(id, folder);
+		library.growing.add(id);
 	}
 
 	/** Whether the app knows where its folder is. */

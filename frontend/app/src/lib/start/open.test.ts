@@ -32,6 +32,8 @@ const {
 	opened: { volumeId: null as string | null, volume: undefined as unknown },
 	library: {
 		volume: () => undefined,
+		growing: new Set<string>(),
+		isOnePage: ({ pages }: Pick<Volume, 'pages'>) => pages.length === 1,
 		addFiles: vi.fn((files: readonly OpenedFile[], title?: string) => ({
 			id: 'files-new',
 			title,
@@ -169,6 +171,13 @@ describe('opening', () => {
 	it('makes one volume of a folder, whatever is in it', async () => {
 		await openFiles({ ...given('1.jpg', 'brev 3.pdf', 'bok 40.pdf'), folder: 'Arkiv' });
 		expect(made()).toEqual([[['1.jpg', 'brev 3.pdf', 'bok 40.pdf'], 'Arkiv']]);
+	});
+
+	it('makes an empty volume of an empty folder that scans can come into', async () => {
+		await openFiles({ ...given(), folder: 'Skanner', place: '/hem/Skanner' });
+		expect(made()).toEqual([[[], 'Skanner']]);
+		expect(library.growing).toContain('files-new');
+		expect(went()).toEqual(['/viewer?volume=files-new']);
 	});
 
 	it('leads to where all volumes are when there are several', async () => {

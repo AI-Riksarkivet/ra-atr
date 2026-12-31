@@ -37,7 +37,7 @@ To get a file as soon as the volume is read, [read and save it in one step](expo
 If a scanner puts its pictures into a folder, the desktop app can read each of them as it arrives. You need not open every
 batch by hand.
 
-1. Open the folder with **Choose a folder**. It needs at least two scans in it, so that the gallery opens.
+1. Open the folder with **Choose a folder**. It may still be empty.
 2. Press **New scans** above the pages.
 3. Choose whether the text is also to lie beside each scan, in the same folder: as plain text, as PAGE XML or as ALTO XML.
 4. Press **Start**.

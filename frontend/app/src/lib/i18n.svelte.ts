@@ -610,6 +610,18 @@ const translations = {
 		en: 'New scans',
 		sv: 'Nya bilder',
 	},
+	'newScans.none': {
+		en: 'There are no scans in this folder yet',
+		sv: 'Det finns inga bilder i mappen än',
+	},
+	'newScans.none.how': {
+		en: 'Press New scans above to have each one read as it comes.',
+		sv: 'Tryck på Nya bilder ovanför, så läses varje bild när den kommer.',
+	},
+	'newScans.none.on': {
+		en: 'Each one is shown here and read as it comes.',
+		sv: 'Varje bild visas här och läses när den kommer.',
+	},
 	'newScans.about': {
 		en: 'Read scans as they come into the folder',
 		sv: 'Läs bilder när de kommer in i mappen',

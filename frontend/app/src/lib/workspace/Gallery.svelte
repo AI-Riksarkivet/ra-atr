@@ -258,7 +258,7 @@
 				columns: look.columns,
 				shape,
 				scans: howMany,
-				named: scanName(volume.pages[0], volume) !== undefined,
+				named: !!volume.pages[0] && scanName(volume.pages[0], volume) !== undefined,
 				// Also before there is any: the rows are not to move when the first one comes.
 				tagged: gallery.tagsOpen || tags.size > 0,
 				finds,
@@ -570,6 +570,7 @@
 						<Button
 							variant="secondary"
 							size="sm"
+							disabled={volume.pages.length === 0}
 							onclick={() => (exporting = true)}
 							data-action="export"
 							><Download data-icon="inline-start" /><span class="max-sm:sr-only">{t('export')}</span
@@ -588,7 +589,18 @@
 					bind:clientWidth={width}
 					bind:clientHeight={height}
 				>
-					{#if pages.length === 0}
+					{#if volume.pages.length === 0}
+						<Empty.Root class={[PLATE, 'mt-12']}>
+							<Empty.Header>
+								<Empty.Title>{t('newScans.none')}</Empty.Title>
+								<Empty.Description
+									>{t(
+										newScans.of(volume) ? 'newScans.none.on' : 'newScans.none.how',
+									)}</Empty.Description
+								>
+							</Empty.Header>
+						</Empty.Root>
+					{:else if pages.length === 0}
 						<Empty.Root class={[PLATE, 'mt-12']}>
 							<Empty.Header>
 								<Empty.Title>{t('gallery.none')}</Empty.Title>

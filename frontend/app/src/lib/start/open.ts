@@ -24,7 +24,12 @@ import {
 } from '#lib/transcriptions/import.ts';
 import { takeOwnTexts } from '#lib/transcriptions/own-text.ts';
 import { TEXT_FILES, textsIn } from '#lib/transcriptions/take.ts';
-import { acceptsFile, WithheldError, type SortedOut } from '#lib/ui/drop-zone/index.ts';
+import {
+	acceptsFile,
+	isEmptyFolder,
+	WithheldError,
+	type SortedOut,
+} from '#lib/ui/drop-zone/index.ts';
 import { tellOfLinks } from './links.ts';
 import { newScans, SCANS } from '#lib/workspace/new-scans.svelte.ts';
 import { describeOpen } from './list-for-open.ts';
@@ -46,7 +51,7 @@ const leftWords = (lists: readonly AnyFile[]): string =>
 /** To the page with that number, or the only one there is; else to all of them. */
 const goTo = (volume: Volume, page?: number): Promise<void> => {
 	const asked = library.page(`${volume.id}/${page}`);
-	const shown = asked ?? (volume.pages.length === 1 ? volume.pages[0] : undefined);
+	const shown = asked ?? (library.isOnePage(volume) ? volume.pages[0] : undefined);
 	return goto(resolve(shown ? pagePath(shown) : volumePath(volume.id)));
 };
 
@@ -72,10 +77,15 @@ export async function leadTo(
 /**
  * Open the files, each volume that was saved as the one that it was. Transcriptions go to their pages, of those that are
  * opened with them or else of those that are here, and what a list says goes to the pictures that it is opened with. A ZIP is
- * the folder that it holds. Leads to what was opened, and rejects where nothing could be.
+ * the folder that it holds. An empty folder of the desktop app is one that scans will come into. Leads to what was opened, and rejects where nothing could be.
  */
 export async function openFiles(given: SortedOut): Promise<void> {
 	const isHere = staysHere();
+	if (isEmptyFolder(given)) {
+		const volume = library.addFiles([], given.folder);
+		newScans.remember(volume, given.place!, []);
+		return leadTo([volume], isHere());
+	}
 	const {
 		files: all,
 		paths,

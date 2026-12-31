@@ -197,6 +197,8 @@ class Library {
 	#shelf: Shelf | null = null;
 	/** The volumes whose files are still being copied. */
 	#taking = new SvelteSet<Volume>();
+	/** The ids of those that are a folder into which more scans may come: that is offered in the gallery. */
+	readonly growing = new SvelteSet<string>();
 	/** The files of this visit, by their first scans, until they are on the shelf. They are where the person has them. */
 	#files = new SvelteMap<string, AnyFile>();
 	/** Those of them that could not be read when they were to be copied. */
@@ -256,6 +258,11 @@ class Library {
 
 	volume(id: string): Volume | undefined {
 		return this.volumes.find((volume) => volume.id === id);
+	}
+
+	/** It is shown as that page, and has no gallery. */
+	isOnePage({ id, pages }: Volume): boolean {
+		return pages.length === 1 && !this.growing.has(id);
 	}
 
 	volumeOf(page: ImageDocument): Volume | undefined {
@@ -497,7 +504,8 @@ class Library {
 		const about = { id, title, kind: 'files', addedAt: Date.now() } as const;
 		const volume = this.#add({ ...about, ...(documents.length > 0 && { documents }) }, scans);
 		this.#askToLast();
-		void this.#takeIn(volume, files);
+		// An empty folder is nothing to keep until a scan has come into it.
+		if (scans.length > 0) void this.#takeIn(volume, files);
 		return volume;
 	}
 

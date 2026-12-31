@@ -130,6 +130,23 @@ it.each(BESIDE)(
 	},
 );
 
+it('shows an empty folder, and what comes into it', async () => {
+	const empty = library.addFiles([], 'empty');
+	newScans.remember(empty, '/scans', []);
+	folder.files.clear();
+	await newScans.start(empty, 'txt');
+	folder.files.set('/scans/1.jpg', 5);
+	await look();
+	await look();
+	expect(empty.pages.map(({ id, name }) => [id, name])).toEqual([[`${empty.id}/1`, '1.jpg']]);
+	// More may come: it is no volume of one page.
+	expect(library.isOnePage(empty)).toBe(false);
+	readAll();
+	await look();
+	expect([...put.keys()]).toEqual(['/scans/1.txt']);
+	library.remove(empty.id);
+});
+
 it('waits for a file that is still being written', async () => {
 	await newScans.start(volume, null);
 	for (const size of [0, 0, 5, 9]) {

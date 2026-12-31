@@ -9,7 +9,7 @@
 	import { watchDrops, watchOpened } from '#lib/computer.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { library } from '#lib/library/library.svelte.ts';
-	import { droppedFiles, sortOut, type Dropped } from '#lib/ui/drop-zone/index.ts';
+	import { droppedFiles, isEmptyFolder, sortOut, type Dropped } from '#lib/ui/drop-zone/index.ts';
 	import { OPENED, openFiles, whyFailed, whyRefused } from './open.ts';
 
 	/** Over the window, or over something in it: each has its own enter and leave. */
@@ -41,7 +41,7 @@
 		try {
 			const sorted = sortOut(await files, OPENED);
 			const refusal = whyRefused(sorted);
-			if (sorted.files.length > 0) await openFiles(sorted);
+			if (sorted.files.length > 0 || isEmptyFolder(sorted)) await openFiles(sorted);
 			else if (refusal) toast.warning(refusal);
 		} catch (why) {
 			toast.warning(whyFailed(why));

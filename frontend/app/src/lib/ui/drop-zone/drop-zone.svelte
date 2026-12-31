@@ -9,6 +9,7 @@
 		chosenFolder,
 		droppedFiles,
 		pastedFiles,
+		isEmptyFolder,
 		sortOut,
 		type Dropped,
 		type SortedOut,
@@ -43,7 +44,7 @@
 		pick?: (accept: string, isFolder: boolean) => Promise<Dropped | null>;
 		/** How to ask for a copied picture where a page is not given it with the paste. */
 		copiedPicture?: () => Promise<File[]>;
-		/** There are files of the asked kind; with the folder's name where a folder was given. */
+		/** There are files of the asked kind; with the folder's name where a folder was given. Or it is an empty one. */
 		onfiles: (dropped: SortedOut) => void;
 		/** None of them was of that kind; or it was a folder with nothing in it. */
 		onrefused?: (dropped: SortedOut) => void;
@@ -64,7 +65,7 @@
 
 	function take(dropped: Dropped): void {
 		const sorted = sortOut(dropped, accept);
-		if (sorted.files.length > 0) return onfiles(sorted);
+		if (sorted.files.length > 0 || isEmptyFolder(sorted)) return onfiles(sorted);
 		// It was a text, or a link.
 		if (sorted.refused.length === 0 && !sorted.folder) return;
 		onrefused?.(sorted);

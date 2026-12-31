@@ -47,6 +47,10 @@ export function sortOut({ files, ...rest }: Dropped, accept: string): SortedOut 
 	return { ...rest, files: wanted, refused };
 }
 
+/** Nothing is in it yet, and it can be looked into again. */
+export const isEmptyFolder = ({ files, refused, place }: SortedOut): boolean =>
+	!!place && files.length === 0 && refused.length === 0;
+
 const byName = new Intl.Collator(undefined, { numeric: true });
 
 /** As a person would order them: a dialog has an order of its own. */

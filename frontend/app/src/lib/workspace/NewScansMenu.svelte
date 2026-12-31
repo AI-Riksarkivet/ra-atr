@@ -22,13 +22,19 @@
 	let way = $state<Beside | 'none'>('txt');
 	let isOpen = $state(false);
 
-	function start(): void {
+	/** What was pressed. It is done once this has closed, which else would show for a moment what comes next. */
+	let pressed: (() => void) | undefined;
+	function closeAnd(act: () => void): void {
+		pressed = act;
 		isOpen = false;
-		void newScans.start(volume, way === 'none' ? null : way);
+	}
+	function closed(): void {
+		pressed?.();
+		pressed = undefined;
 	}
 </script>
 
-<Popover.Root bind:open={isOpen}>
+<Popover.Root bind:open={isOpen} onOpenChangeComplete={(open) => !open && closed()}>
 	<Popover.Trigger>
 		{#snippet child({ props })}
 			<Button
@@ -69,10 +75,7 @@
 				variant="secondary"
 				size="sm"
 				class="self-start"
-				onclick={() => {
-					isOpen = false;
-					newScans.stop(volume);
-				}}
+				onclick={() => closeAnd(() => newScans.stop(volume))}
 				data-action="stop-new-scans"
 				><StopIcon data-icon="inline-start" />{t('newScans.stop')}</Button
 			>
@@ -87,8 +90,11 @@
 					onValueChange={(value) => (way = value as typeof way)}
 				/>
 			</div>
-			<Button size="sm" class="self-start" onclick={start} data-action="start-new-scans"
-				>{t('newScans.start')}</Button
+			<Button
+				size="sm"
+				class="self-start"
+				onclick={() => closeAnd(() => void newScans.start(volume, way === 'none' ? null : way))}
+				data-action="start-new-scans">{t('newScans.start')}</Button
 			>
 		{/if}
 	</Popover.Content>

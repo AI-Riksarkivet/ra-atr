@@ -251,7 +251,7 @@
 		before: () => turn(-1),
 		after: () => turn(1),
 		go: () => area?.querySelector<HTMLElement>('[data-page-field]')?.focus(),
-		gallery: () => volume.pages.length > 1 && void goto(resolve(volumePath(volume.id))),
+		gallery: () => !library.isOnePage(volume) && void goto(resolve(volumePath(volume.id))),
 		read: () => {
 			// Pressed once too often it would stop what it began.
 			if (!reading.isAsked(page) && !page.imageError) void readPage(page);

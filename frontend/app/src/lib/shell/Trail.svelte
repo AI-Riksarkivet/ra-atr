@@ -6,7 +6,7 @@
 	import { volumePath } from '#lib/addresses.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
-	import { titleOf } from '#lib/library/library.svelte.ts';
+	import { library, titleOf } from '#lib/library/library.svelte.ts';
 	import { opened } from '#lib/opened.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
@@ -15,7 +15,7 @@
 
 	const volume = $derived(opened.volume);
 	/** A volume of one page is that page. */
-	const page = $derived(volume && volume.pages.length > 1 ? opened.page : undefined);
+	const page = $derived(volume && !library.isOnePage(volume) ? opened.page : undefined);
 </script>
 
 {#if volume}

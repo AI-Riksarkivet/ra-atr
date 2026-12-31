@@ -23,7 +23,7 @@ As of 31 December 2026.
 **Finished lately** (26 to 31 December):
 
 - The desktop app reads the scans of a folder as they come into it, and puts the text of each beside it (RA-178). It ends
-  when the app is closed, and a folder with fewer than two scans has no gallery to start it from.
+  when the app is closed.
 - If the page's process ends on Windows, the desktop app loads the page again, as on Linux and macOS. Without WebView2 a
   window of the system's says so and where to get it, which Tauri does since 2.13 (RA-428).
 - The desktop app carries the licences of its Rust packages (RA-445).

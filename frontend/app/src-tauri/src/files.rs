@@ -328,7 +328,17 @@ mod tests {
         assert_eq!(fs::read_to_string(&place).unwrap(), "Åhr 1874");
         assert!(!put_beside(&scan, "a.txt", "else").unwrap());
         assert_eq!(fs::read_to_string(&place).unwrap(), "Åhr 1874");
-        for name in ["../a.txt", "/tmp/a.txt", "a.jpg", "a.sh", "a", "..", "", "b:a.txt", "b\\a.txt"] {
+        for name in [
+            "../a.txt",
+            "/tmp/a.txt",
+            "a.jpg",
+            "a.sh",
+            "a",
+            "..",
+            "",
+            "b:a.txt",
+            "b\\a.txt",
+        ] {
             assert!(put_beside(&scan, name, "").is_err(), "{name}");
         }
         assert_eq!(fs::read_dir(folder.0.join("within")).unwrap().count(), 2);

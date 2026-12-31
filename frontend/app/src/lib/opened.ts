@@ -10,7 +10,7 @@ const visits = new Visits((id) => !library.restored || library.volume(id) !== un
 
 /** The page of a volume that an address calls so; of a volume with one page that page. */
 export function pageCalled(volume: Volume, name: string | null): ImageDocument | undefined {
-	if (volume.pages.length === 1) return volume.pages[0];
+	if (library.isOnePage(volume)) return volume.pages[0];
 	if (name === null) return undefined;
 	const [scan] = name.split('-');
 	return library.page(`${volume.id}/${name}`) ?? library.page(`${volume.id}/${scan}`);
