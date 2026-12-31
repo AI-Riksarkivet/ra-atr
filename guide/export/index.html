@@ -1972,12 +1972,20 @@ places of single words, because it would state them as facts.</p>
 <h2 id="the-other-formats">The other formats<a class="headerlink" href="#the-other-formats" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Plain text</strong> has only the text, line by line. <strong>Markdown</strong> has the headings, lists and tables too.</li>
-<li><strong>ALTO</strong>, <strong>PAGE XML</strong> and <strong>hOCR</strong> hold the text with its places on the picture. ALTO is for libraries and archives,
+<li>
+<p><strong>ALTO</strong>, <strong>PAGE XML</strong> and <strong>hOCR</strong> hold the text with its places on the picture. ALTO is for libraries and archives,
   PAGE XML for programs such as Transkribus and eScriptorium, and hOCR is a web page. A page that you have
-  <a href="../import/">imported</a> as PAGE XML has its baselines in the file again.</li>
-<li><strong>TEI</strong> is for scholarly editions. Each region is what TEI calls it: a title or a heading is <code>head</code>, a marginal note or a
+  <a href="../import/">imported</a> as PAGE XML has its baselines in the file again.</p>
+<p>How exact the places are depends on the model. From one that reads line by line, such as Swedish Lion, each line has
+its own place. Swemotron-HTR and Nemotron only say where each region stands. ALTO and hOCR then have the lines without
+a place, and PAGE XML has the region with all its text and no lines of its own. If the other program needs to know
+where each line stands, read the pages with a model that <a href="../models/">reads line by line</a>.</p>
+</li>
+<li>
+<p><strong>TEI</strong> is for scholarly editions. Each region is what TEI calls it: a title or a heading is <code>head</code>, a marginal note or a
   footnote is <code>note</code> with its place, and a page number, header or footer is <code>fw</code>. What a region is, you can
-  <a href="../correct/">change</a> in ra-atr first.</li>
+  <a href="../correct/">change</a> in ra-atr first.</p>
+</li>
 <li><strong>JSON</strong> has all that ra-atr knows about a page, for programs of your own.</li>
 </ul>
 <p>If you opened the pictures with <a href="../open/#a-list-of-what-the-pictures-are">a list of what they are</a>, the title, the date and
