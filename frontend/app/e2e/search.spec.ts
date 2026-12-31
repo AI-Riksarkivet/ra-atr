@@ -72,6 +72,16 @@ test('the page that is chosen in the list is shown beside it', async ({ page }) 
 	await expect(found(page).first()).toHaveAttribute('aria-current', 'true');
 });
 
+test('a page that only has a similar word says so', async ({ page }) => {
+	await page.goto('/search');
+	await field(page).fill('Johanna');
+	await expect(found(page).first()).toContainText('Johansson');
+	await expect(found(page).first()).toContainText('similar word');
+	await field(page).fill('Johansson');
+	await expect(found(page).first().locator('mark').first()).toHaveText('Johansson');
+	await expect(found(page).first()).not.toContainText('similar word');
+});
+
 test('what fits nothing is said', async ({ page }) => {
 	await page.goto('/search');
 	await field(page).fill('zeppelin');

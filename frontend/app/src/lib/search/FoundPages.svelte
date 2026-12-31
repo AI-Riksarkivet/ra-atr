@@ -55,7 +55,7 @@
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<ol class="flex flex-col gap-2" {onkeydown}>
 		{#each found.pages.slice(0, shown) as one (one.page.id)}
-			{const { page, volume, lines, isAbout } = $derived(one)}
+			{const { page, volume, lines, isAbout, isSimilar } = $derived(one)}
 			<li class="min-w-0" data-glides={page.id}>
 				<button
 					type="button"
@@ -81,6 +81,12 @@
 									class="text-muted-foreground ml-auto text-xs whitespace-nowrap"
 									{...tip(t('search.meaning.found.what'))}
 									data-about>{t('search.meaning.found')}</span
+								>
+							{:else if isSimilar}
+								<span
+									class="text-muted-foreground ml-auto text-xs whitespace-nowrap"
+									{...tip(t('search.similar.found.what'))}
+									data-similar>{t('search.similar.found')}</span
 								>
 							{/if}
 						</span>

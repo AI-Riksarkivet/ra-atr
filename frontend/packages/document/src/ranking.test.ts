@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Line } from './page.ts';
-import { linesThatFit, passagesOf, questionOf, Ranking, readyPage, type Fit } from './ranking.ts';
+import {
+	hasWordOf,
+	linesThatFit,
+	passagesOf,
+	questionOf,
+	Ranking,
+	readyPage,
+	type Fit,
+} from './ranking.ts';
 
 const bbox = { x: 0, y: 0, w: 10, h: 10, confidence: 1 };
 const pageOf = (...texts: string[]) => {
@@ -77,6 +85,15 @@ describe('which pages fit a question', () => {
 });
 
 describe('a page made ready', () => {
+	it('has a word of the question also in another spelling and in a longer word, but not a similar one', () => {
+		const page = readyPage(pageOf('wid Qwarnen i Wexiö', 'then gamle Mätharen'));
+		const has = (query: string) => hasWordOf(page, questionOf(query));
+		expect(has('kvarn')).toBe(true);
+		expect(has('Växjö')).toBe(true);
+		expect(has('stulen kvarn')).toBe(true);
+		expect(has('metal')).toBe(false);
+	});
+
 	it('is cut into passages at the ends of lines, and every line is in one of them', () => {
 		const texts = Array.from({ length: 40 }, (_, i) => `rad ${i} med några ord till häst`);
 		const { passages, text } = readyPage(pageOf(...texts));

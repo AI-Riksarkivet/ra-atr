@@ -96,6 +96,7 @@ export {
 	type TaggedText,
 } from './tags.ts';
 export {
+	hasWordOf,
 	linesThatFit,
 	passagesOf,
 	questionOf,

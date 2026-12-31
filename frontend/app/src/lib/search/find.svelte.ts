@@ -2,6 +2,7 @@
 import {
 	findsIn,
 	foundLines,
+	hasWordOf,
 	linesThatFit,
 	PageText,
 	questionOf,
@@ -52,6 +53,8 @@ export interface FoundPage {
 	words: string;
 	/** It is there for what it is about, and may have none of the words. */
 	isAbout?: boolean;
+	/** None of the words that were asked for stands on it, only some that look like them. */
+	isSimilar?: boolean;
 }
 
 export interface Found {
@@ -357,11 +360,15 @@ class Find {
 		else {
 			const telling = ranking.telling(question);
 			// Those with a word that tells something: the others are not there for their words.
-			const worded: Fit[] = [];
+			const [worded, similar]: [Fit[], Fit[]] = [[], []];
+			const isSimilar = (at: number): boolean =>
+				!hasWordOf(readied(searched[at].page, only).text, telling);
 			const marked = new Map<number, FoundLine[]>();
 			for (const fit of ranking.fits()) {
 				const best = linesThatFit(searched[fit.page].part, fit.lines, telling);
-				if (best.length > 0) worded.push(fit);
+				// Of one word the similar ones come last. Of several, a page may have the others as they were typed.
+				if (best.length > 0)
+					(telling.words.length === 1 && isSimilar(fit.page) ? similar : worded).push(fit);
 				marked.set(fit.page, best);
 				if (!(await goesOn())) return null;
 			}
@@ -372,7 +379,10 @@ class Find {
 					if (best) alike.push({ page: at, ...best });
 					if (!(await goesOn())) return null;
 				}
-			for (const { page: at, lines: ids, isAbout } of merged(worded, aboutIt(alike))) {
+			for (const { page: at, lines: ids, isAbout } of merged(
+				[...worded, ...similar],
+				aboutIt(alike),
+			)) {
 				const { page, volume, part } = searched[at];
 				if (isAbout) {
 					const best = linesThatFit(part, ids, telling);
@@ -388,7 +398,8 @@ class Find {
 						return [...best, ...more].slice(0, LINES);
 					};
 					const words = markedIn(best);
-					pages.push({ page, volume, part, lines, finds: () => findsIn(part, words), words });
+					const finds = () => findsIn(part, words);
+					pages.push({ page, volume, part, lines, finds, words, isSimilar: isSimilar(at) });
 				}
 				if (!(await goesOn())) return null;
 			}

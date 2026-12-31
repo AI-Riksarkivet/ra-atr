@@ -201,7 +201,9 @@ and takes all of it back; the word that you search for stays.
 - **The page that fits best comes first.** One that has all your words comes before one that has a single one, and a rare
   word counts for more than one that is on every page.
 - **Old spellings and misread letters do not hide a page.** *Växjö* finds *Wexiö*, and *Pettersson* finds a line in which
-  the model read *Pcttersson*. So words that only look alike are in the list too, mostly further down.
+  the model read *Pcttersson*. So words that only look alike are in the list too: *Johanna* also finds *Johansson*.
+- **"similar word" beside a page** says that what you typed does not stand there, only something that looks like it. If you
+  typed one word, those pages come last.
 - **To have just one spelling**, put it in quotation marks: `"Johansson"`. The other
   [signs of the search on a page](look.md#search-the-text) work here as well.
 - **Volumes are found by their names**, and stand above the pages.

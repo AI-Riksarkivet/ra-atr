@@ -2880,6 +2880,11 @@ const translations = {
 		en: 'The passage is about what you asked for, and may say it in other words',
 		sv: 'Stycket handlar om det du frågade efter, men kan säga det med andra ord',
 	},
+	'search.similar.found': { en: 'similar word', sv: 'liknande ord' },
+	'search.similar.found.what': {
+		en: 'What you typed does not stand on this page, only a word that looks like it. The model may have misread a letter, or it is another word.',
+		sv: 'Det du skrev står inte på sidan, bara ett ord som liknar det. Modellen kan ha läst fel på en bokstav, eller så är det ett annat ord.',
+	},
 	'search.all.more': { en: 'Show {n} more', sv: 'Visa {n} till' },
 	'search.similar': { en: 'Look for similar words too', sv: 'Sök även efter liknande ord' },
 	'search.similar.what': {

@@ -116,6 +116,25 @@ describe('the search by words and by meaning', () => {
 		expect(names()).toEqual([]);
 	});
 
+	it('says of a page that it only has a similar word, and has it after those with the word itself', async () => {
+		meaning.isOn = false;
+		const kept = {
+			id: 'kept',
+			pages: [
+				page('misread', 'uid kvarneu', 'kvarneu'),
+				page('said', 'en sak vid kvarnen som är gammal'),
+			],
+		};
+		volumes.push(others, kept);
+		find.within = 'kept';
+		find.query = 'kvarnen';
+		await find.look();
+		expect(find.found!.pages.map((one) => [one.page.id, one.isSimilar])).toEqual([
+			['said', false],
+			['misread', true],
+		]);
+	});
+
 	it('looks only at what the filter leaves', async () => {
 		question = Promise.resolve(rowFor('häst'));
 		find.query = 'häst';

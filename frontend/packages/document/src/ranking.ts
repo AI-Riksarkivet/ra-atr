@@ -105,6 +105,13 @@ export const questionOf = (query: string): Question => ({
 	words: [...new Set(evened(query))].map((word) => ({ word, parts: partsOf(word) })),
 });
 
+/**
+ * Whether a word of the question stands on the page, by itself or in a longer one. Where none does, the page was found
+ * for words that share some of their letters: one that was misread, or another one. By its letters nobody can tell which.
+ */
+export const hasWordOf = ({ text }: ReadyPage, { words }: Question): boolean =>
+	words.some(({ word }) => text.includes(word));
+
 /** A page that fits, by its place among those that were searched. */
 export interface Fit {
 	readonly page: number;
