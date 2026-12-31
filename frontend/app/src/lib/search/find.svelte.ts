@@ -334,6 +334,14 @@ class Find {
 				if (!(await goesOn())) return null;
 			}
 		this.tally = sum;
+		// A word that is everywhere says little, also where a filter has left few pages with it.
+		const isPart = isNarrow(only) || among.length < library.volumes.length;
+		if (query !== '' && !isExact && isPart)
+			for (const { pages } of library.volumes)
+				for (const page of pages) {
+					if (page.lines.length > 0) ranking.know(readied(page, EVERYTHING).text);
+					if (!(await goesOn())) return null;
+				}
 		const pages: FoundPage[] = [];
 		if (query === '')
 			for (const { page, volume, part } of searched) {

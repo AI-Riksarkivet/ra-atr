@@ -8,9 +8,15 @@ const pageOf = (...texts: string[]) => {
 	return { lines, groups: [{ id: 'g', name: 'g', lineIds: lines.map(({ id }) => id) }] as never };
 };
 
-function ask(query: string, pages: readonly ReturnType<typeof pageOf>[]) {
+/** `all`: the pages that say how rare a word is, where they are more than those that are searched. */
+function ask(
+	query: string,
+	pages: readonly ReturnType<typeof pageOf>[],
+	all: readonly ReturnType<typeof pageOf>[] = [],
+) {
 	const question = questionOf(query);
 	const ranking = new Ranking(question);
+	for (const page of all) ranking.know(readyPage(page));
 	for (const page of pages) ranking.add(readyPage(page));
 	const marked = ({ page, lines }: Fit): string[] =>
 		linesThatFit(pages[page]!, lines, ranking.telling(question)).flatMap(({ text, ranges }) =>
@@ -41,6 +47,16 @@ describe('which pages fit a question', () => {
 		const { fits, marked } = ask('en häst', [FLAT, HORSE, FLAT, FLAT]);
 		expect(fits[0]!.page).toBe(1);
 		expect(marked(fits[0]!)).toEqual(['häst']);
+	});
+
+	it('has a small word say as little among a few of the pages as it does among all', () => {
+		const af = Array.from({ length: 20 }, (_, i) => pageOf(`Den ${i} blef af honom`, 'sagdt'));
+		const few = [af[3]!, FLAT];
+		// Where only these are known, "af" is a rare word.
+		const alone = ask('stöld af metall', few);
+		expect(alone.marked(alone.fits[0]!)).toEqual(['af']);
+		const { fits, marked } = ask('stöld af metall', few, [...af, FLAT, HORSE]);
+		expect(fits.flatMap(marked)).toEqual([]);
 	});
 
 	it('has nothing for what is nowhere, for no words, and among no pages', () => {

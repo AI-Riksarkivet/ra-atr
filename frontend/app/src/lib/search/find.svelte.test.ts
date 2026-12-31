@@ -24,6 +24,11 @@ const small = {
 	id: 'small',
 	pages: [page('flat', 'två rum mot hyra'), page('mare', 'hyra', 'en gammal märr')],
 };
+/** Many pages about something else: a word that is on two or three pages is rare then. */
+const others = {
+	id: 'others',
+	pages: Array.from({ length: 20 }, (_, i) => page(`other-${i}`, 'vid bron')),
+};
 const volumes = [volume, small];
 vi.mock('#lib/library/library.svelte.ts', () => ({
 	titleOf: () => 'Volume',
@@ -57,6 +62,7 @@ const { EVERYTHING } = await import('./searched.ts');
 const names = () => find.found?.pages.map(({ page, isAbout }) => [page.id, isAbout ?? false]);
 
 beforeEach(async () => {
+	volumes.splice(2);
 	meaning.isOn = true;
 	find.only = EVERYTHING;
 	find.within = 'v';
@@ -67,6 +73,7 @@ beforeEach(async () => {
 
 describe('the search by words and by meaning', () => {
 	it('has the words at once where the model is still on its way, and both once it is there', async () => {
+		volumes.push(others);
 		const { promise, resolve } = Promise.withResolvers<Row>();
 		question = promise;
 		find.query = 'hyra till häst';
@@ -101,6 +108,14 @@ describe('the search by words and by meaning', () => {
 		expect(names()).toEqual([['mare', true]]);
 	});
 
+	it('has a word that is everywhere say little also where the filter leaves one page with it', async () => {
+		meaning.isOn = false;
+		volumes.push(others);
+		find.query = 'vid stölden';
+		await find.look();
+		expect(names()).toEqual([]);
+	});
+
 	it('looks only at what the filter leaves', async () => {
 		question = Promise.resolve(rowFor('häst'));
 		find.query = 'häst';
@@ -110,6 +125,7 @@ describe('the search by words and by meaning', () => {
 	});
 
 	it('is one of words where the signs for just what is meant are typed, and where the model fails', async () => {
+		volumes.push(others);
 		const before = questions;
 		find.query = '"häst"';
 		await find.look();

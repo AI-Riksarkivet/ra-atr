@@ -116,6 +116,19 @@ export interface Fit {
 /** Less than this share of the best one's score is hardly about the same. */
 const WORTH = 0.4;
 
+/** Finds a part in a page: `onfind` hears of each place, by the number of the passage that it is in. */
+function look(
+	{ text, passages }: ReadyPage,
+	part: string,
+	onfind: (passage: number) => void,
+): void {
+	let k = 0;
+	for (let at = text.indexOf(part); at >= 0; at = text.indexOf(part, at + 1)) {
+		while (k + 1 < passages.length && passages[k + 1]!.from <= at) k++;
+		onfind(k);
+	}
+}
+
 /** Goes through pages one by one, so that whoever has thousands can do other things in between, and ranks them at last. */
 export class Ranking {
 	readonly #parts: readonly string[];
@@ -124,41 +137,62 @@ export class Ranking {
 	readonly #passages: { page: number; length: number; lines: readonly number[] }[] = [];
 	#length = 0;
 	#pages = 0;
+	/** How many passages say how rare a part is, and by part how many of these have it. */
+	#known = 0;
+	readonly #having: number[];
 
 	constructor({ words }: Question) {
 		this.#parts = [...new Set(words.flatMap(({ parts }) => parts))];
 		this.#hits = this.#parts.map(() => []);
+		this.#having = this.#parts.map(() => 0);
 	}
 
-	add({ text, passages }: ReadyPage): void {
-		const [page, first] = [this.#pages++, this.#passages.length];
-		for (const { length, lines } of passages) {
-			this.#passages.push({ page, length, lines });
+	/**
+	 * Have a page say how rare each word is, without being searched. Where only a few of all pages are searched, each of all
+	 * is given here first: a word that is everywhere can be on few of them, and says as little there.
+	 */
+	know(page: ReadyPage): void {
+		this.#known += page.passages.length;
+		for (const [i, part] of this.#parts.entries()) {
+			let last = -1;
+			look(page, part, (passage) => {
+				if (passage !== last) this.#having[i]!++;
+				last = passage;
+			});
+		}
+	}
+
+	add(page: ReadyPage): void {
+		const [number, first] = [this.#pages++, this.#passages.length];
+		for (const { length, lines } of page.passages) {
+			this.#passages.push({ page: number, length, lines });
 			this.#length += length;
 		}
 		for (const [i, part] of this.#parts.entries()) {
 			const hits = this.#hits[i]!;
-			let k = 0;
-			for (let at = text.indexOf(part); at >= 0; at = text.indexOf(part, at + 1)) {
-				while (k + 1 < passages.length && passages[k + 1]!.from <= at) k++;
+			look(page, part, (passage) => {
 				const last = hits.at(-1);
-				if (last?.passage === first + k) last.times++;
-				else hits.push({ passage: first + k, times: 1 });
-			}
+				if (last?.passage === first + passage) last.times++;
+				else hits.push({ passage: first + passage, times: 1 });
+			});
 		}
 	}
 
 	/** How much it says that this part is in a passage: the fewer have it, the more. */
-	#weight(hits: readonly unknown[]): number {
-		return Math.log(1 + (this.#passages.length - hits.length + 0.5) / (hits.length + 0.5));
+	#weight(part: number): number {
+		const [all, having] =
+			this.#known > 0
+				? [this.#known, this.#having[part]!]
+				: [this.#passages.length, this.#hits[part]!.length];
+		return Math.log(1 + (all - having + 0.5) / (having + 0.5));
 	}
 
 	/** The pages that fit, the best first. */
 	fits(): Fit[] {
 		const mean = this.#length / Math.max(1, this.#passages.length);
 		const scores = new Float64Array(this.#passages.length);
-		for (const hits of this.#hits) {
-			const weight = this.#weight(hits);
+		for (const [i, hits] of this.#hits.entries()) {
+			const weight = this.#weight(i);
 			for (const { passage, times } of hits) {
 				const long = 1 - LONG + (LONG * this.#passages[passage]!.length) / mean;
 				scores[passage]! += (weight * times * (SOON + 1)) / (times + SOON * long);
@@ -177,7 +211,7 @@ export class Ranking {
 	telling({ words }: Question): Question {
 		const weights = words.map(
 			({ parts }) =>
-				parts.reduce((sum, part) => sum + this.#weight(this.#hits[this.#parts.indexOf(part)]!), 0) /
+				parts.reduce((sum, part) => sum + this.#weight(this.#parts.indexOf(part)), 0) /
 				parts.length,
 		);
 		const least = Math.max(...weights) / 3;
