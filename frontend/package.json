@@ -22,9 +22,9 @@
 		"@rsvelte/fmt": "^0.7.27",
 		"@rsvelte/oxlint-plugin": "^0.2.6",
 		"knip": "^6.59.0",
-		"oxfmt": "^0.84.0",
-		"oxlint": "^1.93.0",
-		"typescript": "^6.0.3"
+		"oxfmt": "^0.85.0",
+		"oxlint": "^1.100.0",
+		"typescript": "^7.1.2"
 	},
 	"packageManager": "bun@1.5.0",
 	"patchedDependencies": {
