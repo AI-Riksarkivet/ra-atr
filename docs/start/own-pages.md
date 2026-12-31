@@ -34,8 +34,8 @@ There are several, and each has learnt to read one kind of page.
 
 ``` mermaid
 flowchart LR
-  q{What are<br>your pages?} -->|Swedish handwriting| s[<b>Swemotron‑HTR</b><br>is chosen already]
-  q -->|Print or typescript| n[Choose <b>Nemotron</b>]
+  q{What are<br>your pages?} -->|Swedish handwriting<br>or old print| s[<b>Swemotron‑HTR</b><br>is chosen already]
+  q -->|Typed, or print as<br>in a book of today| n[Choose <b>Nemotron</b>]
   q -->|Medieval manuscripts| t[Choose <b>Tridis</b>]
 ```
 

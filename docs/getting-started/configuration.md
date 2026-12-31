@@ -32,8 +32,8 @@ These are the models that run in the browser. A person chooses one under "Read w
 
 | Model | Reads | Runs on | Download |
 |---|---|---|---|
-| Swemotron-HTR | Handwriting, a page at a time | The graphics card, and slowly on the processor | 1.4 GB |
-| Nemotron | Print, a page at a time | The graphics card | 1.4 GB |
+| Swemotron-HTR | Handwriting and old print, a page at a time | The graphics card, and slowly on the processor | 1.4 GB |
+| Nemotron | Typed pages and modern print, a page at a time | The graphics card | 1.4 GB |
 | MiniCPM-OCR 2026 (diffu) | Handwriting, line by line | The graphics card | 2.4 GB |
 | Swedish Lion 2024 | Handwriting, line by line | The processor | 1.7 GB |
 | Swedish Lion 2026 (large) | Handwriting, line by line and character by character | The processor | 2.2 GB |

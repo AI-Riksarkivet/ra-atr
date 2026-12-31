@@ -1162,12 +1162,12 @@ const translations = {
 	'pace.seconds': { en: 'seconds', sv: 'sekunder' },
 	'pace.minutes': { en: 'minutes', sv: 'minuter' },
 	'kind.handwriting': {
-		en: 'Swedish handwriting, 17th–19th century',
-		sv: 'Svensk handskrift, 1600–1800-talet',
+		en: 'Swedish handwriting and old print, 17th–19th century',
+		sv: 'Svensk handskrift och äldre tryck, 1600–1800-talet',
 	},
 	'kind.print': {
-		en: 'Printed and typed pages, in many languages',
-		sv: 'Tryckta och maskinskrivna sidor, på många språk',
+		en: 'Typed pages and modern print, in many languages',
+		sv: 'Maskinskrivna sidor och modernt tryck, på många språk',
 	},
 	'kind.medieval': {
 		en: 'Medieval manuscripts in Latin, French, Spanish and German',

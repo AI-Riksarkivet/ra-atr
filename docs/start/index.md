@@ -63,7 +63,7 @@ server.
 | Your pages | How well it goes |
 |---|---|
 | Swedish handwriting from the 17th to the 19th century | This is what it was made for. On 174 test pages about 5 characters in 100 were wrong |
-| Printed and typed pages, in many languages | Very well: on two printed test pages in English 1 word in 100 was wrong. It needs a graphics card |
+| Typed pages and modern print, in many languages | Very well: on two printed test pages in English 1 word in 100 was wrong. It needs a graphics card |
 | Medieval manuscripts in Latin, French, Spanish and German | There is a model for them. We have not measured it |
 | Handwriting in other languages | Worse. [One of the examples](examples.md#6-letter-in-danish) is in Danish, and you can see what comes of it |
 

@@ -5,17 +5,21 @@ model that reads and what it runs on, **WebGPU** (your graphics card), **Process
 opens the choice. While a page is being read, no other model can be chosen: wait until it is done, or press **Stop the reading**
 there.
 
-![The window "Read with". Under "Swedish handwriting", "Printed and typed pages" and "Medieval manuscripts" stand the models, each with the time for a page, the size of the download, its licence and a link](../images/read-with.webp){ width="712" height="832" loading=lazy }
+![The window "Read with". Under "Swedish handwriting and old print", "Typed pages and modern print" and "Medieval manuscripts" stand the models, each with the time for a page, the size of the download, its licence and a link](../images/read-with.webp){ width="712" height="832" loading=lazy }
 /// caption
 On a computer with a graphics card. Each model stands under the kind of pages that it reads
 ///
 
 | Your pages | Model | What you get |
 |---|---|---|
-| Swedish handwriting, 17th–19th century | [Swemotron-HTR](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr) (recommended) | The whole page in reading order: text, headings, tables |
+| Swedish handwriting and old print, 17th–19th century | [Swemotron-HTR](https://huggingface.co/Gabriel/diffu-nemotron-parse-htr) (recommended) | The whole page in reading order: text, headings, tables |
 | The same | [Swedish Lion 2024](https://huggingface.co/Riksarkivet/trocr-base-handwritten-hist-swe-2), [Swedish Lion 2026](https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char), [MiniCPM-OCR](https://huggingface.co/Gabriel/diffu-minicpm-ocr-htr) | The page line by line, with the exact place of each |
-| Printed and typed, in many languages | [Nemotron](https://huggingface.co/nvidia/Nemotron-3.5-Parse) | The whole page in reading order: text, headings, tables, formulas |
+| Typed pages and modern print, in many languages | [Nemotron](https://huggingface.co/nvidia/Nemotron-3.5-Parse) | The whole page in reading order: text, headings, tables, formulas |
 | Medieval manuscripts in Latin, French, Spanish and German | [Tridis](https://huggingface.co/magistermilitum/tridis_v2_HTR_historical_manuscripts) | The page line by line, with abbreviations written out in full |
+
+**Is it old print?** Look at the letters. In blackletter, or where a long ſ stands for an s, take Swemotron-HTR, and also for a
+printed form that is filled in by hand. Nemotron takes the ſ for an f and writes *fom* for *som*. For typed lists and for print
+as in a book of today, take Nemotron: Swemotron-HTR gets figures and years wrong there.
 
 The links lead to the models' own pages, which say who made them and how well they read. In the window it is **About the
 model**, and beneath it stands the model's licence. Swedish Lion 2026 asks for something in return: if you publish what you
