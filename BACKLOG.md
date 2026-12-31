@@ -22,6 +22,7 @@ As of 31 December 2026.
 
 **Finished lately** (26 to 31 December):
 
+- The desktop app carries the licences of its Rust packages (RA-445).
 - The desktop app opens a large folder on a slow drive without the window standing still, and the page can no longer write
   to a file that was opened (RA-429). With 2 ms for each question to the drive, 12,000 files are listed in 1.6 seconds.
 - A double click on a saved volume opens it in the desktop app (RA-136).
@@ -82,7 +83,7 @@ As of 31 December 2026.
   once a day at most, installs nothing, and has a switch in the settings. Tried on Linux; not yet on Windows and macOS.
 - The site sends a content security policy (RA-309), and the page carries it too, so a Space without a server of ours has it.
 - The site's image runs without root and on a read-only file system (RA-310), and the licences of what the site is made of are
-  a file in the settings menu (RA-303). The desktop app's Rust packages are not in it yet (RA-445).
+  a file in the settings menu (RA-303).
 - A volume from an archive or library has **Add pages** in its menu (RA-424), with the pages that are not open yet. The
   window for choosing pages says that a scan of two pages is cut in two (RA-425), and a link to the right page of such a
   scan opens that page at once (RA-149).
@@ -332,7 +333,6 @@ None of these has been begun.
 | RA-111 | Read with the graphics card in the desktop app | On the processor a page takes minutes, on a graphics card seconds. On Mac and Windows nobody has tried it with one, for GitHub's computers have none | On a Mac with macOS 26 and on Windows, Swemotron-HTR and Nemotron read a page with WebGPU in the installed app. It takes somebody with a Mac and somebody with Windows: `tools/desktop-trial` has tried the rest |
 | RA-160 | Read on a Mac with a server that takes its time | In Safari and in the desktop app, a request ends after 60 seconds without an answer: WebKit leaves the limit to macOS ([its source](https://github.com/WebKit/WebKit/blob/webkitgtk-2.50.6/Source/WebCore/platform/network/ResourceRequestBase.cpp#L45)). This is known from the source only, nobody has tried it on a Mac | A page is read there whose server says nothing for two minutes first. `fetch` cannot ask for more, `XMLHttpRequest` can |
 | RA-428 | The desktop app says why it does not start, and comes back by itself on Windows | Without a working WebView2 a double click does nothing, and nobody is told. If the page's process ends on Windows, as when a model needs too much memory, the window stays empty | A window of the system's says what is missing. On Windows the page is loaded again, as on Linux and macOS |
-| RA-445 | The desktop app carries the licences of its Rust packages | Most of them ask for it. The file in the settings menu has those of the site's parts only | The build adds them to the same file, and stops at a package without a licence |
 
 ### Speed and memory
 

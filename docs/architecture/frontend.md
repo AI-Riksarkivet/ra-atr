@@ -284,7 +284,8 @@ in its `configmap.yaml`):
   browser tests, sends the same. The desktop app has its own in `tauri.conf.json`.
 
 `scripts/licences.ts` writes `licences/bundled.txt` into each build: the licence texts of all packages that are part of it. A
-package without a licence file stops the build until its terms are in `frontend/app/licences/`.
+package without a licence file stops the build until its terms are in `frontend/app/licences/`. For the desktop app it asks
+`cargo` which Rust packages the program has on that system, and adds theirs.
 
 **A private Space of Hugging Face** opens the app in a frame, with a signature in the address (`?__sign=…`), and refuses every
 request without it. So the app's address keeps it (`private-space.ts`), and workers and the stylesheet get it into theirs.
