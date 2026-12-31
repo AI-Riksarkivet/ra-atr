@@ -3,9 +3,12 @@
 	import * as Alert from '@ui-kit/core/alert';
 	import { Button } from '@ui-kit/core/button';
 	import { Input } from '@ui-kit/core/input';
+	import { Landmark } from '@lucide/svelte';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { findToOpen, whyNotOpened, type FoundVolume } from '#lib/library/open-archive.ts';
 	import ChoosePages from './ChoosePages.svelte';
+	import { lookedThrough } from './looked-through.svelte.ts';
+	import LookThrough from './LookThrough.svelte';
 	import { leadTo } from './open.ts';
 	import { staysHere } from './still-here.ts';
 	import WaitButton from '#lib/ui/WaitButton.svelte';
@@ -23,21 +26,22 @@
 	/** So many pages are quicker looked at than chosen from. */
 	const FEW = 10;
 
-	let opening = $state(false);
+	/** What is being opened, as it was asked for. */
+	let opening = $state<string | null>(null);
 	/** What was found, while the person says how much of it they want. */
 	let found = $state.raw<FoundVolume | null>(null);
+	const lookWords = $derived(t(lookedThrough.isOpen ? 'holdings.close' : 'holdings.open'));
 	/** What is being looked for; anything else that comes was given up. */
 	let asked = 0;
 	let error = $state<string | null>(null);
 
-	async function find(e: SubmitEvent): Promise<void> {
-		e.preventDefault();
+	async function find(text: string): Promise<void> {
 		const mine = ++asked;
-		opening = true;
+		opening = text;
 		error = null;
 		const isHere = staysHere();
 		try {
-			const volume = await findToOpen(reference);
+			const volume = await findToOpen(text);
 			if (mine !== asked) return;
 			const rest = volume.pages.length - volume.here.size;
 			// The address of a page leads to that page.
@@ -48,7 +52,7 @@
 		} catch (failure) {
 			if (mine === asked) error = whyNotOpened(failure);
 		} finally {
-			if (mine === asked) opening = false;
+			if (mine === asked) opening = null;
 		}
 	}
 
@@ -57,7 +61,7 @@
 
 	function giveUp(): void {
 		asked++;
-		opening = false;
+		opening = null;
 		found = null;
 	}
 </script>
@@ -69,7 +73,14 @@
 		oncancel={giveUp}
 	/>
 {:else}
-	<form class="flex flex-col gap-2" onsubmit={find} data-open-archive>
+	<form
+		class="flex flex-col gap-2"
+		onsubmit={(e) => {
+			e.preventDefault();
+			void find(reference);
+		}}
+		data-open-archive
+	>
 		<div class="flex items-center gap-2">
 			<label class="sr-only" for="{id}-reference">{t('archive.title')}</label>
 			<Input
@@ -86,10 +97,10 @@
 			<WaitButton
 				type="submit"
 				disabled={!reference.trim()}
-				isWaiting={opening}
+				isWaiting={opening !== null}
 				waits={t('volume.opening.short')}>{t('archive.open')}</WaitButton
 			>
-			{#if opening}<Button variant="ghost" onclick={giveUp}>{t('cancel')}</Button>{/if}
+			{#if opening !== null}<Button variant="ghost" onclick={giveUp}>{t('cancel')}</Button>{/if}
 		</div>
 		<p id="{id}-how" class="text-muted-foreground text-xs">{t('archive.how')}</p>
 		{#if error}
@@ -98,4 +109,21 @@
 			</Alert.Root>
 		{/if}
 	</form>
+	<div class="mt-1 flex flex-col gap-2">
+		<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+			<Button
+				variant="secondary"
+				size="sm"
+				aria-expanded={lookedThrough.isOpen}
+				onclick={() => (lookedThrough.isOpen = !lookedThrough.isOpen)}
+				data-action="look-through"><Landmark data-icon="inline-start" />{lookWords}</Button
+			>
+			{#if !lookedThrough.isOpen}
+				<p class="text-muted-foreground min-w-60 flex-1 text-xs">{t('holdings.about')}</p>
+			{/if}
+		</div>
+		{#if lookedThrough.isOpen}
+			<LookThrough {opening} onopen={(id) => void find(id)} />
+		{/if}
+	</div>
 {/if}

@@ -444,6 +444,28 @@ const translations = {
 	},
 	'archive.such': { en: 'Such as R0001203', sv: 'Till exempel R0001203' },
 	'archive.open': { en: 'Open', sv: 'Öppna' },
+	'holdings.open': { en: 'Look through Riksarkivet', sv: 'Bläddra i Riksarkivet' },
+	'holdings.about': {
+		en: 'Find a volume by its subject or its time, without knowing its reference code. Most names in it are in Swedish.',
+		sv: 'Hitta en volym efter ämne eller tid, utan att kunna referenskoden.',
+	},
+	'holdings.close': { en: 'Close the list', sv: 'Stäng listan' },
+	'holdings.here': { en: 'Open already', sv: 'Redan öppen' },
+	'holdings.path': { en: 'Where in the archive', sv: 'Var i arkivet' },
+	'holdings.narrow': { en: 'Search in this list', sv: 'Sök i den här listan' },
+	'holdings.nothing': {
+		en: 'Riksarkivet has no pictures here.',
+		sv: 'Riksarkivet har inga bilder här.',
+	},
+	'holdings.none': { en: 'Nothing in this list has “{what}”', sv: 'Inget i listan har ”{what}”' },
+	'holdings.more': {
+		en: 'The first {n} of {total}. Search in the list to see others.',
+		sv: 'De första {n} av {total}. Sök i listan för att se andra.',
+	},
+	'holdings.away': {
+		en: 'Riksarkivet’s picture server does not answer just now.',
+		sv: 'Riksarkivets bildserver svarar inte just nu.',
+	},
 	'choose.all': { en: 'Open all {n} pages', sv: 'Öppna alla {n} sidor' },
 	'choose.some': { en: 'Choose pages', sv: 'Välj sidor' },
 	'choose.field': { en: 'Pages', sv: 'Sidor' },
@@ -518,8 +540,8 @@ const translations = {
 		sv: 'Riksarkivets katalog har inget som heter {name}.',
 	},
 	'archive.not.unclear': {
-		en: '“{name}” is no reference code (they begin with SE/), image ID or address. To look for a volume by its name, use the National Archives’ own search.',
-		sv: '”{name}” är ingen referenskod (de börjar med SE/), inget bild-ID och ingen adress. Leta efter en volym med dess namn i Riksarkivets egen sökning.',
+		en: '“{name}” is no reference code (they begin with SE/), image ID or address. To find a volume without one, press “Look through Riksarkivet”.',
+		sv: '”{name}” är ingen referenskod (de börjar med SE/), inget bild-ID och ingen adress. Tryck på ”Bläddra i Riksarkivet” för att hitta en volym utan den.',
 	},
 	'archive.not.none': {
 		en: 'Riksarkivet has no pictures of {name}.',

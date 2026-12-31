@@ -606,6 +606,21 @@ def open_library(camera: Camera) -> None:
     camera.part(0, 0, 1080, 680)
 
 
+@shot()
+def look_through(camera: Camera) -> None:
+    """Riksarkivet's own lists, down to the volumes of one archive."""
+    camera.page.set_viewport_size({**WINDOW, "height": 1000})
+    camera.volumes()
+    camera.click("[data-action=choose-archive]")
+    camera.click("[data-action=look-through]")
+    for holding in ("amnesomraden", "brott-och-straff", "bergverkens-rattsprotokoll", "arkiv/aC0ZwTUiLKMSRkwUyCezH3"):
+        camera.click(f"[data-holding='{holding}']")
+    camera.page.locator("[data-holding=A0067370]").wait_for()
+    camera.page.mouse.move(0, 0)
+    camera.settle()
+    camera.over("[data-look-through]", margin=48)
+
+
 def choose_some(camera: Camera) -> None:
     """Some pages of a volume of 638."""
     camera.volumes()
@@ -1240,7 +1255,9 @@ def typed(camera: Camera, page: str) -> tuple[dict[str, Any], list[dict[str, Any
     cells = camera.page.evaluate(CELLS)
     picture = camera.page.screenshot(type="jpeg", quality=90, scale="css")
     camera.page.set_viewport_size(WINDOW)
-    camera.page.route("**/examples/**/letter-1882.jpg", lambda way: way.fulfill(body=picture, content_type="image/jpeg"))
+    camera.page.route(
+        "**/examples/**/letter-1882.jpg", lambda way: way.fulfill(body=picture, content_type="image/jpeg")
+    )
     camera.page.route("**/examples/letter-1882.json", lambda way: way.fulfill(json=letter))
     letter["groups"][0]["rect"] = {"x": 90, "y": 130, "w": letter["imageSize"]["width"] - 180, "h": 1600}
     return letter, cells

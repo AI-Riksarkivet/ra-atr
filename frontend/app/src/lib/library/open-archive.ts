@@ -31,6 +31,8 @@ function isOfLibrary(text: string): boolean {
 /** A volume that is there to be opened. Nothing of its pictures has been fetched. */
 export interface FoundVolume {
 	readonly title: string;
+	/** Which one it is of those with that title: its reference code and its years. */
+	readonly about?: string;
 	/** Whose server it is on: `iiif.bodleian.ox.ac.uk`. */
 	readonly host?: string;
 	readonly pages: readonly {
@@ -93,6 +95,7 @@ export async function findToOpen(text: string, info?: CatalogResult): Promise<Fo
 	say('opened');
 	return {
 		title: found.title,
+		about: [found.reference, found.date].filter(Boolean).join(' · ') || undefined,
 		pages: found.pages.map(({ number }) => ({
 			number,
 			thumb: pageThumbUrl(found.id, number, THUMB_HEIGHT),

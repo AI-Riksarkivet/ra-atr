@@ -2,7 +2,7 @@
 import type { Part, Size } from '@ra-atr/document';
 
 const OAI_PMH_BASE = 'https://oai-pmh.riksarkivet.se/OAI';
-const IIIF_BASE = 'https://lbiiif.riksarkivet.se';
+export const IIIF_BASE = 'https://lbiiif.riksarkivet.se';
 
 export interface ArchiveVolume {
 	/** The pictures' id, `R0001203`. */

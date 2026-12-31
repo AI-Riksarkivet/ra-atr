@@ -12,6 +12,7 @@ export {
 	type ArchiveProblem,
 	type ArchiveVolume,
 } from './archive.ts';
+export { ALL_HOLDINGS, holdingsIn, type Holding } from './holdings.ts';
 export {
 	findLibraryVolume,
 	isWebAddress,

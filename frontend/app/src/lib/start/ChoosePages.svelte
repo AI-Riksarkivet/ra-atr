@@ -66,6 +66,7 @@
 <form class="flex flex-col gap-3" onsubmit={open} data-choose-pages>
 	<div>
 		<h2 class="text-base font-medium break-words">{found.title}</h2>
+		{#if found.about}<p class="text-sm break-words">{found.about}</p>{/if}
 		<p class="text-muted-foreground text-sm">
 			{amountOf('pages', all.length)}{#if found.host}, {found.host}{/if}{#if found.here.size > 0}.
 				{amountOf('choose.here', found.here.size)}{/if}

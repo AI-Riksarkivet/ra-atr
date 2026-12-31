@@ -6,7 +6,7 @@ Pages come into ra-atr in seven ways:
   with a button, or paste a copied picture. JPEG, PNG, WebP, TIFF and PDF can be opened.
 - **From Riksarkivet.** Press **From an archive or library** and type a reference code, an image ID such as `R0001203`, or
   the address of a page in the archive's image viewer. What you have copied there can be pasted on the start page without
-  pressing anything first.
+  pressing anything first. If you have none of that, [look through the archive](#look-through-riksarkivet).
 - **From another library.** The same field takes the address of a volume's IIIF manifest
   ([below](#a-volume-from-another-library)).
 - **A ZIP file.** It opens as the folder would that it holds, so you need not unpack it. See
@@ -35,6 +35,22 @@ volume's name leads to all of its pages. From anywhere, the lion at the top left
 /// caption
 **Volumes**: everything that you have opened. The line under a name at the top says where you are
 ///
+
+## Look through Riksarkivet
+
+You need no reference code to find a volume. On the start page, press **From an archive or library** and then
+**Look through Riksarkivet**. The archive is sorted in two ways: by **Subject**, such as crime and punishment or emigration,
+and by **Time**, down to a single year.
+
+1. Press a row with a folder to see what is in it. The way that you came stands above the list, and each step of it leads
+   back.
+2. In a long list, type a word or a year in **Search in this list**. It searches the list that you see, not the whole
+   archive.
+3. Press a row with a book. ra-atr says which volume it is and how many pages it has, and asks how many of them you want.
+
+![A list of volumes from Riksarkivet. Above the list stands the way to it: Riksarkivet, subject, crime and punishment, legal records of the mines. Each row has a volume's number, its years and its image ID](../images/look-through.webp){ width="782" height="445" loading=lazy }
+
+The list shows what Riksarkivet has published pictures of. Most names in it are in Swedish.
 
 ## A volume from another library
 
