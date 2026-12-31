@@ -20,7 +20,7 @@ ort.env.wasm.wasmPaths = ortFiles(
 	FOR_THE_PROCESSOR,
 );
 
-let modelUrl = '/models/rtmdet-regions.onnx';
+let modelUrl = '/models/regions.onnx';
 const INPUT_SIZE = 640;
 const CONF_THRESHOLD = 0.3;
 const IOU_THRESHOLD = 0.45;

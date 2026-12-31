@@ -5,7 +5,7 @@ model that reads and what it runs on, **WebGPU** (your graphics card), **Process
 opens the choice. While a page is being read, no other model can be chosen: wait until it is done, or press **Stop the reading**
 there.
 
-![The window "Read with". Under "Swedish handwriting", "Printed and typed pages" and "Medieval manuscripts" stand the models, each with the time for a page, the size of the download, and a link](../images/read-with.webp){ width="712" height="832" loading=lazy }
+![The window "Read with". Under "Swedish handwriting", "Printed and typed pages" and "Medieval manuscripts" stand the models, each with the time for a page, the size of the download, its licence and a link](../images/read-with.webp){ width="712" height="832" loading=lazy }
 /// caption
 On a computer with a graphics card. Each model stands under the kind of pages that it reads
 ///
@@ -17,24 +17,26 @@ On a computer with a graphics card. Each model stands under the kind of pages th
 | Printed and typed, in many languages | [Nemotron](https://huggingface.co/nvidia/Nemotron-3.5-Parse) | The whole page in reading order: text, headings, tables, formulas |
 | Medieval manuscripts in Latin, French, Spanish and German | [Tridis](https://huggingface.co/magistermilitum/tridis_v2_HTR_historical_manuscripts) | The page line by line, with abbreviations written out in full |
 
-The links lead to the models' own pages, which say who made them, how well they read and what their licences are. In the
-window it is **About the model**. **On a server** has the models that the server offers, also
+The links lead to the models' own pages, which say who made them and how well they read. In the window it is **About the
+model**, and beneath it stands the model's licence. Swedish Lion 2026 asks for something in return: if you publish what you
+made with it, name Riksarkivet and the model. **On a server** has the models that the server offers, also
 [those of other makers](../getting-started/other-models.md). Some of them do not say where on the page their text stands.
 
 The model that reads is marked **Selected**. **On this computer**, **On a server** and **With Claude** are tabs: you can look
 at them all, and nothing changes until you select a model or connect a server there.
 
-## The two small models
+## The small models
 
-The app has two more models. There is nothing to choose: there is one for each task, and the window lists them last.
+The app has a few more models that help. There is nothing to choose, and the window lists them last.
 
 | Model | What it does | When it is loaded |
 |---|---|---|
+| Find regions and lines | Finds where on the page the text stands, for the models that read line by line | Together with the first of those models |
 | [Suggest tags](tags.md) | Finds names, places and dates in the text | When you press **Suggest tags** |
 | [Search by meaning](volumes.md#search-by-meaning) | Finds pages that say it in other words | Once you choose **Meaning** beneath the search field |
 
-Each is downloaded the first time, 126 and 135 MB, and starts from your computer after that. A minute after its last work it
-leaves the memory. Until you use them, nothing of them is downloaded.
+Each is downloaded the first time, 126 to 144 MB, and starts from your computer after that. Until you use them, nothing of
+them is downloaded. Those for tags and meaning leave the memory a minute after their last work.
 
 ## What the window says of your computer
 

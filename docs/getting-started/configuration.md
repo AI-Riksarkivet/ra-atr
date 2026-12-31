@@ -34,10 +34,10 @@ These are the models that run in the browser. A person chooses one under "Read w
 |---|---|---|---|
 | Swemotron-HTR | Handwriting, a page at a time | The graphics card, and slowly on the processor | 1.4 GB |
 | Nemotron | Print, a page at a time | The graphics card | 1.4 GB |
-| MiniCPM-OCR 2026 (diffu) | Handwriting, line by line | The graphics card | 2.6 GB |
-| Swedish Lion 2024 | Handwriting, line by line | The processor | 1.9 GB |
-| Swedish Lion 2026 (large) | Handwriting, line by line and character by character | The processor | 2.4 GB |
-| Tridis | Medieval manuscripts, line by line | The processor | 2.6 GB |
+| MiniCPM-OCR 2026 (diffu) | Handwriting, line by line | The graphics card | 2.4 GB |
+| Swedish Lion 2024 | Handwriting, line by line | The processor | 1.7 GB |
+| Swedish Lion 2026 (large) | Handwriting, line by line and character by character | The processor | 2.2 GB |
+| Tridis | Medieval manuscripts, line by line | The processor | 2.4 GB |
 
 A browser downloads a model from Hugging Face once and keeps it. The desktop app on Linux keeps models in
 [a folder](desktop.md#on-linux). What the site has to send so that they run, and run fast, is in
@@ -79,9 +79,19 @@ at the top right) and press **Licences**. In the desktop app it is **Save the li
 
 The files of Tridis do not say where they come from: we found the original by comparing 26 of their weights with it.
 
-The two models that find regions and lines for the line models are in
-[carpelan/htr-onnx-models](https://huggingface.co/carpelan/htr-onnx-models). Their original models and licences are not
-recorded.
+The line models share two that find where the text is. Both are Riksarkivet's, and lie in
+[Gabriel/htr-finders-onnx](https://huggingface.co/Gabriel/htr-finders-onnx):
+
+| Finds | Original model | Licence |
+|---|---|---|
+| Lines | [Riksarkivet/yolo26s-handwritten-lines-2](https://huggingface.co/Riksarkivet/yolo26s-handwritten-lines-2) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Regions | [Riksarkivet/rtmdet_regions](https://huggingface.co/Riksarkivet/rtmdet_regions) | [MIT](https://opensource.org/license/mit) |
+
+The licence for lines is the one on the model's page. The file itself names AGPL-3.0, which the tool that it was trained with
+writes into every file. The file for regions did not say where it came from, and was found in the same way as that of Tridis.
+
+A model under CC BY 4.0 may be used by anybody who names its maker. If you publish what you made with one, write for example:
+"Read with Swedish Lion 2026, The Swedish National Archives (Riksarkivet), CC BY 4.0". "Read with" names each model's licence.
 
 ## Cutting Openings
 

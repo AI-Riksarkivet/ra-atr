@@ -5,12 +5,14 @@ export interface Detection extends BBox {
 }
 
 const NUM_MASK_COEFFS = 32;
+/** So many pixels of the input are one of the masks. */
+const MASK_STRIDE = 4;
 
 /**
  * Parse YOLO segmentation output and extract polygon contours.
  *
- * output0 shape: [1, 37, 8400] — 4 box + 1 class + 32 mask coefficients
- * output1 shape: [1, 32, 160, 160] — prototype masks
+ * output0 shape: [1, 37, boxes] — 4 box + 1 class + 32 mask coefficients
+ * output1 shape: [1, 32, height / 4, width / 4] — prototype masks
  */
 export function parseYoloOutput(
 	outputData: Float32Array,
@@ -34,7 +36,7 @@ export function parseYoloOutput(
 
 	interface RawDetection extends Detection {
 		maskCoeffs?: Float32Array;
-		// Box in padded 640x640 space (for mask cropping)
+		// Box in padded input space (for mask cropping)
 		padX1: number;
 		padY1: number;
 		padX2: number;
@@ -64,13 +66,13 @@ export function parseYoloOutput(
 
 		if (bestScore < confThreshold) continue;
 
-		// Box in padded 640x640 coords
+		// Box in padded input coords
 		const padX1 = cxVal - w / 2;
 		const padY1 = cyVal - h / 2;
 		const padX2 = cxVal + w / 2;
 		const padY2 = cyVal + h / 2;
 
-		// Convert from padded 640x640 to original image coords
+		// Convert from padded input to original image coords
 		const x = (padX1 - padX) / scale;
 		const y = (padY1 - padY) / scale;
 		const bw = w / scale;
@@ -148,11 +150,10 @@ export function extractPolygon(
 	padX: number,
 	padY: number,
 ): Point[] {
-	const protoH = protoDims[2]; // 160
-	const protoW = protoDims[3]; // 160
+	const protoH = protoDims[2];
+	const protoW = protoDims[3];
 
-	// Scale factor from 640 input to 160 proto mask
-	const maskScale = protoW / 640;
+	const maskScale = 1 / MASK_STRIDE;
 
 	// Bbox in mask coordinates
 	const mx1 = Math.max(0, Math.floor(bx1 * maskScale));
@@ -170,7 +171,7 @@ export function extractPolygon(
 		for (let x = 0; x < mw; x++) {
 			let sum = 0;
 			for (let k = 0; k < NUM_MASK_COEFFS; k++) {
-				// proto layout: [1, 32, 160, 160]
+				// proto layout: [1, 32, height, width]
 				const protoIdx = k * protoH * protoW + (my1 + y) * protoW + (mx1 + x);
 				sum += coeffs[k] * protoData[protoIdx];
 			}

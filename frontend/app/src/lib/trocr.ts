@@ -1,7 +1,9 @@
 import * as ort from 'onnxruntime-web/wasm';
 import { hasRunAway, keptOf, type Certainty } from '@ra-atr/reading';
 import { preprocessTrOCR } from './preprocessing';
+import type { LineImage } from './model-config';
 import type { LineTokenizer } from './tokenizer';
+import type { Rect } from './types';
 
 /**
  * A model of the TrOCR kind, which reads one line of writing: the encoder looks at the line's picture once, and the
@@ -11,8 +13,8 @@ export interface LineModel {
 	encoder: ort.InferenceSession;
 	decoder: ort.InferenceSession;
 	tokenizer: LineTokenizer;
-	/** The size the encoder was exported for; a line is stretched to it. */
-	lineImage: { width: number; height: number };
+	/** A line is stretched to its size. */
+	lineImage: LineImage;
 }
 
 type Tensors = Record<string, ort.Tensor>;
@@ -110,4 +112,9 @@ function highest(scores: Float32Array): number {
 	let best = 0;
 	for (let i = 1; i < scores.length; i++) if (scores[i] > scores[best]) best = i;
 	return best;
+}
+
+/** The part of a line's box that the model is shown. */
+export function shownOf({ x, y, w, h }: Rect, { trim = 0 }: LineImage): Rect {
+	return { x, y: y + h * trim, w, h: h * (1 - 2 * trim) };
 }

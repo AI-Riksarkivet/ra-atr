@@ -199,11 +199,14 @@ comes of it.
 ## The line models
 
 ```
-Page → regions (RTMDet) → lines (YOLO) → text of each line (TrOCR or MiniCPM-OCR)
+Page → regions (RTMDet) and lines (YOLO) → lines in their regions → text of each line (TrOCR or MiniCPM-OCR)
 ```
 
 The region model often gives a page's whole text and some of its paragraphs once more. A region that lies mostly inside a larger
-one is taken into it (`rtmdet.ts`), so that no line is read twice.
+one is taken into it (`rtmdet.ts`), so that no line is read twice. It also passes regions over, sometimes all of a page. So the
+lines are looked for on the whole page and not in the regions: each goes to the region that most of it lies in, which grows to
+hold it, and lines outside all of them make regions of their own (`lines-in-regions.ts`). In a region that a person draws the
+lines are looked for in that part alone. Where a region holds several columns, they are read one after the other.
 
 `worker-state.svelte.ts` runs them, in workers or on this project's GPU server. The models are the profiles in
 `model-config.ts`.
@@ -211,6 +214,9 @@ one is taken into it (`rtmdet.ts`), so that no line is read twice.
 - **The runtime takes the weights from the file one by one** (`weights-apart.ts`). Handed the whole file, it holds it up to
   three times while it starts, and WebAssembly has 4 GB at most: Tridis, whose two files are 2.3 GB, failed at every second
   start.
+- **The Swedish Lion models are shown a line without the outer eighth of its box** above and below (`trim` in
+  `model-config.ts`): what stands there is mostly of the lines beside it. On pages from archives that they had not learnt
+  from, both wrote about an eighth fewer characters wrong.
 - **Files are kept in parts of 32 MB** (`model-cache.ts`), so that a download that breaks off goes on where it stopped.
 - **Pictures are scaled as Pillow does it** (`preprocessing.ts`), because the models were trained on pictures scaled so. A canvas
   scales more coarsely: on 757 test lines 13.3 % of the characters were wrong with it, against 11.4 %.

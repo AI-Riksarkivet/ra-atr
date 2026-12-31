@@ -1176,10 +1176,15 @@ const translations = {
 	'engine.selected': { en: 'Selected', sv: 'Vald' },
 	'engine.selected.now': { en: 'Selected now', sv: 'Vald nu' },
 	'engine.model': { en: 'Model', sv: 'Modell' },
-	small: { en: 'Small models for the text', sv: 'Små modeller för texten' },
+	small: { en: 'Small models that help', sv: 'Små modeller som hjälper till' },
 	'small.about': {
-		en: 'There is one for each task. They run on this computer, and leave its memory after a minute without use.',
-		sv: 'Det finns en för varje uppgift. De körs på den här datorn och lämnar minnet efter en minut utan användning.',
+		en: 'They run on this computer. Those for tags and meaning leave its memory after a minute without use.',
+		sv: 'De körs på den här datorn. De för taggar och betydelse lämnar minnet efter en minut utan användning.',
+	},
+	'small.finders': { en: 'Find regions and lines', sv: 'Hitta regioner och rader' },
+	'small.finders.when': {
+		en: 'For the models that read line by line, and downloaded with the first of them.',
+		sv: 'För modellerna som läser rad för rad. Laddas ner tillsammans med den första av dem.',
 	},
 	'small.tags': { en: 'Suggest tags', sv: 'Föreslå taggar' },
 	'small.tags.when': {
@@ -1198,6 +1203,11 @@ const translations = {
 	'engine.more.about': {
 		en: 'Its page on Hugging Face: who made it, how well it reads, and its licence',
 		sv: 'Modellens sida på Hugging Face: vem som har gjort den, hur bra den läser och vilken licens den har',
+	},
+	'engine.licence': { en: 'Licence', sv: 'Licens' },
+	'engine.credit': {
+		en: 'If you publish what you made with it, name Riksarkivet and the model.',
+		sv: 'Om du publicerar det du har gjort med den, ange Riksarkivet och modellen.',
 	},
 	'engine.kept': { en: 'Downloaded', sv: 'Nedladdad' },
 	'engine.former': { en: 'New version, {size}', sv: 'Ny version, {size}' },

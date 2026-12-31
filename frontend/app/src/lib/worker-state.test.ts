@@ -37,6 +37,7 @@ const settled = () => new Promise((resolve) => setTimeout(resolve));
 const whole: Rect = { x: 0, y: 0, w: 1000, h: 1000 };
 
 beforeEach(() => {
+	vi.unstubAllGlobals();
 	asked.isServer = true;
 	asked.lines = [];
 	asked.read = [];
@@ -133,12 +134,26 @@ it('says of a line that it could not be read, and of a server that is gone that 
 	expect(lines.error).toMatchObject({ message: 'Failed to fetch' });
 });
 
-it('gives the models in the browser the outline of a line with its box', async () => {
-	const told: { type: string; payload: unknown }[] = [];
+interface Message {
+	type: string;
+	payload: unknown;
+}
+
+/** The models of this browser, ready: what each of their workers was told, and what one of them answers. */
+async function inTheBrowser() {
+	const told: Message[] = [];
+	const workers: ReadyWorker[] = [];
 	class ReadyWorker extends EventTarget {
 		onmessage: ((e: { data: object }) => void) | null = null;
-		postMessage(message: { type: string; payload: unknown }): void {
+		/** The kinds of what it was told. */
+		readonly told = new Set<string>();
+		constructor() {
+			super();
+			workers.push(this);
+		}
+		postMessage(message: Message): void {
 			told.push(message);
+			this.told.add(message.type);
 			if (message.type.startsWith('load_model'))
 				queueMicrotask(() => this.onmessage?.({ data: { type: 'ready' } }));
 		}
@@ -147,10 +162,56 @@ it('gives the models in the browser the outline of a line with its box', async (
 	asked.isServer = false;
 	const lines = new HTRWorkerState();
 	await lines.loadModels(MODEL_PROFILES['swedish-lion']);
+	lines.addImage('page', new Blob());
+	/** From the worker that was asked for it. */
+	const answer = (to: string, message: Message): void =>
+		workers.find((worker) => worker.told.has(to))!.onmessage!({ data: message });
+	return { lines, told, answer };
+}
+
+it('gives the models in the browser the outline of a line with its box', async () => {
+	const { lines, told } = await inTheBrowser();
 	const polygon = [{ x: 0, y: 40 }];
 	lines.transcribeLine('page', 7, { ...box, polygon });
 	const { x, y, w, h } = box;
 	const payload = { imageId: 'page', regionId: 'region-1', lineIndex: 7, bbox: { x, y, w, h } };
 	expect(told.at(-1)).toEqual({ type: 'transcribe_line', payload: { ...payload, polygon } });
-	vi.unstubAllGlobals();
+});
+
+it('has the lines of the whole page put into its regions before any of them is read', async () => {
+	const { lines, told, answer } = await inTheBrowser();
+	const detected = vi.fn();
+	lines.onLayoutDetected = detected;
+	void lines.run('page');
+	const region = { ...whole, label: 'text', confidence: 0.9 };
+	answer('detect_layout', { type: 'layout_result', payload: { imageId: 'page', regions: [] } });
+	expect(told.at(-1)).toEqual({ type: 'fill_regions', payload: { imageId: 'page', regions: [] } });
+	expect(detected).not.toHaveBeenCalled();
+	expect(lines.busy).toBe(true);
+	// The region was passed over, and is made of the lines that were found.
+	const filled = { type: 'regions_filled', payload: { imageId: 'page', regions: [region] } };
+	answer('fill_regions', filled);
+	expect(detected).toHaveBeenCalledExactlyOnceWith('page', [region]);
+	expect(lines.busy).toBe(false);
+});
+
+it('takes nothing in of a page that was stopped while its lines were looked for', async () => {
+	const { lines, answer } = await inTheBrowser();
+	const detected = vi.fn();
+	lines.onLayoutDetected = detected;
+	void lines.run('page');
+	answer('detect_layout', { type: 'layout_result', payload: { imageId: 'page', regions: [] } });
+	lines.stopAll();
+	answer('fill_regions', { type: 'regions_filled', payload: { imageId: 'page', regions: [] } });
+	expect(detected).not.toHaveBeenCalled();
+});
+
+it('is no longer busy with a page whose lines cannot be looked for', async () => {
+	const { lines, answer } = await inTheBrowser();
+	void lines.run('page');
+	answer('detect_layout', { type: 'layout_result', payload: { imageId: 'page', regions: [] } });
+	answer('fill_regions', { type: 'error', payload: { message: 'out of memory' } });
+	await lines.whenIdle();
+	expect(lines.busy).toBe(false);
+	expect(lines.error).not.toBeNull();
 });

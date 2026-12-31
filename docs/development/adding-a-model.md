@@ -95,23 +95,24 @@ multicentury: {
 		sv: 'Läser rad för rad, även finska, från 1500- till 1900-talet.',
 	},
 	repo: 'Kansallisarkisto/multicentury-htr-model', // (2)!
+	licence: 'Apache-2.0', // (4)!
 	reader: 'trocr',
 	baseUrl: 'http://localhost:5173/models/multicentury', // (3)!
-	detectionBaseUrl: FINDERS, // (4)!
 	lineImage: { width: 1024, height: 192 }, // (5)!
 	processor: { memory: 4, minutes: 5 }, // (6)!
-	modelSizes: { layout: 102, yolo: 239, encoder: 1317, decoder: 914, tokenizer: 3 }, // (7)!
+	modelSizes: { ...FINDER_SIZES, encoder: 1317, decoder: 914, tokenizer: 3 }, // (7)!
 },
 ```
 
 1.  The pages that it is for: `handwriting`, `print` or `medieval`. "Read with" lists it with the other models for them.
 2.  The original model on Hugging Face. **About the model** leads there.
 3.  The folder with its files. Until they are published, the development server has them.
-4.  The folder with the two models that find regions and lines.
-5.  The size that the tool printed.
+4.  The licence on its page: the person who chooses the model sees it. One that is not in `Licence` yet is added there.
+5.  The size that the tool printed. With `trim` you can leave out a share of the line's box above and below, if you have
+    measured that it helps.
 6.  What it takes on the processor: gigabytes of memory, and minutes for a page of 32 lines on four cores. By this "Read
     with" tells people whether their computer can run it, so [measure it](#4-measure-what-it-needs).
-7.  What each file weighs, in megabytes as the tool prints them. The first two are the shared ones.
+7.  What each file weighs, in megabytes as the tool prints them. `FINDER_SIZES` are the two shared ones.
 
 Every text is needed in English and in Swedish. That is all the code it takes.
 

@@ -10,7 +10,7 @@ import { breakdownOf } from './lib/engine/failure';
 import { reasonOf, tell } from './lib/trouble';
 import { watchPromises } from './lib/log/faults';
 import { createTokenizer } from './lib/tokenizer';
-import { readLine, type LineModel } from './lib/trocr';
+import { readLine, shownOf, type LineModel } from './lib/trocr';
 
 // Transcription worker: encoder + decoder, share CPU with siblings
 const DEV = import.meta.env.DEV;
@@ -167,10 +167,11 @@ async function processNext() {
 
 		const origW = imgData.width;
 		const origH = imgData.height;
-		const lx = Math.max(0, Math.round(bbox.x));
-		const ly = Math.max(0, Math.round(bbox.y));
-		const lw = Math.max(1, Math.min(Math.round(bbox.w), origW - lx));
-		const lh = Math.max(1, Math.min(Math.round(bbox.h), origH - ly));
+		const shown = shownOf(bbox, model.lineImage);
+		const lx = Math.max(0, Math.round(shown.x));
+		const ly = Math.max(0, Math.round(shown.y));
+		const lw = Math.max(1, Math.min(Math.round(shown.w), origW - lx));
+		const lh = Math.max(1, Math.min(Math.round(shown.h), origH - ly));
 
 		const lineCrop = cropImageData(imgData, lx, ly, lw, lh);
 		const began = performance.now();

@@ -2,6 +2,7 @@ import { overhear } from '#lib/log/note.ts';
 import { failureOf } from './engine/failure';
 import { isGpuServerEnabled, gpuDetectLayout, gpuDetectLines, gpuTranscribe } from './gpu-client';
 import { getModelUrls, getModelFetchHeaders, type ModelProfile } from './model-config';
+import type { LayoutRegion } from './rtmdet';
 import { MODEL_BROKEN, named, tell, untold, type Told } from './trouble';
 import type { BBox, Rect } from './types';
 
@@ -45,24 +46,19 @@ interface WorkerLineDoneMessage {
 }
 interface WorkerLayoutResultMessage {
 	type: 'layout_result';
-	payload: {
-		imageId: string;
-		regions: {
-			label: string;
-			confidence: number;
-			x: number;
-			y: number;
-			w: number;
-			h: number;
-		}[];
-	};
+	payload: { imageId: string; regions: LayoutRegion[] };
+}
+interface WorkerRegionsFilledMessage {
+	type: 'regions_filled';
+	payload: { imageId: string; regions: LayoutRegion[] };
 }
 
 type DetectWorkerMessage =
 	| WorkerReadyMessage
 	| WorkerModelStatusMessage
 	| WorkerErrorMessage
-	| WorkerRegionLinesMessage;
+	| WorkerRegionLinesMessage
+	| WorkerRegionsFilledMessage;
 
 type TranscribeWorkerMessage =
 	| WorkerReadyMessage
@@ -122,19 +118,7 @@ export class HTRWorkerState {
 	onLineComplete: ((imageId: string, lineIndex: number, read: ReadLine) => void) | null = null;
 	/** While a line is read: its text so far, whole. */
 	onToken: ((imageId: string, lineIndex: number, text: string) => void) | null = null;
-	onLayoutDetected:
-		| ((
-				imageId: string,
-				regions: {
-					label: string;
-					confidence: number;
-					x: number;
-					y: number;
-					w: number;
-					h: number;
-				}[],
-		  ) => void)
-		| null = null;
+	onLayoutDetected: ((imageId: string, regions: LayoutRegion[]) => void) | null = null;
 
 	/** Every region from its request to its last line: its page, and its lines once they are found. */
 	private regions = new Map<string, { imageId: string; total: number; done: number }>();
@@ -209,7 +193,21 @@ export class HTRWorkerState {
 			case 'error':
 				this.fail(untold(msg.payload));
 				if (msg.payload.regionId) this.endRegion(msg.payload.regionId);
+				else {
+					this.running = false;
+					this.settle();
+				}
 				break;
+			case 'regions_filled': {
+				const { imageId, regions } = msg.payload;
+				if (!this.running || this.lookingAt !== imageId) break;
+				// `onLayoutDetected` asks for each region (`transcribeRegion`) before the page's own part is over, so
+				// that `busy` holds from the page to its last line.
+				this.onLayoutDetected?.(imageId, regions);
+				this.running = false;
+				this.settle();
+				break;
+			}
 			case 'region_lines': {
 				const { imageId, regionId, startIndex, lines } = msg.payload;
 				// Cancelled while its lines were looked for.
@@ -555,11 +553,8 @@ export class HTRWorkerState {
 				const { imageId, regions } = msg.payload;
 				// Stopped while the page was looked at; another page may be under way by now.
 				if (!this.running || this.lookingAt !== imageId) break;
-				// `onLayoutDetected` asks for each region (`transcribeRegion`) before the page's own part is over, so
-				// that `busy` holds from the page to its last line.
-				this.onLayoutDetected?.(imageId, regions);
-				this.running = false;
-				this.settle();
+				// The regions alone are not all of the page: the other model looks for lines beside them as well.
+				this.detectWorker?.postMessage({ type: 'fill_regions', payload: { imageId, regions } });
 				break;
 			}
 			case 'error':

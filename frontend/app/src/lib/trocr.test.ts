@@ -2,7 +2,7 @@
 import * as ort from 'onnxruntime-web/wasm';
 import { Certainty } from '@ra-atr/reading';
 import { describe, expect, it } from 'vitest';
-import { readLine, type LineModel } from './trocr.ts';
+import { readLine, shownOf, type LineModel } from './trocr.ts';
 
 const [START, PAD, END] = [0, 1, 2];
 /** What the tokens of these models say; the first three are no text. */
@@ -157,4 +157,11 @@ describe('a line that does not end', () => {
 		await textsOf(model);
 		expect(calls).toHaveLength(256);
 	});
+});
+
+it('is shown a line without what stands above and below it, if that was measured to help', () => {
+	const box = { x: 10, y: 100, w: 500, h: 50 };
+	const size = { width: 384, height: 384 };
+	expect(shownOf(box, { ...size, trim: 0.1 })).toEqual({ x: 10, y: 105, w: 500, h: 40 });
+	expect(shownOf(box, size)).toEqual(box);
 });

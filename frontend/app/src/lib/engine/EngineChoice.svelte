@@ -5,7 +5,7 @@
 	import { StatusMark } from '@ui-kit/core/status-mark';
 	import * as Tabs from '@ui-kit/core/tabs';
 	import { cn } from '@ui-kit/core/utils';
-	import { Check, ExternalLink } from '@lucide/svelte';
+	import { Check } from '@lucide/svelte';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { megabytes } from '#lib/amounts.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
@@ -22,6 +22,7 @@
 		verdictInWords,
 	} from './fit-in-words.ts';
 	import { aboutComputer, fitOf, verdictOn } from './fit.ts';
+	import ModelPage from './ModelPage.svelte';
 	import OwnServer from './OwnServer.svelte';
 	import { reading } from './reading.svelte.ts';
 
@@ -203,17 +204,7 @@
 			</span>
 			<span class="text-muted-foreground col-span-3 col-start-2 text-xs text-pretty">
 				<span id="{id}-about">{model.about[locale]}</span>
-				<a
-					class="hover:text-foreground focus-visible:ring-ring inline-flex items-center gap-0.5 rounded-xs whitespace-nowrap underline underline-offset-4 outline-none focus-visible:ring-2"
-					href="https://huggingface.co/{model.repo}"
-					target="_blank"
-					rel="noreferrer"
-					{...tip(t('engine.more.about'))}
-					data-model-page
-					>{t('engine.more')}<ExternalLink class="size-3" aria-hidden="true" /><span class="sr-only"
-						>{` ${model.name[locale]}, ${t('opensNewTab')}`}</span
-					></a
-				>
+				<ModelPage name={model.name[locale]} repo={model.repo} licences={[model.licence]} />
 			</span>
 		</label>
 		{#if isChosen && on}

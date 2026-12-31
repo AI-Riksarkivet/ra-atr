@@ -7,7 +7,9 @@ import { Pictures } from './lib/pictures';
 import { preprocessYolo, cropImageData } from './lib/preprocessing';
 import { watchPromises } from './lib/log/faults';
 import { tell } from './lib/trouble';
-import { parseYoloOutput } from './lib/yolo';
+import { parseYoloOutput, type Detection } from './lib/yolo';
+import { inOrder, linesInRegions, type FilledRegion } from './lib/lines-in-regions';
+import type { Rect } from './lib/types';
 
 // Detection worker: YOLO only, lightweight thread usage
 const DEV = import.meta.env.DEV;
@@ -22,10 +24,15 @@ ort.env.wasm.wasmPaths = ortFiles(
 );
 if (DEV) console.log(`[detect] threads: ${ort.env.wasm.numThreads}`);
 
-let modelUrl = '/models/yolo-lines.onnx';
+let modelUrl = '/models/lines.onnx';
+/** What the model was trained at, on whole pages. */
+const INPUT_SIZE = 1024;
+const LABEL = 'text_region';
 
 let yoloSession: ort.InferenceSession | null = null;
 let ready = false;
+/** The model's last run: a session does one at a time, and a page and a region can be asked for together. */
+let running: Promise<unknown> = Promise.resolve();
 
 const pictures = new Pictures();
 
@@ -43,6 +50,9 @@ const cancelledRegions = new Set<string>();
 
 // Per-image line count for startIndex computation
 const totalLinesSentPerImage = new Map<string, number>();
+
+/** The regions of a page that was looked at as a whole, with the lines that are in each. */
+const found = new Map<string, FilledRegion[]>();
 
 self.onmessage = async (e: MessageEvent) => {
 	try {
@@ -90,6 +100,18 @@ self.onmessage = async (e: MessageEvent) => {
 				const { imageId } = e.data.payload;
 				pictures.remove(imageId);
 				totalLinesSentPerImage.delete(imageId);
+				found.delete(imageId);
+				break;
+			}
+
+			case 'fill_regions': {
+				const { imageId, regions } = e.data.payload;
+				const filled = linesInRegions(await linesIn(await pictures.of(imageId)), regions, LABEL);
+				found.set(imageId, filled);
+				self.postMessage({
+					type: 'regions_filled',
+					payload: { imageId, regions: filled.map(({ lines: _, ...region }) => region) },
+				});
 				break;
 			}
 
@@ -117,12 +139,50 @@ self.onmessage = async (e: MessageEvent) => {
 	}
 };
 
+const isSame = (a: Rect, b: Rect): boolean =>
+	a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+
+/** The lines in a part of a picture, or in the whole of it, where they lie in the picture. */
+async function linesIn(picture: ImageData, part?: Rect): Promise<Detection[]> {
+	if (!yoloSession) throw new Error('YOLO model not loaded');
+	const x = Math.max(0, Math.round(part?.x ?? 0));
+	const y = Math.max(0, Math.round(part?.y ?? 0));
+	const w = Math.max(1, Math.min(Math.round(part?.w ?? picture.width), picture.width - x));
+	const h = Math.max(1, Math.min(Math.round(part?.h ?? picture.height), picture.height - y));
+	const cropped = part ? cropImageData(picture, x, y, w, h) : picture;
+	const { tensor, scale, padX, padY } = preprocessYolo(cropped, INPUT_SIZE);
+	const [boxes, masks] = yoloSession.outputNames;
+	const input = new ort.Tensor('float32', tensor, [1, 3, INPUT_SIZE, INPUT_SIZE]);
+	const session = yoloSession;
+	const run = running.then(() => session.run({ [session.inputNames[0]]: input }));
+	running = run.catch(() => {});
+	const result = await run;
+	return parseYoloOutput(
+		result[boxes].data as Float32Array,
+		result[boxes].dims,
+		masks ? (result[masks].data as Float32Array) : null,
+		masks ? result[masks].dims : null,
+		w,
+		h,
+		scale,
+		padX,
+		padY,
+		0.25,
+		0.45,
+	).map((line) => ({
+		...line,
+		x: line.x + x,
+		y: line.y + y,
+		polygon: line.polygon?.map((point) => ({ x: point.x + x, y: point.y + y })),
+	}));
+}
+
 async function processNextRegion() {
 	if (processingRegion || regionQueue.length === 0) return;
 	processingRegion = true;
 
 	const region = regionQueue.shift()!;
-	const { imageId, regionId, x: rx, y: ry, w: rw, h: rh } = region;
+	const { imageId, regionId } = region;
 
 	if (cancelledRegions.has(regionId)) {
 		cancelledRegions.delete(regionId);
@@ -134,57 +194,16 @@ async function processNextRegion() {
 	try {
 		if (!ready || !yoloSession) throw new Error('YOLO model not loaded');
 
-		const imgData = await pictures.of(imageId);
-
-		const cx = Math.max(0, Math.round(rx));
-		const cy = Math.max(0, Math.round(ry));
-		const cw = Math.max(1, Math.min(Math.round(rw), imgData.width - cx));
-		const ch = Math.max(1, Math.min(Math.round(rh), imgData.height - cy));
-
-		if (DEV) console.time(`[detect ${regionId}] YOLO`);
-		const cropped = cropImageData(imgData, cx, cy, cw, ch);
-		const { tensor: yoloInput, scale, padX, padY } = preprocessYolo(cropped, 640);
-		const yoloTensor = new ort.Tensor('float32', yoloInput, [1, 3, 640, 640]);
-
-		const yoloResult = await yoloSession.run({
-			[yoloSession.inputNames[0]]: yoloTensor,
-		});
-		const yoloOutput = yoloResult[yoloSession.outputNames[0]];
-		const protoOutput =
-			yoloSession.outputNames.length > 1 ? yoloResult[yoloSession.outputNames[1]] : null;
-
-		const detections = parseYoloOutput(
-			yoloOutput.data as Float32Array,
-			yoloOutput.dims,
-			protoOutput ? (protoOutput.data as Float32Array) : null,
-			protoOutput ? protoOutput.dims : null,
-			cw,
-			ch,
-			scale,
-			padX,
-			padY,
-			0.25,
-			0.45,
-		);
-
-		// Offset detections back to full image coordinates
-		for (const det of detections) {
-			det.x += cx;
-			det.y += cy;
-			det.polygon = det.polygon?.map(({ x, y }) => ({ x: x + cx, y: y + cy }));
-		}
-
-		detections.sort((a, b) => a.y - b.y || a.x - b.x);
-		if (DEV) console.timeEnd(`[detect ${regionId}] YOLO`);
-		if (DEV) console.log(`[detect ${regionId}] ${detections.length} lines found`);
+		const kept = found.get(imageId)?.find((other) => isSame(other, region));
+		const lines = kept?.lines ?? inOrder(await linesIn(await pictures.of(imageId), region));
 
 		const prevSent = totalLinesSentPerImage.get(imageId) ?? 0;
 		const startIndex = prevSent;
-		totalLinesSentPerImage.set(imageId, prevSent + detections.length);
+		totalLinesSentPerImage.set(imageId, prevSent + lines.length);
 
 		self.postMessage({
 			type: 'region_lines',
-			payload: { imageId, regionId, startIndex, lines: detections },
+			payload: { imageId, regionId, startIndex, lines },
 		});
 	} catch (err: unknown) {
 		self.postMessage({

@@ -80,8 +80,7 @@ describe('what is kept of a model', () => {
 		const { keptOf, forgetFiles, keepText } = await visit();
 		const [lion, tridis] = [filesOf('swedish-lion'), filesOf('tridis')];
 		const shared = lion.finders;
-		for (const url of [...lion.own, ...shared, ...tridis.own, ...tridis.finders])
-			await keepText(url, 'x');
+		for (const url of [...lion.own, ...shared, ...tridis.own]) await keepText(url, 'x');
 		const large = filesOf('swedish-lion-large-char');
 		expect(large.finders).toEqual(shared);
 		// They came with the other model: of this one there is nothing.
@@ -92,6 +91,7 @@ describe('what is kept of a model', () => {
 		expect(await keptOf('swedish-lion-large-char')).toBe('all');
 		await forgetFiles('swedish-lion-large-char');
 		expect(await keptOf('tridis')).toBe('all');
+		await forgetFiles('tridis');
 		expect(caches.names().some((name) => shared.some((url) => name.startsWith(url)))).toBe(false);
 	});
 

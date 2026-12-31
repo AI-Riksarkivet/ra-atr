@@ -60,13 +60,13 @@ Nor is ra-atr to become
 
 ``` mermaid
 flowchart LR
-  page([A page]) -->|line models| regions[Its regions<br>RTMDet] --> lines[The lines<br>in each<br>YOLO] --> text[Text of<br>each line<br>TrOCR or<br>MiniCPM‑OCR]
+  page([A page]) -->|line models| regions[Its regions<br>RTMDet] --> lines[Its lines,<br>put into them<br>YOLO] --> text[Text of<br>each line<br>TrOCR or<br>MiniCPM‑OCR]
   page -->|page reader| all[Its regions with their text<br>Swemotron‑HTR<br>or Nemotron]
 ```
 
 - **A page reader** reads the whole page at once and gives it as regions in the order of reading, each with a rectangle, a
   kind and its text. It understands headings and tables, but does not say where each line stands.
-- **The line models** work one after the other: one finds the regions, one the lines in each, and one reads line by line. So
+- **The line models** work one after the other: one finds the regions, one every line of the page, and one reads line by line. So
   the place of every line is known.
 
 Both run in the browser or on a server. In the browser the page readers and MiniCPM-OCR use the graphics card (WebGPU), and

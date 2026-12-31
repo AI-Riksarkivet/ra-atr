@@ -11,6 +11,7 @@ import {
 	MODEL_PROFILES,
 	getModelUrls,
 	type Kind,
+	type Licence,
 	type ModelProfile,
 	type ModelProfileId,
 } from '#lib/model-config.ts';
@@ -36,6 +37,7 @@ export interface BrowserEngine {
 	about: { en: string; sv: string };
 	/** Its repository on Hugging Face, whose page says who made it, how well it reads and what its licence is. */
 	repo: string;
+	licence: Licence;
 	/** `blocks`: the page's blocks in reading order with their class; `lines`: every line with its place. */
 	gives: 'blocks' | 'lines';
 	/**
@@ -58,6 +60,7 @@ const profiles: readonly BrowserEngine[] = Object.values(MODEL_PROFILES).map((pr
 	kind: profile.kind,
 	about: profile.description,
 	repo: profile.repo,
+	licence: profile.licence,
 	gives: 'lines',
 	card: profile.reader === 'minicpm' ? profile.card : undefined,
 	processor: profile.reader === 'trocr' ? profile.processor : undefined,
@@ -65,9 +68,9 @@ const profiles: readonly BrowserEngine[] = Object.values(MODEL_PROFILES).map((pr
 }));
 
 /** It has the same name in every language. */
-const named = (id: PageModelId): Pick<BrowserEngine, 'name' | 'repo'> => {
+const named = (id: PageModelId): Pick<BrowserEngine, 'name' | 'repo' | 'licence'> => {
 	const { name, repo } = PAGE_READERS[id];
-	return { name: { en: name, sv: name }, repo };
+	return { name: { en: name, sv: name }, repo, licence: 'OpenMDW-1.1' };
 };
 
 export const BROWSER_ENGINES: readonly BrowserEngine[] = [
