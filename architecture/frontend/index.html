@@ -2541,14 +2541,19 @@ opened pictures as they were, one JSON file for each scan with the record that I
 <li><strong><code>version</code></strong> in the file is raised when an older app could no longer read it.</li>
 </ul>
 <h2 id="files-that-people-open">Files that people open<a class="headerlink" href="#files-that-people-open" title="Permanent link">&para;</a></h2>
-<p>A PDF or a TIFF is one file with many scans in it. <code>paged-files/</code> has three functions for the rest of the app: what is in a
-file, one page as a picture, and a small copy of one. A file that is a picture already goes through the same three, so nothing
+<p>A PDF or a TIFF is one file with many scans in it. <code>paged-files/</code> has four functions for the rest of the app: what is in a
+file, one page as a picture, a small copy of one, and the text that a page holds. A file that is a picture goes through the same, so nothing
 else asks what kind it is. A file is known by its first bytes, not by its name.</p>
 <ul>
 <li><strong>The file stays as it is.</strong> A page is drawn when it is looked at or read, so a PDF of 500 scans is open at once and takes
   no more room than the file.</li>
 <li><strong>PDF</strong> is read and drawn by <a href="https://github.com/mozilla/pdf.js">pdf.js</a>, in workers. In WebKit the window has to draw the
   page itself (<code>WITHOUT_BITMAPS</code> in <code>pdf.ts</code>): a picture from pdf.js' worker arrives empty there, without an error.</li>
+<li><strong>The text in a PDF</strong> is taken after the volume is open (<code>transcriptions/own-text.ts</code>), eight pages at a time: all of it,
+  so that the search needs nothing of its own. A PDF of 500 pages was open in 0.4 seconds and had its texts after 11, with no
+  pause of the window over 0.15 seconds. <code>mayHoldText</code> on a page says that it was not asked yet, so the next visit goes on
+  where one ended. A PDF has only pieces of text with places: <code>import/pdf-text.ts</code> in <code>@ra-atr/document</code> makes lines and
+  regions of them, and says when they are no text. It is marked with <code>made.inPdf</code>, as nobody has said that it is right.</li>
 <li><strong>TIFF</strong> is read by code of our own, as the libraries that we tried lack kinds that archives have or show them wrongly.
   What it cannot read, it refuses with the reason.</li>
 <li><strong>Folders larger than the memory.</strong> The desktop app gets paths, and <code>DiskFile</code> (<code>disk-file.ts</code>) reads as much of a file as
@@ -2746,7 +2751,11 @@ stands in. No model gives the places of cells: on the page a cell is the box rou
   rows have is the usual one. If more than one row in four has another, the table is in doubt.</li>
 <li><strong>Each change of its rows and columns</strong> (<code>workspace/table-changes.ts</code>) is a function from the rows to new ones, and one step
   for Undo. The words go along with their cell. What the model had read stays with the rows (<code>read</code>), so that the model is
-  measured as before.</li>
+  measured as before. Several cells that are pasted or emptied at once go the same way (<code>withWritten</code>).</li>
+<li><strong>Several chosen cells</strong> are the <code>area</code> of the page's text (<code>text-view.svelte.ts</code>), kept by the ids of their rows. The
+  page knows of one chosen cell only, which is always one of them.</li>
+<li><strong>Copied cells</strong> leave as tabbed text and as an HTML table (<code>workspace/copied-cells.ts</code>). A table is taken first when they
+  are pasted: in text, nobody can tell a quoted cell from ditto marks.</li>
 </ul>
 <h3 id="two-texts-of-a-page">Two texts of a page<a class="headerlink" href="#two-texts-of-a-page" title="Permanent link">&para;</a></h3>
 <p><code>compareTexts</code> in <code>@ra-atr/document</code> goes through the words of both in reading order, whatever line they stand in, because two
@@ -2796,6 +2805,10 @@ PAGE and TEI against the formats' own schemas.</p>
   way. The other formats give such a line no place.</li>
 </ul>
 <h3 id="imports">Imports<a class="headerlink" href="#imports" title="Permanent link">&para;</a></h3>
+<p><code>readPictureList</code> in <code>@ra-atr/document</code> makes titles, dates and reference codes of a CSV or JSON file. It knows the columns by
+the words in the head, and says that a file is no such list where the head names no file, or nothing of it: so the tables that
+the app itself exports are none. <code>start/picture-lists.ts</code> finds the picture for each row before anything is opened. What is
+said of a picture is <code>about</code> on its pages, which goes along with them into the shelf, a saved volume and the exports.</p>
 <p><code>readTranscription</code> in <code>@ra-atr/document</code> makes regions and lines of a file's bytes: PAGE XML of every version, ALTO from
 version 2 on, and plain text. <code>transcriptions/</code> finds the scan for each file (<code>match.ts</code>) and puts the text on it (<code>take.ts</code>):
 by the file's own name first, then by the picture that it names. An imported text is a text of the page like one that was

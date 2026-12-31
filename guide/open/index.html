@@ -801,6 +801,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-list-of-what-the-pictures-are" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A list of what the pictures are
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#openings-covers-empty-pages-and-pages-on-their-side" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1730,6 +1741,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-list-of-what-the-pictures-are" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A list of what the pictures are
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#openings-covers-empty-pages-and-pages-on-their-side" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1862,7 +1884,7 @@
 <li><strong>A ZIP file.</strong> It opens as the folder would that it holds, so you need not unpack it. See
   <a href="#a-zip-file">below</a> what to do when one does not open.</li>
 <li><strong>With their transcriptions.</strong> If the folder or the ZIP file also holds the text of its pages, they open with it
-  (<a href="../import/">Import a transcription</a>).</li>
+  (<a href="../import/">Import a transcription</a>). It can hold <a href="#a-list-of-what-the-pictures-are">a list of what the pictures are</a>, too.</li>
 <li><strong>A saved volume.</strong> A file that ends with <code>.ra-atr</code> opens as the volume that it was
   (<a href="../volumes/#take-a-volume-along">Take a volume along</a>).</li>
 <li><strong>Examples.</strong> Eight pages that are read already, to look round in. If you have removed them, a button brings them back.</li>
@@ -1953,7 +1975,14 @@ file</a> if it has to last.</p>
 <p>A PDF or TIFF stays one file, however many pages it has, and each page is drawn when it is needed. A folder of them is one
 volume, with all their pages one after the other.</p>
 <ul>
-<li>The pages are read as pictures. Text that a PDF holds already is not taken over.</li>
+<li><strong>Text that a PDF holds already</strong> comes with it, each line at its place. Many scanned PDFs have such text, so that they
+  can be searched. In a large PDF it takes some seconds until all of it is there, and a notice then says on how many pages
+  it is. You can search, correct and export it as any other text.</li>
+<li>Such a text is called by the file, as in "brev.pdf (the PDF's own text)". Another program has made it, and handwriting is
+  often wrong in it. Press <strong>Read again</strong> to have the page read by a model. The PDF's text is kept, and you can
+  <a href="../compare/">compare</a> the two.</li>
+<li>A PDF does not say what a table is: its cells come as many small regions. <strong>Read again</strong> gives you the table as one.</li>
+<li>A page without text, or with nothing but signs that make no sense, opens as a picture, to be read as usual.</li>
 <li>A PDF that asks for a password has to be saved without one first.</li>
 <li>A damaged PDF is searched for its pages, which can take a while for a large one. A notice says that it is still being
   opened.</li>
@@ -1971,6 +2000,48 @@ the folder in the ZIP file is, or as the ZIP file itself.</p>
   folder.</li>
 <li>Damaged files in it are named, and the others open.</li>
 </ul>
+<h2 id="a-list-of-what-the-pictures-are">A list of what the pictures are<a class="headerlink" href="#a-list-of-what-the-pictures-are" title="Permanent link">&para;</a></h2>
+<p>Do you have a list of your scans, with their titles, dates or reference codes? Save it from Excel or another program as
+CSV, put it in the folder with the pictures, and open the folder. Or choose the pictures and the list together. ra-atr then
+shows what each picture is:</p>
+<table>
+<thead>
+<tr>
+<th>Filename</th>
+<th>Title</th>
+<th>Date</th>
+<th>Reference code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0001.jpg</td>
+<td>Letter to her sister</td>
+<td>March 1882</td>
+<td>A:1</td>
+</tr>
+<tr>
+<td>0002.jpg</td>
+<td>Receipt</td>
+<td>1883</td>
+<td>A:2</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Where you see it.</strong> The title stands below the picture in the gallery, in the place of the file's name, and the search
+  there finds it. The button with an <em>i</em> beside a page's name shows all three.</li>
+<li><strong>Where it goes.</strong> It is kept with the volume, also when you <a href="../volumes/#take-a-volume-along">save that as a file</a>. It
+  stands in TEI and PAGE XML when you <a href="../export/#the-other-formats">export</a>, and the reference code in ALTO.</li>
+<li><strong>The first row names the columns</strong>, in English or Swedish: <em>File</em>, <em>Filename</em>, <em>Fil</em> or <em>Bild</em>; <em>Title</em>, <em>Titel</em> or
+  <em>Rubrik</em>; <em>Date</em>, <em>Datum</em>, <em>Datering</em> or <em>Year</em>; <em>Reference code</em>, <em>Referenskod</em>, <em>Shelfmark</em> or <em>Signum</em>. The column for
+  the file and one of the others are enough. Other columns are passed over.</li>
+<li><strong>The file may stand there without its ending</strong>: <code>0001</code> is <code>0001.jpg</code>, too. The name of a PDF counts for all its pages.</li>
+<li><strong>A notice says how many pages are described.</strong> If it says that the list was left out, look at the names in its first row,
+  and at how the files are written.</li>
+</ul>
+<p>The list can also be a JSON file, with the same names. It has to come with its pictures: to a volume that is open already it
+cannot be added.</p>
 <h2 id="openings-covers-empty-pages-and-pages-on-their-side">Openings, covers, empty pages and pages on their side<a class="headerlink" href="#openings-covers-empty-pages-and-pages-on-their-side" title="Permanent link">&para;</a></h2>
 <p>Every scan is looked at first. An opening is cut into its two pages, a page that lies on its side is turned, and a cover
 or a film card is marked as one and left out when the volume is read. So is a page with nothing written on it: it is marked
