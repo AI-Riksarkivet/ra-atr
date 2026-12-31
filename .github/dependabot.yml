@@ -43,6 +43,11 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
+    # CodeQL's parts only run together at the same version, and they come as one action each.
+    groups:
+      codeql:
+        patterns:
+          - "github/codeql-action*"
     labels:
       - "dependencies"
       - "github-actions"
