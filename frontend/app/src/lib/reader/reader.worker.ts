@@ -13,6 +13,7 @@
 import { Tokenizer } from '@huggingface/tokenizers';
 import * as ort from 'onnxruntime-web/webgpu';
 import {
+	hasLostTheText,
 	lookedAt,
 	readerWords,
 	tokenSpans,
@@ -1286,6 +1287,7 @@ function load(options: InitializeOptions): Promise<{ runner: Runner; result: Ini
 			backend,
 			adapter: backend === 'webgpu' ? adapter : undefined,
 			sessions: reports,
+			placesWords: runner.givesLooks,
 			kvOnGpu: kvOnGpu(reports.find((r) => r.graph === 'decoder_model_merged')!.backend, device),
 			visionOutputOnGpu:
 				pack.fused === true &&
@@ -1346,18 +1348,14 @@ function geometryOf(
 /** ra-atr: the words of a reading; their places are on the image that `geometry` is of. */
 function wordsOf(
 	runner: Runner,
-	{ looks, logProbs, newIds, others, raw }: Awaited<ReturnType<Runner['read']>>,
+	{ looks, logProbs, newIds, others, raw, finish }: Awaited<ReturnType<Runner['read']>>,
 	geometry: Geometry,
 ): ReaderWord[] | undefined {
 	pieces ??= piecesOf(runner.tokenizer);
 	if (!pieces) return undefined;
 	try {
-		return readerWords(raw, {
-			...tokenSpans(newIds, pieces),
-			logProbs,
-			looks: looks && { of: looks, geometry },
-			others,
-		});
+		const tokens = { ...tokenSpans(newIds, pieces), logProbs, looks: looks && { of: looks, geometry }, others };
+		return readerWords(raw, tokens, { finish });
 	} catch (e) {
 		// The text is there: a page is not lost for its words.
 		note('warning', 'page.words', 'The words of a page could not be told apart', { error: e });
@@ -1419,12 +1417,14 @@ async function read(
 		/** Where a block stands and what it is: what the model looks at for these is not what it reads. */
 		const marks = runner.tokenizer.get_added_tokens_decoder();
 		const looked = { since: [] as Look[], posted: 0 };
+		/** The model writes on with nothing to read: what it writes is not worth the waiting. */
+		let isLost = false;
 		try {
 			const answer = runner.read(page, {
 				maxNewTokens: options.maxNewTokens ?? MAX_NEW,
 				rule: options.rule === 'plain' ? PLAIN : published,
 				asTable: options.asTable,
-				cancelled: () => job.cancelled,
+				cancelled: () => job.cancelled || isLost,
 				onVision: (share) => state('reading', 'Encoding the page', 100 * share, 'vision'),
 				onVisionDone: () =>
 					state('reading', 'First decoder step (the whole page)', undefined, 'prefill'),
@@ -1454,12 +1454,14 @@ async function read(
 					if (step > 0 && now - posted < TOKENS_EVERY_MS && (step + 1) % 8 !== 0) return;
 					posted = now;
 					const postStarted = performance.now();
+					const raw = runner.streamAnswer(ids);
+					isLost = hasLostTheText(raw);
 					post({
 						type: 'tokens',
 						id: job.id,
 						tokens: {
 							tokens: step + 1,
-							raw: runner.streamAnswer(ids),
+							raw,
 							seconds: (now - decodeStarted.at) / 1000,
 						},
 					});
@@ -1475,14 +1477,15 @@ async function read(
 			if (result.draft?.outside)
 				Object.assign(result.draft.outside, { onTokenYield: callback.yield, onTokenPost: callback.post });
 			const after = result.decodeSeconds - result.firstStepSeconds;
+			const finish = isLost && !job.cancelled ? 'length' : result.finish;
 			return {
 				page: report,
 				newIds: result.newIds,
 				raw: result.raw,
-				words: wordsOf(runner, result, geometry),
+				words: wordsOf(runner, { ...result, finish }, geometry),
 				logProbs: result.logProbs,
 				tokens: result.tokens,
-				finish: result.finish,
+				finish,
 				ended: result.ended,
 				prefixLength: result.prefixLength,
 				preprocessSeconds,

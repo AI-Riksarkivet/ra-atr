@@ -6,7 +6,7 @@ import { PAGE_MODELS } from './reader-config.ts';
 import { applyBlocks, beginRead, finishRead } from './reader-document.ts';
 import type { ReaderClient } from './reader/reader.svelte';
 import { PAGE_TOO_LARGE } from './reader/types.ts';
-import { sheetRound } from './reader-size.ts';
+import { sheetRound, withSome } from './reader-size.ts';
 import type { ImageDocument, Rect } from './types.ts';
 
 type Client = Pick<ReaderClient, 'initialize' | 'prepare' | 'read' | 'loaded'>;
@@ -266,12 +266,6 @@ describe('a region', () => {
 		expect(page.lines[0].words![0].bbox).toEqual({ x: 140, y: 220, w: 90, h: 50 });
 		expect(seen).toEqual([[{ spot: [64, 16], at: Float32Array.of(170, 240, 1) }]]);
 
-		// The model in this browser is one of those.
-		reader.remote = null;
-		client.read.mockResolvedValue({ raw: '', finish: 'stop', page: {} } as never);
-		await reader.readRegion('page', line, signal);
-		expect(cutOut.mock.lastCall![2]).toEqual(sheet);
-
 		// A table fills what it is read from: its answer is begun for the model at the corner.
 		reader.remote = ours;
 		await reader.readRegion('page', line, signal, true);
@@ -280,6 +274,60 @@ describe('a region', () => {
 		reader.remote = { ...ours, isOurs: async () => false };
 		await reader.readRegion('page', line, signal);
 		expect(cutOut.mock.lastCall![2]).toEqual(line);
+	});
+
+	describe('in this browser', () => {
+		const line = { x: 140, y: 220, w: 1000, h: 60 };
+		const raw = '<x_0.1><y_0.1>över\nden rätta\nunder<x_0.9><y_0.9><class_Text>';
+
+		/** A page of which a line is read, by a model that sees the lines over and under it too. */
+		async function readLine() {
+			const { reader, page } = pageThere();
+			reader.remote = null;
+			page.imageSize = { width: 1500, height: 2400 };
+			client.loaded = { sessions: [], placesWords: true } as never;
+			client.read.mockImplementation(async () => {
+				const [, , sheet] = cutOut.mock.lastCall!;
+				const wordOf = (text: string, line: number, y: number, x = 200) => {
+					const [left, top] = [x - sheet.x, y - sheet.y];
+					return { text, block: 0, line, certainty: 1, box: [left, top, left + 90, top + 40] };
+				};
+				const words = [wordOf('över', 0, 160), wordOf('den', 1, 230), wordOf('rätta', 1, 232, 300)];
+				return {
+					raw,
+					finish: 'stop',
+					page: {},
+					words: [...words, wordOf('under', 2, 300)],
+				} as never;
+			});
+			await reader.readRegion('page', line, signal);
+			return page;
+		}
+
+		it('is shown with some of the page round it, which is left out again', async () => {
+			const page = await readLine();
+			const [, part, sheet] = cutOut.mock.lastCall!;
+			expect(part).toEqual(withSome(line, page.imageSize!));
+			expect(sheet).toEqual(sheetRound(part));
+			expect(textsOn(page)).toEqual(['den rätta']);
+			expect(page.lines[0].words!.map(({ text, bbox }) => [text, bbox.x, bbox.y])).toEqual([
+				['den', 200, 230],
+				['rätta', 300, 232],
+			]);
+			expect(page.reads).toMatchObject([{ rect: line, status: 'done' }]);
+			expect(page.reads![0]).not.toHaveProperty('gained');
+		});
+
+		it('gets the region alone where its words would have no place', async () => {
+			const { reader, page } = pageThere();
+			reader.remote = null;
+			page.imageSize = { width: 1500, height: 2400 };
+			client.loaded = { sessions: [], placesWords: false } as never;
+			client.read.mockResolvedValue({ raw, finish: 'stop', page: {} } as never);
+			await reader.readRegion('page', line, signal);
+			expect(cutOut.mock.lastCall!.slice(1)).toEqual([line, sheetRound(line)]);
+			expect(textsOn(page)).toEqual(['över', 'den rätta', 'under']);
+		});
 	});
 
 	it('is not read where the server cannot say what it has', async () => {

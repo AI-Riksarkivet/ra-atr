@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { gridOf, resizeTarget } from '@ra-atr/reading/preprocess';
-import { CPU_MAX_PATCHES, sheetRound, sideWithin } from './reader-size';
+import { CPU_MAX_PATCHES, sheetRound, shrinkOf, sideWithin, withSome } from './reader-size';
 import type { Rect } from './types.ts';
 
 const patchesAt = (width: number, height: number, side: number) => {
@@ -9,6 +9,39 @@ const patchesAt = (width: number, height: number, side: number) => {
 	const { rows, cols } = gridOf(scaled(width), scaled(height));
 	return rows * cols;
 };
+
+describe('withSome', () => {
+	const page = { width: 1500, height: 2000 };
+
+	it('is a part with a little of the page round it', () => {
+		expect(withSome({ x: 200, y: 300, w: 400, h: 100 }, page)).toEqual({
+			x: 170,
+			y: 240,
+			w: 460,
+			h: 220,
+		});
+	});
+
+	it('ends where the page does', () => {
+		expect(withSome({ x: 0, y: 10, w: 1500, h: 1990 }, page)).toEqual({
+			x: 0,
+			y: 0,
+			w: 1500,
+			h: 2000,
+		});
+	});
+});
+
+describe('shrinkOf', () => {
+	it('is how much smaller the model sees a picture', () => {
+		const at = (w: number, h: number, side?: number) => shrinkOf({ x: 0, y: 0, w, h }, side);
+		expect(at(900, 1200)).toBe(1);
+		const [height, width] = resizeTarget(4000, 3000);
+		expect(at(3000, 4000)).toBeCloseTo(3000 / width, 3);
+		expect(at(3000, 4000)).toBeCloseTo(4000 / height, 1);
+		expect(at(900, 1200, 600)).toBeCloseTo(2, 5);
+	});
+});
 
 describe('sideWithin', () => {
 	it('leaves an image that fits as it is', () => {

@@ -323,6 +323,8 @@ export interface InitializeResult {
 	 * device): the vision call then returns before its GPU work ends, which finishes inside the first decoder call.
 	 */
 	visionOutputOnGpu?: boolean | undefined;
+	/** The decoder says where the model looked, so that the words of a reading have a place. */
+	placesWords: boolean;
 	wasmThreads: number;
 	crossOriginIsolated: boolean;
 	loadSeconds: number;

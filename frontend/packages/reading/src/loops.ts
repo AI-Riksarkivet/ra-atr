@@ -25,6 +25,12 @@ const PAGE_MARKS = 8000;
 /** More blanks than this follow one another nowhere, however far a line in JSON is moved in. */
 const MOST_BLANKS = 500;
 
+/**
+ * So few different words among so many, and the model no longer reads: it writes the same few numbers in ever another
+ * order. On 59,800 pages written down by people, no 120 words in a row that stand in no table had fewer than 27.
+ */
+const FEW = { words: 120, different: 18 };
+
 /** Where the first copy of what the text ends in begins and ends, or null: it does not end in so many copies. */
 function firstCopy(
 	text: string,
@@ -75,8 +81,32 @@ function begunIn(answer: string, region: Region): number {
 	return Math.max(empty, cellsBegun(lines.join('\n')));
 }
 
+/**
+ * Where in the answer of a page reader of this project it begins to say the last few words again, over and over;
+ * undefined where it still reads.
+ */
+function lostFrom(answer: string): number | undefined {
+	const from = /^[^]*<class_[^<>]*>/.exec(answer)?.[0].length ?? 0;
+	const block = answer.slice(from);
+	if (!/<x_[\d.]+>/.test(block) || block.includes('\\begin{tabular')) return;
+	const words = [...block.matchAll(/<[^<>]*>|[^\s<]*[\p{L}\p{N}][^\s<]*/gu)].filter(
+		([word]) => word[0] !== '<',
+	);
+	const last = new Set(words.slice(-FEW.words).map(([word]) => word));
+	if (words.length < FEW.words || last.size > FEW.different) return;
+	const before = words.findLastIndex(([word]) => !last.has(word));
+	// The sum that a line ends in is one of these words, too. So each may stand once more.
+	const said = new Set<string>();
+	const again = words.slice(before + 1).find(([word]) => said.size === said.add(word).size);
+	return from + again!.index;
+}
+
+/** Whether the page reader of this project that is writing this no longer reads. */
+export const hasLostTheText = (answer: string): boolean => lostFrom(answer) !== undefined;
+
 /** Whether the model that is writing this page has. */
 export function hasRunAwayOnPage(answer: string): boolean {
+	if (hasLostTheText(answer)) return true;
 	if (answer.length - answer.trimEnd().length > MOST_BLANKS) return true;
 	const region = regionsIn(answer).at(-1);
 	// Its cells need not be alike: it has lost its place in the table.
@@ -89,8 +119,13 @@ export function hasRunAwayOnPage(answer: string): boolean {
 	return /\p{L}{2}/u.test(says) || firstCopy(text, PAGE_COPIES, PAGE_MARKS) !== null;
 }
 
-/** How much of a text that was cut short is to be kept: all of it, or up to the end of a loop's first copy. */
+/**
+ * How much of a text that was cut short is to be kept: all of it, or up to the end of a loop's first copy, or to where
+ * the model no longer read.
+ */
 export function keptOf(text: string): number {
+	const lost = lostFrom(text);
+	if (lost !== undefined) return keptOf(text.slice(0, lost));
 	const first = firstCopy(text.trimEnd(), COPIES);
 	if (!first) return text.length;
 	// "Johan an an an": the end of a name is no copy of the word that is repeated.

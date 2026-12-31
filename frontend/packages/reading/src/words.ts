@@ -53,7 +53,7 @@ export interface Others {
 }
 
 const CELL_HEIGHT = 16;
-const CELL_WIDTH = 64;
+export const CELL_WIDTH = 64;
 /** A token's letters reach this far past the left edge of its cell, in cells: the middle of many known words. */
 const PAST_CELL = 0.85;
 /** A line to write on, which is no word. */

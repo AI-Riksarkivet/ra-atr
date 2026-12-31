@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { type Block, type ReaderWord, splitBlocks as writtenIn } from '@ra-atr/reading';
+import {
+	type Block,
+	type ReaderWord,
+	type Standing,
+	splitBlocks as writtenIn,
+} from '@ra-atr/reading';
 import {
 	applyBlocks,
 	applyWords,
@@ -8,6 +13,7 @@ import {
 	finishRead,
 	firstOf,
 	isSameRect,
+	leaveOut,
 	lettersIn,
 	OPEN_BLOCK_NAME,
 	removeGroups,
@@ -405,6 +411,62 @@ describe('applyWords', () => {
 		]);
 		expect(kept.words?.map((w) => w.text)).toEqual(['och', 'Svåger']);
 		expect(d.lines.filter((l) => l.words)).toHaveLength(2);
+	});
+});
+
+describe('leaveOut', () => {
+	const whole = (text: string) => ({ text, from: 0, to: text.split(' ').length });
+	const HEADING = block(0.1, 0.1, 'Rubrik', 0.9, 0.2, 'Section-header');
+	const TEXT = block(0.1, 0.2, 'över\ni går kom\nunder', 0.9, 0.4, 'Text');
+	const STANDING: Standing[] = [
+		{ isIn: false, lines: [null] },
+		{ isIn: true, lines: [null, { text: 'går kom', from: 1, to: 3 }, null] },
+	];
+
+	function pageOf(raw: string) {
+		const d = doc();
+		const { id } = beginRead(d, { x: 0, y: 400, w: 1000, h: 400 }, false);
+		const blocks = writtenIn(raw);
+		applyBlocks(d, id, blocks, WHOLE);
+		return { d, id, blocks };
+	}
+
+	it('leaves out the lines, the words and the blocks that stand beside the part', () => {
+		const { d, id, blocks } = pageOf(`${HEADING}\n\n${TEXT}`);
+		const words = ['i', 'går', 'kom'].map((text, i): ReaderWord => ({
+			text,
+			block: 1,
+			line: 1,
+			certainty: i ? 0.9 : 0.1,
+			box: [100 * i, 500, 100 * i + 90, 540],
+		}));
+		applyWords(d, id, words, WHOLE);
+		leaveOut(d, id, blocks, STANDING);
+		expect(d.groups.map(({ blockClass, lineIds }) => [blockClass, lineIds])).toEqual([
+			['Text', [2]],
+		]);
+		expect(d.lines.map(({ text, words }) => [text, words!.map((word) => word.text)])).toEqual([
+			['går kom', ['går', 'kom']],
+		]);
+		expect(d.lines[0].confidence).toBeGreaterThan(0.8);
+	});
+
+	it('does not touch what a person did meanwhile', () => {
+		const { d, id, blocks } = pageOf(`${HEADING}\n\n${TEXT}`);
+		d.lines[1].checked = true;
+		d.lines[2].text = 'i går kom han';
+		Object.assign(d.groups[1], { blockClass: 'Marginalia', kindByHand: true, name: 'Min' });
+		leaveOut(d, id, blocks, STANDING);
+		expect(d.lines.map(({ text }) => text)).toEqual(['över', 'i går kom han']);
+		expect(d.groups).toMatchObject([{ blockClass: 'Marginalia', name: 'Min' }]);
+	});
+
+	it('leaves a block that never closed its own, though the one before it goes', () => {
+		const { d, id, blocks } = pageOf(`${HEADING}\n\n<x_0.1><y_0.3>den rätta`);
+		leaveOut(d, id, blocks, [STANDING[0], { isIn: true, lines: [whole('den rätta')] }]);
+		finishRead(d, id, { status: 'incomplete' });
+		expect(d.groups).toMatchObject([{ blockClass: 'Text', lineIds: [1] }]);
+		expect(d.reads).toMatchObject([{ status: 'incomplete' }]);
 	});
 });
 

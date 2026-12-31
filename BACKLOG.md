@@ -22,6 +22,12 @@ As of 31 December 2026.
 
 **Finished lately** (26 to 31 December):
 
+- A region that a person draws is read better (RA-448). The page readers have learnt from whole pages, and a frame that was cut
+  out alone made them guess at its edges: they left lines out, and wrote pieces of the neighbours. In this browser they now see
+  a little of the page round the frame, and only what stands inside is kept. An answer in which a model goes on with the same
+  few words is ended, which was not noticed when they came in ever new orders.
+- Replacing a common word in a large volume stops the window for half as long. With 1,573 places on a thousand pages it was
+  1.6 seconds, and is 0.8; taking it back was 1.4, and is 0.65.
 - The search by meaning uses the Swedish model Saga where the computer has a graphics card (RA-447). Of 42 questions it puts the
   right passage first for 18, and among the first ten for 34; the small model did so for 14 and 32. The small one stays for
   computers without a card, where Saga takes a second a passage. On a card it takes a hundredth, so that large volumes are
@@ -268,8 +274,7 @@ As of 31 December 2026.
 
 Why, and when each is done, stands under [Later](#later).
 
-1. **RA-448:** how well a drawn region is read is known, and is as good as it can be.
-2. **RA-442:** open the desktop app without a warning. Waits for Riksarkivet's certificates.
+1. **RA-442:** open the desktop app without a warning. Waits for Riksarkivet's certificates.
 
 The rest of what stands under Later waits for somebody else, or is upkeep that goes on.
 
@@ -349,7 +354,6 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-448 | Drawn regions are read well | The page readers were made for whole pages. A single line that is cut out is read better on a blank sheet, and that is what they are given. For a paragraph nobody has measured it | The share of wrong characters for a drawn paragraph stands beside that of the same paragraph in the whole page, and what makes it worse is mended |
 | RA-442 | Open the desktop app without a warning | Nobody's certificate is on the installers. macOS and Windows warn, and Windows 11 with Smart App Control does not let the app start | The release signs the installers for macOS and Windows where the keys are in the repository's settings. Riksarkivet has to order both certificates: only the organisation can |
 | RA-111 | Read with the graphics card in the desktop app | On the processor a page takes minutes, on a graphics card seconds. On Mac and Windows nobody has tried it with one, for GitHub's computers have none | On a Mac with macOS 26 and on Windows, Swemotron-HTR and Nemotron read a page with WebGPU in the installed app. It takes somebody with a Mac and somebody with Windows: `tools/desktop-trial` has tried the rest |
 

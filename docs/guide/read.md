@@ -105,7 +105,9 @@ draw a frame round it. The part is read as soon as you let go of the mouse.
 With the region tool (**1**) a frame is drawn round the first three lines, and only they are read
 ///
 
-Several lines together are read better than one alone, since the models have learnt from whole pages.
+Swemotron-HTR and Nemotron in this browser also look at a little of the page round the frame, since they have learnt from
+whole pages. You get only what stands inside it: a line that the frame cuts through belongs to it when its middle does,
+and of a long line you get the words in the frame.
 
 On a page that has text already, what is read in the frame takes the place of the lines in it, and the other lines stay. A
 server that reads whole pages may not say where each line stands: there the whole region that the frame lies in is

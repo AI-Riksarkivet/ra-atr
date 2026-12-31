@@ -13,6 +13,7 @@ import {
 	classOfOpen,
 	NO_PLACE,
 	type ReaderWord,
+	type Standing,
 	sureOfLine,
 } from '@ra-atr/reading';
 import { frozen } from '#lib/library/plain.ts';
@@ -260,6 +261,45 @@ export function isAsWritten(
 			})
 		);
 	});
+}
+
+/**
+ * Leave out what a read brought of the page round its part, which the model was shown as well. A line that a person has
+ * changed or approved meanwhile stays.
+ */
+export function leaveOut(
+	doc: ImageDocument,
+	readId: string,
+	blocks: readonly Block[],
+	standing: readonly Standing[],
+): void {
+	const read = doc.reads?.find(({ id }) => id === readId);
+	if (!read) return;
+	const lines = new Map(doc.lines.map((line) => [line.id, line]));
+	const [goneLines, goneGroups] = [new Set<number>(), new Set<string>()];
+	for (const [i, { isIn, lines: own }] of standing.entries()) {
+		const group = doc.groups.find(({ id }) => id === read.groupIds[i]);
+		const texts = blocks[i].lines;
+		if (group?.lineIds.length !== texts.length) continue;
+		for (const [n, id] of group.lineIds.entries()) {
+			const line = lines.get(id);
+			const part = own[n];
+			if (!line || line.text !== texts[n] || isWorkedOn(line)) continue;
+			if (!part) goneLines.add(id);
+			else if (part.text !== line.text) {
+				line.text = part.text;
+				line.words &&= frozen(carry(part.text, line.words.slice(part.from, part.to)));
+				line.confidence = sureOfLine(
+					(line.words ?? []).flatMap(({ certainty }) => certainty ?? []),
+				);
+			}
+		}
+		const left = group.lineIds.filter((id) => !goneLines.has(id));
+		if (left.length === 0 && (texts.length > 0 || !isIn)) goneGroups.add(group.id);
+		else if (left.length < texts.length) group.lineIds = left;
+	}
+	doc.lines = doc.lines.filter(({ id }) => !goneLines.has(id));
+	removeGroups(doc, goneGroups);
 }
 
 /** Where on the page the model looked, of what it was `shown` of it: what lies in the `part` that was to be read. */

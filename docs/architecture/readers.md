@@ -187,6 +187,9 @@ comes of it.
 - **A model of ours under a name that says nothing** is found out by asking: Swemotron-HTR and Nemotron answer an empty
   picture with a corner.
 - **An answer that repeats itself** is ended by the app (`hasRunAwayOnPage` in `loops.ts`).
+- **So is one that goes on with the same few words** in ever another order, as our page readers may do with nothing to read:
+  fewer than 19 different ones among the last 120, outside a table (`hasLostTheText`). It goes for the reader in this browser
+  too. What was written before is kept, and the page says that it is incomplete.
 
 ### What a person sees of the regions
 
@@ -194,6 +197,11 @@ comes of it.
   a page of its own.
 - **A small region is laid on a blank sheet** of a page's shape (`sheetRound` in `reader-size.ts`). The page readers know whole
   pages only, and often write a line twice that fills their picture. Other models, and tables, get the region alone.
+- **The reader in this browser gets some of the page round a region** (`withSome`), two or three lines and a word. A line that
+  the frame cuts through is only half letters to it, and after a few lines alone it may write on where nothing stands. What it
+  reads beside the frame is left out again by where its words stand (`inside.ts` in `@ra-atr/reading`, `leaveOut` in
+  `reader-document.ts`), but for the lines that a person has changed by then. Where the words have no place, the region goes
+  alone, as it does to a server.
 - **A region that a person drew has two rectangles**: the frame, and the box that the model drew round the text in it. The page
   shows the box. Read again it is in the frame, because a box can leave out what the model passed over.
 - **A region replaces the lines that stand in it** (`engine/regions.ts`). Where no word has a place, as from some servers, the

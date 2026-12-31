@@ -65,7 +65,8 @@ export {
 	type ProtocolReader,
 	type ServedModel,
 } from './model-protocol.ts';
-export { hasRunAway, keptOf } from './loops.ts';
+export { hasLostTheText, hasRunAway, keptOf } from './loops.ts';
+export { inside, type Standing } from './inside.ts';
 export { MOST_CELLS } from './tables.ts';
 export {
 	mannerOf,

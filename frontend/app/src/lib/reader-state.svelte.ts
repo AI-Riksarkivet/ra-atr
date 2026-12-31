@@ -6,7 +6,14 @@
  * The model code is in lib/reader/ (ported, see its PROVENANCE.md). This file is ra-atr's own.
  */
 import type { Looked } from '@ra-atr/document';
-import { type Block, type BlockAnswer, type BlockReader, splitBlocks } from '@ra-atr/reading';
+import {
+	type Block,
+	type BlockAnswer,
+	type BlockReader,
+	inside,
+	type ReaderWord,
+	splitBlocks,
+} from '@ra-atr/reading';
 import { SvelteMap } from 'svelte/reactivity';
 import { windowStays } from './closing.ts';
 import { note } from './log/note.ts';
@@ -23,6 +30,7 @@ import {
 	applyBlocks,
 	applyWords,
 	isAsWritten,
+	leaveOut,
 	beginRead,
 	clearFailedReads,
 	finishRead,
@@ -33,7 +41,7 @@ import {
 	type PlannedRead,
 } from './reader-document';
 import { PAGE_MODELS, type PageModel } from './reader-config';
-import { CPU_MAX_PATCHES, sheetRound, sideWithin } from './reader-size';
+import { CPU_MAX_PATCHES, sheetRound, shrinkOf, sideWithin, withSome } from './reader-size';
 import { CUT_OFF, named } from './trouble';
 import type { ImageDocument, PageRead, Rect, Size } from './types';
 
@@ -212,8 +220,19 @@ export class PageReaderState {
 		this.#host.changed(docId);
 
 		let written: readonly Block[] = [];
-		/** What the model is shown of the page. */
-		let shown = plan.rect;
+		/** What the model is shown of the page: what is to be read with some of the page round it, on a sheet. */
+		let [part, shown] = [plan.rect, plan.rect];
+		const leaveOutRound = (
+			blocks: readonly Block[],
+			words: readonly ReaderWord[] = [],
+			side?: number,
+		) => {
+			const target = this.#host.document(docId);
+			if (!target || part === plan.rect) return;
+			const frame = { ...plan.rect, x: plan.rect.x - shown.x, y: plan.rect.y - shown.y };
+			const sheet = { size: { width: shown.w, height: shown.h }, shrunk: shrinkOf(shown, side) };
+			leaveOut(target, readId, blocks, inside({ blocks, words }, frame, sheet));
+		};
 		const flow = new Flow((letters) =>
 			this.#change(docId, (doc) => applyBlocks(doc, readId, firstOf(written, letters), shown)),
 		);
@@ -229,8 +248,12 @@ export class PageReaderState {
 			const { asTable } = plan;
 			// A region is read as a page of its own. Tables fill what they are read from: the answer is begun for the model
 			// at its corner.
-			if (!plan.whole && !asTable && (await reader.isOurs?.(signal))) shown = sheetRound(shown);
-			const picture = plan.whole ? image : await cutOut(image, plan.rect, shown);
+			const isOnSheet = !plan.whole && !asTable && !!(await reader.isOurs?.(signal));
+			// What it reads of the page round it can only be left out again where its words have a place.
+			if (isOnSheet && reader.isHere && this.client.loaded?.placesWords)
+				part = withSome(part, doc.imageSize);
+			if (isOnSheet) shown = sheetRound(part);
+			const picture = plan.whole ? image : await cutOut(image, part, shown);
 			const onLooked = (piece: Looked) => {
 				const { looked } = this.#underWay.get(docId)!;
 				const more = lookedFrom(piece, shown, plan.rect);
@@ -256,6 +279,7 @@ export class PageReaderState {
 			const { blocks, words } = more ?? first;
 			if (target && more) applyBlocks(target, readId, blocks, shown, { isAnew: true });
 			if (target && words) applyWords(target, readId, words, shown);
+			leaveOutRound(blocks, words, scaledTo);
 			finish({
 				status: ENDED[first.finish],
 				scaledTo,
@@ -266,6 +290,7 @@ export class PageReaderState {
 		} catch (e) {
 			// What came until then is kept.
 			flow.end();
+			leaveOutRound(written);
 			const error = e as Error & { fitSide?: number };
 			if (error.name === 'AbortError') {
 				finish({ status: 'stopped' });

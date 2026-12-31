@@ -12,8 +12,14 @@
  * The WebGPU packs have no such limit of their own; the worker checks a page against the GPU's buffers
  * where a pack needs it (`PageTooLarge`).
  */
-import { gridOf, PATCH, TARGET_HEIGHT, TARGET_WIDTH } from '@ra-atr/reading/preprocess';
-import type { Rect } from './types';
+import {
+	gridOf,
+	PATCH,
+	resizeTarget,
+	TARGET_HEIGHT,
+	TARGET_WIDTH,
+} from '@ra-atr/reading/preprocess';
+import type { Rect, Size } from './types';
 
 export const CPU_MAX_PATCHES = 3600;
 
@@ -34,6 +40,32 @@ export function sideWithin(width: number, height: number, maxPatches: number): n
 		if (patches(w, h) <= maxPatches) return side;
 	}
 	return 16;
+}
+
+/** How much of the page is shown round a part of it, as shares of the page's height: two or three lines, and a word. */
+const [LINES, WORD] = [0.03, 0.015];
+
+/**
+ * A part of a page with a little of the page round it. A line that the frame cuts through is half letters to the model,
+ * and it guesses at them; of a few lines alone it does not always see where they end, and writes on. What it reads beside
+ * the part is left out afterwards (`inside`).
+ */
+export function withSome(part: Rect, page: Size): Rect {
+	const [across, down] = [Math.round(WORD * page.height), Math.round(LINES * page.height)];
+	const [x, y] = [Math.max(0, part.x - across), Math.max(0, part.y - down)];
+	return {
+		x,
+		y,
+		w: Math.min(page.width, part.x + part.w + across) - x,
+		h: Math.min(page.height, part.y + part.h + down) - y,
+	};
+}
+
+/** How many pixels of a picture are one that the model sees; `side`: the longer side it was scaled down to before that. */
+export function shrinkOf({ w, h }: Rect, side = Math.max(w, h)): number {
+	const before = Math.max(w, h) / side;
+	const [width, height] = [Math.round(w / before), Math.round(h / before)];
+	return (before * width) / resizeTarget(height, width)[1];
 }
 
 /** The patches of a row come in fours. */

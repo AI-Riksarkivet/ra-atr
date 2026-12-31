@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasRunAway, hasRunAwayOnPage, keptOf } from './loops.ts';
+import { hasLostTheText, hasRunAway, hasRunAwayOnPage, keptOf } from './loops.ts';
 import { MOST_CELLS } from './tables.ts';
 
 const kept = (text: string) => text.slice(0, keptOf(text)).trimEnd();
@@ -44,6 +44,45 @@ describe('hasRunAway', () => {
 	});
 	it('does not take a loop for one that the text went on from', () => {
 		expect(hasRunAway(`Summa ${'. '.repeat(30)}12`)).toBe(false);
+	});
+});
+
+describe('hasLostTheText', () => {
+	const numbers = ['160', '16', '1', '2', '1600', '26', '360', '6'];
+	/** What Swemotron-HTR wrote after three lines: no two pieces of it are alike. */
+	const babble = Array.from({ length: 200 }, (_, i) => numbers[(i * i + (i >> 2)) % 8]).join(' ');
+	const begun = '<x_0.1><y_0.1>Tre hästar gingo öfver bron mot staden';
+
+	it('tells a model that goes on with the same few words, in whichever order', () => {
+		expect(hasRunAway(babble)).toBe(false);
+		expect(hasLostTheText(`${begun}\n${babble}`)).toBe(true);
+		expect(hasRunAwayOnPage(`${begun}\n${babble}`)).toBe(true);
+		expect(hasLostTheText(`${begun}\n${babble.slice(0, 200)}`)).toBe(false);
+	});
+
+	it('does not take a list, a table or an earlier block for it', () => {
+		const list = Array.from({ length: 80 }, (_, i) => `${i + 1}. dito . . . . 1 „ – „`).join('\n');
+		expect(hasLostTheText(`<x_0.1><y_0.1>${list}`)).toBe(false);
+		expect(hasLostTheText(`<x_0.1><y_0.1>\\begin{tabular}{cc}${babble}`)).toBe(false);
+		expect(hasLostTheText(`${begun} ${babble}<x_0.9><y_0.9><class_Text>\n\n${begun}`)).toBe(false);
+		// Only of the page readers' own answers is it known.
+		expect(hasLostTheText(babble)).toBe(false);
+	});
+
+	it('keeps what was written before, also the sum that a line ends in', () => {
+		const text = kept(`${begun}\n${babble}`);
+		expect(text.startsWith(`${begun}\n`)).toBe(true);
+		expect(text.length).toBeLessThan(begun.length + 40);
+		expect(kept(`${begun}\nSumma 160\n${babble}`)).toContain('Summa 160');
+	});
+
+	it('counts the words of the block alone, and leaves the one before as it is', () => {
+		const before = `${begun}<x_0.9><y_0.2><class_Text>\n\n`;
+		const words = babble.split(' ');
+		const of = (count: number) => `${before}<x_0.1><y_0.3>${words.slice(0, count).join(' ')}`;
+		expect(hasLostTheText(of(119))).toBe(false);
+		expect(hasLostTheText(of(120))).toBe(true);
+		expect(kept(of(120)).startsWith(`${before}<x_0.1><y_0.3>160`)).toBe(true);
 	});
 });
 
