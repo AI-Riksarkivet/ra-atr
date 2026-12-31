@@ -2,8 +2,10 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { AnyFile } from '#lib/disk-file.ts';
 import { library, type OpenedFile, type Volume } from '#lib/library/library.svelte.ts';
+import { matchTexts } from '#lib/transcriptions/match.ts';
+import { textsIn } from '#lib/transcriptions/take.ts';
 import type { ImageDocument } from '#lib/types.ts';
-import { newScans } from './new-scans.svelte.ts';
+import { BESIDE, newScans } from './new-scans.svelte.ts';
 
 const { folder, asked, reading, said } = vi.hoisted(() => {
 	const asked = new Set<unknown>();
@@ -108,6 +110,25 @@ it('reads what is unread and what comes, and puts each text beside its scan', as
 	expect(put.get('/scans/box/2.txt')).toMatch(/on 2-1\.jpg[^]*on 2-2\.jpg/);
 	expect(said).toEqual([]);
 });
+
+it.each(BESIDE)(
+	'puts texts there as %s that find their scans when the folder is opened again',
+	async (way) => {
+		await newScans.start(volume, way);
+		folder.files.set('/scans/box/2.pdf', 20);
+		await look();
+		await look();
+		readAll();
+		await look();
+		const { texts } = await textsIn({
+			files: [...put].map(([path, text]) => new File([text], path.split('/').at(-1)!)),
+		});
+		const scans = volume.pages.map((page) => ({ name: page.name, page }));
+		const { matches, others } = matchTexts(texts, scans);
+		expect(others).toEqual([]);
+		expect(matches.map(({ scan }) => scan.name)).toEqual(['1.jpg', '2-1.jpg', '2-2.jpg']);
+	},
+);
 
 it('waits for a file that is still being written', async () => {
 	await newScans.start(volume, null);

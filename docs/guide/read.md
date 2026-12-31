@@ -37,7 +37,7 @@ To get a file as soon as the volume is read, [read and save it in one step](expo
 If a scanner puts its pictures into a folder, the desktop app can read each of them as it arrives. You need not open every
 batch by hand.
 
-1. Open the folder with **Open a folder**. It needs at least two scans in it, so that the gallery opens.
+1. Open the folder with **Choose a folder**. It needs at least two scans in it, so that the gallery opens.
 2. Press **New scans** above the pages.
 3. Choose whether the text is also to lie beside each scan, in the same folder: as plain text, as PAGE XML or as ALTO XML.
 4. Press **Start**.
@@ -48,7 +48,8 @@ What is unread is read first. After that, every picture or PDF that is put into 
 page of the volume and is read. The button says how many have come.
 
 - **It takes some seconds.** The app looks into the folder every five seconds, and takes a scan when it no longer grows.
-- **Your files stay as they are.** The text of `page 7.jpg` is called `page 7.txt`. If there is such a file already, it is
+- **Your files stay as they are.** The text of `page 7.jpg` is called `page 7.txt`, and that of all pages of
+  `report.pdf` is `report.txt`; as XML each page has a file of its own. If there is such a file already, it is
   left alone, and you are told.
 - **It ends when you close the app.** To go on another day, open the folder again and press **Start**. The texts that lie
   beside the scans open with them, and only what is new is read.

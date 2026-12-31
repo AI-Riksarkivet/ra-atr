@@ -230,9 +230,8 @@ trial on each system. It does so by hand, for a tag, and when the desktop app's 
   (`frontend/app/src/lib/ort-build.ts`).
 - The list of models says so if the computer has little memory. Chrome and Edge tell a page how much there is, but WebKit
   does not, so on Linux and macOS the app asks the system (`frontend/app/src-tauri/src/memory.rs`).
-- If the page's process ends, as when a model needs more memory than the computer has, the page is loaded again on Linux
-  and macOS, with everything that was kept. If it ends twice within ten seconds, the app on Linux says so instead. On
-  Windows nothing loads it again yet: close the window, twice if need be, and start the app anew.
+- If the page's process ends, as when a model needs more memory than the computer has, the page is loaded again, with
+  everything that was kept. If it ends twice within ten seconds, the app says so instead on Linux and Windows.
 - `frontend/app/src/lib/computer.ts` holds what the window has to ask the computer for, `notify.ts` its notifications, and
   `desktop-window.ts` what a person knows from the browser and a web view does not have. Everything else is the site's.
 - The window sends the headers for cross-origin isolation and a content security policy itself.
