@@ -366,7 +366,7 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-305 | The updates that wait are in, or are turned down | Two hold back what they bring | Bun 1.5.0 is the first of its kind and waits for one that mends what others find; a step of bun is made in five files at once, as `tool-versions.test.ts` says. TypeScript 7 waits until `svelte-check` finds the page viewer's components with it, and `@lucide/svelte` until a release after 1.97.0, whose files do not lie where it says |
+| RA-305 | The updates that wait are in, or are turned down | One is left | TypeScript 7 checks the app without a fault, but SvelteKit asks it for the settings in a way that only works under Node: Bun does not give a child process's pipe by its number ([oven-sh/bun#39747](https://github.com/oven-sh/bun/issues/39747)). It comes in once Bun does. It needs `@sveltejs/ts-content-mapper` beside it |
 | RA-311 | The app works with a screen reader, not only by the rules for one | The automatic checks find nothing, but nobody has used it with one | Someone who uses NVDA and someone who uses VoiceOver have opened a page, read it, corrected a line and exported it, and what stopped them is put right |
 | RA-438 | The browser tests never fail by themselves | On 30 December three failed once each in Chromium, while an image was built on the same computer: a button was "not stable" for ten seconds, a format in the export window was "outside of the viewport", and a file of the app could not be fetched. Each passed when it was run again, 74 of 74. Starting and stopping containers beside them does not bring it back | The cause is seen, and is mended in the app or in the tests |
 

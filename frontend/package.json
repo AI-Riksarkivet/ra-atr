@@ -26,7 +26,7 @@
 		"oxlint": "^1.93.0",
 		"typescript": "^6.0.3"
 	},
-	"packageManager": "bun@1.4.4",
+	"packageManager": "bun@1.5.0",
 	"patchedDependencies": {
 		"bits-ui@2.24.3": "patches/bits-ui@2.24.3.patch",
 		"typegpu@0.12.12": "patches/typegpu@0.12.12.patch"

@@ -20,7 +20,7 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@lucide/svelte": "~1.96.0",
+		"@lucide/svelte": "^1.98.0",
 		"@ra-atr/document": "workspace:*",
 		"@ui-kit/core": "github:AI-Riksarkivet/ui#a24a81c423e0d7f1d8bb0becd57e1c8d3943e1c3",
 		"earcut": "^3.3.0",

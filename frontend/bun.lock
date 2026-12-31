@@ -19,7 +19,7 @@
       "dependencies": {
         "@huggingface/tokenizers": "0.3.0",
         "@internationalized/date": "^3.12.4",
-        "@lucide/svelte": "~1.96.0",
+        "@lucide/svelte": "^1.98.0",
         "@opentelemetry/api": "^1.10.0",
         "@opentelemetry/core": "^3.2.0",
         "@opentelemetry/exporter-logs-otlp-http": "^0.303.0",
@@ -48,7 +48,7 @@
         "@sveltejs/kit": "^3.7.0",
         "@sveltejs/vite-plugin-svelte": "^7.4.0",
         "@tauri-apps/cli": "^2.13.1",
-        "@types/bun": "^1.4.4",
+        "@types/bun": "^1.5.0",
         "@webgpu/types": "^0.1.74",
         "onnxruntime-common": "1.31.1",
         "svelte": "^5.60.2",
@@ -65,7 +65,7 @@
         "fflate": "^0.8.2",
       },
       "devDependencies": {
-        "@types/bun": "^1.4.4",
+        "@types/bun": "^1.5.0",
         "typescript": "^6.0.3",
         "vitest": "^5.1.2",
         "xmllint-wasm": "^5.3.0",
@@ -75,7 +75,7 @@
       "name": "@ra-atr/page-viewer",
       "version": "0.0.0",
       "dependencies": {
-        "@lucide/svelte": "~1.96.0",
+        "@lucide/svelte": "^1.98.0",
         "@ra-atr/document": "workspace:*",
         "@ui-kit/core": "github:AI-Riksarkivet/ui#a24a81c423e0d7f1d8bb0becd57e1c8d3943e1c3",
         "earcut": "^3.3.0",
@@ -102,7 +102,7 @@
         "@ra-atr/document": "workspace:*",
       },
       "devDependencies": {
-        "@types/bun": "^1.4.4",
+        "@types/bun": "^1.5.0",
         "ajv": "^8.21.0",
         "typescript": "^6.0.3",
         "vitest": "^5.1.2",
@@ -148,7 +148,7 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
-    "@lucide/svelte": ["@lucide/svelte@1.96.0", "", { "peerDependencies": { "svelte": "^5" } }, "sha512-09vECdzXYnTJjpWJ4UXd0o8ASHncTxHi8nF9RyIx/E0s8JK51PQIbr2+Unbu8PpnDDR7PJmDEb9CktdepF/ulA=="],
+    "@lucide/svelte": ["@lucide/svelte@1.98.0", "", { "peerDependencies": { "svelte": "^5" } }, "sha512-ZjhxGqgLSJBOMgNWXECksXJJ6fTBPzLYHWDrzClFYaopUTYe+yRX9EKssRsIsoqS9qzt/IEmjuz434xMiJJwmg=="],
 
     "@napi-rs/canvas": ["@napi-rs/canvas@1.2.1", "", { "optionalDependencies": { "@napi-rs/canvas-android-arm64": "1.2.1", "@napi-rs/canvas-darwin-arm64": "1.2.1", "@napi-rs/canvas-darwin-x64": "1.2.1", "@napi-rs/canvas-linux-arm-gnueabihf": "1.2.1", "@napi-rs/canvas-linux-arm64-gnu": "1.2.1", "@napi-rs/canvas-linux-arm64-musl": "1.2.1", "@napi-rs/canvas-linux-riscv64-gnu": "1.2.1", "@napi-rs/canvas-linux-x64-gnu": "1.2.1", "@napi-rs/canvas-linux-x64-musl": "1.2.1", "@napi-rs/canvas-win32-arm64-msvc": "1.2.1", "@napi-rs/canvas-win32-x64-msvc": "1.2.1" } }, "sha512-dTFJYKi4eE9Yr9FlLi7hN/Q+15VVmpnA1HrKkTzGQuWiVw5MWBL2reLXAaXUMENmzKxtlqYCtCp1NIeQqx+uEA=="],
 

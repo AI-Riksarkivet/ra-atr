@@ -2,7 +2,7 @@
 # (https://mise.jdx.dev), and the Makefile takes them from there. oxlint and the formatter come with the frontend's
 # packages. The desktop app needs Rust besides.
 [tools]
-bun = "1.4.4"
+bun = "1.5.0"
 dagger = "1.0.0"
 prek = "0.6.2"
 uv = "0.14.0"
