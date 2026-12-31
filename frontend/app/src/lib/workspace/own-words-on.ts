@@ -19,7 +19,12 @@ export function ownWordsOn(
 	const byLine = new Map<number, Replacement>();
 	for (const { from, to, isCaseKept } of words) {
 		const places = placesOf([{ page, text }], from).filter(
-			(place) => lines.has(place.line) && isMeant(place) && (!isCaseKept || hasCaseOf(place, from)),
+			(place) =>
+				// Where a word is to be cut is for a person to see.
+				!place.rest &&
+				lines.has(place.line) &&
+				isMeant(place) &&
+				(!isCaseKept || hasCaseOf(place, from)),
 		);
 		for (const one of replacementsFor(places, from, to)) {
 			const before = byLine.get(one.line)?.changes ?? [];

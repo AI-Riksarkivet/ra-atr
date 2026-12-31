@@ -35,7 +35,7 @@ import { library } from './library.svelte.ts';
 import { divided, joined } from './line-parts.ts';
 import { OfPages } from './of-pages.svelte.ts';
 import { plain } from './plain.ts';
-import { replacedIn, type Change } from './replaced.ts';
+import { placesIn, replacedIn, type Change } from './replaced.ts';
 import { cellsIn, foundRight, rowIn, rowOf, type Row } from './table-rows.ts';
 import { isSameAgain, textOn } from './versions.ts';
 
@@ -218,7 +218,7 @@ function replacing(
 		const was = Object.fromEntries(FIELDS.map((field) => [field, line[field]]));
 		before.set(id, was);
 		after.set(id, { ...was, ...now });
-		places += changes.length;
+		places += placesIn(changes);
 	}
 	const [first] = after.keys();
 	if (first === undefined) return null;
@@ -357,7 +357,7 @@ class Edits {
 	 */
 	replace(volumeId: string, all: readonly Replacement[]): void {
 		const began = performance.now();
-		const asked = all.reduce((sum, { changes }) => sum + changes.length, 0);
+		const asked = all.reduce((sum, { changes }) => sum + placesIn(changes), 0);
 		const { places, pages } = this.#onAll(
 			{ volumeId, what: 'words' },
 			Map.groupBy(all, ({ page }) => page),

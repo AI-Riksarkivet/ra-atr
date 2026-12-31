@@ -2,7 +2,7 @@
 	// The places of a word on one page, each with the word as it stands in the picture. That is cut out when the person
 	// comes near it.
 	import { onDestroy, untrack } from 'svelte';
-	import { wordsWithin, type Rect } from '@ra-atr/document';
+	import { wordsWithin, type Range, type Rect } from '@ra-atr/document';
 	import { foundOn } from '@ra-atr/page-viewer';
 	import { Button } from '@ui-kit/core/button';
 	import { Checkbox } from '@ui-kit/core/checkbox';
@@ -11,7 +11,7 @@
 	import { numberOf } from '#lib/scans/pages.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { wordPlaces } from '#lib/word-places/word-places.svelte.ts';
-	import { whyNot, writtenIn, type Place } from '#lib/workspace/replacing.ts';
+	import { halvesOf, whyNot, type Place } from '#lib/workspace/replacing.ts';
 	import { cutWords, inTurn, STRIP, type Crop } from './crops.ts';
 
 	let {
@@ -99,6 +99,14 @@
 	}
 </script>
 
+{#snippet half(text: string, [from, to]: Range, now: string | undefined)}
+	{text.slice(0, from)}<mark class={['text-foreground', now !== undefined && 'line-through']}
+		>{text.slice(from, to)}</mark
+	>{#if now !== undefined}<span class="sr-only">&nbsp;→&nbsp;</span><ins class="text-primary ml-1 font-medium no-underline"
+		>{now}</ins
+	>{/if}{text.slice(to)}
+{/snippet}
+
 <h2
 	class="border-border bg-background text-muted-foreground sticky top-0 z-1 border-b px-3 py-1.5 text-xs font-medium"
 >
@@ -107,8 +115,8 @@
 <ul class="grid grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] gap-2 p-3">
 	{#each places as place (place.key)}
 		{const why = $derived(whyNot(place, query, by))}
-		{const [from, to] = $derived(place.range)}
 		{const isOn = $derived(why === null && picked.has(place.key))}
+		{const now = $derived(isOn && by ? halvesOf(place, query, by) : null)}
 		{const isAt = $derived(place.key === shown?.key)}
 		{const crop = $derived(crops.get(place.key))}
 		<li
@@ -159,12 +167,16 @@
 						/>
 					{/if}
 					<span class="min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap"
-						>{place.text.slice(0, from)}<mark
-							class={['text-foreground', isOn && by && 'line-through']}>{place.written}</mark
-						>{#if isOn && by}<span class="sr-only">&nbsp;→&nbsp;</span><ins
-								class="text-primary ml-1 font-medium no-underline"
-								>{writtenIn(place, query, by)}</ins
-							>{/if}{place.text.slice(to)}</span
+						>{@render half(place.text, place.range, now?.[0])}{#if place.rest}<br />{@render half(
+								place
+									.rest
+									.source
+									.text,
+								place
+									.rest
+									.range,
+								now?.[1],
+							)}{/if}</span
 					>
 				</span>
 			</svelte:element>

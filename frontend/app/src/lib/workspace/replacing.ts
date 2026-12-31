@@ -6,10 +6,19 @@ import { classKey, typedFor, type PageText, type Range } from '@ra-atr/document'
 import { linesInOrder } from '#lib/library/content.ts';
 import type { Replacement } from '#lib/library/edits.svelte.ts';
 import type { ImageDocument, Line } from '#lib/types.ts';
+import { cutLike } from './cut-like.ts';
 import { isOfKind, passes, type TextFilter } from './text-filter.ts';
 
-/** `cut`: it goes over the end of a line; `cells`: it stands in two cells of a table. */
+/** `cut`: it goes over the end of a line, and nobody can tell where the other is to be cut; `cells`: it stands in two cells of a table. */
 export type LeftAlone = 'cut' | 'cells';
+
+/** The half of a place that stands in the next line. */
+export interface Rest {
+	readonly source: Line;
+	readonly range: Range;
+	/** It is one word, with a mark at the end of the first line; else the line ends between two words. */
+	readonly isOneWord: boolean;
+}
 
 export interface Place {
 	/** Another one once the line says something else: nobody has picked that. */
@@ -35,7 +44,12 @@ export interface Place {
 	/** A person has found the line right as it is. */
 	readonly isChecked: boolean;
 	readonly leftAlone: LeftAlone | null;
+	/** Where it goes over the end of a line: `range` is of its first half. */
+	readonly rest?: Rest;
 }
+
+/** What stands behind a word that goes on in the next line. */
+const MARK = /^[-=¬]\s*$/;
 
 /** Every place on these pages, in their order. */
 export function placesOf(
@@ -48,12 +62,20 @@ export function placesOf(
 		if (found.length === 0) continue;
 		const kinds = new Map(page.groups.map(({ id, blockClass }) => [id, classKey(blockClass)]));
 		const lines = new Map(linesInOrder(page).map((line, i) => [line.id, { line, number: i + 1 }]));
-		for (const { group, line: id, range, how, isWhole, isCut } of found) {
+		for (const { group, line: id, range, how, isWhole, isCut, on = [] } of found) {
 			const { line, number } = lines.get(id)!;
 			const { text, checked } = line;
-			const written = text.slice(...range);
+			const [second, more] = on.map((half) => ({ ...half, source: lines.get(half.line)!.line }));
+			const isOneWord = MARK.test(text.slice(range[1]));
+			// One that goes on in a third line has no one place to be cut at.
+			const goesOn = !!more || (!!second && MARK.test(second.source.text.slice(second.range[1])));
+			const rest: Rest | null =
+				second && !goesOn ? { source: second.source, range: second.range, isOneWord } : null;
+			const written =
+				text.slice(...range) +
+				(rest ? (isOneWord ? '' : ' ') + rest.source.text.slice(...rest.range) : '');
 			places.push({
-				key: JSON.stringify([page.id, id, ...range, text]),
+				key: JSON.stringify([page.id, id, ...range, text, ...(rest ? [rest.source.text] : [])]),
 				page,
 				group,
 				kind: kinds.get(group) ?? '',
@@ -65,8 +87,9 @@ export function placesOf(
 				written,
 				isWhole,
 				isTyped: how === undefined,
-				isChecked: !!checked,
-				leftAlone: isCut ? 'cut' : written.includes('\t') ? 'cells' : null,
+				isChecked: !!checked || !!rest?.source.checked,
+				leftAlone: isCut && !rest ? 'cut' : written.includes('\t') ? 'cells' : null,
+				...(rest && { rest }),
 			});
 		}
 	}
@@ -125,7 +148,21 @@ export function writtenIn({ written }: Pick<Place, 'written'>, query: string, by
 
 /** Why a place cannot be picked: it is left alone, or says that already. */
 export const whyNot = (place: Place, query: string, by: string): LeftAlone | 'same' | null =>
-	place.leftAlone ?? (by && writtenIn(place, query, by) === place.written ? 'same' : null);
+	place.leftAlone ??
+	(!by
+		? null
+		: writtenIn(place, query, by) === place.written
+			? 'same'
+			: halvesOf(place, query, by)
+				? null
+				: 'cut');
+
+/** What comes to stand in each of its lines, one or two; null where it cannot be told where to cut it. */
+export function halvesOf(place: Place, query: string, by: string): readonly string[] | null {
+	const now = writtenIn(place, query, by);
+	const { rest, range, text } = place;
+	return rest ? cutLike(text.slice(...range), place.written, now, rest.isOneWord) : [now];
+}
 
 /** How near a place comes to what was typed: the word itself, another spelling of it, or a part of a longer word. */
 export type Nearness = 'word' | 'spelling' | 'within';
@@ -162,14 +199,21 @@ export function replacementsFor(
 	query: string,
 	by: string,
 ): Replacement[] {
-	const lines = Map.groupBy(places, ({ page, line }) => `${page.id}\n${line}`);
+	const changes = places.flatMap((place) => {
+		const { page, line, text, range, rest } = place;
+		const [first, second] = halvesOf(place, query, by) ?? [];
+		if (first === undefined) return [];
+		const change = { page, line, text, change: { range, by: first } };
+		if (!rest || second === undefined) return change;
+		const { id, text: next } = rest.source;
+		return [
+			change,
+			{ page, line: id, text: next, change: { range: rest.range, by: second, isRest: true } },
+		];
+	});
+	const lines = Map.groupBy(changes, ({ page, line }) => `${page.id}\n${line}`);
 	return Array.from(lines.values(), (own) => {
 		const { page, line, text } = own[0]!;
-		return {
-			page,
-			line,
-			text,
-			changes: own.map((place) => ({ range: place.range, by: writtenIn(place, query, by) })),
-		};
+		return { page, line, text, changes: own.map(({ change }) => change) };
 	});
 }

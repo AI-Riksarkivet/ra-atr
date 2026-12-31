@@ -99,12 +99,15 @@ describe('the places of a word in a volume', () => {
 		]);
 	});
 
-	it('are left alone where they go over the end of a line or of a cell', () => {
-		write(['en gam¬', 'mal kvarn', 'Anna\tBerg']);
+	it('are left alone where they go over the end of a cell, or into a third line', () => {
+		write(['en gam¬', 'mal kvarn', 'Anna\tBerg', 'till¬', 'sam¬', 'mans']);
 		volume.pages[0]!.groups[0]!.blockClass = 'Table';
 		expect(find('anna berg').map(({ leftAlone }) => leftAlone)).toEqual(['cells']);
 		volume.pages[0]!.groups[0]!.blockClass = 'Text';
-		expect(find('gammal').map(({ leftAlone }) => leftAlone)).toEqual(['cut']);
+		expect(find('tillsammans').map(({ leftAlone }) => leftAlone)).toEqual(['cut']);
+		expect(find('gammal').map(({ leftAlone, written }) => [leftAlone, written])).toEqual([
+			[null, 'gammal'],
+		]);
 		expect(find('kvarn').map(({ leftAlone }) => leftAlone)).toEqual([null]);
 	});
 
@@ -175,8 +178,27 @@ describe('what comes to stand there', () => {
 		expect(whyNot(there!, 'zink | zing', 'zink')).toBe('same');
 		expect(whyNot(other!, 'zink | zing', 'zink')).toBeNull();
 		expect(whyNot(there!, 'zink | zing', '')).toBeNull();
-		expect(whyNot(find('gammal')[0]!, 'gammal', 'ny')).toBe('cut');
+		expect(whyNot(find('gammal')[0]!, 'gammal', 'gammal')).toBe('same');
+		expect(whyNot(find('gammal')[0]!, 'gammal', 'ny')).toBeNull();
+		// Of one letter there are no two halves.
+		expect(whyNot(find('gammal')[0]!, 'gammal', 'å')).toBe('cut');
 	});
+});
+
+it('one that goes over the end of a line is replaced in both, as one place, and comes back at once', () => {
+	write(['Mom-', 'mouth den 29', 'Anna', 'Berg']);
+	const before = texts();
+	const told: number[] = [];
+	edits.ontogether = ({ places }) => told.push(places);
+	edits.replace('R1', replacementsFor(find('mommouth'), 'mommouth', 'monmouth'));
+	expect(texts()[0]).toEqual(['Mon-', 'mouth den 29', 'Anna', 'Berg']);
+	expect(told).toEqual([1]);
+	edits.ontogether = null;
+	edits.replace('R1', replacementsFor(find('anna berg'), 'anna berg', 'Hanna Bergh'));
+	expect(texts()[0]).toEqual(['Mon-', 'mouth den 29', 'Hanna', 'Bergh']);
+	edits.undo(volume.pages[0]!);
+	edits.undo(volume.pages[0]!);
+	expect(texts()).toEqual(before);
 });
 
 it('only what was picked is replaced, also of two in a line, and comes back at once', () => {

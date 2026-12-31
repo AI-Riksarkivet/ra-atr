@@ -22,6 +22,10 @@ As of 31 December 2026.
 
 **Finished lately** (26 to 31 December):
 
+- A scan from an archive that broke off on its way is asked for again, also in the desktop app on Linux, where the browser
+  does not tell (RA-161).
+- A word that is cut over two lines is replaced in both when it is replaced in the whole volume (RA-187), and both are
+  shown before.
 - A transcription in plain text gets its places from what a model has read of the same page (RA-156): a press on a word that
   somebody typed shows where it stands on the scan.
 - Notes in the margin whose lines the model wrote in between those of the text are regions of their own (RA-231), before
@@ -291,7 +295,6 @@ None of these has been begun.
 |---|---|---|---|
 | RA-433 | Fewer pages that only look like what was searched for | The search through all volumes also takes words that share half of their letters with the one that was typed, so that a misread word is found. "metal" then finds "Mätharen", an old name, and a short question in another language finds pages that have nothing to do with it. Tried on 30 December 2026 with stricter limits: they missed misread names, or hid pages on which the very word stands. So a limit alone does not do it | It is measured how many misread words would be missed if more of the letters had to agree, and the limit is set by that |
 | RA-420 | The parts that show tags are shared with the workbench | Both have coloured words in a text, a row of labels and keys for them, built twice | They come from the `ui` repository, and look and work the same in both. How each app keeps its tags stays its own matter. **Decided on 29 December 2026**, and on 30 December that it can wait: until then the two may differ |
-| RA-187 | Replace a word that is cut over two lines, too | When a word is replaced in the whole volume, one that begins on one line and ends on the next is left alone, and has to be corrected by hand: nobody can tell where the new word is to be cut | The app proposes where to cut it, by where the old one was, and shows both lines before they are changed |
 
 ### Volumes and files
 
@@ -325,7 +328,6 @@ None of these has been begun.
 | RA-442 | Open the desktop app without a warning | Nobody's certificate is on the installers. macOS and Windows warn, and Windows 11 with Smart App Control does not let the app start | The release signs the installers for macOS and Windows where the keys are in the repository's settings. Riksarkivet has to order both certificates: only the organisation can |
 | RA-111 | Read with the graphics card in the desktop app | On the processor a page takes minutes, on a graphics card seconds. On Mac and Windows nobody has tried it with one, for GitHub's computers have none | On a Mac with macOS 26 and on Windows, Swemotron-HTR and Nemotron read a page with WebGPU in the installed app. It takes somebody with a Mac and somebody with Windows: `tools/desktop-trial` has tried the rest |
 | RA-160 | Read on a Mac with a server that takes its time | In Safari and in the desktop app, a request ends after 60 seconds without an answer: WebKit leaves the limit to macOS ([its source](https://github.com/WebKit/WebKit/blob/webkitgtk-2.50.6/Source/WebCore/platform/network/ResourceRequestBase.cpp#L45)). This is known from the source only, nobody has tried it on a Mac | A page is read there whose server says nothing for two minutes first. `fetch` cannot ask for more, `XMLHttpRequest` can |
-| RA-161 | Trust that a picture from the archive is whole, in the desktop app on Linux, too | When a connection breaks off between two pieces of a picture, WebKitGTK takes what has come for all of it | Such a scan is asked for again. A JPEG says itself where it ends |
 | RA-136 | Open a saved volume by a double click on its file | One has to open ra-atr first, and the file from there | With the desktop app installed, a `.ra-atr` file opens in it on each of the three systems |
 | RA-428 | The desktop app says why it does not start, and comes back by itself on Windows | Without a working WebView2 a double click does nothing, and nobody is told. If the page's process ends on Windows, as when a model needs too much memory, the window stays empty | A window of the system's says what is missing. On Windows the page is loaded again, as on Linux and macOS |
 | RA-429 | Open a large folder on a slow network drive without the window standing still | The size of each file is asked for one by one, on the thread that draws the window. The page may also still write to files that were opened to be read, if somebody got a script into it | A command of the app's own lists a folder with its sizes, and another one reads: 12,000 scans on a slow drive open while the window answers, and `fs:allow-open` is gone from the capabilities |

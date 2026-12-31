@@ -76,16 +76,28 @@ test('only the chosen places are replaced, and none chosen is said', async ({ pa
 	await expect(page.getByRole('article')).toHaveCount(1);
 });
 
-test('a word that is cut over two lines is left alone, and its page can be opened', async ({
+test('a word that is cut over two lines is replaced in both, and its page can be opened', async ({
 	page,
 }) => {
 	await open(page, 'Carling');
+	const cut = page.locator('[data-replace-place]').filter({ hasText: 'Gustaf Adolf Car' }).first();
+	// Of one letter there are no two halves.
+	await field(page).fill('C');
+	await expect(cut.getByRole('checkbox')).toHaveCount(0);
 	await expect(replaceWindow(page).locator('[data-replace-notes]')).toHaveText(
 		/\d places? go(es)? over the end of a line/,
 	);
-	const cut = page.locator('[data-replace-place=cut]').first();
-	await expect(cut).toContainText('Gustaf Adolf Car¬');
-	await expect(cut.getByRole('checkbox')).toHaveCount(0);
+	await field(page).fill('Karlsing');
+	await expect(cut.getByRole('checkbox')).toBeChecked();
+	await expect(cut.locator('ins')).toHaveCount(2);
+	await expect(cut.locator('ins').first()).toHaveText('Karl');
+	await replaceWindow(page)
+		.getByRole('button', { name: /^Replace \d selected$/ })
+		.click();
+	await expect(page.getByText(/^Replaced in \d places?/)).toBeVisible();
+	await field(page).fill('');
+	await page.keyboard.press('Escape');
+	await page.getByRole('button', { name: 'Undo', exact: true }).first().click();
 	await cut.getByRole('button', { name: 'Show on page' }).click();
 	await page.locator('[data-action=open-found]').click();
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Examples, Page 2');

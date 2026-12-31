@@ -22,7 +22,13 @@ import { isLeft, isRow, seenTo } from './table-rows.ts';
 export interface Change {
 	readonly range: Range;
 	readonly by: string;
+	/** It is the second half of a word that goes over the end of a line: the two are one place. */
+	readonly isRest?: boolean;
 }
+
+/** How many places these are. */
+export const placesIn = (changes: readonly Change[]): number =>
+	changes.filter(({ isRest }) => !isRest).length;
 
 /** With one of them: the words that it touches are others, and what is known of the rest goes along with that. */
 function withOne(

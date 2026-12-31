@@ -2870,12 +2870,12 @@ const translations = {
 	},
 	'replace.checked': { en: 'marked as right', sv: 'markerad som rätt' },
 	'replace.cut.one': {
-		en: '{n} place goes over the end of a line and is left as it is.',
-		sv: '{n} ställe går över ett radslut och lämnas som det är.',
+		en: '{n} place goes over the end of a line, and the new word cannot be divided so. It is left as it is.',
+		sv: '{n} ställe går över ett radslut, och det nya ordet kan inte delas så. Det lämnas som det är.',
 	},
 	'replace.cut.many': {
-		en: '{n} places go over the end of a line and are left as they are.',
-		sv: '{n} ställen går över ett radslut och lämnas som de är.',
+		en: '{n} places go over the end of a line, and the new word cannot be divided so. They are left as they are.',
+		sv: '{n} ställen går över ett radslut, och det nya ordet kan inte delas så. De lämnas som de är.',
 	},
 	'replace.cells.one': {
 		en: '{n} place stands in two cells of a table and is left as it is.',

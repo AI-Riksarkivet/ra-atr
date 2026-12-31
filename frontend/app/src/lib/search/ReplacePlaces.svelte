@@ -91,7 +91,7 @@
 	const forms = $derived(formsOf(open));
 	const leftAlone = $derived(
 		(['cut', 'cells'] as const)
-			.map((why) => ({ why, n: places.filter((place) => place.leftAlone === why).length }))
+			.map((why) => ({ why, n: places.filter((place) => whyNot(place, query, by) === why).length }))
 			.filter(({ n }) => n > 0),
 	);
 
@@ -111,13 +111,20 @@
 	const shown = $derived(places.find(({ key }) => key === replace.shown) ?? places[0]);
 	const beside = $derived.by((): FoundPage | null => {
 		if (!shown) return null;
-		const { page, source, group, line, range, text } = shown;
+		const { page, source, group, line, range, text, rest } = shown;
+		const next = rest && { source: rest.source, line: rest.source.id, range: rest.range };
 		return {
 			page,
 			volume,
 			part: page,
 			lines: () => [{ id: line, text, ranges: [range], places: [] }],
-			finds: () => [{ group, line, range, words: wordsWithin(source, range) }],
+			finds: () =>
+				[{ source, line, range }, ...(next ? [next] : [])].map(({ source, line, range }) => ({
+					group,
+					line,
+					range,
+					words: wordsWithin(source, range),
+				})),
 			words: query,
 		};
 	});

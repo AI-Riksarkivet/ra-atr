@@ -126,8 +126,11 @@ Some more things to know:
 - **Capitals follow the place.** If you search for `zing` in small letters, *Zing* becomes *Zink* and *ZING* becomes
   *ZINK*. If you type a capital in the search, the new word stands there just as you write it.
 - **Lines that you have marked as right** are shown, but without a tick. It is for you to say that they change.
-- **A word that is cut over two lines is left alone**, and so is one that stands in two cells of a table. It says so there.
-  Press **Show on page** and then **Open the page** to correct it by hand.
+- **A word that is cut over two lines is replaced in both.** The new word is cut where the old one was: `Mom-` and `mouth`
+  become `Mon-` and `mouth`. Both lines are shown before anything is changed, so that you can take the tick away.
+- **Some places are left alone**: a word that stands in two cells of a table, one that goes on over three lines, and one
+  that the new word cannot be divided for. It says so there. Press **Show on page** and then **Open the page** to correct
+  it by hand.
 - **A page that is being read is left out**, and it says which on the left. Replace the word there when it is done.
 - **[Tags](tags.md) stay on their words**, also when the new word is longer or shorter.
 - **The other words of the line stay in doubt** if the model was unsure of them. ++k++ still leads to them.
