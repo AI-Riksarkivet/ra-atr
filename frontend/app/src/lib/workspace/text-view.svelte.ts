@@ -37,13 +37,13 @@ import { t } from '#lib/i18n.svelte.ts';
 import { edits, type Changed } from '#lib/library/edits.svelte.ts';
 import { library } from '#lib/library/library.svelte.ts';
 import { cellsIn, rowIn, type Row } from '#lib/library/table-rows.ts';
-import { textOn } from '#lib/library/versions.ts';
+import { isHere, type AnyText } from '#lib/library/versions.ts';
 import { suggestions, type Suggested } from '#lib/tagger/suggestions.svelte.ts';
 import { textName } from '#lib/text-names.ts';
-import type { ImageDocument, Line, LineGroup, Rect, TextVersion } from '#lib/types.ts';
+import type { ImageDocument, Line, LineGroup, Rect } from '#lib/types.ts';
 import { InView } from '#lib/ui/in-view.svelte.ts';
 import { ComparedPage, type Pair } from './compared-page.svelte.ts';
-import { comparing } from './comparing.svelte.ts';
+import { comparing, contentOfText } from './comparing.svelte.ts';
 import { look } from './look.svelte.ts';
 import {
 	cellText,
@@ -420,7 +420,7 @@ export class TextView {
 		if (this.compared) {
 			const { finds, cuts } = this.compared;
 			const lit = [this.#extra, this.#pointedExtra];
-			const added = cuts.filter(({ pair }) => pair.extra);
+			const added = cuts.filter(({ pair }) => pair.extra && !pair.isSame);
 			return [
 				...foundOn(this.page, finds),
 				...added.map(({ pair, place }) => ({
@@ -459,24 +459,39 @@ export class TextView {
 	}
 
 	/**
-	 * Have the page beside that one of its texts, or by itself. False where the text cannot be had any more. What was
-	 * compared before stays until it is there.
+	 * Have that one of the page's texts beside what stands on it, or beside `own`, or none. False where one of them cannot be
+	 * had any more. What was compared before stays until they are there.
 	 */
-	async compareWith(version: TextVersion | null): Promise<boolean> {
-		const of = version && JSON.stringify([version.id, this.page.part]);
+	async compareWith(version: AnyText | null, own?: AnyText): Promise<boolean> {
+		const left = own && !isHere(own) ? own : undefined;
+		// What was read on the page is another text once that was read again.
+		const of =
+			version &&
+			JSON.stringify([
+				...[version, left].map((text) => text?.isAsRead && [text.id, text.made?.at]),
+				version.id,
+				left?.id,
+				this.page.part,
+			]);
 		if (of === this.#besideOf) return true;
 		this.#besideOf = of;
-		const text = version && (await library.versionText(this.page, version));
+		const [text, ownText] = await Promise.all(
+			[version, left].map((text) => text && contentOfText(this.page, text)),
+		);
 		// Another one was asked for meanwhile.
 		if (of !== this.#besideOf) return true;
 		this.#extra = null;
 		this.#beside =
-			version &&
-			text &&
-			new ComparedPage(this.page, version, textOn(text, this.page), (line) =>
-				[this.editing, this.#edited?.line, this.focus.chosenLine].includes(line),
-			);
-		return !version || text !== null;
+			version && text && ownText !== null
+				? new ComparedPage(
+						this.page,
+						version,
+						text,
+						(line) => [this.editing, this.#edited?.line, this.focus.chosenLine].includes(line),
+						ownText,
+					)
+				: null;
+		return !version || (text !== null && ownText !== null);
 	}
 
 	/** Choose a line of the comparison; of one that only the other text has, the place on the page that it says. */
@@ -502,6 +517,7 @@ export class TextView {
 
 	/** Whether the page can have what the other text has for a line: that is something else, or a line more. */
 	canTake({ line, other, isSame }: Pair): boolean {
+		if (!this.compared?.isOwn) return false;
 		const canAdd = this.page.lines.length > 0 && canChangeLines(this.page);
 		return !isSame && other.text !== '' && (line !== null || canAdd);
 	}
@@ -552,6 +568,16 @@ export class TextView {
 	clear(): void {
 		this.#extra = null;
 		this.focus.clear();
+	}
+
+	/** Choose the next line, or the one before, also where two texts are compared of which none is the page's own. */
+	stepRow(by: 1 | -1): PageTarget | Rect | null {
+		const { compared } = this;
+		if (!compared || compared.isOwn) return this.stepLine(by);
+		const pairs = compared.rows.flatMap((row) => (row.kind === 'pair' ? row.pair : []));
+		const at = pairs.findIndex(({ id }) => id === this.chosenPair);
+		const next = at < 0 ? pairs.at(by > 0 ? 0 : -1) : pairs[at + by];
+		return next ? this.choosePair(next) : null;
 	}
 
 	/** Choose the next line, or the one before; from a block its first line, or the one before that. */

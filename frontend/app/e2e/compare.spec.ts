@@ -38,3 +38,39 @@ test('two readings are compared, the better lines taken over, and the page is wh
 	await expect(lines(page).nth(1)).toContainText('Älskade Syster samt Svåger');
 	await expect(numbers(page)).toHaveCount(1);
 });
+
+test('what a person has corrected is held against what was read, and two former texts against each other', async ({
+	page,
+	server,
+}) => {
+	await openExample(page, 1);
+	await lines(page).nth(1).getByText('Ålstrade', { exact: true }).dblclick();
+	await page.keyboard.type('Älskade');
+	await page.keyboard.press('Enter');
+
+	// The page has no other text: it is what the model had read that stands beside it.
+	await page.locator('[data-action=compare]').click();
+	const apart = page.locator('[data-compared=apart]');
+	await expect(apart).toHaveCount(1);
+	await expect(apart).toContainText('Älskade');
+	await expect(apart).toContainText('Ålstrade');
+	await expect(page.getByRole('columnheader', { name: /As it was read/ })).toBeVisible();
+	await page.getByRole('button', { name: 'Stop comparing' }).click();
+
+	server.answer = '<x_0.09><y_0.09>Another reading<x_0.97><y_0.97><class_Text>';
+	await connect(page, server);
+	await page.getByRole('button', { name: 'Read again', exact: true }).click();
+	await expect(lines(page)).toHaveText([/Another reading/]);
+	await page.locator('[data-action=compare]').click();
+	await page.locator('[data-action=compare-with]').click();
+	await page.getByRole('menuitemradio', { name: /As it was read/ }).click();
+	await page.locator('[data-action=compare-left]').click();
+	await page.getByRole('menuitemradio', { name: /1 corrected|Swemotron/ }).click();
+	await expect(apart).toHaveCount(1);
+	await expect(apart).toContainText('Älskade');
+	// Neither of them is on the page: there is nothing to take over.
+	await expect(page.getByRole('button', { name: 'Use this line' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Use this text' })).toHaveCount(0);
+	await page.keyboard.press('d');
+	await expect(apart.locator('[aria-current=true]')).toHaveCount(1);
+});

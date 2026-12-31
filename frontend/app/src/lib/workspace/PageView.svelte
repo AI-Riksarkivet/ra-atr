@@ -164,10 +164,11 @@
 	// scan.
 	$effect(() => {
 		const other = comparing.otherOf(page);
+		const own = comparing.ownOf(page);
 		void page.part;
 		const beside = view;
 		void untrack(async () => {
-			if ((await beside.compareWith(other)) || !other) return;
+			if ((await beside.compareWith(other, own)) || !other) return;
 			comparing.end();
 			toast.error(t('version.gone', { name: textName(other) }));
 		});
@@ -281,8 +282,8 @@
 		zoomOut: () => stage?.zoomOut(),
 		fit: () => stage?.fit(),
 		actualSize: () => stage?.actualSize(),
-		lineBefore: () => follow(view.stepLine(-1)),
-		lineAfter: () => follow(view.stepLine(1)),
+		lineBefore: () => follow(view.stepRow(-1)),
+		lineAfter: () => follow(view.stepRow(1)),
 		earlier: () => follow(view.moveChosen(-1)),
 		later: () => follow(view.moveChosen(1)),
 		edit: () => view.edit(focus.chosenLine),
@@ -301,7 +302,7 @@
 			// Its text is not all there yet.
 			else if (view.isWritten) return;
 			// Where there is nothing to compare with, that is said beside the page.
-			else if (library.versionsOf(page).length > 0) comparing.fill(true);
+			else if (comparing.textsOf(page).length > 1) comparing.fill(true);
 			else comparing.start();
 		},
 		largeTable: () => !comparing.isFull && largeTable.open(view),

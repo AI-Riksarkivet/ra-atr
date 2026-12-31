@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { contentOf } from '#lib/library/content.ts';
 import { library } from '#lib/library/library.svelte.ts';
 import type { ImageDocument, Made, TextVersion } from '#lib/types.ts';
-import { comparing } from './comparing.svelte.ts';
+import { asReadOf, textHere } from '#lib/library/versions.ts';
+import { comparing, contentOfText } from './comparing.svelte.ts';
 
 let pages: ImageDocument[];
 
@@ -113,6 +114,91 @@ describe('the text that a page is compared with', () => {
 		add(pages[1], 'Tridis');
 		comparing.with(pages[0], old);
 		expect([other(), other(pages[1])]).toEqual(['Swemotron-HTR', 'Swemotron-HTR']);
+	});
+});
+
+describe('the text at the left', () => {
+	/** A line that a model has read, and a person has written since. */
+	const correct = (page: ImageDocument): void => {
+		page.lines = [
+			{ id: 1, bbox: { x: 0, y: 0, w: 9, h: 9 }, text: 'Kära', read: 'Kåra', edited: true },
+			{ id: 2, bbox: { x: 0, y: 9, w: 9, h: 9 }, text: 'Syster' },
+			{ id: 3, bbox: { x: 0, y: 18, w: 9, h: 9 }, text: 'Hälsa', edited: true },
+		].map((line) => ({
+			confidence: 1,
+			complete: true,
+			...line,
+			bbox: { ...line.bbox, confidence: 1 },
+		}));
+		page.lineCounter = 4;
+		page.groups[0].lineIds = [1, 2, 3];
+	};
+	const said = async (text: Parameters<typeof contentOfText>[1], page = pages[0]) =>
+		(await contentOfText(page, text))?.lines.map((line) => line.text);
+
+	it('is the one on the page, or any other, which the next page has at the left as well', () => {
+		const [first] = pages.map((page) => add(page, 'Tridis'));
+		const [nemotron] = pages.map((page) => add(page, 'Nemotron'));
+		comparing.with(pages[0], first);
+		expect(comparing.ownOf(pages[0]).id).toBe('');
+		comparing.with(pages[0], first, nemotron);
+		const both = (page: ImageDocument) =>
+			[comparing.ownOf(page), comparing.otherOf(page)!].map(({ models }) => models.join());
+		expect(pages.map(both)).toEqual([
+			['Nemotron', 'Tridis'],
+			['Nemotron', 'Tridis'],
+		]);
+	});
+
+	it('is never the same as the one at the right', () => {
+		const tridis = add(pages[0], 'Tridis');
+		const nemotron = add(pages[0], 'Nemotron');
+		add(pages[1], 'Nemotron');
+		comparing.with(pages[0], tridis, nemotron);
+		// The other page has only one of the two.
+		expect(comparing.otherOf(pages[1])!.models).toEqual(['Nemotron']);
+		expect(comparing.ownOf(pages[1]).id).toBe('');
+	});
+
+	it('can be held against what the models had read there', async () => {
+		const [page] = pages;
+		correct(page);
+		comparing.start();
+		// Without another text it is what stands beside a corrected one.
+		expect(comparing.otherOf(page)).toMatchObject({ isAsRead: true, seen: 0 });
+		expect(await said(comparing.otherOf(page)!)).toEqual(['Kåra', 'Syster']);
+		expect(await said(comparing.ownOf(page))).toEqual(['Kära', 'Syster', 'Hälsa']);
+		expect(comparing.otherOf(pages[1])).toBeNull();
+	});
+
+	it('can be a reading of before, as it was read', async () => {
+		const [page] = pages;
+		const own = contentOf(page);
+		correct(page);
+		const corrected = library.putVersion(page, contentOf(page))!;
+		Object.assign(page, own);
+		const nemotron = add(page, 'Nemotron');
+		expect(comparing.textsOf(page).map(({ id }) => id)).toEqual([
+			'',
+			nemotron.id,
+			corrected.id,
+			`read:${corrected.id}`,
+		]);
+		comparing.with(page, nemotron, asReadOf(corrected));
+		expect(comparing.ownOf(page)).toMatchObject({ id: `read:${corrected.id}`, isAsRead: true });
+		expect(await said(asReadOf(corrected))).toEqual(['Kåra', 'Syster']);
+		expect(await said(corrected)).toEqual(['Kära', 'Syster', 'Hälsa']);
+	});
+
+	it('is a row for each line again that a person has made one of', async () => {
+		const [page] = pages;
+		correct(page);
+		page.lines = page.lines.map((line) => (line.id === 1 ? { ...line, read: 'Kå\nra' } : line));
+		const read = (await contentOfText(page, asReadOf(textHere(page))))!;
+		expect(read.lines.map(({ text }) => text)).toEqual(['Kå', 'ra', 'Syster']);
+		expect(read.groups[0].lineIds).toEqual([1, 4, 2]);
+		// The page itself is as before.
+		expect([page.lineCounter, page.groups[0].lineIds]).toEqual([4, [1, 2, 3]]);
 	});
 });
 

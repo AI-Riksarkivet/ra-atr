@@ -37,6 +37,23 @@ lines a text has stands below its name.
 **Use this text**, or just **Use** where there is little room, puts the whole other text on the page and keeps the one
 that was there in its place.
 
+## What you have corrected, and other pairs
+
+Three questions come up often. Each needs another pair of texts:
+
+- **What have I changed?** Hold the text on the page against what the model had read. If the page has no other text,
+  **Compare** shows this by itself. Otherwise open the list of texts above the page's text, and press **Compare** beside the
+  first one. You can also choose the entry **As it was read** in the comparison.
+- **Which of two models read this page better?** Choose one of them at the left and the other at the right.
+- **What did the model get wrong?** Hold what it had read against an imported transcription.
+
+The names above the two columns are lists as soon as there is something to choose from. The next page then shows the same
+two, if it has them.
+
+You can only correct the text that is on the page. If another one stands at the left, the arrow, the bin and **Use this
+text** are gone, and nothing you press changes a text. A line that you had removed is not in **As it was read** either:
+ra-atr no longer knows it.
+
 If the window is narrow, the two texts stand one under the other. Pull the edge between the page and its text to give them
 more room, or give them the whole screen.
 

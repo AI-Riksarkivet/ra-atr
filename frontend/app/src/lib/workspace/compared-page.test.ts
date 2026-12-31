@@ -48,6 +48,10 @@ function compare(own: Partial<Content>, other: Partial<Content>): void {
 	const text = { ...contentOf(page), ...other };
 	compared = new ComparedPage(page, versionOf(text, 'v-1'), text, (line) => line === held);
 }
+/** Two others of its texts, which the person cannot change here. */
+function compareOthers(own: Content, other: Content): void {
+	compared = new ComparedPage(page, versionOf(other, 'v-1'), other, () => false, own);
+}
 const LETTER = ['Kära moder', 'jag mår väl', 'och hoppas', 'detsamma', 'af eder', 'Eder son'];
 const written = (text: string) => compared.of(page.lines.find((line) => line.text === text)!.id)!;
 
@@ -357,5 +361,25 @@ describe('the cut that is pointed at', () => {
 		expect(at(300, 60)).toBeUndefined();
 		expect(at(300, 60, 0.2)).toBe(same);
 		expect(at(700, 200)).toBeUndefined();
+	});
+});
+
+describe('two texts of which none is on the page', () => {
+	it('stand beside each other with places on the page, and nothing in them can be changed', () => {
+		const texts = [['Kära moder', 'jag mår väl'], ['Kära broder']];
+		const [own, other] = texts.map((lines) => ({ ...contentOf(page), ...content(lines) }));
+		compareOthers(own, other);
+		expect(compared.isOwn).toBe(false);
+		const pairs = compared.rows.flatMap((row) => (row.kind === 'pair' ? row.pair : []));
+		expect(pairs.map(({ own, other }) => [own?.text ?? null, other.text])).toEqual([
+			['Kära moder', 'Kära broder'],
+			['jag mår väl', ''],
+		]);
+		expect(pairs.map(({ line, number }) => [line, number])).toEqual([
+			[null, 1],
+			[null, 2],
+		]);
+		expect(new Set(pairs.map(({ id }) => id)).size).toBe(2);
+		expect(pairs.every(({ extra }) => extra)).toBe(true);
 	});
 });

@@ -13,12 +13,11 @@
 	import { blockName } from '#lib/block-names.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { library } from '#lib/library/library.svelte.ts';
-	import { aboutText } from '#lib/library/versions.ts';
+	import { isHere, type AnyText } from '#lib/library/versions.ts';
 	import { engineDialog } from '#lib/shell/engine-dialog.svelte.ts';
 	import { promptInFull, promptInWords, textDate, textName } from '#lib/text-names.ts';
 	import { askForText } from '#lib/transcriptions/ask.ts';
-	import type { Rect, TextVersion } from '#lib/types.ts';
+	import type { Rect } from '#lib/types.ts';
 	import { beginAtTop } from '#lib/ui/from-top.svelte.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
@@ -38,24 +37,30 @@
 	} = $props();
 
 	const page = $derived(view.page);
-	const versions = $derived(library.versionsOf(page));
-	const own = $derived(aboutText(page));
-	const all = $derived([own, ...versions]);
+	const all = $derived(comparing.textsOf(page));
+	const own = $derived(comparing.ownOf(page));
 	const other = $derived(comparing.otherOf(page));
+	/** What can stand at the left, and at the right: the page's own text only at the left, where it can be corrected. */
+	const lefts = $derived(all.filter(({ id }) => id !== other?.id));
+	const rights = $derived(all.filter((text) => !isHere(text) && text.id !== own.id));
 	const compared = $derived(view.compared);
 
-	const otherInWords = $derived.by(() => {
-		const corrected = compared?.corrected.other ?? 0;
-		const asked = other && promptInWords(other, all);
+	/** Under a text's name: what it is, or when it was made. */
+	const aboutOf = (text: AnyText): string => {
+		if (isHere(text)) return t('version.current');
+		return [text.isAsRead && t('version.read'), textDate(text)].filter(Boolean).join(' · ');
+	};
+	const inWords = (text: AnyText, corrected = 0): string => {
+		const asked = promptInWords(text, all);
 		return [
-			other && textName(other),
-			other && textDate(other),
+			textName(text),
+			aboutOf(text),
 			corrected > 0 && amountOf('compare.corrected', corrected),
 			asked && `${t('prompt')}: ${asked}`,
 		]
 			.filter(Boolean)
 			.join(', ');
-	});
+	};
 
 	let list = $state<HTMLElement>();
 	beginAtTop(
@@ -82,10 +87,9 @@
 	const said = $derived.by(() => {
 		const pair = view.editing === null ? compared?.pair(view.chosenPair) : undefined;
 		if (!pair || !other) return '';
-		const { line } = pair;
 		return [
-			line ? t('line.name', { n: view.places.get(line.id) ?? '' }) : '',
-			`${textName(own)}: ${line?.text || t('compare.missing')}`,
+			pair.number === null ? '' : t('line.name', { n: pair.number }),
+			`${textName(own)}: ${pair.own?.text || t('compare.missing')}`,
 			`${textName(other)}: ${pair.other.text || t('compare.missing')}`,
 		]
 			.filter(Boolean)
@@ -109,7 +113,8 @@
 </script>
 
 <!-- `corrected`: so many of its lines are a person's, and not of what its name says. -->
-{#snippet name(text: Omit<TextVersion, 'id'>, about: string, corrected = 0)}
+{#snippet name(text: AnyText, corrected = 0)}
+	{const about = $derived(aboutOf(text))}
 	{const asked = $derived(promptInWords(text, all))}
 	<span class="flex min-w-0 flex-col">
 		<span class="truncate text-sm font-semibold">{textName(text)}</span>
@@ -129,6 +134,45 @@
 			>
 		{/if}
 	</span>
+{/snippet}
+
+<!-- Which text stands there; where there is no other for that side, only its name. -->
+{#snippet choice(text: AnyText, texts: readonly AnyText[], side: 'left' | 'with', corrected = 0)}
+	{#if texts.length > 1}
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger>
+				{#snippet child({ props })}
+					<Button
+						{...props}
+						variant="outline"
+						class="-my-1 -ml-2 h-auto min-w-0 shrink justify-start gap-2 self-start px-2 py-1 text-left"
+						aria-label="{t(`compare.${side}`)}: {inWords(text, corrected)}"
+						data-action="compare-{side}"
+					>
+						{@render name(text, corrected)}
+						<ChevronDown class="text-muted-foreground" />
+					</Button>
+				{/snippet}
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content align="start">
+				<DropdownMenu.RadioGroup
+					value={text.id}
+					onValueChange={(id) => {
+						const next = texts.find((each) => each.id === id);
+						if (!next || !other) return;
+						if (side === 'left') comparing.with(page, other, next);
+						else comparing.with(page, next, own);
+					}}
+				>
+					{#each texts as each (each.id)}
+						<DropdownMenu.RadioItem value={each.id}>{@render name(each)}</DropdownMenu.RadioItem>
+					{/each}
+				</DropdownMenu.RadioGroup>
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
+	{:else}
+		{@render name(text, corrected)}
+	{/if}
 {/snippet}
 
 {#if !other}
@@ -174,64 +218,33 @@
 			>
 				<span role="columnheader" class="sr-only">{t('compare.line')}</span>
 				<div class="col-start-2 flex min-w-0 flex-col px-3 py-2" role="columnheader">
-					{@render name(own, t('version.current'), compared?.corrected.own)}
+					{@render choice(own, lefts, 'left', compared?.corrected.own)}
 				</div>
 				<div
 					class="bg-muted/60 col-span-2 col-start-2 row-start-2 flex min-w-0 items-center gap-2 py-2 pr-2 pl-3 @lg/text:col-span-1 @lg/text:col-start-4 @lg/text:row-start-1"
 					role="columnheader"
 				>
 					<div class="flex min-w-0 flex-1">
-						{#if versions.length > 1}
-							<DropdownMenu.Root>
-								<DropdownMenu.Trigger>
-									{#snippet child({ props })}
-										<Button
-											{...props}
-											variant="outline"
-											class="-my-1 -ml-2 h-auto min-w-0 shrink justify-start gap-2 px-2 py-1 text-left"
-											aria-label="{t('compare.with')}: {otherInWords}"
-											data-action="compare-with"
-										>
-											{@render name(other, textDate(other), compared?.corrected.other)}
-											<ChevronDown class="text-muted-foreground" />
-										</Button>
-									{/snippet}
-								</DropdownMenu.Trigger>
-								<DropdownMenu.Content align="start">
-									<DropdownMenu.RadioGroup
-										value={other.id}
-										onValueChange={(id) => {
-											const next = versions.find((version) => version.id === id);
-											if (next) comparing.with(page, next);
-										}}
-									>
-										{#each versions as version (version.id)}
-											<DropdownMenu.RadioItem value={version.id}
-												>{@render name(version, textDate(version))}</DropdownMenu.RadioItem
-											>
-										{/each}
-									</DropdownMenu.RadioGroup>
-								</DropdownMenu.Content>
-							</DropdownMenu.Root>
-						{:else}
-							{@render name(other, textDate(other), compared?.corrected.other)}
-						{/if}
+						{@render choice(other, rights, 'with', compared?.corrected.other)}
 					</div>
-					<Button
-						variant="secondary"
-						size="sm"
-						class="shrink-0"
-						aria-label={t('compare.use')}
-						disabled={!canUseText(page)}
-						data-action="use"
-						onclick={() => useText(page, other)}
-						><!-- In two narrow columns the name of the text needs the room. --><span
-							class="@max-[41rem]/text:@lg/text:hidden"
-							>{t('compare.use')}</span
-						><span class="hidden @max-[41rem]/text:@lg/text:inline">{t(
-							'version.use',
-						)}</span></Button
-					>
+					<!-- It takes the place of what is on the page, which stands at the left then. -->
+					{#if isHere(own) && !other.isAsRead}
+						<Button
+							variant="secondary"
+							size="sm"
+							class="shrink-0"
+							aria-label={t('compare.use')}
+							disabled={!canUseText(page)}
+							data-action="use"
+							onclick={() => useText(page, other)}
+							><!-- In two narrow columns the name of the text needs the room. --><span
+								class="@max-[41rem]/text:@lg/text:hidden"
+								>{t('compare.use')}</span
+							><span class="hidden @max-[41rem]/text:@lg/text:inline">{t(
+								'version.use',
+							)}</span></Button
+						>
+					{/if}
 				</div>
 			</div>
 			{#if compared}

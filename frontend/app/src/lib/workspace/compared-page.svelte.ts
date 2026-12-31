@@ -1,4 +1,4 @@
-/** The text of a page beside another one of its texts, line by line. */
+/** Two texts of a page beside each other, line by line: the one that stands on it, or any other, and one more. */
 import { untrack } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 import {
@@ -15,17 +15,21 @@ import {
 } from '@ra-atr/document';
 import { linesInOrder, type Content } from '#lib/library/content.ts';
 import type { Changed } from '#lib/library/edits.svelte.ts';
-import type { ImageDocument, Line, LineGroup, TextVersion } from '#lib/types.ts';
+import type { AnyText } from '#lib/library/versions.ts';
+import type { ImageDocument, Line, LineGroup } from '#lib/types.ts';
 import { comparing } from './comparing.svelte.ts';
 
 /** A line, as each of the two texts has it. */
 export interface Pair extends Omit<ComparedLine, 'line'> {
 	id: string;
-	/** The page's; null where only the other text has it. */
+	/** What the left text has for it, and at which place of its lines, from 1; null where only the other one has it. */
+	own: Line | null;
+	number: number | null;
+	/** The page's own line, with which a person can do something; null where the left text is not what stands there. */
 	line: Line | null;
-	/** The block of the page that it is in; of a line that the page does not have, that of the line before it. */
+	/** The block of the left text that it is in; of a line that this does not have, that of the line before it. */
 	group: LineGroup | null;
-	/** The line that only the other text has, and where that has it on the page: null where it does not say. */
+	/** A line that is not one of the page's, and where it stands there: null where its text does not say. */
 	extra: { line: Line; place: Rect | null } | null;
 	/** The first line that a person has written among those which the other text has for it. */
 	written: Line | undefined;
@@ -73,8 +77,11 @@ function nextTo({ x, y, w, h }: Rect, by: 1 | -1, height = Infinity): Rect {
 }
 
 export class ComparedPage {
-	readonly version: TextVersion;
+	readonly version: AnyText;
+	/** The left text is what stands on the page: a person can correct it here. */
+	readonly isOwn: boolean;
 	readonly #page: ImageDocument;
+	readonly #own: Content;
 	readonly #other: Content;
 	readonly #others: readonly Line[];
 	/** Whether the person has the line before them: it stays there. */
@@ -86,14 +93,20 @@ export class ComparedPage {
 	/** Lines that the two have alike, and that the person wants to see. */
 	readonly #unfolded = new SvelteSet<string>();
 
-	/** `text`: what stands in the other one, as it is on the page (`textOn`). */
+	/**
+	 * `text`: what stands in the other one, as it is on the page (`textOn`). `own`: the left text, where that is not what
+	 * stands on the page.
+	 */
 	constructor(
 		page: ImageDocument,
-		version: TextVersion,
+		version: AnyText,
 		text: Content,
 		isHeld: (line: number) => boolean,
+		own?: Content,
 	) {
 		this.#page = page;
+		this.#own = own ?? page;
+		this.isOwn = !own;
 		this.version = version;
 		this.#other = text;
 		this.#others = linesInOrder(text);
@@ -104,7 +117,7 @@ export class ComparedPage {
 		this.#firstNew = untrack(() => page.lineCounter);
 	}
 
-	readonly #lines: Line[] = $derived.by(() => linesInOrder(this.#page));
+	readonly #lines: Line[] = $derived.by(() => linesInOrder(this.#own));
 	readonly #comparison: Comparison = $derived.by(() =>
 		compareTexts(
 			this.#lines.map(({ text }) => text),
@@ -114,24 +127,36 @@ export class ComparedPage {
 
 	readonly #pairs: Pair[] = $derived.by(() => {
 		const groups = new Map(
-			this.#page.groups.flatMap((group) => group.lineIds.map((line) => [line, group])),
+			this.#own.groups.flatMap((group) => group.lineIds.map((line) => [line, group])),
 		);
 		let group: LineGroup | null = null;
 		return this.#comparison.lines.map((of): Pair => {
 			const written = of.other.lines.map((at) => this.#others[at]).find(({ edited }) => edited);
 			if (of.line === null) {
 				const [at] = of.other.lines;
-				return { ...of, id: `other-${at}`, line: null, group, extra: this.#extra(at), written };
+				const extra = this.#extra(this.#others[at], this.#other);
+				return {
+					...of,
+					id: `other-${at}`,
+					own: null,
+					number: null,
+					line: null,
+					group,
+					extra,
+					written,
+				};
 			}
-			const line = this.#lines[of.line];
-			group = groups.get(line.id) ?? null;
-			return { ...of, id: idOf(line.id), line, group, extra: null, written };
+			const own = this.#lines[of.line];
+			group = groups.get(own.id) ?? null;
+			const shared = { ...of, own, number: of.line + 1, group, written };
+			return this.isOwn
+				? { ...shared, id: idOf(own.id), line: own, extra: null }
+				: { ...shared, id: `own-${own.id}`, line: null, extra: this.#extra(own, this.#own) };
 		});
 	});
 
-	#extra(at: number): Pair['extra'] {
-		const line = this.#others[at];
-		const group = this.#other.groups.find(({ lineIds }) => lineIds.includes(line.id));
+	#extra(line: Line, of: Content): Pair['extra'] {
+		const group = of.groups.find(({ lineIds }) => lineIds.includes(line.id));
 		return { line, place: group ? placeOfLine(line, group) : null };
 	}
 
@@ -156,7 +181,7 @@ export class ComparedPage {
 	readonly isMoved: boolean = $derived(this.#pairs.some(({ isMoved }) => isMoved));
 
 	readonly rows: ComparedRow[] = $derived.by(() => {
-		const { groups } = this.#page;
+		const { groups } = this.#own;
 		const rows: ComparedRow[] = [];
 		let block: LineGroup | null = null;
 		const put = (pair: Pair): void => {
@@ -291,14 +316,14 @@ export class ComparedPage {
 	/** Every line that has a place on the page. A page reader's have one where their words do. */
 	readonly cuts: Cut[] = $derived.by(() =>
 		this.#pairs.flatMap((pair): Cut | [] => {
-			const { line, group, apart, extra } = pair;
+			const { own, line, group, apart, extra } = pair;
 			const place = line && group ? placeOfLine(line, group) : extra?.place;
 			if (!place) return [];
-			const words = line?.placed ? apart.flatMap(({ range }) => wordsWithin(line, range)) : [];
+			const words = own?.placed ? apart.flatMap(({ range }) => wordsWithin(own, range)) : [];
 			return {
 				pair,
 				place,
-				words: words.map((at) => line!.words![at].bbox).filter(({ w }) => w > 0),
+				words: words.map((at) => own!.words![at].bbox).filter(({ w }) => w > 0),
 			};
 		}),
 	);

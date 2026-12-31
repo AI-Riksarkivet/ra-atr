@@ -3,9 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setLocale } from '#lib/i18n.svelte.ts';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
 import { FROM_FILES, originOf } from '#lib/library/versions.ts';
+import type { ImageDocument } from '#lib/types.ts';
 import { add, say } from './fixtures.ts';
 import {
-	besideOwn,
+	besideEachOther,
 	CHECKED,
 	isTruth,
 	nameOf,
@@ -217,16 +218,45 @@ it('each source has a name that says what it is', () => {
 	expect(namesOf(CHECKED)).toEqual({ name: 'Pages you have checked', asked: null });
 });
 
-it('beside the page’s text stands the right one, or where the page has that, what was read', () => {
-	const [first, second, third] = volume.pages;
-	say(first, { model: HTR, lines: ['a'] });
-	const right = add(first, { file: '1.xml', lines: ['b'] });
-	say(second, { file: '2.xml', lines: ['b'] });
-	const read = add(second, { model: HTR, lines: ['a'] });
-	say(third, { model: HTR, lines: [{ text: 'a', checked: true }] });
-	const [one, two, three] = textsIn(volume);
-	expect(besideOwn(one, FROM_FILES, HTR)?.id).toBe(right.id);
-	expect(besideOwn(two, FROM_FILES, HTR)?.id).toBe(read.id);
-	// What was read is in the lines of the same text.
-	expect(besideOwn(three, CHECKED, HTR)).toBeNull();
+describe('the two texts that a figure is of', () => {
+	const beside = (page: ImageDocument, against: Source, reading = HTR) => {
+		const texts = textsIn(volume).find((its) => its.page === page)!;
+		const both = besideEachOther(texts, against, reading);
+		return both && [both.own, both.other].map(({ id }) => id);
+	};
+	const [HERE, READ] = ['', 'read:'];
+
+	it('are what is on the page, at the left, and the right one or what was read', () => {
+		const [first, second] = volume.pages;
+		say(first, { model: HTR, lines: ['a'] });
+		const right = add(first, { file: '1.xml', lines: ['b'] });
+		say(second, { file: '2.xml', lines: ['b'] });
+		const read = add(second, { model: HTR, lines: ['a'] });
+		expect(beside(first, FROM_FILES)).toEqual([HERE, right.id]);
+		expect(beside(second, FROM_FILES)).toEqual([HERE, read.id]);
+	});
+
+	it('are of a page that a person has corrected the same text twice: as it is, and as it was read', () => {
+		const [page] = volume.pages;
+		say(page, { model: HTR, lines: [{ text: 'b', read: 'a', edited: true }] });
+		expect(beside(page, CHECKED)).toEqual([HERE, READ]);
+		// The figure is of what was read, and so are the texts.
+		const right = add(page, { file: '1.xml', lines: ['c'] });
+		expect(beside(page, FROM_FILES)).toEqual([READ, right.id]);
+	});
+
+	it('may both be others than the one on the page', () => {
+		const [page] = volume.pages;
+		say(page, { model: 'Tridis', lines: ['x'] });
+		const read = add(page, { model: HTR, lines: ['a'] });
+		const right = add(page, { file: '1.xml', lines: ['b'] });
+		expect(beside(page, FROM_FILES)).toEqual([read.id, right.id]);
+	});
+
+	it('are none where nothing is corrected, or the page has none from there', () => {
+		const [page] = volume.pages;
+		say(page, { model: HTR, lines: [{ text: 'a', checked: true }] });
+		expect(beside(page, CHECKED)).toBeNull();
+		expect(beside(page, FROM_FILES)).toBeNull();
+	});
 });

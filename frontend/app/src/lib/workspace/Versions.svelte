@@ -9,7 +9,7 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
 	import { library } from '#lib/library/library.svelte.ts';
-	import { aboutText } from '#lib/library/versions.ts';
+	import { asReadOf, isCorrected, textHere } from '#lib/library/versions.ts';
 	import { engineDialog } from '#lib/shell/engine-dialog.svelte.ts';
 	import { promptInFull, promptInWords, textDate, textName } from '#lib/text-names.ts';
 	import { askForText } from '#lib/transcriptions/ask.ts';
@@ -23,7 +23,7 @@
 
 	const versions = $derived(library.versionsOf(page));
 	/** What stands on the page now; null where nothing does. */
-	const current = $derived(page.groups.length > 0 ? aboutText(page) : null);
+	const current = $derived(page.groups.length > 0 ? textHere(page) : null);
 	const all = $derived(current ? [current, ...versions] : versions);
 	const label = $derived(current ? textName(current) : t('versions'));
 	const isHeld = $derived(!canUseText(page));
@@ -102,6 +102,15 @@
 				<li class="flex items-center gap-3 py-2.5 pr-3 pl-4 has-[details[open]]:items-start">
 					{@render name(current)}
 					<span class="text-muted-foreground shrink-0 text-xs">{t('version.current')}</span>
+					{#if isCorrected(page)}
+						<Button
+							variant="secondary"
+							size="xs"
+							{...tip(t('version.compare.read'))}
+							data-version-action="compare-read"
+							onclick={() => compare(asReadOf(current))}>{t('version.compare')}</Button
+						>
+					{/if}
 				</li>
 			{/if}
 			{#each versions as version (version.id)}

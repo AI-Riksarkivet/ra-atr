@@ -7,7 +7,19 @@ import { amountOf } from '#lib/amounts.ts';
 import { isBare } from '#lib/engine/page-status.ts';
 import { t } from '#lib/i18n.svelte.ts';
 import { library, type Volume } from '#lib/library/library.svelte.ts';
-import { aboutText, FROM_FILES, originOf, readersOf, type Origin } from '#lib/library/versions.ts';
+import {
+	aboutText,
+	asReadOf,
+	FROM_FILES,
+	isCorrected,
+	isHere,
+	isWorkedOnSince,
+	originOf,
+	readersOf,
+	textHere,
+	type AnyText,
+	type Origin,
+} from '#lib/library/versions.ts';
 import { promptInWords, textName, type AskedFor } from '#lib/text-names.ts';
 import type { ImageDocument, TextVersion } from '#lib/types.ts';
 
@@ -116,11 +128,20 @@ export function yardsticksIn(pages: readonly PageTexts[]): { source: Source; pag
 }
 
 /**
- * Which text shows, beside the page's own, how the two are apart: the one that is measured against, or where the page
- * itself has that, what was read; null where this is the same text, as on a page that was corrected.
+ * The two texts that a figure is of: what was read, and what it is measured against. The one that is on the page stands at
+ * the left, where it can be corrected; else what was read does. Null where the page has none from there.
  */
-export const besideOwn = (
-	{ texts }: PageTexts,
+export function besideEachOther(
+	{ page, texts }: PageTexts,
 	against: Source,
 	reading: Source,
-): TextVersion | null => texts.get(against) ?? texts.get(reading) ?? null;
+): { own: AnyText; other: AnyText } | null {
+	const [read, right] = [reading, against].map((source) => texts.get(source));
+	if (read === undefined || right === undefined) return null;
+	const here = textHere(page);
+	const isChanged = read ? isWorkedOnSince(read) : isCorrected(page);
+	const [what, truth] = [read ?? here, right ?? here];
+	const measured = isChanged ? asReadOf(what) : what;
+	if (isHere(truth)) return measured.id === truth.id ? null : { own: truth, other: measured };
+	return { own: measured, other: truth };
+}

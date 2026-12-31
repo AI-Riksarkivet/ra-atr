@@ -2,10 +2,10 @@
  * The other texts of a page (`TextVersion`), by the text that stands in each: which of a scan's are a page's, and how one
  * stands on it, since the scan may have been made into other pages after it was read.
  */
-import { isSamePart, isWorkedOn, partSize, wholeOf, type Part } from '@ra-atr/document';
+import { asRead, isSamePart, isWorkedOn, partSize, wholeOf, type Part } from '@ra-atr/document';
 import { titleOf, type OwnPrompt } from '@ra-atr/reading';
 import { moveText } from '#lib/scans/move-text.ts';
-import type { ImageDocument, TextVersion } from '#lib/types.ts';
+import type { ImageDocument, Line, TextVersion } from '#lib/types.ts';
 import { linesInOrder, type Content } from './content.ts';
 import { plain } from './plain.ts';
 
@@ -73,6 +73,66 @@ export function readersOf(origin: Origin): { models: string[]; prompts: OwnPromp
 	return {
 		models: models.split('\n').filter(Boolean),
 		prompts: prompts.map((prompt) => JSON.parse(prompt) as OwnPrompt),
+	};
+}
+
+/** Any text of a page: the one that stands on it as well, and each as the models had read it. */
+export interface AnyText extends TextVersion {
+	/** Without what a person has changed in it since. */
+	isAsRead?: true;
+}
+const HERE = '';
+const READ = 'read:';
+
+/** The one that stands on the page. */
+export const textHere = (page: ImageDocument): AnyText => ({ id: HERE, ...aboutText(page) });
+export const isHere = ({ id }: AnyText): boolean => id === HERE;
+export const asReadOf = (text: AnyText): AnyText =>
+	text.isAsRead ? text : { ...text, id: READ + text.id, seen: 0, isAsRead: true };
+/** The text whose reading this is, by its id; its own where it is none. */
+export const idOfWhole = ({ id, isAsRead }: AnyText): string =>
+	isAsRead ? id.slice(READ.length) : id;
+
+/** A person has changed what a model had read there: the two are not the same. */
+export const isCorrected = (text: Content): boolean =>
+	modelsIn(text).length > 0 && text.lines.some(({ edited }) => edited);
+
+/** So much is known of it without its lines: a person has seen to some of them, and may have changed these. */
+export const isWorkedOnSince = ({ models, seen }: TextVersion): boolean =>
+	models.length > 0 && seen > 0;
+
+/**
+ * The text as the models had read it. A line that a person has added is not in it; one that they have taken away since is
+ * gone, and nobody knows of it any more.
+ */
+export function readIn(text: Content): Content {
+	let next = text.lineCounter;
+	const rows = new Map(
+		text.lines.map((line): [number, Line[]] => {
+			if (!line.edited) return [line.id, [line]];
+			// Of a row that they made of two each is a line again.
+			const parts = asRead(line).split('\n').filter(Boolean);
+			const { bbox, confidence, complete } = line;
+			return [
+				line.id,
+				parts.map((text, i) => ({
+					id: i === 0 ? line.id : next++,
+					bbox,
+					confidence,
+					complete,
+					text,
+				})),
+			];
+		}),
+	);
+	return {
+		...text,
+		groups: text.groups.map((group) => ({
+			...group,
+			lineIds: group.lineIds.flatMap((id) => rows.get(id)?.map(({ id }) => id) ?? []),
+		})),
+		lines: [...rows.values()].flat(),
+		lineCounter: next,
 	};
 }
 

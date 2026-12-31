@@ -31,7 +31,7 @@
 		onfollow: (target: PageTarget | null) => void;
 	} = $props();
 
-	const { line, group, apart, other, extra, isSame, written } = $derived(pair);
+	const { own, number, line, group, apart, other, extra, isSame, written } = $derived(pair);
 	const isChosen = $derived(view.chosenPair === pair.id);
 	const { isFull } = $derived(comparing);
 	/** With the window to themselves there is room to show for each line that differs what is written there. */
@@ -104,7 +104,7 @@
 	<div class={columns} role="row" aria-current={isChosen || undefined}>
 		<span
 			class="text-muted-foreground col-start-1 row-start-1 py-2 pr-2 text-right font-mono text-[0.625rem] leading-[inherit] tabular-nums"
-			role={line ? 'rowheader' : 'cell'}>{line ? view.places.get(line.id) : ''}</span
+			role={own ? 'rowheader' : 'cell'}>{number ?? ''}</span
 		>
 		<div
 			class={cn(
@@ -115,11 +115,11 @@
 		>
 			{#if isEdited && line && group}
 				<LineEditor {view} group={group.id} {line} {cells} isPictured={false} {onfollow} />
-			{:else if line && line.text !== ''}
+			{:else if own && own.text !== ''}
 				<ComparedText
-					{line}
+					line={own}
 					{apart}
-					written={line.edited ? line : undefined}
+					written={own.edited ? own : undefined}
 					chosenWord={isChosen ? view.focus.chosenWord?.word : undefined}
 				/>
 			{:else}
@@ -134,7 +134,7 @@
 				<!-- What the person does with it is told by the field's own buttons. -->
 			{:else if view.canTake(pair)}
 				{@render way(t('compare.take'), ArrowLeft, 'take', () => view.takeOther(pair))}
-			{:else if isOnlyHere && canChangeLines(view.page)}
+			{:else if isOnlyHere && line && canChangeLines(view.page)}
 				{@render way(t('line.remove'), Trash2, 'drop', drop)}
 			{:else if isSettled}
 				<Check class="text-success mt-1 size-4" aria-hidden="true" />

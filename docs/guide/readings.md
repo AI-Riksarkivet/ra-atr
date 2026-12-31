@@ -20,8 +20,9 @@ choose a model by
 truth. This is the character error rate, CER. **Wrong words** is the same for words, the WER. One wrong character makes
 the whole word wrong.
 
-- Press a page to see its two texts side by side. The page with the most wrong characters stands first, and the head of
-  each column sorts the pages by that column.
+- Press a figure to see what that model had read on that page beside the ground truth, with every difference marked. If you
+  press the page's name, you see the model that the list is sorted by.
+- The page with the most wrong characters stands first, and the head of each column sorts the pages by that column.
 - If the models have read different pages, a second block shows the pages that all of them have read. Compare the models
   there.
 - If a model has read a page twice, or with different prompts, each reading has a column of its own.

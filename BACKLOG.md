@@ -22,6 +22,8 @@ As of 31 December 2026.
 
 **Finished lately** (26 to 31 December):
 
+- Any two texts of a page are compared (RA-158): what a person has corrected beside what the model had read, or two readings
+  of before. In **Compare readings**, each figure opens that reading beside the ground truth.
 - Many regions are put in order at once (RA-184): they are pressed on the page one after the other, or sorted by where they
   stand.
 - A person can write a page's text without a model (RA-183): a frame that is drawn on the page is read, or is left empty to
@@ -272,7 +274,6 @@ None of these has been begun.
 | RA-420 | The parts that show tags are shared with the workbench | Both have coloured words in a text, a row of labels and keys for them, built twice | They come from the `ui` repository, and look and work the same in both. How each app keeps its tags stays its own matter. **Decided on 29 December 2026**, and on 30 December that it can wait: until then the two may differ |
 | RA-144 | Have replacements of one's own made in every new text | What a model always gets wrong has to be corrected anew in every volume | A list of them is applied to every new text, says how often it did, and can be taken back |
 | RA-187 | Replace a word that is cut over two lines, too | When a word is replaced in the whole volume, one that begins on one line and ends on the next is left alone, and has to be corrected by hand: nobody can tell where the new word is to be cut | The app proposes where to cut it, by where the old one was, and shows both lines before they are changed |
-| RA-158 | Compare any two texts of a page | One of the two is always the text that the page has now. So the corrected text cannot be held against what the model had read, nor one earlier reading against another | The text as the model had read it can be chosen as well. In **Compare readings**, the figure of each reading opens that reading beside the ground truth |
 | RA-166 | Work in an enlarged table as in a spreadsheet | Cells are copied, pasted and emptied one at a time, which is slow in a large table | Several cells are chosen at once, copied, pasted and emptied, also to and from a spreadsheet. Empty columns go in one step, and a word is found without leaving the table |
 
 ### Volumes and files

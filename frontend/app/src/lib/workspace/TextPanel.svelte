@@ -563,8 +563,10 @@
 				class="min-w-0 flex-1"
 				role="presentation"
 				onkeydown={(e) => {
+					// Its button to clear it is pressed with Enter itself.
+					if (e.isComposing || !(e.target instanceof HTMLInputElement)) return;
 					const key = keyIn(SEARCH_KEYS, e);
-					if (!key || e.isComposing) return;
+					if (!key) return;
 					e.preventDefault();
 					onfollow(view.step(key === 'before' ? -1 : 1));
 				}}

@@ -41,7 +41,7 @@
 		type MeasuredPage,
 	} from './measure.ts';
 	import {
-		besideOwn,
+		besideEachOther,
 		CHECKED,
 		countOf,
 		isTruth,
@@ -130,14 +130,15 @@
 	/** Where the person was in the list, when they come back to it from a page. */
 	const putBack = (list: HTMLElement): void => void (list.scrollTop = choice.at);
 
-	function open(e: MouseEvent, page: MeasuredPage['page']): void {
+	/** Open the page, with that reading of it beside what it is measured against. */
+	function open(e: MouseEvent, { page, by }: MeasuredPage, reading: Source): void {
 		// Into a tab of its own, as any link.
 		if (e.metaKey || e.ctrlKey || e.shiftKey) return;
 		e.preventDefault();
-		const reading = sortedBy === 'page' ? readings[0] : sortedBy;
 		const texts = pages.find((its) => its.page === page)!;
-		const version = besideOwn(texts, against.source, reading);
-		if (version) comparing.with(page, version);
+		const its = [reading, ...readings].find((source) => by.has(source))!;
+		const both = besideEachOther(texts, against.source, its);
+		if (both) comparing.with(page, both.other, both.own);
 		else comparing.end();
 		onclose();
 		void goto(resolve(pagePath(page)));
@@ -305,7 +306,8 @@
 				<p class="text-muted-foreground px-3 pt-3 pb-1 text-xs">
 					{t(isKnown ? 'accuracy.pages' : 'accuracy.pages.apart')}
 				</p>
-				{#each rows as { page, by } (page.id)}
+				{#each rows as row (row.page.id)}
+					{const { page, by } = $derived(row)}
 					{const name = $derived(scanName(page, volume))}
 					<div
 						class="border-border hover:bg-accent/50 has-focus-visible:ring-ring relative grid items-center border-t [content-visibility:auto] has-focus-visible:ring-2 has-focus-visible:ring-inset"
@@ -321,7 +323,7 @@
 							<a
 								href={resolve(pagePath(page))}
 								class="flex min-w-0 flex-col outline-none after:absolute after:inset-0"
-								onclick={(e) => open(e, page)}
+								onclick={(e) => open(e, row, sortedBy)}
 							>
 								<span class="text-sm font-medium tabular-nums">{numberOf(page)}</span>
 								{#if name}<span class="text-muted-foreground truncate text-xs">{name}</span>{/if}
@@ -334,15 +336,29 @@
 								{#if share === undefined}
 									<span class="text-muted-foreground">–</span>
 								{:else}
-									<span class="w-13 shrink-0 whitespace-nowrap tabular-nums"
-										>{percentOf(share)}</span
+									<!-- Over the row's own link, which shows what the list is sorted by. -->
+									<a
+										href={resolve(pagePath(page))}
+										class="group/share focus-visible:ring-ring relative z-1 -mx-1.5 flex h-8 min-w-0 flex-1 items-center gap-3 rounded-sm px-1.5 outline-none focus-visible:ring-2"
+										aria-label={t('accuracy.beside', {
+											name: named(reading),
+											share: percentOf(share),
+											other: named(against.source),
+										})}
+										data-share={reading}
+										onclick={(e) => open(e, row, reading)}
 									>
-									<span class="h-2 min-w-0 flex-1" aria-hidden="true"
-										><span
-											class="bg-highlight block h-full rounded-r-sm"
-											style:width="{(100 * share) / most}%"
-										></span></span
-									>
+										<span
+											class="decoration-muted-foreground/50 group-hover/share:decoration-foreground w-13 shrink-0 whitespace-nowrap tabular-nums underline underline-offset-4"
+											>{percentOf(share)}</span
+										>
+										<span class="h-2 min-w-0 flex-1" aria-hidden="true"
+											><span
+												class="bg-highlight block h-full rounded-r-sm"
+												style:width="{(100 * share) / most}%"
+											></span></span
+										>
+									</a>
 								{/if}
 							</span>
 						{/each}
