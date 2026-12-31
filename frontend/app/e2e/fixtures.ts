@@ -22,9 +22,20 @@ const LEFT_WHILE_LOADING =
  * In every test the browser finds no fault in the app, the window does not scroll, and the app asks nobody but its own
  * site, this computer, and Hugging Face for its models.
  */
-export const test = base.extend<{ server: ModelServer; mayAsk: string[] }>({
+export const test = base.extend<{
+	server: ModelServer;
+	mayAsk: string[];
+	started: ModelServer[];
+}>({
 	/** Whom else a test lets the app ask. */
 	mayAsk: [[], { option: true }],
+	/** The servers of a test. They stop after its page is done: the app may still be asking one of them something. */
+	// oxlint-disable-next-line no-empty-pattern -- Playwright wants the first argument to be taken apart
+	started: async ({}, use) => {
+		const servers: ModelServer[] = [];
+		await use(servers);
+		for (const server of servers) await server.stop();
+	},
 	// WebKit keeps no files in a window that forgets everything when it is closed. A person's own does not forget.
 	context: async ({ context, playwright, browserName }, use) => {
 		if (browserName !== 'webkit') return use(context);
@@ -32,7 +43,7 @@ export const test = base.extend<{ server: ModelServer; mayAsk: string[] }>({
 		await use(own);
 		await own.close();
 	},
-	page: async ({ page, baseURL, mayAsk }, use) => {
+	page: async ({ page, baseURL, mayAsk, started: _ }, use) => {
 		const own = new URL(baseURL!).origin;
 		const faults: string[] = [];
 		page.on('pageerror', (error) => faults.push(error.stack ?? String(error)));
@@ -64,10 +75,10 @@ export const test = base.extend<{ server: ModelServer; mayAsk: string[] }>({
 		expect(beyond, 'how far the window can be scrolled').toBeLessThanOrEqual(0);
 		expect(faults, 'faults on the way').toEqual([]);
 	},
-	server: async ({ baseURL }, use) => {
+	server: async ({ baseURL, started }, use) => {
 		const server = await new ModelServer(new URL(baseURL!).origin).start();
+		started.push(server);
 		await use(server);
-		await server.stop();
 	},
 });
 
