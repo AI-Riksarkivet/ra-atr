@@ -29,7 +29,7 @@ const {
 	/** Whether the person waits where they were. */
 	here: { isStill: true },
 	imports: { importFiles: vi.fn<typeof importFiles>(), importWith: vi.fn<typeof importWith>() },
-	opened: { volumeId: null as string | null },
+	opened: { volumeId: null as string | null, volume: undefined as unknown },
 	library: {
 		volume: () => undefined,
 		addFiles: vi.fn((files: readonly OpenedFile[], title?: string) => ({
@@ -45,6 +45,7 @@ const {
 		})),
 		page: vi.fn((_: string): unknown => undefined),
 		addExamples: vi.fn(),
+		keep: vi.fn(),
 		bringBack: vi.fn<(volume: Volume, files: readonly OpenedFile[]) => number>(),
 	},
 	openVolume: vi.fn(),
@@ -119,6 +120,7 @@ beforeEach(() => {
 	told.length = 0;
 	here.isStill = true;
 	opened.volumeId = null;
+	opened.volume = undefined;
 	takeOwnTexts.mockResolvedValue(0);
 	openVolume.mockImplementation(async ({ name }: File) => saved(name.split('.')[0]));
 });
@@ -426,10 +428,44 @@ describe('a list of what the pictures are', () => {
 			/^lista\.csv holds no pages/,
 		);
 		expect(library.addFiles).not.toHaveBeenCalled();
-		imports.importFiles.mockResolvedValue({ volume: saved('R1') as unknown as Volume });
+		imports.importFiles.mockResolvedValue({
+			volume: {
+				id: 'R1',
+				pages: [{ id: 'R1/1', volumeId: 'R1', pageNumber: 1, name: '7.jpg' }],
+			} as unknown as Volume,
+		});
 		await openFiles({ files: [alone, ...given('2.xml').files], refused: [] });
 		expect(imports.importFiles.mock.calls[0][0].files.map(({ name }) => name)).toEqual(['2.xml']);
 		expect(warned).toEqual([expect.stringMatching(/^lista\.csv was left out/)]);
+	});
+
+	it('goes to the volume that is open, and back', async () => {
+		const page = (pageNumber: number, name: string, title?: string) => ({
+			pageNumber,
+			name,
+			...(title && { about: { title } }),
+		});
+		const pages = [
+			page(1, '1.jpg', 'Brev'),
+			page(2, '2.jpg'),
+			page(3, 'bok-1.jpg'),
+			page(4, 'bok-2.jpg'),
+		];
+		opened.volume = { id: 'files-1', kind: 'files', pages, documents: [{ first: 3, pages: 2 }] };
+		const titles = () => pages.map(({ about }) => about?.title);
+		const files = [list('ny.csv', 'fil;titel\n1;Kvitto\nbok.pdf;Dagbok')];
+		await openFiles({ files, refused: [] });
+		expect(titles()).toEqual(['Kvitto', undefined, 'Dagbok', 'Dagbok']);
+		expect(library.keep).toHaveBeenCalledTimes(3);
+		const [[text, undo]] = told;
+		expect(text).toBe('Described in ny.csv: 3 of 4 pages');
+		undo();
+		expect(titles()).toEqual(['Brev', undefined, undefined, undefined]);
+		const strange = [list('priser.csv', 'Mjöl,12')];
+		await expect(openFiles({ files: strange, refused: [] })).rejects.toThrow(
+			/^priser\.csv was left/,
+		);
+		expect(library.addFiles).not.toHaveBeenCalled();
 	});
 });
 

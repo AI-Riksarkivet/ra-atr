@@ -2,7 +2,6 @@
 import { PICTURE_LISTS, readPictureList, type About } from '@ra-atr/document';
 import type { AnyFile } from '#lib/disk-file.ts';
 import { folderOf, inCommon, keyOf } from '#lib/transcriptions/match.ts';
-import type { Dropped } from '#lib/ui/drop-zone/index.ts';
 
 /** The files that can be one, as for a file input. */
 export const LIST_FILES = PICTURE_LISTS.join(',');
@@ -26,21 +25,21 @@ const wholeName = (name: string): string => name.normalize('NFC').toLowerCase();
  * What the lists say of the pictures: the first that they say of each. `others`: the files that say nothing of any of
  * them.
  */
-export async function whatPicturesAre(
+export async function whatPicturesAre<Picture extends { readonly name: string }>(
 	lists: readonly AnyFile[],
-	pictures: readonly AnyFile[],
-	paths: Dropped['paths'],
-): Promise<{ abouts: ReadonlyMap<AnyFile, About>; others: AnyFile[] }> {
-	const abouts = new Map<AnyFile, About>();
+	pictures: readonly Picture[],
+	paths: ReadonlyMap<object, string> | undefined,
+): Promise<{ abouts: ReadonlyMap<Picture, About>; others: AnyFile[] }> {
+	const abouts = new Map<Picture, About>();
 	const others: AnyFile[] = [];
 	if (lists.length === 0) return { abouts, others };
-	const named = new Map<string, AnyFile[]>();
+	const named = new Map<string, Picture[]>();
 	for (const picture of pictures)
 		for (const key of new Set([wholeName(picture.name), keyOf(picture.name)]))
 			named.set(key, [...(named.get(key) ?? []), picture]);
 
 	/** Those of that name which lie nearest. None where they lie in several folders: it may be about either. */
-	const meantBy = (file: string, folder: string): AnyFile[] => {
+	const meantBy = (file: string, folder: string): Picture[] => {
 		const name = nameOf(file);
 		const own = named.get(wholeName(name)) ?? named.get(keyOf(name)) ?? [];
 		const from = `${folder}/${folderOf(file)}`;

@@ -161,6 +161,26 @@ test('a list beside the pictures says what they are: on the page, in the gallery
 	await page.keyboard.press('Escape');
 	const { content } = await saveAs(page, 'PAGE XML');
 	expect(content.toString()).toContain('name="title" value="Brev från &lt;b&gt;Växjö&lt;/b&gt;"');
+
+	// One that comes later is dropped on the open volume, and takes the place of the first.
+	await page.evaluate(() => {
+		// WebKit would look on the disk for a file that a script has made.
+		Reflect.deleteProperty(DataTransferItem.prototype, 'webkitGetAsEntry');
+		const dataTransfer = new DataTransfer();
+		dataTransfer.items.add(new File(['Fil;Titel\n0002;Kvitto'], 'ny.csv', { type: 'text/csv' }));
+		for (const kind of ['dragenter', 'dragover', 'drop'])
+			document
+				.querySelector('main')!
+				.dispatchEvent(new DragEvent(kind, { dataTransfer, bubbles: true, cancelable: true }));
+	});
+	await expect(page.getByText('Described in ny.csv: 1 of 2 pages')).toBeVisible();
+	await page.locator('[data-about]').click();
+	await expect(about).toContainText('Kvitto');
+	await expect(about).not.toContainText('mars 1882');
+	await page.keyboard.press('Escape');
+	await page.getByRole('button', { name: 'Undo', exact: true }).last().click();
+	await page.locator('[data-about]').click();
+	await expect(about).toContainText('mars 1882');
 });
 
 test('a file that is no picture is refused by its name, and nothing is opened', async ({

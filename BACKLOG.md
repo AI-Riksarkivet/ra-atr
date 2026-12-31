@@ -25,6 +25,7 @@ As of 31 December 2026.
 - Riksarkivet can be looked through on the start page (RA-146), by subject or by time, down to a single volume, which opens
   at a press. Nobody has to know a reference code for that any more.
 - Cells of an enlarged table are copied and pasted in Firefox, too.
+- A list of what the pictures are can be dropped on the volume when it is open already (RA-188), and that can be taken back.
 - A small word that is everywhere no longer makes a page fit where a filter leaves few pages (RA-439): how much a word says
   is reckoned on all pages.
 - Any two texts of a page are compared (RA-158): what a person has corrected beside what the model had read, or two readings
@@ -292,7 +293,6 @@ None of these has been begun.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-421 | A single letter on parchment is not taken for a cover | The app looks at every scan first, and leaves covers and film cards out when a volume is read. A charter on a black ground looks like one to it, so it has to be read by hand | Charters of Riksarkivet's are looked at as pages, and covers and cards are found as well as before |
-| RA-188 | Give a volume that is open already the list of what its pictures are | The list is taken only together with its pictures. Whoever finds it later, or has corrected it, has to open the folder once more, and then has two volumes | A CSV or JSON file that is dropped on an open volume says of its pages what they are, and that can be taken back |
 | RA-156 | See where on the page a line of an imported text stands | Plain text has no places, so its lines lead nowhere on the page | Its lines get the places of those that they are like, where a model has read the page. Not tried: giving the text to the page reader, which then looks at the place of each word as if it wrote it. That would need no reading before, and would serve texts from servers that tell no places, too |
 | RA-109 | See the text that the archive already has for a page, and search in it | Riksarkivet has transcribed some of its volumes. ra-atr does not show that, and people read such pages once more | A volume with transcriptions in the archive opens with them, marked as the archive's. Its picture server names a page's ALTO file and lets a browser search in one volume, with the place of each word; whether a browser may fetch the ALTO file itself has to be tried on another network than ours |
 | RA-146 | Search all titles in the archive at once | The archive can be looked through by subject and time, one list at a time. Whoever knows a word of the title still has to know which list it is in | Words in the start page's field for the archive find volumes in its catalogue, those with pictures first, without a search server of our own. The picture server has no such search. Whether the catalogue lets a browser ask it has to be tried on another network than ours |

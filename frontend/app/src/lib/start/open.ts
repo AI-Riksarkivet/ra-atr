@@ -26,6 +26,7 @@ import { takeOwnTexts } from '#lib/transcriptions/own-text.ts';
 import { TEXT_FILES, textsIn } from '#lib/transcriptions/take.ts';
 import { acceptsFile, WithheldError, type SortedOut } from '#lib/ui/drop-zone/index.ts';
 import { tellOfLinks } from './links.ts';
+import { describeOpen } from './list-for-open.ts';
 import { LIST_FILES, whatPicturesAre } from './picture-lists.ts';
 import { staysHere } from './still-here.ts';
 
@@ -38,6 +39,9 @@ const PICTURES =
 const SINGLE = `${PICTURES},${VOLUME_FILE},${TEXT_FILES},${LIST_FILES}`;
 /** What can be opened: that, and ZIP files with it. */
 export const OPENED = `${SINGLE},${ZIP_FILE}`;
+
+const leftWords = (lists: readonly AnyFile[]): string =>
+	amountOf('list.left', lists.length, { name: lists[0].name });
 
 /** To the page with that number, or the only one there is; else to all of them. */
 const goTo = (volume: Volume, page?: number): Promise<void> => {
@@ -83,20 +87,25 @@ export async function openFiles(given: SortedOut): Promise<void> {
 	const isList = (file: AnyFile) => acceptsFile(file, LIST_FILES);
 	const [lists, files] = [all.filter(isList), all.filter((file) => !isList(file))];
 	if (files.length === 0 && left.length > 0) throw left[0];
-	if (files.length === 0) throw new ImportError(t('list.alone', { name: lists[0].name }));
+	if (files.length === 0) {
+		const strangers = opened.volume ? await describeOpen(opened.volume, lists) : lists;
+		if (strangers.length === 0) return;
+		const say = opened.volume ? leftWords(strangers) : t('list.alone', { name: lists[0].name });
+		throw new ImportError(say);
+	}
 	const [first] = refused;
 	if (first) toast.warning(amountOf('add.skipped', refused.length, { name: first.name }));
 	const { abouts, others: strange } = await whatPicturesAre(lists, files, paths);
-	const [stranger] = strange;
-	const unused = stranger && amountOf('list.left', strange.length, { name: stranger.name });
+	const unused = strange.length > 0 ? leftWords(strange) : undefined;
 	tellOfLinks(links);
 	const isSaved = ({ name }: AnyFile) => name.toLowerCase().endsWith(VOLUME_FILE);
 	const isText = (file: AnyFile) => acceptsFile(file, TEXT_FILES);
 	const texts = { files: files.filter(isText), paths };
 	if (texts.files.length === files.length) {
 		tellOf(left);
-		if (unused) toast.warning(unused);
 		const { volume, page } = await importFiles(texts);
+		const strangers = lists.length > 0 ? await describeOpen(volume, lists) : [];
+		if (strangers.length > 0) toast.warning(leftWords(strangers));
 		if (volume.id !== opened.volumeId && isHere()) await goTo(volume, page?.pageNumber);
 		return;
 	}

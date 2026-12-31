@@ -292,8 +292,8 @@ const translations = {
 	},
 	'list.taken': { en: 'Described in {names}: {pages}', sv: 'Beskrivna i {names}: {pages}' },
 	'list.alone': {
-		en: '{name} holds no pages. If it says what some pictures are, open it together with them.',
-		sv: '{name} innehåller inga sidor. Om den säger vad några bilder är, öppna den tillsammans med dem.',
+		en: '{name} holds no pages. If it says what some pictures are, open it together with them, or while you look at their volume.',
+		sv: '{name} innehåller inga sidor. Om den säger vad några bilder är, öppna den tillsammans med dem, eller medan du tittar på deras volym.',
 	},
 	'list.left.one': {
 		en: '{name} was left out: it is no list of these pictures, with a column for the file and one for the title, date or reference code.',

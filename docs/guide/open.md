@@ -180,8 +180,10 @@ shows what each picture is:
 - **A notice says how many pages are described.** If it says that the list was left out, look at the names in its first row,
   and at how the files are written.
 
-The list can also be a JSON file, with the same names. It has to come with its pictures: to a volume that is open already it
-cannot be added.
+The list can also be a JSON file, with the same names.
+
+**If you find the list later**, or have corrected it, open the volume and drop the list on it. The new titles, dates and
+reference codes take the place of the former ones. **Undo** in the notice takes that back.
 
 ## Openings, covers, empty pages and pages on their side
 
