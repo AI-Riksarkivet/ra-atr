@@ -20,10 +20,10 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@lucide/svelte": "^1.95.0",
+		"@lucide/svelte": "~1.96.0",
 		"@ra-atr/document": "workspace:*",
 		"@ui-kit/core": "github:AI-Riksarkivet/ui#a24a81c423e0d7f1d8bb0becd57e1c8d3943e1c3",
-		"earcut": "^3.2.4",
+		"earcut": "^3.3.0",
 		"flatbush": "^4.9.0",
 		"typegpu": "0.12.12"
 	},
@@ -32,7 +32,7 @@
 		"svelte": "^5.60.2",
 		"svelte-check": "^4.8.2",
 		"typescript": "^6.0.3",
-		"vite": "^8.4.5",
+		"vite": "^8.4.6",
 		"vitest": "^5.1.2"
 	},
 	"peerDependencies": {

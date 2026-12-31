@@ -23,9 +23,9 @@
 		"test:telemetry": "vitest run --dir tests"
 	},
 	"dependencies": {
-		"@huggingface/tokenizers": "0.2.0",
+		"@huggingface/tokenizers": "0.3.0",
 		"@internationalized/date": "^3.12.4",
-		"@lucide/svelte": "^1.95.0",
+		"@lucide/svelte": "~1.96.0",
 		"@opentelemetry/api": "^1.10.0",
 		"@opentelemetry/core": "^3.2.0",
 		"@opentelemetry/exporter-logs-otlp-http": "^0.303.0",
@@ -41,7 +41,7 @@
 		"@tauri-apps/plugin-dialog": "^2.9.0",
 		"@tauri-apps/plugin-notification": "^2.8.1",
 		"@ui-kit/core": "github:AI-Riksarkivet/ui#a24a81c423e0d7f1d8bb0becd57e1c8d3943e1c3",
-		"bits-ui": "2.24.1",
+		"bits-ui": "2.24.3",
 		"gsap": "^3.15.1",
 		"onnxruntime-web": "1.31.1",
 		"pdfjs-dist": "6.5.438",
@@ -51,7 +51,7 @@
 	"devDependencies": {
 		"@playwright/test": "1.66.1",
 		"@sveltejs/adapter-static": "^4.0.2",
-		"@sveltejs/kit": "^3.6.0",
+		"@sveltejs/kit": "^3.7.0",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@tauri-apps/cli": "^2.13.1",
 		"@types/bun": "^1.4.4",
@@ -60,7 +60,7 @@
 		"svelte": "^5.60.2",
 		"svelte-check": "^4.8.2",
 		"typescript": "^6.0.3",
-		"vite": "^8.4.5",
+		"vite": "^8.4.6",
 		"vitest": "^5.1.2"
 	}
 }

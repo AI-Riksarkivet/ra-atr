@@ -5,7 +5,7 @@ are the workbench's (https://github.com/AI-Riksarkivet/workbench, `frontend/patc
 `38358526d3780f6ff619269a507ab3dc954c9515`), and the first has one change more, which is ours. Each changes the
 package's published `dist`, and every change carries its reason in a comment beside it.
 
-## `bits-ui@2.24.1.patch`
+## `bits-ui@2.24.3.patch`
 
 - **`date-range-field.svelte.js`**: a range with an end and no start still copies both into its fields.
 - **`use-escape-layer.svelte.js`** and **`use-text-selection-layer.svelte.js`**: what a global listener reads of a
