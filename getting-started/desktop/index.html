@@ -2164,7 +2164,9 @@ trial on each system. It does so by hand, for a tag, and when the desktop app's 
 <li>A double click on a saved volume opens it. The installers for Windows and macOS and the packages for Linux tell the system
   what such a file is; the AppImage installs nothing, so there the file is opened from within the app. The page is given
   files that end with <code>.ra-atr</code> and no others (<code>frontend/app/src-tauri/src/opening.rs</code>).</li>
-<li>The page may read what the person has chosen, dropped or double-clicked, and change none of it. The program lists a
+<li>The page may read what the person has chosen, dropped or double-clicked, and change none of it. It may put a text
+  (<code>.txt</code> or <code>.xml</code>) beside such a scan, for <a href="../../guide/read/#scans-as-they-come">scans that are read as they come</a>, and
+  never over a file that is there. The program lists a
   folder and reads its files beside the window's own work, so that a slow network drive does not hold the window up
   (<code>frontend/app/src-tauri/src/files.rs</code>).</li>
 <li>A file that is saved over another takes its place only when all of it is on the disk. If the disk is full or the
@@ -2176,9 +2178,8 @@ trial on each system. It does so by hand, for a tag, and when the desktop app's 
   (<code>frontend/app/src/lib/ort-build.ts</code>).</li>
 <li>The list of models says so if the computer has little memory. Chrome and Edge tell a page how much there is, but WebKit
   does not, so on Linux and macOS the app asks the system (<code>frontend/app/src-tauri/src/memory.rs</code>).</li>
-<li>If the page's process ends, as when a model needs more memory than the computer has, the page is loaded again on Linux
-  and macOS, with everything that was kept. If it ends twice within ten seconds, the app on Linux says so instead. On
-  Windows nothing loads it again yet: close the window, twice if need be, and start the app anew.</li>
+<li>If the page's process ends, as when a model needs more memory than the computer has, the page is loaded again, with
+  everything that was kept. If it ends twice within ten seconds, the app says so instead on Linux and Windows.</li>
 <li><code>frontend/app/src/lib/computer.ts</code> holds what the window has to ask the computer for, <code>notify.ts</code> its notifications, and
   <code>desktop-window.ts</code> what a person knows from the browser and a web view does not have. Everything else is the site's.</li>
 <li>The window sends the headers for cross-origin isolation and a content security policy itself.</li>

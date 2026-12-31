@@ -822,6 +822,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#scans-as-they-come" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Scans as they come
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#an-empty-page-or-form" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1730,6 +1741,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#scans-as-they-come" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Scans as they come
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#an-empty-page-or-form" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1942,6 +1964,28 @@ A server that stops answering is <a href="#when-a-server-does-not-answer">waited
 </figcaption>
 </figure>
 <p>To get a file as soon as the volume is read, <a href="../export/#read-and-save-in-one-step">read and save it in one step</a>.</p>
+<h2 id="scans-as-they-come">Scans as they come<a class="headerlink" href="#scans-as-they-come" title="Permanent link">&para;</a></h2>
+<p>If a scanner puts its pictures into a folder, the desktop app can read each of them as it arrives. You need not open every
+batch by hand.</p>
+<ol>
+<li>Open the folder with <strong>Choose a folder</strong>. It needs at least two scans in it, so that the gallery opens.</li>
+<li>Press <strong>New scans</strong> above the pages.</li>
+<li>Choose whether the text is also to lie beside each scan, in the same folder: as plain text, as PAGE XML or as ALTO XML.</li>
+<li>Press <strong>Start</strong>.</li>
+</ol>
+<p><a class="glightbox" data-type="image" href="../../images/new-scans.webp"><img alt="The gallery of a folder with three pages. Above it &quot;1 new page&quot; is on, and below that stands what is done with new scans, with a button to stop" height="480" loading="lazy" src="../../images/new-scans.webp" width="1600" /></a></p>
+<p>What is unread is read first. After that, every picture or PDF that is put into the folder, or into a folder in it, becomes a
+page of the volume and is read. The button says how many have come.</p>
+<ul>
+<li><strong>It takes some seconds.</strong> The app looks into the folder every five seconds, and takes a scan when it no longer grows.</li>
+<li><strong>Your files stay as they are.</strong> The text of <code>page 7.jpg</code> is called <code>page 7.txt</code>, and that of all pages of
+  <code>report.pdf</code> is <code>report.txt</code>; as XML each page has a file of its own. If there is such a file already, it is
+  left alone, and you are told.</li>
+<li><strong>It ends when you close the app.</strong> To go on another day, open the folder again and press <strong>Start</strong>. The texts that lie
+  beside the scans open with them, and only what is new is read.</li>
+<li><strong>If the drive is away,</strong> the button says so, and the app goes on trying.</li>
+</ul>
+<p>A browser cannot look into a folder again, so the button is in the <a href="../../getting-started/desktop/">desktop app</a> only.</p>
 <h2 id="an-empty-page-or-form">An empty page or form<a class="headerlink" href="#an-empty-page-or-form" title="Permanent link">&para;</a></h2>
 <p>Swemotron-HTR and Nemotron often write something for a page on which nothing is written: a few figures, or the same word
 over and over. They hardly believe in it themselves. If at least half of a page's lines are such guesses, ra-atr leaves
