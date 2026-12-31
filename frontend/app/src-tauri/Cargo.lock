@@ -2579,6 +2579,7 @@ dependencies = [
  "tauri-plugin-wdio-webdriver",
  "tauri-plugin-window-state",
  "webkit2gtk",
+ "webview2-com",
 ]
 
 [[package]]

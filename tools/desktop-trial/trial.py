@@ -199,6 +199,20 @@ def start(program: Path, log: Path, variables: dict[str, str], file: Path | None
         )
 
 
+def end_the_page(app: int) -> None:
+    """Ends the process that this app has for its page, and nobody else's."""
+    if sys.platform == "win32":
+        name = keeps()[0].name
+        find = (
+            "Get-CimInstance Win32_Process -Filter \"Name = 'msedgewebview2.exe'\" | "
+            f"Where-Object {{ $_.CommandLine -like '*--type=renderer*' -and $_.CommandLine -like '*{name}*' }} | "
+            "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
+        )
+        subprocess.run(["powershell", "-NoProfile", "-Command", find], check=True)
+    else:
+        subprocess.run(["pkill", "-KILL", "-P", str(app), "WebKitWebProces"], check=True)
+
+
 def keeps() -> list[Path]:
     """The folders of the app for the trial, which go by its identifier."""
     name = json.loads(CONFIG.read_text(encoding="utf-8"))["identifier"]
@@ -579,6 +593,20 @@ class Trial:
         until(lambda: self._drawn(6), 30, "the pictures of the volume from the file")
         return f"{asked!r}, both times, and it leads to the volume"
 
+    def comes_back(self) -> str:
+        """The page's own process ends, as when the memory runs out, and the window loads the page again."""
+        self.app.js("globalThis.isTheFormerPage = true")
+        end_the_page(self.app.process.pid)
+        until(self._is_new_page, 30, "the page that is loaded again")
+        self.app.wait("header", 30)
+        return "the page's process was ended, and the window has loaded the page again"
+
+    def _is_new_page(self) -> bool:
+        try:
+            return self.app.js("return !globalThis.isTheFormerPage && !!document.querySelector('header')")
+        except Failed:
+            return False
+
     def leaves_nothing_half_saved(self) -> str:
         """The window closes in the middle of a save, and the app ends with it."""
         self.app.answer({"save": str(FOLDER / "Halv.ra-atr")})
@@ -677,6 +705,9 @@ def main() -> int:
         trial.step("Shows everything larger", trial.shows_all_larger)
         if given.read:
             trial.step("Reads by itself", trial.reads_here)
+        # On a Mac nothing tells which of the web pages' processes is this app's.
+        if sys.platform != "darwin":
+            trial.step("Comes back when its page ends", trial.comes_back)
         trial.step("Leaves nothing half saved", trial.leaves_nothing_half_saved)
     finally:
         trial.report()

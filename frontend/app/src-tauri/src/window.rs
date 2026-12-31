@@ -100,7 +100,7 @@ pub fn open(app: &mut App) -> Result<(), Box<dyn Error>> {
     let told = window.clone();
     app.notification()
         .on_action(move |_| bring_forward(&told))?;
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", windows))]
     page::loads_again(&window)?;
     #[cfg(target_os = "macos")]
     menu::asks_before_it_quits(app)?;
@@ -139,15 +139,15 @@ fn fit(window: &WebviewWindow) -> tauri::Result<()> {
 }
 
 /// The page runs in a process of its own. Where that ends, as when a model needs more memory than the computer has, the
-/// window on Linux goes on showing the last picture of a page that is gone. On a Mac, Tauri loads it again by itself.
-#[cfg(target_os = "linux")]
+/// window goes on showing the last picture of a page that is gone, or an error page of the web view's. On a Mac, Tauri
+/// loads it again by itself.
+#[cfg(any(target_os = "linux", windows))]
 mod page {
     use std::cell::Cell;
     use std::time::{Duration, Instant};
 
-    use tauri::{Manager, WebviewWindow};
+    use tauri::{AppHandle, Manager, WebviewWindow};
     use tauri_plugin_dialog::DialogExt;
-    use webkit2gtk::WebViewExt;
 
     use crate::closing::Closing;
 
@@ -156,20 +156,77 @@ mod page {
     const ENDED: &str = "The page has ended twice, perhaps because the computer has too little memory for it. Close \
          RA-ATR and start it again. Your volumes are kept.";
 
+    struct Ends {
+        app: AppHandle,
+        before: Cell<Option<Instant>>,
+    }
+
+    impl Ends {
+        fn new(window: &WebviewWindow) -> Self {
+            Self {
+                app: window.app_handle().clone(),
+                before: Cell::new(None),
+            }
+        }
+
+        /// It has ended: whether it is to be loaded again. If not, the person is told.
+        fn loads_again(&self) -> bool {
+            self.app.state::<Closing>().forget();
+            let before = self.before.replace(Some(Instant::now()));
+            let is_to = before.is_none_or(|at| at.elapsed() > TOO_SOON);
+            if !is_to {
+                // Nothing in the window answers.
+                self.app.dialog().message(ENDED).show(|_| {});
+            }
+            is_to
+        }
+    }
+
+    #[cfg(target_os = "linux")]
     pub fn loads_again(window: &WebviewWindow) -> tauri::Result<()> {
-        let app = window.app_handle().clone();
+        use webkit2gtk::WebViewExt;
+
+        let ends = Ends::new(window);
         window.with_webview(move |web| {
-            let ended = Cell::new(None::<Instant>);
             web.inner().connect_web_process_terminated(move |web, _| {
-                app.state::<Closing>().forget();
-                let before = ended.replace(Some(Instant::now()));
-                if before.is_none_or(|at| at.elapsed() > TOO_SOON) {
+                if ends.loads_again() {
                     web.reload();
-                } else {
-                    // The window still shows the last picture, and nothing in it answers.
-                    app.dialog().message(ENDED).show(|_| {});
                 }
             });
+        })
+    }
+
+    #[cfg(windows)]
+    pub fn loads_again(window: &WebviewWindow) -> tauri::Result<()> {
+        use webview2_com::Microsoft::Web::WebView2::Win32::{
+            COREWEBVIEW2_PROCESS_FAILED_KIND,
+            COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED,
+        };
+        use webview2_com::ProcessFailedEventHandler;
+
+        let ends = Ends::new(window);
+        window.with_webview(move |web| {
+            let failed = ProcessFailedEventHandler::create(Box::new(move |web, about| {
+                let (Some(web), Some(about)) = (web, about) else {
+                    return Ok(());
+                };
+                let mut kind = COREWEBVIEW2_PROCESS_FAILED_KIND::default();
+                // SAFETY: WebView2 calls this on the window's thread, with objects that live until it returns.
+                unsafe { about.ProcessFailedKind(&mut kind)? };
+                // The web view starts its other processes again by itself.
+                if kind == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED
+                    && ends.loads_again()
+                {
+                    unsafe { web.Reload()? };
+                }
+                Ok(())
+            }));
+            // SAFETY: Tauri gives the controller of a web view that is there, on the window's thread.
+            let _ = unsafe {
+                web.controller()
+                    .CoreWebView2()
+                    .and_then(|web| web.add_ProcessFailed(&failed, &mut 0))
+            };
         })
     }
 }
