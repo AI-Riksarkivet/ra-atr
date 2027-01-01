@@ -39,6 +39,12 @@ export {
 	type EndpointReader,
 	type Served,
 } from './endpoint.ts';
+export {
+	PICTURE_KINDS_FILES,
+	PICTURE_KINDS_SIZE,
+	pictureFeed,
+	pictureKindIn,
+} from './picture-kinds.ts';
 export { FINDER_NETWORKS, finderWeights, pagesOn, type FinderNetwork } from './finder.ts';
 export {
 	LEARNED_KINDS,

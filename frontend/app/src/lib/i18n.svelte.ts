@@ -1206,6 +1206,11 @@ const translations = {
 		en: 'Finds names, places and dates. Loaded when you press Suggest tags.',
 		sv: 'Hittar namn, platser och datum. Laddas när du trycker på Föreslå taggar.',
 	},
+	'small.pictures': { en: 'Suggest what pictures show', sv: 'Föreslå vad bilder visar' },
+	'small.pictures.when': {
+		en: 'Tells seals, stamps, photographs, maps and drawings apart. Loaded when you press Suggest kinds, among the pictures of a volume.',
+		sv: 'Skiljer på sigill, stämplar, fotografier, kartor och teckningar. Laddas när du trycker på Föreslå typer, bland en volyms bilder.',
+	},
 	'small.meaning': { en: 'Search by meaning', sv: 'Sök på betydelse' },
 	'small.meaning.when': {
 		en: 'Finds pages that say it in other words. Loaded once you choose Meaning beneath the search field.',
@@ -2820,6 +2825,46 @@ const translations = {
 
 	// A volume's pages side by side
 	'gallery.tools': { en: 'Tools for the pages', sv: 'Verktyg för sidorna' },
+	'gallery.shows': { en: 'What is shown', sv: 'Det som visas' },
+	'gallery.pages': { en: 'Pages', sv: 'Sidor' },
+	'gallery.pictures': { en: 'Pictures', sv: 'Bilder' },
+	'pictures.about': {
+		en: 'Seals, stamps, photographs, maps and drawings, cut out of the pages.',
+		sv: 'Sigill, stämplar, fotografier, kartor och teckningar, urklippta ur sidorna.',
+	},
+	'pictures.kinds': { en: 'Kinds', sv: 'Typer' },
+	'pictures.suggest': { en: 'Suggest kinds', sv: 'Föreslå typer' },
+	'pictures.suggest.about': {
+		en: 'A small model looks at the pictures, on this computer, and suggests what they show: a seal, a stamp, a photograph, a map or a drawing. It says nothing where it is not sure.',
+		sv: 'En liten modell tittar på bilderna, på den här datorn, och föreslår vad de visar: ett sigill, en stämpel, ett fotografi, en karta eller en teckning. Den säger inget när den är osäker.',
+	},
+	'pictures.suggest.size': {
+		en: 'It is downloaded once, {size}.',
+		sv: 'Den laddas ner en gång, {size}.',
+	},
+	'pictures.suggest.failed': {
+		en: 'The model could not be fetched. Try again.',
+		sv: 'Modellen kunde inte hämtas. Försök igen.',
+	},
+	'pictures.fetching': { en: 'Fetching the model: {n} %', sv: 'Hämtar modellen: {n} %' },
+	'pictures.looking': { en: 'Looked at {n} of {of}', sv: 'Tittat på {n} av {of}' },
+	'pictures.suggested': { en: '{kind}?', sv: '{kind}?' },
+	'pictures.yes': { en: 'Yes', sv: 'Ja' },
+	'pictures.no': { en: 'No', sv: 'Nej' },
+	'pictures.accept.one': { en: 'Accept {n} suggestion', sv: 'Godta {n} förslag' },
+	'pictures.accept.many': { en: 'Accept {n} suggestions', sv: 'Godta {n} förslag' },
+	'pictures.accept.about': {
+		en: 'Say yes to all that are suggested here. You can undo it.',
+		sv: 'Säg ja till alla som föreslås här. Det går att ångra.',
+	},
+	'pictures.open': { en: 'Show it on page {n}', sv: 'Visa den på sida {n}' },
+	'pictures.none': { en: 'No pictures on these pages', sv: 'Inga bilder på de här sidorna' },
+	'pictures.none.why': {
+		en: 'The pictures on a page are found when it is read. One that was missed can be drawn on the page.',
+		sv: 'Bilderna på en sida hittas när den läses. En som har missats kan ritas in på sidan.',
+	},
+	'pictures.gone': { en: 'It is no picture any more', sv: 'Den är inte längre en bild' },
+	'pictures.missing': { en: 'The scan could not be fetched', sv: 'Skanningen kunde inte hämtas' },
 	'gallery.show': { en: 'Show pages', sv: 'Visa sidor' },
 	'search.clear': { en: 'Clear the search', sv: 'Rensa sökningen' },
 	'search.how': {
@@ -3098,6 +3143,18 @@ const translations = {
 		en: 'Replaced again in {places} on {pages}',
 		sv: 'Ersatt igen: {places} på {pages}',
 	},
+	'kinds.done.none': { en: 'Nothing was changed', sv: 'Inget ändrades' },
+	'kinds.done.made': {
+		en: 'Kind set: {n} on {pages}',
+		sv: 'Typ angiven: {n} på {pages}',
+	},
+	'kinds.done.undo': { en: 'Taken back: {n} on {pages}', sv: 'Ångrat: {n} på {pages}' },
+	'kinds.done.redo': {
+		en: 'Kind set again: {n} on {pages}',
+		sv: 'Typ angiven igen: {n} på {pages}',
+	},
+	'kinds.pictures.one': { en: '{n} picture', sv: '{n} bild' },
+	'kinds.pictures.many': { en: '{n} pictures', sv: '{n} bilder' },
 	'replace.left.made.one': {
 		en: '{n} place was left as it is: its line has changed, or its page is being read.',
 		sv: '{n} ställe lämnades som det är: raden har ändrats, eller så håller sidan på att läsas.',

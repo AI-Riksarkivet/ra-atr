@@ -8,6 +8,7 @@
 	import * as Empty from '@ui-kit/core/empty';
 	import { SearchInput } from '@ui-kit/core/search-input';
 	import { StateStrip } from '@ui-kit/core/state-strip';
+	import * as ToggleGroup from '@ui-kit/core/toggle-group';
 	import { Crop, Download, Landmark, ScanText, Tag } from '@lucide/svelte';
 	import { amountOf, partOf } from '#lib/amounts.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
@@ -49,6 +50,9 @@
 	import NewScansMenu from './NewScansMenu.svelte';
 	import SortMenu from './SortMenu.svelte';
 	import TurnBack from './TurnBack.svelte';
+	import { Cuts, hasPictures, picturesOf } from './volume-pictures.ts';
+	import PictureTools from './PictureTools.svelte';
+	import VolumePictures from './VolumePictures.svelte';
 	import { PLATE } from '#lib/ui/plate.ts';
 	import StopIcon from '#lib/ui/StopIcon.svelte';
 
@@ -79,6 +83,9 @@
 	const isFiltering = $derived(glide.to(look.galleryFilter));
 	const shown = $derived(cells.flat());
 	const pages = $derived(shown.map(({ page }) => page));
+	const showsPictures = $derived(gallery.shows === 'pictures');
+	const pictures = $derived(showsPictures ? picturesOf(pages) : []);
+	const cuts = new Cuts();
 	const chosen = $derived(gallery.pickedOf(volume.pages));
 	const chosenScans = $derived(
 		byScan(volume.pages).flatMap((scan) =>
@@ -293,6 +300,8 @@
 
 	/** Says whether the key was for the gallery. */
 	function act(key: keyof typeof GALLERY_KEYS, { key: pressed, target }: KeyboardEvent): boolean {
+		// The others are for the pages' tiles, which are not there.
+		if (showsPictures && !['unpick', 'search', 'undo', 'redo'].includes(key)) return false;
 		switch (key) {
 			case 'open':
 				return false;
@@ -397,6 +406,21 @@
 				data-glide
 				aria-label={t('gallery.tools')}
 			>
+				{#if showsPictures || volume.pages.some(hasPictures)}
+					<ToggleGroup.Root
+						bind:value={
+							() => gallery.shows, (to) => (gallery.shows = to === 'pictures' ? to : 'pages')
+						}
+						label={t('gallery.shows')}
+						size="sm"
+						data-shows
+					>
+						<ToggleGroup.Item value="pages">{t('gallery.pages')}</ToggleGroup.Item>
+						<ToggleGroup.Item value="pictures" {...tip(t('pictures.about'))}
+							>{t('gallery.pictures')}</ToggleGroup.Item
+						>
+					</ToggleGroup.Root>
+				{/if}
 				{#if !look.galleryFilter}{@render field('bar')}{/if}
 				<FilterButton
 					bind:open={look.galleryFilter}
@@ -408,19 +432,24 @@
 						Number(gallery.toCheck)}
 					onclear={() => gallery.clearFilter()}
 				/>
-				<Button
-					variant="secondary"
-					size="sm"
-					class={gallery.tagsOpen ? CHOSEN : ''}
-					aria-expanded={gallery.tagsOpen}
-					aria-controls={gallery.tagsOpen ? tagsId : undefined}
-					{...tip(t('gallery.tags.how'))}
-					onclick={() => (gallery.tagsOpen = !gallery.tagsOpen)}
-					data-action="tags"><Tag data-icon="inline-start" />{t('tags')}</Button
-				>
+				{#if !showsPictures}
+					<Button
+						variant="secondary"
+						size="sm"
+						class={gallery.tagsOpen ? CHOSEN : ''}
+						aria-expanded={gallery.tagsOpen}
+						aria-controls={gallery.tagsOpen ? tagsId : undefined}
+						{...tip(t('gallery.tags.how'))}
+						onclick={() => (gallery.tagsOpen = !gallery.tagsOpen)}
+						data-action="tags"><Tag data-icon="inline-start" />{t('tags')}</Button
+					>
+				{/if}
 				<SortMenu orders={about.orders} bind:sort={gallery.sort} />
-				{#if newScans.canRead(volume)}<NewScansMenu {volume} />{/if}
-				{#if about.states.length > 1 && !look.galleryFilter}
+				{#if showsPictures && pictures.length > 0}
+					<PictureTools volumeId={volume.id} {pictures} {gallery} {cuts} />
+				{/if}
+				{#if !showsPictures && newScans.canRead(volume)}<NewScansMenu {volume} />{/if}
+				{#if about.states.length > 1 && !look.galleryFilter && !showsPictures}
 					<StateStrip
 						items={about.states}
 						bind:pressed={
@@ -451,7 +480,7 @@
 							(chosen.length > 0 || reading.pages.length > 0) && 'max-sm:hidden',
 						]}
 					>
-						<ScansMenu {volume} />
+						{#if !showsPictures}<ScansMenu {volume} />{/if}
 					</div>
 					<div
 						class={[
@@ -460,11 +489,13 @@
 						]}
 					>
 						<TurnBack canUndo={!!back} canRedo={!!forth} onturn={turn} />
-						<GalleryLook
-							now={layout.columns}
-							choices={choicesFor(view)}
-							onchoose={(columns) => (look.columns = columns)}
-						/>
+						{#if !showsPictures}
+							<GalleryLook
+								now={layout.columns}
+								choices={choicesFor(view)}
+								onchoose={(columns) => (look.columns = columns)}
+							/>
+						{/if}
 						{#if inArchive > 0}
 							<Button
 								variant="secondary"
@@ -476,7 +507,7 @@
 								><Landmark data-icon="inline-start" />{t('archive.text.fetch')}</Button
 							>
 						{/if}
-						{#if unread > 0 || stops}
+						{#if stops || (unread > 0 && !showsPictures)}
 							<Button
 								variant={reading.busy || chosen.length > 0 ? 'secondary' : 'default'}
 								size="sm"
@@ -508,7 +539,9 @@
 					</div>
 				</div>
 			</div>
-			{#if gallery.tagsOpen}<GalleryTags id={tagsId} {volume} picked={chosen} />{/if}
+			{#if gallery.tagsOpen && !showsPictures}
+				<GalleryTags id={tagsId} {volume} picked={chosen} />
+			{/if}
 
 			<!-- The room for a scroll bar is kept: the pictures would grow without one, and it would come and go. -->
 			<div class="relative flex min-h-0 flex-1 flex-col" bind:clientHeight={height}>
@@ -537,6 +570,8 @@
 								<SimilarWords bind:query={gallery.query} {finds} children={showAll} />
 							{:else}{@render showAll()}{/if}
 						</Empty.Root>
+					{:else if showsPictures}
+						<VolumePictures {pictures} {gallery} {cuts} {last} />
 					{:else if width > 0}
 						<!-- The page that a person comes back from is brought into view as its tile is made: by then, the others must
 				have their size. All rows are equally high: one whose tiles are not made yet has the height that it will have. -->

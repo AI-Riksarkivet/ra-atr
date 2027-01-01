@@ -1,6 +1,13 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { FINDER_NETWORKS, finderWeights, SAGA, SMALL, TAGGER_FILES } from '@ra-atr/reading';
+import {
+	FINDER_NETWORKS,
+	finderWeights,
+	PICTURE_KINDS_FILES,
+	SAGA,
+	SMALL,
+	TAGGER_FILES,
+} from '@ra-atr/reading';
 import { expect, it } from 'vitest';
 import { FINDER_FILES, MODEL_PROFILES } from './model-config';
 import { PAGE_MODELS } from './reader-config';
@@ -14,6 +21,7 @@ const addresses = JSON.stringify([
 	Object.values(MODEL_PROFILES).map(({ baseUrl }) => baseUrl),
 	PAGE_MODELS,
 	TAGGER_FILES,
+	PICTURE_KINDS_FILES,
 	SAGA.files,
 	SMALL.files,
 	FINDER_NETWORKS.map(finderWeights),

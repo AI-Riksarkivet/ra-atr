@@ -75,6 +75,20 @@ export const isPictureKind = (kind: string): boolean => PICTURES.has(kind);
 export const isPicture = (block: Pick<WrittenBlock, 'cls'>): boolean =>
 	isPictureKind(classKey(block.cls));
 
+/** What is shown as a picture, and cut out as one: a diagram, too, though there is text in it. */
+export const isShownAsPicture = (cls: string | null | undefined): boolean =>
+	isPictureKind(classKey(cls)) || classKey(cls) === 'chart';
+
+/**
+ * Where the caption of the picture at `at` is, of the kinds of a page's blocks in their order; -1 for none. It mostly
+ * stands below its picture. One above it is another picture's where there is one right before it.
+ */
+export function captionAt(kinds: readonly (string | null | undefined)[], at: number): number {
+	const isCaption = (i: number): boolean => classKey(kinds[i]) === 'caption';
+	if (isCaption(at + 1)) return at + 1;
+	return isCaption(at - 1) && !isShownAsPicture(kinds[at - 2]) ? at - 1 : -1;
+}
+
 /** Something was read there. A line that was cut off counts: a file has what the page shows. */
 export const isRead = ({ text }: Pick<Line, 'text'>): boolean => text.trim() !== '';
 

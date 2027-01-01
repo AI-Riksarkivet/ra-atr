@@ -34,6 +34,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from urllib.request import urlopen
 
 from PIL import Image, ImageChops, ImageFilter
 from playwright.sync_api import (
@@ -785,6 +786,46 @@ def filter_pages(camera: Camera) -> None:
     camera.page.get_by_role("slider", name="Unsure lines: lower limit").focus()
     for _ in range(10):
         camera.page.keyboard.press("ArrowRight")
+    camera.settle()
+    camera.window()
+
+
+NEWSPAPERS = "https://datasets-server.huggingface.co/rows?dataset=biglam/loc_beyond_words&config=default&split=validation"
+"""Pages of American newspapers of 1900 to 1919 from the Library of Congress, with their pictures marked by people: Beyond
+Words, which everybody may use (CC0)."""
+
+
+def newspaper(row: int) -> tuple[bytes, str]:
+    """A page of a newspaper, and a PAGE XML file that says where its pictures are and not what they show."""
+    with urlopen(f"{NEWSPAPERS}&offset={row}&length=1", timeout=60) as answer:
+        page = json.load(answer)["rows"][0]["row"]
+    with urlopen(page["image"]["src"], timeout=60) as answer:
+        scan = answer.read()
+    regions = []
+    for number, thing in enumerate(page["objects"]):
+        x, y, w, h = map(round, thing["bbox"])
+        # Headlines and advertisements are marked as well.
+        if thing["category_id"] < 5:
+            corners = f"{x},{y} {x + w},{y} {x + w},{y + h} {x},{y + h}"
+            regions.append(f'<ImageRegion id="r{number}"><Coords points="{corners}"/></ImageRegion>')
+    size = f'imageWidth="{page["width"]}" imageHeight="{page["height"]}"'
+    return scan, f'<PcGts><Page {size}>{"".join(regions)}</Page></PcGts>'
+
+
+@shot()
+def volume_pictures(camera: Camera) -> None:
+    """The pictures of some newspapers side by side, with what the model takes them for."""
+    files: list[dict[str, object]] = []
+    for number, row in enumerate((699, 531, 588, 564), 1):
+        scan, text = newspaper(row)
+        files.append({"name": f"{number}.jpg", "mimeType": "image/jpeg", "buffer": scan})
+        files.append({"name": f"{number}.xml", "mimeType": "text/xml", "buffer": text.encode()})
+    camera.volumes()
+    camera.page.locator("[data-start] input[type=file]").first.set_input_files(files)
+    camera.click("[data-shows] [data-value=pictures]")
+    camera.click("[data-action=suggest-kinds]")
+    camera.page.locator("[data-action=accept-kinds]").wait_for(timeout=170_000)
+    camera.page.evaluate("document.querySelectorAll('[data-sonner-toast] [data-close-button]').forEach((e) => e.click())")
     camera.settle()
     camera.window()
 

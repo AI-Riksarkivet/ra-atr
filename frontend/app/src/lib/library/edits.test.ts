@@ -1100,6 +1100,16 @@ describe('the other texts of a page', () => {
 			expect(texts(blank)).toEqual(['ett']);
 		});
 
+		it('can be of a page with nothing but a picture on it', async () => {
+			const [blank] = volume.pages;
+			const rect = { x: 1, y: 2, w: 3, h: 4 };
+			const map = { id: 'group-1', name: 'Map 1', blockClass: 'Map', lineIds: [], rect };
+			const file = { ...loaded(), groups: [{ ...map, collapsed: false }] };
+			expect(await edits.load(blank, file)).toBe('text');
+			expect(blank.groups.map(({ blockClass }) => blockClass)).toEqual(['Map']);
+			expect(await edits.load(blank, file)).toBeNull();
+		});
+
 		it('stand beside the text that is there, once each', async () => {
 			expect(await edits.load(page, loaded('ett'))).toBe('version');
 			expect(await edits.load(page, loaded('ett'))).toBeNull();
@@ -1781,6 +1791,57 @@ describe('scans that are made into other pages together', () => {
 		expect(told.map(({ how, pages, left }) => [how, pages, left])).toEqual([
 			['made', 2, 1],
 			['undo', 1, 1],
+		]);
+		edits.ontogether = null;
+	});
+});
+
+describe('the kinds of regions on several pages', () => {
+	it('are set in one step, taken back together, and made again', () => {
+		const told: Turned[] = [];
+		edits.ontogether = (turned) => told.push(turned);
+		const [first, second] = volume.pages;
+		for (const each of [first, second]) {
+			each.lines = [];
+			each.groups = ['a', 'b'].map((id) => ({
+				id,
+				name: `Picture ${id}`,
+				blockClass: 'Picture',
+				lineIds: [],
+				collapsed: false,
+			}));
+		}
+		const kinds = () =>
+			[first, second].map(({ groups }) => groups.map(({ blockClass }) => blockClass));
+		const before = kinds();
+		edits.setKinds(
+			'R1',
+			new Map([
+				[
+					first,
+					[
+						{ group: 'a', blockClass: 'Seal' },
+						{ group: 'b', blockClass: 'Map' },
+					],
+				],
+				[second, [{ group: 'b', blockClass: 'Stamp' }]],
+			]),
+		);
+		const after = [
+			['Seal', 'Map'],
+			['Picture', 'Stamp'],
+		];
+		expect(kinds()).toEqual(after);
+		// It counts as what a person has said.
+		expect(first.groups.every(({ kindByHand }) => kindByHand)).toBe(true);
+		edits.undo(second);
+		expect(kinds()).toEqual(before);
+		edits.turn('redo', edits.togetherIn('R1', 'redo')!);
+		expect(kinds()).toEqual(after);
+		expect(told.map(({ how, places, pages }) => [how, places, pages])).toEqual([
+			['made', 3, 2],
+			['undo', 3, 2],
+			['redo', 3, 2],
 		]);
 		edits.ontogether = null;
 	});

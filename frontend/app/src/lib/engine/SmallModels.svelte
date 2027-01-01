@@ -2,7 +2,12 @@
 	// The models that the app has besides the one that reads: there is nothing to choose, but a person can see that they
 	// are there, what each is for, when it is loaded, and whether it has been downloaded.
 	import { onMount } from 'svelte';
-	import { TAGGER_FILES, TAGGER_SIZE } from '@ra-atr/reading';
+	import {
+		PICTURE_KINDS_FILES,
+		PICTURE_KINDS_SIZE,
+		TAGGER_FILES,
+		TAGGER_SIZE,
+	} from '@ra-atr/reading';
 	import { Check } from '@lucide/svelte';
 	import { megabytes } from '#lib/amounts.ts';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
@@ -15,6 +20,12 @@
 	const MODELS = $derived([
 		{ what: 'finders', files: FINDER_FILES, size: FINDERS_SIZE, licences: ['AGPL-3.0', 'MIT'] },
 		{ what: 'tags', files: TAGGER_FILES, size: TAGGER_SIZE, licences: ['Apache-2.0'] },
+		{
+			what: 'pictures',
+			files: PICTURE_KINDS_FILES,
+			size: PICTURE_KINDS_SIZE,
+			licences: ['Apache-2.0'],
+		},
 		{
 			what: 'meaning',
 			files: meaning.model.files,

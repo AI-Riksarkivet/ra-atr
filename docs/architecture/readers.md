@@ -295,6 +295,17 @@ person's name, the name stops before it.
 have a store of their own there, so no file can have them. One is gone as soon as its line says something else or a word of it
 is tagged. The model leaves the memory after a minute without work.
 
+## What a picture shows
+
+`worker-picture-kinds.ts` tells seals, stamps, photographs, maps and drawings apart, on the processor: the image half of SigLIP 2
+with a small classifier on top, in one file of 95 MB. It is given the picture twice, squeezed into a square and in its own
+shape (`picture-kinds.ts` in `@ra-atr/reading`). A kind is suggested from a likelihood of 0.901 on. That bar was set on other
+pictures than those it was tried on, and how it did stands with
+[the model](https://huggingface.co/Gabriel/picture-kinds-onnx).
+
+`workspace/picture-suggestions.svelte.ts` holds the suggestions. They are not saved: to look again takes a fraction of a second
+for each picture. The worker ends with its work, and its memory is free again.
+
 ## How sure a reading is
 
 A word's certainty is the probability of all its tokens together, and a line's the mean of its words' (`confidence.ts` in

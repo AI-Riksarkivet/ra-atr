@@ -84,6 +84,36 @@ stand in the wrong column. You find those pages without opening the others:
 The mark goes away when the rows fit together, or when you have marked those that differ as right. ra-atr only counts
 cells: a table without the sign can have mistakes as well.
 
+## The pictures of a volume
+
+You look for the one map in a volume of six hundred pages, or want to see all the seals. Press **Pictures**, at the left above
+the pages. It is there as soon as a picture is marked on any page.
+
+![Pictures from old newspapers, side by side: portraits, drawings and maps. Above them stand "Pages" and "Pictures", and the button "Accept 19 suggestions". Below each a dashed line asks "Photograph?", "Drawing or print?" or "Map?", with "Yes" and "No"](../images/volume-pictures.webp){ width="1080" height="680" loading=lazy }
+/// caption
+What the model takes each picture for stands in a dashed line until you have answered
+///
+
+Every picture is cut out of its page, with its caption below. **Press a picture** to see it where it stands on the page. With
+the button below it you say what it shows: a photograph, a drawing or print, a map, a seal, a stamp. **Kinds**, above, leaves
+only those that you want to see. The search and the filter choose the pages that the pictures are taken from.
+
+### Let a model suggest what they show
+
+A model that reads a page mostly says no more than *picture*. In a volume with many, another one can help you:
+
+1. Press **Suggest kinds**. The first time, the model is downloaded: 95 MB. It runs on your computer, and your pictures stay
+   there.
+2. Look at what it suggests. It says nothing about a picture that it is not sure of.
+3. Press **Yes** or **No** below each picture, or **Accept suggestions** for all at once. You can undo that.
+
+Nothing is changed before you have said yes. In a test with 1,885 pictures that it had not seen, it suggested something for
+seven in ten, and was right 99.6 % of the time. They came from the same kinds of books and newspapers that it had learned from;
+on others it says less, and is wrong more often. The seals that it knows hang from medieval charters, and it has not been
+tried on those that are pressed on paper.
+
+Is a picture missing? Models seldom mark seals and drawings among handwriting. Draw a region round it on the page (++r++), and say what it is.
+
 ## Replace a word in the whole volume
 
 A model often makes the same mistake again and again, in a name for example. You do not have to correct each place by

@@ -69,7 +69,7 @@ interface Step {
 export interface Together {
 	readonly volumeId: string;
 	readonly pages: readonly string[];
-	readonly what: 'words' | 'tags' | 'scans';
+	readonly what: 'words' | 'tags' | 'scans' | 'kinds';
 }
 
 /** What a change of several pages has come to, as it was made, taken back or made again. */
@@ -256,6 +256,45 @@ function tagging(on: Content, all: readonly Tagging[]): (Step & { places: number
 			return null;
 		};
 	return { undo: put(before), redo: put(after), places };
+}
+
+/** Say of what kind a block is. Where it is no table any more its rows are lines. Null where that is nothing new. */
+function becoming(on: Content, id: string, blockClass: string): Step | null {
+	const group = groupOn(on, id);
+	if (!group || classKey(group.blockClass) === classKey(blockClass)) return null;
+	const name = hasOwnName(group) ? group.name : readerName(blockClass, id);
+	const { name: oldName, blockClass: oldClass, kindByHand } = group;
+	const before = group.lineIds.flatMap((line) => plain(lineOn(on, line)) ?? []);
+	const after = isTable({ blockClass }) ? before : before.flatMap((row) => asLine(row) ?? []);
+	const put =
+		(is: Partial<LineGroup>, now: readonly Line[], was: readonly Line[]) =>
+		(on: Content): Changed | null => {
+			const group = groupOn(on, id);
+			if (group) Object.assign(group, is);
+			return putLines(id, now, was, { group: id, line: null })(on);
+		};
+	return {
+		undo: put({ name: oldName, blockClass: oldClass, kindByHand }, before, after),
+		redo: put({ name, blockClass, kindByHand: true }, after, before),
+	};
+}
+
+/** Of what kind a block is to be. */
+export interface Kinded {
+	group: string;
+	blockClass: string;
+}
+
+function kinding(page: ImageDocument, all: readonly Kinded[]): (Step & { places: number }) | null {
+	const steps = all.flatMap(({ group, blockClass }) => becoming(page, group, blockClass) ?? []);
+	if (steps.length === 0) return null;
+	const inTurn =
+		(how: 'undo' | 'redo') =>
+		(on: Content): null => {
+			for (const step of steps) step[how](on);
+			return null;
+		};
+	return { undo: inTurn('undo'), redo: inTurn('redo'), places: steps.length };
 }
 
 /** The changes since the scan was last made into other pages. */
@@ -737,26 +776,13 @@ class Edits {
 	 * whether that is new.
 	 */
 	setKind(page: ImageDocument, { id }: LineGroup, blockClass: string): boolean {
-		const isKept = this.#make(page, (on) => {
-			const group = groupOn(on, id);
-			if (!group || classKey(group.blockClass) === classKey(blockClass)) return null;
-			const name = hasOwnName(group) ? group.name : readerName(blockClass, id);
-			const { name: oldName, blockClass: oldClass, kindByHand } = group;
-			const before = group.lineIds.flatMap((line) => plain(lineOn(on, line)) ?? []);
-			const after = isTable({ blockClass }) ? before : before.flatMap((row) => asLine(row) ?? []);
-			const put =
-				(is: Partial<LineGroup>, now: readonly Line[], was: readonly Line[]) =>
-				(on: Content): Changed | null => {
-					const group = groupOn(on, id);
-					if (group) Object.assign(group, is);
-					return putLines(id, now, was, { group: id, line: null })(on);
-				};
-			return {
-				undo: put({ name: oldName, blockClass: oldClass, kindByHand }, before, after),
-				redo: put({ name, blockClass, kindByHand: true }, after, before),
-			};
-		});
-		return isKept !== undefined;
+		return this.#make(page, (on) => becoming(on, id, blockClass)) !== undefined;
+	}
+
+	/** The same of all of these, on however many pages: one step to take back. A page that is being read is left. */
+	setKinds(volumeId: string, all: ReadonlyMap<ImageDocument, readonly Kinded[]>): void {
+		const asked = [...all.values()].reduce((sum, { length }) => sum + length, 0);
+		this.#onAll({ volumeId, what: 'kinds' }, all, kinding, asked);
 	}
 
 	/** Have a block so many places later in the text, or earlier. Says whether it went anywhere. */

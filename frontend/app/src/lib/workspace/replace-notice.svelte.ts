@@ -7,7 +7,12 @@ import { edits, type Turned } from '#lib/library/edits.svelte.ts';
 /** One notice: what was taken back is not said to be there still. */
 const NOTICE = 'together';
 /** The button that the change was begun with. */
-const BEGUN = { words: 'replace-open', tags: 'tags', scans: 'arrange-picked' } as const;
+const BEGUN = {
+	words: 'replace-open',
+	tags: 'tags',
+	scans: 'arrange-picked',
+	kinds: 'accept-kinds',
+} as const;
 let stop: (() => void) | undefined;
 
 export function tellTogether({ how, of, places, pages, left }: Turned): void {
@@ -19,11 +24,17 @@ export function tellTogether({ how, of, places, pages, left }: Turned): void {
 	};
 	const isTags = of.what === 'tags';
 	const isScans = of.what === 'scans';
-	const title = isScans
-		? amountOf(`scans.${how}`, pages)
-		: places === 0
-			? t(isTags ? 'tags.done.none' : 'replace.done.none')
-			: t(isTags && how !== 'undo' ? `tags.done.${how}` : `replace.done.${how}`, what);
+	const title =
+		of.what === 'kinds'
+			? t(places === 0 ? 'kinds.done.none' : `kinds.done.${how}`, {
+					n: amountOf('kinds.pictures', places),
+					pages: what.pages,
+				})
+			: isScans
+				? amountOf(`scans.${how}`, pages)
+				: places === 0
+					? t(isTags ? 'tags.done.none' : 'replace.done.none')
+					: t(isTags && how !== 'undo' ? `tags.done.${how}` : `replace.done.${how}`, what);
 	const description =
 		left > 0
 			? amountOf(

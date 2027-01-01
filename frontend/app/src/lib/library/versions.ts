@@ -183,6 +183,8 @@ export function isSameAgain(...both: [one: Content, other: Content]): boolean {
 				partly === 'listed' ? read : text,
 				tags ?? [],
 			]),
+			// What nothing is written in, as a picture.
+			text.groups.filter(({ lineIds }) => lineIds.length === 0).length,
 		]),
 	);
 	return one === other;

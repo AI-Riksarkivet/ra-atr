@@ -49,6 +49,10 @@ export class GalleryState {
 	 * then; null where they were all there by their numbers (`round.ts`).
 	 */
 	round = $state.raw<ReadonlyMap<string, { isWhole: boolean }> | null>(null);
+	/** Its pages side by side, or the pictures that are on them. */
+	shows = $state<'pages' | 'pictures'>('pages');
+	/** Of the pictures only those of these kinds; all where none is named. */
+	pictureKinds = $state.raw<readonly string[]>([]);
 	/** What is done with the tags of many pages stands open. */
 	tagsOpen = $state(false);
 	#picked = $state.raw<ReadonlySet<string>>(new Set());
@@ -60,7 +64,7 @@ export class GalleryState {
 	/** `kept`: what `keep` has kept of the gallery before the page was loaded again. */
 	constructor(kept?: unknown) {
 		if (!kept) return;
-		const { query, show, ranges, kinds, tags, toCheck, sort } = Object(kept);
+		const { query, show, ranges, kinds, tags, toCheck, sort, shows } = Object(kept);
 		if (typeof query === 'string') this.query = query;
 		this.show = RESULTS.filter((result) => wordsFrom(show).includes(result));
 		const { certainty, unsure, length, regions } = Object(ranges);
@@ -73,14 +77,16 @@ export class GalleryState {
 		this.kinds = wordsFrom(kinds);
 		this.tags = wordsFrom(tags);
 		this.toCheck = toCheck === true;
+		if (shows === 'pictures') this.shows = shows;
 		const by = PAGE_ORDERS.find((order) => order === Object(sort).by);
 		if (by) this.sort = { by, down: Object(sort).down === true };
 	}
 
 	/** How the pages are searched, filtered and sorted is there again when the page is loaded again. */
 	keep({ id }: Pick<Volume, 'id'>): void {
-		const { query, show, ranges, kinds, tags, toCheck, sort } = this;
-		keep(KEY, JSON.stringify({ id, query, show, ranges, kinds, tags, toCheck, sort }), thisVisit);
+		const { query, show, ranges, kinds, tags, toCheck, sort, shows } = this;
+		const all = { id, query, show, ranges, kinds, tags, toCheck, sort, shows };
+		keep(KEY, JSON.stringify(all), thisVisit);
 	}
 
 	/** Pages picked to be read or exported together, by their ids. It is another set after each change. */

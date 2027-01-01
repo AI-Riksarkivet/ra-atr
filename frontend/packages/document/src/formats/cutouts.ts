@@ -1,5 +1,11 @@
 /** The pictures on a page, cut out of it for a file that shows them among the text: a seal, a photograph, a map. */
-import { blockText, classKey, isPicture, writtenBlocks, type WrittenBlock } from '../blocks.ts';
+import {
+	blockText,
+	captionAt,
+	isShownAsPicture,
+	writtenBlocks,
+	type WrittenBlock,
+} from '../blocks.ts';
 import type { Page, Rect } from '../page.ts';
 import type { Cut } from './training.ts';
 
@@ -18,13 +24,13 @@ export interface Cutout {
 /** Those of each page, in the order of the page; a page whose scan cannot be had is not in it. */
 export type Cutouts = ReadonlyMap<Page, readonly Cutout[]>;
 
-/** A diagram has text in it, and is a picture all the same. */
 const showsPicture = ({ cls, rect }: WrittenBlock): boolean =>
-	(isPicture({ cls }) || classKey(cls) === 'chart') && !!rect && rect.w > 0 && rect.h > 0;
+	isShownAsPicture(cls) && !!rect && rect.w > 0 && rect.h > 0;
 
-/** What a file says of one of `blocks`. A caption mostly stands below its picture. */
+/** What a file says of one of `blocks`. */
 function pictureOf(block: WrittenBlock, i: number, blocks: readonly WrittenBlock[]): PagePicture {
-	const caption = [blocks[i + 1], blocks[i - 1]].find((near) => classKey(near?.cls) === 'caption');
+	const kinds = blocks.map(({ cls }) => cls);
+	const caption = blocks[captionAt(kinds, i)];
 	const label = caption ? blockText(caption).replaceAll(/\s+/g, ' ') : block.name;
 	return { rect: block.rect!, label };
 }

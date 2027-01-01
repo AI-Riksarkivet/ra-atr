@@ -17,6 +17,7 @@ What the models cost in downloads, memory and time, and their licences, is in
 | [Swemotron-HTR](#swemotron-htr) | us | partly public | every weight the same, but for rounding |
 | [Names, for tags](#names-for-suggesting-tags) | us | partly public | ours from start to end |
 | [Pages and which way up](#pages-and-which-way-up) | us | not public | the published weights themselves |
+| [What pictures show](#what-pictures-show) | us, on Google's SigLIP 2 | mostly public | ours from start to end |
 | [Empty pages](#empty-pages) | us | not public | ours from start to end |
 | [Saga, search by meaning](#saga-search-by-meaning) | NAISS | on its own page | can be made again, byte for byte |
 | [Swedish Lion 2024 and 2026](#swedish-lion) | Riksarkivet | partly public | every weight the same |
@@ -78,6 +79,20 @@ Two small networks: where an opening is cut, and which way a page is turned.
 |---|---|
 | `gutter.onnx` | `990f43ce9a27457dfb95e7e7692963643896605d3f376f009ed463b86d4d81ed` |
 | `orientation.onnx` | `b38c032e734218e1304921aec492fcaf3a5ae42a4ac57c5126e9039aef9e7775` |
+
+### What pictures show
+
+- **Loaded:** [Gabriel/picture-kinds-onnx](https://huggingface.co/Gabriel/picture-kinds-onnx/tree/21d0ff358f94f631c3b337b1eede6f1a2db281da),
+  the model of 1 January 2027. Its file has the sha256 `ede1abcbecc45a48c9d81774109722a739da5f8fca2ee880598dab5eef498c85`.
+- **Trained from:** the image half of google/siglip2-base-patch16-224, in the 8-bit file of onnx-community. It is as Google
+  made it. Ours is the classifier on top.
+- **Trained on:** pictures out of six open collections (AnnoPage, YALTAi, S-VED, Bombe, LADaS 2, Beyond Words), and seals on 532
+  medieval charters of Riksarkivet, whose pictures we do not give away. [The model's page](https://huggingface.co/Gabriel/picture-kinds-onnx)
+  lists them with their licences.
+- **Nobody marked the seals.** Another model, OWLv2, found them. The 99 that it was tried on have not been checked one by one.
+- **Kept:** every picture with its source, licence and checksum, and the programs, in Riksarkivet's storage. The programs are
+  also on the model's page.
+- **Run:** `2c7fc14db2394ffabeb23f9882d325d8`, registered as `ra-atr-picture-kinds` version 1.
 
 ### Empty pages
 

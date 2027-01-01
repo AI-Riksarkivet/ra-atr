@@ -5,6 +5,7 @@ import {
 	PAGE_READERS,
 	SAGA,
 	SMALL,
+	PICTURE_KINDS_FILES,
 	TAGGER_FILES,
 } from '@ra-atr/reading';
 import {
@@ -155,7 +156,7 @@ export async function keptOf(id: BrowserEngineId): Promise<HowMuch> {
 
 /** A model that takes room on this computer: one that can be chosen, or one that the app has besides. */
 export interface ModelHere {
-	name: { en: string; sv: string } | 'tags' | 'meaning' | 'finders';
+	name: { en: string; sv: string } | 'tags' | 'meaning' | 'finders' | 'pictures';
 	bytes: number;
 }
 
@@ -181,8 +182,9 @@ export async function modelsHere(): Promise<ModelHere[]> {
 			tags: Object.values(TAGGER_FILES),
 			meaning: [SAGA, SMALL].flatMap(({ files }) => Object.values(files)),
 			finders: [...finders],
+			pictures: Object.values(PICTURE_KINDS_FILES),
 		} as const).map(async ([name, files]) => ({
-			name: name as 'tags' | 'meaning' | 'finders',
+			name: name as 'tags' | 'meaning' | 'finders' | 'pictures',
 			bytes: await bytesOf(files),
 		})),
 	]);
