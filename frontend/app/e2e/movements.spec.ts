@@ -30,6 +30,9 @@ test('the controls for zooming stand at the foot of the page', async ({ page }) 
 	const under = stage.y + stage.height - controls.y - controls.height;
 	expect(under).toBeGreaterThanOrEqual(0);
 	expect(under).toBeLessThan(20);
+	// Nothing of the page is behind them.
+	const picture = (await page.getByTestId('image-stage').boundingBox())!;
+	expect(picture.y + picture.height).toBeLessThanOrEqual(controls.y);
 });
 
 test('it follows the lines of a page, and what is pressed is what it lies on', async ({ page }) => {

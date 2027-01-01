@@ -80,7 +80,7 @@
 	/** A large table has the window, and beside it the page shows nothing but the cell that the person is in. */
 	const marks = $derived.by((): readonly Marks[] => {
 		if (largeTable.isOn) return [];
-		return view.ordering.pressed ? ['regions'] : look.marks;
+		return ordered ? ['regions'] : look.marks;
 	});
 	/** A kind of block that is hidden is shown while it is asked for. */
 	const markLook = $derived.by((): MarkLook => {
@@ -97,6 +97,8 @@
 	const arrangeable = $derived(isArrangeable(page));
 	/** Beside two texts that have the window to themselves, or over such a table, the page is only looked at. */
 	const tool = $derived(comparing.isFull || largeTable.isOn ? 'hand' : look.tool);
+	/** The regions pressed so far, while they are put in order: not where there is no tool bar to end it in. */
+	const ordered = $derived(comparing.isFull || largeTable.isOn ? null : view.ordering.pressed);
 
 	const hasCards = $derived(!narrow.current && volume.pages.length > 1);
 	/** How wide the cards of the volume's pages are to begin with. */
@@ -393,6 +395,14 @@
 	{/if}
 {/snippet}
 
+{#snippet now()}
+	{#if tool === 'region'}
+		<FrameUse />
+	{:else if ordered}
+		<OrderBar {view} pressed={ordered} />
+	{/if}
+{/snippet}
+
 {#snippet picture()}
 	<div class="border-border relative h-full overflow-hidden md:rounded-lg md:border" data-stage>
 		<!-- It is made anew to measure, or to stop measuring, how fast it draws. -->
@@ -412,10 +422,10 @@
 				found={largeTable.isOn && view.isCompared ? [] : view.found}
 				looked={look.marks.length > 0 ? reading.lookedOn(page) : []}
 				{tool}
-				picking={tool === 'hand' && view.ordering.pressed
-					? { picked: view.ordering.pressed, onpick: (group) => view.ordering.press(group) }
+				picking={tool === 'hand' && ordered
+					? { picked: ordered, onpick: (group) => view.ordering.press(group) }
 					: null}
-				boxes={view.ordering.pressed ? null : boxes}
+				boxes={ordered ? null : boxes}
 				adjust={look.adjust}
 				{status}
 				share={reading.takenIn(page)?.share}
@@ -430,11 +440,6 @@
 			>
 				{#snippet waiting()}<SmallPage {page} />{/snippet}
 				{#if arrangeable}<ScanOffer {page} />{/if}
-				{#if tool === 'region'}
-					<FrameUse />
-				{:else if view.ordering.pressed}
-					<OrderBar {view} pressed={view.ordering.pressed} />
-				{/if}
 			</PageStage>
 		{/key}
 	</div>
@@ -472,6 +477,7 @@
 			kinds={view.kinds}
 			onarrange={arrangeable ? (step) => (arranging = step) : null}
 			onexport={() => (exporting = true)}
+			{now}
 		/>
 		<div class="min-h-0 flex-1 md:p-1.5">
 			<Panes

@@ -169,7 +169,7 @@ test('a page with a table that went wrong is marked, and the filter shows only s
 	await expect(page.locator('[data-action=enlarge-table]')).toHaveText('Check the table');
 });
 
-test('what can be done with the selected pages lies over them, and moves none', async ({
+test('what can be done with the selected pages stands under them, and moves none', async ({
 	page,
 }) => {
 	await page.goto('/viewer?volume=examples');
@@ -181,6 +181,10 @@ test('what can be done with the selected pages lies over them, and moves none', 
 	const tools = page.getByRole('toolbar', { name: '1 selected' });
 	await expect(tools).toBeVisible();
 	expect(await where()).toEqual(before);
+	// It hides nothing of the pages either: they end where it begins.
+	const view = page.locator('main ul').first().locator('..');
+	const [pages, bar] = [(await view.boundingBox())!, (await tools.boundingBox())!];
+	expect(pages.y + pages.height).toBeLessThanOrEqual(bar.y);
 	await tools.getByRole('button', { name: 'Export 1' }).click();
 	await expect(page.getByRole('radio', { name: /The selected page/ })).toBeChecked();
 	await page.keyboard.press('Escape');

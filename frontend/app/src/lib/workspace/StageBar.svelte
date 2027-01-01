@@ -1,14 +1,15 @@
 <script lang="ts">
-	// Over the page, at its top: what a press or a drag on it does now, and what can be chosen about that.
+	// In the tool bar, after the tools: what a press or a drag on the page does now, and what can be chosen about that. It
+	// does not lie over the page, where it would hide what is written at its top.
 	import type { Snippet } from 'svelte';
 
 	let { said, children }: { said: string; children: Snippet } = $props();
 </script>
 
 <div
-	class="glass text-card-foreground absolute top-3 left-1/2 z-20 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 rounded-lg py-1 pr-1 pl-3 text-xs"
+	class="border-border flex min-w-0 items-center gap-2 border-l pl-3 text-xs whitespace-nowrap"
 	data-stage-bar
 >
-	<p>{said}</p>
+	<p class="@max-5xl/tools:sr-only">{said}</p>
 	{@render children()}
 </div>

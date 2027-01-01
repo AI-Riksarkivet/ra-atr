@@ -16,10 +16,9 @@ import {
 
 const STAGE: Stage = {
 	width: 1000,
-	height: 800,
+	height: 760,
 	page: { width: 2000, height: 3000 },
 	pad: 16,
-	below: 40,
 };
 
 /** Where a page rectangle is on screen. */
@@ -36,7 +35,7 @@ describe('viewOf', () => {
 		const at = onScreen(line, viewOf(line, STAGE));
 		expect(at.left).toBeCloseTo(60);
 		expect(at.right).toBeCloseTo(940);
-		expect((at.top + at.bottom) / 2).toBeCloseTo(400);
+		expect((at.top + at.bottom) / 2).toBeCloseTo(380);
 	});
 
 	it('does not blow a word up to the size of the stage', () => {
@@ -93,7 +92,7 @@ describe('followTo', () => {
 		const below = { ...line, y: 2200, w: 500 };
 		const next = followTo(below, STAGE, readable)!;
 		expect([next.zoom, next.panX]).toEqual([0.5, 0]);
-		expect(onScreen(below, next).top).toBeCloseTo(385);
+		expect(onScreen(below, next).top).toBeCloseTo(365);
 		const beside = followTo({ ...line, w: 500 }, STAGE, { ...readable, panX: -100, zoom: 0.8 })!;
 		expect([beside.zoom, beside.panY]).toEqual([0.8, -300]);
 	});
@@ -110,7 +109,7 @@ describe('followTo', () => {
 	it('zooms in from the whole page, where the text is too small to read, but not to a few large letters', () => {
 		const next = followTo(line, STAGE, overview)!;
 		expect(line.h * next.zoom).toBeCloseTo(28);
-		expect(onScreen(line, next).top).toBeCloseTo(400 - 14);
+		expect(onScreen(line, next).top).toBeCloseTo(380 - 14);
 		const short = { ...line, w: 100 };
 		expect(short.h * followTo(short, STAGE, overview)!.zoom).toBeCloseTo(28);
 	});
@@ -292,7 +291,7 @@ describe('a page that is thrown', () => {
 		expect(thrown(view, STAGE, { x: -9000, y: -9000 })).toEqual({
 			zoom: 1,
 			panX: 1000 - 16 - 2000,
-			panY: 800 - 16 - 3000,
+			panY: 760 - 16 - 3000,
 		});
 	});
 

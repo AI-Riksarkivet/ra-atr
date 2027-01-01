@@ -260,8 +260,6 @@ export class ImageView {
 
 	/** The margin, in CSS pixels, a fitted picture keeps from each edge of the view. */
 	fitPadding = 0;
-	/** More margin below, in CSS pixels, where controls float over the bottom of the view. */
-	fitBottom = 0;
 
 	/** The stage as it is now, the picture on it, and what that keeps clear of when it is fitted. */
 	get stage(): Stage {
@@ -271,7 +269,6 @@ export class ImageView {
 			height,
 			page: { width: this.imageWidth, height: this.imageHeight },
 			pad: Math.min(this.fitPadding, width / 4, height / 4),
-			below: Math.min(this.fitBottom, height / 4),
 		};
 	}
 
@@ -291,9 +288,9 @@ export class ImageView {
 
 	/** The view of the picture whole, in the middle. */
 	private get fitted(): View {
-		const { width: vw, height: vh, pad, below } = this.stage;
+		const { width: vw, height: vh, pad } = this.stage;
 		const width = vw - 2 * pad;
-		const height = vh - 2 * pad - below;
+		const height = vh - 2 * pad;
 		const zoom = Math.min(width / this.imageWidth, height / this.imageHeight);
 		return {
 			zoom,

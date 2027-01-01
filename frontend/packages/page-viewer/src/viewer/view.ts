@@ -21,8 +21,6 @@ export interface Stage extends Size {
 	page: Size;
 	/** What a page that is fitted keeps from each edge. */
 	pad: number;
-	/** And more below, where the controls float over it. */
-	below: number;
 }
 
 /** The part of the stage, on each side, a shown rectangle keeps clear of. */
@@ -64,12 +62,12 @@ function along(from: number, length: number, side: number, before: number, after
 export const settled = ({ zoom, panX, panY }: View, stage: Stage): View => ({
 	zoom,
 	panX: along(panX, stage.page.width * zoom, stage.width, stage.pad, stage.pad),
-	panY: along(panY, stage.page.height * zoom, stage.height, stage.pad, stage.pad + stage.below),
+	panY: along(panY, stage.page.height * zoom, stage.height, stage.pad, stage.pad),
 });
 
 /** Whether the page has room on the stage as it is, with room to spare. */
-export const isWithin = ({ zoom }: View, { width, height, page, pad, below }: Stage): boolean =>
-	page.width * zoom < width - 2 * pad && page.height * zoom < height - 2 * pad - below;
+export const isWithin = ({ zoom }: View, { width, height, page, pad }: Stage): boolean =>
+	page.width * zoom < width - 2 * pad && page.height * zoom < height - 2 * pad;
 
 /** The zoom that is there, where `rect` can be read at that and is seen whole; else the one at which it is. */
 function zoomFor(

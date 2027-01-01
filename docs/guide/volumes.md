@@ -20,7 +20,7 @@ The gallery of the examples. Scans 2 and 5 are openings, and have a mark for eac
   many regions they have, or by their marginal notes if there are any. [An example](#begin-with-the-pages-that-need-you-most).
 - **Filter.** Show only some of the pages: by status, tags, kinds of region, tables to check, confidence, unsure lines, length
   or number of regions. [How it works](#show-only-some-of-the-pages).
-- **Select.** Tick pages, or click with ++shift++ for a range, to read or export only those. A bar at the bottom says how
+- **Select.** Tick pages, or click with ++shift++ for a range, to read or export only those. A bar under the pages says how
   many you have selected, with the buttons for them. Pages stay selected while a search or a filter hides them, and the bar
   says how many of them are hidden.
 - **Without a mouse.** The arrow keys go from page to page, ++space++ selects one and ++enter++ opens it. When you come back

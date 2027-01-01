@@ -60,8 +60,6 @@
 		canPan,
 		keyboard = false,
 		controls = true,
-		controlsClass,
-		reserveControls = true,
 		fitPadding = 0,
 		onready,
 		onerror,
@@ -92,10 +90,6 @@
 		keyboard?: boolean;
 		/** Whether the stage draws its own zoom controls. */
 		controls?: boolean;
-		controlsClass?: string;
-		/** Whether a fitted picture keeps clear of the zoom controls along the bottom. A stage with little height (a
-		 *  video in a dock panel) lets them float over the picture's corner instead, so the picture keeps the height. */
-		reserveControls?: boolean;
 		/** The margin, in CSS pixels, a fitted picture keeps from the stage's edges. */
 		fitPadding?: number;
 		/** Once the first picture is loaded and fitted. What it returns runs before the stage is torn down. */
@@ -225,8 +219,6 @@
 
 		image.meter = meter;
 		image.fitPadding = fitPadding;
-		// The zoom controls float over the bottom of the stage: a fitted picture is kept clear of them.
-		if (controls && reserveControls) image.fitBottom = 40;
 		if (canPan) image.canPan = canPan;
 		image.onFit = (w, h) => (fitted = `${w}x${h}`);
 		image.onViewportChange = (bounds) => {
@@ -327,81 +319,87 @@
 </script>
 
 <!-- The stage: a group that takes its own keys when the holder asks for them, holding the picture (named as an image,
-     its canvas hidden) and the zoom controls beside it, which an `img` role would hide from assistive technology. -->
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div
-	bind:this={containerEl}
-	class="focus-visible:ring-ring relative h-full w-full overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset"
-	role={keyboard ? 'group' : undefined}
-	aria-label={keyboard ? label : undefined}
-	aria-roledescription={keyboard ? wording.viewer : undefined}
-	aria-busy={loading}
-	tabindex={keyboard ? 0 : undefined}
-	data-testid="image-stage"
-	data-fitted={fitted}
-	data-picture={onScreen}
-	data-natural={sized ? `${sized.width}x${sized.height}` : null}
-	data-drawn={sized ? `${sized.drawnWidth}x${sized.drawnHeight}` : null}
-	{onkeydown}
->
-	<div class="absolute inset-0" role={label ? 'img' : undefined} aria-label={label}>
-		<canvas
-			bind:this={pictureEl}
-			class="absolute inset-0 block h-full w-full"
-			aria-hidden="true"
-			data-testid="image-stage-picture"
-		></canvas>
-		<!-- What takes the pointer over the picture: the view's gestures and a layer's tools (`ImageView`). It is never
+     its canvas hidden), and under it the zoom controls. They have a row of their own: nothing of a page is behind them. -->
+<div class="flex h-full w-full flex-col">
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<div
+		bind:this={containerEl}
+		class="focus-visible:ring-ring relative min-h-0 w-full flex-1 overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset"
+		role={keyboard ? 'group' : undefined}
+		aria-label={keyboard ? label : undefined}
+		aria-roledescription={keyboard ? wording.viewer : undefined}
+		aria-busy={loading}
+		tabindex={keyboard ? 0 : undefined}
+		data-testid="image-stage"
+		data-fitted={fitted}
+		data-picture={onScreen}
+		data-natural={sized ? `${sized.width}x${sized.height}` : null}
+		data-drawn={sized ? `${sized.drawnWidth}x${sized.drawnHeight}` : null}
+		{onkeydown}
+	>
+		<div class="absolute inset-0" role={label ? 'img' : undefined} aria-label={label}>
+			<canvas
+				bind:this={pictureEl}
+				class="absolute inset-0 block h-full w-full"
+				aria-hidden="true"
+				data-testid="image-stage-picture"
+			></canvas>
+			<!-- What takes the pointer over the picture: the view's gestures and a layer's tools (`ImageView`). It is never
 		     selected text: a double-click on it selects none, and a press on it starts no drag of text selected over the
 		     stage, a drag the browser would take the pointer for (a pointercancel and no release). -->
-		<div
-			bind:this={pointerEl}
-			class="absolute inset-0 cursor-grab select-none"
-			aria-hidden="true"
-			data-testid="image-stage-pointer"
-		></div>
-	</div>
-	{@render children?.()}
-	{#if controls && stageView !== null}
-		<ZoomControls
-			target={zoom}
-			keys={keyboard}
-			wording={wording.zoom}
-			class={controlsClass}
-			before={beforeZoom}
-			children={besideZoom}
-		/>
-	{/if}
-	<!-- Always in the page, so a refusal said into it is announced. -->
-	<p class="sr-only" role="status">
-		{refusal === null ? '' : `${refusal}. ${wording.drawnWithGpu}`}
-	</p>
-	{#if refusal !== null}
-		<div
-			class="bg-background/95 absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 p-6 text-center"
-			data-testid="image-stage-refused"
-		>
-			<p class="text-muted-foreground text-sm">
-				{refusal}. {wording.drawnWithGpu}
-			</p>
-			<Button variant="secondary" size="sm" onclick={retry}>{wording.tryAgain}</Button>
+			<div
+				bind:this={pointerEl}
+				class="absolute inset-0 cursor-grab select-none"
+				aria-hidden="true"
+				data-testid="image-stage-pointer"
+			></div>
 		</div>
-	{/if}
-	{#if smaller && sized}
-		<!-- Top left: what is drawn is smaller than the picture, and by how much. -->
-		<p
-			class="bg-card/85 text-muted-foreground absolute top-2 left-2 z-20 rounded-sm px-2 py-1 text-xs tabular-nums"
-			role="status"
-			data-testid="image-stage-smaller"
-		>
-			{wording.shownSmaller(
-				`${sized.drawnWidth} × ${sized.drawnHeight}`,
-				`${sized.width} × ${sized.height}`,
-			)}
+		{@render children?.()}
+		<!-- Always in the page, so a refusal said into it is announced. -->
+		<p class="sr-only" role="status">
+			{refusal === null ? '' : `${refusal}. ${wording.drawnWithGpu}`}
 		</p>
-	{/if}
-	{#if meter && stageView !== null}
-		<!-- Top right: the zoom controls float along the bottom. -->
-		<PerfReadout {meter} within={containerEl} class="absolute top-2 right-2 z-20" />
+		{#if refusal !== null}
+			<div
+				class="bg-background/95 absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 p-6 text-center"
+				data-testid="image-stage-refused"
+			>
+				<p class="text-muted-foreground text-sm">
+					{refusal}. {wording.drawnWithGpu}
+				</p>
+				<Button variant="secondary" size="sm" onclick={retry}>{wording.tryAgain}</Button>
+			</div>
+		{/if}
+		{#if smaller && sized}
+			<!-- Top left: what is drawn is smaller than the picture, and by how much. -->
+			<p
+				class="bg-card/85 text-muted-foreground absolute top-2 left-2 z-20 rounded-sm px-2 py-1 text-xs tabular-nums"
+				role="status"
+				data-testid="image-stage-smaller"
+			>
+				{wording.shownSmaller(
+					`${sized.drawnWidth} × ${sized.drawnHeight}`,
+					`${sized.width} × ${sized.height}`,
+				)}
+			</p>
+		{/if}
+		{#if meter && stageView !== null}
+			<!-- Top right: the zoom controls float along the bottom. -->
+			<PerfReadout {meter} within={containerEl} class="absolute top-2 right-2 z-20" />
+		{/if}
+	</div>
+	{#if controls}
+		<!-- Its room is there before the picture is, which would be fitted twice otherwise. The picture's keys work here too. -->
+		<div class="bg-card border-border min-h-10 shrink-0 border-t" role="presentation" {onkeydown}>
+			{#if stageView !== null}
+				<ZoomControls
+					target={zoom}
+					keys={keyboard}
+					wording={wording.zoom}
+					before={beforeZoom}
+					children={besideZoom}
+				/>
+			{/if}
+		</div>
 	{/if}
 </div>

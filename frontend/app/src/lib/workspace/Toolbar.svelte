@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The tools over the open page, those that belong together in one box: what a drag does, what is drawn over the page,
 	// how the picture is; and at the right, in view however narrow it is, how the page is read and what leaves the app.
-	import type { Component } from 'svelte';
+	import type { Component, Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { Button } from '@ui-kit/core/button';
 	import * as ToggleGroup from '@ui-kit/core/toggle-group';
@@ -26,6 +26,7 @@
 		kinds,
 		onarrange,
 		onexport,
+		now,
 	}: {
 		volume: Volume;
 		page: ImageDocument;
@@ -36,6 +37,8 @@
 		/** Cut, crop or turn the page's scan; null while that cannot be done. */
 		onarrange: ((step: Step | 'any') => void) | null;
 		onexport: () => void;
+		/** What can be chosen about what a press or a drag on the page does now. */
+		now?: Snippet;
 	} = $props();
 
 	const POINTERS: Readonly<Record<Tool, Component<LucideProps>>> = {
@@ -100,6 +103,7 @@
 		/>
 	</ToolGroup>
 	<ToolGroup><PictureMenu {page} {onarrange} /></ToolGroup>
+	{@render now?.()}
 
 	<div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
 		<ReadButton {volume} {page} />

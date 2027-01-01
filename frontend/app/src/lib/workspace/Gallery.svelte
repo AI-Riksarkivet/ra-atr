@@ -511,11 +511,11 @@
 			{#if gallery.tagsOpen}<GalleryTags id={tagsId} {volume} picked={chosen} />{/if}
 
 			<!-- The room for a scroll bar is kept: the pictures would grow without one, and it would come and go. -->
-			<div class="relative flex min-h-0 flex-1 flex-col">
+			<div class="relative flex min-h-0 flex-1 flex-col" bind:clientHeight={height}>
+				<!-- The height is measured with the bar of the selected pages: they keep their size when it comes. -->
 				<div
 					class="relative min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]"
 					bind:clientWidth={width}
-					bind:clientHeight={height}
 				>
 					{#if volume.pages.length === 0}
 						<Empty.Root class={[PLATE, 'mt-12']}>
@@ -541,7 +541,7 @@
 						<!-- The page that a person comes back from is brought into view as its tile is made: by then, the others must
 				have their size. All rows are equally high: one whose tiles are not made yet has the height that it will have. -->
 						<ul
-							class={['grid gap-3 p-3', chosen.length > 0 && 'pb-16']}
+							class="grid gap-3 p-3"
 							style:grid-template-columns="repeat({layout.columns}, minmax(0, 1fr))"
 							style:grid-auto-rows="{layout.height}px"
 							style:max-width="{layout.width}px"
@@ -583,66 +583,68 @@
 					{/if}
 					{#if pages.length > 0}<SimilarWords bind:query={gallery.query} {finds} />{/if}
 				</div>
-			</div>
-			{#if chosen.length > 0}
-				<!-- It lies over the pages: in the bar above it would move them all. -->
-				<div
-					class="glass text-popover-foreground absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-lg py-1.5 pr-1.5 pl-3 whitespace-nowrap"
-					role="toolbar"
-					aria-label={amountOf('gallery.picked', chosen.length)}
-					data-picked
-				>
-					<span class="text-sm tabular-nums">{amountOf('gallery.picked', chosen.length)}</span>
-					{#if hidden > 0}
-						<Button
-							variant="link"
-							size="sm"
-							class="px-0"
-							{...tip(t('gallery.hidden.about'))}
-							onclick={() => gallery.showAll()}
-							data-action="show-picked">{amountOf('gallery.hidden', hidden)}</Button
-						>
-					{/if}
-					<Button variant="ghost" size="sm" onclick={() => gallery.letGo()}
-						>{t('gallery.unpick')}</Button
+				{#if chosen.length > 0}
+					<!-- A row under the pages, which hides none of them: in the bar above it would move them all. -->
+					<div
+						class="sheet m-1.5 flex min-h-11 shrink-0 flex-wrap items-center justify-center gap-2 px-3 py-1 whitespace-nowrap"
+						role="toolbar"
+						aria-label={amountOf('gallery.picked', chosen.length)}
+						data-picked
 					>
-					{#if again.length > 0}
+						<span class="text-sm tabular-nums">{amountOf('gallery.picked', chosen.length)}</span>
+						{#if hidden > 0}
+							<Button
+								variant="link"
+								size="sm"
+								class="px-0"
+								{...tip(t('gallery.hidden.about'))}
+								onclick={() => gallery.showAll()}
+								data-action="show-picked">{amountOf('gallery.hidden', hidden)}</Button
+							>
+						{/if}
+						<Button variant="ghost" size="sm" onclick={() => gallery.letGo()}
+							>{t('gallery.unpick')}</Button
+						>
+						{#if again.length > 0}
+							<Button
+								variant="secondary"
+								size="sm"
+								{...download}
+								onclick={() => readPicked(again)}
+								data-action="read-picked-again"
+								>{t('gallery.readAgain', { n: again.length })}</Button
+							>
+						{/if}
+						{#if fresh.length > 0}
+							<Button
+								size="sm"
+								{...download}
+								onclick={() => readPicked(fresh)}
+								data-action="read-picked"
+							>
+								<ScanText data-icon="inline-start" />
+								{t('gallery.readPicked', { n: fresh.length })}
+							</Button>
+						{/if}
+						<Button
+							bind:ref={arrangeButton}
+							variant="secondary"
+							size="sm"
+							disabled={!chosenScans[0] || !isArrangeable(chosenScans[0])}
+							onclick={() => (arranging = chosenScans)}
+							data-action="arrange-picked"><Crop data-icon="inline-start" />{arrangePicked}</Button
+						>
 						<Button
 							variant="secondary"
 							size="sm"
-							{...download}
-							onclick={() => readPicked(again)}
-							data-action="read-picked-again">{t('gallery.readAgain', { n: again.length })}</Button
+							disabled={chosen.length === 0}
+							onclick={() => (exporting = true)}
+							data-action="export-picked"
+							><Download data-icon="inline-start" />{exportPicked}</Button
 						>
-					{/if}
-					{#if fresh.length > 0}
-						<Button
-							size="sm"
-							{...download}
-							onclick={() => readPicked(fresh)}
-							data-action="read-picked"
-						>
-							<ScanText data-icon="inline-start" />
-							{t('gallery.readPicked', { n: fresh.length })}
-						</Button>
-					{/if}
-					<Button
-						bind:ref={arrangeButton}
-						variant="secondary"
-						size="sm"
-						disabled={!chosenScans[0] || !isArrangeable(chosenScans[0])}
-						onclick={() => (arranging = chosenScans)}
-						data-action="arrange-picked"><Crop data-icon="inline-start" />{arrangePicked}</Button
-					>
-					<Button
-						variant="secondary"
-						size="sm"
-						disabled={chosen.length === 0}
-						onclick={() => (exporting = true)}
-						data-action="export-picked"><Download data-icon="inline-start" />{exportPicked}</Button
-					>
-				</div>
-			{/if}
+					</div>
+				{/if}
+			</div>
 		</div>
 	</div>
 	{#if arranging}

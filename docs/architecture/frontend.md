@@ -345,7 +345,9 @@ has been decided besides:
   in a row of options stretches on its way. One listener serves the whole app, nothing runs while nobody does anything, and
   only `translate`, `scale` and opacity are moved, besides the size of the light.
 - **Two kinds of surface lie on the writing** (`ui/glass.css`). `sheet`, for the bars and the panels, lets nothing through: letters
-  that drift behind a text disturb whoever reads it. `glass`, for what lies over a page, is clear and blurs what is under it. Blurring is dear without a graphics card: with the bars and
+  that drift behind a text disturb whoever reads it. `glass`, for what
+  opens over a page for a moment, as a menu or a notice, lets hardly anything through: text on it can be read over a black
+  scan too. Blurring is dear without a graphics card: with the bars and
   panels of glass too, a page that was pointed at came to 17 frames a second. The Contrast theme, and whoever has
   asked for less transparency, get surfaces that nothing shines through. Light that bends at the edge of the glass was tried
   and left out: where the buttons can be read, it cannot be seen.
@@ -356,6 +358,9 @@ has been decided besides:
   of a window does, and not among the places.
 - **No text is written over the page.** The picture stays readable: what was found is framed, the text stands beside it, and
   pointing at a line or a word in one lights it in the other.
+- **Nothing that stays lies over a page.** The buttons for zooming and turning the pages have a row under the scan, what can be
+  done with the selected pages has one under the gallery, and what belongs to a tool stands in the tool bar. The gallery
+  measures its room with its row, so that no page changes its size when the row comes.
 - **What the app says by itself moves nothing.** Notices lie over the pages in one corner (`shell/EngineNotice.svelte`), and a
   person can close them. The header still says the same in short.
 - **A card in the gallery shows the page, not its text.** Pages are recognised by how they look, and the regions on them show

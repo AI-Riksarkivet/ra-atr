@@ -151,7 +151,7 @@ If many regions are in the wrong order, as when the columns of a newspaper were 
 order** in the menu of any region. Then press the regions on the page, one after the other, as they are to be read. The
 first that you press becomes number 1, the next number 2, and so on.
 
-![The same page. A bar over it says "Press them in reading order", 2 of 4, with the buttons "Sort by place", "Cancel" and "Done". Two regions are numbered 1 and 2 on a blue ground](../images/order-all.webp){ width="1080" height="680" loading=lazy }
+![The same page. The tool bar above it says "Press them in reading order", 2 of 4, with the buttons "Sort by place", "Cancel" and "Done". Two regions are numbered 1 and 2 on a blue ground](../images/order-all.webp){ width="1080" height="680" loading=lazy }
 /// caption
 Two regions have been pressed. Those that you have not pressed yet keep their order after them
 ///

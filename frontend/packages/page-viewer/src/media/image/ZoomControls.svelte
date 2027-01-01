@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The zoom cluster that floats over a canvas (bottom right): zoom out, the scale, zoom in, fit and, for a picture,
+	// The zoom cluster that stands under a canvas, at its right: zoom out, the scale, zoom in, fit and, for a picture,
 	// actual size. It drives whatever view it is handed: the player's viewer, the labeling canvas, the atlas or the graph.
 	import type { Snippet } from 'svelte';
 	import { ZoomIn, ZoomOut } from '@lucide/svelte';
@@ -33,15 +33,11 @@
 </script>
 
 <div
-	class={cn(
-		'border-border bg-card/90 text-card-foreground pointer-events-auto absolute right-2 bottom-2 z-10 flex max-w-[calc(100%-1rem)] flex-wrap items-center justify-end gap-0.5 rounded-lg border p-1 shadow-sm backdrop-blur',
-		className,
-	)}
+	class={cn('text-card-foreground flex flex-wrap items-center justify-end gap-0.5 p-1', className)}
 	role="toolbar"
 	data-glide
 	aria-label={wording.controls}
 	data-testid="zoom-controls"
-	data-over-canvas
 >
 	{@render before?.()}
 	<Button

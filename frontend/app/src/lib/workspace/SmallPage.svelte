@@ -13,7 +13,7 @@
 </script>
 
 {#if page.thumbUrl && part && shape}
-	<!-- With the edge round it that the stage leaves (`fitPadding`), and the room below for its buttons. -->
+	<!-- With the edge round it that the stage leaves (`fitPadding`), and the row under it for its buttons. -->
 	<div
 		class="absolute inset-4 bottom-14 flex items-center justify-center [container-type:size]"
 		data-small-page

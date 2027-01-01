@@ -32,8 +32,9 @@
 		1
 	);
 
-	--glass: color-mix(in oklab, var(--popover) 62%, transparent);
-	--glass-menu: color-mix(in oklab, var(--popover) 86%, transparent);
+	/* Hardly seen through: what stands on it is read, over a black scan too. */
+	--glass: color-mix(in oklab, var(--popover) 88%, transparent);
+	--glass-menu: color-mix(in oklab, var(--popover) 95%, transparent);
 	/* Light falls on it from above. */
 	--lit-edge: inset 0 1px 0 oklch(1 0 0 / 0.9);
 	--sheet-shadow:
@@ -47,8 +48,8 @@
 }
 
 .dark {
-	--glass: color-mix(in oklab, var(--popover) 86%, transparent);
-	--glass-menu: color-mix(in oklab, var(--popover) 88%, transparent);
+	--glass: color-mix(in oklab, var(--popover) 90%, transparent);
+	--glass-menu: color-mix(in oklab, var(--popover) 95%, transparent);
 	--lit-edge: inset 0 1px 0 oklch(1 0 0 / 0.09);
 	--sheet-shadow: var(--lit-edge), 0 4px 14px -4px oklch(0 0 0 / 0.4);
 	--glass-shadow:
@@ -81,13 +82,6 @@
 
 /* What lies over a page: clear, and bright at its edge. */
 @utility glass {
-	background-color: var(--glass);
-	box-shadow: var(--glass-shadow);
-	backdrop-filter: blur(5px) saturate(1.5);
-}
-
-/* The page's own controls, which are made for any app. */
-[data-over-canvas] {
 	background-color: var(--glass);
 	box-shadow: var(--glass-shadow);
 	backdrop-filter: blur(5px) saturate(1.5);

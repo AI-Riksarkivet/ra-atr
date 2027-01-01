@@ -22,6 +22,9 @@ As of 1 January 2027.
 
 **Finished lately** (26 December to 1 January):
 
+- Nothing that stays lies over the pages any more. The page's buttons have a row under the scan, the bar of the selected pages
+  one under the gallery, and what belongs to drawing a frame or ordering the regions stands in the tool bar. Menus are
+  nearly solid, and no longer take the colour of the scan.
 - A page of the documentation says what each model in the app was made from and what has been checked, and a test fails when
   a model is changed without it (RA-458, in part). Saga's file can be made again byte for byte, and the weights of the
   readers that were converted are their originals'.
@@ -30,7 +33,7 @@ As of 1 January 2027.
 - It is known what the region finder was made from (RA-457): all its weights are those of Riksarkivet's original, and
   `tools/region-finder` shows it again whenever somebody asks.
 - The app is crisper, and answers the pointer (RA-451). Bars and panels are calm sheets on the old writing, and what lies over a
-  page is clear glass. One light glides along buttons, menus and lines, buttons give and spring back, and
+  page is glass. One light glides along buttons, menus and lines, buttons give and spring back, and
   menus grow out of their button. It was measured without a graphics card: each movement keeps the frames that it had,
   and going from one place to another went from 35 to 60 a second.
 - The examples on the start page are small, so that the question, the field for one's own files and all six are in view at once.

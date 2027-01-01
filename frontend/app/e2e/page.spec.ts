@@ -459,6 +459,11 @@ test('the regions are put in order by pressing them, or by where they stand', as
 		await expect(page.locator('body')).not.toHaveCSS('pointer-events', 'none');
 	};
 	await start();
+	// It stands in the tool bar, and hides nothing of the page.
+	const under = (await bar.boundingBox())!;
+	expect(under.y + under.height).toBeLessThan(
+		(await page.getByTestId('image-stage').boundingBox())!.y,
+	);
 	await chips.nth(3).click();
 	await order('Fyra', 'Ett', 'Tre', 'Två');
 	await expect(bar).toContainText('1 of 4');
