@@ -19,7 +19,7 @@ the volume **Examples**.
     Press **Show me how it works** in the app. A small box leads you through the same letter in five steps. It says what to try,
     and waits until you go on.
 
-    ![The text of the letter with a frame round "Ålstrade", and beside it a box: Line 2 begins with "Älskade" on the page, an old way to say "dear", but the model read "Ålstrade". Double-click that word, type the right one and press Enter](../images/show-me-round.webp){ width="671" height="290" loading=lazy }
+    ![The text of the letter with a frame round "Ålstrade", and beside it a box: Line 2 begins with "Älskade" on the page, an old way to say "dear", but the model read "Ålstrade". Double-click that word, type the right one and press Enter](../images/show-me-round.webp){ width="680" height="290" loading=lazy }
 
 ## 2. Look round
 
@@ -41,7 +41,7 @@ the page, and it is marked in the text.
 
 The model has misread the first word of line 2. It wrote *Ålstrade*. Double-click that word.
 
-![Line 2 is open for correction. The numbers 1 to 3 stand at a strip of handwriting, at a field with the word "Ålstrade" selected, and at the button "Save"](../images/first-correct.webp){ width="489" height="148" loading=lazy }
+![Line 2 is open for correction. The numbers 1 to 3 stand at a strip of handwriting, at a field with the word "Ålstrade" selected, and at the button "Save"](../images/first-correct.webp){ width="498" height="148" loading=lazy }
 
 1. This is the line as it stands on the page: **Älskade** *Syster samt Svåger*, "Dear sister and brother-in-law". The word
    that you clicked is marked.
@@ -58,7 +58,7 @@ A blue dot at the end of the line now says that you have corrected it. If you ch
 You do not have to compare every line. The model tells you where it was unsure. Press the ++k++ key: it takes you to the
 next line with an unsure word.
 
-![Eight lines of text. The numbers 1 to 3 stand at an underlined word, at "90 %" and at a blue dot](../images/first-unsure.webp){ width="476" height="258" loading=lazy }
+![Eight lines of text. The numbers 1 to 3 stand at an underlined word, at "90 %" and at a blue dot](../images/first-unsure.webp){ width="485" height="258" loading=lazy }
 
 1. A dotted line stands under each word that the model was unsure of.
 2. How sure it was of the whole line.

@@ -1585,7 +1585,7 @@ def reading(camera: Camera) -> None:
     # The light moves with the reading, and is left out where less motion is asked for.
     camera.page.emulate_media(reduced_motion="no-preference")
     camera.read(EXAMPLES / "letter-1882.jpg")
-    camera.page.wait_for_function("document.querySelectorAll('[data-line]').length >= 12", timeout=600_000)
+    camera.page.locator("[data-line]").nth(11).wait_for(timeout=600_000)
     camera.page.wait_for_timeout(600)
     camera.window()
     camera.part(200, 296, *STEP, part="step")

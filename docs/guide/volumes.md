@@ -263,7 +263,7 @@ a double click on the file is enough.
 A notice says when the file is saved. In the desktop app it has a button, **Show in folder**, that opens the folder where the
 file is.
 
-![The menu beside the name of a volume: Rename, Add pages, Import transcriptions, Compare readings, List of tags in the volume, Export, Save the whole volume, Remove from this computer. Below them stands "Kept on this computer"](../images/volume-menu.webp){ width="377" height="518" loading=lazy }
+![The menu beside the name of a volume: Rename, Add pages, Import transcriptions, Compare readings, List of tags in the volume, Export, Save the whole volume, Remove from this computer. Below them stands "Kept on this computer"](../images/volume-menu.webp){ width="377" height="524" loading=lazy }
 /// caption
 The menu beside the volume's name. At its foot it says where the volume is kept
 ///

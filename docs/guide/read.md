@@ -138,7 +138,7 @@ lock. If it has to lock where you work, switch this off: press the button with t
 Behind other windows ra-atr reads on, but the computer may then go to sleep as it usually does. To hear when it is done,
 press the bell :lucide-bell: beside the model's name:
 
-![The top right corner of the window: the model's name, "Reading 6 of 8, less than a minute left", and beside it a bell that is on](../images/bell.webp){ width="623" height="48" loading=lazy }
+![The top right corner of the window: the model's name, "Reading 6 of 8, less than a minute left", and beside it a bell that is on](../images/bell.webp){ width="616" height="48" loading=lazy }
 /// caption
 The bell is on. It is there while several pages are read
 ///
