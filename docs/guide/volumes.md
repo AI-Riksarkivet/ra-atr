@@ -112,6 +112,25 @@ seven in ten, and was right 99.6 % of the time. They came from the same kinds of
 on others it says less, and is wrong more often. The seals that it knows hang from medieval charters, and it has not been
 tried on those that are pressed on paper.
 
+### Find a picture by what it shows
+
+You look for a ship, a map or a coat of arms, and no caption says so. Write it in **Find pictures of**, above the pictures, and
+press **Find**. All pictures of the volume are put in a new order: those that fit your words best come first. **Show in page
+order** brings the old one back.
+
+![Pictures from old newspapers, sorted after the words "a map": the maps come first. Above them stand the field "Find pictures of", "Those that fit “a map” best come first" and the button "Show in page order"](../images/find-pictures.webp){ width="1080" height="680" loading=lazy }
+/// caption
+Asked for: a map
+///
+
+- **Say what can be seen.** *A portrait of a man* works, a person's name does not: the model knows only what the picture looks
+  like. To search in captions, use the field for words in the bar above.
+- **Try English too.** It understands Swedish, but not as well. In a test with 1,885 pictures and eight kinds of them, 93 % of
+  the first twenty were right when asked for in English, and 72 % in Swedish. Coats of arms and ornaments were the hardest in Swedish.
+- **The first is not always right.** Something always comes first, also where the volume has no such picture.
+
+It is the same model as for **Similar**, below, and takes the same time. Words need 32 MB more.
+
 ### Find the ones that look alike
 
 You have found one seal, and wonder whether there are more like it. Press **Similar** below the picture. The others are put in

@@ -16,6 +16,12 @@ export const PICTURE_MEANING_FILES = {
 	model: at('onnx/model_q4.onnx'),
 	modelWeights: at('onnx/model_q4.onnx_data'),
 };
+/** What cuts words into the model's pieces: only who looks for words needs it. */
+export const PICTURE_WORDS_FILE = at('tokenizer.json');
+export const PICTURE_WORDS_SIZE = 32;
+
+/** Words as the model was taught to be asked for what shows them. */
+export const questionOf = (words: string): string => `task: search result | query: ${words.trim()}`;
 /** In megabytes, of all of them. */
 export const PICTURE_MEANING_SIZE = 284;
 

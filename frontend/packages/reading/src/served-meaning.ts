@@ -5,7 +5,7 @@
 import { apiRoot, askModel, base64, EndpointError, knock } from './asking.ts';
 import { servedAt } from './endpoint.ts';
 import { rowOf } from './meaning.ts';
-import { PICTURE_MEANING_ROW } from './picture-meaning.ts';
+import { PICTURE_MEANING_ROW, questionOf } from './picture-meaning.ts';
 import { Silence } from './silence.ts';
 
 export interface MeaningServer {
@@ -27,22 +27,14 @@ export async function meaningModelAt(address: string, key?: string): Promise<str
 	return it.name;
 }
 
-/** The row of a picture. */
-export async function rowFrom(
+async function rowFor(
 	{ url, key, model }: MeaningServer,
-	picture: Blob,
+	what: object,
 	signal: AbortSignal,
 ): Promise<Int8Array<ArrayBuffer>> {
 	const root = apiRoot(url);
-	const data = `data:${picture.type || 'image/jpeg'};base64,${await base64(picture)}`;
-	const body = {
-		model,
-		messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: data } }] }],
-		// The model's template leaves out the signs at the beginning and the end.
-		add_special_tokens: true,
-	};
-	const silence = new Silence(knock(root, key));
-	for await (const answer of askModel(`${root}/embeddings`, body, { key, signal, silence })) {
+	const how = { key, signal, silence: new Silence(knock(root, key)) };
+	for await (const answer of askModel(`${root}/embeddings`, { model, ...what }, how)) {
 		const row = (answer as { data?: { embedding?: unknown }[] } | null)?.data?.[0]?.embedding;
 		if (
 			Array.isArray(row) &&
@@ -53,3 +45,22 @@ export async function rowFrom(
 	}
 	throw new EndpointError('answer', 'no row');
 }
+
+/** The row of a picture. */
+export async function rowFrom(
+	server: MeaningServer,
+	picture: Blob,
+	signal: AbortSignal,
+): Promise<Int8Array<ArrayBuffer>> {
+	const url = `data:${picture.type || 'image/jpeg'};base64,${await base64(picture)}`;
+	const messages = [{ role: 'user', content: [{ type: 'image_url', image_url: { url } }] }];
+	// The model's template leaves out the signs at the beginning and the end.
+	return rowFor(server, { messages, add_special_tokens: true }, signal);
+}
+
+/** The row of what a person looks for in words: pictures that show it have rows like it. */
+export const rowOfWords = (
+	server: MeaningServer,
+	words: string,
+	signal: AbortSignal,
+): Promise<Int8Array<ArrayBuffer>> => rowFor(server, { input: [questionOf(words)] }, signal);

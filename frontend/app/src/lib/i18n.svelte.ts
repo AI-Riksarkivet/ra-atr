@@ -1213,8 +1213,8 @@ const translations = {
 	},
 	'small.likeness': { en: 'Find similar pictures', sv: 'Hitta liknande bilder' },
 	'small.likeness.when': {
-		en: 'Tells how like each other pictures are. Loaded when you press Similar, on a picture of a volume.',
-		sv: 'Ser hur lika bilder är varandra. Laddas när du trycker på Liknande, på en av volymens bilder.',
+		en: 'Finds pictures that are alike, or that show what you write. Loaded when you press Similar or Find, among the pictures of a volume. Words take {size} more.',
+		sv: 'Hittar bilder som liknar varandra, eller som visar det du skriver. Laddas när du trycker på Liknande eller Hitta, bland en volyms bilder. Ord tar {size} till.',
 	},
 	'small.meaning': { en: 'Search by meaning', sv: 'Sök på betydelse' },
 	'small.meaning.when': {
@@ -2870,6 +2870,17 @@ const translations = {
 	'pictures.accept.about': {
 		en: 'Say yes to all that are suggested here. You can undo it.',
 		sv: 'Säg ja till alla som föreslås här. Det går att ångra.',
+	},
+	'pictures.find': { en: 'Find pictures of', sv: 'Hitta bilder på' },
+	'pictures.find.example': { en: 'a ship, a map', sv: 'ett skepp, en karta' },
+	'pictures.find.do': { en: 'Find', sv: 'Hitta' },
+	'pictures.find.about': {
+		en: 'Puts the pictures that fit your words best first. A model looks at all pictures of the volume, once. It understands English better than Swedish.',
+		sv: 'Lägger de bilder som passar bäst till dina ord först. En modell tittar på volymens alla bilder, en gång. Den förstår engelska bättre än svenska.',
+	},
+	'pictures.find.sorted': {
+		en: 'Those that fit “{words}” best come first',
+		sv: 'De som passar bäst till ”{words}” kommer först',
 	},
 	'pictures.like': { en: 'Similar', sv: 'Liknande' },
 	'pictures.like.about': {

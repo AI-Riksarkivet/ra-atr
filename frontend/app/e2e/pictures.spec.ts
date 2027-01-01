@@ -9,8 +9,24 @@ const SEAL =
 /** In place of the 284 MB of the model for similar pictures: a picture is what its patches are on the whole. */
 const EYE =
 	'CAg6+AEKOwoMcGl4ZWxfdmFsdWVzEgFtIgpSZWR1Y2VNZWFuKgsKBGF4ZXNAAaABByoPCghrZWVwZGltcxgAoAECCiMKAW0KAWEKAWIKAXgSDmltYWdlX2ZlYXR1cmVzIgVTbGljZRIDZXllKgoIARAHOgEAQgFhKgsIARAHOgKABEIBYioKCAEQBzoBAUIBeFohCgxwaXhlbF92YWx1ZXMSEQoPCAESCwoCCAEKAAoDCIAGWiYKEnBpeGVsX3Bvc2l0aW9uX2lkcxIQCg4IBxIKCgIIAQoACgIIAmIfCg5pbWFnZV9mZWF0dXJlcxINCgsIARIHCgAKAwiABEIECgAQDQ==';
+/** Of words there is nothing to look at: what it says of them is the same for all, and most like what is dark. */
 const MODEL =
-	'CAg6iAIKLAoOaW1hZ2VfZmVhdHVyZXMKAXASEnNlbnRlbmNlX2VtYmVkZGluZyIDUGFkEgVtb2RlbCoOCAQQBzoFAAAAgAJCAXBaGQoJaW5wdXRfaWRzEgwKCggHEgYKAggBCgBaHgoOYXR0ZW50aW9uX21hc2sSDAoKCAcSBgoCCAEKAFofCg5pbWFnZV9mZWF0dXJlcxINCgsIARIHCgAKAwiABFofCg52aWRlb19mZWF0dXJlcxINCgsIARIHCgAKAwiABFofCg5hdWRpb19mZWF0dXJlcxINCgsIARIHCgAKAwiABGIjChJzZW50ZW5jZV9lbWJlZGRpbmcSDQoLCAESBwoACgMIgAZCBAoAEA0=';
+	'CAg63QIKNwoOaW1hZ2VfZmVhdHVyZXMKBGF4aXMSA3N1bSIJUmVkdWNlU3VtKg8KCGtlZXBkaW1zGAGgAQIKKQoDc3VtCgRwYWRzCgNvbmUSEnNlbnRlbmNlX2VtYmVkZGluZyIDUGFkEgFtKg0IARAHOgEAQgRheGlzKhEIBBAHOgUAAACAAkIEcGFkcyoNEAEiBAAAgD9CA29uZVoZCglpbnB1dF9pZHMSDAoKCAcSBgoCCAEKAFoeCg5hdHRlbnRpb25fbWFzaxIMCgoIBxIGCgIIAQoAWh8KDmltYWdlX2ZlYXR1cmVzEg0KCwgBEgcKAAoDCIAEWh8KDnZpZGVvX2ZlYXR1cmVzEg0KCwgBEgcKAAoDCIAEWh8KDmF1ZGlvX2ZlYXR1cmVzEg0KCwgBEgcKAAoDCIAEYiUKEnNlbnRlbmNlX2VtYmVkZGluZxIPCg0IARIJCgIIAQoDCIAGQgQKABAN';
+/** In place of the 32 MB that cut words into pieces: it knows no word. */
+const WORDS = JSON.stringify({
+	added_tokens: [],
+	normalizer: null,
+	pre_tokenizer: { type: 'Whitespace' },
+	post_processor: null,
+	decoder: null,
+	model: {
+		type: 'WordPiece',
+		vocab: { '[UNK]': 0 },
+		unk_token: '[UNK]',
+		continuing_subword_prefix: '##',
+		max_input_chars_per_word: 100,
+	},
+});
 
 const region = (kind: string, id: string, [x, y, w, h]: number[], text = '') =>
 	`<${kind} id="${id}"><Coords points="${x},${y} ${x! + w!},${y} ${x! + w!},${y! + h!} ${x},${y! + h!}"/>${text}</${kind}>`;
@@ -101,20 +117,27 @@ test('it is said when the model cannot be fetched, and can be tried again', asyn
 	await expect(page.getByRole('button', { name: 'Suggest kinds' })).toBeEnabled();
 });
 
-test('the pictures most like one of them come first, and the model looks at each only once', async ({
-	page,
-}, testInfo) => {
-	let fetched = 0;
+/** The model for what pictures are like, at its address; each file that is asked for is noted. */
+async function serveModel(page: Page): Promise<string[]> {
+	const fetched: string[] = [];
 	await page.context().route('https://huggingface.co/**/embeddinggemma-2-ONNX/**', (route) => {
-		fetched++;
 		const file = route.request().url().split('/').at(-1)!;
-		const graph = file.startsWith('vision') ? EYE : MODEL;
+		fetched.push(file);
+		const graph = Buffer.from(file.startsWith('vision') ? EYE : MODEL, 'base64');
+		// The weights are in the graphs here.
+		const body = file.endsWith('_data') ? Buffer.from([0]) : graph;
 		return route.fulfill({
-			// The weights are in the graphs here.
-			body: file.endsWith('_data') ? Buffer.from([0]) : Buffer.from(graph, 'base64'),
+			body: file === 'tokenizer.json' ? WORDS : body,
 			headers: { 'access-control-allow-origin': '*' },
 		});
 	});
+	return fetched;
+}
+
+test('the pictures most like one of them come first, and the model looks at each only once', async ({
+	page,
+}, testInfo) => {
+	const fetched = await serveModel(page);
 	await openPictures(page, (name) => testInfo.outputPath(name));
 	await expect(pictures(page)).toHaveCount(3);
 	await expect(pictures(page).first()).toHaveAccessibleName('Picture, Page 1');
@@ -127,10 +150,11 @@ test('the pictures most like one of them come first, and the model looks at each
 	await expect(pictures(page).first()).toHaveAccessibleName('Picture, Page 1');
 
 	await page.reload();
-	const before = fetched;
+	const before = fetched.length;
 	await pictures(page).last().getByRole('button', { name: 'Similar' }).click();
 	await expect(pictures(page).first()).toHaveAccessibleName('Picture, Page 2');
-	expect(fetched).toBe(before);
+	expect(fetched).toHaveLength(before);
+	expect(fetched).not.toContain('tokenizer.json');
 });
 
 test("a person's own server tells which pictures are alike, and no model is downloaded", async ({
@@ -141,8 +165,8 @@ test("a person's own server tells which pictures are alike, and no model is down
 		const request = route.request();
 		if (request.url().endsWith('/models'))
 			return route.fulfill({ json: { data: [{ id: 'embeddinggemma-2' }] } });
-		const [{ content }] = request.postDataJSON().messages;
-		sent.push(content[0].image_url.url.slice(0, 11));
+		const { messages, input } = request.postDataJSON();
+		sent.push(input ? input[0] : messages[0].content[0].image_url.url.slice(0, 11));
 		// Those that are looked at first are the one that was asked for, and then those of the first page.
 		const embedding = Array.from({ length: 768 }, (_, i) => (i === sent.length % 2 ? 1 : 0));
 		return route.fulfill({ json: { data: [{ embedding }] } });
@@ -161,4 +185,41 @@ test("a person's own server tells which pictures are alike, and no model is down
 	await expect(page.getByText('Those most like the picture on page 2 come first')).toBeVisible();
 	await expect(pictures(page).first()).toHaveAccessibleName('Picture, Page 2');
 	expect(sent).toEqual(Array(3).fill('data:image/'));
+
+	// It is asked for the words alone: it has seen the pictures.
+	const field = page.getByRole('searchbox', { name: 'Find pictures of' });
+	await field.fill('a seal');
+	await field.press('Enter');
+	await expect(page.getByText('Those that fit “a seal” best come first')).toBeVisible();
+	expect(sent.slice(3)).toEqual(['task: search result | query: a seal']);
+});
+
+test('the pictures that show what is written come first', async ({ page }, testInfo) => {
+	const fetched = await serveModel(page);
+	await openPictures(page, (name) => testInfo.outputPath(name));
+	const field = page.getByRole('searchbox', { name: 'Find pictures of' });
+	const find = page.getByRole('button', { name: 'Find', exact: true });
+	await expect(find).toBeDisabled();
+	await field.fill('a seal');
+	await find.click();
+	await expect(page.getByText('Those that fit “a seal” best come first')).toBeVisible();
+	await expect(pictures(page)).toHaveCount(3);
+	expect(fetched).toContain('tokenizer.json');
+
+	// Another word needs no look at the pictures, and to ask for what is like one of them takes the words away.
+	const before = fetched.length;
+	await field.fill('a map');
+	await field.press('Enter');
+	await expect(page.getByText('Those that fit “a map” best come first')).toBeVisible();
+	expect(fetched).toHaveLength(before);
+	await pictures(page).last().getByRole('button', { name: 'Similar' }).click();
+	await expect(page.getByText(/^Those most like the picture on page/)).toBeVisible();
+	await expect(field).toHaveValue('');
+
+	await field.fill('a seal');
+	await field.press('Enter');
+	await expect(page.getByText('Those that fit “a seal” best come first')).toBeVisible();
+	await field.press('Escape');
+	await expect(page.getByText(/come first$/)).toHaveCount(0);
+	await expect(pictures(page).first()).toHaveAccessibleName('Picture, Page 1');
 });

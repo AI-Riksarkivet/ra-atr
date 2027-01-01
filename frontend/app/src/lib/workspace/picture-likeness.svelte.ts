@@ -18,15 +18,22 @@ const startWorker = (): Worker =>
 		'picture meaning',
 	);
 
+/** Words have their rows beside those of the pictures, for this visit. */
+const rowKey = (asked: VolumePicture | string): string =>
+	typeof asked === 'string' ? `words ${asked}` : keyOf(asked);
+
 export class PictureLikeness {
 	readonly #look = new PictureLook<Row>();
 	readonly #start: () => Worker;
 	readonly #rows = new Map<string, Row>();
 	/** Who made those rows. One in the browser sees less of a picture, and the rows are not quite the same. */
 	#by: 'pictures' | 'served pictures' = 'pictures';
-	#asked = $state.raw<VolumePicture | null>(null);
+	/** One of the pictures, or what a person looks for in words. */
+	#asked = $state.raw<VolumePicture | string | null>(null);
 	/** How like the one that was asked for each is; null before that is known. */
 	#like = $state.raw<ReadonlyMap<string, number> | null>(null);
+	/** The pictures that words were looked for among. */
+	#among: ReadonlySet<string> = new Set();
 	#isBusy = false;
 	#isStopped = false;
 	/** The scan of the one that was asked for could not be had. */
@@ -54,9 +61,18 @@ export class PictureLikeness {
 		return this.#like !== null;
 	}
 
+	/** The words that were looked for among these; null where it was a picture, or other pictures. */
+	wordsAmong(pictures: readonly VolumePicture[]): string | null {
+		const asked = this.#asked;
+		return typeof asked === 'string' && pictures.some(({ id }) => this.#among.has(id))
+			? asked
+			: null;
+	}
+
 	/** The one that was asked for, if it is one of these: what it shows may have been said anew since. */
 	askedAmong(pictures: readonly VolumePicture[]): VolumePicture | undefined {
-		const id = this.#asked?.id;
+		const asked = this.#asked;
+		const id = typeof asked === 'string' ? undefined : asked?.id;
 		return id === undefined ? undefined : pictures.find((picture) => picture.id === id);
 	}
 
@@ -64,7 +80,7 @@ export class PictureLikeness {
 	sorted(pictures: readonly VolumePicture[]): readonly VolumePicture[] {
 		const like = this.#like;
 		const first = this.askedAmong(pictures);
-		if (!like || !first) return pictures;
+		if (!like || !(first || this.wordsAmong(pictures))) return pictures;
 		const at = (picture: VolumePicture): number =>
 			picture === first ? 2 : (like.get(keyOf(picture)) ?? -2);
 		return pictures.toSorted((a, b) => at(b) - at(a));
@@ -85,15 +101,24 @@ export class PictureLikeness {
 	}
 
 	/** While it looks, the one that is asked for takes the place of the one before. */
-	async find(asked: VolumePicture, pictures: readonly VolumePicture[], cut: Cut): Promise<void> {
+	async find(
+		asked: VolumePicture | string,
+		pictures: readonly VolumePicture[],
+		cut: Cut,
+	): Promise<void> {
 		const isBusy = this.#isBusy;
 		this.#asked = asked;
+		this.#among = new Set(pictures.map(({ id }) => id));
 		this.#isUnseen = false;
 		if (isBusy) return;
 		this.#isBusy = true;
 		this.#isStopped = false;
 		try {
 			await this.#see(asked, pictures, cut);
+			// Words that were written meanwhile have no row yet: no picture is missing for them.
+			const next = this.#asked;
+			if (typeof next === 'string' && next !== asked && !this.#isStopped && !this.failed)
+				await this.#see(next, pictures, cut);
 		} finally {
 			this.#isBusy = false;
 		}
@@ -103,7 +128,7 @@ export class PictureLikeness {
 	#sort(pictures: readonly VolumePicture[]): void {
 		const asked = this.#asked;
 		if (!asked) return;
-		const own = this.#rows.get(keyOf(asked));
+		const own = this.#rows.get(rowKey(asked));
 		if (!own && this.#isStopped) return this.clear();
 		this.#isUnseen = !own && !this.failed;
 		if (!own) return;
@@ -115,7 +140,11 @@ export class PictureLikeness {
 		);
 	}
 
-	async #see(asked: VolumePicture, pictures: readonly VolumePicture[], cut: Cut): Promise<void> {
+	async #see(
+		asked: VolumePicture | string,
+		pictures: readonly VolumePicture[],
+		cut: Cut,
+	): Promise<void> {
 		const { server } = pictureServer;
 		const by = server ? 'served pictures' : 'pictures';
 		if (by !== this.#by) this.#rows.clear();
@@ -125,14 +154,27 @@ export class PictureLikeness {
 		const kept = await Promise.all([...pages].map((page) => library.meaningOf(page, by)));
 		for (const { text, row } of kept.flat()) this.#rows.set(text, row);
 		// A stop leaves something to see: the one that was asked for is looked at first.
-		const missing = [asked, ...pictures.filter(({ id }) => id !== asked.id)].filter(isMissing);
-		if (missing.length === 0 || !this.#asked) return;
+		const inOrder =
+			typeof asked === 'string'
+				? pictures
+				: [asked, ...pictures.filter(({ id }) => id !== asked.id)];
+		const missing = inOrder.filter(isMissing);
+		const words = typeof asked === 'string' && !this.#rows.has(rowKey(asked)) ? asked : undefined;
+		if ((missing.length === 0 && !words) || !this.#asked) return;
 		const began = performance.now();
 		const looker = server ? servedLooker(server) : inWorker<Row>(this.#start);
-		const places = await this.#look.at(looker, missing, cut, (picture, row) => {
-			this.#rows.set(keyOf(picture), row);
-			this.#keep(picture.page, pictures);
-		});
+		const places = await this.#look.at(
+			looker,
+			missing,
+			cut,
+			(picture, row) => {
+				this.#rows.set(keyOf(picture), row);
+				this.#keep(picture.page, pictures);
+			},
+			words === undefined
+				? undefined
+				: { words, said: (row) => void this.#rows.set(rowKey(words), row) },
+		);
 		note('info', 'picture.like', 'A model looked at how like pictures are', {
 			facts: { places },
 			took: performance.now() - began,

@@ -1,9 +1,13 @@
-/** Makes the rows of numbers that say what pictures are like (`picture-meaning.ts` in `@ra-atr/reading`). */
+/** Makes the rows of numbers that say what pictures are like, and words (`picture-meaning.ts` in `@ra-atr/reading`). */
+import { Tokenizer } from '@huggingface/tokenizers';
 import type { InferenceSession, TensorConstructor } from 'onnxruntime-web/wasm';
 import {
 	PICTURE_MEANING_FILES as FILES,
 	PICTURE_MEANING_ROW,
+	PICTURE_WORDS_FILE,
+	PICTURE_WORDS_SIZE,
 	pictureInput,
+	questionOf,
 	rowOf,
 } from '@ra-atr/reading';
 import { watchPromises } from './lib/log/faults.ts';
@@ -22,12 +26,22 @@ watchPromises();
 const answer = (with_: PictureAnswer<Row>): void => self.postMessage(with_);
 const base = new URL(__ORT_BASE__, self.location.origin).href;
 
-interface Loaded {
+/** What a worker needs of the model, with its size in MB. */
+const PARTS = {
+	/** Cuts words into pieces. */
+	words: PICTURE_WORDS_SIZE,
 	/** Looks at a picture. */
-	eye: InferenceSession;
-	/** Makes the row of what that saw. */
+	eye: 110,
+	/** Makes the row, of pieces or of what the eye saw. */
+	model: 174,
+} as const;
+type Part = keyof typeof PARTS;
+
+interface Loaded {
+	words: Tokenizer | null;
+	eye: InferenceSession | null;
 	model: InferenceSession;
-	Tensor: TensorConstructor;
+	ort: { Tensor: TensorConstructor };
 	isOnCard: boolean;
 }
 
@@ -40,59 +54,88 @@ async function hasCard(): Promise<boolean> {
 	return typeof card === 'object' && !card.isBuiltIn && (await hasRoomFor(ROOM));
 }
 
-/** Of the download, in percent: from where, and how much. The two networks come one after the other. */
-const SHARES = { eye: [0, 39], model: [39, 61] } as const;
-
 /** The files stay on this computer: what did not work on the card is made from them again for the processor. */
-async function load(isOnCard: boolean): Promise<Loaded> {
+async function load(parts: ReadonlySet<Part>, isOnCard: boolean): Promise<Loaded> {
 	const ort = await (isOnCard ? import('onnxruntime-web/webgpu') : import('onnxruntime-web/wasm'));
 	if (isOnCard) ort.env.logLevel = 'error';
 	else ort.env.wasm.numThreads = threadsFor(1 / 2, 4);
 	ort.env.wasm.wasmPaths = isOnCard ? ortFiles(base) : ortFiles(base, FOR_THE_PROCESSOR);
-	const open = async (which: 'eye' | 'model'): Promise<InferenceSession> => {
-		const [from, share] = SHARES[which];
-		const weights = FILES[`${which}Weights`];
+	const all = [...parts].reduce((sum, part) => sum + PARTS[part], 0);
+	let before = 0;
+	const fetched = async (part: Part, file: string): Promise<Uint8Array<ArrayBuffer>> => {
+		const from = before;
+		const bytes = await downloadAndCacheModel(file, `picture ${part}`, ({ percent }) =>
+			answer({ percent: Math.round((from * 100 + PARTS[part] * percent) / all) }),
+		);
+		before += PARTS[part];
+		return new Uint8Array(bytes);
+	};
+	const open = async (part: 'eye' | 'model'): Promise<InferenceSession> => {
+		const weights = FILES[`${part}Weights`];
 		const [graph, data] = await Promise.all([
-			downloadAndCacheModel(FILES[which], `picture ${which}`, () => {}),
-			downloadAndCacheModel(weights, `picture ${which} weights`, ({ percent }) =>
-				answer({ percent: Math.round(from + (percent * share) / 100) }),
-			),
+			downloadAndCacheModel(FILES[part], `picture ${part} network`, () => {}),
+			fetched(part, weights),
 		]);
 		return ort.InferenceSession.create(new Uint8Array(graph), {
 			executionProviders: [isOnCard ? 'webgpu' : 'wasm'],
-			externalData: [{ path: weights.split('/').at(-1)!, data: new Uint8Array(data) }],
+			externalData: [{ path: weights.split('/').at(-1)!, data }],
 		});
 	};
 	// One after the other: less is in memory at once.
-	const eye = await open('eye');
-	return { eye, model: await open('model'), Tensor: ort.Tensor, isOnCard };
+	const words = parts.has('words')
+		? new Tokenizer(
+				JSON.parse(new TextDecoder().decode(await fetched('words', PICTURE_WORDS_FILE))),
+				{},
+			)
+		: null;
+	const eye = parts.has('eye') ? await open('eye') : null;
+	return { words, eye, model: await open('model'), ort, isOnCard };
 }
 
-const toProcessor = (error: unknown): Promise<Loaded> => {
-	note('warning', 'picture.like', 'The graphics card could not look at pictures', { error });
-	return load(false);
+const partsFor = (first: PictureAsk): ReadonlySet<Part> => {
+	if ('picture' in first) return new Set(['eye', 'model']);
+	return new Set(first.isAlone ? ['words', 'model'] : ['words', 'eye', 'model']);
 };
 
-let loaded: Promise<Loaded> = hasCard().then((has) =>
-	has ? load(true).catch(toProcessor) : load(false),
-);
-loaded.catch((error) => {
-	note('warning', 'picture.like', 'How like pictures are could not be looked at', { error });
-	answer({ failed: true });
-});
+function toProcessor(parts: ReadonlySet<Part>, error: unknown): Promise<Loaded> {
+	note('warning', 'picture.like', 'The graphics card could not look at pictures', { error });
+	return load(parts, false);
+}
 
-async function rowFor({ eye, model, Tensor }: Loaded, picture: Blob): Promise<Row> {
-	const { patches, places, ids } = pictureInput(await pixelsOf(picture));
-	const { image_features: seen } = await eye.run({
-		pixel_values: new Tensor('float32', patches.data, patches.dims),
-		pixel_position_ids: new Tensor('int64', places.data, places.dims),
-	});
+let needed: ReadonlySet<Part> = new Set();
+let loaded: Promise<Loaded> | null = null;
+
+/** What is asked first tells what has to be there. */
+function startFor(first: PictureAsk): Promise<Loaded> {
+	needed = partsFor(first);
+	return hasCard().then((has) =>
+		has
+			? load(needed, true).catch((error: unknown) => toProcessor(needed, error))
+			: load(needed, false),
+	);
+}
+
+async function rowFor({ words, eye, model, ort }: Loaded, asked: PictureAsk): Promise<Row> {
+	const { Tensor } = ort;
 	const nothing = () => new Tensor('float32', new Float32Array(0), [0, 512]);
+	let ids: readonly number[];
+	let seen = nothing();
+	if ('words' in asked) ids = words!.encode(questionOf(asked.words)).ids.map(Number);
+	else {
+		const input = pictureInput(await pixelsOf(asked.picture));
+		const { patches, places } = input;
+		ids = input.ids;
+		const { image_features } = await eye!.run({
+			pixel_values: new Tensor('float32', patches.data, patches.dims),
+			pixel_position_ids: new Tensor('int64', places.data, places.dims),
+		});
+		seen = image_features as typeof seen;
+	}
 	const { sentence_embedding: row } = await model.run(
 		{
 			input_ids: new Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]),
 			attention_mask: new Tensor('int64', new BigInt64Array(ids.length).fill(1n), [1, ids.length]),
-			image_features: seen!,
+			image_features: seen,
 			video_features: nothing(),
 			audio_features: nothing(),
 		},
@@ -101,22 +144,22 @@ async function rowFor({ eye, model, Tensor }: Loaded, picture: Blob): Promise<Ro
 	return rowOf((await row!.getData()) as Float32Array, PICTURE_MEANING_ROW);
 }
 
-/** One picture at a time. */
+/** One at a time. */
 let last: Promise<void> = Promise.resolve();
 
-self.onmessage = ({ data: { id, picture } }: MessageEvent<PictureAsk>) => {
+self.onmessage = ({ data: asked }: MessageEvent<PictureAsk>) => {
 	last = last.then(async () => {
-		const ready = await loaded.catch(() => null);
-		if (!ready) return;
 		try {
-			const said = await rowFor(ready, picture).catch(async (error: unknown) => {
+			loaded ??= startFor(asked);
+			const ready = await loaded;
+			const said = await rowFor(ready, asked).catch(async (error: unknown) => {
 				if (!ready.isOnCard) throw error;
-				loaded = toProcessor(error);
-				return rowFor(await loaded, picture);
+				loaded = toProcessor(needed, error);
+				return rowFor(await loaded, asked);
 			});
-			answer({ id, said });
+			answer({ id: asked.id, said });
 		} catch (error) {
-			note('warning', 'picture.like', 'A picture could not be looked at', { error });
+			note('warning', 'picture.like', 'How like pictures are could not be looked at', { error });
 			answer({ failed: true });
 		}
 	});

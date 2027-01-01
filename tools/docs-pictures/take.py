@@ -856,6 +856,19 @@ def similar_pictures(camera: Camera) -> None:
 
 
 @shot()
+def find_pictures(camera: Camera) -> None:
+    """The maps in those newspapers come first, when they are asked for in words. The model is downloaded for it."""
+    open_newspapers(camera)
+    field = camera.page.get_by_role("searchbox", name="Find pictures of")
+    field.fill("a map")
+    field.press("Enter")
+    camera.page.get_by_role("button", name="Show in page order").wait_for(timeout=170_000)
+    camera.page.evaluate("document.querySelectorAll('[data-sonner-toast] [data-close-button]').forEach((e) => e.click())")
+    camera.settle()
+    camera.window()
+
+
+@shot()
 def search_all(camera: Camera) -> None:
     """A search through all volumes, where only lines with a person in them are asked for."""
     camera.example("2-left")

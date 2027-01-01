@@ -2,10 +2,11 @@
 import { leftInWords, timeLeft } from '#lib/engine/time-left.ts';
 import type { VolumePicture } from './volume-pictures.ts';
 
-export interface PictureAsk {
-	id: number;
-	picture: Blob;
-}
+export type PictureAsk = { id: number } & (
+	| { picture: Blob }
+	/** `isAlone`: no picture comes after them. */
+	| { words: string; isAlone: boolean }
+);
 export type PictureAnswer<Said> =
 	/** So much of the model is here. */
 	| { percent: number }
@@ -67,6 +68,8 @@ export class PictureLook<Said> {
 		asked: readonly VolumePicture[],
 		cut: Cut,
 		said: (picture: VolumePicture, what: Said) => void,
+		/** Asked before the pictures. */
+		first?: { words: string; said: (what: Said) => void },
 	): Promise<number> {
 		this.#failed = false;
 		let answered: ((what: Said) => void) | undefined;
@@ -81,17 +84,25 @@ export class PictureLook<Said> {
 		this.#looking = looker.isReady ? { done: 0, of: asked.length, left: null } : { percent: 0 };
 		let done = 0;
 		const took: number[] = [];
+		const answerTo = (ask: PictureAsk): Promise<Said> =>
+			new Promise((resolve) => {
+				answered = resolve;
+				looker.ask(ask);
+			});
 		const all = async (): Promise<'done'> => {
+			if (first) {
+				const { words } = first;
+				first.said(await answerTo({ id: -1, words, isAlone: asked.length === 0 }));
+				if (!this.#stop) return 'done';
+				if (asked.length > 0) this.#looking = { done: 0, of: asked.length, left: null };
+			}
 			for (const [id, picture] of asked.entries()) {
 				const since = performance.now();
 				// oxlint-disable-next-line no-await-in-loop -- one scan in memory at a time
 				const own = await cut(picture);
 				if (own) {
 					// oxlint-disable-next-line no-await-in-loop
-					const what = await new Promise<Said>((resolve) => {
-						answered = resolve;
-						looker.ask({ id, picture: own });
-					});
+					const what = await answerTo({ id, picture: own });
 					said(picture, what);
 				}
 				if (!this.#stop) break;

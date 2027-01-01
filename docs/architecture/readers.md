@@ -321,10 +321,23 @@ nearest were of the same kind:
 | SigLIP 2, image half in 8 bits | 82 % |
 | EmbeddingGemma 2, 280 pieces | 89 % |
 | EmbeddingGemma 2, 70 pieces | 88 % |
+| The same in 4 bits, as the app has it | 87 % |
 
-These figures are of the model in full precision. In 4 bits it did as well on 300 of the pictures. It takes 0.6 GB of a graphics
-card and a fifth of a second a picture there. On the processor it takes some four seconds with four threads. A card that is a part
+It takes 0.6 GB of a graphics card and a fifth of a second a picture there. On the processor it takes some four seconds with four threads. A card that is a part
 of the processor is not used, and one that fails hands over to the processor.
+
+Words have rows among those of the pictures, so the same model finds pictures by what is written. It is asked
+`task: search result | query: a ship`, as it was taught to be (`questionOf`). Its tokenizer, 32 MB, is fetched only then. We asked
+for each of the eight kinds of those 1,885 pictures once in each language. So many of the first 20 were of that kind:
+
+| Model | Swedish | English |
+|---|---|---|
+| SigLIP 2, image half in 8 bits | 49 % | 71 % |
+| EmbeddingGemma 2, 280 pieces | 72 % | 92 % |
+| EmbeddingGemma 2, 70 pieces | 76 % | 92 % |
+| The same in 4 bits, as the app has it | 72 % | 93 % |
+
+Nothing is cut off at the end of the list: how like a picture is to words says which of two fits better, and not whether either does.
 
 A person's own server can do it instead (`engine/picture-server.svelte.ts`, `workspace/served-looker.ts`, and `served-meaning.ts` in
 `@ra-atr/reading`). It is asked at `/v1/embeddings`, with one picture in a message, as vLLM takes it. vLLM 0.36 gave the same rows as

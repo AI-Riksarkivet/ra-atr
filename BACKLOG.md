@@ -30,6 +30,8 @@ As of 1 January 2027.
   is for a person to say, and a small model suggests it where it is asked to (RA-453). PAGE XML and ALTO keep it.
 - **Similar**, below a picture, puts the volume's pictures in the order of how like it they are (RA-464). A
   server of one's own can do it, for computers without a graphics card (RA-465).
+- **Find pictures of**, above the pictures of a volume, puts those first that show what is written there, such as a ship
+  (RA-455). Of the first 20, 93 % were right in English and 72 % in Swedish, on 1,885 pictures.
 - The page stands beside a large table, near enough to be read, and above it only where the table needs the width (RA-463).
   It lay in a low strip above, where a page that stands upright was too small to read.
 - Menus and notices are frosted glass, and a menu flows out of its button and back into it. Every place and window was looked
@@ -371,7 +373,6 @@ None of these has been begun.
 |---|---|---|---|
 | RA-449 | A table is not missed | Swemotron-HTR often writes a handwritten table as plain text, or stops before it. Whoever wants the figures then has to notice it and ask for the table by hand | It is known why the tables are missed, and whether the app can help or the model has to learn it. On the judged pages clearly fewer tables are missed, and no page without a table gets one |
 | RA-450 | Hard pages are read in parts | Lines read as a part of the page had fewer mistakes than the same lines read with the whole page. A dense page in a hard hand may gain most | Whole pages have been read both ways and compared with the right text, with the time each takes. It is built in only if the gain is clear, and only for the pages that gain |
-| RA-455 | A picture is found by what it shows | Who looks for a ship writes "ship". A picture without a caption is found by no search | The model for similar pictures takes words as well, and it has been tried on 1,885 pictures: of the first 20, 72 % were of the kind that was asked for in Swedish, 92 % in English. A field among the pictures of a volume finds them so. The guide says what it is bad at |
 | RA-456 | Seals, stamps and drawings are found by themselves | The page readers mark pictures on printed pages, and hardly any among handwriting | A small model of our own finds them, trained on open data and on pages that a model marked and a person checked. It is measured on pages that it never saw |
 | RA-458 | Each model can be made again | Whoever wants to trust, mend or train a model has to know what it learned from, with which program, and how well it does. [Where the Models Come From](docs/architecture/provenance.md) says it for every model in the app, and what is not known | What stands there as not known is filled in: the last training step and the ONNX command of Swemotron-HTR, and a run in MLflow for the network of empty pages. A model's page on Hugging Face names its run |
 | RA-461 | A reading takes no more of the graphics card than the app says | On 1 January one printed page took more than 9 GB of a card with much room, where the model window says 3 to 6 GB. Who has other programs on the card plans by that figure | The cause is known, and the figure holds on a card with much room as on one with little |
@@ -405,7 +406,7 @@ None of these has been begun.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-305 | The updates that wait are in, or are turned down | One is left | TypeScript 7 checks the app without a fault, but SvelteKit asks it for the settings in a way that only works under Node: Bun does not give a child process's pipe by its number ([oven-sh/bun#39747](https://github.com/oven-sh/bun/issues/39747)). It comes in once Bun does. It needs `@sveltejs/ts-content-mapper` beside it |
-| RA-438 | The browser tests never fail by themselves | On 30 December three failed once each in Chromium, while an image was built on the same computer: a button was "not stable" for ten seconds, a format in the export window was "outside of the viewport", and a file of the app could not be fetched. Each passed when it was run again, 74 of 74. Starting and stopping containers beside them does not bring it back | The cause is seen, and is mended in the app or in the tests |
+| RA-438 | The browser tests never fail by themselves | On 30 December three failed once each in Chromium, while an image was built on the same computer: a button was "not stable" for ten seconds, a format in the export window was "outside of the viewport", and a file of the app could not be fetched. Each passed when it was run again, 74 of 74. Starting and stopping containers beside them does not bring it back. On 1 January two did in Firefox, both on pages that were slow to open while four browsers ran at once; 30 of 30 passed alone | The cause is seen, and is mended in the app or in the tests |
 
 ## If somebody asks for it
 

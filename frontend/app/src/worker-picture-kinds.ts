@@ -37,7 +37,7 @@ async function look(loaded: ort.InferenceSession, picture: Blob): Promise<string
 /** One picture at a time. */
 let last: Promise<void> = Promise.resolve();
 
-self.onmessage = ({ data: { id, picture } }: MessageEvent<PictureAsk>) => {
+self.onmessage = ({ data: { id, picture } }: MessageEvent<PictureAsk & { picture: Blob }>) => {
 	last = last.then(async () => {
 		const loaded = await network.catch(() => null);
 		if (!loaded) return;

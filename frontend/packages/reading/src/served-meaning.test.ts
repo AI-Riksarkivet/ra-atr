@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { meaningModelAt, rowFrom } from './served-meaning.ts';
+import { meaningModelAt, rowFrom, rowOfWords } from './served-meaning.ts';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 function serve(...answers: Response[]) {
@@ -44,6 +44,15 @@ it('asks for the row of a picture, and keeps it as those made in the browser are
 			},
 		],
 		add_special_tokens: true,
+	});
+});
+
+it('asks for the row of words as the model was taught to be asked', async () => {
+	const asked = serve(json({ data: [{ embedding: row(1) }] }));
+	expect((await rowOfWords(server, ' ett skepp ', signal))[0]).toBe(127);
+	expect(JSON.parse(asked.mock.calls[0]![1]?.body as string)).toEqual({
+		model: 'embeddinggemma-2',
+		input: ['task: search result | query: ett skepp'],
 	});
 });
 

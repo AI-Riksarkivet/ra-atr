@@ -7,6 +7,7 @@ import {
 	SMALL,
 	PICTURE_KINDS_FILES,
 	PICTURE_MEANING_FILES,
+	PICTURE_WORDS_FILE,
 	TAGGER_FILES,
 } from '@ra-atr/reading';
 import {
@@ -184,7 +185,7 @@ export async function modelsHere(): Promise<ModelHere[]> {
 			meaning: [SAGA, SMALL].flatMap(({ files }) => Object.values(files)),
 			finders: [...finders],
 			pictures: Object.values(PICTURE_KINDS_FILES),
-			likeness: Object.values(PICTURE_MEANING_FILES),
+			likeness: [...Object.values(PICTURE_MEANING_FILES), PICTURE_WORDS_FILE],
 		} as const).map(async ([name, files]) => ({
 			name: name as 'tags' | 'meaning' | 'finders' | 'pictures' | 'likeness',
 			bytes: await bytesOf(files),

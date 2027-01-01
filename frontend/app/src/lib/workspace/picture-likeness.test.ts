@@ -15,11 +15,13 @@ vi.mock('#lib/library/library.svelte.ts', () => ({
 }));
 const served = vi.hoisted(() => ({
 	rowFrom: vi.fn<(server: unknown, picture: Blob) => Promise<Int8Array<ArrayBuffer>>>(),
+	rowOfWords: vi.fn<(server: unknown, words: string) => Promise<Int8Array<ArrayBuffer>>>(),
 	pictureServer: { server: null as object | null, trouble: null as string | null },
 }));
 vi.mock('@ra-atr/reading', async (original) => ({
 	...(await original<object>()),
 	rowFrom: served.rowFrom,
+	rowOfWords: served.rowOfWords,
 }));
 vi.mock('#lib/engine/picture-server.svelte.ts', () => ({ pictureServer: served.pictureServer }));
 const { PictureLikeness } = await import('./picture-likeness.svelte.ts');
@@ -41,9 +43,11 @@ function withRows(...rows: number[][]) {
 		const worker = {
 			onmessage: null as ((e: { data: PictureAnswer<Row> }) => void) | null,
 			terminate: () => {},
-			postMessage({ id, picture: blob }: PictureAsk) {
+			postMessage(ask: PictureAsk) {
+				const { id } = ask;
 				const row = rows.shift();
-				void blob.text().then((text) => {
+				const what = 'words' in ask ? Promise.resolve(`“${ask.words}”`) : ask.picture.text();
+				void what.then((text) => {
 					asked.push(text);
 					if (row) worker.onmessage?.({ data: { id, said: Int8Array.from(row) } });
 				});
@@ -176,4 +180,46 @@ it('says so when the server fails, and downloads no model in its place', async (
 	expect([all.failed, served.pictureServer.trouble]).toEqual([true, 'unreachable']);
 	expect(start).not.toHaveBeenCalled();
 	expect(all.sorted(pictures)).toBe(pictures);
+});
+
+it('puts the pictures first that show what was written, and looks at each once', async () => {
+	const pictures = ['a', 'b', 'c'].map((id) => picture(id));
+	const { all, asked, start } = withRows([0, 100], [100, 0], [10, 100], [50, 60], [100, 1]);
+	await all.find('a ship', pictures, cut);
+	expect(asked).toEqual(['“a ship”', 'a', 'b', 'c']);
+	expect(idsOf(all.sorted(pictures))).toEqual(['b', 'c', 'a']);
+	expect(all.wordsAmong(pictures)).toBe('a ship');
+	expect(all.askedAmong(pictures)).toBeUndefined();
+	const others = [picture('x')];
+	expect([all.wordsAmong(others), all.sorted(others)]).toEqual([null, others]);
+
+	await all.find('a seal', pictures, cut);
+	expect(asked.slice(4)).toEqual(['“a seal”']);
+	expect(idsOf(all.sorted(pictures))).toEqual(['a', 'c', 'b']);
+	await all.find('a ship', pictures, cut);
+	expect(start).toHaveBeenCalledTimes(2);
+	expect(idsOf(all.sorted(pictures))).toEqual(['b', 'c', 'a']);
+});
+
+it('looks for words that are written while it looks at the pictures', async () => {
+	const pictures = ['a', 'b'].map((id) => picture(id));
+	const { all, asked } = withRows([100, 0], [0, 100], [1, 100]);
+	const finding = all.find(pictures[0]!, pictures, cut);
+	void all.find('a map', pictures, cut);
+	await finding;
+	expect(asked).toEqual(['a', 'b', '“a map”']);
+	expect(idsOf(all.sorted(pictures))).toEqual(['b', 'a']);
+});
+
+it('has a connected server say what the words are like', async () => {
+	const pictures = ['a', 'b'].map((id) => picture(id));
+	const { all, start } = withRows();
+	served.pictureServer.server = { address: 'localhost:8001', model: 'it' };
+	served.rowFrom.mockImplementation(async (_, blob) =>
+		Int8Array.from((await blob.text()) === 'b' ? [0, 100] : [100, 0]),
+	);
+	served.rowOfWords.mockResolvedValue(Int8Array.from([0, 100]));
+	await all.find('a map', pictures, cut);
+	expect(idsOf(all.sorted(pictures))).toEqual(['b', 'a']);
+	expect(start).not.toHaveBeenCalled();
 });

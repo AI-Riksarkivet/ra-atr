@@ -7,6 +7,7 @@
 		PICTURE_KINDS_SIZE,
 		PICTURE_MEANING_FILES,
 		PICTURE_MEANING_SIZE,
+		PICTURE_WORDS_SIZE,
 		TAGGER_FILES,
 		TAGGER_SIZE,
 	} from '@ra-atr/reading';
@@ -78,7 +79,7 @@
 					{/if}
 				</span>
 				<p class="text-muted-foreground col-span-2 text-xs text-pretty">
-					{t(`small.${what}.when`)}
+					{t(`small.${what}.when`, { size: megabytes(PICTURE_WORDS_SIZE, getLocale()) })}
 					<ModelPage name={t(`small.${what}`)} repo={repoOf(Object.values(files)[0])} {licences} />
 				</p>
 			</li>
