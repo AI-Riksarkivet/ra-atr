@@ -109,6 +109,14 @@ class Look {
 		this.#keep({ columns });
 	}
 
+	/** The same for the pictures that are cut out of the pages. */
+	get pictureColumns(): number | null {
+		return this.#kept.pictureColumns;
+	}
+	set pictureColumns(pictureColumns: number | null) {
+		this.#keep({ pictureColumns });
+	}
+
 	/** The gallery's pictures have the regions on them that were found. */
 	get sketch(): boolean {
 		return this.#kept.sketch;

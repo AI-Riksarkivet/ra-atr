@@ -3059,6 +3059,7 @@ const translations = {
 	'gallery.look': { en: 'How the pages are shown', sv: 'Hur sidorna visas' },
 	'gallery.columns': { en: 'Columns', sv: 'Kolumner' },
 	'gallery.columns.fit': { en: 'Auto', sv: 'Auto' },
+	'pictures.look': { en: 'How large the pictures are', sv: 'Hur stora bilderna är' },
 	'gallery.sketch': { en: 'Regions on the pictures', sv: 'Regioner på bilderna' },
 	'gallery.sure': {
 		en: 'The model was {n} % sure of the page’s words',

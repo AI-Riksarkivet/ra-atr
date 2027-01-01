@@ -92,6 +92,36 @@ test('the pictures of a volume stand side by side, and each leads to its place',
 	await expect(pictures(page)).toHaveCount(1);
 });
 
+test('a person says in how many columns the pictures stand, in a volume and in the search', async ({
+	page,
+}, testInfo) => {
+	await openPictures(page, (name) => testInfo.outputPath(name));
+	const menu = page.getByRole('button', { name: /^\d+ columns?$/ });
+	const high = async () => (await pictures(page).first().boundingBox())!.height;
+	await expect(pictures(page).locator('img')).toHaveCount(3);
+	const usual = await high();
+	const most = Number.parseInt(await menu.innerText(), 10);
+
+	await page.keyboard.press('+');
+	await expect(menu).toContainText(`${most - 1} columns`);
+	expect(await high()).toBeGreaterThan(usual);
+	await page.keyboard.press('0');
+	await expect(menu).toContainText(`${most} columns`);
+
+	await menu.click();
+	await page.getByRole('radio', { name: '2', exact: true }).click();
+	await page.keyboard.press('Escape');
+	await expect(menu).toContainText('2 columns');
+	// The same in the search, and the pages keep their own number.
+	await page.getByRole('link', { name: 'Search', exact: true }).click();
+	await page.getByRole('radio', { name: 'Pictures' }).click();
+	await expect(menu).toContainText('2 columns');
+	await expect(pictures(page)).toHaveCount(3);
+	const top = async (n: number) => (await pictures(page).nth(n).boundingBox())!.y;
+	expect(await top(1)).toBe(await top(0));
+	expect(await top(2)).toBeGreaterThan(await top(0));
+});
+
 test('a model suggests what they show, and a person says yes or no', async ({ page }, testInfo) => {
 	await serveKinds(page);
 	await openPictures(page, (name) => testInfo.outputPath(name));

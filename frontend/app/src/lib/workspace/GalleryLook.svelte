@@ -1,5 +1,6 @@
 <script lang="ts">
-	// How the gallery shows its scans: in how many columns, which is how large they are, and with or without the regions.
+	// How the gallery shows its scans, or pictures cut out of them: in how many columns, which is how large they are, and
+	// the scans with or without the regions.
 	import { Button } from '@ui-kit/core/button';
 	import * as Popover from '@ui-kit/core/popover';
 	import { Switch } from '@ui-kit/core/switch';
@@ -11,31 +12,32 @@
 	import { look } from './look.svelte.ts';
 
 	let {
+		asked,
 		now,
 		choices,
+		ofPictures = false,
 		onchoose,
 	}: {
+		/** What was chosen; null: the app chooses. */
+		asked: number | null;
 		/** So many columns there are. */
 		now: number;
 		/** Those that fit. */
 		choices: readonly number[];
+		/** They are cut out of the pages. */
+		ofPictures?: boolean;
 		/** null: the app chooses. */
 		onchoose: (columns: number | null) => void;
 	} = $props();
 
 	const FIT = 'fit';
+	const label = $derived(t(ofPictures ? 'pictures.look' : 'gallery.look'));
 </script>
 
 <Popover.Root>
 	<Popover.Trigger>
 		{#snippet child({ props })}
-			<Button
-				{...props}
-				variant="secondary"
-				size="sm"
-				{...tip(t('gallery.look'))}
-				data-action="columns"
-			>
+			<Button {...props} variant="secondary" size="sm" {...tip(label)} data-action="columns">
 				<LayoutGrid data-icon="inline-start" /><span class="tabular-nums"
 					><span class="max-lg:sr-only">{amountOf('table.columns', now)}</span><span
 						class="lg:hidden"
@@ -49,7 +51,7 @@
 	<Popover.Content
 		align="end"
 		class="flex w-auto max-w-[calc(100vw-1rem)] flex-col gap-3 p-3 text-sm"
-		aria-label={t('gallery.look')}
+		aria-label={label}
 		data-gallery-look
 	>
 		<div class="flex flex-col gap-1.5">
@@ -58,7 +60,7 @@
 				size="sm"
 				label={t('gallery.columns')}
 				bind:value={
-					() => (look.columns === null ? FIT : String(now)),
+					() => (asked === null ? FIT : String(now)),
 					(to) => onchoose(to === FIT ? null : Number(to))
 				}
 			>
@@ -70,8 +72,8 @@
 				{/each}
 			</ToggleGroup.Root>
 		</div>
-		<label class="flex items-center justify-between gap-3"
-			>{t('gallery.sketch')} <Switch bind:checked={look.sketch} /></label
-		>
+		{#if !ofPictures}<label class="flex items-center justify-between gap-3"
+				>{t('gallery.sketch')} <Switch bind:checked={look.sketch} /></label
+			>{/if}
 	</Popover.Content>
 </Popover.Root>

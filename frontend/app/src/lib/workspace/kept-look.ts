@@ -11,11 +11,16 @@ export interface KeptLook extends KeptMarks {
 	galleryFilter: boolean;
 	/** How many scans stand side by side in the gallery; null: the app chooses. */
 	columns: number | null;
+	/** The same for the pictures that are cut out of them. */
+	pictureColumns: number | null;
 	/** Whether the gallery's pictures have the regions on them. */
 	sketch: boolean;
 }
 
 const KEY = 'ra-atr-marks';
+
+const columnsIn = (kept: unknown): number | null =>
+	Number.isInteger(kept) && Number(kept) > 0 ? Number(kept) : null;
 
 /** What was kept, with what the app starts with in the place of all that is missing or not known. */
 export function readLook(kept: unknown): KeptLook {
@@ -25,8 +30,8 @@ export function readLook(kept: unknown): KeptLook {
 		filter: from.filter === true,
 		tags: from.tags === true,
 		galleryFilter: from.galleryFilter === true,
-		columns:
-			Number.isInteger(from.columns) && Number(from.columns) > 0 ? Number(from.columns) : null,
+		columns: columnsIn(from.columns),
+		pictureColumns: columnsIn(from.pictureColumns),
 		sketch: from.sketch !== false,
 	};
 }

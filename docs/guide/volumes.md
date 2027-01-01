@@ -99,6 +99,9 @@ nothing is made up. **Press a picture** to see it where it stands on the page. W
 the button below it you say what it shows: a photograph, a drawing or print, a map, a seal, a stamp. **Kinds**, above, leaves
 only those that you want to see. The search and the filter choose the pages that the pictures are taken from.
 
+**Are they too small?** Press the button that says how many columns there are, at the right above them, and choose fewer. ++plus++ and ++minus++ do the
+same, and **Auto** goes back to as many as fit.
+
 ### Let a model suggest what they show
 
 A model that reads a page mostly says no more than *picture*. In a volume with many, another one can help you:
@@ -321,6 +324,7 @@ words that you typed need not be in it. Pages that do have your words are still 
 You remember a map, and not which volume it is in. Choose **Pictures** beneath the search field: the pictures of all your volumes
 stand side by side. Write what you look for, and those that fit it best come first. **Volumes** and **Kinds** in the column
 narrow them down, and **Search with a picture** and **Similar** work as [in one volume](#find-a-picture-by-what-it-shows).
+How large the pictures are is chosen at the right above them.
 
 ![The search page with "Pictures" chosen, and "a map" in the field. The two maps come first, and each picture has the name of its volume below it](../images/search-pictures.webp){ width="1080" height="394" loading=lazy }
 /// caption

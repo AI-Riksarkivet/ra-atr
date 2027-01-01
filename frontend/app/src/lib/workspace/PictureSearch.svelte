@@ -2,7 +2,7 @@
 	// Over the pictures of a volume: words for what they shall show, or a picture of one's own that they shall be like,
 	// how far the model has come, and what they are sorted by. It stays in sight while the pictures are scrolled, and
 	// covers none: they begin below it.
-	import { untrack } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { Button } from '@ui-kit/core/button';
 	import { Spinner } from '@ui-kit/core/spinner';
 	import {
@@ -29,6 +29,7 @@
 		amount = '',
 		onfind,
 		onclear,
+		children,
 	}: {
 		pictures: readonly VolumePicture[];
 		likeness: PictureLikeness;
@@ -40,6 +41,8 @@
 		amount?: string;
 		onfind: (what: Brought) => Promise<void>;
 		onclear?: () => void;
+		/** At its end. */
+		children?: Snippet;
 	} = $props();
 
 	const brought = $derived(likeness.broughtTo(pictures));
@@ -154,4 +157,5 @@
 	{:else if isOn}
 		<Button variant="secondary" size="sm" onclick={clear}>{t('pictures.like.clear')}</Button>
 	{/if}
+	{@render children?.()}
 </div>

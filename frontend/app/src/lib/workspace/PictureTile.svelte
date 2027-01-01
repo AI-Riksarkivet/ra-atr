@@ -102,12 +102,12 @@
 >
 	<a
 		href={resolve(pagePath(page))}
-		class="focus-visible:ring-ring bg-muted flex h-44 items-center justify-center rounded-t-[inherit] p-2 outline-none focus-visible:ring-2 focus-visible:ring-inset"
+		class="focus-visible:ring-ring bg-muted flex h-(--picture) items-center justify-center rounded-t-[inherit] p-2 outline-none focus-visible:ring-2 focus-visible:ring-inset"
 		{...tip(t('pictures.open', { n: number }))}
 		{onclick}
 	>
 		{#if src}
-			<img {src} alt={caption || name} class="max-h-full max-w-full object-contain" />
+			<img {src} alt={caption || name} class="size-full object-contain" />
 		{:else if isMissing}
 			<span class="text-muted-foreground text-center text-xs">{t('pictures.missing')}</span>
 		{:else}

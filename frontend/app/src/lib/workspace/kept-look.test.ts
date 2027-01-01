@@ -12,6 +12,7 @@ describe('readLook', () => {
 		filter: false,
 		tags: false,
 		columns: null,
+		pictureColumns: null,
 		galleryFilter: false,
 		sketch: true,
 	};
@@ -39,6 +40,7 @@ describe('readLook', () => {
 			filter: true,
 			tags: true,
 			columns: 3,
+			pictureColumns: 2,
 			galleryFilter: true,
 			sketch: false,
 		};

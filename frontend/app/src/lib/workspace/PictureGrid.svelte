@@ -10,6 +10,9 @@
 	import type { ImageDocument } from '#lib/types.ts';
 	import { Near } from '#lib/ui/near.svelte.ts';
 	import type { Brought, PictureLikeness } from './picture-likeness.svelte.ts';
+	import GalleryLook from './GalleryLook.svelte';
+	import { look } from './look.svelte.ts';
+	import { pictureLayout } from './picture-layout.ts';
 	import PictureSearch from './PictureSearch.svelte';
 	import { pictureSuggestions as suggestions } from './picture-suggestions.svelte.ts';
 	import PictureTile from './PictureTile.svelte';
@@ -54,10 +57,14 @@
 
 	/** About as high as a card, for those that are far from the view: with a suggestion, and with the name of a volume. */
 	const ROOM = [
-		['min-h-61', 'min-h-66'],
-		['min-h-69', 'min-h-74'],
+		['min-h-[calc(var(--picture)+4.25rem)]', 'min-h-[calc(var(--picture)+5.5rem)]'],
+		['min-h-[calc(var(--picture)+6.25rem)]', 'min-h-[calc(var(--picture)+7.5rem)]'],
 	] as const;
 	const near = new Near();
+
+	let width = $state(0);
+	const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+	const layout = $derived(pictureLayout(width / rem, look.pictureColumns));
 
 	/** The one whose like are wanted. */
 	const like = $derived(likeness.askedAmong(pictures));
@@ -100,11 +107,19 @@
 		{amongAll}
 		{amount}
 		onfind={find}
-		onclear={onasked}
-	/>{/if}
+		onclear={onasked}><GalleryLook
+			ofPictures
+			asked={look.pictureColumns}
+			now={layout.columns}
+			choices={layout.choices}
+			onchoose={(columns) => (look.pictureColumns = columns)}
+		/></PictureSearch>{/if}
 <ul
 	bind:this={list}
-	class="grid scroll-mt-16 grid-cols-[repeat(auto-fill,minmax(14.5rem,1fr))] gap-3 px-3 py-3"
+	bind:clientWidth={width}
+	class="grid scroll-mt-16 gap-3 px-3 py-3"
+	style:grid-template-columns="repeat({layout.columns}, minmax(0, 1fr))"
+	style:--picture="max(11rem, min({layout.high}rem, 60vh))"
 	aria-label={t('gallery.pictures')}
 	data-pictures
 >

@@ -41,6 +41,8 @@ As of 1 January 2027.
   and a page that is fitted ends above them. The page beside the search has the magnifier and the layers above it too.
 - What a search finds has a colour that a person can choose (RA-473), and it is one colour everywhere: on the page, in the
   texts, in the lists and where a word is replaced, where it was blue before.
+- A person says in how many columns pictures stand (RA-474), in a volume and on the search page: fewer columns, larger pictures.
+  Before, there were as many as fit, and only the pages could be made larger.
 - **Attention** is fainter at first, and nothing flickers any more when the pointer passes over the page (RA-469): the whole
   page went dark and bright again with every word.
 - The edges of bars, panels, menus, windows and notices have one faint light where the pointer is near (RA-472). Only the menus had

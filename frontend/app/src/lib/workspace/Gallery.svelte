@@ -51,12 +51,24 @@
 	import SortMenu from './SortMenu.svelte';
 	import TurnBack from './TurnBack.svelte';
 	import { Cuts, hasPictures, picturesOf } from './volume-pictures.ts';
+	import { pictureLayout } from './picture-layout.ts';
 	import PictureTools from './PictureTools.svelte';
 	import VolumePictures from './VolumePictures.svelte';
 	import { PLATE } from '#lib/ui/plate.ts';
 	import StopIcon from '#lib/ui/StopIcon.svelte';
 
 	let { volume }: { volume: Volume } = $props();
+
+	/** The other keys are for the pages' tiles, which are not there then. */
+	const OVER_PICTURES: ReadonlySet<keyof typeof GALLERY_KEYS> = new Set([
+		'unpick',
+		'search',
+		'undo',
+		'redo',
+		'larger',
+		'smaller',
+		'fit',
+	]);
 
 	const filterId = $props.id();
 	const tagsId = `${filterId}-tags`;
@@ -190,6 +202,8 @@
 		),
 	);
 
+	const pictureLook = $derived(pictureLayout(width / view.rem, look.pictureColumns));
+
 	/** The first scan in view, and how far down the list was for it. It is the same one until the person scrolls. */
 	let held: { row: HTMLElement; at: number } | null = null;
 
@@ -300,8 +314,7 @@
 
 	/** Says whether the key was for the gallery. */
 	function act(key: keyof typeof GALLERY_KEYS, { key: pressed, target }: KeyboardEvent): boolean {
-		// The others are for the pages' tiles, which are not there.
-		if (showsPictures && !['unpick', 'search', 'undo', 'redo'].includes(key)) return false;
+		if (showsPictures && !OVER_PICTURES.has(key)) return false;
 		switch (key) {
 			case 'open':
 				return false;
@@ -328,10 +341,14 @@
 				return turn(key);
 			case 'larger':
 			case 'smaller':
-				look.columns = nextTo(layout.columns, key === 'larger', choicesFor(view));
+				if (showsPictures) {
+					const { columns, choices } = pictureLook;
+					look.pictureColumns = nextTo(columns, key === 'larger', choices);
+				} else look.columns = nextTo(layout.columns, key === 'larger', choicesFor(view));
 				return true;
 			case 'fit':
-				look.columns = null;
+				if (showsPictures) look.pictureColumns = null;
+				else look.columns = null;
 				return true;
 			default:
 				go(pressed);
@@ -491,6 +508,7 @@
 						<TurnBack canUndo={!!back} canRedo={!!forth} onturn={turn} />
 						{#if !showsPictures}
 							<GalleryLook
+								asked={look.columns}
 								now={layout.columns}
 								choices={choicesFor(view)}
 								onchoose={(columns) => (look.columns = columns)}
