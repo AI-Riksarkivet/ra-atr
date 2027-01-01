@@ -78,7 +78,8 @@ at the top right) and press **Licences**. In the desktop app it is **Save the li
 | Swedish Lion 2026 (large) | [Riksarkivet/swedish-lion-trocr-large-handwritten-char-onnx](https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char-onnx) | [Riksarkivet/swedish-lion-trocr-large-handwritten-char](https://huggingface.co/Riksarkivet/swedish-lion-trocr-large-handwritten-char) (v1.0.0) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Tridis | [carpelan/tridis](https://huggingface.co/carpelan/tridis) | [magistermilitum/tridis_v2_HTR_historical_manuscripts](https://huggingface.co/magistermilitum/tridis_v2_HTR_historical_manuscripts) | [MIT](https://opensource.org/license/mit) |
 
-The files of Tridis do not say where they come from: we found the original by comparing 26 of their weights with it.
+The files of Tridis do not say where they come from: we found the original by comparing their weights with it. What each
+model was trained on, and what has been checked, is in [Where the Models Come From](../architecture/provenance.md).
 
 The line models share two that find where the text is. Both are Riksarkivet's, and lie in
 [Gabriel/htr-finders-onnx](https://huggingface.co/Gabriel/htr-finders-onnx):

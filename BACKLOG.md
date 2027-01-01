@@ -22,6 +22,9 @@ As of 1 January 2027.
 
 **Finished lately** (26 December to 1 January):
 
+- A page of the documentation says what each model in the app was made from and what has been checked, and a test fails when
+  a model is changed without it (RA-458, in part). Saga's file can be made again byte for byte, and the weights of the
+  readers that were converted are their originals'.
 - Word and Markdown have the pictures of a page (RA-452): what is marked as a picture or a chart is cut out of the scan and
   stands where it belongs in the text, above its caption. It can be switched off.
 - It is known what the region finder was made from (RA-457): all its weights are those of Riksarkivet's original, and
@@ -357,7 +360,7 @@ None of these has been begun.
 | RA-454 | All pictures of a volume, side by side | To find the one map in 600 pages one leafs through them all | They are shown cut out, with their captions, by kind, and each leads to its place on the page |
 | RA-455 | A picture is found by what it shows | A picture without a caption is found by no search | It has been tried on real pictures out of archives whether "ship" or "coat of arms" finds them, in Swedish and English, and what it costs. Only if it does is it built in |
 | RA-456 | Seals, stamps and drawings are found by themselves | The page readers mark pictures on printed pages, and hardly any among handwriting | A small model of our own finds them, trained on open data and on pages that a model marked and a person checked. It is measured on pages that it never saw |
-| RA-458 | Each model can be made again | Whoever wants to trust, mend or train a model has to know what it learned from, with which program, and how well it does. For some of the models that the app offers a part of this is missing | For each model the app loads, it is written down where its data lies and under which licence, which version of which program made it and its ONNX files, and its scores and times. One that we train has a run in MLflow that its page on Hugging Face names |
+| RA-458 | Each model can be made again | Whoever wants to trust, mend or train a model has to know what it learned from, with which program, and how well it does. [Where the Models Come From](docs/architecture/provenance.md) says it for every model in the app, and what is not known | What stands there as not known is filled in: the last training step and the ONNX command of Swemotron-HTR, and a run in MLflow for the network of empty pages. A model's page on Hugging Face names its run |
 | RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
 
 ### Correcting a text
