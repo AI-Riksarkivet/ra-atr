@@ -9,31 +9,35 @@
 		previewPage,
 		type DocumentPart,
 		type FormatId,
-		type Page,
 		type Sheet,
 	} from '@ra-atr/document';
 	import { copy } from '#lib/clipboard.ts';
 	import { t } from '#lib/i18n.svelte.ts';
+	import type { ImageDocument } from '#lib/types.ts';
+	import PreviewPicture from './PreviewPicture.svelte';
 
 	let {
 		page,
 		format,
 		together,
 		wholeWords,
+		pictures,
 	}: {
-		page: Page;
+		page: ImageDocument;
 		format: FormatId;
 		/** What the pages are called together, where they go into one file. */
 		together?: string;
 		/** Words that are cut over two lines are asked for in one piece. */
 		wholeWords: boolean;
+		/** The pictures of the page come with it. */
+		pictures: boolean;
 	} = $props();
 
 	/** So many letters of a text are shown, and so many rows of a sheet. */
 	const LETTERS = 4000;
 	const ROWS = 60;
 
-	const options = $derived({ joined: together, wholeWords });
+	const options = $derived({ joined: together, wholeWords, pictures });
 	const text = $derived(previewPage(page, format, undefined, options));
 	const outline = $derived(outlinePage(page, format, options));
 
@@ -71,6 +75,8 @@
 					<p class={cn('whitespace-pre-wrap', part.style ? STYLES[part.style] : 'mb-2')}>
 						{part.lines.join('\n')}
 					</p>
+				{:else if part.kind === 'picture'}
+					<PreviewPicture {page} {part} />
 				{:else}
 					<table class="mt-1 mb-4 text-xs leading-4">
 						<tbody>

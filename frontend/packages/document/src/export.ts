@@ -2,6 +2,7 @@
 import type { Zippable } from 'fflate';
 import { pageName, plainName, type Page } from './page.ts';
 import { writeAlto } from './formats/alto.ts';
+import { cutOutAll, namedOnly, type Cutouts } from './formats/cutouts.ts';
 import { joinCsv, joinJson, writeCsv, writeJson } from './formats/data.ts';
 import { documentParts, writeDocx, type DocumentPart } from './formats/docx.ts';
 import { joinHocr } from './formats/hocr.ts';
@@ -9,7 +10,7 @@ import { writePageXml } from './formats/page-xml.ts';
 import { writePdf, type PageImage } from './formats/pdf.ts';
 import { joinTei } from './formats/tei.ts';
 import { hasTables, joinTables, writeTables } from './formats/tables.ts';
-import { joinMarkdown, joinText, writeMarkdown, writeText } from './formats/text.ts';
+import { joinMarkdown, joinText, PICTURES, writeMarkdown, writeText } from './formats/text.ts';
 import { sheetsOf, writeXlsx, type Sheet } from './formats/xlsx.ts';
 import {
 	hasPairs,
@@ -50,13 +51,19 @@ interface Format {
 	type: string;
 	use: FormatUse;
 	/** One page; none for a file with pictures, which have to be fetched. */
-	write?(page: Page, now: Date, wholeWords: boolean): string | Bytes;
+	write?(page: Page, now: Date, wholeWords: boolean, cutouts?: Cutouts): string | Bytes;
 	/** Several pages in one file, for a format that can hold them. */
-	join?(pages: readonly Page[], name: string, now: Date, wholeWords: boolean): string | Bytes;
+	join?(
+		pages: readonly Page[],
+		name: string,
+		now: Date,
+		wholeWords: boolean,
+		cutouts?: Cutouts,
+	): string | Bytes;
 	/** What such a file says in words. */
 	words?(page: Page): string;
 	/** What stands in a file that is no text, for a page alone or as one of several. */
-	outline?(page: Page, isAlone: boolean): Outline;
+	outline?(page: Page, isAlone: boolean, hasPictures: boolean): Outline;
 	/** Whether there is something for it on the page. A format without this takes every page. */
 	has?(page: Page): boolean;
 	/**
@@ -64,6 +71,8 @@ interface Format {
 	 * word where the format has a way to say so and its lines stay as they are. Without this each line is for itself.
 	 */
 	cutWords?: 'moved' | 'marked';
+	/** It can show the pictures of a page among its text: they lie `inside` the file, or `beside` it in a ZIP. */
+	cutouts?: 'inside' | 'beside';
 	/** It says where each line stands, also where that is an estimate from the places of its words. */
 	placesLines?: true;
 }
@@ -75,10 +84,14 @@ const WRITERS: Readonly<Record<FormatId, Format>> = {
 		extension: '.docx',
 		type: `${OFFICE}.wordprocessingml.document`,
 		use: 'reading',
-		write: (page, now) => writeDocx([page], plainName(pageName(page)), true, now),
-		join: (pages, name, now) => writeDocx(pages, name, false, now),
-		outline: (page, isAlone) => ({ parts: documentParts(page, isAlone) }),
+		write: (page, now, _, cutouts) =>
+			writeDocx([page], plainName(pageName(page)), true, now, cutouts),
+		join: (pages, name, now, _, cutouts) => writeDocx(pages, name, false, now, cutouts),
+		outline: (page, isAlone, hasPictures) => ({
+			parts: documentParts(page, isAlone, hasPictures),
+		}),
 		cutWords: 'moved',
+		cutouts: 'inside',
 	},
 	pdf: { extension: '.pdf', type: 'application/pdf', use: 'reading' },
 	txt: {
@@ -93,9 +106,10 @@ const WRITERS: Readonly<Record<FormatId, Format>> = {
 		extension: '.md',
 		type: 'text/markdown',
 		use: 'reading',
-		write: writeMarkdown,
-		join: joinMarkdown,
+		write: (page, _, __, cutouts) => writeMarkdown(page, cutouts),
+		join: (pages, _, __, ___, cutouts) => joinMarkdown(pages, cutouts),
 		cutWords: 'moved',
+		cutouts: 'beside',
 	},
 	xlsx: {
 		extension: '.xlsx',
@@ -178,6 +192,8 @@ export interface ExportFormat {
 	alwaysJoined: boolean;
 	/** It has pictures, which take a while to fetch. */
 	hasPictures: boolean;
+	/** It can show the pictures of a page among its text, in the file or beside it in a ZIP; null for one that cannot. */
+	cutouts: 'inside' | 'beside' | null;
 	/** It can have a word in one piece that is cut over two lines. */
 	joinsWords: boolean;
 	/** It says where each line stands, for which the words of every page have to be found first. */
@@ -187,7 +203,8 @@ export interface ExportFormat {
 /** Every format. Those for the same use stand together. */
 export const EXPORT_FORMATS: readonly ExportFormat[] = (Object.keys(WRITERS) as FormatId[]).map(
 	(id) => {
-		const { extension, type, use, write, join, cutWords, placesLines = false } = WRITERS[id];
+		const { extension, type, use, write, join, cutWords } = WRITERS[id];
+		const { cutouts = null, placesLines = false } = WRITERS[id];
 		const hasPictures = !write;
 		return {
 			id,
@@ -197,6 +214,7 @@ export const EXPORT_FORMATS: readonly ExportFormat[] = (Object.keys(WRITERS) as 
 			joins: join !== undefined || hasPictures,
 			alwaysJoined: hasPictures,
 			hasPictures,
+			cutouts,
 			joinsWords: cutWords !== undefined,
 			placesLines,
 		};
@@ -218,6 +236,8 @@ export interface ExportOptions {
 	image?(page: Page): Promise<PageImage | null>;
 	/** The page with the places of its words, asked for one page at a time by the formats that say where text stands. */
 	placed?(page: Page): Promise<Page>;
+	/** The pictures of some places of a page, for a format that shows them among the text; without it there are none. */
+	cut?: Cut | undefined;
 	/** Called after each page of a file with pictures, and of one that says where its lines stand. */
 	onPage?(done: number): void;
 	/** The time written into the files; now, unless a test says otherwise. */
@@ -279,11 +299,12 @@ export async function exportPages(
 		wholeWords = false,
 		image,
 		placed,
+		cut,
 		onPage,
 		now = new Date(),
 	}: ExportOptions,
 ): Promise<ExportedFile> {
-	const { extension, type, write, join, placesLines } = WRITERS[format];
+	const { extension, type, write, join, placesLines, cutouts: where } = WRITERS[format];
 	const pages = given
 		.filter((page) => hasContentFor(page, format))
 		.map((page) => forWords(page, format, wholeWords));
@@ -309,13 +330,23 @@ export async function exportPages(
 		type,
 		bytes: bytesOf(written),
 	});
+	const named = namedApart(pages);
+	const cutouts = where && cut ? await cutOutAll(named, cut, onPage) : undefined;
+	const beside = where === 'beside' && cutouts ? [...cutouts.values()].flat() : [];
+	const isPacked = beside.length > 0 || zip;
 	const [only] = pages;
-	if (pages.length === 1 && only && !zip) return file(write(only, now, wholeWords));
-	if (joined && join) return file(join(pages, name, now, wholeWords));
+	if (pages.length === 1 && only && !isPacked) return file(write(only, now, wholeWords, cutouts));
+	const together =
+		joined && join && pages.length > 1 ? join(pages, name, now, wholeWords, cutouts) : null;
+	if (together && !isPacked) return file(together);
 
 	const files: Zippable = {};
-	for (const [base, page] of namedApart(pages))
-		files[`${base}${extension}`] = bytesOf(write(page, now, wholeWords));
+	if (together) files[`${whole}${extension}`] = bytesOf(together);
+	else
+		for (const [base, page] of named)
+			files[`${base}${extension}`] = bytesOf(write(page, now, wholeWords, cutouts));
+	// A JPEG gets no smaller.
+	for (const { name, jpeg } of beside) files[`${PICTURES}/${name}`] = [jpeg, { level: 0 }];
 	return { name: `${whole}.zip`, type: 'application/zip', bytes: zipped(files, now) };
 }
 
@@ -343,6 +374,8 @@ export async function exportTraining(
 export interface PreviewOptions extends Pick<ExportOptions, 'wholeWords'> {
 	/** The name of the file of several pages, of which this is the first. */
 	joined?: string | undefined;
+	/** With the pictures of the page, where the format can show them. */
+	pictures?: boolean;
 }
 
 /** What a page's file will hold, as text, or how that of several begins; null for a format that is not text. */
@@ -350,16 +383,17 @@ export function previewPage(
 	page: Page,
 	format: FormatId,
 	now = new Date(),
-	{ joined, wholeWords = false }: PreviewOptions = {},
+	{ joined, wholeWords = false, pictures = false }: PreviewOptions = {},
 ): string | null {
 	const { write, join, outline, words } = WRITERS[format];
 	if (words) return words(page);
 	if (outline || !write) return null;
 	const own = forWords(page, format, wholeWords);
+	const cutouts = pictures ? namedOnly(own, fileName(pageName(own))) : undefined;
 	const written =
 		joined !== undefined && join
-			? join([own], joined, now, wholeWords)
-			: write(own, now, wholeWords);
+			? join([own], joined, now, wholeWords, cutouts)
+			: write(own, now, wholeWords, cutouts);
 	return typeof written === 'string' ? written : null;
 }
 
@@ -367,6 +401,7 @@ export function previewPage(
 export const outlinePage = (
 	page: Page,
 	format: FormatId,
-	{ joined, wholeWords = false }: PreviewOptions = {},
+	{ joined, wholeWords = false, pictures = false }: PreviewOptions = {},
 ): Outline | null =>
-	WRITERS[format].outline?.(forWords(page, format, wholeWords), joined === undefined) ?? null;
+	WRITERS[format].outline?.(forWords(page, format, wholeWords), joined === undefined, pictures) ??
+	null;

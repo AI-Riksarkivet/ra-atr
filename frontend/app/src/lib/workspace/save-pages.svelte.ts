@@ -24,7 +24,7 @@ import { isBare, resultOf } from '#lib/engine/page-status.ts';
 import { PATIENCE, scans } from '#lib/scans/scans.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import { withoutPicture } from './export-in-words.ts';
-import { linePictures, pdfPicture, placedWords } from './pdf-pages.ts';
+import { linePictures, pagePictures, pdfPicture, placedWords } from './pdf-pages.ts';
 import { readPages } from './read.ts';
 
 export interface Wanted {
@@ -34,6 +34,8 @@ export interface Wanted {
 	joined: boolean;
 	/** Words that are cut over two lines in one piece, where the format can have them so. */
 	wholeWords: boolean;
+	/** The pictures of the pages among their text, where the format can show them. */
+	pictures: boolean;
 }
 
 /** Those that there is a text of: a page that is read again goes into the file with its former one. */
@@ -47,7 +49,7 @@ export function withText(some: readonly ImageDocument[]): ImageDocument[] {
 /** The file, and the pages of it that there is no picture of. */
 async function made(
 	pages: readonly ImageDocument[],
-	{ volume, format, joined, wholeWords }: Wanted,
+	{ volume, format, joined, wholeWords, pictures }: Wanted,
 	more: { onPage?: (n: number) => void; zip?: boolean } = {},
 ): Promise<{
 	file: ExportedFile | Awaited<ReturnType<typeof exportTraining>>;
@@ -83,6 +85,12 @@ async function made(
 						return orMissing(page, await pdfPicture(page.id));
 					},
 					placed: (each) => placedWords(each as ImageDocument),
+					...(pictures && {
+						cut: async (each, places) => {
+							const page = each as ImageDocument;
+							return orMissing(page, await pagePictures(page, places));
+						},
+					}),
 					...more,
 				});
 	note('info', 'volume.export', 'Pages were exported', {
@@ -139,8 +147,10 @@ export async function readAndSave(
 	wanted: Wanted,
 	picked: boolean,
 ): Promise<void> {
-	const { volume, format, joined } = wanted;
-	const { extension, type, joins, alwaysJoined } = EXPORT_FORMATS.find(({ id }) => id === format)!;
+	const { volume, format, joined, pictures } = wanted;
+	const { extension, type, joins, alwaysJoined, cutouts } = EXPORT_FORMATS.find(
+		({ id }) => id === format,
+	)!;
 	const [only] = given.length === 1 ? given : [];
 	const name = fileName(only ? pageName(only) : nameOfFile(volume));
 	// An opening that was picked before it is cut was picked with both of its pages.
@@ -151,7 +161,9 @@ export async function readAndSave(
 	if (isNew) await scans.settle(only, AbortSignal.timeout(PATIENCE));
 	// Nobody has seen yet whether it is an opening.
 	const isUnseen = isNew && scans.isOn && !only.part && !only.finding;
-	const isZip = (now().length > 1 || isUnseen) && !alwaysJoined && !(joined && joins);
+	const isMany = (now().length > 1 || isUnseen) && !alwaysJoined && !(joined && joins);
+	// Whether there are pictures is not known before the pages are read.
+	const isZip = isMany || (pictures && cutouts === 'beside');
 	let without: ImageDocument[] = [];
 	const bytes = async (): Promise<Blob> => {
 		const unread = reading.unread(given, picked);

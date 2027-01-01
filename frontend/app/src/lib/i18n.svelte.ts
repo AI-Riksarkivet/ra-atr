@@ -3152,6 +3152,15 @@ const translations = {
 		en: 'Where one line ends with “un-” and the next begins with “der”, a search in the file finds “under”. In ra-atr the lines stay as they are.',
 		sv: 'Där en rad slutar med ”un-” och nästa börjar med ”der” hittar en sökning i filen ”under”. I ra-atr är raderna kvar som de är.',
 	},
+	'export.pictures': { en: 'With the pictures on the pages', sv: 'Med bilderna på sidorna' },
+	'export.pictures.about.inside': {
+		en: 'Seals, photographs, maps and drawings that were found on a page are cut out and stand among its text',
+		sv: 'Sigill, fotografier, kartor och teckningar som hittats på en sida klipps ut och står i texten',
+	},
+	'export.pictures.about.beside': {
+		en: 'Seals, photographs, maps and drawings that were found on a page are cut out. They lie in a folder beside the text, together in a ZIP file.',
+		sv: 'Sigill, fotografier, kartor och teckningar som hittats på en sida klipps ut. De ligger i en mapp bredvid texten, tillsammans i en ZIP-fil.',
+	},
 	'export.preview': { en: 'The beginning of the file', sv: 'Början av filen' },
 	'export.copy': { en: 'Copy this', sv: 'Kopiera detta' },
 	'export.nothing': { en: 'Nothing has been read here yet.', sv: 'Inget är läst här ännu.' },
@@ -3182,6 +3191,14 @@ const translations = {
 	'export.without.many': {
 		en: 'The file is saved, but {n} pages have no picture in it: {pages}. The pictures could not be fetched. Their text is there, and can be searched. Save the file again to try once more.',
 		sv: 'Filen är sparad, men {n} sidor saknar bild: {pages}. Bilderna gick inte att hämta. Texten finns med och går att söka i. Spara filen igen för att försöka en gång till.',
+	},
+	'export.without.cutouts.one': {
+		en: 'The file is saved, but the pictures on page {pages} are missing: the scan could not be fetched. Save the file again to try once more.',
+		sv: 'Filen är sparad, men bilderna på sidan {pages} saknas: skanningen gick inte att hämta. Spara filen igen för att försöka en gång till.',
+	},
+	'export.without.cutouts.many': {
+		en: 'The file is saved, but the pictures on {n} pages are missing: {pages}. Their scans could not be fetched. Save the file again to try once more.',
+		sv: 'Filen är sparad, men bilderna på {n} sidor saknas: {pages}. Skanningarna gick inte att hämta. Spara filen igen för att försöka en gång till.',
 	},
 	'export.without.lines.one': {
 		en: 'The file is saved, but the lines of page {pages} are not in it: its picture could not be fetched. Save the file again to try once more.',

@@ -161,3 +161,54 @@ test('a reading that is stopped saves no file', async ({ page, server }) => {
 	await expect(page.getByText('so no file was saved')).toBeVisible();
 	expect(files).toEqual([]);
 });
+
+test('a picture on the page stands in the Word file and beside the Markdown, and is left out if it is not wanted', async ({
+	page,
+}, testInfo) => {
+	const region = (kind: string, id: string, [x, y, w, h]: number[], text = '') =>
+		`<${kind} id="${id}"><Coords points="${x},${y} ${x! + w!},${y} ${x! + w!},${y! + h!} ${x},${y! + h!}"/>${text}</${kind}>`;
+	const words = (id: string, text: string) =>
+		`<TextLine id="${id}"><Coords points="300,1000 900,1000 900,1060 300,1060"/><TextEquiv><Unicode>${text}</Unicode></TextEquiv></TextLine>`;
+	const text = testInfo.outputPath('letter-1882.xml');
+	await writeFile(
+		text,
+		`<PcGts><Page imageFilename="letter-1882.jpg" imageWidth="1511" imageHeight="2413">
+		${region('ImageRegion', 'i', [300, 400, 755, 500])}
+		${region('TextRegion', 'r', [300, 1000, 600, 60], words('l', 'Monmouth den 29'))}</Page></PcGts>`,
+	);
+	await openFiles(page, scan('letter-1882'), text);
+	await expect(lines(page)).toHaveCount(1);
+
+	const inWord = await saveAs(page, 'Word');
+	const files = await unzip(new Blob([new Uint8Array(inWord.content)]));
+	const picture = files.get('word/media/picture1.jpeg')!;
+	const bytes = new Uint8Array(await (await picture.blob()).arrayBuffer());
+	expect(Array.from(bytes.slice(0, 2))).toEqual([0xff, 0xd8]);
+	const size = await page.evaluate(async (all) => {
+		const { width, height } = await createImageBitmap(new Blob([new Uint8Array(all)]));
+		return width / height;
+	}, Array.from(bytes));
+	expect(size).toBeCloseTo(755 / 500, 1);
+
+	const beside = await saveAs(page, 'Markdown');
+	expect(beside.name).toMatch(/\.zip$/);
+	const names = [...(await unzip(new Blob([new Uint8Array(beside.content)]))).keys()];
+	expect(names).toEqual(['letter-1882.md', 'pictures/letter-1882-1.jpg']);
+
+	await page.getByRole('button', { name: 'Export' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Export' });
+	const formats = dialog.getByRole('group', { name: 'Format' });
+	const wanted = dialog.getByRole('switch', { name: 'With the pictures on the pages' });
+	await formats.getByText('Plain text').click();
+	await expect(wanted).toHaveCount(0);
+	await formats.getByText('Word').click();
+	await expect(dialog.locator('[data-export-picture] img')).toBeVisible();
+	await wanted.click();
+	await expect(dialog.locator('[data-export-picture]')).toHaveCount(0);
+	await dialog.getByRole('button', { name: 'Save the file' }).click();
+	await expect(dialog).toHaveCount(0);
+	// It is remembered, and for Markdown, too.
+	const { name, content } = await saveAs(page, 'Markdown');
+	expect(name).toMatch(/\.md$/);
+	expect(content.toString()).not.toContain('![');
+});

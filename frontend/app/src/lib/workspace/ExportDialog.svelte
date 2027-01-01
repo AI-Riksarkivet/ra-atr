@@ -7,7 +7,13 @@
 	import { Switch } from '@ui-kit/core/switch';
 	import { cn } from '@ui-kit/core/utils';
 	import { Download, Printer } from '@lucide/svelte';
-	import { EXPORT_FORMATS, hasContentFor, hasCutWords, type FormatId } from '@ra-atr/document';
+	import {
+		EXPORT_FORMATS,
+		hasContentFor,
+		hasCutWords,
+		hasPictures as showsPictures,
+		type FormatId,
+	} from '@ra-atr/document';
 	import { amountOf } from '#lib/amounts.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -42,6 +48,7 @@
 	const group = $props.id();
 	const FORMAT = 'ra-atr-export-format';
 	const WHOLE_WORDS = 'ra-atr-export-whole-words';
+	const NO_PICTURES = 'ra-atr-export-no-pictures';
 
 	const scopes = $derived([
 		...(page ? [{ id: 'page' as const, given: [page], pages: withText([page]) }] : []),
@@ -79,7 +86,7 @@
 		(format === 'xlsx' && pages.find((each) => hasContentFor(each, 'tables'))) || pages[0],
 	);
 	let joined = $state(true);
-	const { joins, alwaysJoined, joinsWords, hasPictures, placesLines } = $derived(
+	const { joins, alwaysJoined, joinsWords, cutouts, hasPictures, placesLines } = $derived(
 		EXPORT_FORMATS.find(({ id }) => id === format)!,
 	);
 	const choosesJoin = $derived(
@@ -88,6 +95,11 @@
 	let wholeWords = $state(recall(WHOLE_WORDS) !== null);
 	/** Of pages that are still to be read nobody knows yet whether they have any. */
 	const choosesWords = $derived(joinsWords && (readsFirst || pages.some(hasCutWords)));
+	let withPictures = $state(recall(NO_PICTURES) === null);
+	const choosesPictures = $derived(
+		cutouts !== null && (readsFirst || pages.some(showsPictures)) ? cutouts : null,
+	);
+	const pictures = $derived(choosesPictures !== null && withPictures);
 	/** What the pages are called together, where they go into one file. */
 	const together = $derived(choosesJoin && joined ? nameOfFile(volume) : undefined);
 	/** A PDF is not shown, only told of. */
@@ -120,7 +132,8 @@
 	async function save(): Promise<void> {
 		keep(FORMAT, format);
 		if (choosesWords) keep(WHOLE_WORDS, wholeWords ? 'yes' : undefined);
-		const wanted = { volume, format, joined, wholeWords };
+		if (choosesPictures) keep(NO_PICTURES, withPictures ? undefined : 'yes');
+		const wanted = { volume, format, joined, wholeWords, pictures };
 		if (readsFirst) {
 			open = false;
 			return readAndSave(scope?.given ?? [], wanted, isPicked);
@@ -233,8 +246,16 @@
 							<Switch bind:checked={wholeWords} />{t('export.wholeWords')}
 						</label>
 					{/if}
+					{#if choosesPictures}
+						<label
+							class="flex items-center gap-2.5 self-start text-sm"
+							{...tip(t(`export.pictures.about.${choosesPictures}`))}
+						>
+							<Switch bind:checked={withPictures} />{t('export.pictures')}
+						</label>
+					{/if}
 					{#if shown}
-						<ExportPreview page={shown} {format} {together} {wholeWords} />
+						<ExportPreview page={shown} {format} {together} {wholeWords} {pictures} />
 						{#if shownOf}
 							<p class="text-muted-foreground text-xs" data-export-shown>{shownOf}</p>
 						{/if}
@@ -271,7 +292,7 @@
 					<AlertDescription data-export-partly>{partly}</AlertDescription>
 				</Alert>
 			{/if}
-			{#if done !== null && (hasPictures || placesLines) && pages.length > 1}
+			{#if done !== null && (hasPictures || pictures || placesLines) && pages.length > 1}
 				<Progress value={(100 * done) / pages.length} aria-label={t('export.saving')} />
 			{/if}
 			<div class="flex flex-wrap items-center justify-end gap-3">

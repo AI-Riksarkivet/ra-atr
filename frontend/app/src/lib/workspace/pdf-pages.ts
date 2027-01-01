@@ -24,11 +24,18 @@ export const pdfPicture = async (id: string): Promise<PageImage | null> =>
 export async function linePictures(
 	{ id, imageSize }: ImageDocument,
 	places: readonly Rect[],
+	limits?: Parameters<typeof cutPlaces>[3],
 ): Promise<Blob[] | null> {
 	const page = library.page(id);
 	const whole = page && ((await library.picture(page)) ?? (await library.picture(page)));
-	return whole ? cutPlaces(whole, imageSize, places) : null;
+	return whole ? cutPlaces(whole, imageSize, places, limits) : null;
 }
+
+/** The pictures that are on the page, sharp on paper, and light enough for a whole volume of them in one file. */
+export const pagePictures = (
+	page: ImageDocument,
+	places: readonly Rect[],
+): Promise<Blob[] | null> => linePictures(page, places, { most: 1600, quality: 0.85 });
 
 /**
  * The page with its words where they stand: a search in a PDF marks the word itself, and other programs are told where

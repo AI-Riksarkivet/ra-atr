@@ -8,6 +8,7 @@ import {
 	type WrittenBlock,
 } from '../blocks.ts';
 import { pageName, type Page } from '../page.ts';
+import { pictureBlocks, type Cutouts } from './cutouts.ts';
 
 /** The blocks in reading order, a blank line between two: a table's empty rows would cut it in pieces here. */
 export function writeText(page: Page): string {
@@ -52,14 +53,32 @@ function markdownBlock(block: WrittenBlock, headings: number): string {
 	}
 }
 
-const markdown = (page: Page, headings: number): string =>
-	writtenBlocks(page)
-		.filter((block) => block.lines.length > 0)
-		.map((block) => markdownBlock(block, headings))
-		.join('\n\n');
+/** The folder beside the text that its pictures lie in. */
+export const PICTURES = 'pictures';
 
-export const writeMarkdown = (page: Page): string => markdown(page, 1);
+/** Brackets would end the picture's text or its address, and blanks the address. */
+const markdownPicture = (label: string, name: string): string =>
+	`![${label.replaceAll(/[[\]\\]/g, '')}](${PICTURES}/${encodeURIComponent(name).replaceAll('(', '%28').replaceAll(')', '%29')})`;
+
+function markdown(page: Page, headings: number, cutouts?: Cutouts): string {
+	const blocks = writtenBlocks(page);
+	const own = cutouts?.get(page) ?? [];
+	const names = new Map(
+		[...pictureBlocks(blocks)].map(([block, { label }], i) => [block, { label, file: own[i] }]),
+	);
+	return blocks
+		.flatMap((block) => {
+			const { label = '', file } = names.get(block) ?? {};
+			return [
+				...(file ? [markdownPicture(label, file.name)] : []),
+				...(block.lines.length > 0 ? [markdownBlock(block, headings)] : []),
+			];
+		})
+		.join('\n\n');
+}
+
+export const writeMarkdown = (page: Page, cutouts?: Cutouts): string => markdown(page, 1, cutouts);
 
 /** Several pages, each a chapter of its own: its name is the heading, and its own headings go one step down. */
-export const joinMarkdown = (pages: readonly Page[]): string =>
-	pages.map((page) => `# ${pageName(page)}\n\n${markdown(page, 2)}`).join('\n\n');
+export const joinMarkdown = (pages: readonly Page[], cutouts?: Cutouts): string =>
+	pages.map((page) => `# ${pageName(page)}\n\n${markdown(page, 2, cutouts)}`).join('\n\n');

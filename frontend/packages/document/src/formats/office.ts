@@ -21,6 +21,8 @@ export interface OfficeFile {
 	/** The main part. It names the others by `rId1`, `rId2` and so on, in their order. */
 	main: string;
 	others: readonly OfficePart[];
+	/** Pictures, by their paths beside the main part. They are numbered on from the others. */
+	pictures?: readonly { path: string; jpeg: Uint8Array }[];
 	title: string;
 	/** What stands in the file's properties about where it comes from. */
 	about: string;
@@ -54,7 +56,7 @@ const properties = ({ title, about, now }: OfficeFile): string =>
 
 /** The file's bytes. */
 export function officeFile(file: OfficeFile): Uint8Array<ArrayBuffer> {
-	const { program, main, others, now } = file;
+	const { program, main, others, pictures = [], now } = file;
 	const { folder, family } = program;
 	const own = (kind: string) =>
 		`application/vnd.openxmlformats-officedocument.${family}.${kind}+xml`;
@@ -66,7 +68,7 @@ export function officeFile(file: OfficeFile): Uint8Array<ArrayBuffer> {
 			type: 'application/vnd.openxmlformats-package.core-properties+xml',
 		},
 	];
-	const types = `${HEAD}<Types xmlns="${PACKAGE}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${typed
+	const types = `${HEAD}<Types xmlns="${PACKAGE}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${pictures.length > 0 ? '<Default Extension="jpeg" ContentType="image/jpeg"/>' : ''}${typed
 		.map(({ path, type }) => `<Override PartName="/${path}" ContentType="${type}"/>`)
 		.join('')}</Types>`;
 
@@ -79,12 +81,17 @@ export function officeFile(file: OfficeFile): Uint8Array<ArrayBuffer> {
 		'docProps/core.xml': properties(file),
 		[`${folder}/${program.main}`]: HEAD + main,
 		[`${folder}/_rels/${program.main}.rels`]: relationships(
-			others.map(({ path, is }) => ({ type: `${RELATIONSHIPS}/${is}`, target: path })),
+			[...others, ...pictures.map(({ path }) => ({ path, is: 'image' }))].map(({ path, is }) => ({
+				type: `${RELATIONSHIPS}/${is}`,
+				target: path,
+			})),
 		),
 	};
 	for (const { path, xml } of others) parts[`${folder}/${path}`] = HEAD + xml;
 
 	const files: Zippable = {};
 	for (const [path, xml] of Object.entries(parts)) files[path] = strToU8(xml);
+	// A JPEG gets no smaller.
+	for (const { path, jpeg } of pictures) files[`${folder}/${path}`] = [jpeg, { level: 0 }];
 	return zipped(files, now);
 }

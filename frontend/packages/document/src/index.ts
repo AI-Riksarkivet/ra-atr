@@ -13,6 +13,7 @@ export {
 	type Outline,
 } from './export.ts';
 export type { DocumentPart } from './formats/docx.ts';
+export { hasPictures } from './formats/cutouts.ts';
 export type { Sheet } from './formats/xlsx.ts';
 export {
 	croppedTo,

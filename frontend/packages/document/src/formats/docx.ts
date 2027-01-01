@@ -5,9 +5,10 @@
  * (https://learn.microsoft.com/openspecs/office_standards/ms-oi29500/).
  */
 import { blockRows, classKey, modelsOf, writtenBlocks, type WrittenBlock } from '../blocks.ts';
-import { pageName, plainName, type Page } from '../page.ts';
-import { officeFile, WORD } from './office.ts';
-import { escapeXml } from '../xml.ts';
+import { pageName, plainName, type Page, type Rect } from '../page.ts';
+import { pictureBlocks, type Cutouts, type PagePicture } from './cutouts.ts';
+import { officeFile, WORD, type OfficePart } from './office.ts';
+import { attributes, escapeXml } from '../xml.ts';
 
 /** A style that a paragraph can have besides the headings; without one it is plain text. */
 type TextStyle = 'ListParagraph' | 'Caption' | 'Small' | 'Code';
@@ -16,7 +17,9 @@ type TextStyle = 'ListParagraph' | 'Caption' | 'Small' | 'Code';
 export type DocumentPart =
 	| { kind: 'heading'; level: 1 | 2 | 3; text: string }
 	| { kind: 'text'; style?: TextStyle; lines: string[] }
-	| { kind: 'table'; rows: string[][] };
+	| { kind: 'table'; rows: string[][] }
+	/** `share`: how much of the page's width it takes. `n`: which it is, of the page's or then of the file's. */
+	| { kind: 'picture'; n: number; rect: Rect; label: string; share: number };
 
 /** Lengths are in twentieths of a point, 567 to the centimetre. */
 const A4 = { width: 11_906, height: 16_838 };
@@ -71,11 +74,27 @@ function partsOf(block: WrittenBlock, below: 0 | 1): DocumentPart[] {
 	}));
 }
 
-/** What a page has in the file. Together with others it begins with its name. */
-export function documentParts(page: Page, isAlone: boolean): DocumentPart[] {
-	const own = writtenBlocks(page)
-		.filter(({ lines }) => lines.length > 0)
-		.flatMap((block) => partsOf(block, isAlone ? 0 : 1));
+function picturePart({ rect, label }: PagePicture, n: number, page: Page): DocumentPart {
+	const share = Math.min(1, rect.w / (page.imageSize?.width ?? rect.x + rect.w));
+	return { kind: 'picture', n, rect, label, share };
+}
+
+/** What a page has in the file, with its pictures where they are asked for. Among others it begins with its name. */
+export function documentParts(page: Page, isAlone: boolean, hasPictures: boolean): DocumentPart[] {
+	const blocks = writtenBlocks(page);
+	const pictures = new Map(
+		[...(hasPictures ? pictureBlocks(blocks) : [])].map(([block, picture], n) => [
+			block,
+			picturePart(picture, n, page),
+		]),
+	);
+	const own = blocks.flatMap((block) => {
+		const picture = pictures.get(block);
+		return [
+			...(picture ? [picture] : []),
+			...(block.lines.length > 0 ? partsOf(block, isAlone ? 0 : 1) : []),
+		];
+	});
 	return isAlone ? own : [{ kind: 'heading', level: 1, text: plainName(pageName(page)) }, ...own];
 }
 
@@ -159,15 +178,19 @@ const textOf = (line: string): string =>
 interface Paragraph {
 	style?: string;
 	lines: readonly string[];
+	/** What stands in it instead of text. */
+	drawing?: string;
 	/** It begins a new sheet of paper. */
 	isFirst?: boolean;
 	/** It is the last on sheets that lie or stand as this says. */
 	section?: string;
 }
 
-function paragraph({ style, lines, isFirst, section = '' }: Paragraph): string {
-	const about = `${style ? `<w:pStyle w:val="${style}"/>` : ''}${isFirst ? '<w:pageBreakBefore/>' : ''}${section}`;
-	const text = lines.length > 0 ? `<w:r>${lines.map(textOf).join('<w:br/>')}</w:r>` : '';
+function paragraph({ style, lines, drawing, isFirst, section = '' }: Paragraph): string {
+	// A picture stays on the paper that its caption is on.
+	const about = `${style ? `<w:pStyle w:val="${style}"/>` : ''}${drawing ? '<w:keepNext/>' : ''}${isFirst ? '<w:pageBreakBefore/>' : ''}${section}`;
+	const written = drawing ?? lines.map(textOf).join('<w:br/>');
+	const text = written && `<w:r>${written}</w:r>`;
 	return `<w:p>${about && `<w:pPr>${about}</w:pPr>`}${text}</w:p>`;
 }
 
@@ -180,6 +203,25 @@ function table(rows: readonly (readonly string[])[], room: number): string {
 		.join('')}</w:tblGrid>${rows
 		.map((row) => `<w:tr><w:trPr><w:cantSplit/></w:trPr>${row.map(cell).join('')}</w:tr>`)
 		.join('')}</w:tbl>`;
+}
+
+/** The units that Word measures pictures in, to a twentieth of a point. */
+const EMU = 635;
+/** With its caption it fits on one sheet, also on one that lies. */
+const mostHigh = (isLying: boolean): number => (isLying ? 7_500 : 10_500);
+
+/** As wide as it is on its page, where the paper's text is as wide as the page. */
+function drawingOf(
+	{ n, rect, label, share }: DocumentPart & { kind: 'picture' },
+	isLying: boolean,
+): string {
+	const wide = share * roomOn(false);
+	const scale = Math.min(1, mostHigh(isLying) / ((wide * rect.h) / rect.w));
+	const cx = Math.max(1, Math.round(wide * scale * EMU));
+	const cy = Math.max(1, Math.round((cx * rect.h) / rect.w));
+	const DRAWING = 'http://schemas.openxmlformats.org/drawingml/2006';
+	const named = attributes({ id: `${n + 1}`, name: `Picture ${n + 1}`, descr: label });
+	return `<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr${named}/><a:graphic xmlns:a="${DRAWING}/main"><a:graphicData uri="${DRAWING}/picture"><pic:pic xmlns:pic="${DRAWING}/picture"><pic:nvPicPr><pic:cNvPr${named}/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId${OTHERS.length + n + 1}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>`;
 }
 
 function sectionOf(isLying: boolean): string {
@@ -198,6 +240,7 @@ function bodyOf(pages: readonly DocumentPart[][]): string {
 			// Two tables without a paragraph between them are one to Word.
 			if (part.kind === 'table') return [table(part.rows, roomOn(isLying)), { lines: [] }];
 			if (part.kind === 'heading') return [{ style: `Heading${part.level}`, lines: [part.text] }];
+			if (part.kind === 'picture') return [{ lines: [], drawing: drawingOf(part, isLying) }];
 			return [part];
 		});
 		if (all.length === 0) all.push({ lines: [] });
@@ -216,6 +259,8 @@ function bodyOf(pages: readonly DocumentPart[][]): string {
 	return written.join('') + sectionOf(sheets.at(-1)?.isLying ?? false);
 }
 
+const MORE_NAMESPACES =
+	'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
 const NAMESPACE = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
 
 interface Style {
@@ -282,21 +327,37 @@ export function originOf(pages: readonly Page[], now: Date): string {
 	return `Machine transcription written by RA-ATR on ${now.toISOString().slice(0, 10)}${by}`;
 }
 
+/** What the document leads to besides its pictures. */
+const OTHERS: readonly OfficePart[] = [
+	{ path: 'styles.xml', is: 'styles', xml: styles },
+	{ path: 'settings.xml', is: 'settings', xml: settings },
+];
+
 /** `isAlone`: a page's own file, which does not repeat its name. */
-export const writeDocx = (
+export function writeDocx(
 	pages: readonly Page[],
 	title: string,
 	isAlone: boolean,
 	now: Date,
-): Uint8Array<ArrayBuffer> =>
-	officeFile({
+	cutouts: Cutouts = new Map(),
+): Uint8Array<ArrayBuffer> {
+	const pictures: { path: string; jpeg: Uint8Array }[] = [];
+	const parts = pages.map((page) => {
+		const own = cutouts.get(page);
+		return documentParts(page, isAlone, !!own).map((part) => {
+			if (part.kind !== 'picture') return part;
+			const n = pictures.length;
+			pictures.push({ path: `media/picture${n + 1}.jpeg`, jpeg: own![part.n]!.jpeg });
+			return { ...part, n };
+		});
+	});
+	return officeFile({
 		program: WORD,
-		main: `<w:document ${NAMESPACE}><w:body>${bodyOf(pages.map((page) => documentParts(page, isAlone)))}</w:body></w:document>`,
-		others: [
-			{ path: 'styles.xml', is: 'styles', xml: styles },
-			{ path: 'settings.xml', is: 'settings', xml: settings },
-		],
+		main: `<w:document ${NAMESPACE} ${MORE_NAMESPACES}><w:body>${bodyOf(parts)}</w:body></w:document>`,
+		others: OTHERS,
+		pictures,
 		title,
 		about: originOf(pages, now),
 		now,
 	});
+}

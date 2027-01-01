@@ -170,29 +170,40 @@ export async function partOf(picture: Blob, part: Part): Promise<Blob> {
 
 /**
  * These places of a page as JPEGs, each as it is given to a model that reads line by line. `page`: the size that the
- * places are in, where the picture may have another one. It is opened once for all of them.
+ * places are in, where the picture may have another one. It is opened once for all of them. None is longer than `most` on
+ * its longer side.
  */
 export async function cutPlaces(
 	picture: Blob,
 	page: Size | undefined,
 	places: readonly Rect[],
+	{ most = Infinity, quality = 0.95 }: { most?: number; quality?: number } = {},
 ): Promise<Blob[]> {
 	const full = await createImageBitmap(picture);
 	try {
 		const { width, height } = page ?? full;
 		const [across, down] = [full.width / width, full.height / height];
 		const cuts: Blob[] = [];
+		const halves = new Halves(full, full);
 		for (const { x, y, w, h } of places) {
+			const scale = Math.min(1, most / Math.max(w * across, h * down));
 			const canvas = new OffscreenCanvas(
-				Math.max(1, Math.round(w * across)),
-				Math.max(1, Math.round(h * down)),
+				Math.max(1, Math.round(w * across * scale)),
+				Math.max(1, Math.round(h * down * scale)),
 			);
 			const context = canvas.getContext('2d')!;
 			context.fillStyle = '#fff';
 			context.fillRect(0, 0, canvas.width, canvas.height);
-			context.drawImage(full, -Math.round(x * across), -Math.round(y * down));
+			if (scale === 1) context.drawImage(full, -Math.round(x * across), -Math.round(y * down));
+			else {
+				const from = halves.at(scale) as ImageBitmap | OffscreenCanvas;
+				const [wide, high] = [from.width / width, from.height / height];
+				const { width: toWide, height: toHigh } = canvas;
+				context.imageSmoothingQuality = 'high';
+				context.drawImage(from, x * wide, y * high, w * wide, h * high, 0, 0, toWide, toHigh);
+			}
 			// oxlint-disable-next-line no-await-in-loop -- one after the other, so that few are in memory at a time
-			cuts.push(await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.95 }));
+			cuts.push(await canvas.convertToBlob({ type: 'image/jpeg', quality }));
 		}
 		return cuts;
 	} finally {

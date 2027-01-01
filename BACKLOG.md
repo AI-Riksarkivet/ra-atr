@@ -22,6 +22,10 @@ As of 1 January 2027.
 
 **Finished lately** (26 December to 1 January):
 
+- Word and Markdown have the pictures of a page (RA-452): what is marked as a picture or a chart is cut out of the scan and
+  stands where it belongs in the text, above its caption. It can be switched off.
+- It is known what the region finder was made from (RA-457): all its weights are those of Riksarkivet's original, and
+  `tools/region-finder` shows it again whenever somebody asks.
 - The app is crisper, and answers the pointer (RA-451). Bars and panels are calm sheets on the old writing, and what lies over a
   page is clear glass. One light glides along buttons, menus and lines, buttons give and spring back, and
   menus grow out of their button. It was measured without a graphics card: each movement keeps the frames that it had,
@@ -349,11 +353,11 @@ None of these has been begun.
 |---|---|---|---|
 | RA-449 | A table is not missed | Swemotron-HTR often writes a handwritten table as plain text, or stops before it. Whoever wants the figures then has to notice it and ask for the table by hand | It is known why the tables are missed, and whether the app can help or the model has to learn it. On the judged pages clearly fewer tables are missed, and no page without a table gets one |
 | RA-450 | Hard pages are read in parts | Lines read as a part of the page had fewer mistakes than the same lines read with the whole page. A dense page in a hard hand may gain most | Whole pages have been read both ways and compared with the right text, with the time each takes. It is built in only if the gain is clear, and only for the pages that gain |
-| RA-452 | Pictures come along into Word and Markdown | The file has the text of a page without its seal, its photograph or its map, and nothing says that there was one | Each picture stands where it belongs among the text, with its caption. The archives' formats stay as they are: they say already where it is |
 | RA-453 | A picture says what it is: a seal, a stamp, a photograph, a drawing, a map | All of them are "Picture" today. Whoever looks for seals goes through the photographs as well | Each kind has a name, a person can choose it, and a model suggests it. How often it is right has been counted on real pages |
 | RA-454 | All pictures of a volume, side by side | To find the one map in 600 pages one leafs through them all | They are shown cut out, with their captions, by kind, and each leads to its place on the page |
 | RA-455 | A picture is found by what it shows | A picture without a caption is found by no search | It has been tried on real pictures out of archives whether "ship" or "coat of arms" finds them, in Swedish and English, and what it costs. Only if it does is it built in |
 | RA-456 | Seals, stamps and drawings are found by themselves | The page readers mark pictures on printed pages, and hardly any among handwriting | A small model of our own finds them, trained on open data and on pages that a model marked and a person checked. It is measured on pages that it never saw |
+| RA-458 | Each model can be made again | Whoever wants to trust, mend or train a model has to know what it learned from, with which program, and how well it does. For some of the models that the app offers a part of this is missing | For each model the app loads, it is written down where its data lies and under which licence, which version of which program made it and its ONNX files, and its scores and times. One that we train has a run in MLflow that its page on Hugging Face names |
 | RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
 
 ### Correcting a text

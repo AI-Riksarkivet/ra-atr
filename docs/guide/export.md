@@ -84,6 +84,23 @@ places of single words, because it would state them as facts.
 
 If the picture of a page could not be fetched, the page has its text only, and the window says which pages those are.
 
+## Seals, photographs and maps
+
+If a region of the kind **Picture** or **Chart** is marked on a page, **Word** and **Markdown** can have the picture itself:
+cut out of the scan, where it belongs in the text, above its caption. In Word it is as wide as on the page. Switch off
+**With the pictures on the pages** if you only want the text.
+
+![The export window with a medieval letter in Word. Under the heading stands its seal, cut out of the scan, and below it the caption in italics. Above is the switch "With the pictures on the pages", which is on](../images/export-pictures.webp){ width="672" height="491" loading=lazy }
+/// caption
+The seal of a medieval letter, in the place that it has in the text
+///
+
+Markdown is text and cannot hold a picture. You then get a ZIP file with the text and a folder called `pictures`. Keep the
+two together, and the pictures are shown where they belong.
+
+Swemotron-HTR and Nemotron mark pictures on printed pages, and seldom on handwritten ones. Draw a region round a seal
+yourself, and choose **Picture** as its [kind](correct.md).
+
 ## The other formats
 
 - **Plain text** has only the text, line by line. **Markdown** has the headings, lists and tables too.

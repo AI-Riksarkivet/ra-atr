@@ -64,8 +64,11 @@ beforeEach(() => {
 	});
 });
 
-const save = (pages: readonly ImageDocument[], format: 'txt' | 'page' = 'txt') =>
-	readAndSave(pages, { volume, format, joined: true, wholeWords: true }, true);
+const save = (
+	pages: readonly ImageDocument[],
+	format: 'txt' | 'page' | 'md' = 'txt',
+	pictures = false,
+) => readAndSave(pages, { volume, format, joined: true, wholeWords: true, pictures }, true);
 const text = () => saved[0]?.file.text();
 
 it('an opening that was picked before it was cut has both of its pages in the file', async () => {
@@ -119,4 +122,13 @@ it('a word that is cut over two lines is whole in the file where that was asked 
 	});
 	await save(volume.pages.slice(1, 2));
 	expect(await text()).toBe('Han kom under\ntiden');
+});
+
+it('Markdown that is asked for with its pictures is a ZIP file, whether there are any or not', async () => {
+	await save(volume.pages, 'md', true);
+	expect(saved[0]).toMatchObject({ name: 'Volume.zip', type: 'application/zip' });
+	expect((await text())?.slice(0, 2)).toBe('PK');
+	saved.length = 0;
+	await save(volume.pages, 'md');
+	expect(saved[0]?.name).toBe('Volume.md');
 });
