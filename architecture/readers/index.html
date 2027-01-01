@@ -2426,6 +2426,10 @@ nearest were of the same kind:</p>
 <p>These figures are of the model in full precision. In 4 bits it did as well on 300 of the pictures. It takes 0.6 GB of a graphics
 card and a fifth of a second a picture there. On the processor it takes some four seconds with four threads. A card that is a part
 of the processor is not used, and one that fails hands over to the processor.</p>
+<p>A person's own server can do it instead (<code>engine/picture-server.svelte.ts</code>, <code>workspace/served-looker.ts</code>, and <code>served-meaning.ts</code> in
+<code>@ra-atr/reading</code>). It is asked at <code>/v1/embeddings</code>, with one picture in a message, as vLLM takes it. vLLM 0.36 gave the same rows as
+the model's own program (likeness 0.997 at least, 1,885 pictures), in 0.1 seconds a picture and 2.9 GB. It sees a picture in 280
+pieces, so its rows are kept apart from those of the browser.</p>
 <h2 id="how-sure-a-reading-is">How sure a reading is<a class="headerlink" href="#how-sure-a-reading-is" title="Permanent link">&para;</a></h2>
 <p>A word's certainty is the probability of all its tokens together, and a line's the mean of its words' (<code>confidence.ts</code> in
 <code>@ra-atr/reading</code>). A word below 70 % and a line below 80 % are shown as unsure. How far to trust it was measured, and the

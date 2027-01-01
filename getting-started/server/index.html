@@ -1389,6 +1389,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#similar-pictures" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Similar pictures
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-authors-own-server" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1945,6 +1956,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#similar-pictures" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Similar pictures
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-authors-own-server" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2357,6 +2379,27 @@ docker<span class="w"> </span>run<span class="w"> </span>--gpus<span class="w"> 
 </code></pre></div>
 <p>The plug-in for <a href="#show-where-each-word-is">the places of words</a> works with it as well. It is in the folder
 <code>serving/plugins</code> of the model for handwriting.</p>
+<h2 id="similar-pictures">Similar pictures<a class="headerlink" href="#similar-pictures" title="Permanent link">&para;</a></h2>
+<p><strong>Similar</strong>, below <a href="../../guide/volumes/#find-the-ones-that-look-alike">a picture of a volume</a>, takes some seconds a picture on a
+computer without a graphics card. A server does it in a tenth of a second, and the browser downloads nothing. It is a server of its
+own, beside the one that reads, and needs vLLM 0.35 or later:</p>
+<div class="highlight"><pre><span></span><code>hf<span class="w"> </span>download<span class="w"> </span>google/embeddinggemma-2<span class="w"> </span>--local-dir<span class="w"> </span>pictures
+
+docker<span class="w"> </span>run<span class="w"> </span>--gpus<span class="w"> </span>all<span class="w"> </span>--shm-size<span class="w"> </span>2g<span class="w"> </span>-p<span class="w"> </span><span class="m">8001</span>:8000<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/pictures:/pictures:ro"</span><span class="w"> </span>-v<span class="w"> </span>ra-atr-vllm-pictures:/cache<span class="w"> </span>-e<span class="w"> </span><span class="nv">HOME</span><span class="o">=</span>/cache<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">HF_HUB_OFFLINE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>-e<span class="w"> </span><span class="nv">VLLM_NO_USAGE_STATS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>vllm/vllm-openai:v0.36.0<span class="w"> </span>/pictures<span class="w"> </span>--served-model-name<span class="w"> </span>embeddinggemma-2<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--runner<span class="w"> </span>pooling<span class="w"> </span>--max-model-len<span class="w"> </span><span class="m">2048</span><span class="w"> </span>--gpu-memory-utilization<span class="w"> </span><span class="m">0</span>.06<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--limit-mm-per-prompt<span class="w"> </span><span class="s1">'{"image":1,"audio":0,"video":0}'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--api-key<span class="w"> </span>choose-a-key<span class="w"> </span>--allowed-origins<span class="w"> </span><span class="s1">'["https://ra-atr.example.com"]'</span>
+</code></pre></div>
+<p>It takes 3 GB of the card. <code>--gpu-memory-utilization</code> is a share of the card that it may use, here of 96 GB: for a card of 24 GB
+write 0.25.</p>
+<p>Press the button at the top right in ra-atr, choose <strong>On a server</strong>, and type the address under <strong>Find similar pictures</strong>, such as
+<code>http://localhost:8001</code>. From then on the pictures of a volume are sent there when you press <strong>Similar</strong>. ra-atr remembers the
+address, and the key until you close the window. <strong>Disconnect</strong> has your own computer do it again.</p>
+<p>On 1,885 pictures the server found the like ones as well as the model's authors' own program does, and slightly better than the smaller
+version in the browser. If the server does not answer, ra-atr says so. It does not download the model in its place.</p>
 <h2 id="the-authors-own-server">The authors' own server<a class="headerlink" href="#the-authors-own-server" title="Permanent link">&para;</a></h2>
 <p>The authors of Swemotron-HTR have made it faster than plain vLLM is, on cards of NVIDIA's Blackwell generation. The folder
 <a href="https://huggingface.co/Gabriel/diffu-nemotron-parse-htr/tree/main/serving"><code>serving</code></a> in the model's repository has scripts
