@@ -4,7 +4,7 @@
 	// picture's box, and the picture must be shown whole in it.
 	import { classKey, type Page, type Rect } from '@ra-atr/document';
 	import { blockColour } from './block-colours.ts';
-	import { AS_DESIGNED, FOUND, type MarkLook } from './marks.ts';
+	import { AS_DESIGNED, type MarkLook } from './marks.ts';
 
 	let {
 		page,
@@ -26,7 +26,7 @@
 				? { rect, colour: blockColour(kind, areas), opacity: areas }
 				: [];
 		}),
-		...found.map((rect) => ({ rect, colour: FOUND.colour, opacity: FOUND })),
+		...found.map((rect) => ({ rect, colour: look.found.colour, opacity: look.found })),
 	]);
 </script>
 

@@ -21,6 +21,8 @@ export interface Stage extends Size {
 	page: Size;
 	/** What a page that is fitted keeps from each edge. */
 	pad: number;
+	/** What it keeps from the lower edge besides, where something lies over the stage. */
+	foot?: number;
 }
 
 /** The part of the stage, on each side, a shown rectangle keeps clear of. */
@@ -62,12 +64,18 @@ function along(from: number, length: number, side: number, before: number, after
 export const settled = ({ zoom, panX, panY }: View, stage: Stage): View => ({
 	zoom,
 	panX: along(panX, stage.page.width * zoom, stage.width, stage.pad, stage.pad),
-	panY: along(panY, stage.page.height * zoom, stage.height, stage.pad, stage.pad),
+	panY: along(
+		panY,
+		stage.page.height * zoom,
+		stage.height,
+		stage.pad,
+		stage.pad + (stage.foot ?? 0),
+	),
 });
 
 /** Whether the page has room on the stage as it is, with room to spare. */
-export const isWithin = ({ zoom }: View, { width, height, page, pad }: Stage): boolean =>
-	page.width * zoom < width - 2 * pad && page.height * zoom < height - 2 * pad;
+export const isWithin = ({ zoom }: View, { width, height, page, pad, foot = 0 }: Stage): boolean =>
+	page.width * zoom < width - 2 * pad && page.height * zoom < height - 2 * pad - foot;
 
 /** The zoom that is there, where `rect` can be read at that and is seen whole; else the one at which it is. */
 function zoomFor(
@@ -107,7 +115,9 @@ export function followTo(
 	const [left, top] = [x * zoom + now.panX, rect.y * zoom + now.panY];
 	const isAcross = isSame && left >= 0 && left + w * zoom <= stage.width;
 	const isDown =
-		isSame && top >= stage.height * MARGIN && top + rect.h * zoom <= stage.height * (1 - MARGIN);
+		isSame &&
+		top >= stage.height * MARGIN &&
+		top + rect.h * zoom <= stage.height * (1 - MARGIN) - (stage.foot ?? 0);
 	if (isAcross && isDown) return null;
 	const margin = stage.width * MARGIN;
 	/** Where the line begins that has the word in the middle: a line for itself is shown from its beginning. */
@@ -228,15 +238,15 @@ export function flight(from: View, to: View, { width, height }: Size): Flight {
  * as it was carried by hand.
  */
 export function thrown(view: View, stage: Stage, by: Point): View {
-	const rest = (from: number, by: number, length: number, side: number): number => {
-		const [one, other] = [stage.pad, side - stage.pad - length];
+	const rest = (from: number, by: number, length: number, side: number, foot = 0): number => {
+		const [one, other] = [stage.pad, side - stage.pad - foot - length];
 		return Math.min(Math.max(from + by, Math.min(one, other, from)), Math.max(one, other, from));
 	};
 	const { zoom, panX, panY } = view;
 	return {
 		zoom,
 		panX: rest(panX, by.x, stage.page.width * zoom, stage.width),
-		panY: rest(panY, by.y, stage.page.height * zoom, stage.height),
+		panY: rest(panY, by.y, stage.page.height * zoom, stage.height, stage.foot),
 	};
 }
 

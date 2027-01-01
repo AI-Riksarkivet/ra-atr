@@ -31,6 +31,7 @@ describe('readLook', () => {
 			},
 			words: { colour: HUES.magenta, outline: 0.25, fill: 0 },
 			attention: { colour: '#123456', glow: 0.5 },
+			found: { colour: '#654321', outline: 0.5, fill: 0.1 },
 		};
 		const kept = {
 			marks: ['regions', 'attention'],
@@ -69,6 +70,7 @@ describe('readLook', () => {
 				},
 				words: AS_DESIGNED.words,
 				attention: AS_DESIGNED.attention,
+				found: AS_DESIGNED.found,
 			},
 			own: ['#00ff00'],
 		});

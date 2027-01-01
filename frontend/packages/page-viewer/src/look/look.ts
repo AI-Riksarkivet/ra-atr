@@ -55,6 +55,11 @@ const marksIn = (kept: unknown): readonly Marks[] => {
 const wordsIn = ({ words, attention }: Record<string, unknown>): unknown =>
 	attention === undefined && Object(words).colour === AS_DESIGNED.attention.colour ? null : words;
 
+/** The glow was stronger by design once, and was kept with the rest by whoever changed anything else. */
+const ONCE = 0.9;
+const glowIn = (kept: unknown): unknown =>
+	Object(kept).glow === ONCE ? { ...Object(kept), glow: undefined } : kept;
+
 /** From `{ marks, own, ...look }` as it was kept, with the design in the place of all that is missing or not known. */
 export function marksFrom(kept: unknown): KeptMarks {
 	const from: Record<string, unknown> = Object(kept);
@@ -69,7 +74,8 @@ export function marksFrom(kept: unknown): KeptMarks {
 			},
 			words: restored(AS_DESIGNED.words, wordsIn(from)),
 			// Before it had a look of its own it was kept with the words, in their colour.
-			attention: restored(AS_DESIGNED.attention, from.attention ?? from.words),
+			attention: restored(AS_DESIGNED.attention, glowIn(from.attention ?? from.words)),
+			found: restored(AS_DESIGNED.found, from.found),
 		},
 		own: strings(from.own).filter(isColour),
 	};

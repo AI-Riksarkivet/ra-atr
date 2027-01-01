@@ -39,4 +39,7 @@
 			style:mask-image="url({spread})"
 		></div>
 	</div>
+	<!-- The writing thins out towards the window's edges. What lies there is painted over it once, and the writing moves
+	behind it: a mask on the writing itself would be worked out anew in every frame. -->
+	<div class="ink-fade absolute inset-0"></div>
 </div>

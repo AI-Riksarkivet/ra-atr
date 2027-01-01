@@ -6,6 +6,7 @@ export { perfEnabled, showPerf, startPerf } from './gpu/perf.ts';
 export { default as KindMark } from './look/KindMark.svelte';
 export { marksFrom, type KeptMarks } from './look/look.ts';
 export { default as MarksMenu } from './look/MarksMenu.svelte';
+export { AS_DESIGNED } from './viewer/marks.ts';
 export { AT_FIRST, MARKS, marksOf, shownOn, turned, type Marks } from './look/shown.ts';
 export { default as SwatchPicker } from './look/SwatchPicker.svelte';
 export { STAGE_KEYS } from './media/media-keys.ts';

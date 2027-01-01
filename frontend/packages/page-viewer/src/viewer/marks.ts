@@ -130,17 +130,17 @@ export interface MarkLook {
 	readonly words: Opacity & { readonly colour: string };
 	/** Where the model looked while it wrote the words. `glow`: how strongly these places glow, 0 to 1. */
 	readonly attention: { readonly colour: string; readonly glow: number };
+	/** What is searched for, as with a highlighter: in the text it is marked in this colour too. */
+	readonly found: Opacity & { readonly colour: string };
 }
 
 export const AS_DESIGNED: MarkLook = {
 	areas: { colour: null, kinds: {}, hidden: [], outline: 0.8, fill: 0.08 },
 	// Both can be shown at once: in one colour they could not be told apart.
 	words: { colour: HUES.violet, outline: 0.9, fill: 0.12 },
-	attention: { colour: HUES.amber, glow: 0.9 },
+	attention: { colour: HUES.amber, glow: 0.55 },
+	found: { colour: HUES.amber, outline: 1, fill: 0.3 },
 };
-
-/** What is searched for, as with a highlighter: in the text it is marked in this colour too. */
-export const FOUND = { colour: HUES.amber, outline: 1, fill: 0.3 };
 
 const drawable = (rect: Rect | undefined): rect is Rect =>
 	rect !== undefined && rect.w > 0 && rect.h > 0;
@@ -298,6 +298,13 @@ export const inFocus = (mark: Mark, focus: Focus): boolean =>
 	inHoveredLine(mark, focus) ||
 	mark.group === focus.hoveredGroup ||
 	mark.group === focus.chosenGroup;
+
+/**
+ * Whether a word's glow stands out. What the pointer only passes over, a region or the gap between two words, lights
+ * nothing up: the page would flicker under it.
+ */
+export const standsOut = (mark: Mark, focus: Focus): boolean =>
+	inFocus(mark, { ...focus, hoveredGroup: null, hoveredLine: null });
 
 /** The marks of the words that were found, by their keys. */
 export const foundWords = (found: readonly Found[]): Set<string> =>

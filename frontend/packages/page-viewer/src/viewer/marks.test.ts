@@ -11,6 +11,7 @@ import {
 	foundWords,
 	groupArea,
 	inFocus,
+	standsOut,
 	lineArea,
 	markFlags,
 	NO_FOCUS,
@@ -474,6 +475,17 @@ describe('markFlags', () => {
 			true,
 			true,
 		]);
+	});
+
+	it('lights up the word that is pointed at, and nothing for the line or the region that the pointer passes', () => {
+		const of = (focus: typeof NO_FOCUS) => its.slice(1).map((mark) => standsOut(mark, focus));
+		expect(of({ ...NO_FOCUS, hoveredGroup: 'a' })).toEqual([false, false]);
+		expect(of({ ...NO_FOCUS, hoveredLine: 1 })).toEqual([false, false]);
+		expect(of({ ...NO_FOCUS, hoveredLine: 1, hoveredWord: { line: 1, word: 1 } })).toEqual([
+			false,
+			true,
+		]);
+		expect(of({ ...NO_FOCUS, chosenLine: 1 })).toEqual([true, true]);
 	});
 
 	it('shows the chosen word alone in a line that has a mark of its own', () => {

@@ -42,6 +42,7 @@ describe('what was kept', () => {
 			},
 			words: { colour: HUES.magenta, outline: 0.25, fill: 0 },
 			attention: { colour: '#123456', glow: 0.5 },
+			found: { colour: '#654321', outline: 0.5, fill: 0.1 },
 		};
 		const kept = { marks: ['words', 'attention'], own: ['#12ab9f'] };
 		expect(marksFrom(JSON.parse(JSON.stringify({ ...kept, ...look })))).toEqual({ ...kept, look });
@@ -89,6 +90,7 @@ describe('what was kept', () => {
 				areas: { ...AS_DESIGNED.areas, kinds: { text: '#00ff00' }, hidden: ['picture'], fill: 0.5 },
 				words: AS_DESIGNED.words,
 				attention: AS_DESIGNED.attention,
+				found: AS_DESIGNED.found,
 			},
 			own: ['#00ff00'],
 		});
@@ -105,5 +107,12 @@ describe('what was kept', () => {
 		{ areas: { hidden: 'table', kinds: '#00ff00' } },
 	])('takes nothing from %j', (kept) => {
 		expect(marksFrom(kept)).toEqual({ marks: ['regions', 'lines'], look: AS_DESIGNED, own: [] });
+	});
+
+	it('takes the glow that was the design once for the design of today, and leaves one that a person chose', () => {
+		const glowOf = (glow: number) =>
+			marksFrom({ attention: { colour: AS_DESIGNED.attention.colour, glow } }).look.attention.glow;
+		expect(glowOf(0.9)).toBe(AS_DESIGNED.attention.glow);
+		expect(glowOf(0.8)).toBe(0.8);
 	});
 });

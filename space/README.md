@@ -4,6 +4,7 @@ emoji: 🦁
 colorFrom: yellow
 colorTo: red
 sdk: static
+header: mini
 custom_headers:
   cross-origin-embedder-policy: credentialless
   cross-origin-opener-policy: same-origin

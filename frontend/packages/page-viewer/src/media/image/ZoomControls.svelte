@@ -36,6 +36,7 @@
 	class={cn('text-card-foreground flex flex-wrap items-center justify-end gap-0.5 p-1', className)}
 	role="toolbar"
 	data-glide
+	data-dock
 	aria-label={wording.controls}
 	data-testid="zoom-controls"
 >

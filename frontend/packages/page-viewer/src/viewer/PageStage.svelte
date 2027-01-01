@@ -353,7 +353,7 @@
 				}
 				if (e.buttons !== 0) return;
 				const hit = hitAt(view, e);
-				focus.point(hit);
+				focus.point(hit && isBetweenLines(hit) ? null : hit);
 				target.style.cursor = tool === 'region' ? 'crosshair' : hit ? 'pointer' : 'grab';
 			},
 			{ signal },
@@ -413,6 +413,12 @@
 		return () => gone.abort();
 	}
 
+	/**
+	 * The pointer passes from one line of a region to the next. The region is not lit then: it would light up and go out
+	 * again all the way down the page.
+	 */
+	const isBetweenLines = ({ group, line }: PageTarget): boolean =>
+		!picking && line === null && !!page.groups.find(({ id }) => id === group)?.lineIds.length;
 	const areaOf = (hit: PageTarget): Rect | null =>
 		hit.line === null ? groupArea(marks, hit.group) : lineArea(marks, placed, hit.line);
 
@@ -580,7 +586,15 @@
 	{#if url !== '' && flat !== null}
 		{#key flat}
 			<!-- Seen through while another picture is opened, and not hidden: the keyboard may be on it. -->
-			<div class={['h-full', covered && 'opacity-0']}>
+			<div
+				class={[
+					'h-full',
+					covered
+						? 'opacity-0'
+						: !waiting &&
+							'transition-opacity duration-(--duration-slow) motion-reduce:transition-none',
+				]}
+			>
 				<ImageStage
 					{url}
 					label={page.name}

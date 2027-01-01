@@ -26,6 +26,7 @@
 		keys = {},
 		look = $bindable(),
 		own = $bindable(),
+		narrowWords = '@max-3xl/tools:sr-only',
 		onturn,
 	}: {
 		locale: Locale;
@@ -40,6 +41,8 @@
 		look: MarkLook;
 		/** The colours that the person keeps among the swatches. */
 		own: string[];
+		/** The class of the button's word, for where there is little room. */
+		narrowWords?: string;
 		/** Switch these on or off. */
 		onturn: (one: Marks) => void;
 	} = $props();
@@ -156,7 +159,7 @@
 				{...about(said.layersAre)}
 				data-tool="layers"
 			>
-				<Layers data-icon="inline-start" /><span class="@max-3xl/tools:sr-only">{said.layers}</span>
+				<Layers data-icon="inline-start" /><span class={narrowWords}>{said.layers}</span>
 				<span class="flex gap-0.5" aria-hidden="true">
 					{#each lights as { paint, isLit }, i (i)}
 						<span
@@ -245,6 +248,24 @@
 					{@render swatches(each, name, look[each].colour, (to) => change(each, { colour: to }))}
 				{/if}
 			{/each}
+			<!-- It has no switch: it is drawn while something is searched for. -->
+			<div class="col-span-full grid h-8 grid-cols-subgrid items-center" data-layer="found">
+				<span></span>
+				{@render colour('found', said.found, look.found.colour)}
+				<span class="col-start-3" {...about(said.foundAre)}>{said.found}</span>
+				{@render opacity(
+					`${said.found}: ${said.outline}`,
+					look.found.outline,
+					look.found.colour,
+					(to) => change('found', { outline: to }),
+				)}
+				{@render opacity(`${said.found}: ${said.fill}`, look.found.fill, look.found.colour, (to) =>
+					change('found', { fill: to }),
+				)}
+			</div>
+			{@render swatches('found', said.found, look.found.colour, (to) =>
+				change('found', { colour: to }),
+			)}
 			{#if kinds.length > 1 || areas.hidden.length > 0}
 				<div class="bg-border col-span-full my-2 h-px" aria-hidden="true"></div>
 				<h3 class="text-muted-foreground col-span-full text-xs leading-6">{said.kinds}</h3>

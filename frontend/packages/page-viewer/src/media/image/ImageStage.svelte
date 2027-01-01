@@ -219,6 +219,7 @@
 
 		image.meter = meter;
 		image.fitPadding = fitPadding;
+		if (controls) image.foot = DOCK;
 		if (canPan) image.canPan = canPan;
 		image.onFit = (w, h) => (fitted = `${w}x${h}`);
 		image.onViewportChange = (bounds) => {
@@ -289,6 +290,8 @@
 		void show(image, next);
 	});
 
+	/** So high are the zoom controls, with the room under them. */
+	const DOCK = 40;
 	const PAN_STEP = 48;
 	const ARROWS: Record<string, [number, number]> = {
 		ArrowLeft: [1, 0],
@@ -319,12 +322,12 @@
 </script>
 
 <!-- The stage: a group that takes its own keys when the holder asks for them, holding the picture (named as an image,
-     its canvas hidden), and under it the zoom controls. They have a row of their own: nothing of a page is behind them. -->
-<div class="flex h-full w-full flex-col">
+     its canvas hidden), and the zoom controls, which float over its lower edge. A picture that is seen whole keeps clear of them. -->
+<div class="relative h-full w-full">
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div
 		bind:this={containerEl}
-		class="focus-visible:ring-ring relative min-h-0 w-full flex-1 overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset"
+		class="focus-visible:ring-ring relative h-full w-full overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset"
 		role={keyboard ? 'group' : undefined}
 		aria-label={keyboard ? label : undefined}
 		aria-roledescription={keyboard ? wording.viewer : undefined}
@@ -389,8 +392,12 @@
 		{/if}
 	</div>
 	{#if controls}
-		<!-- Its room is there before the picture is, which would be fitted twice otherwise. The picture's keys work here too. -->
-		<div class="bg-card border-border min-h-10 shrink-0 border-t" role="presentation" {onkeydown}>
+		<!-- The picture's keys work here too. Beside them the picture can be taken hold of. -->
+		<div
+			class="pointer-events-none absolute inset-x-2 bottom-2 z-10 flex justify-center"
+			role="presentation"
+			{onkeydown}
+		>
 			{#if stageView !== null}
 				<ZoomControls
 					target={zoom}
@@ -398,6 +405,7 @@
 					wording={wording.zoom}
 					before={beforeZoom}
 					children={besideZoom}
+					class="pointer-events-auto bg-popover/95 max-w-full justify-center rounded-lg p-0.5 shadow-(--dock-shadow,var(--shadow-elevated))"
 				/>
 			{/if}
 		</div>

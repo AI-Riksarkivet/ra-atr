@@ -45,14 +45,13 @@ import { GlowLayer, type Glows } from './glow-layer.ts';
 import { Glow } from './glow.ts';
 import {
 	AS_DESIGNED,
-	FOUND,
 	foundWords,
-	inFocus,
 	isAskedFor,
 	markFlags,
 	NO_FOCUS,
 	Placed,
 	samePlace,
+	standsOut,
 	type CellRef,
 	type Focus,
 	type Found,
@@ -125,7 +124,7 @@ function coloursOf({ areas, words }: MarkLook): (mark: Mark) => number {
 }
 
 /** How strongly every word glows, of what was asked for: alone, and beside those that stand out. */
-const GLOW = { alone: 0.75, beside: 0.2 };
+const GLOW = { alone: 0.65, beside: 0.3 };
 /** How much is left of what the model looked at when it has looked at so many spots more, which is about two lines. */
 const TRAIL = { left: 0.6, spots: 75 };
 /** In 2D a glow lies on the writing and is not multiplied with it, so it is thinner there. */
@@ -313,9 +312,9 @@ export class PageMarks {
 
 	/** The rectangles that are drawn over every mark. */
 	#outlines(): { rect: Rect; style: typeof MARKED }[] {
-		const { found, shown } = this.#drawing;
-		const colour = rgbOf(FOUND.colour);
-		const style = { stroke: colour, strokeAlpha: FOUND.outline, width: AREA_PX, fill: colour };
+		const { found, shown, look } = this.#drawing;
+		const colour = rgbOf(look.found.colour);
+		const style = { stroke: colour, strokeAlpha: look.found.outline, width: AREA_PX, fill: colour };
 		// A find glows where that is what is shown, and else is boxed in.
 		const lit = new Set(shown.attention ? this.#glows?.words.map(({ key }) => key) : []);
 		const boxes = found.filter((find) => !find.word || !foundWords([find]).isSubsetOf(lit));
@@ -325,7 +324,7 @@ export class PageMarks {
 				style: {
 					...style,
 					stroke: find.isLit ? FOCUS_RGB : colour,
-					fillAlpha: find.isRegion ? AS_DESIGNED.areas.fill : FOUND.fill,
+					fillAlpha: find.isRegion ? AS_DESIGNED.areas.fill : look.found.fill,
 				},
 			})),
 			...this.#regions.map((rect) => ({ rect, style: MARKED })),
@@ -337,7 +336,7 @@ export class PageMarks {
 		const words = foundWords(found);
 		return marks.filter(
 			(mark) =>
-				mark.looked && (words.has(mark.key) || inFocus(mark, focus) || isAskedFor(mark, only)),
+				mark.looked && (words.has(mark.key) || standsOut(mark, focus) || isAskedFor(mark, only)),
 		);
 	}
 
@@ -357,12 +356,13 @@ export class PageMarks {
 		const words = read ? [] : this.#lit(next);
 		if (read) this.#glowOn(every, lit, looked, held ? this.#drawing.looked : []);
 		else this.#glowOf(every, lit, next, words, held?.words);
-		const standsOut = read
-			? !matchMedia('(prefers-reduced-motion: reduce)').matches
-			: words.length > 0;
+		const isLit = read ? !matchMedia('(prefers-reduced-motion: reduce)').matches : words.length > 0;
+		// The rest steps back for what is asked for. For what is pointed at it stays as it is: it would go dark and bright
+		// again with every word that the pointer passes.
+		const isAsked = next.found.length > 0 || next.only !== null;
 		const strength = {
-			every: (read || standsOut ? GLOW.beside : GLOW.alone) * strongest,
-			lit: standsOut ? strongest : 0,
+			every: (read || isAsked ? GLOW.beside : GLOW.alone) * strongest,
+			lit: isLit ? strongest : 0,
 		};
 		this.#glows = { every, lit, words, colour: rgbOf(colour), strength };
 		this.#glowing?.set(this.#glows);

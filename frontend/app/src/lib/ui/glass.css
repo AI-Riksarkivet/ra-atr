@@ -49,7 +49,7 @@
 		inset 0 -8px 14px -10px oklch(1 0 0 / 0.8), 0 0 0 0.5px oklch(0 0 0 / 0.22),
 		0 14px 34px -8px oklch(0 0 0 / 0.32);
 	/* The light at its edge, where the pointer is near. */
-	--glare: oklch(from var(--primary) 0.62 0.2 h);
+	--glare: oklch(from var(--primary) 0.62 0.16 h / 0.38);
 	/* Light falls on it from above. */
 	--lit-edge: inset 0 1px 0 oklch(1 0 0 / 0.9);
 	--sheet-shadow:
@@ -59,6 +59,7 @@
 	--glass-shadow:
 		inset 0 1px 1px oklch(1 0 0 / 0.85), inset 0 -1px 2px oklch(1 0 0 / 0.35),
 		var(--shadow-elevated);
+	--dock-shadow: var(--frost-shadow);
 	/* What the pointer is on, in a row of buttons or a list. */
 	--light: oklch(from var(--primary) l c h / 0.075);
 }
@@ -72,7 +73,7 @@
 	--frost-shadow:
 		inset 0 0 0 1px oklch(1 0 0 / 0.13), inset 0 1.5px 1px oklch(1 0 0 / 0.32),
 		0 0 0 0.5px oklch(0 0 0 / 0.6), 0 14px 34px -8px oklch(0 0 0 / 0.7);
-	--glare: oklch(1 0 0 / 0.95);
+	--glare: oklch(1 0 0 / 0.32);
 	--lit-edge: inset 0 1px 0 oklch(1 0 0 / 0.09);
 	--sheet-shadow:
 		inset 0 0 0 1px oklch(1 0 0 / 0.1), inset 0 1.5px 1px oklch(1 0 0 / 0.3),
@@ -143,6 +144,14 @@ body {
 	background-color: var(--card);
 }
 
+/* What lies behind the old writing, over it at the window's edges. */
+@utility ink-fade {
+	background:
+		var(--lamps) fixed,
+		var(--background);
+	mask-image: radial-gradient(ellipse 62% 66% at 50% 50%, transparent 45%, #000 100%);
+}
+
 /* What lies over a page: clear, and bright at its edge. */
 @utility glass {
 	background-color: var(--glass);
@@ -161,22 +170,18 @@ body {
 	backdrop-filter: blur(24px) saturate(1.05);
 }
 
-/* It lies on what holds the menu, for that is not scrolled. */
-body > [data-bits-floating-content-wrapper]:has(> .unfolds)::after {
-	position: absolute;
-	inset: 0;
-	z-index: 50;
-	padding: 2px;
-	border-radius: var(--radius-lg);
-	background: radial-gradient(
-		190px at var(--near-x, -999px) var(--near-y, -999px),
-		var(--glare),
-		transparent 75%
-	);
-	mask:
-		linear-gradient(#000 0 0) content-box exclude,
-		linear-gradient(#000 0 0);
-	content: '';
+/* One lit edge (`lib/ui/edges.ts`), over whatever it belongs to. */
+.lit-line {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 60;
+	width: 380px;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, var(--glare), transparent);
+	transform-origin: 0 0;
+	opacity: 0;
+	will-change: transform, opacity;
 	pointer-events: none;
 }
 
@@ -257,23 +262,6 @@ body > [data-bits-floating-content-wrapper]:has(> .unfolds)::after {
 [data-flows='opens'] > *,
 [data-flows='closes'] {
 	pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-	/* The light at the edge comes when the menu has come to rest. */
-	body > [data-bits-floating-content-wrapper]:has(> .unfolds)::after {
-		animation: shine 200ms 300ms ease-out backwards;
-	}
-
-	body > [data-bits-floating-content-wrapper]:has(> [data-state='closed'])::after {
-		display: none;
-	}
-}
-
-@keyframes shine {
-	from {
-		opacity: 0;
-	}
 }
 
 @keyframes grow {

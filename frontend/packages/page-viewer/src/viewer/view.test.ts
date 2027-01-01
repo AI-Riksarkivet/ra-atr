@@ -61,6 +61,11 @@ describe('settled', () => {
 		expect(settled(within, STAGE)).toEqual(within);
 	});
 
+	it('ends a page above what lies over the lower edge', () => {
+		const view = settled({ zoom: 1, panX: -1500, panY: -2900 }, { ...STAGE, foot: 40 });
+		expect(edges(view)).toMatchObject({ right: 984, bottom: 704 });
+	});
+
 	it('puts a side that has room in the middle', () => {
 		const { left, right, top } = edges(settled({ zoom: 0.4, panX: -300, panY: -100 }, STAGE));
 		expect([left, right, top]).toEqual([100, 900, -100]);

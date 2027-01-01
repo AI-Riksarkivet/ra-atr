@@ -56,8 +56,9 @@
 		position: relative;
 	}
 
+	/* In the person's own colour, where they have chosen one (`routes/+layout.svelte`). */
 	mark {
-		background-color: color-mix(in oklab, var(--highlight) 35%, transparent);
+		background-color: color-mix(in oklab, var(--found, var(--highlight)) 35%, transparent);
 		color: inherit;
 	}
 

@@ -1,6 +1,7 @@
 /** How pages are shown and what a drag does on them: the same from page to page. */
 import type { MarkLook, PageTarget, StageWording, Tool } from '@ra-atr/page-viewer';
 import {
+	AS_DESIGNED,
 	AS_IT_IS,
 	AT_FIRST,
 	blockColour,
@@ -61,6 +62,11 @@ class Look {
 	}
 	set markLook(look: MarkLook) {
 		this.#keep({ look });
+	}
+
+	/** What a search has found is marked in this colour from now on. */
+	paintFound(colour: string): void {
+		this.markLook = { ...this.markLook, found: { ...this.markLook.found, colour } };
 	}
 
 	/** The colours that the person keeps among the swatches. */
@@ -125,9 +131,24 @@ class Look {
 		return blockColour(kind, this.markLook.areas);
 	}
 
+	constructor() {
+		this.#paint();
+	}
+
+	/** The texts mark what is found in the colour that it has on the page (`app.css`). */
+	#paint(): void {
+		const { colour } = this.markLook.found;
+		if (typeof document === 'undefined') return;
+		const { style } = document.documentElement;
+		// As designed it is brighter in the dark.
+		if (colour === AS_DESIGNED.found.colour) style.removeProperty('--found');
+		else style.setProperty('--found', colour);
+	}
+
 	#keep(changed: Partial<KeptLook>): void {
 		this.#kept = { ...this.#kept, ...changed };
 		keptLook.write(this.#kept);
+		this.#paint();
 	}
 }
 

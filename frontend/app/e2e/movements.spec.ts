@@ -30,9 +30,14 @@ test('the controls for zooming stand at the foot of the page', async ({ page }) 
 	const under = stage.y + stage.height - controls.y - controls.height;
 	expect(under).toBeGreaterThanOrEqual(0);
 	expect(under).toBeLessThan(20);
-	// Nothing of the page is behind them.
-	const picture = (await page.getByTestId('image-stage').boundingBox())!;
-	expect(picture.y + picture.height).toBeLessThanOrEqual(controls.y);
+	// They float over the scan's place, which has the whole height. A page that is seen whole ends above them.
+	const place = page.getByTestId('image-stage');
+	await expect(place).toHaveAttribute('data-picture', /x/);
+	const { y, height } = (await place.boundingBox())!;
+	const high = Number((await place.getAttribute('data-picture'))!.split('x')[1]);
+	const room = y + height - controls.y;
+	expect(y + (height - room - high) / 2 + high).toBeLessThanOrEqual(controls.y);
+	expect(height - high).toBeGreaterThanOrEqual(room);
 });
 
 test('it follows the lines of a page, and what is pressed is what it lies on', async ({ page }) => {

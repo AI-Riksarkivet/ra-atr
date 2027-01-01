@@ -14,6 +14,9 @@ export interface LookWords {
 	readonly none: Readonly<Partial<Record<Marks, string>>>;
 	/** Of the lines, which have no look of their own. */
 	readonly asRegions: string;
+	/** What a search has found, and where that is drawn. */
+	readonly found: string;
+	readonly foundAre: string;
 	/** The list of the kinds of region. */
 	readonly kinds: string;
 	readonly colour: string;
@@ -70,6 +73,8 @@ export const LOOK_WORDS: Readonly<Record<Locale, LookWords>> = {
 				'Where the model looked is not known for this page. Swemotron-HTR and Nemotron say it, and servers that are set up to',
 		},
 		asRegions: 'drawn like the regions',
+		found: 'Found',
+		foundAre: 'What a search has found, on the page and in the text',
 		kinds: 'Kinds of region',
 		colour: 'colour',
 		outline: 'Outline',
@@ -114,6 +119,8 @@ export const LOOK_WORDS: Readonly<Record<Locale, LookWords>> = {
 				'Var modellen tittade är inte känt för sidan. Swemotron-HTR och Nemotron säger det, och servrar som är inställda för det',
 		},
 		asRegions: 'ritas som regionerna',
+		found: 'Träffar',
+		foundAre: 'Det som en sökning har hittat, på sidan och i texten',
 		kinds: 'Typer av region',
 		colour: 'färg',
 		outline: 'Kontur',

@@ -68,6 +68,9 @@ same time:
 The coloured square of a layer opens a row of colours to choose from. The sliders beside it make its outlines and its fill
 stronger or weaker. ra-atr remembers what you choose, and **Reset** brings back the look that it came with.
 
+**Found** is what a search has found. It has no switch, for it is drawn while you search. Its colour is the same on the page,
+in the text, in the lists and where you replace a word. On the search page you can change it beside **Replace** too.
+
 If a page has several kinds of region, such as text, headings and tables, the menu lists them too. There you can hide a
 kind, or give it a colour of its own.
 

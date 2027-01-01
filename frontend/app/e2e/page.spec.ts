@@ -731,3 +731,36 @@ test('the magnifying glass is there when it is asked for, and for as long as its
 	await page.keyboard.press('Escape');
 	await page.mouse.up();
 });
+
+test('the page stays as it is while the pointer passes over it', async ({ page }) => {
+	// The writing behind the page stands still: what changes then is the page.
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await openExample(page, 1);
+	const stage = page.getByTestId('image-stage');
+	await expect(stage).toHaveAttribute('data-picture', /x/);
+	await page.keyboard.press('a');
+	const { x, y, width, height } = (await stage.boundingBox())!;
+	const [wide, high] = (await stage.getAttribute('data-picture'))!.split('x').map(Number);
+	const middle = { x: x + width / 2, y: y + height / 2 };
+	// The lower lines of the page, while the pointer is among the upper ones.
+	const clip = {
+		x: middle.x - wide! * 0.2,
+		y: middle.y + high! * 0.1,
+		width: wide! * 0.4,
+		height: high! * 0.15,
+	};
+	await page.mouse.move(middle.x, middle.y - high! * 0.3);
+	let before = await page.screenshot({ clip });
+	await expect
+		.poll(async () => {
+			const last = before;
+			before = await page.screenshot({ clip });
+			return before.equals(last);
+		})
+		.toBe(true);
+	for (let i = 1; i <= 12; i++) {
+		await page.mouse.move(middle.x, middle.y - high! * (0.3 - 0.02 * i));
+		await page.waitForTimeout(100);
+		expect((await page.screenshot({ clip })).equals(before), `step ${i}`).toBe(true);
+	}
+});

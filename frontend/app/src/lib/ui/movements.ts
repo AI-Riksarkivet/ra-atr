@@ -5,6 +5,7 @@
  * It listens once, for the whole app, and moves only what the browser can move without drawing the rest again. Nothing
  * runs while nobody does anything.
  */
+import { startEdges } from './edges.ts';
 import { startFlowing } from './flow.ts';
 import { isLessMotion } from './less-motion.ts';
 
@@ -79,18 +80,6 @@ class Light {
 /** By so many pixels a button gives way under the pointer, a small one by a smaller share of it. */
 const GIVES = 5;
 
-/** The edge of what hangs open shines where the pointer is near it (`glass.css`). */
-function shine({ clientX, clientY, pointerType }: PointerEvent): void {
-	if (pointerType !== 'mouse') return;
-	for (const frame of document.querySelectorAll<HTMLElement>(
-		'body > [data-bits-floating-content-wrapper]',
-	)) {
-		const { x, y } = frame.getBoundingClientRect();
-		frame.style.setProperty('--near-x', `${clientX - x}px`);
-		frame.style.setProperty('--near-y', `${clientY - y}px`);
-	}
-}
-
 /** What is pressed gives way, and springs back when it is let go of. */
 function press(target: EventTarget | null, signal: AbortSignal): void {
 	const button =
@@ -130,7 +119,7 @@ export function startMovements(): () => void {
 	const quietly = { signal: ended.signal, capture: true, passive: true };
 	const light = new Light();
 	const stopFlowing = startFlowing();
-	addEventListener('pointermove', shine, quietly);
+	startEdges(ended.signal);
 	addEventListener(
 		'pointerover',
 		(e: PointerEvent) => (e.pointerType === 'mouse' ? light.goTo(e.target) : light.leave()),

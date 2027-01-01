@@ -313,7 +313,8 @@ request without it. So the app's address keeps it (`private-space.ts`), and work
 - `i18n.svelte.ts` holds every text in English and Swedish. A text that lacks one of them does not compile.
 - `library/examples.ts` is the volume that a first visit finds. `static/examples/examples.json` says what each page is and
   what to try on it, and `tools/sample-reading/README.md` how to add one.
-- `tour/` is "Show me how it works", on the first of these pages. `round.svelte.ts` holds its steps, each with what counts as done.
+- `tour/` is "Show me how it works", on the first of these pages and then on the search page (`TourOn.svelte`). `round.svelte.ts` holds the steps on the
+  page, each with what counts as done.
   All but the button is fetched when somebody presses it. The box finds its place beside the text by CSS alone (anchor
   positioning), and stands in the corner where a browser does not know that or the text leaves no room.
 
@@ -381,8 +382,9 @@ has been decided besides:
   of a window does, and not among the places.
 - **No text is written over the page.** The picture stays readable: what was found is framed, the text stands beside it, and
   pointing at a line or a word in one lights it in the other.
-- **Nothing that stays lies over a page.** The buttons for zooming and turning the pages have a row under the scan, what can be
-  done with the selected pages has one under the gallery, and what belongs to a tool stands in the tool bar. The gallery
+- **Nothing that stays lies over a page.** The one exception is the dock with the buttons for zooming and turning the
+  pages: it floats over the scan's lower edge, so that the scan has the whole height, and a page that is fitted ends above
+  it. What can be done with the selected pages has one under the gallery, and what belongs to a tool stands in the tool bar. The gallery
   measures its room with its row, so that no page changes its size when the row comes.
 - **What the app says by itself moves nothing.** Notices lie over the pages in one corner (`shell/EngineNotice.svelte`), and a
   person can close them. The header still says the same in short.
