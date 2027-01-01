@@ -5,7 +5,13 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { Button } from '@ui-kit/core/button';
 	import * as ToggleGroup from '@ui-kit/core/toggle-group';
-	import { Download, Hand, SquareDashedMousePointer, type LucideProps } from '@lucide/svelte';
+	import {
+		Download,
+		Hand,
+		SquareDashedMousePointer,
+		SquarePen,
+		type LucideProps,
+	} from '@lucide/svelte';
 	import type { Tool } from '@ra-atr/page-viewer';
 	import { MarksMenu, type Marks } from '@ra-atr/page-viewer/light';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
@@ -13,6 +19,7 @@
 	import type { Volume } from '#lib/library/library.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import type { Step } from './arrangeable.ts';
+	import FrameUse from './FrameUse.svelte';
 	import LensButton from './LensButton.svelte';
 	import { look } from './look.svelte.ts';
 	import PictureMenu from './PictureMenu.svelte';
@@ -42,10 +49,11 @@
 		now?: Snippet;
 	} = $props();
 
-	const POINTERS: Readonly<Record<Tool, Component<LucideProps>>> = {
+	/** What is drawn to write in looks like that. */
+	const POINTERS: Readonly<Record<Tool, Component<LucideProps>>> = $derived({
 		hand: Hand,
-		region: SquareDashedMousePointer,
-	};
+		region: look.frame === 'write' ? SquarePen : SquareDashedMousePointer,
+	});
 	/** Of the two that a drag can do, one button is enough where there is little room. */
 	const narrow = new MediaQuery('max-width: 639px');
 </script>
@@ -85,6 +93,7 @@
 				{/each}
 			</ToggleGroup.Root>
 		{/if}
+		<FrameUse />
 	</ToolGroup>
 	<LensButton narrow="@max-3xl/tools:px-1.5" narrowWords="@max-3xl/tools:sr-only" />
 	<ToolGroup>

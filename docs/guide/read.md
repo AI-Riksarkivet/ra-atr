@@ -116,7 +116,7 @@ replaced, and ra-atr asks first.
 ## Write it yourself
 
 You can also write the text without a model, for example when it is to be the right answer that models are measured
-against. Choose the region tool, press **Write it yourself** at the top of the picture, and draw the frame. The first line
+against. Press the arrow beside the region tool, choose **Write it yourself**, and draw the frame. The first line
 opens at once: type what it says, press ++shift+enter++ for the next line, and ++enter++ when you are done. No model is
 downloaded or asked.
 

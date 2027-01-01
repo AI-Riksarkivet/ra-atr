@@ -1,11 +1,12 @@
 <script lang="ts">
-	// Beside the open volume's name: the other volumes to go to, what can be done with this one, and where it is kept.
+	// On the open volume's name, or beside it where that leads to its pages: the other volumes to go to, what can be done
+	// with this one, and where it is kept.
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { Button } from '@ui-kit/core/button';
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import { StatusMark } from '@ui-kit/core/status-mark';
-	import { ChevronsUpDown } from '@lucide/svelte';
+	import { ChevronDown } from '@lucide/svelte';
 	import { volumePath } from '#lib/addresses.ts';
 	import { amountOf } from '#lib/amounts.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
@@ -15,7 +16,14 @@
 	import VolumeIcon from './VolumeIcon.svelte';
 	import VolumeItems from './VolumeItems.svelte';
 
-	let { volume }: { volume: Volume } = $props();
+	let {
+		volume,
+		named,
+	}: {
+		volume: Volume;
+		/** The button has the volume's name on it. */
+		named: boolean;
+	} = $props();
 
 	/** All of them are on the start page. */
 	const NEAR = 8;
@@ -33,10 +41,15 @@
 		{#snippet child({ props })}
 			<Button
 				{...props}
-				variant="ghost"
-				size="icon-xs"
+				variant="secondary"
+				size={named ? 'sm' : 'icon-sm'}
+				class={named ? 'min-w-0 shrink' : undefined}
 				aria-label={t('volume.menu', { name: titleOf(volume) })}
-				data-volume-menu><ChevronsUpDown class="text-muted-foreground" /></Button
+				aria-current={named ? 'page' : undefined}
+				data-volume-menu
+				>{#if named}<span class="truncate leading-5">{titleOf(volume)}</span>{/if}<ChevronDown
+					class="text-muted-foreground"
+				/></Button
 			>
 		{/snippet}
 	</DropdownMenu.Trigger>

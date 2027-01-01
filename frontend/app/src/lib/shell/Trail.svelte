@@ -3,12 +3,14 @@
 	// menu beside it to the other volumes. The last has a button that tells what it is.
 	import { resolve } from '$app/paths';
 	import * as Breadcrumb from '@ui-kit/core/breadcrumb';
+	import { Button } from '@ui-kit/core/button';
 	import { volumePath } from '#lib/addresses.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
 	import { library, titleOf } from '#lib/library/library.svelte.ts';
 	import { opened } from '#lib/opened.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
+	import { JOINED } from '#lib/ui/joined.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import AboutOpened from './AboutOpened.svelte';
 	import VolumeMenu from './VolumeMenu.svelte';
@@ -22,17 +24,20 @@
 	<Breadcrumb.Root label={t('trail.label')} data-trail>
 		<Breadcrumb.List class="flex-nowrap">
 			<Breadcrumb.Item class="gap-0.5">
-				{#if page}
-					<Breadcrumb.Link
-						href={resolve(volumePath(volume.id))}
-						class="max-w-80 py-1"
-						aria-keyshortcuts={keyOf(PAGE_KEYS.gallery)}
-						{...tip(t('trail.pages'))}>{titleOf(volume)}</Breadcrumb.Link
-					>
-				{:else}
-					<Breadcrumb.Page class="max-w-80 font-medium">{titleOf(volume)}</Breadcrumb.Page>
-				{/if}
-				<VolumeMenu {volume} />
+				<div class={[JOINED, 'max-w-88 min-w-0 shrink!']}>
+					{#if page}
+						<Button
+							variant="secondary"
+							size="sm"
+							class="min-w-0 shrink"
+							href={resolve(volumePath(volume.id))}
+							aria-keyshortcuts={keyOf(PAGE_KEYS.gallery)}
+							{...tip(t('trail.pages'))}
+							><span class="truncate leading-5">{titleOf(volume)}</span></Button
+						>
+					{/if}
+					<VolumeMenu {volume} named={!page} />
+				</div>
 				{#if !page}<AboutOpened {volume} page={opened.page} />{/if}
 			</Breadcrumb.Item>
 			{#if page}

@@ -25,6 +25,11 @@ As of 1 January 2027.
 
 - Ctrl+K opens a field in which a person types some of a name, and goes to a volume or a part of the app, runs a command, or
   searches all pages for it (RA-105).
+- Tags are suggested in a private Space too: the model that finds names was in several files there, and the Space refused one of them.
+- A page counts as read when it is saved, and not a moment before: one whose window was closed just then is offered again.
+- The open volume's name is a button for its menu, and what a drawn frame is for is chosen at the tool that draws it.
+- A reading takes what the app says of the graphics card (RA-461): at most 4.6 GB for a page of text and 5.9 GB for a table were
+  measured. The 9 GB seen before had counted all programs on the card.
 - A magnifying glass lies under the pointer when it is asked for (RA-459), and the small picture of the page shows which
   part of it is in view, and moves it (RA-460). The bars and panels look like frosted glass on a faint light.
 - Every button with a word on it looks the same, in all bars, windows and panels (RA-462): there were three looks. The large
@@ -331,17 +336,17 @@ Why, and when each is done, stands under [Planned](#planned).
 
 1. **RA-449:** handwritten tables are not missed.
 2. **RA-456:** seals, stamps and drawings are found by themselves, also among handwriting.
-3. **RA-461:** a reading takes no more of the graphics card than the app says.
 
 ## Not planned
 
-- **Thirty-six entries that nobody missed.** The owner went through the whole backlog on 1 January 2027 and took them
-  out, for they help few people or gain little: among them more for the line models, a try with a screen reader,
-  blacking out personal data, text from right to left, notes on a page, a choice of old letters, a search in all
-  titles of the archive, and the shared packages (D-3, D-7 and D-9). What each said is in this file's history up to
-  `3045154`. Their numbers: RA-117, RA-118, RA-119, RA-120, RA-134, RA-141, RA-146, RA-148, RA-153, RA-169, RA-174,
-  RA-175, RA-176, RA-181, RA-206, RA-212, RA-213, RA-217, RA-220, RA-221, RA-222, RA-224, RA-225, RA-228, RA-229,
-  RA-230, RA-237, RA-239, RA-302, RA-307, RA-308, RA-311, RA-420, RA-423, RA-426, RA-450.
+- **Thirty-eight entries that nobody missed.** The owner went through the whole backlog on 1 January 2027 and took
+  them out, for they help few people or gain little: among them more for the line models, a try with a screen reader,
+  blacking out personal data, text from right to left, notes on a page, a choice of old letters, reading a folder by a
+  script, tables out of running text, a search in all titles of the archive, and the shared packages (D-3, D-7 and
+  D-9). What each said is in this file's history up to `3045154`. Their numbers: RA-117, RA-118, RA-119, RA-120,
+  RA-134, RA-141, RA-143, RA-146, RA-148, RA-153, RA-169, RA-171, RA-174, RA-175, RA-176, RA-181, RA-206, RA-212,
+  RA-213, RA-217, RA-220, RA-221, RA-222, RA-224, RA-225, RA-228, RA-229, RA-230, RA-237, RA-239, RA-302, RA-307,
+  RA-308, RA-311, RA-420, RA-423, RA-426, RA-450.
 - **Accounts, storage on a server of ours, and several people in one volume at the same time.** Decided on 23 December
   2026: ra-atr keeps nothing outside the person's own computer, and no server of its own holds volumes or a queue. So it
   stays light enough to be a static site, a desktop app and a Hugging Face Space.
@@ -393,9 +398,8 @@ Why, and when each is done, stands under [Planned](#planned).
 |---|---|---|---|
 | RA-449 | A table is not missed | Swemotron-HTR often writes a handwritten table as plain text, or stops before it. Whoever wants the figures then has to notice it and ask for the table by hand. Looked into on 1 January 2027: hardly any of the pages that it learned from has a table, so the model has to learn it | On the judged pages clearly fewer tables are missed, and no page without a table gets one. Tables with many columns come out right more often as well: today about 30 % of the cells of those with eight and more stand beside the right one |
 | RA-456 | Seals, stamps and drawings are found by themselves | The page readers mark pictures on printed pages, and hardly any among handwriting | A small model of our own finds them, trained on open data and on pages that a model marked and a person checked. It is measured on pages that it never saw |
-| RA-461 | A reading takes no more of the graphics card than the app says | On 1 January one printed page took more than 9 GB of a card with much room, where the model window says 3 to 6 GB. Who has other programs on the card plans by that figure | The cause is known, and the figure holds on a card with much room as on one with little |
-| RA-458 | Each model can be made again | Whoever wants to trust, mend or train a model has to know what it learned from, with which program, and how well it does. [Where the Models Come From](docs/architecture/provenance.md) says it for every model in the app, and what is not known | What stands there as not known is filled in: the last training step and the ONNX command of Swemotron-HTR, and a run in MLflow for the network of empty pages. A model's page on Hugging Face names its run |
-| RA-438 | The browser tests never fail by themselves | On 30 December three failed once each in Chromium, while an image was built on the same computer: a button was "not stable" for ten seconds, a format in the export window was "outside of the viewport", and a file of the app could not be fetched. Each passed when it was run again, 74 of 74. Starting and stopping containers beside them does not bring it back. On 1 January two did in Firefox, both on pages that were slow to open while four browsers ran at once; 30 of 30 passed alone | The cause is seen, and is mended in the app or in the tests |
+| RA-458 | Each model can be made again | Whoever wants to trust, mend or train a model has to know what it learned from, with which program, and how well it does. [Where the Models Come From](docs/architecture/provenance.md) says it for every model in the app, and what is not known | Filled in on 1 January 2027: the last training step and the ONNX files of Swemotron-HTR, and what the network of empty pages was trained with. Left: the training of Swemotron-HTR is done once more from the beginning, and a model's page on Hugging Face names its run in MLflow |
+| RA-438 | The browser tests never fail by themselves | A test that fails now and then, and passes when it is run again, hides a real fault. Two tests in Chromium and two in Firefox did on 30 December and 1 January, while much else ran on the same computer, and passed 74 of 74 and 30 of 30 alone. One more in WebKit fits a fault in the app that was mended on 1 January, though it did not come back when repeated: a page counted as read a moment before it was saved | The cause of the others is seen, and is mended in the app or in the tests |
 
 ## Not now
 
@@ -415,6 +419,4 @@ Not begun, and not promised.
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-177 | ra-atr finds where a new document begins in a volume | A volume often holds many letters or cases, and the gallery shows nothing but pages | The gallery shows the pages of each together, and a person can move where one begins |
-| RA-171 | A table is filled in from the text | Whoever looks for facts in a volume picks them out of its text by hand. A person would name columns, such as name, date and parish, and fill in one row, and a book of deaths became a table with a row for each person. The models in the browser cannot do it, and nobody has measured how often one on a server is wrong | Claude or a general model fills in a row for each entry. Each cell leads to its place on the page, and a value that is not in the text is marked. It is written in TypeScript after the example of [LangExtract](https://github.com/google/langextract), whose library is Python and too large |
-| RA-143 | Have a folder or a volume read by a script | For thousands of pages, or for work that runs every night, a window is in the way | A command takes a folder, an image ID or a reference code, asks a model server, and writes the files of any export format. The MCP server that was taken out had all but the command: `git show b1784cd:frontend/packages/mcp/README.md` |
 | RA-227 | Swemotron-HTR and Nemotron write faster in the browser | Of the 25 ms of a round, their drafter takes 15. Its graph hands the graphics card 323 pieces of work, at 0.03 ms each | It hands over fewer, with the same text. Counted by hand, 126 of them would go if attention, the turning of positions and the grouped convolutions were one operation each, where ONNX Runtime has them for WebGPU: about 15 % faster. Running from recorded commands (`enableGraphCapture`) could save more, and needs the model exported anew with sizes that never change |

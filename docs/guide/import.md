@@ -7,7 +7,7 @@ reads.
 - **Together with the pictures.** Open the folder or the ZIP file that holds both. The pages open with their text, and
   nothing has to be read. The ZIP file that Transkribus exports can be opened as it is.
 - **For a volume that is open.** Drop the files, their folder or a ZIP file on the window, or choose **Import transcriptions** in the
-  menu beside the volume's name.
+  menu at the volume's name.
 - **For one page.** Choose **Import a transcription** beside a page that is not read, or below the
   [list of its texts](compare.md#all-texts-of-a-page). The file may have any name then.
 

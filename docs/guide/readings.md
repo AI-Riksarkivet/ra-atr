@@ -1,6 +1,6 @@
 # How Much a Model Gets Wrong
 
-**Compare readings**, in the menu beside a volume's name, shows how much each model got wrong: on all pages together, and
+**Compare readings**, in the menu at a volume's name, shows how much each model got wrong: on all pages together, and
 on each of them. For that there has to be a text that is right, the *ground truth*. In the field of that name you choose
 it:
 

@@ -215,8 +215,11 @@ test('a person writes a region themselves, line by line, and no model is asked',
 	const before = await lines(page).count();
 	const stage = (await page.getByTestId('page-stage').boundingBox())!;
 	const middle = stage.x + stage.width / 2;
-	await page.getByRole('radio', { name: 'Draw a region' }).click();
-	await page.getByRole('radio', { name: 'Write it yourself' }).click();
+	// Choosing what the frame is for takes up the tool, too.
+	await page.getByRole('button', { name: 'What to do with the frame' }).click();
+	await page.getByRole('menuitemradio', { name: 'Write it yourself' }).click();
+	await expect(page.getByRole('radio', { name: 'Draw a region' })).toBeChecked();
+	await expect(page.getByRole('menu')).toHaveCount(0);
 	await page.mouse.move(middle - 60, stage.y + 200);
 	await page.mouse.down();
 	await page.mouse.move(middle + 60, stage.y + 300, { steps: 5 });

@@ -24,7 +24,7 @@ The start page. The volume that you were in last comes first
 ///
 
 What you open together is a *volume*, and a PDF or TIFF of several pages is one by itself. It is called as its folder is,
-or as its files are: `Letters 01.jpg` to `Letters 12.jpg` become `Letters 01–12`. **Rename** in the menu beside its name
+or as its files are: `Letters 01.jpg` to `Letters 12.jpg` become `Letters 01–12`. **Rename** in the menu at its name
 gives it another one. A damaged picture among the others keeps its place and its number, and its page says that it cannot
 be shown.
 
@@ -129,7 +129,7 @@ What you write and what you press is the same: the pages in blue are those in th
 
 The pages keep the numbers that they have in the volume.
 
-**To add more of them later**, open the menu beside the volume's name and press **Add pages**. ra-atr asks the archive or
+**To add more of them later**, open the menu at the volume's name and press **Add pages**. ra-atr asks the archive or
 library for the volume once more and shows the pages that are not open yet. Choose among them in the same way, or add all
 that are left. The pages that you have already, and their text, stay as they are.
 
@@ -143,7 +143,7 @@ whole picture only when you open or read its page.
 ## How long a volume is kept
 
 A volume stays in this browser with its text and your corrections until you remove it, and is the same in every window
-that you have ra-atr open in. The menu beside its name says where it is kept. A browser can also clear it by itself:
+that you have ra-atr open in. The menu at its name says where it is kept. A browser can also clear it by itself:
 when the disk is full, and Safari after a week without a visit. [Save a volume as a
 file](volumes.md#take-a-volume-along) if it has to last.
 

@@ -349,7 +349,7 @@ the right half of an opening. An opening that is still one page is cut when you 
 
 ## Take a volume along
 
-**Save the whole volume**, in the menu beside a volume's name, writes everything to one file that ends with `.ra-atr`: the
+**Save the whole volume**, in the menu at a volume's name, writes everything to one file that ends with `.ra-atr`: the
 text, your corrections, the [other texts](compare.md#all-texts-of-a-page) of each page, how the scans are cut, and the
 pictures that you opened. Pictures from Riksarkivet or another library are not in the file; they are fetched from there
 again. Open it in
@@ -359,9 +359,9 @@ a double click on the file is enough.
 A notice says when the file is saved. In the desktop app it has a button, **Show in folder**, that opens the folder where the
 file is.
 
-![The menu beside the name of a volume: Rename, Add pages, Import transcriptions, Compare readings, List of tags in the volume, Export, Save the whole volume, Remove from this computer. Below them stands "Kept on this computer"](../images/volume-menu.webp){ width="377" height="524" loading=lazy }
+![The menu at the name of a volume: Rename, Add pages, Import transcriptions, Compare readings, List of tags in the volume, Export, Save the whole volume, Remove from this computer. Below them stands "Kept on this computer"](../images/volume-menu.webp){ width="413" height="526" loading=lazy }
 /// caption
-The menu beside the volume's name. At its foot it says where the volume is kept
+The menu at the volume's name. At its foot it says where the volume is kept
 ///
 
 If the volume is open there already, ra-atr says how much is read and corrected in each of the two, and asks before the

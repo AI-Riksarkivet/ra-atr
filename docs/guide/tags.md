@@ -103,7 +103,7 @@ cross beside it in **Look for** takes it out of the list. Words that are tagged 
 ## See everybody in the volume
 
 **List of tags** has every name once, in alphabetical order, with the pages that it stands on. Open it above the pages of
-a volume, beside the tags, or on a page from the menu beside the volume's name. Press on a page to go to the word there.
+a volume, beside the tags, or on a page from the menu at the volume's name. Press on a page to go to the word there.
 
 ![The list of tags in the volume: persons, places and dates by their names, each with links to its pages](../images/tags-list.webp){ width="712" height="494" loading=lazy }
 

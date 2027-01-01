@@ -52,7 +52,9 @@ Reads a page of handwriting.
   `tools/original-reader/near_weights.py` does it again.
 - **The training program:** the run did not write its version down. Worked out on 1 January 2027 from the files' dates and
   contents: the last step ran with `0a430f69` of our training repository, and NVIDIA's recipe at `4bdc0d7b` with NeMo RL 0.8.0.
-- **Not known:** the command that wrote the small model's ONNX file. The training has not been repeated from the beginning.
+- **The small model's ONNX file** was written by `export_draft.py` and `make_w16.py` of our training repository, at `a0872fbb`.
+  The last two steps of that were done again on 1 January 2027: every number and every step of the graph came out the same.
+- **Not done:** the training has not been repeated from the beginning.
 
 ### Names, for suggesting tags
 
@@ -117,7 +119,8 @@ Two small networks: where an opening is cut, and which way a page is turned.
 - **Tried on** pages of volumes that it had not seen: see [From a scan to its pages](readers.md#from-a-scan-to-its-pages).
 - **Kept:** the pages for training and for trying it, the program and its log, in Riksarkivet's storage.
 - **Run:** `93133c1844bc477ea2b5fbe7241dcd19`, written down afterwards from the log of the training.
-- **Not known:** the exact versions of the programs that it was trained with.
+- **Trained with** PyTorch 2.16.0, NumPy 2.6.0 and ONNX 1.24.0 on Python 3.14. The run did not write that down: it takes the
+  newest versions, and these were the newest on that day.
 
 ### MiniCPM-OCR 2026
 
@@ -176,7 +179,7 @@ Reads typed and printed pages.
   `tools/original-reader` makes the graphs over them.
 - **Checked** on 1 January 2027: all 684 million numbers are NVIDIA's, but for the rounding to half precision
   (`tools/original-reader/near_weights.py`).
-- **Not known:** the program that converted them.
+- **Not known:** the program that converted them, which was not published. Nothing of the model was lost by it, as the check shows.
 
 ### Tridis
 
@@ -186,7 +189,7 @@ Reads medieval manuscripts.
 - **Made from** [magistermilitum/tridis_v2_HTR_historical_manuscripts](https://huggingface.co/magistermilitum/tridis_v2_HTR_historical_manuscripts).
   Its page lists the training data, which is public.
 - **Checked** on 1 January 2027: all 565 million numbers are the original's, bit for bit.
-- **Not known:** the program that converted it.
+- **Not known:** the program that converted it, which was not published. Nothing of the model was lost by it, as the check shows.
 
 ### multilingual-e5-small
 

@@ -39,7 +39,6 @@
 	import ExportDialog from './ExportDialog.svelte';
 	import FullComparison from './FullComparison.svelte';
 	import OrderBar from './OrderBar.svelte';
-	import FrameUse from './FrameUse.svelte';
 	import FullScreenButton from './FullScreenButton.svelte';
 	import LargeTable from './LargeTable.svelte';
 	import { largeTable } from './large-table.svelte.ts';
@@ -424,9 +423,7 @@
 {/snippet}
 
 {#snippet now()}
-	{#if tool === 'region'}
-		<FrameUse />
-	{:else if ordered}
+	{#if ordered && tool !== 'region'}
 		<OrderBar {view} pressed={ordered} />
 	{/if}
 {/snippet}
