@@ -8,7 +8,7 @@
 	import * as Empty from '@ui-kit/core/empty';
 	import { SearchInput } from '@ui-kit/core/search-input';
 	import { StateStrip } from '@ui-kit/core/state-strip';
-	import { Crop, Download, ScanText, Tag } from '@lucide/svelte';
+	import { Crop, Download, Landmark, ScanText, Tag } from '@lucide/svelte';
 	import { amountOf, partOf } from '#lib/amounts.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -26,6 +26,7 @@
 	import { isOpen } from '#lib/ui/range-filter/index.ts';
 	import { isArrangeable } from './arrangeable.ts';
 	import { CHOSEN } from '#lib/ui/chosen.ts';
+	import { archiveText } from '#lib/transcriptions/archive-text.svelte.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import ExportDialog from './ExportDialog.svelte';
 	import FilterButton from './FilterButton.svelte';
@@ -89,6 +90,7 @@
 	const exportPicked = $derived(t('gallery.exportPicked', { n: chosen.length }));
 	const hidden = $derived(gallery.hidden(volume.pages, pages));
 	const unread = $derived(reading.unread(volume.pages).length);
+	const inArchive = $derived(archiveText.leftIn(volume).length);
 	/** Of the picked pages: those to read, and those that would be read again. */
 	const fresh = $derived(reading.unread(chosen, true));
 	const again = $derived(
@@ -463,6 +465,17 @@
 							choices={choicesFor(view)}
 							onchoose={(columns) => (look.columns = columns)}
 						/>
+						{#if inArchive > 0}
+							<Button
+								variant="secondary"
+								size="sm"
+								disabled={archiveText.isBringingAll(volume)}
+								{...tip(t('archive.text.about'))}
+								onclick={() => void archiveText.bringAll(volume)}
+								data-action="archive-text"
+								><Landmark data-icon="inline-start" />{t('archive.text.fetch')}</Button
+							>
+						{/if}
 						{#if unread > 0 || stops}
 							<Button
 								variant={reading.busy || chosen.length > 0 ? 'secondary' : 'default'}

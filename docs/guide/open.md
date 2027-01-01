@@ -53,6 +53,25 @@ and by **Time**, down to a single year.
 
 The list shows what Riksarkivet has published pictures of. Most names in it are in Swedish.
 
+## Text that Riksarkivet has already
+
+Riksarkivet has had a program read some of its volumes. In such a volume you can often begin without a model:
+
+- **When you open a page**, ra-atr fetches Riksarkivet's text for it, and the next page's in advance. It stands beside the
+  page under the name **Riksarkivet's text**.
+- **To search the whole volume**, press **Fetch Riksarkivet's text** in the gallery. You can go on working meanwhile, and
+  stop it in the notice.
+
+The button is there only when the archive says that the volume has a text.
+
+![The gallery of a volume from 1676. Beside the button "Read 644 pages" stands "Fetch Riksarkivet's text", and a note below it says that a program has read these pages](../images/archive-text.webp){ width="1080" height="641" loading=lazy }
+
+A program wrote the text, so it has errors in it. You can correct it like any other, or read the page with a model of your
+choice: both texts are then kept, and you can [compare them](compare.md).
+
+If the archive's server does not answer, the page says so and has a button to **try again**. A volume that you opened in an
+earlier version of ra-atr does not get these texts: remove it and open it again, after you have saved any corrections.
+
 ## A volume from another library
 
 Many libraries, archives and museums publish their scans in a common form that is called *IIIF* (say "triple-eye-eff"). Each

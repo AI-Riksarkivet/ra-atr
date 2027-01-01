@@ -162,4 +162,4 @@ Cross-Origin-Embedder-Policy: credentialless
   Hugging Face may show ra-atr inside a page of theirs. `bun frontend/app/scripts/policy-header.ts <index.html of the build>`
   prints it for nginx.
 - **Let the browser reach** `huggingface.co`, where the models are, `lbiiif.riksarkivet.se` for the archive's
-  scans, and the servers of the other libraries that you open volumes from.
+  scans, `sok.riksarkivet.se` for the texts that it has of them, and the servers of the other libraries that you open volumes from.

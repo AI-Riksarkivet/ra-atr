@@ -535,6 +535,21 @@ const translations = {
 		en: 'Riksarkivet’s picture server does not answer just now. Try again in a while, or check the network if nothing else loads either.',
 		sv: 'Riksarkivets bildserver svarar inte just nu. Försök igen om en stund, eller kontrollera nätverket om inget annat heller går att hämta.',
 	},
+	'archive.not.texts': {
+		en: 'Riksarkivet’s server with the texts does not answer just now',
+		sv: 'Riksarkivets server med texterna svarar inte just nu',
+	},
+	'archive.text.fetch': { en: 'Fetch Riksarkivet’s text', sv: 'Hämta Riksarkivets text' },
+	'archive.text.about': {
+		en: 'Riksarkivet has had a program read these pages. Opening a page fetches its text by itself. Fetch all of them to search the whole volume.',
+		sv: 'Riksarkivet har låtit ett program läsa de här sidorna. När en sida öppnas hämtas dess text av sig själv. Hämta alla för att söka i hela volymen.',
+	},
+	'archive.text.coming': { en: 'Fetching Riksarkivet’s text', sv: 'Hämtar Riksarkivets text' },
+	'archive.text.here': { en: 'Riksarkivet’s text is here', sv: 'Riksarkivets text är hämtad' },
+	'archive.text.stopped': {
+		en: 'Stopped. The rest can be fetched later',
+		sv: 'Stoppat. Resten kan hämtas senare',
+	},
 	'archive.not.unknown': {
 		en: 'Riksarkivet’s catalogue has nothing called {name}.',
 		sv: 'Riksarkivets katalog har inget som heter {name}.',
@@ -2192,6 +2207,7 @@ const translations = {
 	'version.read': { en: 'As it was read', sv: 'Som den lästes' },
 	'version.byHand': { en: 'Written by hand', sv: 'Skriven för hand' },
 	'version.pdf': { en: '{name} (the PDF’s own text)', sv: '{name} (PDF-filens egen text)' },
+	'version.archive': { en: 'Riksarkivet’s text', sv: 'Riksarkivets text' },
 	'version.unknown': { en: 'Model not known', sv: 'Okänd modell' },
 	'version.compare': { en: 'Compare', sv: 'Jämför' },
 	'version.compare.read': {

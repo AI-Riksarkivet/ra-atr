@@ -10,6 +10,8 @@ export interface FoundText extends Transcription {
 	file: string;
 	/** The folder that the file lies in; '' where that is not known. */
 	folder: string;
+	/** Riksarkivet had it. */
+	inArchive?: true;
 }
 
 /** A scan that a text may be of. */

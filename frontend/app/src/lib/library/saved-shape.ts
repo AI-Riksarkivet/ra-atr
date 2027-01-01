@@ -158,7 +158,12 @@ const finding = shape<Finding>({
 	empty: maybe(list(flag)),
 });
 
-const made = shape<Made>({ at: number, file: maybe(text), inPdf: maybe(one(true)) });
+const made = shape<Made>({
+	at: number,
+	file: maybe(text),
+	inPdf: maybe(one(true)),
+	inArchive: maybe(one(true)),
+});
 
 const version = shape<TextVersion>({
 	// It is part of a file's name.

@@ -9,6 +9,7 @@ type Known = Pick<TextVersion, 'made' | 'models'>;
 export type AskedFor = Pick<TextVersion, 'models' | 'prompts'>;
 
 export const textName = ({ made, models }: Known): string =>
+	(made?.inArchive ? t('version.archive') : null) ??
 	(made?.file && made.inPdf ? t('version.pdf', { name: made.file }) : made?.file) ??
 	(models.map(titleOf).join(', ') ||
 		t(isByHand({ made, models }) ? 'version.byHand' : 'version.unknown'));

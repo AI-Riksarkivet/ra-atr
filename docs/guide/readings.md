@@ -7,7 +7,7 @@ it:
 - **Imported transcriptions** are taken as right. ra-atr cannot tell whether they are. If another program made them and
   nobody has checked them, the figures say how far the two readings differ, not how much is wrong.
 - **The text that came with a PDF** is not taken as right, as some program has read it. It is measured like a model, under
-  the name "The PDF's own text".
+  the name "The PDF's own text". The same goes for **Riksarkivet's text**, which a program has read too.
 - **Pages you have checked.** The model is measured by what it had read there, before your corrections.
 - **None, compare with** one of the models. This shows how far the other readings differ from that one. It does not say
   which of them is wrong.

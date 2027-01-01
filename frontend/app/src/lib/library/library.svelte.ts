@@ -18,6 +18,7 @@ import {
 	isSamePart,
 	partSize,
 	plainName,
+	readTranscription,
 	wholeOf,
 	type About,
 	type Part,
@@ -27,6 +28,7 @@ import {
 import {
 	ArchiveError,
 	fetchPageImage,
+	fetchPageText,
 	fetchPicture,
 	givesPictures,
 	LibraryError,
@@ -605,12 +607,18 @@ class Library {
 	/** Open a volume of the archive with these pages, or add those of them that the open one has not. */
 	addArchive(found: ArchiveVolume, info?: CatalogResult): Volume {
 		const open = this.volume(found.id);
-		if (open) return this.#addTo(open, found);
+		if (open) {
+			const added = found.pages.filter(({ number }) => !this.#pages.has(scanId(open.id, number)));
+			this.#addTo(open, found);
+			this.#mayHoldTexts(open, added);
+			return open;
+		}
 		const { id, title, reference, date } = found;
 		const volume = this.#add(
 			{ id, title, reference, date, info, kind: 'archive', addedAt: Date.now() },
 			found.pages.map(({ number, size }) => archivePage(id, number, size)),
 		);
+		this.#mayHoldTexts(volume, found.pages);
 		this.#askToLast();
 		void this.#keepVolume(volume);
 		return volume;
@@ -630,6 +638,16 @@ class Library {
 		this.#askToLast();
 		void this.#keepVolume(volume);
 		return volume;
+	}
+
+	/** Keep of which of these pages the archive has a text, which is fetched when it is wanted. */
+	#mayHoldTexts({ id }: Volume, pages: ArchiveVolume['pages']): void {
+		for (const { number, hasText } of pages) {
+			const page = hasText && this.#pages.get(scanId(id, number));
+			if (!page) continue;
+			page.mayHoldText = true;
+			this.keep(page);
+		}
 	}
 
 	#addTo(volume: Volume, more: MoreScans): Volume {
@@ -1071,10 +1089,16 @@ class Library {
 	}
 
 	/**
-	 * The text that the file of the page's scan holds for it, and what that file is called; null where it has none. Rejects
-	 * where the file cannot be had.
+	 * The text that the file of the page's scan holds for it, or the archive has of it, and what its file is called; null
+	 * where there is none. Rejects where the file cannot be had.
 	 */
 	async ownText(page: ImageDocument): Promise<{ text: Transcription; file: string } | null> {
+		const { volumeId, pageNumber } = page;
+		if (this.volume(volumeId)?.kind === 'archive') {
+			const bytes = await fetchPageText(volumeId, pageNumber);
+			const [text] = bytes ? readTranscription(bytes) : [];
+			return text ? { text, file: page.name.replace(/\.jpg$/, '.xml') } : null;
+		}
 		const { file, page: number } = await this.#fileOf(page);
 		if (!file) throw new PagesError('gone', new Blob());
 		const text = await ownTextIn(file, number);

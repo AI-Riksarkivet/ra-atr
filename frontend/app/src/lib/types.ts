@@ -46,6 +46,8 @@ export interface Made {
 	file?: string;
 	/** It stood in that file already, a PDF with its pictures: what has read it nobody knows, nor whether it is right. */
 	inPdf?: true;
+	/** Riksarkivet had it: a program of theirs has read it. */
+	inArchive?: true;
 }
 
 /**
@@ -99,7 +101,10 @@ export interface ImageDocument extends Page {
 	finding?: Finding;
 	/** A person said which pages the scan is made into. */
 	arrangedByHand?: boolean;
-	/** It is a page of a PDF that was not asked yet whether it holds the page's text. Of the scan's first page, too. */
+	/**
+	 * The page's PDF was not asked yet whether it holds the page's text, or the text that Riksarkivet has of it was not
+	 * fetched yet. Of the scan's first page, too.
+	 */
 	mayHoldText?: true | undefined;
 	/** The other texts of the scan's pages. */
 	versions?: TextVersion[];

@@ -1,5 +1,6 @@
 <script lang="ts">
 	// In the place of the text, on a page that has none yet: the way to it, and how far that is.
+	import * as Alert from '@ui-kit/core/alert';
 	import { Button } from '@ui-kit/core/button';
 	import * as Empty from '@ui-kit/core/empty';
 	import { Progress } from '@ui-kit/core/progress';
@@ -14,6 +15,7 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { library, type Volume } from '#lib/library/library.svelte.ts';
 	import { engineDialog } from '#lib/shell/engine-dialog.svelte.ts';
+	import { archiveText } from '#lib/transcriptions/archive-text.svelte.ts';
 	import { askForText } from '#lib/transcriptions/ask.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import type { Note } from './read-notes.ts';
@@ -41,6 +43,7 @@
 	const unread = $derived(reading.unread(volume.pages).length);
 	const size = $derived(downloadFirst());
 	const takenIn = $derived(reading.takenIn(page));
+	const inArchive = $derived(archiveText.stateOf(page));
 	const begins = $derived(takenIn && inWords(takenIn.left));
 </script>
 
@@ -94,6 +97,13 @@
 			</Empty.Content>
 		{/if}
 	</Empty.Root>
+{:else if inArchive === 'coming'}
+	<Empty.Root size="sm" class="min-h-full" data-archive-text="coming">
+		<Empty.Header>
+			<Empty.Media><Spinner size="lg" label="" aria-hidden="true" /></Empty.Media>
+			<Empty.Title>{t('archive.text.coming')}</Empty.Title>
+		</Empty.Header>
+	</Empty.Root>
 {:else if foundNothing(page)}
 	<Empty.Root size="sm" class="min-h-full" data-read-status="nothing">
 		<Empty.Header>
@@ -119,6 +129,19 @@
 		</Empty.Header>
 		{#if !page.imageError}
 			<Empty.Content>
+				{#if inArchive === 'away'}
+					<Alert.Root variant="warning" size="sm" data-archive-text="away">
+						<Alert.Description class="gap-2">
+							{t('archive.not.texts')}
+							<Button
+								size="xs"
+								variant="secondary"
+								class="self-start"
+								onclick={() => void archiveText.bring(page)}>{t('tryAgain')}</Button
+							>
+						</Alert.Description>
+					</Alert.Root>
+				{/if}
 				<!-- It says that there is a download, and nothing can give way: there is nothing more to ask. -->
 				<Button onclick={() => reading.readPage(page)} data-action="transcribe">
 					<ScanText data-icon="inline-start" />{size

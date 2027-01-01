@@ -3,6 +3,7 @@ import type { Part, Size } from '@ra-atr/document';
 
 const OAI_PMH_BASE = 'https://oai-pmh.riksarkivet.se/OAI';
 export const IIIF_BASE = 'https://lbiiif.riksarkivet.se';
+const TEXT_BASE = 'https://sok.riksarkivet.se/dokument/alto';
 
 export interface ArchiveVolume {
 	/** The pictures' id, `R0001203`. */
@@ -11,8 +12,8 @@ export interface ArchiveVolume {
 	reference?: string;
 	title: string;
 	date?: string;
-	/** One a picture, in their order; the size is the archive's own word for it. */
-	pages: { number: number; size?: Size }[];
+	/** One a picture, in their order; the size is the archive's own word for it. `hasText`: it has transcribed the page. */
+	pages: { number: number; size?: Size; hasText?: true }[];
 }
 
 /** Why a volume cannot be opened. */
@@ -21,6 +22,8 @@ export type ArchiveProblem =
 	| 'catalogue'
 	/** The server with the pictures does not answer. */
 	| 'pictures'
+	/** The server with the texts does not answer. */
+	| 'texts'
 	/** The catalogue has no such reference code. */
 	| 'unknown'
 	/** It is neither a reference code nor anything else that names a volume. Nobody was asked. */
@@ -93,7 +96,7 @@ const first = (words: Words | undefined): string | undefined =>
 interface Manifest {
 	label?: Words;
 	metadata?: { label: Words; value: Words }[];
-	items?: { id: string; width?: number; height?: number }[];
+	items?: { id: string; width?: number; height?: number; seeAlso?: { id?: string }[] }[];
 }
 
 /** What a IIIF manifest says of a volume. */
@@ -106,11 +109,16 @@ export function volumeOf(id: string, manifest: Manifest): ArchiveVolume {
 		reference,
 		title: said('Archive') ?? first(manifest.label) ?? reference ?? id,
 		date: said('Date'),
-		pages: (manifest.items ?? []).map(({ id: canvas, width, height }, i) => ({
+		pages: (manifest.items ?? []).map(({ id: canvas, width, height, seeAlso }, i) => {
 			// The picture's own number, which is not its place where a volume lacks one.
-			number: Number(/_(\d{5})\//.exec(canvas)?.[1] ?? i + 1),
-			size: width && height ? { width, height } : undefined,
-		})),
+			const number = Number(/_(\d{5})\//.exec(canvas)?.[1] ?? i + 1);
+			const text = pageTextUrl(id, number);
+			return {
+				number,
+				size: width && height ? { width, height } : undefined,
+				...(seeAlso?.some((other) => other.id === text) && { hasText: true as const }),
+			};
+		}),
 	};
 }
 
@@ -130,12 +138,33 @@ export async function findVolume(text: string): Promise<{ volume: ArchiveVolume;
 	return { volume, page: named?.page };
 }
 
+/** What the archive calls a page's picture, and its text. */
+const pageName = (volumeId: string, page: number): string =>
+	`${volumeId}_${String(page).padStart(5, '0')}`;
+
+/** Where the archive publishes the text of a page that it has transcribed, as ALTO. */
+export const pageTextUrl = (volumeId: string, page: number): string =>
+	`${TEXT_BASE}/${volumeId.slice(0, 4)}/${volumeId}/${pageName(volumeId, page)}.xml`;
+
+/** That text; null when there is none after all. Rejects with an `ArchiveError` when the archive does not answer. */
+export async function fetchPageText(
+	volumeId: string,
+	page: number,
+): Promise<Uint8Array<ArrayBuffer> | null> {
+	const res = await ask(pageTextUrl(volumeId, page), 'texts', volumeId);
+	if (!res.ok) return null;
+	return new Uint8Array(
+		await res.arrayBuffer().catch((cause: unknown) => {
+			throw new ArchiveError('texts', volumeId, { cause });
+		}),
+	);
+}
+
 /** `size` as IIIF writes it; `part`: that part of the picture alone, upright. */
 function pictureUrl(volumeId: string, page: number, size: string, part?: Part): string {
 	const { rect, turn = 0 } = part ?? {};
 	const region = rect ? [rect.x, rect.y, rect.w, rect.h].join(',') : 'full';
-	const picture = `${volumeId}_${String(page).padStart(5, '0')}`;
-	return `${IIIF_BASE}/arkis!${picture}/${region}/${size}/${turn}/default.jpg`;
+	return `${IIIF_BASE}/arkis!${pageName(volumeId, page)}/${region}/${size}/${turn}/default.jpg`;
 }
 
 /** Where the archive publishes a page's picture. */

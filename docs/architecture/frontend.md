@@ -252,6 +252,10 @@ else asks what kind it is. A file is known by its first bytes, not by its name.
   pause of the window over 0.15 seconds. `mayHoldText` on a page says that it was not asked yet, so the next visit goes on
   where one ended. A PDF has only pieces of text with places: `import/pdf-text.ts` in `@ra-atr/document` makes lines and
   regions of them, and says when they are no text. It is marked with `made.inPdf`, as nobody has said that it is right.
+- **Riksarkivet's text** works in the same way (`transcriptions/archive-text.svelte.ts`). A volume's manifest names an ALTO file
+  for each page that has one, and only those pages get `mayHoldText`. The text comes when its page is opened, or for the whole
+  volume when a person asks, four pages at a time. It is marked with `made.inArchive`. A page without a file (404) is not asked
+  again; one that failed for another reason is.
 - **TIFF** is read by code of our own, as the libraries that we tried lack kinds that archives have or show them wrongly.
   What it cannot read, it refuses with the reason.
 - **Folders larger than the memory.** The desktop app gets paths, and `DiskFile` (`disk-file.ts`) reads as much of a file as

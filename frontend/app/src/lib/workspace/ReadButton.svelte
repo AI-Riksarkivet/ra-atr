@@ -11,6 +11,7 @@
 	import type { Volume } from '#lib/library/library.svelte.ts';
 	import { isOfRegions } from '#lib/reader-document.ts';
 	import { engineDialog } from '#lib/shell/engine-dialog.svelte.ts';
+	import { archiveText } from '#lib/transcriptions/archive-text.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { JOINED } from '#lib/ui/joined.ts';
 	import { aboutText, isByHand } from '#lib/library/versions.ts';
@@ -37,6 +38,7 @@
 	const size = $derived(underWay ? null : downloadFirst());
 	const unread = $derived(reading.unread(volume.pages).length);
 	const hasRegions = $derived(!underWay && isOfRegions(page));
+	const inArchive = $derived(archiveText.leftIn(volume).length);
 	const hasMore = $derived(volume.pages.length > 1 && unread > 0);
 </script>
 
@@ -91,6 +93,13 @@
 				<DropdownMenu.Item
 					onSelect={() => readPages(reading.unread(volume.pages))}
 					data-action="read-volume">{volumeLabel(volume.pages)}</DropdownMenu.Item
+				>
+			{/if}
+			{#if volume.pages.length > 1 && inArchive > 0}
+				<DropdownMenu.Item
+					disabled={archiveText.isBringingAll(volume)}
+					onSelect={() => void archiveText.bringAll(volume)}
+					data-action="archive-text">{t('archive.text.fetch')}</DropdownMenu.Item
 				>
 			{/if}
 			{#if hasRegions || hasMore}<DropdownMenu.Separator />{/if}

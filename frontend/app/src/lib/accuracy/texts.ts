@@ -11,6 +11,7 @@ import { library, type Volume } from '#lib/library/library.svelte.ts';
 import {
 	aboutText,
 	asReadOf,
+	FROM_ARCHIVE,
 	FROM_FILES,
 	FROM_PDF,
 	isCorrected,
@@ -58,7 +59,8 @@ export function namesOf(
 	if (source === CHECKED) return { name: t('accuracy.checked'), asked: null };
 	const read = readingOf(source);
 	const [origin, since] = source.split('\t');
-	const name = origin === FROM_PDF ? t('accuracy.pdf') : textName(read);
+	const named = { [FROM_PDF]: t('accuracy.pdf'), [FROM_ARCHIVE]: t('version.archive') }[origin];
+	const name = named ?? textName(read);
 	return {
 		name: since ? amountOf('accuracy.before', Number(since), { name }) : name,
 		asked: promptInWords(read, among.map(readingOf)),

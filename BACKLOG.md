@@ -22,6 +22,9 @@ As of 1 January 2027.
 
 **Finished lately** (26 December to 1 January):
 
+- The text that Riksarkivet has of its own pages is there when a page is opened, and for a whole volume with one button (RA-109).
+  It can then be searched, corrected and compared before any model is downloaded. It was tried with a stand-in for the archive's
+  server, which cannot be reached from the computer where this is made; the real files are still to be seen in the app.
 - PAGE XML, ALTO and hOCR say where each line stands also for the page readers, such as Swemotron-HTR, so that Transkribus and
   eScriptorium have lines to work with. The places are estimates from the words that were found on the ink, and each is marked
   as one (D-4).
@@ -352,7 +355,6 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-109 | See the text that the archive already has for a page, and search in it | Riksarkivet has transcribed some of its volumes. ra-atr does not show that, and people read such pages once more | A volume with transcriptions in the archive opens with them, marked as the archive's. Its picture server names a page's ALTO file and lets a browser search in one volume, with the place of each word. A browser may fetch the ALTO file itself, too (tried on 1 January 2027) |
 | RA-146 | Search all titles in the archive at once | The archive can be looked through by subject and time, one list at a time. Whoever knows a word of the title still has to know which list it is in | Words in the start page's field for the archive find volumes in its catalogue, those with pictures first, without a search server of our own. The picture server has no such search. The catalogue has one, and answers, but does not let a browser of another site read the answer (tried on 1 January 2027). **Waits for Riksarkivet**, who would have to send `Access-Control-Allow-Origin` with it |
 
 ### The desktop app

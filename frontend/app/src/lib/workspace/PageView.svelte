@@ -25,6 +25,7 @@
 	import { numberOf } from '#lib/scans/pages.ts';
 	import { scans } from '#lib/scans/scans.svelte.ts';
 	import { textName } from '#lib/text-names.ts';
+	import { archiveText } from '#lib/transcriptions/archive-text.svelte.ts';
 	import { tour } from '#lib/tour/tour.svelte.ts';
 	import type { ImageDocument, Rect } from '#lib/types.ts';
 	import { fullScreen } from '#lib/ui/full-screen.svelte.ts';
@@ -117,12 +118,14 @@
 		await scans.open(shown, opened.pageName);
 		// The address calls for the other page of its scan, which is there now, or another one is open by now.
 		if (page !== shown) return;
+		void archiveText.bring(shown);
 		await library.show(shown);
 		// Another page is open by now, or none: the volume can have been removed meanwhile, in another window too.
 		if (page !== shown) return;
 		const next = pages[at + 1];
 		if (!next) return;
 		await scans.see(next);
+		void archiveText.bring(next);
 		await library.picture(next);
 	}
 

@@ -52,7 +52,7 @@ export const versionOf = (text: Content, id: string): TextVersion => ({ id, ...a
 
 /**
  * Where the text of a page is from: the models that have read it, each in a line, and what a person had them asked, each
- * thing behind an `ASKED`; or `FROM_FILES` or `FROM_PDF`. A model is told by what it is called: it is the same one in the
+ * thing behind an `ASKED`; or `FROM_FILES`, `FROM_PDF` or `FROM_ARCHIVE`. A model is told by what it is called: it is the same one in the
  * browser and on a server.
  */
 export type Origin = string;
@@ -60,6 +60,8 @@ const ASKED = '\v';
 export const FROM_FILES: Origin = '\n';
 /** The text that a PDF had of its own. */
 export const FROM_PDF: Origin = '\f';
+/** The text that Riksarkivet had of its own. */
+export const FROM_ARCHIVE: Origin = '\r';
 /** What texts of several pages have in common: the same models, asked the same; or that they were loaded. */
 export const originOf = ({
 	made,
@@ -70,7 +72,9 @@ export const originOf = ({
 		? [models.map(titleOf).join('\n'), ...prompts.map(inText)].join(ASKED)
 		: made.inPdf
 			? FROM_PDF
-			: FROM_FILES;
+			: made.inArchive
+				? FROM_ARCHIVE
+				: FROM_FILES;
 
 /** What has read the texts of an origin that is no file. */
 export function readersOf(origin: Origin): { models: string[]; prompts: OwnPrompt[] } {

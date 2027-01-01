@@ -18,7 +18,9 @@ const AT_A_TIME = 8;
 type Match = { scan: Pick<VolumeScan, 'page'>; texts: ScanText[][] };
 
 /** The scans whose file was not asked yet, by their first pages; the one that is open comes first. */
-function leftIn({ pages }: Volume): ImageDocument[] {
+function leftIn({ kind, pages }: Volume): ImageDocument[] {
+	// Those of an archive come over the network, each when it is wanted: `archive-text.svelte.ts`.
+	if (kind === 'archive') return [];
 	const left = byScan(pages).flatMap(([first]) => (first.mayHoldText ? first : []));
 	const isOpen = ({ volumeId, pageNumber }: ImageDocument) =>
 		opened.page?.volumeId === volumeId && opened.page.pageNumber === pageNumber;

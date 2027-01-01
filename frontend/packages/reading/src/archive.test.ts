@@ -2,9 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	ArchiveError,
 	fetchPageImage,
+	fetchPageText,
 	findVolume,
 	givesPictures,
 	pageImageUrl,
+	pageTextUrl,
 	pageThumbUrl,
 	pictureIdIn,
 	volumeOf,
@@ -80,6 +82,24 @@ describe('volumeOf', () => {
 		]);
 		expect(pageImageUrl('R0001203', 3)).toBe(
 			'https://lbiiif.riksarkivet.se/arkis!R0001203_00003/full/max/0/default.jpg',
+		);
+	});
+
+	it('says of which pages the archive has a text, and only where that is at the address it always is', () => {
+		const alto = (id: string) => [{ id, type: 'ALTO', format: 'application/xml+alto' }];
+		const { pages } = volumeOf('R0001203', {
+			items: [
+				{ id: 'https://x/arkis!R0001203_00001/canvas', seeAlso: alto(pageTextUrl('R0001203', 1)) },
+				{ id: 'https://x/arkis!R0001203_00002/canvas' },
+				{
+					id: 'https://x/arkis!R0001203_00003/canvas',
+					seeAlso: alto('https://elsewhere.test/3.xml'),
+				},
+			],
+		});
+		expect(pages.map(({ hasText }) => hasText ?? false)).toEqual([true, false, false]);
+		expect(pageTextUrl('R0001203', 6)).toBe(
+			'https://sok.riksarkivet.se/dokument/alto/R000/R0001203/R0001203_00006.xml',
 		);
 	});
 
@@ -381,5 +401,32 @@ describe('findVolume', () => {
 		expect(await problem('R0001203')).toBe('none R0001203');
 		answers(async () => Response.json({ items: [] }));
 		expect(await problem('R0001203')).toBe('none R0001203');
+	});
+});
+
+describe('fetchPageText', () => {
+	const answer = (body: BodyInit | null, init?: ResponseInit) => {
+		const asked = vi.fn<typeof fetch>().mockResolvedValue(new Response(body, init));
+		vi.stubGlobal('fetch', asked);
+		return asked;
+	};
+
+	it('fetches the text of a page', async () => {
+		const asked = answer('<alto/>');
+		const text = await fetchPageText('R0001203', 6);
+		expect(new TextDecoder().decode(text!)).toBe('<alto/>');
+		expect(asked.mock.calls[0]?.[0]).toBe(pageTextUrl('R0001203', 6));
+	});
+
+	it('is null where the archive has none after all', async () => {
+		answer(null, { status: 404 });
+		expect(await fetchPageText('R0001203', 6)).toBeNull();
+	});
+
+	it('rejects where the archive does not answer, so that it is asked again', async () => {
+		answer(null, { status: 503 });
+		await expect(fetchPageText('R0001203', 6)).rejects.toThrow('texts');
+		vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockRejectedValue(new TypeError('offline')));
+		await expect(fetchPageText('R0001203', 6)).rejects.toThrow('texts');
 	});
 });

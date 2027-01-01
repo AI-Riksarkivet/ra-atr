@@ -126,8 +126,13 @@ async function textsOnPages(
 	const at = Date.now();
 	return texts
 		.flatMap((halves) => {
-			const inPdf = halves[0].format === 'pdf';
-			const made = { at, file: nameOf(halves, texts), ...(inPdf && { inPdf }) };
+			const [{ format, inArchive }] = halves;
+			const made = {
+				at,
+				file: nameOf(halves, texts),
+				...(format === 'pdf' && { inPdf: true as const }),
+				...(inArchive && { inArchive }),
+			};
 			// On a scan that is one page its two halves are one text.
 			if (pages.length === 1)
 				return { page: pages[0], text: textOn(contentOfScan(halves, size, made), pages[0]) };
