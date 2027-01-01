@@ -125,6 +125,7 @@ What takes long runs beside the window, so that it stays usable:
 | `worker-word-places.ts` | Where each word stands on the page |
 | `worker-tagger.ts` | Which words name a person, a place or a date |
 | `worker-picture-kinds.ts` | What a picture on a page shows: a seal, a map, a photograph |
+| `worker-picture-meaning.ts` | Which pictures are like each other |
 | `worker-meaning.ts` | What a passage or a question is about, for the search by meaning |
 | `worker-tiff.ts` | TIFF files |
 

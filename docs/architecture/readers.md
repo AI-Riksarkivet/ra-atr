@@ -306,6 +306,26 @@ pictures than those it was tried on, and how it did stands with
 `workspace/picture-suggestions.svelte.ts` holds the suggestions. They are not saved: to look again takes a fraction of a second
 for each picture. The worker ends with its work, and its memory is free again.
 
+## Which pictures are alike
+
+`worker-picture-meaning.ts` makes a row of 768 numbers of each picture, with EmbeddingGemma 2 in 4 bits. Two pictures are as like
+each other as their rows point the same way. `workspace/picture-likeness.svelte.ts` sorts a volume's pictures by that, and keeps
+the rows in the browser, beside those of the search by meaning.
+
+A picture is given to the model in its own shape, cut into at most 70 pieces (`picture-meaning.ts` in `@ra-atr/reading`). The model
+takes up to 1,120, and 280 if nothing is said. We compared on 1,885 pictures from archives and books, by how many of the five
+nearest were of the same kind:
+
+| Model | Same kind |
+|---|---|
+| SigLIP 2, image half in 8 bits | 82 % |
+| EmbeddingGemma 2, 280 pieces | 89 % |
+| EmbeddingGemma 2, 70 pieces | 88 % |
+
+These figures are of the model in full precision. In 4 bits it did as well on 300 of the pictures. It takes 0.6 GB of a graphics
+card and a fifth of a second a picture there. On the processor it takes some four seconds with four threads. A card that is a part
+of the processor is not used, and one that fails hands over to the processor.
+
 ## How sure a reading is
 
 A word's certainty is the probability of all its tokens together, and a line's the mean of its words' (`confidence.ts` in

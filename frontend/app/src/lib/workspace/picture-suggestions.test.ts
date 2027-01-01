@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { edits } from '#lib/library/edits.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
-import type { PictureAnswer, PictureAsk } from '../../worker-picture-kinds.ts';
+import type { PictureAnswer, PictureAsk } from './picture-look.svelte.ts';
 import { PictureSuggestions } from './picture-suggestions.svelte.ts';
 import type { VolumePicture } from './volume-pictures.ts';
 
@@ -15,14 +15,14 @@ const cut = vi.fn(({ id }: VolumePicture) => Promise.resolve<Blob | null>(new Bl
 
 /** Says these kinds, one after the other. */
 class Stand {
-	onmessage: ((e: { data: PictureAnswer }) => void) | null = null;
+	onmessage: ((e: { data: PictureAnswer<string | null> }) => void) | null = null;
 	onerror: (() => void) | null = null;
 	terminate = vi.fn();
 	asked = 0;
 	constructor(readonly kinds: readonly (string | null)[]) {}
 	postMessage({ id }: PictureAsk): void {
 		const kind = this.kinds[this.asked++];
-		if (kind !== undefined) queueMicrotask(() => this.onmessage?.({ data: { id, kind } }));
+		if (kind !== undefined) queueMicrotask(() => this.onmessage?.({ data: { id, said: kind } }));
 	}
 }
 const withKinds = (...kinds: (string | null)[]) => {
@@ -67,7 +67,7 @@ it('keeps what it has said when it is stopped, and can go on', async () => {
 	const { worker, all } = withKinds('Seal');
 	const looking = all.look(pictures, cut);
 	await vi.waitFor(() => expect(worker.asked).toBe(2));
-	expect(all.looking).toEqual({ done: 1, of: 2 });
+	expect(all.looking).toEqual({ done: 1, of: 2, left: null });
 	all.stop();
 	await looking;
 	expect(all.of(pictures[0]!)).toBe('Seal');

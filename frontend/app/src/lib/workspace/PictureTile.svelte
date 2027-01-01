@@ -21,7 +21,23 @@
 	import { canChangeLines } from './remove.ts';
 	import { captionOf, type Cuts, type VolumePicture } from './volume-pictures.ts';
 
-	let { picture, cuts, last }: { picture: VolumePicture; cuts: Cuts; last: boolean } = $props();
+	let {
+		picture,
+		cuts,
+		last,
+		isAsked,
+		onlike,
+		aboutLike,
+	}: {
+		picture: VolumePicture;
+		cuts: Cuts;
+		last: boolean;
+		/** The others are in the order of how like this one they are. */
+		isAsked: boolean;
+		/** Unset where there is no other. */
+		onlike?: () => void;
+		aboutLike: string;
+	} = $props();
 
 	const { page, group, rect, kind } = $derived(picture);
 	const number = $derived(numberOf(page));
@@ -70,6 +86,7 @@
 		cardVariants({ interactive: true }),
 		'relative flex h-full min-w-0 flex-col',
 		last && 'border-muted-foreground',
+		isAsked && 'border-primary',
 	]}
 	aria-label="{name}, {t('page.number', { n: number })}"
 	data-picture={kind}
@@ -115,9 +132,16 @@
 				<DropdownMenu.Content align="start"><KindItems {group} onpick={say} /></DropdownMenu.Content
 				>
 			</DropdownMenu.Root>
-			<span class="text-muted-foreground shrink-0 text-xs tabular-nums"
-				>{t('page.number', { n: number })}</span
-			>
+			{#if onlike}
+				<Button
+					variant="secondary"
+					size="sm"
+					class="shrink-0"
+					{...tip(aboutLike)}
+					onclick={onlike}
+					data-action="similar">{t('pictures.like')}</Button
+				>
+			{/if}
 		</div>
 		<!-- As high with a suggestion as without: no tile moves when one comes or is answered. -->
 		<div class="flex h-12 flex-col gap-1">
@@ -138,9 +162,10 @@
 					>
 				</div>
 			{/if}
-			{#if caption}<p class={['text-xs text-pretty', suggested ? 'line-clamp-1' : 'line-clamp-2']}>
-					{caption}
-				</p>{/if}
+			<p class={['text-xs text-pretty', suggested ? 'line-clamp-1' : 'line-clamp-2']}>
+				<span class="text-muted-foreground tabular-nums">{t('page.number', { n: number })}</span>
+				{caption}
+			</p>
 		</div>
 	</div>
 </article>

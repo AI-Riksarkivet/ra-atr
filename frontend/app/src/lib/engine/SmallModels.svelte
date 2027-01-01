@@ -5,6 +5,8 @@
 	import {
 		PICTURE_KINDS_FILES,
 		PICTURE_KINDS_SIZE,
+		PICTURE_MEANING_FILES,
+		PICTURE_MEANING_SIZE,
 		TAGGER_FILES,
 		TAGGER_SIZE,
 	} from '@ra-atr/reading';
@@ -24,6 +26,12 @@
 			what: 'pictures',
 			files: PICTURE_KINDS_FILES,
 			size: PICTURE_KINDS_SIZE,
+			licences: ['Apache-2.0'],
+		},
+		{
+			what: 'likeness',
+			files: PICTURE_MEANING_FILES,
+			size: PICTURE_MEANING_SIZE,
 			licences: ['Apache-2.0'],
 		},
 		{

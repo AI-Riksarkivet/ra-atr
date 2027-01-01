@@ -178,6 +178,10 @@ export interface LargerPicture {
 	free: () => void;
 }
 
+/** The text and the pictures of a page have a place each on the shelf. */
+const meaningId = (page: string, of: 'text' | 'pictures'): string =>
+	of === 'text' ? page : `${page} ${of}`;
+
 class Library {
 	volumes = $state<Volume[]>([]);
 	/** False until what earlier visits left has been taken from the shelf. */
@@ -762,17 +766,30 @@ class Library {
 		return this.#changes.get(page) ?? 0;
 	}
 
-	/** What an earlier visit has made of the page for the search by meaning; none where nothing is kept. */
-	async meaningOf(page: ImageDocument): Promise<KeptMeaning['passages']> {
-		const kept = await this.#shelf?.meaning(page).catch(() => undefined);
+	/**
+	 * What an earlier visit has made of the page's text for the search by meaning, or of its pictures to tell which are
+	 * alike; none where nothing is kept.
+	 */
+	async meaningOf(
+		{ volumeId, pageNumber, id }: ImageDocument,
+		of: 'text' | 'pictures' = 'text',
+	): Promise<KeptMeaning['passages']> {
+		const kept = await this.#shelf
+			?.meaning({ volumeId, pageNumber, id: meaningId(id, of) })
+			.catch(() => undefined);
 		return kept?.passages ?? [];
 	}
 
 	/** It can be made again: where the browser does not take it, nothing is lost, and nothing is said. */
-	keepMeaning(page: ImageDocument, passages: KeptMeaning['passages']): void {
+	keepMeaning(
+		page: ImageDocument,
+		passages: KeptMeaning['passages'],
+		of: 'text' | 'pictures' = 'text',
+	): void {
 		const { id, volumeId, pageNumber } = page;
 		if (this.page(id) !== page) return;
-		void this.#shelf?.keepMeaning({ volumeId, pageNumber, id, passages }).catch(() => undefined);
+		const all = { volumeId, pageNumber, id: meaningId(id, of), passages };
+		void this.#shelf?.keepMeaning(all).catch(() => undefined);
 	}
 
 	/** What earlier visits have left of the suggestions in the volume; none where nothing is kept. */

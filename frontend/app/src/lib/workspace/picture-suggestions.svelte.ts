@@ -6,17 +6,11 @@ import { SvelteMap } from 'svelte/reactivity';
 import { edits, type Kinded } from '#lib/library/edits.svelte.ts';
 import { note, overhear } from '#lib/log/note.ts';
 import type { ImageDocument } from '#lib/types.ts';
-import type { PictureAnswer, PictureAsk } from '../../worker-picture-kinds.ts';
-import type { VolumePicture } from './volume-pictures.ts';
-
-/** Another part of the scan is another picture. */
-const keyOf = ({ id, page, rect }: VolumePicture): string => JSON.stringify([id, rect, page.part]);
+import { PictureLook, type Cut, type Looking } from './picture-look.svelte.ts';
+import { keyOf, type VolumePicture } from './volume-pictures.ts';
 
 /** A person has not said what it shows, and nor has the model that read the page. */
 const isOpen = ({ kind, group }: VolumePicture): boolean => kind === 'picture' && !group.kindByHand;
-
-/** How it stands: so much of the model is here, or so many of the pictures have been looked at. */
-export type Looking = { percent: number } | { done: number; of: number };
 
 const startWorker = (): Worker =>
 	overhear(
@@ -27,21 +21,18 @@ const startWorker = (): Worker =>
 export class PictureSuggestions {
 	/** The kind of block; null where the model was not sure, or a person has said no. */
 	readonly #said = new SvelteMap<string, string | null>();
-	readonly #start: () => Worker;
-	#looking = $state.raw<Looking | null>(null);
-	#failed = $state(false);
-	#stop: (() => void) | null = null;
+	readonly #look: PictureLook<string | null>;
 
 	constructor(start = startWorker) {
-		this.#start = start;
+		this.#look = new PictureLook(start);
 	}
 
 	get looking(): Looking | null {
-		return this.#looking;
+		return this.#look.looking;
 	}
 	/** The model could not be had the last time. */
 	get failed(): boolean {
-		return this.#failed;
+		return this.#look.failed;
 	}
 
 	of(picture: VolumePicture): string | null {
@@ -70,55 +61,18 @@ export class PictureSuggestions {
 	}
 
 	stop(): void {
-		this.#stop?.();
+		this.#look.stop();
 	}
 
-	/** `cut`: the picture of one; null where its scan cannot be had, and then it can be asked about again. */
-	async look(
-		pictures: readonly VolumePicture[],
-		cut: (picture: VolumePicture) => Promise<Blob | null>,
-	): Promise<void> {
+	async look(pictures: readonly VolumePicture[], cut: Cut): Promise<void> {
 		const asked = this.left(pictures);
-		if (this.#looking || asked.length === 0) return;
+		if (this.looking || asked.length === 0) return;
 		const began = performance.now();
-		this.#failed = false;
-		this.#looking = { percent: 0 };
-		const worker = this.#start();
-		let answered: ((kind: string | null) => void) | undefined;
-		const ended = new Promise<'stopped' | 'failed'>((resolve) => {
-			this.#stop = () => resolve('stopped');
-			worker.onerror = () => resolve('failed');
-			worker.onmessage = ({ data }: MessageEvent<PictureAnswer>) => {
-				if ('failed' in data) resolve('failed');
-				else if ('kind' in data) answered?.(data.kind);
-				else if (this.#looking && 'percent' in this.#looking) this.#looking = data;
-			};
-		});
-		let done = 0;
-		const all = async (): Promise<'done'> => {
-			for (const [id, picture] of asked.entries()) {
-				// oxlint-disable-next-line no-await-in-loop -- one scan in memory at a time
-				const own = await cut(picture);
-				if (own) {
-					// oxlint-disable-next-line no-await-in-loop
-					const kind = await new Promise<string | null>((resolve) => {
-						answered = resolve;
-						worker.postMessage({ id, picture: own } satisfies PictureAsk);
-					});
-					this.#said.set(keyOf(picture), kind);
-				}
-				if (!this.#stop) break;
-				this.#looking = { done: ++done, of: asked.length };
-			}
-			return 'done';
-		};
-		const how = await Promise.race([all(), ended]);
-		this.#stop = null;
-		worker.terminate();
-		this.#looking = null;
-		this.#failed = how === 'failed';
+		const places = await this.#look.at(asked, cut, (picture, kind) =>
+			this.#said.set(keyOf(picture), kind),
+		);
 		note('info', 'picture.kinds', 'A model looked at what pictures show', {
-			facts: { places: done },
+			facts: { places },
 			took: performance.now() - began,
 		});
 	}

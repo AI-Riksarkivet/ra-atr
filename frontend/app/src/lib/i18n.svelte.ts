@@ -1211,6 +1211,11 @@ const translations = {
 		en: 'Tells seals, stamps, photographs, maps and drawings apart. Loaded when you press Suggest kinds, among the pictures of a volume.',
 		sv: 'Skiljer på sigill, stämplar, fotografier, kartor och teckningar. Laddas när du trycker på Föreslå typer, bland en volyms bilder.',
 	},
+	'small.likeness': { en: 'Find similar pictures', sv: 'Hitta liknande bilder' },
+	'small.likeness.when': {
+		en: 'Tells how like each other pictures are. Loaded when you press Similar, on a picture of a volume.',
+		sv: 'Ser hur lika bilder är varandra. Laddas när du trycker på Liknande, på en av volymens bilder.',
+	},
 	'small.meaning': { en: 'Search by meaning', sv: 'Sök på betydelse' },
 	'small.meaning.when': {
 		en: 'Finds pages that say it in other words. Loaded once you choose Meaning beneath the search field.',
@@ -2856,6 +2861,20 @@ const translations = {
 	'pictures.accept.about': {
 		en: 'Say yes to all that are suggested here. You can undo it.',
 		sv: 'Säg ja till alla som föreslås här. Det går att ångra.',
+	},
+	'pictures.like': { en: 'Similar', sv: 'Liknande' },
+	'pictures.like.about': {
+		en: 'Puts the pictures most like this one first. A model looks at all pictures of the volume, on this computer, once.',
+		sv: 'Lägger de bilder som är mest lika den här först. En modell tittar på volymens alla bilder, på den här datorn, en gång.',
+	},
+	'pictures.like.sorted': {
+		en: 'Those most like the picture on page {n} come first',
+		sv: 'De som är mest lika bilden på sida {n} kommer först',
+	},
+	'pictures.like.clear': { en: 'Show in page order', sv: 'Visa i sidordning' },
+	'pictures.like.unseen': {
+		en: 'The scan of this picture could not be fetched',
+		sv: 'Skanningen med den här bilden kunde inte hämtas',
 	},
 	'pictures.open': { en: 'Show it on page {n}', sv: 'Visa den på sida {n}' },
 	'pictures.none': { en: 'No pictures on these pages', sv: 'Inga bilder på de här sidorna' },

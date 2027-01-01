@@ -18,6 +18,7 @@ What the models cost in downloads, memory and time, and their licences, is in
 | [Names, for tags](#names-for-suggesting-tags) | us | partly public | ours from start to end |
 | [Pages and which way up](#pages-and-which-way-up) | us | not public | the published weights themselves |
 | [What pictures show](#what-pictures-show) | us, on Google's SigLIP 2 | mostly public | ours from start to end |
+| [Which pictures are alike](#which-pictures-are-alike) | Google | not public | on 300 pictures nearly the same rows |
 | [Empty pages](#empty-pages) | us | not public | ours from start to end |
 | [Saga, search by meaning](#saga-search-by-meaning) | NAISS | on its own page | can be made again, byte for byte |
 | [Swedish Lion 2024 and 2026](#swedish-lion) | Riksarkivet | partly public | every weight the same |
@@ -93,6 +94,17 @@ Two small networks: where an opening is cut, and which way a page is turned.
 - **Kept:** every picture with its source, licence and checksum, and the programs, in Riksarkivet's storage. The programs are
   also on the model's page.
 - **Run:** `2c7fc14db2394ffabeb23f9882d325d8`, registered as `ra-atr-picture-kinds` version 1.
+
+### Which pictures are alike
+
+- **Loaded:** [onnx-community/embeddinggemma-2-ONNX](https://huggingface.co/onnx-community/embeddinggemma-2-ONNX/tree/daa72c51243991dfcaf9f9137d2c573d8f7790c0),
+  the two networks for pictures and text in 4 bits. The weights have the sha256
+  `0a9d6c927334f152a33dd90874f65d6ea5228999abe6a450d3f7813677fa704c` (pictures) and
+  `c3975f2d1ab7a1878ae31a7d7a9b7804a827aff3800b60dfceafce21cac3df49` (text).
+- **Made from:** [google/embeddinggemma-2](https://huggingface.co/google/embeddinggemma-2), of September 2026. Google trained
+  it, and onnx-community made the 4-bit files. We have changed nothing. The licence is Apache 2.0.
+- **Checked:** on 300 pictures the rows of the 4-bit files were 0.98 like those of the original, where 1 is the same.
+- **Chosen over SigLIP 2** by a comparison on 1,885 pictures: see [Which pictures are alike](readers.md#which-pictures-are-alike).
 
 ### Empty pages
 

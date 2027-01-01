@@ -25,6 +25,7 @@ export type Name =
 	| 'scan.look'
 	| 'page.tags'
 	| 'picture.kinds'
+	| 'picture.like'
 	| 'search.meaning'
 	| 'shelf.keep'
 	| 'shelf.read'

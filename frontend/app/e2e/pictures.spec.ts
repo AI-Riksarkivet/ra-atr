@@ -6,6 +6,12 @@ import { expect, openFiles, scan, test, turn } from './fixtures.ts';
 const SEAL =
 	'CAg6xQEKLQoMcGl4ZWxfdmFsdWVzEgFzIglSZWR1Y2VTdW0qDwoIa2VlcGRpbXMYAKABAgoOCgFzCgF6EgFhIgNNdWwKEgoBYQoBaxIFa2luZHMiA0FkZBIBZyohCAYQAUIBa0oYAACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAKgsQAUIBekoEAAAAAFooCgxwaXhlbF92YWx1ZXMSGAoWCAESEgoCCAIKAggDCgMI4AEKAwjgAWITCgVraW5kcxIKCggIARIECgIIBkIECgAQEQ==';
 
+/** In place of the 284 MB of the model for similar pictures: a picture is what its patches are on the whole. */
+const EYE =
+	'CAg6+AEKOwoMcGl4ZWxfdmFsdWVzEgFtIgpSZWR1Y2VNZWFuKgsKBGF4ZXNAAaABByoPCghrZWVwZGltcxgAoAECCiMKAW0KAWEKAWIKAXgSDmltYWdlX2ZlYXR1cmVzIgVTbGljZRIDZXllKgoIARAHOgEAQgFhKgsIARAHOgKABEIBYioKCAEQBzoBAUIBeFohCgxwaXhlbF92YWx1ZXMSEQoPCAESCwoCCAEKAAoDCIAGWiYKEnBpeGVsX3Bvc2l0aW9uX2lkcxIQCg4IBxIKCgIIAQoACgIIAmIfCg5pbWFnZV9mZWF0dXJlcxINCgsIARIHCgAKAwiABEIECgAQDQ==';
+const MODEL =
+	'CAg6iAIKLAoOaW1hZ2VfZmVhdHVyZXMKAXASEnNlbnRlbmNlX2VtYmVkZGluZyIDUGFkEgVtb2RlbCoOCAQQBzoFAAAAgAJCAXBaGQoJaW5wdXRfaWRzEgwKCggHEgYKAggBCgBaHgoOYXR0ZW50aW9uX21hc2sSDAoKCAcSBgoCCAEKAFofCg5pbWFnZV9mZWF0dXJlcxINCgsIARIHCgAKAwiABFofCg52aWRlb19mZWF0dXJlcxINCgsIARIHCgAKAwiABFofCg5hdWRpb19mZWF0dXJlcxINCgsIARIHCgAKAwiABGIjChJzZW50ZW5jZV9lbWJlZGRpbmcSDQoLCAESBwoACgMIgAZCBAoAEA0=';
+
 const region = (kind: string, id: string, [x, y, w, h]: number[], text = '') =>
 	`<${kind} id="${id}"><Coords points="${x},${y} ${x! + w!},${y} ${x! + w!},${y! + h!} ${x},${y! + h!}"/>${text}</${kind}>`;
 
@@ -93,4 +99,36 @@ test('it is said when the model cannot be fetched, and can be tried again', asyn
 	await page.getByRole('button', { name: 'Suggest kinds' }).click();
 	await expect(page.getByText('The model could not be fetched. Try again.')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Suggest kinds' })).toBeEnabled();
+});
+
+test('the pictures most like one of them come first, and the model looks at each only once', async ({
+	page,
+}, testInfo) => {
+	let fetched = 0;
+	await page.context().route('https://huggingface.co/**/embeddinggemma-2-ONNX/**', (route) => {
+		fetched++;
+		const file = route.request().url().split('/').at(-1)!;
+		const graph = file.startsWith('vision') ? EYE : MODEL;
+		return route.fulfill({
+			// The weights are in the graphs here.
+			body: file.endsWith('_data') ? Buffer.from([0]) : Buffer.from(graph, 'base64'),
+			headers: { 'access-control-allow-origin': '*' },
+		});
+	});
+	await openPictures(page, (name) => testInfo.outputPath(name));
+	await expect(pictures(page)).toHaveCount(3);
+	await expect(pictures(page).first()).toHaveAccessibleName('Picture, Page 1');
+
+	await pictures(page).last().getByRole('button', { name: 'Similar' }).click();
+	await expect(page.getByText('Those most like the picture on page 2 come first')).toBeVisible();
+	await expect(pictures(page).first()).toHaveAccessibleName('Picture, Page 2');
+	await expect(pictures(page)).toHaveCount(3);
+	await page.getByRole('button', { name: 'Show in page order' }).click();
+	await expect(pictures(page).first()).toHaveAccessibleName('Picture, Page 1');
+
+	await page.reload();
+	const before = fetched;
+	await pictures(page).last().getByRole('button', { name: 'Similar' }).click();
+	await expect(pictures(page).first()).toHaveAccessibleName('Picture, Page 2');
+	expect(fetched).toBe(before);
 });

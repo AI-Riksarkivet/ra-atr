@@ -795,6 +795,12 @@ NEWSPAPERS = "https://datasets-server.huggingface.co/rows?dataset=biglam/loc_bey
 Words, which everybody may use (CC0)."""
 
 
+# What is on these has been looked at: some old newspapers show people as nobody should.
+NEWSPAPERS_SHOWN = (699, 531, 588, 564)
+# Which of their pictures is a portrait.
+SHOWN_PORTRAIT = 2
+
+
 def newspaper(row: int) -> tuple[bytes, str]:
     """A page of a newspaper, and a PAGE XML file that says where its pictures are and not what they show."""
     with urlopen(f"{NEWSPAPERS}&offset={row}&length=1", timeout=60) as answer:
@@ -812,19 +818,35 @@ def newspaper(row: int) -> tuple[bytes, str]:
     return scan, f'<PcGts><Page {size}>{"".join(regions)}</Page></PcGts>'
 
 
-@shot()
-def volume_pictures(camera: Camera) -> None:
-    """The pictures of some newspapers side by side, with what the model takes them for."""
+def open_newspapers(camera: Camera) -> None:
+    """Some newspapers as a volume, and the pictures on them side by side."""
     files: list[dict[str, object]] = []
-    for number, row in enumerate((699, 531, 588, 564), 1):
+    for number, row in enumerate(NEWSPAPERS_SHOWN, 1):
         scan, text = newspaper(row)
         files.append({"name": f"{number}.jpg", "mimeType": "image/jpeg", "buffer": scan})
         files.append({"name": f"{number}.xml", "mimeType": "text/xml", "buffer": text.encode()})
     camera.volumes()
     camera.page.locator("[data-start] input[type=file]").first.set_input_files(files)
     camera.click("[data-shows] [data-value=pictures]")
+
+
+@shot()
+def volume_pictures(camera: Camera) -> None:
+    """The pictures of some newspapers side by side, with what the model takes them for."""
+    open_newspapers(camera)
     camera.click("[data-action=suggest-kinds]")
     camera.page.locator("[data-action=accept-kinds]").wait_for(timeout=170_000)
+    camera.page.evaluate("document.querySelectorAll('[data-sonner-toast] [data-close-button]').forEach((e) => e.click())")
+    camera.settle()
+    camera.window()
+
+
+@shot()
+def similar_pictures(camera: Camera) -> None:
+    """The portraits in those newspapers come first, when one is asked for. The model is downloaded for it."""
+    open_newspapers(camera)
+    camera.page.locator("[data-picture]").nth(SHOWN_PORTRAIT).locator("[data-action=similar]").click()
+    camera.page.get_by_role("button", name="Show in page order").wait_for(timeout=170_000)
     camera.page.evaluate("document.querySelectorAll('[data-sonner-toast] [data-close-button]').forEach((e) => e.click())")
     camera.settle()
     camera.window()

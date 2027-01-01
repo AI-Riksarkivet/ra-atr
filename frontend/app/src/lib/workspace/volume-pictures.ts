@@ -13,6 +13,10 @@ export interface VolumePicture {
 	kind: string;
 }
 
+/** What is made of a picture is made of this: another part of the scan is another picture. */
+export const keyOf = ({ id, page, rect }: VolumePicture): string =>
+	JSON.stringify([id, rect, page.part]);
+
 /** What stands below it on the page, or above it; '' for nothing. */
 export function captionOf({ page: { groups, lines }, group }: VolumePicture): string {
 	const at = groups.findIndex(({ id }) => id === group.id);
@@ -55,8 +59,9 @@ export class Cuts {
 	}
 
 	/** Null where the scan cannot be had. */
-	of({ id, page, rect }: VolumePicture): Promise<Blob | null> {
-		const key = JSON.stringify([id, rect, page.part]);
+	of(picture: VolumePicture): Promise<Blob | null> {
+		const { page, rect } = picture;
+		const key = keyOf(picture);
 		const known = this.#done.get(key);
 		if (known) return known;
 		const cut = new Promise<Blob | null>((resolve) => {

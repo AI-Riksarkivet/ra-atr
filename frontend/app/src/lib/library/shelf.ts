@@ -55,7 +55,7 @@ export interface KeptText {
 export interface KeptMeaning {
 	volumeId: string;
 	pageNumber: number;
-	/** Of the page: a scan can have two. */
+	/** Of the page, for a scan can have two; or of its pictures, whose passages are their places. */
 	id: string;
 	passages: readonly { readonly text: string; readonly row: Int8Array<ArrayBuffer> }[];
 }
@@ -263,7 +263,11 @@ export class Shelf {
 		return this.#write(['pictures'], ([pictures]) => pictures.put(picture, [volumeId, number]));
 	}
 
-	meaning({ volumeId, pageNumber, id }: ImageDocument): Promise<KeptMeaning | undefined> {
+	meaning({
+		volumeId,
+		pageNumber,
+		id,
+	}: Omit<KeptMeaning, 'passages'>): Promise<KeptMeaning | undefined> {
 		return answer(this.#store('meanings').get([volumeId, pageNumber, id]));
 	}
 

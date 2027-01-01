@@ -112,6 +112,25 @@ seven in ten, and was right 99.6 % of the time. They came from the same kinds of
 on others it says less, and is wrong more often. The seals that it knows hang from medieval charters, and it has not been
 tried on those that are pressed on paper.
 
+### Find the ones that look alike
+
+You have found one seal, and wonder whether there are more like it. Press **Similar** below the picture. The others are put in
+a new order: those most like it come first. **Show in page order** brings them back.
+
+![Pictures from old newspapers: a portrait with a blue edge, and after it other portraits. Above them stands "Those most like the picture on page 2 come first" and the button "Show in page order"](../images/similar-pictures.webp){ width="1080" height="680" loading=lazy }
+/// caption
+Asked for: the portrait with the blue edge
+///
+
+A model has to look at every picture of the volume first. It is downloaded once, 284 MB, and runs on your computer.
+
+- **With a graphics card** it takes a fraction of a second for each picture.
+- **Without one** it takes some seconds for each. You see how long is left, and **Stop** gives you an answer from the pictures
+  that it has come to.
+
+It remembers what it has seen, so the next time is quick. Every picture of the volume is shown, also those that are not alike at
+all: the further down, the less like.
+
 Is a picture missing? Models seldom mark seals and drawings among handwriting. Draw a region round it on the page (++r++), and say what it is.
 
 ## Replace a word in the whole volume
