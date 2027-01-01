@@ -2129,7 +2129,7 @@ page with the app: whoever puts in another version of a model has to say here wh
 <td><a href="#minicpm-ocr-2026">MiniCPM-OCR 2026</a></td>
 <td>us</td>
 <td>not public</td>
-<td>compared when it was converted</td>
+<td>every weight the same, but for rounding</td>
 </tr>
 <tr>
 <td><a href="#nemotron">Nemotron</a></td>
@@ -2170,8 +2170,9 @@ in Riksarkivet's own storage together with the training runs. The run numbers be
   <code>frontend/app/static</code>. The weights come from the model's page.</li>
 <li><strong>Checked</strong> on 1 January 2027: every weight in the ONNX files is the trained model's, but for the rounding to half precision.
   <code>tools/original-reader/near_weights.py</code> does it again.</li>
-<li><strong>Not known:</strong> the exact state of the training program in the last step, and the command that wrote the ONNX files. The
-  training has not been repeated from the beginning.</li>
+<li><strong>The training program:</strong> the run did not write its version down. Worked out on 1 January 2027 from the files' dates and
+  contents: the last step ran with <code>0a430f69</code> of our training repository, and NVIDIA's recipe at <code>4bdc0d7b</code> with NeMo RL 0.8.0.</li>
+<li><strong>Not known:</strong> the command that wrote the small model's ONNX file. The training has not been repeated from the beginning.</li>
 </ul>
 <h3 id="names-for-suggesting-tags">Names, for suggesting tags<a class="headerlink" href="#names-for-suggesting-tags" title="Permanent link">&para;</a></h3>
 <ul>
@@ -2182,6 +2183,8 @@ in Riksarkivet's own storage together with the training runs. The run numbers be
   <a href="https://huggingface.co/Gabriel/gliner2.5-swe-historical-ner-onnx#what-it-was-trained-on">the model's page</a>, with licences and with what
   a model marked and what people marked.</li>
 <li><strong>Run:</strong> <code>aed804bb5eae4139b0b5f9213d78b975</code>, registered as <code>ra-atr-names</code> version 1.</li>
+<li><strong>Made again</strong> on 1 January 2027 from the run's weights: all 664 tables of numbers and the vocabulary are the same, byte for
+  byte. Training it again has not been tried.</li>
 </ul>
 <h3 id="pages-and-which-way-up">Pages and which way up<a class="headerlink" href="#pages-and-which-way-up" title="Permanent link">&para;</a></h3>
 <p>Two small networks: where an opening is cut, and which way a page is turned.</p>
@@ -2220,7 +2223,8 @@ in Riksarkivet's own storage together with the training runs. The run numbers be
   reader, and may share its mistakes.</li>
 <li><strong>Tried on</strong> pages of volumes that it had not seen: see <a href="../readers/#from-a-scan-to-its-pages">From a scan to its pages</a>.</li>
 <li><strong>Kept:</strong> the pages for training and for trying it, the program and its log, in Riksarkivet's storage.</li>
-<li><strong>Not known:</strong> the exact versions of the programs that it was trained with. It is not in MLflow yet.</li>
+<li><strong>Run:</strong> <code>93133c1844bc477ea2b5fbe7241dcd19</code>, written down afterwards from the log of the training.</li>
+<li><strong>Not known:</strong> the exact versions of the programs that it was trained with.</li>
 </ul>
 <h3 id="minicpm-ocr-2026">MiniCPM-OCR 2026<a class="headerlink" href="#minicpm-ocr-2026" title="Permanent link">&para;</a></h3>
 <p>Reads line by line. The page reader has taken its place; it stays as one to choose.</p>
@@ -2231,7 +2235,8 @@ in Riksarkivet's own storage together with the training runs. The run numbers be
 <li><strong>Trained from</strong> openbmb/MiniCPM-OCR-1.0, on 1.5 million lines and 83,000 regions transcribed by people.</li>
 <li><strong>Run:</strong> <code>3b1b9fc5a6af47b9a0babdc7736b93d7</code>, registered as <code>diffu-htr-reader-minicpm</code> version 1.</li>
 <li><strong>Checked</strong> when it was converted: the program first tries its way of placing the weights on a model whose answer is known, and
-  then compares what both read. Not compared again since.</li>
+  then compares what both read. Every weight was compared on 1 January 2027: they are the trained model's, but for the rounding
+  to 8 bits and to half precision.</li>
 </ul>
 <h2 id="models-by-others">Models by others<a class="headerlink" href="#models-by-others" title="Permanent link">&para;</a></h2>
 <h3 id="saga-search-by-meaning">Saga, search by meaning<a class="headerlink" href="#saga-search-by-meaning" title="Permanent link">&para;</a></h3>
