@@ -59,6 +59,9 @@ export const test = base.extend<{
 			if (protocol.startsWith('http') && !isKnown) {
 				faults.push(`Asked for ${request.url()}`);
 			}
+			// What its parts ask for a private Space refuses (src/lib/private-space.ts).
+			if (request.url().includes('/workers/chunks/'))
+				faults.push(`A worker is in more than one file: ${request.url()}`);
 		});
 		page.on('response', (response) => {
 			if (response.status() >= 400 && new URL(response.url()).origin === own) {

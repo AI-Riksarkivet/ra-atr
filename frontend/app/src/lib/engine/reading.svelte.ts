@@ -830,8 +830,9 @@ class Reading {
 		}
 		library.release(page);
 		library.changed(page);
-		// At once: what a model took its time for does not go with a window that is closed now.
-		void library.keepNow();
+		// At once, and the page is still to be read until then: what a model took its time for does not go with a window that
+		// is closed now.
+		await library.keepNow();
 		return trouble;
 	}
 

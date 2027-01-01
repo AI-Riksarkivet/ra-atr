@@ -124,6 +124,9 @@ export default defineConfig({
 	worker: {
 		format: 'es',
 		plugins: () => [terms.workers()],
+		// Each is one file: what a part of a worker imports is asked for without the signature of a private Space, which
+		// refuses it (lib/private-space.ts).
+		rolldownOptions: { output: { codeSplitting: false } },
 	},
 	build: {
 		modulePreload: {

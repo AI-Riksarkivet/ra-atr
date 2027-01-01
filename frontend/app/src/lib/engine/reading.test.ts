@@ -1935,6 +1935,18 @@ describe('a run of several pages', () => {
 		expect(kept).toEqual(['R1/1', 'R1/1 R1/2']);
 	});
 
+	it('is still to be read until it is kept', async () => {
+		for (const { id } of pages) answers.set(id, [id]);
+		const owed: string[][] = [];
+		vi.spyOn(library, 'keepNow').mockImplementation(async () => {
+			await new Promise((done) => setTimeout(done, 5));
+			owed.push(reading.owed.map(({ page }) => page.id));
+			return true;
+		});
+		await read(pages.slice(0, 2));
+		expect(owed).toEqual([['R1/1', 'R1/2'], ['R1/2']]);
+	});
+
 	it('says how many pages come before one that waits', async () => {
 		for (const { id } of pages) answers.set(id, [id]);
 		const ahead: number[][] = [];
