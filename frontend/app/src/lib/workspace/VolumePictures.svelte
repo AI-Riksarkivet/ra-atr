@@ -1,21 +1,13 @@
 <script lang="ts">
-	// The pictures that are on a volume's pages, cut out and side by side. Each leads to its place on its page, and a
-	// person says here what it shows.
-	import { tick } from 'svelte';
+	// The pictures that are on a volume's pages, in the order of the gallery.
 	import { Button } from '@ui-kit/core/button';
 	import * as Empty from '@ui-kit/core/empty';
-	import { PICTURE_MEANING_FILES, PICTURE_MEANING_SIZE } from '@ra-atr/reading';
-	import { megabytes } from '#lib/amounts.ts';
-	import { pictureServer } from '#lib/engine/picture-server.svelte.ts';
-	import { getLocale, t } from '#lib/i18n.svelte.ts';
-	import { howMuchIsKept } from '#lib/model-cache.ts';
+	import { t } from '#lib/i18n.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
-	import { Near } from '#lib/ui/near.svelte.ts';
 	import { PLATE } from '#lib/ui/plate.ts';
 	import type { GalleryState } from './gallery-state.svelte.ts';
-	import { pictureLikeness as likeness, type Brought } from './picture-likeness.svelte.ts';
-	import PictureSearch from './PictureSearch.svelte';
-	import PictureTile from './PictureTile.svelte';
+	import { pictureLikeness } from './picture-likeness.svelte.ts';
+	import PictureGrid from './PictureGrid.svelte';
 	import type { Cuts, VolumePicture } from './volume-pictures.ts';
 
 	let {
@@ -24,57 +16,11 @@
 		cuts,
 		last,
 	}: {
-		/** In the order of the gallery. */
 		pictures: readonly VolumePicture[];
 		gallery: GalleryState;
 		cuts: Cuts;
-		/** The page that was open last: a person who comes back from it finds its pictures in view. */
 		last: ImageDocument | undefined;
 	} = $props();
-
-	/** One that there is none of any more asks for nothing. */
-	const asked = $derived(
-		gallery.pictureKinds.filter((kind) => pictures.some((picture) => picture.kind === kind)),
-	);
-	const sorted = $derived(likeness.sorted(pictures));
-	const shown = $derived(
-		asked.length > 0 ? sorted.filter(({ kind }) => asked.includes(kind)) : sorted,
-	);
-	const lastOne = $derived(shown.find(({ page }) => page.id === last?.id)?.id);
-
-	const near = new Near();
-
-	/** The one whose like are wanted. */
-	const like = $derived(likeness.askedAmong(pictures));
-
-	let isKept = $state(false);
-	$effect(() => {
-		// Once it has looked, it is here.
-		if (likeness.looking) return;
-		howMuchIsKept(Object.values(PICTURE_MEANING_FILES)).then(
-			(amount) => (isKept = amount === 'all'),
-			() => (isKept = false),
-		);
-	});
-	const aboutLike = $derived(
-		[
-			t('pictures.like.about'),
-			t(pictureServer.server ? 'pictures.like.there' : 'pictures.like.here'),
-			!pictureServer.server &&
-				!isKept &&
-				t('pictures.suggest.size', { size: megabytes(PICTURE_MEANING_SIZE, getLocale()) }),
-		]
-			.filter(Boolean)
-			.join(' '),
-	);
-
-	let list = $state<HTMLElement>();
-	async function find(what: VolumePicture | Brought): Promise<void> {
-		await likeness.find(what, pictures, (each) => cuts.of(each));
-		if (!likeness.isSorted) return;
-		await tick();
-		list?.scrollIntoView({ block: 'start' });
-	}
 </script>
 
 {#if pictures.length === 0}
@@ -90,26 +36,5 @@
 		</Empty.Content>
 	</Empty.Root>
 {:else}
-	{#if pictures.length > 1}<PictureSearch {pictures} {like} onfind={find} />{/if}
-	<ul
-		bind:this={list}
-		class="grid scroll-mt-16 grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3 px-3 py-3"
-		aria-label={t('gallery.pictures')}
-		data-pictures
-	>
-		{#each shown as picture (picture.id)}
-			<li class="min-h-64 min-w-0" data-scan={picture.id} {@attach near.row}>
-				{#if near.isHere(picture.id)}
-					<PictureTile
-						{picture}
-						{cuts}
-						last={picture.id === lastOne}
-						isAsked={picture.id === like?.id && likeness.isSorted}
-						onlike={pictures.length > 1 ? () => void find(picture) : undefined}
-						{aboutLike}
-					/>
-				{/if}
-			</li>
-		{/each}
-	</ul>
+	<PictureGrid {pictures} kinds={gallery.pictureKinds} {cuts} likeness={pictureLikeness} {last} />
 {/if}

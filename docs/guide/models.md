@@ -38,7 +38,7 @@ The app has a few more models that help. There is nothing to choose, and the win
 | Find regions and lines | Finds where on the page the text stands, for the models that read line by line | Together with the first of those models |
 | [Suggest tags](tags.md) | Finds names, places and dates in the text | When you press **Suggest tags** |
 | [Suggest what pictures show](volumes.md#the-pictures-of-a-volume) | Tells seals, stamps, photographs, maps and drawings apart | When you press **Suggest kinds** among a volume's pictures |
-| [Find similar pictures](volumes.md#find-the-ones-that-look-alike) | Finds pictures that are alike, or that [show what you write](volumes.md#find-a-picture-by-what-it-shows) | When you press **Similar** below a picture, or **Find** above them |
+| [Find similar pictures](volumes.md#find-the-ones-that-look-alike) | Finds pictures that are alike, or that [show what you write](volumes.md#find-a-picture-by-what-it-shows) | When you press **Similar** below a picture, or look for pictures in a volume or in all of them |
 | [Search by meaning](volumes.md#search-by-meaning) | Finds pages that say it in other words | Once you choose **Meaning** beneath the search field |
 
 Each is downloaded the first time, 95 to 316 MB, and starts from your computer after that. Until you use them, nothing of

@@ -13,7 +13,7 @@
 		type MarkLook,
 		type PageTarget,
 	} from '@ra-atr/page-viewer';
-	import { marksOf, shownOn, type Marks } from '@ra-atr/page-viewer/light';
+	import { AS_DESIGNED, marksOf, shownOn, type Marks } from '@ra-atr/page-viewer/light';
 	import { volumePath, pagePath } from '#lib/addresses.ts';
 	import { blockName } from '#lib/block-names.ts';
 	import { reading } from '#lib/engine/reading.svelte.ts';
@@ -84,10 +84,15 @@
 	});
 	/** A kind of block that is hidden is shown while it is asked for. */
 	const markLook = $derived.by((): MarkLook => {
-		const { areas, ...others } = look.markLook;
+		const { areas, found, ...others } = look.markLook;
 		const sought = view.pointedKind === null ? look.only.kinds : [view.pointedKind];
 		const hidden = areas.hidden.filter((kind) => !sought.includes(kind));
-		return { ...others, areas: { ...areas, hidden } };
+		return {
+			...others,
+			areas: { ...areas, hidden },
+			// What two texts do not have alike is no find: it has the same colour on the page as in the texts.
+			found: view.isCompared ? AS_DESIGNED.found : found,
+		};
 	});
 
 	/** What the arrows go through. */

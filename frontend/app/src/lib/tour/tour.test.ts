@@ -22,6 +22,7 @@ vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
 vi.mock('#lib/library/library.svelte.ts', () => ({ library }));
 vi.mock('#lib/start/still-here.ts', () => ({ staysHere: () => () => here.isStill }));
 vi.mock('./Tour.svelte', () => ({ default: 'the box' }));
+vi.mock('./TourOn.svelte', () => ({ default: 'the rest' }));
 
 const { tour } = await import('./tour.svelte.ts');
 const LETTER = '/viewer?volume=examples&page=1';
@@ -54,4 +55,20 @@ it('leaves a person alone who has gone on with something else meanwhile', async 
 	here.isStill = false;
 	await tour.begin();
 	expect([order, tour.box]).toEqual([['examples'], null]);
+});
+
+it('goes on from the letter to the search page, and is over once it is ended there', async () => {
+	await tour.begin();
+	await tour.goOn(6);
+	expect(order.at(-1)).toBe('/search');
+	expect([tour.box, tour.more, tour.before, tour.isOn]).toEqual([null, 'the rest', 6, true]);
+	tour.end();
+	expect([tour.more, tour.isOn]).toEqual([null, false]);
+});
+
+it('stays where it is for a person who has left the letter meanwhile', async () => {
+	await tour.begin();
+	here.isStill = false;
+	await tour.goOn(6);
+	expect([order.at(-1), tour.more]).toEqual([LETTER, null]);
 });

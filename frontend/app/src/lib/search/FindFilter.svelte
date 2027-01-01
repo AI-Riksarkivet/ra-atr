@@ -11,6 +11,7 @@
 	import StateMenu from '#lib/workspace/StateMenu.svelte';
 	import TagMenu from '#lib/workspace/TagMenu.svelte';
 	import TextRanges from '#lib/workspace/TextRanges.svelte';
+	import { kindsAmong, type VolumePicture } from '#lib/workspace/volume-pictures.ts';
 	import { find } from './find.svelte.ts';
 	import { SOUGHT } from './searched.ts';
 	import WithinMenu from './WithinMenu.svelte';
@@ -19,6 +20,7 @@
 	let {
 		id,
 		one,
+		pictures,
 		search,
 		tools,
 		onclear,
@@ -26,6 +28,8 @@
 		id: string;
 		/** One volume at a time is chosen, and not all of them. */
 		one: boolean;
+		/** They are searched, and not the text. */
+		pictures: readonly VolumePicture[] | null;
 		search: Snippet;
 		tools: Snippet;
 		/** All of it is searched again. */
@@ -73,23 +77,32 @@
 	{/snippet}
 	{#snippet menus()}
 		<WithinMenu {one} />
-		<KindMenu
-			label={t('search.all.only')}
-			found={find.tally?.kinds ?? new Map()}
-			always={USUAL}
-			bind:asked={() => find.only.kinds, (kinds) => (find.only = { ...find.only, kinds })}
-			wide
-		/>
-		<StateMenu
-			{states}
-			bind:asked={() => find.only.states, (states) => (find.only = { ...find.only, states })}
-			wide
-		/>
-		<TagMenu
-			found={find.tally?.tags ?? new Map()}
-			bind:asked={() => find.only.tags, (tags) => (find.only = { ...find.only, tags })}
-			wide
-		/>
+		{#if pictures}
+			<KindMenu
+				label={t('pictures.kinds')}
+				found={kindsAmong(pictures)}
+				bind:asked={find.pictureKinds}
+				wide
+			/>
+		{:else}
+			<KindMenu
+				label={t('search.all.only')}
+				found={find.tally?.kinds ?? new Map()}
+				always={USUAL}
+				bind:asked={() => find.only.kinds, (kinds) => (find.only = { ...find.only, kinds })}
+				wide
+			/>
+			<StateMenu
+				{states}
+				bind:asked={() => find.only.states, (states) => (find.only = { ...find.only, states })}
+				wide
+			/>
+			<TagMenu
+				found={find.tally?.tags ?? new Map()}
+				bind:asked={() => find.only.tags, (tags) => (find.only = { ...find.only, tags })}
+				wide
+			/>
+		{/if}
 	{/snippet}
 	{#if hasYears && !one}
 		<RangeFilter
@@ -105,13 +118,16 @@
 			sayAt={String}
 		/>
 	{/if}
-	<TextRanges
-		of="line"
-		{missing}
-		{spread}
-		bind:ranges={
-			() => find.only, ({ certainty, length }) => (find.only = { ...find.only, certainty, length })
-		}
-		tall
-	/>
+	{#if !pictures}
+		<TextRanges
+			of="line"
+			{missing}
+			{spread}
+			bind:ranges={
+				() => find.only,
+				({ certainty, length }) => (find.only = { ...find.only, certainty, length })
+			}
+			tall
+		/>
+	{/if}
 </FilterColumn>

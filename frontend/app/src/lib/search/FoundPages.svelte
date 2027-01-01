@@ -26,7 +26,11 @@
 
 	/** So many are shown at a time. */
 	const MANY = 30;
-	let shown = $state(MANY);
+	/** Anew with everything that is found. */
+	let shown = $derived.by(() => {
+		void found;
+		return MANY;
+	});
 	const rest = $derived(found.pages.length - shown);
 
 	/** With the arrows to the one below and the one above, which is shown then. */
@@ -62,7 +66,7 @@
 					class={cardVariants({
 						interactive: true,
 						class:
-							'focus-visible:ring-ring aria-[current=true]:border-primary aria-[current=true]:bg-accent flex h-24 w-full text-left outline-none focus-visible:ring-2',
+							'focus-visible:ring-ring aria-[current=true]:border-primary aria-[current=true]:bg-accent flex min-h-24 w-full text-left outline-none focus-visible:ring-2',
 					})}
 					aria-current={one === chosen}
 					onclick={() => onchoose(one)}
@@ -71,20 +75,20 @@
 				>
 					<span class="flex w-20 shrink-0"><PageFace {page} /></span>
 					<span class="flex min-w-0 flex-1 flex-col gap-0.5 px-3 py-1.5">
-						<span class="flex min-w-0 items-baseline gap-2">
-							<span class="truncate text-sm font-medium">{titleOf(volume)}</span>
+						<span class="flex min-w-0 flex-wrap items-baseline gap-x-2">
+							<span class="max-w-full truncate text-sm font-medium">{titleOf(volume)}</span>
 							<span class="text-muted-foreground text-xs whitespace-nowrap tabular-nums"
 								>{t('page.number', { n: numberOf(page) })}</span
 							>
 							{#if isAbout}
 								<span
-									class="text-muted-foreground ml-auto text-xs whitespace-nowrap"
+									class="text-muted-foreground text-xs whitespace-nowrap"
 									{...tip(t('search.meaning.found.what'))}
 									data-about>{t('search.meaning.found')}</span
 								>
 							{:else if isSimilar}
 								<span
-									class="text-muted-foreground ml-auto text-xs whitespace-nowrap"
+									class="text-muted-foreground text-xs whitespace-nowrap"
 									{...tip(t('search.similar.found.what'))}
 									data-similar>{t('search.similar.found')}</span
 								>

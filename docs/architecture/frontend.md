@@ -384,7 +384,7 @@ has been decided besides:
   pointing at a line or a word in one lights it in the other.
 - **Nothing that stays lies over a page.** The one exception is the dock with the buttons for zooming and turning the
   pages: it floats over the scan's lower edge, so that the scan has the whole height, and a page that is fitted ends above
-  it. What can be done with the selected pages has one under the gallery, and what belongs to a tool stands in the tool bar. The gallery
+  it. What can be done with the selected pages has a row under the gallery, and what belongs to a tool stands in the tool bar. The gallery
   measures its room with its row, so that no page changes its size when the row comes.
 - **What the app says by itself moves nothing.** Notices lie over the pages in one corner (`shell/EngineNotice.svelte`), and a
   person can close them. The header still says the same in short.

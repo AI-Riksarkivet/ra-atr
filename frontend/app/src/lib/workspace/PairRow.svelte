@@ -75,7 +75,7 @@
 
 <div
 	class={cn(
-		'border-border scroll-mt-24 border-b @lg/text:scroll-mt-14',
+		'border-border scroll-mt-24 border-b [--found:var(--highlight)] @lg/text:scroll-mt-14',
 		isFull ? 'text-base/7' : 'text-sm/6',
 		isSame && 'text-muted-foreground',
 		isChosen

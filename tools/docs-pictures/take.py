@@ -821,13 +821,13 @@ def newspaper(row: int) -> tuple[bytes, str]:
     return scan, f'<PcGts><Page {size}>{"".join(regions)}</Page></PcGts>'
 
 
-def open_newspapers(camera: Camera) -> None:
+def open_newspapers(camera: Camera, rows: tuple[int, ...] = NEWSPAPERS_SHOWN, called: str = "") -> None:
     """Some newspapers as a volume, and the pictures on them side by side."""
     files: list[dict[str, object]] = []
-    for number, row in enumerate(NEWSPAPERS_SHOWN, 1):
+    for number, row in enumerate(rows, 1):
         scan, text = newspaper(row)
-        files.append({"name": f"{number}.jpg", "mimeType": "image/jpeg", "buffer": scan})
-        files.append({"name": f"{number}.xml", "mimeType": "text/xml", "buffer": text.encode()})
+        files.append({"name": f"{called}{number}.jpg", "mimeType": "image/jpeg", "buffer": scan})
+        files.append({"name": f"{called}{number}.xml", "mimeType": "text/xml", "buffer": text.encode()})
     camera.volumes()
     camera.page.locator("[data-start] input[type=file]").first.set_input_files(files)
     camera.click("[data-shows] [data-value=pictures]")
@@ -865,7 +865,23 @@ def find_pictures(camera: Camera) -> None:
     camera.page.get_by_role("button", name="Show in page order").wait_for(timeout=170_000)
     camera.page.evaluate("document.querySelectorAll('[data-sonner-toast] [data-close-button]').forEach((e) => e.click())")
     camera.settle()
-    camera.window()
+    # The first row alone: of the pictures below it, one has a caption that is not for a guide.
+    camera.window(428)
+
+
+@shot()
+def search_pictures(camera: Camera) -> None:
+    """The maps in two volumes of newspapers come first. The model is downloaded for it."""
+    open_newspapers(camera, NEWSPAPERS_SHOWN[:2], "Newspaper A, page ")
+    open_newspapers(camera, NEWSPAPERS_SHOWN[2:], "Newspaper B, page ")
+    camera.open("/search", "[data-search-all]")
+    camera.page.get_by_role("radio", name="Pictures", exact=True).click()
+    camera.search("a map")
+    camera.page.get_by_role("button", name="Show in page order").wait_for(timeout=170_000)
+    camera.page.evaluate("document.querySelectorAll('[data-sonner-toast] [data-close-button]').forEach((e) => e.click())")
+    camera.settle()
+    # The first row alone: of the pictures below it, one has a caption that is not for a guide.
+    camera.window(394)
 
 
 @shot()

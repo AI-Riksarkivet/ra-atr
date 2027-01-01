@@ -14,6 +14,7 @@ nav = [
     { "What ra-atr Does" = "start/index.md" },
     { "Your First Page" = "start/first-page.md" },
     { "Read Your Own Pages" = "start/own-pages.md" },
+    { "Search, Replace, Change the Model" = "start/more.md" },
     { "The Examples" = "start/examples.md" },
     { "Questions" = "start/questions.md" },
     { "Words Explained" = "start/words.md" },

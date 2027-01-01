@@ -1213,8 +1213,8 @@ const translations = {
 	},
 	'small.likeness': { en: 'Find similar pictures', sv: 'Hitta liknande bilder' },
 	'small.likeness.when': {
-		en: 'Finds pictures that are alike, or that show what you write. Loaded when you press Similar or Find, among the pictures of a volume. Words take {size} more.',
-		sv: 'Hittar bilder som liknar varandra, eller som visar det du skriver. Laddas när du trycker på Liknande eller Hitta, bland en volyms bilder. Ord tar {size} till.',
+		en: 'Finds pictures that are alike, or that show what you write. Loaded when you press Similar, or look for pictures in a volume or in all of them. Words take {size} more.',
+		sv: 'Hittar bilder som liknar varandra, eller som visar det du skriver. Laddas när du trycker på Liknande, eller söker bilder i en volym eller i alla. Ord tar {size} till.',
 	},
 	'small.meaning': { en: 'Search by meaning', sv: 'Sök på betydelse' },
 	'small.meaning.when': {
@@ -2882,10 +2882,10 @@ const translations = {
 		en: 'Those that fit “{words}” best come first',
 		sv: 'De som passar bäst till ”{words}” kommer först',
 	},
-	'pictures.own': { en: 'Your own picture', sv: 'Egen bild' },
+	'pictures.own': { en: 'Search with a picture', sv: 'Sök med en bild' },
 	'pictures.own.about': {
-		en: 'Choose a picture on your computer, and those most like it come first. It is not added to the volume. A model looks at all pictures of the volume, once.',
-		sv: 'Välj en bild på din dator, så kommer de som är mest lika den först. Den läggs inte till i volymen. En modell tittar på volymens alla bilder, en gång.',
+		en: 'Choose a picture on your computer, and those most like it come first. It is not added to your volumes. A model looks at each picture once.',
+		sv: 'Välj en bild på din dator, så kommer de som är mest lika den först. Den läggs inte till i dina volymer. En modell tittar på varje bild en gång.',
 	},
 	'pictures.own.sorted': {
 		en: 'Those most like your picture come first',
@@ -2989,6 +2989,20 @@ const translations = {
 		en: 'Finds pages that have your words, also in old spellings. The best for names and places.',
 		sv: 'Hittar sidor som har dina ord, också med gammal stavning. Bäst för namn och platser.',
 	},
+	'search.pictures.how': {
+		en: 'Shows the pictures of all volumes, those that fit your words best first. English works better than Swedish.',
+		sv: 'Visar alla volymers bilder, de som passar dina ord bäst först. Engelska fungerar bättre än svenska.',
+	},
+	'search.pictures.fetch': {
+		en: 'A model on this computer looks at each picture once. It is downloaded when you first write something: {size}.',
+		sv: 'En modell på den här datorn tittar på varje bild en gång. Den laddas ner när du först skriver något: {size}.',
+	},
+	'search.pictures.none': {
+		en: 'No pictures in these volumes',
+		sv: 'Inga bilder i de här volymerna',
+	},
+	'search.pictures.count.one': { en: '{n} picture', sv: '{n} bild' },
+	'search.pictures.count.many': { en: '{n} pictures', sv: '{n} bilder' },
 	'search.meaning': { en: 'Meaning', sv: 'Betydelse' },
 	'search.meaning.how': {
 		en: 'Finds pages about the same thing, whether they have your words or others.',
@@ -3012,6 +3026,11 @@ const translations = {
 	},
 	'search.meaning.all.one': { en: '{n} page is ready', sv: '{n} sida är klar' },
 	'search.meaning.all.many': { en: '{n} pages are ready', sv: '{n} sidor är klara' },
+	'search.colour': { en: '{found}: colour', sv: '{found}: färg' },
+	'search.colour.how': {
+		en: 'The colour of what is found: on the page, in the text and where a word is replaced',
+		sv: 'Färgen på det som hittas: på sidan, i texten och där ett ord ersätts',
+	},
 	'search.meaning.goOn': { en: 'Go on', sv: 'Fortsätt' },
 	'search.meaning.found': { en: 'by meaning', sv: 'på betydelse' },
 	'search.meaning.found.what': {
@@ -3513,8 +3532,8 @@ const translations = {
 	tour: { en: 'Tour', sv: 'Rundtur' },
 	'tour.begin': { en: 'Show me how it works', sv: 'Visa hur det fungerar' },
 	'tour.about': {
-		en: 'Try the app on an old letter, in five small steps: find a word on the page, correct it, search, and save the text',
-		sv: 'Prova appen på ett gammalt brev i fem små steg: hitta ett ord på sidan, rätta det, sök och spara texten',
+		en: 'Try the app on an old letter, in ten small steps: find a word on the page, correct it, save the text, search all volumes, replace a word, and choose the model',
+		sv: 'Prova appen på ett gammalt brev i tio små steg: hitta ett ord på sidan, rätta det, spara texten, sök i alla volymer, ersätt ett ord och välj modell',
 	},
 	'tour.point': {
 		en: 'Point at a word in the text: it lights up on the page. It works the other way round as well.',
@@ -3539,6 +3558,30 @@ const translations = {
 	'tour.search.keys': {
 		en: 'With the keyboard: Tab leaves the field, and then N goes on.',
 		sv: 'Med tangentbordet: Tabb lämnar fältet, och sedan går N vidare.',
+	},
+	'tour.look': {
+		en: 'Press Layers, and switch on the lines or the words. They are drawn on the page, in colours that you choose.',
+		sv: 'Tryck på Lager och slå på rader eller ord. De ritas på sidan, i färger som du väljer.',
+	},
+	'tour.on': {
+		en: 'That was the page. Next comes the whole volume: search everywhere, replace a word, and choose the model that reads.',
+		sv: 'Det var sidan. Nu kommer hela volymen: sök överallt, ersätt ett ord och välj den modell som läser.',
+	},
+	'tour.everywhere': {
+		en: 'This page searches all your volumes. Type “{word}”: the pages come in a list, and the place is marked on the page.',
+		sv: 'Den här sidan söker i alla dina volymer. Skriv ”{word}”: sidorna kommer i en lista, och stället är markerat på sidan.',
+	},
+	'tour.by': {
+		en: 'Words finds what is written. Meaning also finds pages that say it in other words, and Pictures finds pictures. These two download a model first.',
+		sv: 'Ord hittar det som står skrivet. Betydelse hittar också sidor som säger det med andra ord, och Bilder hittar bilder. De två hämtar en modell först.',
+	},
+	'tour.replace': {
+		en: 'Press Replace to put another word in its place in a whole volume. You see every place first, and nothing changes until you say so.',
+		sv: 'Tryck på Ersätt för att byta ut ordet i en hel volym. Du ser alla ställen först, och inget ändras förrän du säger till.',
+	},
+	'tour.model': {
+		en: 'Press here to choose what reads your pages: a model on this computer, or a server of your own.',
+		sv: 'Tryck här för att välja vad som läser dina sidor: en modell på den här datorn eller en egen server.',
 	},
 	'tour.export': {
 		en: 'Press Export to save the text as a file: Word, PDF, plain text and more.',

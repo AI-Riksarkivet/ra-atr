@@ -244,6 +244,7 @@
 
 <section
 	class="sheet m-1.5 mr-0 flex w-80 shrink-0 flex-col"
+	data-glides="replace"
 	aria-label={t('replace.in', { volume: titleOf(volume) })}
 	data-replace
 >
@@ -353,6 +354,7 @@
 		replace.isPageOpen ? 'w-[21.5rem] shrink-0' : 'mr-1.5 min-w-0 flex-1',
 	]}
 	aria-label={t('replace.pick')}
+	data-glides="places"
 >
 	{#if places.length === 0}
 		<Empty.Root class={[PLATE, 'mt-12']}>
@@ -387,7 +389,7 @@
 	</div>
 </section>
 {#if beside && replace.isPageOpen}
-	<div class="min-w-0 flex-1 p-1.5">
+	<div class="min-w-0 flex-1 p-1.5" data-glides="page">
 		<FoundOnPage found={beside} onclose={hidePage} />
 	</div>
 {/if}

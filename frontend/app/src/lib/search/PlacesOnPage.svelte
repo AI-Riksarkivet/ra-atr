@@ -6,6 +6,7 @@
 	import { foundOn } from '@ra-atr/page-viewer';
 	import { Button } from '@ui-kit/core/button';
 	import { Checkbox } from '@ui-kit/core/checkbox';
+	import { look } from '#lib/workspace/look.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { library } from '#lib/library/library.svelte.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
@@ -142,7 +143,8 @@
 					{#if crop}
 						<img src={crop.src} alt="" class="size-full" draggable="false" />
 						<span
-							class="absolute rounded-xs border-2 border-blue-700"
+							class="absolute rounded-xs border-2"
+							style:border-color={look.markLook.found.colour}
 							style:left="{crop.word.x}%"
 							style:top="{crop.word.y}%"
 							style:width="{crop.word.w}%"

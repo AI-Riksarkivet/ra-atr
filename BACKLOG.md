@@ -6,8 +6,9 @@ What we intend to add to ra-atr, and why.
 - **[Next](#next):** what is to be done now, in this order.
 - **[Not planned](#not-planned):** what has been decided against, and why.
 - **[Decisions](#decisions)** that are the owner's. What waits for one names it (`D-…`).
-- **[Later](#later):** everything else, by subject. Within each, what helps most comes first.
-- **[If somebody asks for it](#if-somebody-asks-for-it):** what few would miss.
+- **[Planned](#planned):** what is left to do, by subject: eleven entries. Within each, what helps most comes first.
+- **[Ideas](#ideas):** what could be built one day. Nobody works on them, nothing waits for them, and ra-atr is complete without them.
+  One of them is planned when somebody asks for it.
 
 To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
 finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
@@ -33,6 +34,20 @@ As of 1 January 2027.
 - **Find pictures of**, above the pictures of a volume, puts those first that show what is written there, such as a ship
   (RA-455). Of the first 20, 93 % were right in English and 72 % in Swedish, on 1,885 pictures. A picture of one's own
   finds those like it in the same way (RA-466).
+- The search page finds pictures in all volumes (RA-467). They are not mixed with the pages that are found: on 1,885 pictures no
+  limit told those that fit from those that do not. The cards lost their empty room, and the page itself asks whether the
+  model is right about a picture.
+- The page has the whole height of its place (RA-468): the buttons for zooming and turning the pages float over its lower edge,
+  and a page that is fitted ends above them. The page beside the search has the magnifier and the layers above it too.
+- What a search finds has a colour that a person can choose (RA-473), and it is one colour everywhere: on the page, in the
+  texts, in the lists and where a word is replaced, where it was blue before.
+- **Attention** is fainter at first, and nothing flickers any more when the pointer passes over the page (RA-469): the whole
+  page went dark and bright again with every word.
+- The edges of bars, panels, menus, windows and notices have one faint light where the pointer is near (RA-472). Only the menus had
+  it. It is moved and never painted anew, so a computer without a graphics card keeps its frames.
+- What is found, and replacing, come in softly, and no button moves away from under the pointer (RA-470).
+- "Show me how it works" goes on to searching everywhere, replacing and choosing the model (RA-471), and the guide has a page
+  about them. They were missing.
 - The page stands beside a large table, near enough to be read, and above it only where the table needs the width (RA-463).
   It lay in a low strip above, where a page that stands upright was too small to read.
 - Menus and notices are frosted glass, and a menu flows out of its button and back into it. Every place and window was looked
@@ -278,7 +293,7 @@ As of 1 January 2027.
 - Several scans are cut, cropped or turned at once: they are selected in the gallery, one frame is set for all of them,
   and small pictures show what comes of each. One press takes it back (RA-437).
 - The search asks whether it goes by words or by meaning, in one choice of two.
-- "Show me how it works" leads through the example letter in the app itself, in five steps. It begins only when it is asked
+- "Show me how it works" leads through the example letter in the app itself, in ten small steps. It begins only when it is asked
   for.
 - The guide begins for people who are not technical, with a page to try and a picture at each step. Every task has a
   page of its own. What was no longer true is gone, and the technical pages are half as long.
@@ -308,11 +323,11 @@ As of 1 January 2027.
 
 ## Next
 
-Why, and when each is done, stands under [Later](#later).
+Why, and when each is done, stands under [Planned](#planned).
 
 1. **RA-442:** open the desktop app without a warning. Waits for Riksarkivet's certificates.
 
-The rest of what stands under Later waits for somebody else, or is upkeep that goes on.
+The rest of what is planned waits for somebody else, or is upkeep that goes on.
 
 ## Not planned
 
@@ -364,9 +379,9 @@ The rest of what stands under Later waits for somebody else, or is upkeep that g
 | D-4 | May ALTO and PAGE hold the places of lines from a page reader, as a PDF does for its search? | **Yes, marked as estimates** (decided on 1 January 2027). Transkribus and eScriptorium work line by line, and a page from Swemotron-HTR came to them without any lines. The places of single words stay out: in handwriting only 482 of them have been measured | — |
 | D-3 | Where do the packages live that other projects can use, `@ra-atr/page-viewer`, `@ra-atr/document` and `@ra-atr/reading`? | In a repository of their own, taken by a pinned commit as the design system is: bun cannot install one folder of another repository, so they cannot be used from here or from the workbench | RA-308 |
 
-## Later
+## Planned
 
-None of these has been begun.
+None of these has been begun, unless it says so.
 
 ### Reading a page
 
@@ -378,11 +393,6 @@ None of these has been begun.
 | RA-458 | Each model can be made again | Whoever wants to trust, mend or train a model has to know what it learned from, with which program, and how well it does. [Where the Models Come From](docs/architecture/provenance.md) says it for every model in the app, and what is not known | What stands there as not known is filled in: the last training step and the ONNX command of Swemotron-HTR, and a run in MLflow for the network of empty pages. A model's page on Hugging Face names its run |
 | RA-461 | A reading takes no more of the graphics card than the app says | On 1 January one printed page took more than 9 GB of a card with much room, where the model window says 3 to 6 GB. Who has other programs on the card plans by that figure | The cause is known, and the figure holds on a card with much room as on one with little |
 | RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
-
-### Correcting a text
-
-| | What | Why | Done when |
-|---|---|---|---|
 
 ### Volumes and files
 
@@ -397,11 +407,6 @@ None of these has been begun.
 | RA-442 | Open the desktop app without a warning | Nobody's certificate is on the installers. macOS and Windows warn, and Windows 11 with Smart App Control does not let the app start | The release signs the installers for macOS and Windows where the keys are in the repository's settings. Riksarkivet has to order both certificates: only the organisation can |
 | RA-111 | Read with the graphics card in the desktop app | On the processor a page takes minutes, on a graphics card seconds. On Mac and Windows nobody has tried it with one, for GitHub's computers have none | On a Mac with macOS 26 and on Windows, Swemotron-HTR and Nemotron read a page with WebGPU in the installed app. It takes somebody with a Mac and somebody with Windows: `tools/desktop-trial` has tried the rest |
 
-### Speed and memory
-
-| | What | Why | Done when |
-|---|---|---|---|
-
 ### Upkeep
 
 | | What | Why | Done when |
@@ -409,7 +414,9 @@ None of these has been begun.
 | RA-305 | The updates that wait are in, or are turned down | One is left | TypeScript 7 checks the app without a fault, but SvelteKit asks it for the settings in a way that only works under Node: Bun does not give a child process's pipe by its number ([oven-sh/bun#39747](https://github.com/oven-sh/bun/issues/39747)). It comes in once Bun does. It needs `@sveltejs/ts-content-mapper` beside it |
 | RA-438 | The browser tests never fail by themselves | On 30 December three failed once each in Chromium, while an image was built on the same computer: a button was "not stable" for ten seconds, a format in the export window was "outside of the viewport", and a file of the app could not be fetched. Each passed when it was run again, 74 of 74. Starting and stopping containers beside them does not bring it back. On 1 January two did in Firefox, both on pages that were slow to open while four browsers ran at once; 30 of 30 passed alone | The cause is seen, and is mended in the app or in the tests |
 
-## If somebody asks for it
+## Ideas
+
+Not planned, and not promised.
 
 | | What | Why | Done when |
 |---|---|---|---|

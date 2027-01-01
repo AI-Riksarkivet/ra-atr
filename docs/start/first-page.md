@@ -16,8 +16,8 @@ the volume **Examples**.
 
 !!! tip "Would you rather be shown?"
 
-    Press **Show me how it works** in the app. A small box leads you through the same letter in five steps. It says what to try,
-    and waits until you go on.
+    Press **Show me how it works** in the app. A small box leads you through ten small steps: six with this letter, and then
+    searching everywhere, replacing a word and choosing the model. It says what to try, and waits until you go on.
 
     ![The text of the letter with a frame round "Ålstrade", and beside it a box: Line 2 begins with "Älskade" on the page, an old way to say "dear", but the model read "Ålstrade". Double-click that word, type the right one and press Enter](../images/show-me-round.webp){ width="680" height="290" loading=lazy }
 
@@ -117,4 +117,5 @@ like. ra-atr keeps the text and your corrections in this browser, and they are t
 With a page of your own there is one step more: the model has to read it first.
 
 [Read your own pages :lucide-arrow-right:](own-pages.md){ .md-button .md-button--primary }
+[Search, replace, change the model](more.md){ .md-button }
 [Try the other examples](examples.md){ .md-button }

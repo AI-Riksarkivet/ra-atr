@@ -11,7 +11,7 @@
 	import type { GalleryState } from './gallery-state.svelte.ts';
 	import KindMenu from './KindMenu.svelte';
 	import { pictureSuggestions as suggestions } from './picture-suggestions.svelte.ts';
-	import type { Cuts, VolumePicture } from './volume-pictures.ts';
+	import { kindsAmong, type Cuts, type VolumePicture } from './volume-pictures.ts';
 
 	let {
 		volumeId,
@@ -25,11 +25,7 @@
 		cuts: Cuts;
 	} = $props();
 
-	const found = $derived(
-		new Map(
-			[...Map.groupBy(pictures, ({ kind }) => kind)].map(([kind, all]) => [kind, all.length]),
-		),
-	);
+	const found = $derived(kindsAmong(pictures));
 	const left = $derived(suggestions.left(pictures).length);
 	const suggested = $derived(pictures.filter((picture) => suggestions.of(picture)).length);
 	const waits = $derived.by(() => {

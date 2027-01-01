@@ -94,7 +94,8 @@ the pages. It is there as soon as a picture is marked on any page.
 What the model takes each picture for stands in a dashed line until you have answered
 ///
 
-Every picture is cut out of its page, with its caption below. **Press a picture** to see it where it stands on the page. With
+Every picture is cut out of its page. Below it stands its caption, if the page has one: it is the text that was read there, and
+nothing is made up. **Press a picture** to see it where it stands on the page. With
 the button below it you say what it shows: a photograph, a drawing or print, a map, a seal, a stamp. **Kinds**, above, leaves
 only those that you want to see. The search and the filter choose the pages that the pictures are taken from.
 
@@ -112,13 +113,15 @@ seven in ten, and was right 99.6 % of the time. They came from the same kinds of
 on others it says less, and is wrong more often. The seals that it knows hang from medieval charters, and it has not been
 tried on those that are pressed on paper.
 
+The same question stands on the page itself, beside the picture in the text: **Yes** or **No** there is the same answer.
+
 ### Find a picture by what it shows
 
 You look for a ship, a map or a coat of arms, and no caption says so. Write it in **Find pictures of**, above the pictures, and
 press **Find**. All pictures of the volume are put in a new order: those that fit your words best come first. **Show in page
 order** brings the old one back.
 
-![Pictures from old newspapers, sorted after the words "a map": the maps come first. Above them stand the field "Find pictures of", "Those that fit “a map” best come first" and the button "Show in page order"](../images/find-pictures.webp){ width="1080" height="680" loading=lazy }
+![Pictures from old newspapers, sorted after the words "a map": the maps come first. Above them stand the field "Find pictures of", "Those that fit “a map” best come first" and the button "Show in page order"](../images/find-pictures.webp){ width="1080" height="428" loading=lazy }
 /// caption
 Asked for: a map
 ///
@@ -141,9 +144,9 @@ a new order: those most like it come first. **Show in page order** brings them b
 Asked for: the portrait with the blue edge
 ///
 
-The picture that you have need not be in the volume. Press **Your own picture**, above the pictures, and choose a file: a
-photograph of a seal that you took in another archive, for example. Those most like it come first. Your picture is not added to
-the volume, and is forgotten when you leave the app.
+The picture that you have need not be in the volume. Press the picture at the end of the
+field (**Search with a picture**), and choose a file: a photograph of a seal that you took in another archive, for example.
+Those most like it come first. Your picture is not added to the volume, and is forgotten when you leave the app.
 
 A model has to look at every picture of the volume first. It is downloaded once, 284 MB, and runs on your computer.
 
@@ -165,7 +168,7 @@ itself:
 
 1. Press **Search** at the top of the window, and type the word as the model wrote it: `Johanson`.
 2. Press **Replace** beneath the word. Now you see every place of the word in one volume, which you can change under **Volumes**.
-   Each place shows the word **in the handwriting**, with a blue frame round it, and the line that was read below.
+   Each place shows the word **in the handwriting**, with a yellow frame round it, and the line that was read below.
 3. Write in the field on the left what is to stand there: `Johansson`. Each selected line now shows the old word struck
    out, and the new one in blue beside it.
 4. Look through the places. Press one to take its tick away, where the word is right as it is. If you are in doubt, press
@@ -173,7 +176,7 @@ itself:
    from place to place, and ++space++ ticks one or takes the tick away.
 5. Press **Replace 12 selected**. The button always says how many, and nothing else is changed.
 
-![The search page with "Replace in Examples" on the left, where "zinc" is written. Beside it stand seven strips of handwriting, each with a blue frame round the word that was found, and the line below. In three of them there is a tick, the old word is struck out, and "zinc" stands beside it in blue. The button says "Replace 3 selected"](../images/replace.webp){ width="1080" height="680" loading=lazy }
+![The search page with "Replace in Examples" on the left, where "zinc" is written. Beside it stand seven strips of handwriting, each with a yellow frame round the word that was found, and the line below. In three of them there is a tick, the old word is struck out, and "zinc" stands beside it in blue. The button says "Replace 3 selected"](../images/replace.webp){ width="1080" height="680" loading=lazy }
 /// caption
 Every place is shown before anything is changed. Only the lines with a tick will be
 ///
@@ -312,6 +315,21 @@ words that you typed need not be in it. Pages that do have your words are still 
 - **What is ready stays ready**, also when you close ra-atr. New pages, and those that you correct, are gone through the
   next time that you search.
 - **In quotation marks** only the words count, as always.
+
+### Search the pictures of all volumes
+
+You remember a map, and not which volume it is in. Choose **Pictures** beneath the search field: the pictures of all your volumes
+stand side by side. Write what you look for, and those that fit it best come first. **Volumes** and **Kinds** in the column
+narrow them down, and **Search with a picture** and **Similar** work as [in one volume](#find-a-picture-by-what-it-shows).
+
+![The search page with "Pictures" chosen, and "a map" in the field. The two maps come first, and each picture has the name of its volume below it](../images/search-pictures.webp){ width="1080" height="394" loading=lazy }
+/// caption
+Asked for: a map, in all volumes
+///
+
+It is the same model, and it looks at each picture once: with many volumes the first search takes a while. Pictures have a choice
+of their own, and do not stand among the pages that **Words** and **Meaning** find. The model puts pictures in an order, but
+cannot tell whether even the first one fits.
 
 On a page that you opened from here, **Back to results** stands at the top of the window. It leads back to the list as you
 left it. If you began the search on a page, a button such as **Back to page 2** leads back to that page.

@@ -7,15 +7,17 @@
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
 	import { toast } from '@ui-kit/core/toast';
 	import { ChevronDown } from '@lucide/svelte';
-	import { classKey, isShownAsPicture } from '@ra-atr/document';
+	import { isShownAsPicture } from '@ra-atr/document';
 	import { KindMark } from '@ra-atr/page-viewer/light';
 	import { pagePath } from '#lib/addresses.ts';
 	import { kindName } from '#lib/block-names.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
+	import { library, titleOf } from '#lib/library/library.svelte.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
 	import KindItems from './KindItems.svelte';
+	import KindSuggestion from './KindSuggestion.svelte';
 	import { look } from './look.svelte.ts';
 	import { pictureSuggestions as suggestions } from './picture-suggestions.svelte.ts';
 	import { canChangeLines } from './remove.ts';
@@ -24,16 +26,22 @@
 	let {
 		picture,
 		cuts,
+		amongAll,
 		last,
 		isAsked,
+		hasRoom,
 		onlike,
 		aboutLike,
 	}: {
 		picture: VolumePicture;
 		cuts: Cuts;
+		/** They are from several volumes: each says from which. */
+		amongAll: boolean;
 		last: boolean;
 		/** The others are in the order of how like this one they are. */
 		isAsked: boolean;
+		/** Some of them have a suggestion, or may get one. */
+		hasRoom: boolean;
 		/** Unset where there is no other. */
 		onlike?: () => void;
 		aboutLike: string;
@@ -41,6 +49,7 @@
 
 	const { page, group, rect, kind } = $derived(picture);
 	const number = $derived(numberOf(page));
+	const volume = $derived(amongAll ? library.volume(page.volumeId) : undefined);
 	const caption = $derived(captionOf(picture));
 	const name = $derived(kindName(kind));
 	const suggested = $derived(suggestions.of(picture));
@@ -120,7 +129,7 @@
 							{...props}
 							variant="secondary"
 							size="sm"
-							class="min-w-0"
+							class="min-w-0 shrink"
 							{...tip(t('block.kind'))}
 							data-action="kind"
 						>
@@ -143,29 +152,21 @@
 				>
 			{/if}
 		</div>
-		<!-- As high with a suggestion as without: no tile moves when one comes or is answered. -->
-		<div class="flex h-12 flex-col gap-1">
-			{#if suggested && canChangeLines(page)}
-				<!-- Dashed, for nobody has said so yet. -->
-				<div
-					class="border-primary/60 flex items-center gap-1 rounded-md border border-dashed py-0.5 pr-0.5 pl-2 text-xs"
-					data-suggested={classKey(suggested)}
-				>
-					<span class="min-w-0 flex-1 truncate"
-						>{t('pictures.suggested', { kind: kindName(classKey(suggested)) })}</span
-					>
-					<Button variant="secondary" size="xs" onclick={() => say(suggested)}
-						>{t('pictures.yes')}</Button
-					>
-					<Button variant="secondary" size="xs" onclick={() => suggestions.refuse(picture)}
-						>{t('pictures.no')}</Button
-					>
-				</div>
-			{/if}
-			<p class={['text-xs text-pretty', suggested ? 'line-clamp-1' : 'line-clamp-2']}>
-				<span class="text-muted-foreground tabular-nums">{t('page.number', { n: number })}</span>
-				{caption}
-			</p>
-		</div>
+		{#if volume}<p class="truncate text-xs font-medium">{titleOf(volume)}</p>{/if}
+		<!-- Every card gets the room as soon as one of them needs it: none moves when a single one comes or is answered. -->
+		{#if hasRoom}
+			<div class="h-7">
+				{#if suggested && canChangeLines(page)}
+					<KindSuggestion
+						kind={suggested}
+						onanswer={(isRight) => (isRight ? say(suggested) : suggestions.refuse(picture))}
+					/>
+				{/if}
+			</div>
+		{/if}
+		<p class="truncate text-xs" {...tip(caption)}>
+			<span class="text-muted-foreground tabular-nums">{t('page.number', { n: number })}</span>
+			{caption}
+		</p>
 	</div>
 </article>

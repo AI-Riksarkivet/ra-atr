@@ -38,9 +38,12 @@
 	import { tip } from '#lib/ui/tips/index.ts';
 	import EnlargeTable from './EnlargeTable.svelte';
 	import KindItems from './KindItems.svelte';
+	import KindSuggestion from './KindSuggestion.svelte';
 	import { look } from './look.svelte.ts';
+	import { pictureSuggestions as suggestions } from './picture-suggestions.svelte.ts';
 	import { canBeTable, mayBeTable, readBlock } from './read.ts';
 	import type { ShownBlock, TextView } from './text-view.svelte.ts';
+	import { pictureOn } from './volume-pictures.ts';
 
 	let {
 		view,
@@ -83,6 +86,8 @@
 	const sure = $derived(foundWith(group));
 	const counted = $derived(partOf('lines', lines.length, all));
 	const isLikeTable = $derived(mayBeTable(page, group));
+	const shownPicture = $derived(pictureOn(page, group));
+	const suggested = $derived(shownPicture && view.canArrange ? suggestions.of(shownPicture) : null);
 	const tabindex = $derived(active ? 0 : -1);
 
 	let renaming = $state(false);
@@ -180,20 +185,34 @@
 				><Table2 /><span class="@max-md/text:sr-only">{t('block.asTable')}</span></Button
 			>
 		{/if}
-		<!-- The last of it says what the figures of the lines below are, and ends where they do. The count is a new element
+		{#if suggested && shownPicture}
+			<KindSuggestion
+				kind={suggested}
+				{tabindex}
+				class="ml-auto"
+				onanswer={(isRight) =>
+					isRight ? onfollow(view.setKind(group, suggested)) : suggestions.refuse(shownPicture)}
+			/>
+		{/if}
+		{#if shownPicture && all === 0}
+			<!-- No lines are missing in a picture. -->
+			{#if !suggested}<span class="ml-auto"></span>{/if}
+		{:else}
+			<!-- The last of it says what the figures of the lines below are, and ends where they do. The count is a new element
 		     each time: WebKit goes on showing the former words of one that stays, when a search moves the row at once. -->
-		<span class="text-muted-foreground ml-auto shrink-0 text-xs tabular-nums"
-			>{#key counted}<span>{counted}</span>{/key}{#if isSeen}<span
-					data-block-seen
-					{...tip(t('block.checked'))}>{` · ${t('is.checked')}`}</span
-				>{:else if certainty !== null}<span data-block-certainty {...tip(t('block.certainty'))}
-					>{` · ${t('block.confidence', { n: Math.round(certainty) })}`}</span
-				>{/if}</span
-		>
-		{#if all === 0 && onwrite}
-			<Button size="xs" variant="secondary" {tabindex} onclick={onwrite} data-action="write-line"
-				><Pencil />{t('line.write')}</Button
+			<span class="text-muted-foreground ml-auto shrink-0 text-xs tabular-nums"
+				>{#key counted}<span>{counted}</span>{/key}{#if isSeen}<span
+						data-block-seen
+						{...tip(t('block.checked'))}>{` · ${t('is.checked')}`}</span
+					>{:else if certainty !== null}<span data-block-certainty {...tip(t('block.certainty'))}
+						>{` · ${t('block.confidence', { n: Math.round(certainty) })}`}</span
+					>{/if}</span
 			>
+			{#if all === 0 && onwrite}
+				<Button size="xs" variant="secondary" {tabindex} onclick={onwrite} data-action="write-line"
+					><Pencil />{t('line.write')}</Button
+				>
+			{/if}
 		{/if}
 	{/if}
 	<DropdownMenu.Root>

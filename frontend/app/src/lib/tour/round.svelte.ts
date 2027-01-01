@@ -12,10 +12,14 @@ import type { TextView } from '#lib/workspace/text-view.svelte.ts';
 const MISREAD = 'Ålstrade ';
 /** A word that stands on the letter in several places, to be searched for. */
 export const SOUGHT = 'eder';
+/** What there is to do after the letter, on the search page (`TourOn.svelte`). */
+export const MORE = ['everywhere', 'by', 'replace', 'model'] as const;
 
 interface Since {
 	/** The line that was chosen as the step began. */
 	from: number | null;
+	/** What was drawn on the page then. */
+	marks: string;
 	/** The window that saves a text as a file is open. */
 	isExporting: boolean;
 }
@@ -47,6 +51,8 @@ const STEPS = {
 		},
 	},
 	search: { canBe: hasText, isDone: ({ wanted, finds }) => wanted !== '' && finds.length > 0 },
+	/** See what is drawn on the page, and change it. */
+	look: { canBe: hasText, isDone: (_, { marks }) => marks !== look.marks.join() },
 	export: { canBe: hasText, isDone: (_, { isExporting }) => isExporting },
 } satisfies Record<string, Step>;
 
@@ -58,6 +64,7 @@ export class Round {
 	#at = $state(0);
 	#isDone = $state(false);
 	#from: number | null = null;
+	#marks = look.marks.join();
 
 	/** The text is shown as at first: all of it, line by line, with nothing chosen. */
 	constructor(view: TextView) {
@@ -91,7 +98,11 @@ export class Round {
 	look(view: TextView, isExporting: boolean): void {
 		const { step } = this;
 		if (!step || this.#isDone) return;
-		this.#isDone = (STEPS[step] as Step).isDone(view, { from: this.#from, isExporting });
+		this.#isDone = (STEPS[step] as Step).isDone(view, {
+			from: this.#from,
+			marks: this.#marks,
+			isExporting,
+		});
 		// Its window lies over everything: it has been closed when the person sees this again.
 		if (this.#isDone && step === 'export') this.next(view);
 	}
@@ -106,6 +117,7 @@ export class Round {
 		if (this.step === 'search') view.clear();
 		this.#isDone = false;
 		this.#from = view.focus.chosenLine;
+		this.#marks = look.marks.join();
 	}
 }
 

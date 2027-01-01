@@ -247,8 +247,9 @@ It takes 3 GB of the card. `--gpu-memory-utilization` is a share of the card tha
 write 0.25.
 
 Press the button at the top right in ra-atr, choose **On a server**, and type the address under **Find similar pictures**, such as
-`http://localhost:8001`. From then on the pictures of a volume are sent there when you press **Similar** or **Find**, or choose **Your own picture**. ra-atr remembers the
-address, and the key until you close the window. **Disconnect** has your own computer do it again.
+`http://localhost:8001`. From then on the pictures are sent there when you press **Similar** or **Find**, search with a
+picture of your own, or search for pictures in all volumes. ra-atr remembers the address, and the key until you close the
+window. **Disconnect** has your own computer do it again.
 
 On 1,885 pictures the server found the like ones as well as the model's authors' own program does, and slightly better than the smaller
 version in the browser. If the server does not answer, ra-atr says so. It does not download the model in its place.

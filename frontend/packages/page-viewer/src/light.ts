@@ -8,6 +8,7 @@ export { marksFrom, type KeptMarks } from './look/look.ts';
 export { default as MarksMenu } from './look/MarksMenu.svelte';
 export { AS_DESIGNED } from './viewer/marks.ts';
 export { AT_FIRST, MARKS, marksOf, shownOn, turned, type Marks } from './look/shown.ts';
+export { LOOK_WORDS } from './look/words.ts';
 export { default as SwatchPicker } from './look/SwatchPicker.svelte';
 export { STAGE_KEYS } from './media/media-keys.ts';
 export { ariaKeys, pressed, printed, type Shortcut } from './shell/shortcuts.svelte.ts';

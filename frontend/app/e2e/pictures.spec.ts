@@ -56,6 +56,15 @@ async function openPictures(page: Page, pathOf: (name: string) => string): Promi
 	await page.getByRole('radio', { name: 'Pictures' }).click();
 }
 
+async function serveKinds(page: Page): Promise<void> {
+	await page.context().route('https://huggingface.co/**/picture-kinds-onnx/**', (route) =>
+		route.fulfill({
+			body: Buffer.from(SEAL, 'base64'),
+			headers: { 'access-control-allow-origin': '*' },
+		}),
+	);
+}
+
 const pictures = (page: Page) => page.getByRole('list', { name: 'Pictures' }).getByRole('article');
 
 test('the pictures of a volume stand side by side, and each leads to its place', async ({
@@ -84,12 +93,7 @@ test('the pictures of a volume stand side by side, and each leads to its place',
 });
 
 test('a model suggests what they show, and a person says yes or no', async ({ page }, testInfo) => {
-	await page.context().route('https://huggingface.co/**/picture-kinds-onnx/**', (route) =>
-		route.fulfill({
-			body: Buffer.from(SEAL, 'base64'),
-			headers: { 'access-control-allow-origin': '*' },
-		}),
-	);
+	await serveKinds(page);
 	await openPictures(page, (name) => testInfo.outputPath(name));
 	await expect(pictures(page)).toHaveCount(3);
 	await page.getByRole('button', { name: 'Suggest kinds' }).click();
@@ -240,4 +244,58 @@ test('a picture of one’s own finds those like it, and is not added to the volu
 	await page.getByRole('button', { name: 'Show in page order' }).click();
 	await expect(page.getByRole('img', { name: 'letter-1882.jpg' })).toHaveCount(0);
 	await expect(pictures(page).first()).toHaveAccessibleName('Picture, Page 1');
+});
+
+test('what a picture is taken for is asked on its page as on its card', async ({
+	page,
+}, testInfo) => {
+	await serveKinds(page);
+	await openPictures(page, (name) => testInfo.outputPath(name));
+	await page.getByRole('button', { name: 'Suggest kinds' }).click();
+	await expect(page.getByRole('button', { name: 'Accept 3 suggestions' })).toBeVisible();
+	await pictures(page).first().getByRole('link').click();
+	const asked = page.locator('[data-block] [data-suggested="seal"]');
+	await expect(asked).toHaveCount(2);
+	await asked.first().getByRole('button', { name: 'Yes' }).click();
+	await expect(asked).toHaveCount(1);
+	await asked.first().getByRole('button', { name: 'No' }).click();
+	await expect(asked).toHaveCount(0);
+
+	await page.goBack();
+	await expect(pictures(page).first()).toHaveAccessibleName('Seal, Page 1');
+	await expect(page.getByRole('button', { name: 'Accept 1 suggestion' })).toBeVisible();
+});
+
+test('the pictures of all volumes are searched on the search page', async ({ page }, testInfo) => {
+	await serveModel(page);
+	await openPictures(page, (name) => testInfo.outputPath(name));
+	await page.getByRole('link', { name: 'Search', exact: true }).click();
+	await page.getByRole('radio', { name: 'Pictures' }).click();
+	await expect(pictures(page)).toHaveCount(3);
+	await expect(page.locator('[data-said]')).toHaveText('3 pictures in 1 volume');
+
+	const field = page.getByRole('searchbox', { name: 'Search in all volumes' });
+	await field.fill('a seal');
+	await expect(page.getByText('Those that fit “a seal” best come first')).toBeVisible();
+	// What is like one of them is another question than what is written.
+	await pictures(page).last().getByRole('button', { name: 'Similar' }).click();
+	await expect(page.getByText(/^Those most like the picture on page/)).toBeVisible();
+	await expect(field).toHaveValue('');
+	await page.getByRole('button', { name: 'Show in page order' }).click();
+	await expect(page.getByText(/come first$/)).toHaveCount(0);
+
+	// So is a picture of one's own, which is chosen in the field.
+	await field.fill('a map');
+	const chosen = page.waitForEvent('filechooser');
+	await page.getByRole('button', { name: 'Search with a picture' }).click();
+	await (await chosen).setFiles(scan('royal-letter'));
+	await expect(page.getByText('Those most like your picture come first')).toBeVisible();
+	await expect(field).toHaveValue('');
+
+	await pictures(page).last().getByRole('link').click();
+	await page.getByRole('link', { name: 'Back to results' }).click();
+	await expect(page.getByRole('radio', { name: 'Pictures' })).toBeChecked();
+	await expect(pictures(page)).toHaveCount(3);
+	await page.getByRole('radio', { name: 'Words' }).click();
+	await expect(pictures(page)).toHaveCount(0);
 });

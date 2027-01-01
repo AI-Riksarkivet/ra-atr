@@ -6,6 +6,7 @@ import { PageFocus } from '@ra-atr/page-viewer';
 import { readingIn } from '#lib/library/examples.ts';
 import { library } from '#lib/library/library.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
+import { look } from '#lib/workspace/look.svelte.ts';
 import { TextView } from '#lib/workspace/text-view.svelte.ts';
 import { lineOf, Round, SOUGHT } from './round.svelte.ts';
 
@@ -46,35 +47,42 @@ beforeEach(() => {
 });
 
 it('leads from one step to the next, and each of them waits until the person has done it', () => {
-	expect(now()).toEqual([1, 5, 'point', false]);
+	expect(now()).toEqual([1, 6, 'point', false]);
 	view.focus.point({ group: page.groups[0].id, line: 4 });
 	see();
-	expect(now()).toEqual([1, 5, 'point', true]);
+	expect(now()).toEqual([1, 6, 'point', true]);
 
 	round.next(view);
 	see();
-	expect(now()).toEqual([2, 5, 'correct', false]);
+	expect(now()).toEqual([2, 6, 'correct', false]);
 	view.save(SECOND, RIGHT, 0);
 	see();
-	expect(now()).toEqual([2, 5, 'correct', true]);
+	expect(now()).toEqual([2, 6, 'correct', true]);
 
 	round.next(view);
 	see();
-	expect(now()).toEqual([3, 5, 'unsure', false]);
+	expect(now()).toEqual([3, 6, 'unsure', false]);
 	view.checkOn();
 	see();
-	expect(now()).toEqual([3, 5, 'unsure', true]);
+	expect(now()).toEqual([3, 6, 'unsure', true]);
 
 	round.next(view);
 	see();
-	expect(now()).toEqual([4, 5, 'search', false]);
+	expect(now()).toEqual([4, 6, 'search', false]);
 	view.query = SOUGHT;
 	see();
-	expect(now()).toEqual([4, 5, 'search', true]);
+	expect(now()).toEqual([4, 6, 'search', true]);
 
 	round.next(view);
 	see();
-	expect(now()).toEqual([5, 5, 'export', false]);
+	expect(now()).toEqual([5, 6, 'look', false]);
+	look.turn('words');
+	see();
+	expect(now()).toEqual([5, 6, 'look', true]);
+
+	round.next(view);
+	see();
+	expect(now()).toEqual([6, 6, 'export', false]);
 	// The window for that lies over everything: when it is closed, there is nothing left to do.
 	see(true);
 	expect(round.step).toBeNull();
@@ -86,7 +94,7 @@ it('can be gone through without doing any of it', () => {
 		round.next(view);
 		steps.push(round.step);
 	}
-	expect(steps).toEqual(['point', 'correct', 'unsure', 'search', 'export', null]);
+	expect(steps).toEqual(['point', 'correct', 'unsure', 'search', 'look', 'export', null]);
 	expect(page.lines.some(({ edited, checked }) => edited || checked)).toBe(false);
 });
 
@@ -138,7 +146,7 @@ describe('the word that was misread', () => {
 	it('is left out where a person has put it right before', () => {
 		page.lines[SECOND].text = RIGHT;
 		begin();
-		expect(round.total).toBe(4);
+		expect(round.total).toBe(5);
 		round.next(view);
 		expect([round.number, round.step]).toEqual([2, 'unsure']);
 	});
@@ -170,7 +178,7 @@ describe('the lines that the model was unsure of', () => {
 	it('are left out where none is left', () => {
 		for (const line of page.lines) line.checked = true;
 		begin();
-		expect(round.total).toBe(4);
+		expect(round.total).toBe(5);
 		goTo('correct');
 		round.next(view);
 		expect(round.step).toBe('search');
@@ -182,7 +190,7 @@ describe('the lines that the model was unsure of', () => {
 		goTo('correct');
 		view.save(SECOND, RIGHT, 0);
 		round.next(view);
-		expect([round.number, round.total, round.step]).toEqual([4, 5, 'search']);
+		expect([round.number, round.total, round.step]).toEqual([4, 6, 'search']);
 	});
 });
 

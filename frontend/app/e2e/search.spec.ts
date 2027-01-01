@@ -319,3 +319,95 @@ test('the way back to what was found stands where the search led, and not where 
 	await page.goForward();
 	await expect(back).toBeVisible();
 });
+
+test('the page beside the results has the tools of an open page above it, and all of the height', async ({
+	page,
+}) => {
+	await page.goto('/search');
+	await page.getByRole('searchbox', { name: 'Search in all volumes' }).fill('Johansson');
+	const beside = page.locator('[data-found-on]');
+	const stage = beside.getByTestId('image-stage');
+	await expect(stage).toHaveAttribute('data-picture', /x/);
+
+	const dock = beside.getByTestId('zoom-controls');
+	await expect(beside.getByRole('button', { name: 'Magnifier' })).toBeVisible();
+	await beside.getByRole('button', { name: 'Layers' }).click();
+	await page.getByRole('switch', { name: 'Words' }).click();
+	await expect(page.getByRole('switch', { name: 'Words' })).toBeChecked();
+	await page.keyboard.press('Escape');
+
+	const [all, tools] = [(await stage.boundingBox())!, (await dock.boundingBox())!];
+	expect(tools.y + tools.height).toBeLessThan(all.y + all.height);
+	await dock.getByRole('button', { name: 'Fit' }).click();
+	// The page comes to rest above the dock.
+	await expect
+		.poll(async () => {
+			const shown = Number((await stage.getAttribute('data-picture'))!.split('x')[1]);
+			return all.height - shown > all.y + all.height - tools.y;
+		})
+		.toBe(true);
+});
+
+test('the button for replacing stays under the pointer, and another way to search ends it', async ({
+	page,
+}) => {
+	await page.goto('/search');
+	await page.getByRole('searchbox', { name: 'Search in all volumes' }).fill('zink');
+	const replace = page.locator('[data-action=replace-open]');
+	await expect(replace).toBeEnabled();
+	const before = (await replace.boundingBox())!;
+	await replace.click();
+	await expect(page.getByRole('region', { name: 'Replace in Examples' })).toBeVisible();
+	expect(await replace.boundingBox()).toEqual(before);
+	await page.getByRole('radio', { name: 'Pictures' }).click();
+	await expect(page.getByRole('region', { name: 'Replace in Examples' })).toBeHidden();
+});
+
+test('what is found has one colour, chosen once, on the page, in the lists and where it is replaced', async ({
+	page,
+}) => {
+	await page.goto('/search');
+	await page.getByRole('searchbox', { name: 'Search in all volumes' }).fill('zink');
+	const mark = page.locator('[data-found-page] mark').first();
+	await expect(mark).toBeVisible();
+	const before = await mark.evaluate((one) => getComputedStyle(one).backgroundColor);
+
+	await page.getByRole('button', { name: 'Found: colour' }).click();
+	await page
+		.locator('label')
+		.filter({ has: page.getByRole('radio', { name: 'Green' }) })
+		.click();
+	await page.keyboard.press('Escape');
+	await expect
+		.poll(() => mark.evaluate((one) => getComputedStyle(one).backgroundColor))
+		.not.toBe(before);
+	const chosen = await page.evaluate(() =>
+		document.documentElement.style.getPropertyValue('--found'),
+	);
+
+	await page.getByRole('button', { name: 'Layers' }).click();
+	await expect(page.locator('[data-layer=found] [data-action=colour] > span')).toHaveAttribute(
+		'style',
+		/background/,
+	);
+	await page.keyboard.press('Escape');
+
+	await page.locator('[data-action=replace-open]').click();
+	const frame = page.locator('[data-replace-crop=here] > span').first();
+	await expect(frame).toBeVisible();
+	const [border, asked] = await frame.evaluate((one, colour) => {
+		const other = document.createElement('i');
+		other.style.color = colour;
+		document.body.append(other);
+		const said = [getComputedStyle(one).borderTopColor, getComputedStyle(other).color];
+		other.remove();
+		return said;
+	}, chosen);
+	expect(border).toBe(asked);
+
+	// It is kept between visits.
+	await page.reload();
+	await expect
+		.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--found')))
+		.toBe(chosen);
+});

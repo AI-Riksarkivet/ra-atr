@@ -172,6 +172,12 @@ class Find {
 	years = $state.raw<Range>(OPEN);
 	/** What of the pages alone is searched. */
 	only = $state.raw<Only>(EVERYTHING);
+	/** The pictures on the pages are searched, and not the text. */
+	isForPictures = $state(false);
+	/** They are to be like this one, and not what is written. */
+	picture = $state.raw<File | null>(null);
+	/** Of the pictures only these kinds; none is named: all of them. */
+	pictureKinds = $state.raw<readonly string[]>([]);
 	/** Of what is searched; null until it is counted. */
 	tally = $state.raw<Tally | null>(null);
 	/** Of the last search that came to its end; null where nothing is asked for. */
@@ -183,7 +189,11 @@ class Find {
 	#last = 0;
 
 	constructor() {
-		const { query, volumes, years, only } = Object(recallJson(KEY, thisVisit));
+		const { query, volumes, years, only, isForPictures, pictureKinds } = Object(
+			recallJson(KEY, thisVisit),
+		);
+		this.isForPictures = isForPictures === true;
+		this.pictureKinds = wordsFrom(pictureKinds);
 		if (typeof query === 'string') this.query = query;
 		this.#volumes = wordsFrom(volumes);
 		this.years = rangeFrom(years);
@@ -199,9 +209,9 @@ class Find {
 
 	/** What is searched for, and where, is there again when the page is loaded again. */
 	keep(): void {
-		const { query, years, only } = this;
+		const { query, years, only, isForPictures, pictureKinds } = this;
 		// Also those that are not here yet: the volumes come after the page.
-		const kept = { query, volumes: this.#volumes, years, only };
+		const kept = { query, volumes: this.#volumes, years, only, isForPictures, pictureKinds };
 		keep(KEY, JSON.stringify(kept), thisVisit);
 	}
 
@@ -225,12 +235,15 @@ class Find {
 	/** How many things the filter asks for. */
 	get asked(): number {
 		const { volumes, years, only } = this;
-		return volumes.length + (isOpen(years) ? 0 : 1) + askedFor(only) + only.tags.length;
+		const among = volumes.length + (isOpen(years) ? 0 : 1);
+		if (this.isForPictures) return among + this.pictureKinds.length;
+		return among + askedFor(only) + only.tags.length;
 	}
 
 	/** Search everything again. */
 	clearFilter(): void {
 		this.only = EVERYTHING;
+		this.pictureKinds = [];
 		this.volumes = [];
 		this.years = OPEN;
 	}

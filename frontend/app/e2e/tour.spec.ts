@@ -28,10 +28,37 @@ test('the tour goes from pointing at a word to a page of one’s own, and waits 
 	await page.keyboard.type('eder');
 	await next.click();
 
+	await expect(tour).toContainText('Press Layers');
+	await page.getByRole('button', { name: 'Layers' }).click();
+	await page.getByRole('switch', { name: 'Words' }).click();
+	await page.keyboard.press('Escape');
+	await next.click();
+
 	await expect(tour).toContainText('Press Export');
 	await page.getByRole('button', { name: 'Export' }).click();
 	await expect(page.getByRole('dialog', { name: 'Export' })).toBeVisible();
 	await page.keyboard.press('Escape');
+
+	await expect(tour).toContainText('That was the page');
+	await next.click();
+
+	await expect(tour).toContainText('searches all your volumes');
+	await page.getByRole('searchbox', { name: 'Search in all volumes' }).fill('eder');
+	await next.click();
+
+	await expect(tour).toContainText('Words finds what is written');
+	await next.click();
+
+	await expect(tour).toContainText('Press Replace');
+	await page.getByRole('button', { name: 'Replace', exact: true }).first().click();
+	await expect(tour).toContainText('9 of 10');
+	await next.click();
+
+	await expect(tour).toContainText('choose what reads your pages');
+	await page.locator('header button[data-engine]').click();
+	await expect(page.getByRole('dialog')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await next.click();
 
 	await expect(tour).toContainText('That was the tour');
 	await tour.getByRole('link', { name: 'To the start page' }).click();
