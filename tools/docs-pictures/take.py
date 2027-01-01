@@ -306,11 +306,14 @@ class Camera:
         dialog.locator("input").first.fill(self.options.server or "")
         self.page.keyboard.press("Enter")
         dialog.get_by_text("does not let this app in").wait_for()
+        top = dialog.get_by_role("heading", name="Read with")
+        top.scroll_into_view_if_needed()
         self.page.wait_for_timeout(600)
         on_the_way()
         dialog.locator("input[type=password]").fill(self.options.key)
         self.page.keyboard.press("Enter")
         dialog.locator("[data-connected]").wait_for()
+        top.scroll_into_view_if_needed()
         self.settle(600)
 
     def done(self) -> None:

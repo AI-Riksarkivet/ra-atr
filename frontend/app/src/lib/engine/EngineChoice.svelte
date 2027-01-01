@@ -24,6 +24,7 @@
 	import { aboutComputer, fitOf, verdictOn } from './fit.ts';
 	import ModelPage from './ModelPage.svelte';
 	import OwnServer from './OwnServer.svelte';
+	import PictureServer from './PictureServer.svelte';
 	import { reading } from './reading.svelte.ts';
 
 	let {
@@ -78,7 +79,11 @@
 	</div>
 
 	{#if where === 'server'}
-		<OwnServer />
+		<section class="flex flex-col gap-1.5" aria-labelledby="{name}-reading">
+			<h3 id="{name}-reading" class="text-sm font-medium">{t('server.reading')}</h3>
+			<OwnServer />
+		</section>
+		{#if manages}<PictureServer />{/if}
 	{:else if where === 'claude'}
 		<Claude />
 	{:else}

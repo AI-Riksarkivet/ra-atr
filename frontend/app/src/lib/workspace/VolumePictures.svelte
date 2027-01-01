@@ -7,6 +7,7 @@
 	import { Spinner } from '@ui-kit/core/spinner';
 	import { PICTURE_MEANING_FILES, PICTURE_MEANING_SIZE } from '@ra-atr/reading';
 	import { megabytes } from '#lib/amounts.ts';
+	import { pictureServer } from '#lib/engine/picture-server.svelte.ts';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { howMuchIsKept } from '#lib/model-cache.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
@@ -66,7 +67,10 @@
 	const aboutLike = $derived(
 		[
 			t('pictures.like.about'),
-			!isKept && t('pictures.suggest.size', { size: megabytes(PICTURE_MEANING_SIZE, getLocale()) }),
+			t(pictureServer.server ? 'pictures.like.there' : 'pictures.like.here'),
+			!pictureServer.server &&
+				!isKept &&
+				t('pictures.suggest.size', { size: megabytes(PICTURE_MEANING_SIZE, getLocale()) }),
 		]
 			.filter(Boolean)
 			.join(' '),
@@ -104,7 +108,11 @@
 			<span class="min-w-0 flex-1" role="status">
 				{#if likeness.looking}{how}
 				{:else if likeness.failed}
-					<span class="text-destructive-ink">{t('pictures.suggest.failed')}</span>
+					<span class="text-destructive-ink"
+						>{pictureServer.trouble
+							? t('pictures.like.serverFailed')
+							: t('pictures.suggest.failed')}</span
+					>
 				{:else if likeness.isUnseen}
 					<span class="text-destructive-ink">{t('pictures.like.unseen')}</span>
 				{:else}{t('pictures.like.sorted', { n: numberOf(like.page) })}{/if}

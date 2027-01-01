@@ -3,11 +3,13 @@
  * volume's text in this browser. It looks only when a person asks.
  */
 import { likeness } from '@ra-atr/reading';
+import { pictureServer } from '#lib/engine/picture-server.svelte.ts';
 import { library } from '#lib/library/library.svelte.ts';
 import { note, overhear } from '#lib/log/note.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import type { Row } from '../../worker-picture-meaning.ts';
-import { PictureLook, type Cut, type Looking } from './picture-look.svelte.ts';
+import { inWorker, PictureLook, type Cut, type Looking } from './picture-look.svelte.ts';
+import { servedLooker } from './served-looker.ts';
 import { keyOf, type VolumePicture } from './volume-pictures.ts';
 
 const startWorker = (): Worker =>
@@ -17,8 +19,11 @@ const startWorker = (): Worker =>
 	);
 
 export class PictureLikeness {
-	readonly #look: PictureLook<Row>;
+	readonly #look = new PictureLook<Row>();
+	readonly #start: () => Worker;
 	readonly #rows = new Map<string, Row>();
+	/** Who made those rows. One in the browser sees less of a picture, and the rows are not quite the same. */
+	#by: 'pictures' | 'served pictures' = 'pictures';
 	#asked = $state.raw<VolumePicture | null>(null);
 	/** How like the one that was asked for each is; null before that is known. */
 	#like = $state.raw<ReadonlyMap<string, number> | null>(null);
@@ -28,7 +33,7 @@ export class PictureLikeness {
 	#isUnseen = $state(false);
 
 	constructor(start = startWorker) {
-		this.#look = new PictureLook(start);
+		this.#start = start;
 	}
 
 	get looking(): Looking | null {
@@ -111,15 +116,20 @@ export class PictureLikeness {
 	}
 
 	async #see(asked: VolumePicture, pictures: readonly VolumePicture[], cut: Cut): Promise<void> {
+		const { server } = pictureServer;
+		const by = server ? 'served pictures' : 'pictures';
+		if (by !== this.#by) this.#rows.clear();
+		this.#by = by;
 		const isMissing = (picture: VolumePicture): boolean => !this.#rows.has(keyOf(picture));
 		const pages = new Set(pictures.filter(isMissing).map(({ page }) => page));
-		const kept = await Promise.all([...pages].map((page) => library.meaningOf(page, 'pictures')));
+		const kept = await Promise.all([...pages].map((page) => library.meaningOf(page, by)));
 		for (const { text, row } of kept.flat()) this.#rows.set(text, row);
 		// A stop leaves something to see: the one that was asked for is looked at first.
 		const missing = [asked, ...pictures.filter(({ id }) => id !== asked.id)].filter(isMissing);
 		if (missing.length === 0 || !this.#asked) return;
 		const began = performance.now();
-		const places = await this.#look.at(missing, cut, (picture, row) => {
+		const looker = server ? servedLooker(server) : inWorker<Row>(this.#start);
+		const places = await this.#look.at(looker, missing, cut, (picture, row) => {
 			this.#rows.set(keyOf(picture), row);
 			this.#keep(picture.page, pictures);
 		});
@@ -136,7 +146,7 @@ export class PictureLikeness {
 			const row = this.#rows.get(text);
 			return row ? [{ text, row }] : [];
 		});
-		library.keepMeaning(page, rows, 'pictures');
+		library.keepMeaning(page, rows, this.#by);
 	}
 }
 

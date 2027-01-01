@@ -224,6 +224,34 @@ docker run --gpus all --shm-size 4g -p 8000:8000 \
 The plug-in for [the places of words](#show-where-each-word-is) works with it as well. It is in the folder
 `serving/plugins` of the model for handwriting.
 
+## Similar pictures
+
+**Similar**, below [a picture of a volume](../guide/volumes.md#find-the-ones-that-look-alike), takes some seconds a picture on a
+computer without a graphics card. A server does it in a tenth of a second, and the browser downloads nothing. It is a server of its
+own, beside the one that reads, and needs vLLM 0.35 or later:
+
+``` bash
+hf download google/embeddinggemma-2 --local-dir pictures
+
+docker run --gpus all --shm-size 2g -p 8001:8000 \
+  -v "$PWD/pictures:/pictures:ro" -v ra-atr-vllm-pictures:/cache -e HOME=/cache \
+  -e HF_HUB_OFFLINE=1 -e VLLM_NO_USAGE_STATS=1 \
+  vllm/vllm-openai:v0.36.0 /pictures --served-model-name embeddinggemma-2 \
+  --runner pooling --max-model-len 2048 --gpu-memory-utilization 0.06 \
+  --limit-mm-per-prompt '{"image":1,"audio":0,"video":0}' \
+  --api-key choose-a-key --allowed-origins '["https://ra-atr.example.com"]'
+```
+
+It takes 3 GB of the card. `--gpu-memory-utilization` is a share of the card that it may use, here of 96 GB: for a card of 24 GB
+write 0.25.
+
+Press the button at the top right in ra-atr, choose **On a server**, and type the address under **Find similar pictures**, such as
+`http://localhost:8001`. From then on the pictures of a volume are sent there when you press **Similar**. ra-atr remembers the
+address, and the key until you close the window. **Disconnect** has your own computer do it again.
+
+On 1,885 pictures the server found the like ones as well as the model's authors' own program does, and slightly better than the smaller
+version in the browser. If the server does not answer, ra-atr says so. It does not download the model in its place.
+
 ## The authors' own server
 
 The authors of Swemotron-HTR have made it faster than plain vLLM is, on cards of NVIDIA's Blackwell generation. The folder

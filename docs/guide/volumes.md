@@ -127,6 +127,8 @@ A model has to look at every picture of the volume first. It is downloaded once,
 - **With a graphics card** it takes a fraction of a second for each picture.
 - **Without one** it takes some seconds for each. You see how long is left, and **Stop** gives you an answer from the pictures
   that it has come to.
+- **With [a server](../getting-started/server.md#similar-pictures)** of your own, nothing is downloaded, and any computer is fast
+  enough. The pictures are sent to that server.
 
 It remembers what it has seen, so the next time is quick. Every picture of the volume is shown, also those that are not alike at
 all: the further down, the less like.

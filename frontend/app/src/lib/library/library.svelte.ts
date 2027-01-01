@@ -178,9 +178,9 @@ export interface LargerPicture {
 	free: () => void;
 }
 
-/** The text and the pictures of a page have a place each on the shelf. */
-const meaningId = (page: string, of: 'text' | 'pictures'): string =>
-	of === 'text' ? page : `${page} ${of}`;
+/** What rows are kept of, each in a place of its own: those of pictures by who made them, this browser or a server. */
+type MeaningOf = 'text' | 'pictures' | 'served pictures';
+const meaningId = (page: string, of: MeaningOf): string => (of === 'text' ? page : `${page} ${of}`);
 
 class Library {
 	volumes = $state<Volume[]>([]);
@@ -772,7 +772,7 @@ class Library {
 	 */
 	async meaningOf(
 		{ volumeId, pageNumber, id }: ImageDocument,
-		of: 'text' | 'pictures' = 'text',
+		of: MeaningOf = 'text',
 	): Promise<KeptMeaning['passages']> {
 		const kept = await this.#shelf
 			?.meaning({ volumeId, pageNumber, id: meaningId(id, of) })
@@ -784,7 +784,7 @@ class Library {
 	keepMeaning(
 		page: ImageDocument,
 		passages: KeptMeaning['passages'],
-		of: 'text' | 'pictures' = 'text',
+		of: MeaningOf = 'text',
 	): void {
 		const { id, volumeId, pageNumber } = page;
 		if (this.page(id) !== page) return;

@@ -140,9 +140,10 @@ export async function connect(page: Page, server: ModelServer): Promise<void> {
 	await page.getByRole('button', { name: /^Reads on/ }).click();
 	const dialog = page.getByRole('dialog', { name: 'Read with' });
 	await dialog.getByRole('tab', { name: 'On a server' }).click();
-	await dialog.getByRole('textbox', { name: 'Address' }).fill(server.address);
-	await dialog.getByRole('button', { name: 'Connect', exact: true }).click();
-	await expect(dialog.getByRole('button', { name: 'Disconnect' })).toBeVisible();
+	const own = dialog.getByRole('region', { name: 'Read pages' });
+	await own.getByRole('textbox', { name: 'Address' }).fill(server.address);
+	await own.getByRole('button', { name: 'Connect', exact: true }).click();
+	await expect(own.getByRole('button', { name: 'Disconnect' })).toBeVisible();
 	await dialog.getByRole('button', { name: 'Done' }).click();
 	await expect(dialog).toBeHidden();
 }

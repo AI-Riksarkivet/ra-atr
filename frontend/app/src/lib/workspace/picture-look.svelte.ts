@@ -1,4 +1,4 @@
-/** A model in a worker looks at pictures, one after the other. It leaves the memory when it has looked. */
+/** A model looks at pictures, one after the other. Where it runs in a worker, it leaves the memory when it has looked. */
 import { leftInWords, timeLeft } from '#lib/engine/time-left.ts';
 import type { VolumePicture } from './volume-pictures.ts';
 
@@ -13,6 +13,23 @@ export type PictureAnswer<Said> =
 	| { failed: true }
 	| { id: number; said: Said };
 
+/** Whatever looks at pictures: it is given a way to answer, and then one picture at a time. */
+export type Looker<Said> = (answer: (with_: PictureAnswer<Said>) => void) => {
+	ask(picture: PictureAsk): void;
+	end(): void;
+	/** There is nothing to download first. */
+	isReady?: boolean;
+};
+
+export const inWorker =
+	<Said>(start: () => Worker): Looker<Said> =>
+	(answer) => {
+		const worker = start();
+		worker.onerror = () => answer({ failed: true });
+		worker.onmessage = ({ data }: MessageEvent<PictureAnswer<Said>>) => answer(data);
+		return { ask: (picture) => worker.postMessage(picture), end: () => worker.terminate() };
+	};
+
 /** How it stands: so much of the model is here, or so many of the pictures have been looked at. */
 export type Looking =
 	| { percent: number }
@@ -23,14 +40,9 @@ export type Looking =
 export type Cut = (picture: VolumePicture) => Promise<Blob | null>;
 
 export class PictureLook<Said> {
-	readonly #start: () => Worker;
 	#looking = $state.raw<Looking | null>(null);
 	#failed = $state(false);
 	#stop: (() => void) | null = null;
-
-	constructor(start: () => Worker) {
-		this.#start = start;
-	}
 
 	get looking(): Looking | null {
 		return this.#looking;
@@ -51,23 +63,22 @@ export class PictureLook<Said> {
 
 	/** `said`: of each what the model says, as soon as it has. Answers how many it has come to. */
 	async at(
+		start: Looker<Said>,
 		asked: readonly VolumePicture[],
 		cut: Cut,
 		said: (picture: VolumePicture, what: Said) => void,
 	): Promise<number> {
 		this.#failed = false;
-		this.#looking = { percent: 0 };
-		const worker = this.#start();
 		let answered: ((what: Said) => void) | undefined;
-		const ended = new Promise<'stopped' | 'failed'>((resolve) => {
-			this.#stop = () => resolve('stopped');
-			worker.onerror = () => resolve('failed');
-			worker.onmessage = ({ data }: MessageEvent<PictureAnswer<Said>>) => {
-				if ('failed' in data) resolve('failed');
-				else if ('said' in data) answered?.(data.said);
-				else if (this.#looking && 'percent' in this.#looking) this.#looking = data;
-			};
+		let end!: (how: 'stopped' | 'failed') => void;
+		const ended = new Promise<'stopped' | 'failed'>((resolve) => (end = resolve));
+		this.#stop = () => end('stopped');
+		const looker = start((data) => {
+			if ('failed' in data) end('failed');
+			else if ('said' in data) answered?.(data.said);
+			else if (this.#looking && 'percent' in this.#looking) this.#looking = data;
 		});
+		this.#looking = looker.isReady ? { done: 0, of: asked.length, left: null } : { percent: 0 };
 		let done = 0;
 		const took: number[] = [];
 		const all = async (): Promise<'done'> => {
@@ -79,7 +90,7 @@ export class PictureLook<Said> {
 					// oxlint-disable-next-line no-await-in-loop
 					const what = await new Promise<Said>((resolve) => {
 						answered = resolve;
-						worker.postMessage({ id, picture: own } satisfies PictureAsk);
+						looker.ask({ id, picture: own });
 					});
 					said(picture, what);
 				}
@@ -96,7 +107,7 @@ export class PictureLook<Said> {
 		};
 		const how = await Promise.race([all(), ended]);
 		this.#stop = null;
-		worker.terminate();
+		looker.end();
 		this.#looking = null;
 		this.#failed = how === 'failed';
 		return done;

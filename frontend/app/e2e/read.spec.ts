@@ -68,8 +68,9 @@ test('a button that waits says so, stays as wide as it is, and is pressed only o
 	await page.getByRole('button', { name: /^Reads on/ }).click();
 	const dialog = page.getByRole('dialog', { name: 'Read with' });
 	await dialog.getByRole('tab', { name: 'On a server' }).click();
-	await dialog.getByRole('textbox', { name: 'Address' }).fill(server.address);
-	const button = dialog.locator('button[type=submit]');
+	const own = dialog.getByRole('region', { name: 'Read pages' });
+	await own.getByRole('textbox', { name: 'Address' }).fill(server.address);
+	const button = own.locator('button[type=submit]');
 	await expect(button).toHaveAccessibleName('Connect');
 	const { width } = (await button.boundingBox())!;
 
@@ -85,7 +86,7 @@ test('a button that waits says so, stays as wide as it is, and is pressed only o
 	expect(asked).toBe(once);
 
 	answer();
-	await expect(dialog.getByRole('button', { name: 'Disconnect' })).toBeVisible();
+	await expect(own.getByRole('button', { name: 'Disconnect' })).toBeVisible();
 });
 
 test('a prompt of one’s own is what the model is asked from then on', async ({ page, server }) => {

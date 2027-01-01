@@ -132,3 +132,33 @@ test('the pictures most like one of them come first, and the model looks at each
 	await expect(pictures(page).first()).toHaveAccessibleName('Picture, Page 2');
 	expect(fetched).toBe(before);
 });
+
+test("a person's own server tells which pictures are alike, and no model is downloaded", async ({
+	page,
+}, testInfo) => {
+	const sent: string[] = [];
+	await page.context().route('**/similar/v1/**', (route) => {
+		const request = route.request();
+		if (request.url().endsWith('/models'))
+			return route.fulfill({ json: { data: [{ id: 'embeddinggemma-2' }] } });
+		const [{ content }] = request.postDataJSON().messages;
+		sent.push(content[0].image_url.url.slice(0, 11));
+		// Those that are looked at first are the one that was asked for, and then those of the first page.
+		const embedding = Array.from({ length: 768 }, (_, i) => (i === sent.length % 2 ? 1 : 0));
+		return route.fulfill({ json: { data: [{ embedding }] } });
+	});
+	await openPictures(page, (name) => testInfo.outputPath(name));
+	await page.getByRole('button', { name: /^Reads on/ }).click();
+	const dialog = page.getByRole('dialog', { name: 'Read with' });
+	await dialog.getByRole('tab', { name: 'On a server' }).click();
+	const own = dialog.getByRole('region', { name: 'Find similar pictures' });
+	await own.getByRole('textbox', { name: 'Address' }).fill('/similar');
+	await own.getByRole('button', { name: 'Connect', exact: true }).click();
+	await expect(own.getByText('EmbeddingGemma 2', { exact: true })).toBeVisible();
+	await dialog.getByRole('button', { name: 'Done' }).click();
+
+	await pictures(page).last().getByRole('button', { name: 'Similar' }).click();
+	await expect(page.getByText('Those most like the picture on page 2 come first')).toBeVisible();
+	await expect(pictures(page).first()).toHaveAccessibleName('Picture, Page 2');
+	expect(sent).toEqual(Array(3).fill('data:image/'));
+});

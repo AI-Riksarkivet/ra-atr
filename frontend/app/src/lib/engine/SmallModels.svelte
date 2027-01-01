@@ -17,6 +17,7 @@
 	import { meaning } from '#lib/search/meaning.svelte.ts';
 	import { FINDER_FILES, FINDERS_SIZE, type Licence } from '#lib/model-config.ts';
 	import ModelPage from './ModelPage.svelte';
+	import { pictureServer } from './picture-server.svelte.ts';
 
 	const id = $props.id();
 	const MODELS = $derived([
@@ -66,8 +67,15 @@
 			>
 				<span class="text-sm font-medium">{t(`small.${what}`)}</span>
 				<span class="flex items-center gap-1 text-xs leading-5 tabular-nums">
-					{#if kept.includes(what)}<Check class="size-3.5" aria-hidden="true" />{t('engine.kept')}
-					{:else}<span class="sr-only">{t('engine.size')}: </span>{megabytes(size, getLocale())}{/if}
+					{#if what === 'likeness' && pictureServer.server}
+						<span>{t('engine.where.server')}</span>
+					{:else if kept.includes(what)}
+						<Check class="size-3.5" aria-hidden="true" />
+						<span>{t('engine.kept')}</span>
+					{:else}
+						<span class="sr-only">{t('engine.size')}: </span>
+						<span>{megabytes(size, getLocale())}</span>
+					{/if}
 				</span>
 				<p class="text-muted-foreground col-span-2 text-xs text-pretty">
 					{t(`small.${what}.when`)}

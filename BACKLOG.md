@@ -28,7 +28,8 @@ As of 1 January 2027.
   table has the magnifying glass as well.
 - All pictures of a volume stand side by side, cut out, each with its caption and the way to its page (RA-454). What each shows
   is for a person to say, and a small model suggests it where it is asked to (RA-453). PAGE XML and ALTO keep it.
-- **Similar**, below a picture, puts the volume's pictures in the order of how like it they are (RA-464).
+- **Similar**, below a picture, puts the volume's pictures in the order of how like it they are (RA-464). A
+  server of one's own can do it, for computers without a graphics card (RA-465).
 - The page stands beside a large table, near enough to be read, and above it only where the table needs the width (RA-463).
   It lay in a low strip above, where a page that stands upright was too small to read.
 - Menus and notices are frosted glass, and a menu flows out of its button and back into it. Every place and window was looked

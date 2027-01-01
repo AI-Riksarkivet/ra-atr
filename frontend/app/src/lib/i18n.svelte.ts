@@ -1374,6 +1374,15 @@ const translations = {
 		en: 'If your browser asks whether the app may reach your computer or network, say yes.',
 		sv: 'Svara ja om webbläsaren frågar om appen får nå din dator eller ditt nätverk.',
 	},
+	'server.reading': { en: 'Read pages', sv: 'Läsa sidor' },
+	'pictureServer.about': {
+		en: 'A server of its own, with EmbeddingGemma 2. When you press Similar, the pictures of the volume are sent there, and nothing is downloaded.',
+		sv: 'En egen server, med EmbeddingGemma 2. När du trycker på Liknande skickas volymens bilder dit, och inget laddas ner.',
+	},
+	'pictureServer.other': {
+		en: 'A server answers there, but it does not have EmbeddingGemma 2',
+		sv: 'Där svarar en server, men den har inte EmbeddingGemma 2',
+	},
 	'server.technical': {
 		en: 'For whoever sets up the server',
 		sv: 'För den som sätter upp servern',
@@ -2864,8 +2873,20 @@ const translations = {
 	},
 	'pictures.like': { en: 'Similar', sv: 'Liknande' },
 	'pictures.like.about': {
-		en: 'Puts the pictures most like this one first. A model looks at all pictures of the volume, on this computer, once.',
-		sv: 'Lägger de bilder som är mest lika den här först. En modell tittar på volymens alla bilder, på den här datorn, en gång.',
+		en: 'Puts the pictures most like this one first. A model looks at all pictures of the volume, once.',
+		sv: 'Lägger de bilder som är mest lika den här först. En modell tittar på volymens alla bilder, en gång.',
+	},
+	'pictures.like.here': {
+		en: 'It runs on this computer.',
+		sv: 'Den körs på den här datorn.',
+	},
+	'pictures.like.there': {
+		en: 'The pictures are sent to your server.',
+		sv: 'Bilderna skickas till din server.',
+	},
+	'pictures.like.serverFailed': {
+		en: 'Your server for similar pictures did not answer as it should. See “On a server” where you choose the model.',
+		sv: 'Din server för liknande bilder svarade inte som den skulle. Se ”På en server” där du väljer modell.',
 	},
 	'pictures.like.sorted': {
 		en: 'Those most like the picture on page {n} come first',

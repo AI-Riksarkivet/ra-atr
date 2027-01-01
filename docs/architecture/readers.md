@@ -326,6 +326,11 @@ These figures are of the model in full precision. In 4 bits it did as well on 30
 card and a fifth of a second a picture there. On the processor it takes some four seconds with four threads. A card that is a part
 of the processor is not used, and one that fails hands over to the processor.
 
+A person's own server can do it instead (`engine/picture-server.svelte.ts`, `workspace/served-looker.ts`, and `served-meaning.ts` in
+`@ra-atr/reading`). It is asked at `/v1/embeddings`, with one picture in a message, as vLLM takes it. vLLM 0.36 gave the same rows as
+the model's own program (likeness 0.997 at least, 1,885 pictures), in 0.1 seconds a picture and 2.9 GB. It sees a picture in 280
+pieces, so its rows are kept apart from those of the browser.
+
 ## How sure a reading is
 
 A word's certainty is the probability of all its tokens together, and a line's the mean of its words' (`confidence.ts` in

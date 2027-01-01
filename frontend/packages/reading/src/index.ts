@@ -51,6 +51,7 @@ export {
 	PICTURE_MEANING_SIZE,
 	pictureInput,
 } from './picture-meaning.ts';
+export { meaningModelAt, rowFrom, type MeaningServer } from './served-meaning.ts';
 export { FINDER_NETWORKS, finderWeights, pagesOn, type FinderNetwork } from './finder.ts';
 export {
 	LEARNED_KINDS,

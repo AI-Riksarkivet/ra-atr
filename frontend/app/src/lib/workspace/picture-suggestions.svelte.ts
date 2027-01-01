@@ -6,7 +6,7 @@ import { SvelteMap } from 'svelte/reactivity';
 import { edits, type Kinded } from '#lib/library/edits.svelte.ts';
 import { note, overhear } from '#lib/log/note.ts';
 import type { ImageDocument } from '#lib/types.ts';
-import { PictureLook, type Cut, type Looking } from './picture-look.svelte.ts';
+import { inWorker, PictureLook, type Cut, type Looking } from './picture-look.svelte.ts';
 import { keyOf, type VolumePicture } from './volume-pictures.ts';
 
 /** A person has not said what it shows, and nor has the model that read the page. */
@@ -21,10 +21,11 @@ const startWorker = (): Worker =>
 export class PictureSuggestions {
 	/** The kind of block; null where the model was not sure, or a person has said no. */
 	readonly #said = new SvelteMap<string, string | null>();
-	readonly #look: PictureLook<string | null>;
+	readonly #look = new PictureLook<string | null>();
+	readonly #start: () => Worker;
 
 	constructor(start = startWorker) {
-		this.#look = new PictureLook(start);
+		this.#start = start;
 	}
 
 	get looking(): Looking | null {
@@ -68,8 +69,11 @@ export class PictureSuggestions {
 		const asked = this.left(pictures);
 		if (this.looking || asked.length === 0) return;
 		const began = performance.now();
-		const places = await this.#look.at(asked, cut, (picture, kind) =>
-			this.#said.set(keyOf(picture), kind),
+		const places = await this.#look.at(
+			inWorker<string | null>(this.#start),
+			asked,
+			cut,
+			(picture, kind) => this.#said.set(keyOf(picture), kind),
 		);
 		note('info', 'picture.kinds', 'A model looked at what pictures show', {
 			facts: { places },
