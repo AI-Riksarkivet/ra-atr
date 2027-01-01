@@ -22,9 +22,11 @@ As of 1 January 2027.
 
 **Finished lately** (26 December to 1 January):
 
+- Menus and notices are frosted glass, and a menu flows out of its button and back into it. Every place and window was looked
+  through: the catalogue no longer says that it is empty when it did not answer, and can be asked again, the themes stand in a menu
+  beside the settings, and headings stand on a surface of their own.
 - Nothing that stays lies over the pages any more. The page's buttons have a row under the scan, the bar of the selected pages
-  one under the gallery, and what belongs to drawing a frame or ordering the regions stands in the tool bar. Menus are
-  nearly solid, and no longer take the colour of the scan.
+  one under the gallery, and what belongs to drawing a frame or ordering the regions stands in the tool bar.
 - A page of the documentation says what each model in the app was made from and what has been checked, and a test fails when
   a model is changed without it (RA-458, in part). Saga's file can be made again byte for byte, and the weights of the
   readers that were converted are their originals'.

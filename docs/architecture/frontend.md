@@ -328,7 +328,7 @@ has been decided besides:
   button whose work takes a while says so itself (`ui/WaitButton.svelte`): a ring turns in it, it keeps its width and the
   keyboard, and a second press does nothing. Round the square of every Stop button a ring turns for as long as there is
   something to stop (`ui/StopIcon.svelte`). A panel slides open in 0.16 seconds (`ui/opens.ts`). A menu
-  grows out of the button it belongs to, and folds back sooner. A tick is drawn, a switch gives while it is pressed, and the
+  flows out of the button it belongs to, and back into it sooner (see below). A tick is drawn, a switch gives while it is pressed, and the
   blocks of a progress bar fill one after the other: those three are in the shared design system, for the other apps as well. Pages that are
   sorted, filtered or found again glide to their new places (`ui/glide.ts`): only those in view, and only by their
   `transform`. Where they were is measured as the new order is worked out, for an `$effect.pre` runs too late: with
@@ -344,10 +344,18 @@ has been decided besides:
   tools gets it by `data-glide`. A button gives way by five pixels while it is pressed, and springs back. What marks the choice
   in a row of options stretches on its way. One listener serves the whole app, nothing runs while nobody does anything, and
   only `translate`, `scale` and opacity are moved, besides the size of the light.
+- **A menu flows out of its button** (`ui/flow.ts`). It begins with the button's place and shape, swells to its own, a little
+  past it, and comes to rest; what stands in it comes last, and goes first. It takes 0.42 seconds, most of the way is gone after
+  0.16, and going back takes 0.17. Nothing in it can be pressed for the first 0.16 seconds: it begins under the pointer, and
+  letting go of the button would choose what has grown there. What opens without a button, as by a right click, grows
+  where it stands. Without a graphics card the letters fade in and are not blurred: menus opened and closed at 57 to 60 frames
+  a second then, also with the processor slowed down to a quarter.
 - **Two kinds of surface lie on the writing** (`ui/glass.css`). `sheet`, for the bars and the panels, lets nothing through: letters
-  that drift behind a text disturb whoever reads it. `glass`, for what
-  opens over a page for a moment, as a menu or a notice, lets hardly anything through: text on it can be read over a black
-  scan too. Blurring is dear without a graphics card: with the bars and
+  that drift behind a text disturb whoever reads it. What
+  opens for a moment, as a menu or a notice, is frosted: the colours behind it come through, and no letter does. Its tint
+  is 80 % in the light look and 77 % in the dark one, and its grey text is darker than elsewhere, so that it can be read over a black
+  scan too. Its edge shines where the pointer is near. `glass` lets hardly anything through, and is for what lies over a page
+  until it is answered. Blurring is dear without a graphics card: with the bars and
   panels of glass too, a page that was pointed at came to 17 frames a second. The Contrast theme, and whoever has
   asked for less transparency, get surfaces that nothing shines through. Light that bends at the edge of the glass was tried
   and left out: where the buttons can be read, it cannot be seen.

@@ -2001,8 +2001,12 @@ const translations = {
 	// What words name
 	tags: { en: 'Tags', sv: 'Taggar' },
 	'tags.how': {
-		en: 'or press on a word, or draw over several',
-		sv: 'eller tryck på ett ord, eller dra över flera',
+		en: 'or press on a word',
+		sv: 'eller tryck på ett ord',
+	},
+	'tags.how.several': {
+		en: 'Press on a word in the text, or draw over several, and say what it is',
+		sv: 'Tryck på ett ord i texten, eller dra över flera, och säg vad det är',
 	},
 	'keys.tag': {
 		en: 'While the tags are open: the chosen words name a person, a place, a date, and so on',

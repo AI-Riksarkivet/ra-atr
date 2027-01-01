@@ -31,6 +31,8 @@
 	/** The reference code of the volume that is being opened. */
 	let opening = $state<string | null>(null);
 	let error = $state<string | null>(null);
+	/** The search got no answer: nobody knows what there is. */
+	let isUnanswered = $state(false);
 
 	const wanted = $derived(query.trim());
 	const fonds = $derived(fondsOf(results));
@@ -50,6 +52,7 @@
 		// Another search was begun meanwhile.
 		if (mine !== round) return;
 		searching = false;
+		isUnanswered = !answer;
 		error = answer ? null : t('catalogue.failed');
 		if (!answer) return;
 		results = more ? [...results, ...answer.results] : answer.results;
@@ -90,12 +93,12 @@
 
 <div class="relative flex w-full min-w-0 flex-1 flex-col overflow-y-auto">
 	<div class="mx-auto flex w-full max-w-[100rem] flex-col gap-6 px-6 py-5 max-md:px-3">
-		<header class="flex flex-wrap items-center gap-3">
+		<header class="sheet flex min-h-12 flex-wrap items-center gap-3 px-3 py-2">
 			<h1 class="text-xl">{t('nav.catalogue')}</h1>
 			<p class="text-muted-foreground text-sm tabular-nums" role="status">
 				{#if searching}
 					<Spinner size="sm" label={t('catalogue.searching')} />
-				{:else}
+				{:else if !isUnanswered}
 					{amountOf('volumes', total)}
 				{/if}
 			</p>
@@ -123,15 +126,26 @@
 		</div>
 		{#if error}
 			<Alert.Root variant="destructive" size="sm" live="polite">
-				<Alert.Description class="break-words">{error}</Alert.Description>
+				<Alert.Description class="flex flex-wrap items-center gap-3 break-words">
+					{error}
+					{#if isUnanswered}
+						<Button
+							variant="outline"
+							size="sm"
+							disabled={searching}
+							onclick={() => void search()}
+							data-action="search-again">{t('tryAgain')}</Button
+						>
+					{/if}
+				</Alert.Description>
 			</Alert.Root>
 		{/if}
-		{#if fonds.length === 0 && !searching}
+		{#if fonds.length === 0 && !searching && !isUnanswered}
 			<Empty.Root variant="card">
 				<Empty.Header><Empty.Title>{t('catalogue.none')}</Empty.Title></Empty.Header>
 			</Empty.Root>
 		{/if}
-		<ul class="divide-border divide-y overflow-hidden rounded-lg border empty:hidden">
+		<ul class="divide-border bg-card divide-y overflow-hidden rounded-lg border empty:hidden">
 			{#each fonds as { key, title, archive, creator, description, volumes, series } (key)}
 				<li>
 					<Collapsible.Root open={fonds.length < 6 || wanted !== ''}>

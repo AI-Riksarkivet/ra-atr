@@ -195,7 +195,12 @@
 				data-action="suggest-tags"
 				><TextSearch data-icon="inline-start" />{t('tags.suggest')}</WaitButton
 			>
-			<p class="text-muted-foreground min-w-0 truncate" title={t('tags.how')}>{t('tags.how')}</p>
+			<p
+				class="text-muted-foreground min-w-20 flex-1 basis-0 leading-4"
+				{...tip(t('tags.how.several'))}
+			>
+				{t('tags.how')}
+			</p>
 		</div>
 	</div>
 	{#if isLooking || left > 0 || answer}

@@ -21,7 +21,7 @@
 		<!-- What this browser keeps is read in a moment; until then nobody knows whether there is a volume. -->
 		{#if library.restored && volumes.length > 0}
 			<div class="mx-auto flex w-full max-w-[100rem] flex-col gap-4 p-6">
-				<div class="flex min-h-8 items-center justify-between gap-3">
+				<div class="sheet flex min-h-12 items-center justify-between gap-3 px-3 py-2">
 					<h1 class="text-xl font-medium">
 						{t('volumes.yours')}
 						<span class="text-muted-foreground ml-1 text-sm font-normal tabular-nums"

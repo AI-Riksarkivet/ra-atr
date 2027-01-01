@@ -5,6 +5,7 @@ const box = (x: number, y: number, width: number, height: number, more = {}) =>
 	({
 		getBoundingClientRect: () => ({ x, y, width, height }),
 		offsetWidth: width,
+		offsetHeight: height,
 		clientLeft: 0,
 		clientTop: 0,
 		scrollLeft: 0,
@@ -18,6 +19,6 @@ it('says where a thing stands in a list that is scrolled and has a border', () =
 });
 
 it('reckons with a menu that is still growing', () => {
-	const menu = box(0, 0, 100, 100, { offsetWidth: 200 });
-	expect(placeIn(box(10, 20, 80, 15), menu)).toEqual({ x: 20, y: 40, width: 160, height: 30 });
+	const menu = box(0, 0, 100, 100, { offsetWidth: 200, offsetHeight: 400 });
+	expect(placeIn(box(10, 20, 80, 15), menu)).toEqual({ x: 20, y: 80, width: 160, height: 60 });
 });

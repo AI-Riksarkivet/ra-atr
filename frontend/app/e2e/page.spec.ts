@@ -362,12 +362,11 @@ test('a line is written at the end of a region, from its menu', async ({ page })
 	await openExample(page, 1);
 	const list = page.getByRole('tree', { name: 'What was read' });
 	await list.getByRole('button', { name: /^More for/ }).click();
-	// While the menu fades out it is still under the pointer, which moves on, and a double click presses it again. It
-	// fades for longer here, so that both are sure to meet it.
-	await page.addStyleTag({ content: '[role=menu] { animation-duration: 1s !important }' });
+	// The second press of a double click comes when the menu is on its way, or gone, and the pointer moves on. Here it is
+	// slow, so that what lay behind the menu would get it.
 	const entry = page.getByRole('menuitem', { name: 'Write a line' });
 	const { x, y } = (await entry.boundingBox())!;
-	await entry.dblclick({ position: { x: 20, y: 10 } });
+	await entry.dblclick({ position: { x: 20, y: 10 }, delay: 150 });
 	await page.mouse.move(x + 24, y + 12);
 	await expect(page.getByRole('menu')).toHaveCount(0);
 	await expect(page.getByRole('textbox', { name: 'Correct the line' })).toBeFocused();
@@ -383,7 +382,6 @@ test('a region is given a name, from its menu', async ({ page }) => {
 		.first()
 		.getByRole('button', { name: /^More for/ })
 		.click();
-	await page.addStyleTag({ content: '[role=menu] { animation-duration: 1s !important }' });
 	// While the menu fades out the pointer goes over the entry that leads to another one, and rests there.
 	const { x, y } = (await page.getByRole('menuitem', { name: 'Kind of region' }).boundingBox())!;
 	await page.getByRole('menuitem', { name: 'Rename' }).click();

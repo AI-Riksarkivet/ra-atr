@@ -69,3 +69,49 @@ test('the light is there at once for whoever has asked for less motion', async (
 	await expect(light).toHaveCSS('opacity', '1');
 	expect(await light.evaluate((element) => element.getAnimations().length)).toBe(0);
 });
+
+test('a menu flows out of its button, and nothing in it is chosen by that press', async ({
+	page,
+}) => {
+	await page.goto(PAGE);
+	const button = page.getByRole('button', { name: 'Settings' });
+	await button.hover();
+	await page.mouse.down();
+	const menu = page.getByRole('menu');
+	await expect(menu).toHaveAttribute('data-flows', /opens|open/);
+	await page.mouse.up();
+	// It comes to rest in its own place and size, and every entry is there.
+	await expect.poll(() => menu.evaluate((element) => element.getAnimations().length)).toBe(0);
+	await expect(menu).toHaveAttribute('data-flows', 'open');
+	await expect(menu).toHaveCSS('transform', 'none');
+	await page.keyboard.press('Escape');
+	await expect(menu).toHaveCount(0);
+	await expect(button).toBeFocused();
+});
+
+test('a window that a menu opens keeps the focus while the menu goes', async ({ page }) => {
+	await page.goto(PAGE);
+	await page.getByRole('button', { name: 'Settings' }).click();
+	await page.getByRole('menuitem', { name: /^Kept on this computer/ }).click();
+	await expect(page.getByRole('menu')).toHaveCount(0);
+	const dialog = page.getByRole('dialog');
+	await expect(dialog).toBeVisible();
+	expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+});
+
+test('a theme is chosen in a menu beside the settings, which stay open', async ({ page }) => {
+	await page.goto(PAGE);
+	await page.getByRole('button', { name: 'Settings' }).click();
+	await page.getByRole('menuitem', { name: /^Theme/ }).click();
+	await page.getByRole('menuitemradio', { name: 'Fjord' }).click();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'fjord');
+	await expect(page.getByRole('menuitem', { name: 'Theme Fjord' })).toBeVisible();
+});
+
+test('a menu is there at once for whoever has asked for less motion', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto(PAGE);
+	await page.getByRole('button', { name: 'Settings' }).click();
+	await expect(page.getByRole('menu')).toBeVisible();
+	await expect(page.getByRole('menu')).not.toHaveAttribute('data-flows');
+});

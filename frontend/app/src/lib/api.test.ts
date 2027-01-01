@@ -50,3 +50,22 @@ describe('probeBackend', () => {
 		expect(asked).not.toHaveBeenCalled();
 	});
 });
+
+describe('searchCatalog', () => {
+	const searchWith = async (answer: Response) => {
+		vi.stubGlobal('sessionStorage', { getItem: () => null });
+		vi.stubGlobal('fetch', async () => answer);
+		const { searchCatalog } = await import('./api');
+		return searchCatalog({ q: 'kvarn' });
+	};
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('does not say that there is nothing when the catalogue has a fault', async () => {
+		await expect(searchWith(new Response('', { status: 503 }))).rejects.toThrow('searched');
+	});
+
+	it('gives what the catalogue found', async () => {
+		const nothing = { results: [], total: 0 };
+		await expect(searchWith(Response.json(nothing))).resolves.toEqual(nothing);
+	});
+});

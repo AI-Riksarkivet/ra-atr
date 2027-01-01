@@ -11,6 +11,7 @@
 	import { signed } from '#lib/private-space.ts';
 	import { telemetry } from '#lib/telemetry/telemetry.svelte.ts';
 	import { look } from '#lib/workspace/look.svelte.ts';
+	import Submenu from '#lib/ui/submenu.svelte';
 	import AccentDialog from './AccentDialog.svelte';
 	import AppearanceItems from './AppearanceItems.svelte';
 	import KeptHere from './KeptHere.svelte';
@@ -51,17 +52,20 @@
 		</DropdownMenu.RadioGroup>
 		<DropdownMenu.Separator />
 		<AppearanceItems onaccent={() => (accentOpen = true)} />
-		<DropdownMenu.Separator />
-		<DropdownMenu.Label>{t('settings.speed')}</DropdownMenu.Label>
-		<DropdownMenu.RadioGroup
-			bind:value={
-				() => (look.measured ? 'shown' : 'hidden'), (value) => (look.measured = value === 'shown')
-			}
-			data-frame-rate
+		<Submenu
+			label={t('settings.speed')}
+			value={t(look.measured ? 'settings.speed.shown' : 'settings.speed.hidden')}
 		>
-			<DropdownMenu.RadioItem value="hidden">{t('settings.speed.hidden')}</DropdownMenu.RadioItem>
-			<DropdownMenu.RadioItem value="shown">{t('settings.speed.shown')}</DropdownMenu.RadioItem>
-		</DropdownMenu.RadioGroup>
+			<DropdownMenu.RadioGroup
+				bind:value={
+					() => (look.measured ? 'shown' : 'hidden'), (value) => (look.measured = value === 'shown')
+				}
+				data-frame-rate
+			>
+				<DropdownMenu.RadioItem value="hidden">{t('settings.speed.hidden')}</DropdownMenu.RadioItem>
+				<DropdownMenu.RadioItem value="shown">{t('settings.speed.shown')}</DropdownMenu.RadioItem>
+			</DropdownMenu.RadioGroup>
+		</Submenu>
 		{#if isTauri()}
 			<DropdownMenu.Separator />
 			<DropdownMenu.Label>{t('newer.settings')}</DropdownMenu.Label>

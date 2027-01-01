@@ -34,7 +34,14 @@
 
 	/* Hardly seen through: what stands on it is read, over a black scan too. */
 	--glass: color-mix(in oklab, var(--popover) 88%, transparent);
-	--glass-menu: color-mix(in oklab, var(--popover) 95%, transparent);
+	/* Frosted: the colours behind it come through, and no letter does. */
+	--frost: color-mix(in oklab, var(--popover) 80%, transparent);
+	--frost-shadow:
+		inset 0 0 0 1px oklch(1 0 0 / 0.55), inset 0 1.5px 1px oklch(1 0 0 / 0.9),
+		inset 0 -8px 14px -10px oklch(1 0 0 / 0.8), 0 0 0 0.5px oklch(0 0 0 / 0.22),
+		0 14px 34px -8px oklch(0 0 0 / 0.32);
+	/* The light at its edge, where the pointer is near. */
+	--glare: oklch(from var(--primary) 0.62 0.2 h);
 	/* Light falls on it from above. */
 	--lit-edge: inset 0 1px 0 oklch(1 0 0 / 0.9);
 	--sheet-shadow:
@@ -49,7 +56,11 @@
 
 .dark {
 	--glass: color-mix(in oklab, var(--popover) 90%, transparent);
-	--glass-menu: color-mix(in oklab, var(--popover) 95%, transparent);
+	--frost: color-mix(in oklab, var(--popover) 77%, transparent);
+	--frost-shadow:
+		inset 0 0 0 1px oklch(1 0 0 / 0.13), inset 0 1.5px 1px oklch(1 0 0 / 0.32),
+		0 0 0 0.5px oklch(0 0 0 / 0.6), 0 14px 34px -8px oklch(0 0 0 / 0.7);
+	--glare: oklch(1 0 0 / 0.95);
 	--lit-edge: inset 0 1px 0 oklch(1 0 0 / 0.09);
 	--sheet-shadow: var(--lit-edge), 0 4px 14px -4px oklch(0 0 0 / 0.4);
 	--glass-shadow:
@@ -61,14 +72,16 @@
 /* Whoever wants to see clearly gets surfaces that nothing shines through. */
 [data-theme='contrast'] {
 	--glass: var(--popover);
-	--glass-menu: var(--popover);
+	--frost: var(--popover);
+	--glare: transparent;
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
 	:root,
 	.dark {
 		--glass: var(--popover);
-		--glass-menu: var(--popover);
+		--frost: var(--popover);
+		--glare: transparent;
 	}
 }
 
@@ -87,12 +100,34 @@
 	backdrop-filter: blur(5px) saturate(1.5);
 }
 
-/* The kit's menus. They are read, so less shines through them. */
+/* What opens for a moment: menus, lists and notices. It is read, so its grey letters are darker than elsewhere. */
 .unfolds,
-.shadow-float[role='listbox'] {
-	background-color: var(--glass-menu);
-	box-shadow: var(--glass-shadow);
-	backdrop-filter: blur(14px) saturate(1.5);
+.shadow-float[role='listbox'],
+[data-sonner-toast],
+[data-engine-notice] {
+	--muted-foreground: color-mix(in oklab, var(--foreground) 88%, var(--popover));
+	background-color: var(--frost);
+	box-shadow: var(--frost-shadow);
+	backdrop-filter: blur(24px) saturate(1.05);
+}
+
+/* It lies on what holds the menu, for that is not scrolled. */
+body > [data-bits-floating-content-wrapper]:has(> .unfolds)::after {
+	position: absolute;
+	inset: 0;
+	z-index: 50;
+	padding: 2px;
+	border-radius: var(--radius-lg);
+	background: radial-gradient(
+		190px at var(--near-x, -999px) var(--near-y, -999px),
+		var(--glare),
+		transparent 75%
+	);
+	mask:
+		linear-gradient(#000 0 0) content-box exclude,
+		linear-gradient(#000 0 0);
+	content: '';
+	pointer-events: none;
 }
 
 /* What moves is told in `lib/ui/movements.ts`, and here how it looks. */
@@ -153,8 +188,7 @@
 	}
 
 	/* A menu grows out of what it belongs to, and a window out of the page. */
-	.unfolds[data-state='open'],
-	[data-slot='select-content'][data-state='open'] {
+	:is(.unfolds, [data-slot='select-content'])[data-state='open']:not([data-flows]) {
 		transform-origin: var(--bits-floating-transform-origin);
 		animation: grow 320ms var(--ease-glide);
 	}
@@ -162,6 +196,33 @@
 	:is([role='dialog'], [role='alertdialog']).shadow-float:not(.unfolds)[data-state='open'] {
 		--grow-from: 0.96;
 		animation: grow 320ms var(--ease-glide);
+	}
+}
+
+/* One that flows out of its button is moved by `lib/ui/flow.ts`. Nothing in it can be pressed until it is nearly there. */
+[data-flows] {
+	animation: none;
+}
+
+[data-flows='opens'] > *,
+[data-flows='closes'] {
+	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* The light at the edge comes when the menu has come to rest. */
+	body > [data-bits-floating-content-wrapper]:has(> .unfolds)::after {
+		animation: shine 200ms 300ms ease-out backwards;
+	}
+
+	body > [data-bits-floating-content-wrapper]:has(> [data-state='closed'])::after {
+		display: none;
+	}
+}
+
+@keyframes shine {
+	from {
+		opacity: 0;
 	}
 }
 

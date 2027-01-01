@@ -105,7 +105,8 @@ export async function searchCatalog(params: {
 	const res = await fetch(`${API_BASE}/catalog/search?${searchParams}`, {
 		headers: authHeaders(),
 	});
-	if (!res.ok) return { results: [], total: 0 };
+	// That it cannot say is another thing than that there is nothing.
+	if (!res.ok) throw new Error('The catalogue could not be searched');
 	return res.json();
 }
 

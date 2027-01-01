@@ -57,7 +57,7 @@ and if it lies in a wrong place, that word deserves a second look.
 
 [More on what can be shown on the page](../guide/look.md){ .md-button }
 
-## 5. A history of Ivan the Terrible
+## 5. Ivan the Terrible
 
 From a book that tells in Swedish of Tsar Ivan the Terrible. He has left Moscow and given up his realm, and his people beg
 him in tears to change his mind.

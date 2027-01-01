@@ -9,7 +9,16 @@ import { expect, it } from 'vitest';
  */
 const START = ['src/hooks.client.ts', 'src/routes/+layout.svelte', 'src/routes/+page.svelte'];
 /** What may come with it. To add something here is to have everybody wait for it. */
-const LIGHT = ['$app', '@lucide/svelte', '@tauri-apps/api', '@ui-kit/core', 'fflate', 'svelte'];
+const LIGHT = [
+	'$app',
+	'@lucide/svelte',
+	'@tauri-apps/api',
+	'@ui-kit/core',
+	// The kit's menus are made of it, and come with the top bar.
+	'bits-ui',
+	'fflate',
+	'svelte',
+];
 
 /** A type is gone when the app is built. */
 const TAKES_IN = /^[ \t]*(?:import|export)\s+(?!type\b)(?:[^'";]*?\sfrom\s+)?'([^']+)'/gm;
