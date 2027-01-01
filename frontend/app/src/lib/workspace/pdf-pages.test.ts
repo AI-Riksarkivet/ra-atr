@@ -12,7 +12,7 @@ vi.mock('#lib/library/pictures.ts', () => ({
 	smaller: async (picture: Blob) => ({ picture, size: { width: 30, height: 40 } }),
 }));
 
-const { linePictures, pdfPicture, pdfWords } = await import('./pdf-pages.ts');
+const { linePictures, pdfPicture, placedWords } = await import('./pdf-pages.ts');
 
 beforeEach(() => void library.picture.mockReset());
 
@@ -38,17 +38,19 @@ it('the picture that lines are cut out of is asked for once more, too', async ()
 it('a page has its words on the ink, and otherwise what it had when the file was begun', async () => {
 	const lines = ['Kära Syster', 'och Broder', 'och alla'].map((text, id) => ({ id, text }));
 	const page = { id: 'R1/2', lines } as unknown as ImageDocument;
+	// The first has been corrected, and its words are not found again yet when the file is begun.
+	Object.assign(page.lines[0]!, { stale: true });
 	const open = structuredClone(page);
 	const words = [{ text: 'Kära', bbox: { x: 1, y: 2, w: 3, h: 4 } }];
 	library.page.mockReturnValueOnce(open);
 	wordPlaces.place.mockImplementationOnce(async ({ lines }: ImageDocument) => {
-		for (const line of lines) Object.assign(line, { words, placed: true });
+		for (const line of lines) Object.assign(line, { words, placed: true, stale: false });
 		// Meanwhile a person corrects one and removes another, and a new one is read.
 		lines[1].text = 'och Bror';
 		lines[2] = { ...lines[0], id: 3 };
 	});
-	expect((await pdfWords(page)).lines).toEqual([
-		{ id: 0, text: 'Kära Syster', words, placed: true },
+	expect((await placedWords(page)).lines).toEqual([
+		{ id: 0, text: 'Kära Syster', words, placed: true, stale: false },
 		{ id: 1, text: 'och Broder' },
 		{ id: 2, text: 'och alla' },
 	]);
@@ -58,5 +60,5 @@ it('a page has its words on the ink, and otherwise what it had when the file was
 it('a page that was closed meanwhile is written as it was', async () => {
 	library.page.mockReturnValueOnce(undefined);
 	const page = { id: 'R1/3', lines: [] } as unknown as ImageDocument;
-	expect(await pdfWords(page)).toBe(page);
+	expect(await placedWords(page)).toBe(page);
 });

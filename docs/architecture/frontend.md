@@ -484,9 +484,15 @@ PAGE and TEI against the formats' own schemas.
 - **The unseen text of a PDF** is what a search in it finds and marks (`hidden-text.ts`). Each word is put where it stands, as
   far as [that is known](readers.md#where-a-word-stands). No other format has the places of words: they are estimates, and a
   file would state them as facts. `export.test.ts` checks that.
-- **PAGE XML** wants an outline for every region and every line. A region without a box gets the page's own, with `conf="0"` and
-  a comment. A line that a person has written, and whose words were not found on the page, gets that of its region in the same
-  way. The other formats give such a line no place.
+- **The lines of a page reader** have a place in PAGE XML, ALTO and hOCR, as Transkribus and eScriptorium work line by
+  line. It is the box round the words that were found on the ink, so it is an estimate, and is marked as one:
+  `comments="estimated place"` on PAGE's `TextLine`, a tag with the label `estimated place` in ALTO, and
+  `data-place="estimated"` in hOCR. An import sees the mark in PAGE and ALTO, and works the places out again, unless the
+  line has been given a baseline in PAGE since. The app writes none, as nothing has measured one. The words are looked
+  for when the file is made, page by page (`Format.placesLines`).
+- **PAGE XML** wants an outline for every region and every line. A region without a box gets the page's own, with
+  `conf="0"` and a comment. A line whose words were not found on the page gets that of its region in the same way. The
+  other formats give such a line no place.
 
 ### Imports
 

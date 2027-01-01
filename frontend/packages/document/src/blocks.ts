@@ -19,12 +19,16 @@ export interface WrittenLine {
 	id: number;
 	/** A row of a table has a tab between its cells. */
 	text: string;
-	/** Null for a page-reader line, as the model gives no position for a single one, and where nobody has found a line. */
+	/**
+	 * Null where nobody has found the line. A page reader gives no position for a single one: where it stands is then worked
+	 * out from its words, and only said to a format that can call it an estimate.
+	 */
 	place: {
 		rect: Rect;
 		polygon: Point[] | null;
 		/** The line that its letters stand on, where a file has said so. */
 		baseline?: Point[] | undefined;
+		isEstimate?: true;
 	} | null;
 	/** 0 to 1; null where the engine does not say, and where a person has seen to the text. */
 	confidence: number | null;
@@ -89,13 +93,27 @@ function within(rect: Rect, size: Size | undefined): Rect {
 const confidenceOf = (line: Line): number | null =>
 	isRead(line) && line.confidence > 0 && !isSeen(line) ? line.confidence : null;
 
+/** What PAGE XML and ALTO say of a line whose place is an estimate, and how it is known again when they are read. */
+export const ESTIMATED = 'estimated place';
+
+export interface BlockOptions {
+	/** Also where a page reader's lines are thought to stand, each said to be an estimate. */
+	estimates?: boolean;
+}
+
 function placeIn(
 	line: Line,
 	group: Pick<LineGroup, 'reader'>,
 	size: Size | undefined,
+	{ estimates = false }: BlockOptions,
 ): WrittenLine['place'] {
-	// Where the words of a page reader's line stand is an estimate. A file would state it as a fact.
-	const rect = group.reader ? null : placeOfLine(line, group);
+	if (group.reader) {
+		// Before its words are found on the ink they have at most the places where the model looked.
+		const isFound = estimates && line.placed && !line.stale;
+		const rect = isFound ? placeOfLine(line, group) : null;
+		return rect && { rect: within(rect, size), polygon: null, isEstimate: true };
+	}
+	const rect = placeOfLine(line, group);
 	if (!rect) return null;
 	const pointsOf = (points: BBox['polygon'] = []): Point[] =>
 		points.map(({ x, y }) => {
@@ -113,7 +131,7 @@ function placeIn(
 const byPosition = (a: Line, b: Line) => a.bbox.y - b.bbox.y || a.bbox.x - b.bbox.x;
 
 /** The page's blocks, in the page's own pixels, with the lines that are to be written. */
-export function writtenBlocks(page: Page): WrittenBlock[] {
+export function writtenBlocks(page: Page, options: BlockOptions = {}): WrittenBlock[] {
 	const size = page.imageSize;
 	const byId = new Map(page.lines.map((line) => [line.id, line]));
 	const blockOf = (group: Omit<LineGroup, 'id' | 'collapsed'>): WrittenBlock => {
@@ -127,7 +145,7 @@ export function writtenBlocks(page: Page): WrittenBlock[] {
 			lines: lines.map((line) => ({
 				id: line.id,
 				text: line.text,
-				place: placeIn(line, group, size),
+				place: placeIn(line, group, size, options),
 				confidence: confidenceOf(line),
 				...(line.tags?.length && { tags: line.tags }),
 			})),
@@ -156,8 +174,8 @@ export interface OnScan {
 	blocks: WrittenBlock[];
 }
 
-export function onScan(page: Page): OnScan {
-	const blocks = writtenBlocks(page);
+export function onScan(page: Page, options?: BlockOptions): OnScan {
+	const blocks = writtenBlocks(page, options);
 	const { part } = page;
 	if (!part) {
 		const size = pageSize(page, blocks);
@@ -174,6 +192,7 @@ export function onScan(page: Page): OnScan {
 			lines: block.lines.map((line) => ({
 				...line,
 				place: line.place && {
+					...line.place,
 					rect: rounded(line.place.rect),
 					polygon: line.place.polygon?.map((at) => scanPoint(part, at)) ?? null,
 					baseline: line.place.baseline?.map((at) => scanPoint(part, at)),

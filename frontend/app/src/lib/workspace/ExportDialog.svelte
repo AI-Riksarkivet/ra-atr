@@ -13,10 +13,11 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { keep, recall } from '#lib/kept.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
-	import { nameOfFile, type Volume } from '#lib/library/library.svelte.ts';
+	import { library, nameOfFile, type Volume } from '#lib/library/library.svelte.ts';
 	import { saveVolume } from '#lib/shell/volume-files.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
+	import { wordPlaces } from '#lib/word-places/word-places.svelte.ts';
 	import { readInPart, whatIsShown, withoutPicture } from './export-in-words.ts';
 	import ExportPreview from './ExportPreview.svelte';
 	import { readAndSave, savePages, withText } from './save-pages.svelte.ts';
@@ -78,7 +79,7 @@
 		(format === 'xlsx' && pages.find((each) => hasContentFor(each, 'tables'))) || pages[0],
 	);
 	let joined = $state(true);
-	const { joins, alwaysJoined, joinsWords, hasPictures } = $derived(
+	const { joins, alwaysJoined, joinsWords, hasPictures, placesLines } = $derived(
 		EXPORT_FORMATS.find(({ id }) => id === format)!,
 	);
 	const choosesJoin = $derived(
@@ -95,6 +96,13 @@
 			? whatIsShown(shown, pages, alwaysJoined || together !== undefined)
 			: null,
 	);
+
+	// The file says where the lines stand, and it is shown with what it will have: a page that nobody has looked at yet
+	// has its words found first.
+	$effect(() => {
+		const own = placesLines && shown && library.page(shown.id);
+		if (own) void wordPlaces.place(own);
+	});
 
 	let done = $state<number | null>(null);
 	let error = $state<string | null>(null);
@@ -263,7 +271,7 @@
 					<AlertDescription data-export-partly>{partly}</AlertDescription>
 				</Alert>
 			{/if}
-			{#if done !== null && hasPictures && pages.length > 1}
+			{#if done !== null && (hasPictures || placesLines) && pages.length > 1}
 				<Progress value={(100 * done) / pages.length} aria-label={t('export.saving')} />
 			{/if}
 			<div class="flex flex-wrap items-center justify-end gap-3">

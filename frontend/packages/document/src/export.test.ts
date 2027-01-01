@@ -86,13 +86,22 @@ describe('what every format keeps to', () => {
 		expect(await said(linePage(), format)).toContain('första raden');
 	});
 
-	it.each(formats)('%s: never a position for a single line of a reader block', async (format) => {
-		const page = readerPage();
-		// The block's own rectangle may stand in the file. Where the model looked for a word may not, nor where it stands.
-		expect(await said(page, format)).not.toMatch(/\b(123|345|456)\b/);
-		for (const line of page.lines) line.placed = true;
-		expect(await said(page, format)).not.toMatch(/\b(123|345|456)\b/);
+	const placing = EXPORT_FORMATS.filter(({ placesLines }) => placesLines).map(({ id }) => id);
+	it('only three say where the line of a page reader is thought to stand, as they can call it an estimate', () => {
+		expect(placing).toEqual(['alto', 'page', 'hocr']);
 	});
+	it.each(formats)('%s: nowhere a place that only the model looked at', async (format) => {
+		// The block's own rectangle may stand in the file.
+		expect(await said(readerPage(), format)).not.toMatch(/\b(123|345|456)\b/);
+	});
+	it.each(formats.filter((id) => !placing.includes(id)))(
+		'%s: no estimate of where a line stands',
+		async (format) => {
+			const page = readerPage();
+			for (const line of page.lines) line.placed = true;
+			expect(await said(page, format)).not.toMatch(/\b(123|345|456)\b/);
+		},
+	);
 	it.each(formats)('%s: nothing that is only for the screen', async (format) => {
 		const page = readerPage();
 		const [, line] = page.lines;
@@ -100,7 +109,7 @@ describe('what every format keeps to', () => {
 		if (!line || !word) throw new Error('no word');
 		const looked = { spot: [64, 16], at: new Float32Array([777, 888, 0.4321]) } satisfies Looked;
 		line.words = [{ ...word, certainty: 0.4321, looked }];
-		line.placed = true;
+		if (!placing.includes(format)) line.placed = true;
 		for (const group of page.groups) group.drawn = true;
 		// What the app knows of its page besides.
 		Object.assign(page, { finding: { kind: 'two' }, arrangedByHand: true, imageUrl: 'blob:1' });
@@ -342,6 +351,72 @@ describe('PAGE', () => {
 		const mixed = written(mixedPage(), 'page');
 		expect(mixed.match(/<TextLine /g)).toHaveLength(2);
 		expect(mixed).toContain('<Coords points="0,6 400,5 400,45 0,44"/>');
+	});
+});
+
+describe('where the lines of a page reader are thought to stand', () => {
+	/** The words of its second line have been found on the ink. */
+	const foundPage = (): Page => {
+		const page = readerPage();
+		page.lines[1]!.placed = true;
+		return page;
+	};
+
+	it('stands in PAGE for each line, called an estimate', () => {
+		const xml = written(foundPage(), 'page');
+		expect(xml).toContain(
+			`<TextLine id="line_r1_l0" custom="readingOrder {index:0;}" comments="estimated place">
+        <Coords points="123,456 423,456 423,546 123,546"/>`,
+		);
+		// Nobody has found the other one: it is somewhere in its region.
+		expect(xml).toContain(`<TextLine id="line_r1_l1" custom="readingOrder {index:1;}">
+        <Coords points="100,400 900,400 900,800 100,800" conf="0"/>`);
+		expect(xml.match(/<TextLine /g)).toHaveLength(2);
+	});
+	it('stands in ALTO, with a tag that says so', () => {
+		const xml = written(foundPage(), 'alto');
+		expect(xml).toContain(
+			'<OtherTag ID="estimated_place" LABEL="estimated place" TYPE="line position"/>',
+		);
+		expect(xml).toContain(
+			'<TextLine ID="block_1_line_0" TAGREFS="estimated_place" HPOS="123" VPOS="456" WIDTH="300" HEIGHT="90"><String CONTENT="Kära Syster" HPOS="123"',
+		);
+		expect(written(linePage(), 'alto')).not.toContain('estimated');
+	});
+	it('stands in hOCR', () => {
+		expect(written(foundPage(), 'hocr')).toContain(
+			'title="bbox 123 456 423 546" data-place="estimated">Kära Syster</span>',
+		);
+	});
+	it('is left out while a correction waits for its words to be found', () => {
+		const page = foundPage();
+		page.lines[1]!.stale = true;
+		for (const format of ['page', 'alto', 'hocr'] as const)
+			expect(written(page, format)).not.toContain('estimated');
+	});
+	it('is on the scan for a page that was cut out of it', () => {
+		const side = { rect: { x: 1000, y: 0, w: 1000, h: 2000 }, turn: 0, side: 'right' } as const;
+		const part = { ...side, scan: { width: 2000, height: 2000 } };
+		expect(written({ ...foundPage(), part }, 'page')).toContain(
+			'comments="estimated place">\n        <Coords points="1123,456 1423,456',
+		);
+	});
+	it('is asked for page by page, and the file has what comes', async () => {
+		const pages = [readerPage(), { ...readerPage(), name: 'B.jpg' }];
+		const placed = vi.fn(async (page: Page) => ({ ...foundPage(), name: page.name }));
+		const onPage = vi.fn();
+		const options = { name: 'x', now: NOW, placed, onPage };
+		const { bytes } = await exportPages(pages, { ...options, format: 'page' });
+		for (const file of Object.values(unzipSync(bytes)))
+			expect(text(file)).toContain('comments="estimated place"');
+		expect(onPage.mock.calls).toEqual([[1], [2]]);
+		for (const format of ['page', 'alto', 'hocr'] as const) {
+			const one = await exportPages([readerPage()], { ...options, format });
+			expect(text(one.bytes)).toMatch(/estimated[ _]place|data-place="estimated"/);
+		}
+		placed.mockClear();
+		await exportPages(pages, { ...options, format: 'json' });
+		expect(placed).not.toHaveBeenCalled();
 	});
 });
 

@@ -8,6 +8,7 @@ import {
 	onScan,
 	type WrittenBlock,
 	type WrittenLine,
+	ESTIMATED,
 } from '../blocks.ts';
 import type { Page, Point, Rect } from '../page.ts';
 import { taggedIn } from '../tags.ts';
@@ -63,11 +64,12 @@ function tagsIn(lines: readonly WrittenLine[]): string {
 function textLine(line: WrittenLine, region: Rect, id: string, index: number): string {
 	const { text, place, confidence } = line;
 	const custom = `readingOrder {index:${index};}${tagsIn([line])}`;
+	const comments = place?.isEstimate ? ESTIMATED : null;
 	const outline = place ? coords(place.polygon ?? corners(place.rect)) : coords(corners(region), 0);
 	const baseline = place?.baseline
 		? `\n        <Baseline${attributes({ points: pairs(place.baseline) })}/>`
 		: '';
-	return `      <TextLine${attributes({ id, custom })}>
+	return `      <TextLine${attributes({ id, custom, comments })}>
         ${outline}${baseline}
 ${textEquiv(text, confidence, '        ')}
       </TextLine>`;
@@ -94,7 +96,7 @@ ${content}
 }
 
 export function writePageXml(page: Page, now: Date): string {
-	const { size, area, turn, blocks } = onScan(page);
+	const { size, area, turn, blocks } = onScan(page, { estimates: true });
 	const about = attributes({
 		imageFilename: page.name,
 		imageWidth: size.width,

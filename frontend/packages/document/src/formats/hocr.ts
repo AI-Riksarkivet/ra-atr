@@ -6,7 +6,7 @@ import { attributes, escapeXml } from '../xml.ts';
 const bbox = ({ x, y, w, h }: Rect) => `bbox ${x} ${y} ${x + w} ${y + h}`;
 
 function pageBody(page: Page, p: number): string {
-	const { area, turn, blocks } = onScan(page);
+	const { area, turn, blocks } = onScan(page, { estimates: true });
 	// How far the line is turned the other way.
 	const angle = turn ? `; textangle ${turn}` : '';
 	const image = page.name.replaceAll('"', "'");
@@ -22,7 +22,7 @@ function pageBody(page: Page, p: number): string {
 				line.confidence !== null && `x_wconf ${Math.round(line.confidence * 100)}`,
 			];
 			const title = about.filter(Boolean).join('; ') || null;
-			return `          <span${attributes({ class: 'ocr_line', id: `line_${id}_${l + 1}`, title })}>${escapeXml(line.text)}</span>`;
+			return `          <span${attributes({ class: 'ocr_line', id: `line_${id}_${l + 1}`, title, 'data-place': line.place?.isEstimate ? 'estimated' : null })}>${escapeXml(line.text)}</span>`;
 		});
 		return `      <div${attributes({ class: 'ocr_carea', id: `block_${id}`, ...place })}>
         <p class="ocr_par" id="par_${id}">

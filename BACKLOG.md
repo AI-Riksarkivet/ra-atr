@@ -16,12 +16,15 @@ RA-443.
 
 ## Status
 
-As of 31 December 2026.
+As of 1 January 2027.
 
 **Being done:** nothing. What comes first stands under [Next](#next).
 
-**Finished lately** (26 to 31 December):
+**Finished lately** (26 December to 1 January):
 
+- PAGE XML, ALTO and hOCR say where each line stands also for the page readers, such as Swemotron-HTR, so that Transkribus and
+  eScriptorium have lines to work with. The places are estimates from the words that were found on the ink, and each is marked
+  as one (D-4).
 - A region that a person draws is read better (RA-448). The page readers have learnt from whole pages, and a frame that was cut
   out alone made them guess at its edges: they left lines out, and wrote pieces of the neighbours. In this browser they now see
   a little of the page round the frame, and only what stands inside is kept. An answer in which a model goes on with the same
@@ -325,7 +328,7 @@ The rest of what stands under Later waits for somebody else, or is upkeep that g
 | D-12 | May the version that the documentation describes go to Riksarkivet's public Space? | **Yes, once the owner has tried it in a private Space** (decided on 29 December 2026). The guide goes with it: its first page leads there. [The Space](https://huggingface.co/spaces/Riksarkivet/ra-atr) has the version of 15 December 2026, which looks different. Until then nobody can use the new version without building it. `make deploy` fills the Space | — |
 | D-7 | Who builds and runs the server that offers the line models? vLLM cannot run them, and the repository that the documentation used to name for it cannot be found | A folder `serving/` in this repository with a Ray Serve application that speaks the workbench's model protocol, so that one server serves both apps | RA-212 |
 | D-9 | Should the app offer the line model of the National Archives of Finland, too? | Yes: on 757 Swedish lines from 1654 to 1899 it got 6.0 % of the characters wrong, against 5.7 % for the newer Swedish Lion and 11.4 % for the older. Nobody knows whether it was trained on some of these lines | RA-230 |
-| D-4 | May ALTO and PAGE hold the places of words and lines from a page reader, as a PDF does for its search? Today such a page has no lines at all in PAGE XML, only its regions with their text, and Transkribus and eScriptorium work line by line. They are worked out from where the model looked and from the ink. In print, 97 of 100 are in the right word; in handwriting only 482 words on four pages have been measured (94 of 100) | No, until their quality is measured on more handwritten pages: these formats state places as facts | RA-120 |
+| D-4 | May ALTO and PAGE hold the places of lines from a page reader, as a PDF does for its search? | **Yes, marked as estimates** (decided on 1 January 2027). Transkribus and eScriptorium work line by line, and a page from Swemotron-HTR came to them without any lines. The places of single words stay out: in handwriting only 482 of them have been measured | — |
 | D-3 | Where do the packages live that other projects can use, `@ra-atr/page-viewer`, `@ra-atr/document` and `@ra-atr/reading`? | In a repository of their own, taken by a pinned commit as the design system is: bun cannot install one folder of another repository, so they cannot be used from here or from the workbench | RA-308 |
 
 ## Later
@@ -349,8 +352,8 @@ None of these has been begun.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-109 | See the text that the archive already has for a page, and search in it | Riksarkivet has transcribed some of its volumes. ra-atr does not show that, and people read such pages once more | A volume with transcriptions in the archive opens with them, marked as the archive's. Its picture server names a page's ALTO file and lets a browser search in one volume, with the place of each word; whether a browser may fetch the ALTO file itself has to be tried on another network than ours |
-| RA-146 | Search all titles in the archive at once | The archive can be looked through by subject and time, one list at a time. Whoever knows a word of the title still has to know which list it is in | Words in the start page's field for the archive find volumes in its catalogue, those with pictures first, without a search server of our own. The picture server has no such search. Whether the catalogue lets a browser ask it has to be tried on another network than ours |
+| RA-109 | See the text that the archive already has for a page, and search in it | Riksarkivet has transcribed some of its volumes. ra-atr does not show that, and people read such pages once more | A volume with transcriptions in the archive opens with them, marked as the archive's. Its picture server names a page's ALTO file and lets a browser search in one volume, with the place of each word. A browser may fetch the ALTO file itself, too (tried on 1 January 2027) |
+| RA-146 | Search all titles in the archive at once | The archive can be looked through by subject and time, one list at a time. Whoever knows a word of the title still has to know which list it is in | Words in the start page's field for the archive find volumes in its catalogue, those with pictures first, without a search server of our own. The picture server has no such search. The catalogue has one, and answers, but does not let a browser of another site read the answer (tried on 1 January 2027). **Waits for Riksarkivet**, who would have to send `Access-Control-Allow-Origin` with it |
 
 ### The desktop app
 
@@ -387,7 +390,7 @@ None of these has been begun.
 | RA-227 | Swemotron-HTR and Nemotron write about 15 % faster in the browser | Of the 25 ms of a round, their drafter takes 15. Its graph hands the graphics card 323 pieces of work, at 0.03 ms each | It hands over fewer, with the same text. Counted by hand, 126 of them would go if attention, the turning of positions and the grouped convolutions were one operation each, where ONNX Runtime has them for WebGPU |
 | RA-228 | They write faster still where the work is always the same | Handing over the pieces takes about 16 of the 25 ms of a round | The decoder and the drafter run from recorded commands (`enableGraphCapture`), which leaves that out. It needs graphs whose sizes never change, so the model has to be exported anew. **Waits for RA-222** |
 | RA-307 | The design system has what was made here and knows nothing of ra-atr | Riksarkivet's other apps could use these parts, and a fault in one would be mended for all | These are in `@ui-kit/core`, with their stories and tests: the drop zone, the step track, the menu beside an entry of another menu, the tree with rows of one's own, the filter over a distribution, the panes, the one tooltip of an app and the scrolling that leaves the focus alone (`frontend/app/src/lib/ui`), and the styles for high contrast (`frontend/app/src/app.css`). So is the change to the menus of Bits UI (`frontend/patches`), which the workbench needs as well. Its appearance menu and its colour picker take their words from the app, and the picker also the colours a person keeps and ready ones that are no single colour; the app has its own of both only for want of that (`shell/AppearanceItems.svelte`, and `look/ColourPicker.svelte` in `packages/page-viewer`) |
-| RA-120 | Take the certainty of each word into other programs | They could then show which words are in doubt, as ra-atr does | ALTO's `WC` and PAGE's `conf` are filled for words. **Waits for D-4** |
+| RA-120 | Take the certainty of each word into other programs | They could then show which words are in doubt, as ra-atr does | ALTO's `WC` and PAGE's `conf` are filled for words. What is left are the words of a page reader, whose places stay out of these files (D-4) |
 | RA-308 | The viewer is one package for all of Riksarkivet's projects | ra-atr has a copy of the workbench's viewer. What is mended in one has to be carried over to the other | Both draw pages with the same package. **Waits for D-3** |
 | RA-143 | Have a folder or a volume read by a script | For thousands of pages, or for work that runs every night, a window is in the way | A command takes a folder, an image ID or a reference code, asks a model server, and writes the files of any export format. The MCP server that was taken out had all but the command: `git show b1784cd:frontend/packages/mcp/README.md` |
 | RA-119 | Keep what a model writes besides the letters | Nemotron writes what was printed bold or slanted, and formulas. The first is taken out today, and a formula stands there as LaTeX. Looked at again on 31 December 2026: of little use for archive pages. NVIDIA's own helpers leave the marks as the model wrote them, and formulas as LaTeX, so there is nothing to take over from them. The model can also be asked for plain text (`<output_plain>`) | Bold and slanted words are so in Markdown, Word and TEI, and a formula is shown as one |

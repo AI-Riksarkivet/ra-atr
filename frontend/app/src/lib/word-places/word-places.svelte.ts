@@ -1,7 +1,8 @@
 /**
  * Keeps the words of the page that is open on its ink, so that a word of the text can be shown on the page and the
  * other way round, whichever model read it. It is done in a worker, when the page has been read or opened, again for a
- * line that has been corrected, and for every page that is saved as a PDF.
+ * line that has been corrected, and for every page that is saved as a file with the
+ * places of its words or lines.
  */
 import { placeOfLine } from '@ra-atr/document';
 import { boxed, placeable, type LineToPlace } from '@ra-atr/reading';

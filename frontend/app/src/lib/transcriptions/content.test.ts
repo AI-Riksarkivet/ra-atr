@@ -62,6 +62,19 @@ it('a text has its blocks named, and all of it numbered as what is read', () => 
 });
 
 describe('the places of a text', () => {
+	it('say where to look for the words of a page reader, unless they are of a picture of another shape', () => {
+		const of = page();
+		Object.assign(of.lines[1]!, {
+			placed: true,
+			words: [{ text: '12', bbox: { x: 200, y: 1810, w: 40, h: 30 } }],
+		});
+		const smaller = contentOfScan([found('page', of)], { width: 500, height: 1000 }, made);
+		expect(smaller.lines[2].words).toEqual([
+			{ text: '12', bbox: { x: 100, y: 905, w: 20, h: 15 } },
+		]);
+		const cropped = contentOfScan([found('page', of)], { width: 1000, height: 1000 }, made);
+		expect(cropped.lines[2]).not.toHaveProperty('words');
+	});
 	it('have the baselines with them, and lose them where they are of a picture of another shape', () => {
 		const text = found('page');
 		text.lines[0].bbox.baseline = [

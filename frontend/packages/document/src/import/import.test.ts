@@ -26,6 +26,13 @@ const line = (text: string, { index = 0, points = '10,20 110,20 110,60 10,60' } 
 	`<TextLine id="l${index}" custom="readingOrder {index:${index};}"><Coords points="${points}"/>
 	<Baseline points="10,50 110,50"/><TextEquiv><Unicode>${text}</Unicode></TextEquiv></TextLine>`;
 
+/** A page of a page reader, and the words of its second line found on the ink. */
+const foundPage = (): Page => {
+	const page = readerPage();
+	page.lines[1]!.placed = true;
+	return page;
+};
+
 /** A page whose block is a table: a row for flour, one for salt, and these between them. */
 const tablePage = (...between: string[]): Page => {
 	const page = readerPage();
@@ -42,6 +49,7 @@ describe('what this app has written itself', () => {
 	const pages: Record<string, Page> = {
 		'a page of a line model': linePage(),
 		'a page of a page reader': readerPage(),
+		'a page of a page reader whose words were found': foundPage(),
 		'a page with a block of every kind': everyKind(),
 		'a page with lines that only a person has written': writtenPage(),
 		'a table': tablePage(),
@@ -73,6 +81,39 @@ describe('what this app has written itself', () => {
 				page.groups.map(({ reader = false }) => reader),
 			);
 		}
+	});
+
+	it('has nowhere a place that was only an estimate, as if it had been measured', () => {
+		for (const format of ['alto', 'page'] as const) {
+			const file = previewPage(foundPage(), format, NOW)!;
+			expect(file).toContain('estimated place');
+			expect(one(file).lines[1]!.bbox).toMatchObject({ x: 100, y: 400, w: 800, confidence: 0 });
+		}
+	});
+
+	it('looks for the words again from where they were thought to be', () => {
+		for (const format of ['alto', 'page'] as const) {
+			const { lines, groups } = one(previewPage(foundPage(), format, NOW)!);
+			const [line, other] = ['Kära Syster', /^(?!Kära Syster).+/].map((text) =>
+				lines.find((each) => each.text.match(text)),
+			);
+			expect(groups.every(({ reader }) => reader)).toBe(true);
+			expect(line).not.toHaveProperty('placed');
+			expect(line!.words).toEqual([
+				{ text: 'Kära', bbox: { x: 123, y: 456, w: 109, h: 90 } },
+				{ text: 'Syster', bbox: { x: 259, y: 456, w: 164, h: 90 } },
+			]);
+			expect(other).not.toHaveProperty('words');
+		}
+	});
+
+	it('has an estimated place that somebody has given a baseline to in another program', () => {
+		const file = previewPage(foundPage(), 'page', NOW)!.replace(
+			/(comments="estimated place">\s*<Coords [^>]*>)/,
+			'$1<Baseline points="123,530 423,532"/>',
+		);
+		const line = one(file).lines.find(({ text }) => text === 'Kära Syster');
+		expect(line?.bbox).toMatchObject({ x: 123, y: 456, w: 300, h: 90 });
 	});
 
 	it('has each line at its place, with how sure the model was', () => {

@@ -1,5 +1,5 @@
 /** Reads PAGE XML, all versions of it: what Transkribus, eScriptorium and other transcription tools write. */
-import { classKey } from '../blocks.ts';
+import { classKey, ESTIMATED } from '../blocks.ts';
 import { type Point, type Rect } from '../page.ts';
 import { tagKind, withTag, wordsTouched, type Tag } from '../tags.ts';
 import {
@@ -127,6 +127,11 @@ function tagsIn({ attributes }: XmlNode, text: string, start = 0): Tag[] | undef
 	return tags;
 }
 
+/** Only this app's own guess. Where somebody has given the line a baseline since, they have seen to its place. */
+const isEstimate = (line: XmlNode): boolean =>
+	line.attributes['comments'] === ESTIMATED &&
+	!line.children.some(({ name }) => name === 'Baseline');
+
 function linesIn(region: XmlNode): ReadLine[] {
 	const lines = all(region, 'TextLine');
 	const isIndexed = lines.every((line) => indexIn(line) !== undefined);
@@ -183,7 +188,13 @@ const outlineOf = (node: XmlNode): Point[] => pointsOf(first(node, 'Coords'));
 function placeOf(line: XmlNode): ReadLine['place'] {
 	const place = placeIn(outlineOf(line));
 	const baseline = pointsOf(first(line, 'Baseline'));
-	return place && { ...place, ...(baseline.length > 1 && { baseline }) };
+	return (
+		place && {
+			...place,
+			...(baseline.length > 1 && { baseline }),
+			...(isEstimate(line) && { isEstimate: true }),
+		}
+	);
 }
 
 /** Of several readings of the same line, the one that the file puts first. */

@@ -16,6 +16,8 @@ const page = schema('page-2019-07-15.xsd');
 const tei = schema('tei-part.rng');
 const xlink = [{ fileName: 'xlink.xsd', contents: schema('xlink.xsd') }];
 
+const placed = readerPage();
+for (const line of placed.lines) line.placed = true;
 const { imageSize: _, ...unsized } = linePage();
 const seen = linePage();
 seen.lines[0]!.edited = true;
@@ -50,6 +52,7 @@ const pages: Record<string, Page> = {
 	'a page with a word that is cut over two lines': cut,
 	'a page with a line that has a baseline': based,
 	'a page of reader blocks': readerPage(),
+	'a page of reader blocks whose words were found': placed,
 	'a page with a table that has an empty row': table,
 	'a page with a block of every kind': everyKind(),
 	'a page of measured lines': linePage(),

@@ -24,7 +24,7 @@ import { isBare, resultOf } from '#lib/engine/page-status.ts';
 import { PATIENCE, scans } from '#lib/scans/scans.svelte.ts';
 import type { ImageDocument } from '#lib/types.ts';
 import { withoutPicture } from './export-in-words.ts';
-import { linePictures, pdfPicture, pdfWords } from './pdf-pages.ts';
+import { linePictures, pdfPicture, placedWords } from './pdf-pages.ts';
 import { readPages } from './read.ts';
 
 export interface Wanted {
@@ -82,7 +82,7 @@ async function made(
 						const page = each as ImageDocument;
 						return orMissing(page, await pdfPicture(page.id));
 					},
-					placed: (each) => pdfWords(each as ImageDocument),
+					placed: (each) => placedWords(each as ImageDocument),
 					...more,
 				});
 	note('info', 'volume.export', 'Pages were exported', {

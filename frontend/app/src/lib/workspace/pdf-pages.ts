@@ -1,4 +1,4 @@
-/** The pages as a file with pictures takes them: a PDF, or lines to train a model on. */
+/** The pages as a file takes them that has their pictures, or the places of their lines. */
 import type { PageImage, Rect } from '@ra-atr/document';
 import { library } from '#lib/library/library.svelte.ts';
 import { cutPlaces, smaller } from '#lib/library/pictures.ts';
@@ -31,10 +31,11 @@ export async function linePictures(
 }
 
 /**
- * The page with its words where they stand, for a search in the file to mark the word itself. The page that is open has
- * them already; every other gets them here. What was written in the page since the file was begun stays out of it.
+ * The page with its words where they stand: a search in a PDF marks the word itself, and other programs are told where
+ * each line is. The page that is open has them already; every other gets them here. What was written in the page since the
+ * file was begun stays out of it.
  */
-export async function pdfWords(page: ImageDocument): Promise<ImageDocument> {
+export async function placedWords(page: ImageDocument): Promise<ImageDocument> {
 	const open = library.page(page.id);
 	if (!open) return page;
 	await wordPlaces.place(open);
@@ -42,8 +43,8 @@ export async function pdfWords(page: ImageDocument): Promise<ImageDocument> {
 	return {
 		...page,
 		lines: page.lines.map((line) => {
-			const { text, words, placed } = now.get(line.id) ?? line;
-			return text === line.text ? { ...line, words, placed } : line;
+			const { text, words, placed, stale } = now.get(line.id) ?? line;
+			return text === line.text ? { ...line, words, placed, stale } : line;
 		}),
 	};
 }

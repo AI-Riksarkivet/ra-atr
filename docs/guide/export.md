@@ -92,9 +92,10 @@ If the picture of a page could not be fetched, the page has its text only, and t
   [imported](import.md) as PAGE XML has its baselines in the file again.
 
     How exact the places are depends on the model. From one that reads line by line, such as Swedish Lion, each line has
-    its own place. Swemotron-HTR and Nemotron only say where each region stands. ALTO and hOCR then have the lines without
-    a place, and PAGE XML has the region with all its text and no lines of its own. If the other program needs to know
-    where each line stands, read the pages with a model that [reads line by line](models.md).
+    its own place. Swemotron-HTR and Nemotron only say where each region stands. ra-atr then looks for the words on the
+    page by itself, and writes where it thinks that each line is. That is an estimate, and the file says so at each of
+    these lines. Look through them in the other program before you train a model on them there. A line whose words
+    were not found has no place of its own: in PAGE XML it gets that of its region.
 
 - **TEI** is for scholarly editions. Each region is what TEI calls it: a title or a heading is `head`, a marginal note or a
   footnote is `note` with its place, and a page number, header or footer is `fw`. What a region is, you can

@@ -65,7 +65,7 @@ describe('lines to train a model on', () => {
 	});
 	it('are none whose place nobody has measured, no rows of a table, and none without text', () => {
 		const reader = readerPage();
-		for (const line of reader.lines) line.checked = true;
+		for (const line of reader.lines) Object.assign(line, { checked: true, placed: true });
 		expect(hasContentFor(reader, 'training')).toBe(false);
 		for (const text of ['Mjöl\t12', ' ']) {
 			const page = corrected();

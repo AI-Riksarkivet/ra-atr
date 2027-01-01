@@ -1,5 +1,5 @@
 /** ALTO 4.4 (https://www.loc.gov/standards/alto/), the libraries' format for text with its place on the page. */
-import { blockRect, isPicture, modelsOf, onScan, type WrittenLine } from '../blocks.ts';
+import { blockRect, ESTIMATED, isPicture, modelsOf, onScan, type WrittenLine } from '../blocks.ts';
 import type { Page, Rect } from '../page.ts';
 import { cutLinesOf, type CutLine } from '../whole-words.ts';
 import { attributes, escapeXml } from '../xml.ts';
@@ -9,6 +9,9 @@ const position = (rect: Rect | null | undefined): string =>
 
 /** ALTO's word for a page of an opening. */
 const POSITION = { left: 'Left', right: 'Right' } as const;
+
+/** No class can have this name: theirs begin with `class_`. */
+const ESTIMATED_ID = 'estimated_place';
 
 const tagId = (cls: string) => `class_${cls.replace(/[^A-Za-z0-9_.-]/g, '_')}`;
 
@@ -59,12 +62,13 @@ function textLine(line: WrittenLine, id: string, own: CutLine = {}): string {
 	const shape = place?.polygon
 		? `<Shape><Polygon POINTS="${place.polygon.map((p) => `${p.x},${p.y}`).join(' ')}"/></Shape>`
 		: '';
-	return `          <TextLine ID="${id}"${position(place?.rect)}>${shape}${strings}${mark}</TextLine>`;
+	const about = attributes({ ID: id, TAGREFS: place?.isEstimate ? ESTIMATED_ID : null });
+	return `          <TextLine${about}${position(place?.rect)}>${shape}${strings}${mark}</TextLine>`;
 }
 
 /** `wholeWords`: a word that is cut over two lines is named whole at both of its parts. */
 export function writeAlto(page: Page, now: Date, wholeWords = false): string {
-	const { size, area, turn, blocks } = onScan(page);
+	const { size, area, turn, blocks } = onScan(page, { estimates: true });
 	const side = page.part?.side;
 	const about = attributes({
 		ID: 'page_0',
@@ -76,6 +80,12 @@ export function writeAlto(page: Page, now: Date, wholeWords = false): string {
 		ROTATION: turn || null,
 	});
 	const classes = [...new Set(blocks.flatMap(({ cls }) => (cls ? [cls] : [])))];
+
+	const hasEstimates = blocks.some(({ lines }) => lines.some(({ place }) => place?.isEstimate));
+	const tags = [
+		...classes.map((cls) => ({ ID: tagId(cls), LABEL: cls, TYPE: 'block class' })),
+		...(hasEstimates ? [{ ID: ESTIMATED_ID, LABEL: ESTIMATED, TYPE: 'line position' }] : []),
+	];
 
 	const body = blocks.map((block, i) => {
 		const place = `${attributes({ TAGREFS: block.cls ? tagId(block.cls) : null })}${position(blockRect(block))}`;
@@ -122,13 +132,8 @@ export function writeAlto(page: Page, now: Date, wholeWords = false): string {
 ${processing.join('\n')}
   </Description>
 ${
-	classes.length
-		? `  <Tags>\n${classes
-				.map(
-					(cls) =>
-						`    <OtherTag${attributes({ ID: tagId(cls), LABEL: cls, TYPE: 'block class' })}/>`,
-				)
-				.join('\n')}\n  </Tags>\n`
+	tags.length
+		? `  <Tags>\n${tags.map((tag) => `    <OtherTag${attributes(tag)}/>`).join('\n')}\n  </Tags>\n`
 		: ''
 }  <Layout>
     <Page${about}>

@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { unzip } from '../src/lib/library/zip.ts';
 import { connect, expect, lines, openExample, openFiles, saveAs, scan, test } from './fixtures.ts';
 
 /** What a file of each format is called, and what is found in it. */
@@ -24,6 +25,23 @@ for (const [format, ending, holds] of FORMATS) {
 		expect(content.toString()).toContain(holds);
 	});
 }
+
+test('the lines of a page reader have a place in PAGE XML, called an estimate, also on a page that nobody has opened', async ({
+	page,
+}) => {
+	await openExample(page, 1);
+	await page.getByRole('button', { name: 'Export' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Export' });
+	await dialog.getByRole('group', { name: 'Format' }).getByText('PAGE XML').click();
+	const shown = dialog.getByRole('region', { name: 'The beginning of the file' });
+	await expect(shown).toContainText('comments="estimated place"');
+
+	await page.goto('/viewer?volume=examples');
+	const { content } = await saveAs(page, 'PAGE XML');
+	const files = [...(await unzip(new Blob([new Uint8Array(content)]))).values()];
+	expect(files.length).toBeGreaterThan(5);
+	for (const file of files) expect(await file.text()).toContain('comments="estimated place"');
+});
 
 test('a word that is cut over two lines is joined in the file if asked for, and only a format that can have it so asks', async ({
 	page,

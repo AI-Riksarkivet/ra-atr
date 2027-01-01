@@ -1,4 +1,5 @@
 /** Reads ALTO, versions 2 to 4: what libraries and text recognition programs write. */
+import { ESTIMATED } from '../blocks.ts';
 import { type Rect } from '../page.ts';
 import {
 	hasArea,
@@ -44,14 +45,18 @@ function blocksIn(
 	labels: ReadonlyMap<string | undefined, string | undefined>,
 	model: string | null,
 ): ReadBlock[] {
+	const labelsOf = ({ attributes }: XmlNode) =>
+		(attributes['TAGREFS']?.split(/\s+/) ?? []).flatMap((id) => labels.get(id) || []);
+	const readLine = (node: XmlNode): ReadLine => {
+		const line = lineIn(node);
+		if (!line.place || !labelsOf(node).includes(ESTIMATED)) return line;
+		return { ...line, place: { ...line.place, isEstimate: true } };
+	};
 	return node.children.flatMap((child): ReadBlock[] => {
-		const cls = child.attributes['TAGREFS']
-			?.split(/\s+/)
-			.map((id) => labels.get(id))
-			.find(Boolean);
+		const [cls] = labelsOf(child);
 		const about = { cls: cls ?? null, rect: rectIn(child), model };
 		if (child.name === 'TextBlock')
-			return [{ ...about, lines: all(child, 'TextLine').map((line) => lineIn(line)) }];
+			return [{ ...about, lines: all(child, 'TextLine').map(readLine) }];
 		if (child.name === 'Illustration') return [{ ...about, cls: cls ?? 'Picture', lines: [] }];
 		return blocksIn(child, labels, model);
 	});

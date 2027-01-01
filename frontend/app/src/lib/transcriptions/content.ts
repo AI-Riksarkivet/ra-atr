@@ -60,7 +60,13 @@ export function contentOfScan(texts: readonly FoundText[], size: Size | null, ma
 			});
 		}
 		lines.push(
-			...text.lines.map((line) => ({ ...line, id: first + line.id, bbox: box(line.bbox) })),
+			...text.lines.map(({ words, ...line }) => ({
+				...line,
+				id: first + line.id,
+				bbox: box(line.bbox),
+				// Where to look for them, and no more than that.
+				...(scale && words && { words: words.map((word) => ({ ...word, bbox: rect(word.bbox) })) }),
+			})),
 		);
 	}
 	return {

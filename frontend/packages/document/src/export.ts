@@ -64,6 +64,8 @@ interface Format {
 	 * word where the format has a way to say so and its lines stay as they are. Without this each line is for itself.
 	 */
 	cutWords?: 'moved' | 'marked';
+	/** It says where each line stands, also where that is an estimate from the places of its words. */
+	placesLines?: true;
 }
 
 const XML = 'application/xml';
@@ -123,15 +125,23 @@ const WRITERS: Readonly<Record<FormatId, Format>> = {
 		type: XML,
 		use: 'exchange',
 		write: writeAlto,
+		placesLines: true,
 		cutWords: 'marked',
 	},
-	page: { extension: '.page.xml', type: XML, use: 'exchange', write: writePageXml },
+	page: {
+		extension: '.page.xml',
+		type: XML,
+		use: 'exchange',
+		write: writePageXml,
+		placesLines: true,
+	},
 	hocr: {
 		extension: '.hocr',
 		type: 'text/html',
 		use: 'exchange',
 		write: (page) => joinHocr([page], pageName(page)),
 		join: joinHocr,
+		placesLines: true,
 	},
 	tei: {
 		extension: '.tei.xml',
@@ -170,12 +180,14 @@ export interface ExportFormat {
 	hasPictures: boolean;
 	/** It can have a word in one piece that is cut over two lines. */
 	joinsWords: boolean;
+	/** It says where each line stands, for which the words of every page have to be found first. */
+	placesLines: boolean;
 }
 
 /** Every format. Those for the same use stand together. */
 export const EXPORT_FORMATS: readonly ExportFormat[] = (Object.keys(WRITERS) as FormatId[]).map(
 	(id) => {
-		const { extension, type, use, write, join, cutWords } = WRITERS[id];
+		const { extension, type, use, write, join, cutWords, placesLines = false } = WRITERS[id];
 		const hasPictures = !write;
 		return {
 			id,
@@ -186,6 +198,7 @@ export const EXPORT_FORMATS: readonly ExportFormat[] = (Object.keys(WRITERS) as 
 			alwaysJoined: hasPictures,
 			hasPictures,
 			joinsWords: cutWords !== undefined,
+			placesLines,
 		};
 	},
 );
@@ -203,9 +216,9 @@ export interface ExportOptions {
 	wholeWords?: boolean;
 	/** A page's image, asked for by the PDF only, one page at a time. Without it the PDF's pages are white. */
 	image?(page: Page): Promise<PageImage | null>;
-	/** The page with the places of its words, asked for by the PDF only, together with its image. */
+	/** The page with the places of its words, asked for one page at a time by the formats that say where text stands. */
 	placed?(page: Page): Promise<Page>;
-	/** Called after each page of a file with pictures. */
+	/** Called after each page of a file with pictures, and of one that says where its lines stand. */
 	onPage?(done: number): void;
 	/** The time written into the files; now, unless a test says otherwise. */
 	now?: Date;
@@ -270,12 +283,11 @@ export async function exportPages(
 		now = new Date(),
 	}: ExportOptions,
 ): Promise<ExportedFile> {
-	const { extension, type, write, join } = WRITERS[format];
+	const { extension, type, write, join, placesLines } = WRITERS[format];
 	const pages = given
 		.filter((page) => hasContentFor(page, format))
 		.map((page) => forWords(page, format, wholeWords));
-	const [first] = pages;
-	const whole = fileName(pages.length === 1 && first ? pageName(first) : name);
+	const whole = fileName(pages.length === 1 ? pageName(pages[0]!) : name);
 
 	if (!write) {
 		const bytes = await writePdf(pages, {
@@ -287,12 +299,18 @@ export async function exportPages(
 		});
 		return { name: `${whole}${extension}`, type, bytes };
 	}
+	if (placesLines && placed)
+		for (const [i, page] of pages.entries()) {
+			pages[i] = await placed(page);
+			onPage?.(i + 1);
+		}
 	const file = (written: string | Bytes): ExportedFile => ({
 		name: `${whole}${extension}`,
 		type,
 		bytes: bytesOf(written),
 	});
-	if (pages.length === 1 && first && !zip) return file(write(first, now, wholeWords));
+	const [only] = pages;
+	if (pages.length === 1 && only && !zip) return file(write(only, now, wholeWords));
 	if (joined && join) return file(join(pages, name, now, wholeWords));
 
 	const files: Zippable = {};

@@ -1,7 +1,15 @@
 /** From the blocks that a file has to a page: the other way round from `writtenBlocks`. */
 import { placeBetween } from '../between.ts';
 import { classKey, isRead, keptLines, type WrittenBlock, type WrittenLine } from '../blocks.ts';
-import { boundsOf, type Line, type LineGroup, type Point, type Rect, type Size } from '../page.ts';
+import {
+	boundsOf,
+	type Line,
+	type LineGroup,
+	type LineWord,
+	type Point,
+	type Rect,
+	type Size,
+} from '../page.ts';
 import { numberIn, type XmlNode } from './xml.ts';
 
 /** A page's text as it was found in a file. */
@@ -22,6 +30,18 @@ export interface Transcription {
 export type ReadLine = Omit<WrittenLine, 'id'>;
 export type ReadBlock = Omit<WrittenBlock, 'name' | 'lines'> & { lines: ReadLine[] };
 
+/**
+ * The words of a line in a box, side by side, each as wide as its letters make it. This is where to look for them: where
+ * they stand, the picture tells.
+ */
+function sideBySide(text: string, { x, w, ...row }: Rect): LineWord[] {
+	const letter = w / Math.max(1, text.length);
+	return [...text.matchAll(/\S+/g)].map(({ 0: word, index }) => ({
+		text: word,
+		bbox: { ...row, x: Math.round(x + index * letter), w: Math.round(word.length * letter) },
+	}));
+}
+
 /** The groups and lines for these blocks. One without text is left out, but for a picture. */
 export function pageOf(blocks: readonly ReadBlock[]): Pick<Transcription, 'groups' | 'lines'> {
 	const lines: Line[] = [];
@@ -31,22 +51,28 @@ export function pageOf(blocks: readonly ReadBlock[]): Pick<Transcription, 'group
 		const isPicture = classKey(block.cls) === 'picture' && block.rect !== null;
 		if (written.length === 0 && !isPicture) return [];
 		// Where none of its lines has a place, the file says at most where the block is.
-		const isWhole = written.every(({ place }) => !place);
+		const placeOf = ({ place }: ReadLine) => (place?.isEstimate ? null : place);
+		const isWhole = !written.some(placeOf);
 		const rect =
 			block.rect ?? boundsOf(written.flatMap(({ place }) => (place ? [place.rect] : [])));
-		const own = written.map(({ text, place, confidence, tags }, i): Line => ({
-			id: lines.length + i,
-			bbox: {
-				...(place?.rect ?? rect ?? { x: 0, y: 0, w: 0, h: 0 }),
-				confidence: place ? 1 : 0,
-				...(place?.polygon && { polygon: place.polygon }),
-				...(place?.baseline && { baseline: place.baseline }),
-			},
-			text: isTable ? text.replace(/^ +| +$/g, '') : text.trim(),
-			confidence: confidence ?? 0,
-			complete: true,
-			...(tags?.length && { tags }),
-		}));
+		const own = written.map((line, i): Line => {
+			const { text, confidence, tags } = line;
+			const place = placeOf(line);
+			return {
+				id: lines.length + i,
+				bbox: {
+					...(place?.rect ?? rect ?? { x: 0, y: 0, w: 0, h: 0 }),
+					confidence: place ? 1 : 0,
+					...(place?.polygon && { polygon: place.polygon }),
+					...(place?.baseline && { baseline: place.baseline }),
+				},
+				text: isTable ? text.replace(/^ +| +$/g, '') : text.trim(),
+				confidence: confidence ?? 0,
+				complete: true,
+				...(tags?.length && { tags }),
+				...(line.place?.isEstimate && { words: sideBySide(text, line.place.rect) }),
+			};
+		});
 		const group: LineGroup = {
 			id: '',
 			name: '',
