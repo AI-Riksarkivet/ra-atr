@@ -66,8 +66,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Chromium with WebGPU, in software, and without it.
-        browser: [webgpu, chromium, firefox, webkit]
+        # Chromium with WebGPU, in software, and without it. WebKit is slow on these machines: two of them share its tests.
+        include:
+          - { browser: webgpu, part: 1, of: 1 }
+          - { browser: chromium, part: 1, of: 1 }
+          - { browser: firefox, part: 1, of: 1 }
+          - { browser: webkit, part: 1, of: 2 }
+          - { browser: webkit, part: 2, of: 2 }
     runs-on: ubuntu-latest
     # Six minutes as a rule. Ubuntu's server has taken 17 for the fonts alone.
     timeout-minutes: 40
@@ -86,10 +91,10 @@ jobs:
       - name: Fetch the browser
         run: bunx playwright install --with-deps --no-shell ${{ matrix.browser == 'webgpu' && 'chromium' || matrix.browser }}
       - name: Use the app
-        run: bun run test:browser --project=${{ matrix.browser }} --workers=2
+        run: bun run test:browser --project=${{ matrix.browser }} --workers=2 --shard=${{ matrix.part }}/${{ matrix.of }}
       # With each step of a test that failed twice, as pictures.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: use-the-app-${{ matrix.browser }}
+          name: use-the-app-${{ matrix.browser }}-${{ matrix.part }}
           path: frontend/app/playwright-report/
