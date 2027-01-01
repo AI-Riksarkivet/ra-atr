@@ -92,7 +92,9 @@ The licence for lines is the one in the file itself, which comes from the tool t
 [Ultralytics](https://github.com/ultralytics/ultralytics). The model's page says CC BY 4.0. We go by the stricter of the two.
 What AGPL-3.0 asks for is there: the original model, and the program that converted it,
 [`tools/export-line-finder`](https://github.com/AI-Riksarkivet/ra-atr/tree/main/tools/export-line-finder). The app downloads
-the model when a line model is chosen; it is not a part of this repository. The file for regions did not say where it came from, and was found in the same way as that of Tridis.
+the model when a line model is chosen; it is not a part of this repository. Nobody wrote down how
+the file for regions was converted. All its weights are those of the original:
+[`tools/region-finder`](https://github.com/AI-Riksarkivet/ra-atr/tree/main/tools/region-finder) compares them.
 
 A model under CC BY 4.0 may be used by anybody who names its maker. If you publish what you made with one, write for example:
 "Read with Swedish Lion 2026, The Swedish National Archives (Riksarkivet), CC BY 4.0". "Read with" names each model's licence.
