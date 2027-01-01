@@ -2822,9 +2822,15 @@ PAGE and TEI against the formats' own schemas.</p>
 <li><strong>The unseen text of a PDF</strong> is what a search in it finds and marks (<code>hidden-text.ts</code>). Each word is put where it stands, as
   far as <a href="../readers/#where-a-word-stands">that is known</a>. No other format has the places of words: they are estimates, and a
   file would state them as facts. <code>export.test.ts</code> checks that.</li>
-<li><strong>PAGE XML</strong> wants an outline for every region and every line. A region without a box gets the page's own, with <code>conf="0"</code> and
-  a comment. A line that a person has written, and whose words were not found on the page, gets that of its region in the same
-  way. The other formats give such a line no place.</li>
+<li><strong>The lines of a page reader</strong> have a place in PAGE XML, ALTO and hOCR, as Transkribus and eScriptorium work line by
+  line. It is the box round the words that were found on the ink, so it is an estimate, and is marked as one:
+  <code>comments="estimated place"</code> on PAGE's <code>TextLine</code>, a tag with the label <code>estimated place</code> in ALTO, and
+  <code>data-place="estimated"</code> in hOCR. An import sees the mark in PAGE and ALTO, and works the places out again, unless the
+  line has been given a baseline in PAGE since. The app writes none, as nothing has measured one. The words are looked
+  for when the file is made, page by page (<code>Format.placesLines</code>).</li>
+<li><strong>PAGE XML</strong> wants an outline for every region and every line. A region without a box gets the page's own, with
+  <code>conf="0"</code> and a comment. A line whose words were not found on the page gets that of its region in the same way. The
+  other formats give such a line no place.</li>
 </ul>
 <h3 id="imports">Imports<a class="headerlink" href="#imports" title="Permanent link">&para;</a></h3>
 <p><code>readPictureList</code> in <code>@ra-atr/document</code> makes titles, dates and reference codes of a CSV or JSON file. It knows the columns by
