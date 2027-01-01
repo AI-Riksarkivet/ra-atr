@@ -2421,11 +2421,49 @@ nearest were of the same kind:</p>
 <td>EmbeddingGemma 2, 70 pieces</td>
 <td>88 %</td>
 </tr>
+<tr>
+<td>The same in 4 bits, as the app has it</td>
+<td>87 %</td>
+</tr>
 </tbody>
 </table>
-<p>These figures are of the model in full precision. In 4 bits it did as well on 300 of the pictures. It takes 0.6 GB of a graphics
-card and a fifth of a second a picture there. On the processor it takes some four seconds with four threads. A card that is a part
+<p>It takes 0.6 GB of a graphics card and a fifth of a second a picture there. On the processor it takes some four seconds with four threads. A card that is a part
 of the processor is not used, and one that fails hands over to the processor.</p>
+<p>Words have rows among those of the pictures, so the same model finds pictures by what is written. It is asked
+<code>task: search result | query: a ship</code>, as it was taught to be (<code>questionOf</code>). Its tokenizer, 32 MB, is fetched only then. We asked
+for each of the eight kinds of those 1,885 pictures once in each language. So many of the first 20 were of that kind:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Swedish</th>
+<th>English</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SigLIP 2, image half in 8 bits</td>
+<td>49 %</td>
+<td>71 %</td>
+</tr>
+<tr>
+<td>EmbeddingGemma 2, 280 pieces</td>
+<td>72 %</td>
+<td>92 %</td>
+</tr>
+<tr>
+<td>EmbeddingGemma 2, 70 pieces</td>
+<td>76 %</td>
+<td>92 %</td>
+</tr>
+<tr>
+<td>The same in 4 bits, as the app has it</td>
+<td>72 %</td>
+<td>93 %</td>
+</tr>
+</tbody>
+</table>
+<p>Nothing is cut off at the end of the list: how like a picture is to words says which of two fits better, and not whether either does.</p>
 <p>A person's own server can do it instead (<code>engine/picture-server.svelte.ts</code>, <code>workspace/served-looker.ts</code>, and <code>served-meaning.ts</code> in
 <code>@ra-atr/reading</code>). It is asked at <code>/v1/embeddings</code>, with one picture in a message, as vLLM takes it. vLLM 0.36 gave the same rows as
 the model's own program (likeness 0.997 at least, 1,885 pictures), in 0.1 seconds a picture and 2.9 GB. It sees a picture in 280
