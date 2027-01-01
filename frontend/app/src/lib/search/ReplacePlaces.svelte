@@ -32,6 +32,7 @@
 	import { ALL_TEXT } from '#lib/workspace/text-filter.ts';
 	import TurnBack from '#lib/workspace/TurnBack.svelte';
 	import { find, TYPED, type FoundPage } from './find.svelte.ts';
+	import { PLATE } from '#lib/ui/plate.ts';
 	import FoundOnPage from './FoundOnPage.svelte';
 	import PlacesOnPage from './PlacesOnPage.svelte';
 	import { replace } from './replace.svelte.ts';
@@ -242,7 +243,7 @@
 {/snippet}
 
 <section
-	class="border-border flex w-80 shrink-0 flex-col border-r"
+	class="sheet m-1.5 mr-0 flex w-80 shrink-0 flex-col"
 	aria-label={t('replace.in', { volume: titleOf(volume) })}
 	data-replace
 >
@@ -347,13 +348,14 @@
 </section>
 <section
 	class={[
-		'min-h-0 overflow-y-auto',
-		replace.isPageOpen ? 'w-[21.5rem] shrink-0' : 'min-w-0 flex-1',
+		'm-1.5 mr-0 min-h-0 overflow-y-auto',
+		places.length > 0 && 'sheet',
+		replace.isPageOpen ? 'w-[21.5rem] shrink-0' : 'mr-1.5 min-w-0 flex-1',
 	]}
 	aria-label={t('replace.pick')}
 >
 	{#if places.length === 0}
-		<Empty.Root class="h-full">
+		<Empty.Root class={[PLATE, 'mt-12']}>
 			<Empty.Header>
 				<Empty.Title>{t(query === '' ? 'replace.open.none' : 'replace.none')}</Empty.Title>
 			</Empty.Header>
@@ -385,7 +387,7 @@
 	</div>
 </section>
 {#if beside && replace.isPageOpen}
-	<div class="border-border min-w-0 flex-1 border-l p-2">
+	<div class="min-w-0 flex-1 p-1.5">
 		<FoundOnPage found={beside} onclose={hidePage} />
 	</div>
 {/if}

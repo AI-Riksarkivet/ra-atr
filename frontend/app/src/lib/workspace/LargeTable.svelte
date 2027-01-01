@@ -128,8 +128,9 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus (its buttons are what is pressed) -->
 <div
-	class="border-sidebar-border bg-sidebar flex h-11 w-full shrink-0 items-center gap-2 border-b px-2"
+	class="sheet m-1.5 mb-0 flex h-11 shrink-0 items-center gap-2 px-2"
 	role="toolbar"
+	data-glide
 	aria-label={t('table.tools')}
 	data-print="hide"
 	onclick={giveKeysBack}
@@ -278,7 +279,7 @@
 		><Minimize2 data-icon="inline-start" />{t('table.leave')}</Button
 	>
 </div>
-<div class="bg-background min-h-0 flex-1 md:p-1.5" data-large-table>
+<div class="min-h-0 flex-1 md:p-1.5" data-large-table>
 	<Panes
 		name="ra-atr-panes-table"
 		stacked

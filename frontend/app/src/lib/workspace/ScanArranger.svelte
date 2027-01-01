@@ -21,7 +21,6 @@
 	import { ScanStage, type ScanMark } from '@ra-atr/page-viewer';
 	import { arrangementFor, isOpening } from '@ra-atr/reading';
 	import { amountOf } from '#lib/amounts.ts';
-	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { isCovered, keyIn, ZOOM_KEYS } from '#lib/keys.ts';
 	import { edits } from '#lib/library/edits.svelte.ts';
@@ -250,9 +249,7 @@
 		(first || section).focus({ preventScroll: true });
 	}}
 >
-	<div
-		class="border-sidebar-border bg-sidebar flex h-11 shrink-0 items-center gap-2 border-b px-2 pl-3"
-	>
+	<div class="sheet m-1.5 mb-0 flex h-11 shrink-0 items-center gap-2 px-2 pl-3">
 		<h2 class="min-w-0 truncate text-sm font-medium">
 			{title}
 		</h2>
@@ -269,11 +266,10 @@
 			>
 		</div>
 	</div>
-	<div class="bg-background flex min-h-0 flex-1 md:gap-1.5 md:p-1.5 upright:flex-col">
+	<div class="flex min-h-0 flex-1 md:gap-1.5 md:p-1.5 upright:flex-col">
 		<div
 			class="border-border relative min-h-0 min-w-0 flex-1 overflow-hidden md:rounded-lg md:border"
 		>
-			<DriftingInk />
 			<ScanStage
 				bind:this={stage}
 				{picture}
@@ -302,7 +298,7 @@
 			/>
 		</div>
 		<aside
-			class="border-border bg-card flex w-80 shrink-0 flex-col gap-6 overflow-y-auto p-4 text-sm max-md:border-l md:rounded-lg md:border upright:h-1/2 upright:w-full upright:border-t upright:border-l-0"
+			class="sheet flex w-80 shrink-0 flex-col gap-6 overflow-y-auto p-4 text-sm upright:h-1/2 upright:w-full"
 			aria-label={t('tools.arrange')}
 		>
 			<fieldset class="flex flex-col gap-2">

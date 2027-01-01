@@ -44,7 +44,8 @@ test('the download of a model goes on where it was cut off, after the app was cl
 	await expect.poll(() => asked, { timeout: 30_000 }).toEqual([0, SECOND, 0]);
 
 	asked = [];
-	await page.goto('/volumes');
+	// Not another place in the app: it would be left while it is still fetching its parts, which Firefox calls a fault.
+	await page.goto('about:blank');
 	await download();
 	await expect.poll(() => asked).toEqual([0]);
 });

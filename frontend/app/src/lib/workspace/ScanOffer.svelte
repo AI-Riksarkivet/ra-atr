@@ -28,7 +28,7 @@
 
 {#if how}
 	<div
-		class="border-border bg-card/95 text-card-foreground absolute top-13 left-1/2 z-10 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border py-1.5 pr-1.5 pl-3 text-sm shadow-sm backdrop-blur"
+		class="glass text-card-foreground absolute top-13 left-1/2 z-10 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg py-1.5 pr-1.5 pl-3 text-sm"
 		role="status"
 		data-scan-offer={as}
 	>

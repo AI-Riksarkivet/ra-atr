@@ -44,6 +44,7 @@ cannot shrink. A long name in the middle would else lie over it. -->
 	class="flex h-full shrink-0 items-center gap-1 whitespace-nowrap"
 	aria-label={t('nav.label')}
 	data-parts
+	data-glide
 >
 	<a
 		href={resolve('/')}

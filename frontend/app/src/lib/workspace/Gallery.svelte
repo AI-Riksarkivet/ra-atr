@@ -49,7 +49,6 @@
 	import NewScansMenu from './NewScansMenu.svelte';
 	import SortMenu from './SortMenu.svelte';
 	import TurnBack from './TurnBack.svelte';
-	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 	import { PLATE } from '#lib/ui/plate.ts';
 	import StopIcon from '#lib/ui/StopIcon.svelte';
 
@@ -393,8 +392,9 @@
 		{/if}
 		<div class="relative flex min-w-0 flex-1 flex-col">
 			<div
-				class="border-sidebar-border bg-sidebar flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b px-2 py-1"
+				class="sheet m-1.5 flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 px-2 py-1"
 				role="toolbar"
+				data-glide
 				aria-label={t('gallery.tools')}
 			>
 				{#if !look.galleryFilter}{@render field('bar')}{/if}
@@ -512,7 +512,6 @@
 
 			<!-- The room for a scroll bar is kept: the pictures would grow without one, and it would come and go. -->
 			<div class="relative flex min-h-0 flex-1 flex-col">
-				<DriftingInk />
 				<div
 					class="relative min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]"
 					bind:clientWidth={width}
@@ -588,7 +587,7 @@
 			{#if chosen.length > 0}
 				<!-- It lies over the pages: in the bar above it would move them all. -->
 				<div
-					class="border-border bg-popover text-popover-foreground absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-md border py-1.5 pr-1.5 pl-3 whitespace-nowrap shadow-md"
+					class="glass text-popover-foreground absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-lg py-1.5 pr-1.5 pl-3 whitespace-nowrap"
 					role="toolbar"
 					aria-label={amountOf('gallery.picked', chosen.length)}
 					data-picked

@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 /* The design system: its type, themes and tokens. Nothing below may repeat what it has. */
 @import '@ui-kit/core/styles.css';
+@import './lib/ui/glass.css';
 /* Tailwind reads this app's sources by itself, and no others. */
 @source '../../packages/page-viewer/src';
 
@@ -33,8 +34,8 @@
 	--color-ink: var(--ink);
 
 	/* Down by one of its three parts, which are all alike: so it goes on without an end or a jump. Without a
-	   graphics card each step is work for the processor: twelve a second (`DriftingInk.svelte`). */
-	--animate-drift: drift 90s var(--drift-pace, steps(1080)) infinite;
+	   graphics card each step is work for the processor: six a second (`DriftingInk.svelte`). */
+	--animate-drift: drift 90s var(--drift-pace, steps(540)) infinite;
 
 	@keyframes drift {
 		from {

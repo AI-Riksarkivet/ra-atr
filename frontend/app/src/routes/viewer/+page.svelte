@@ -15,7 +15,6 @@
 	import { opened } from '#lib/opened.ts';
 	import { byScan, numberOf } from '#lib/scans/pages.ts';
 	import { suggestions } from '#lib/tagger/suggestions.svelte.ts';
-	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 	import PageTitle from '#lib/shell/PageTitle.svelte';
 	import Gallery from '#lib/workspace/Gallery.svelte';
 	import PageView from '#lib/workspace/PageView.svelte';
@@ -107,7 +106,6 @@
 	</div>
 {:else}
 	<div class="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
-		<DriftingInk />
 		<Empty.Root class={[PLATE, 'my-auto']}>
 			<Empty.Header>
 				{#if linked && !known?.failed && !known?.wasHere}

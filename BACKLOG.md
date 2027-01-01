@@ -22,6 +22,11 @@ As of 1 January 2027.
 
 **Finished lately** (26 December to 1 January):
 
+- The app is crisper, and answers the pointer (RA-451). Bars and panels are calm sheets on the old writing, and what lies over a
+  page is clear glass. One light glides along buttons, menus and lines, buttons give and spring back, and
+  menus grow out of their button. It was measured without a graphics card: each movement keeps the frames that it had,
+  and going from one place to another went from 35 to 60 a second.
+- The examples on the start page are small, so that the question, the field for one's own files and all six are in view at once.
 - The text that Riksarkivet has of its own pages is there when a page is opened, and for a whole volume with one button (RA-109).
   It can then be searched, corrected and compared before any model is downloaded. It was tried with a stand-in for the archive's
   server, which cannot be reached from the computer where this is made; the real files are still to be seen in the app.
@@ -327,7 +332,7 @@ The rest of what stands under Later waits for somebody else, or is upkeep that g
 
 | | Question | Proposal, and why | Waits for it |
 |---|---|---|---|
-| D-13 | Does ra-atr keep the look that it shares with Riksarkivet's other apps, or does it get another? | **It keeps the shared look** (decided on 30 December 2026). Others were built and shown beside it. What makes the app better is finish and not another style: parts that are alike everywhere, a crisp feel, and motion where it says something | RA-182 |
+| D-13 | Does ra-atr keep the look that it shares with Riksarkivet's other apps, or does it get another? | **It keeps the shared look** (decided on 30 December 2026). Others were built and shown beside it. What makes the app better is finish and not another style: parts that are alike everywhere, a crisp feel, and motion where it says something. On 1 January 2027 surfaces of glass and small movements came on top of it (RA-451); colours, type, sizes and corners stay as they were | RA-182 |
 | D-12 | May the version that the documentation describes go to Riksarkivet's public Space? | **Yes, once the owner has tried it in a private Space** (decided on 29 December 2026). The guide goes with it: its first page leads there. [The Space](https://huggingface.co/spaces/Riksarkivet/ra-atr) has the version of 15 December 2026, which looks different. Until then nobody can use the new version without building it. `make deploy` fills the Space | — |
 | D-7 | Who builds and runs the server that offers the line models? vLLM cannot run them, and the repository that the documentation used to name for it cannot be found | A folder `serving/` in this repository with a Ray Serve application that speaks the workbench's model protocol, so that one server serves both apps | RA-212 |
 | D-9 | Should the app offer the line model of the National Archives of Finland, too? | Yes: on 757 Swedish lines from 1654 to 1899 it got 6.0 % of the characters wrong, against 5.7 % for the newer Swedish Lion and 11.4 % for the older. Nobody knows whether it was trained on some of these lines | RA-230 |
@@ -344,6 +349,11 @@ None of these has been begun.
 |---|---|---|---|
 | RA-449 | A table is not missed | Swemotron-HTR often writes a handwritten table as plain text, or stops before it. Whoever wants the figures then has to notice it and ask for the table by hand | It is known why the tables are missed, and whether the app can help or the model has to learn it. On the judged pages clearly fewer tables are missed, and no page without a table gets one |
 | RA-450 | Hard pages are read in parts | Lines read as a part of the page had fewer mistakes than the same lines read with the whole page. A dense page in a hard hand may gain most | Whole pages have been read both ways and compared with the right text, with the time each takes. It is built in only if the gain is clear, and only for the pages that gain |
+| RA-452 | Pictures come along into Word and Markdown | The file has the text of a page without its seal, its photograph or its map, and nothing says that there was one | Each picture stands where it belongs among the text, with its caption. The archives' formats stay as they are: they say already where it is |
+| RA-453 | A picture says what it is: a seal, a stamp, a photograph, a drawing, a map | All of them are "Picture" today. Whoever looks for seals goes through the photographs as well | Each kind has a name, a person can choose it, and a model suggests it. How often it is right has been counted on real pages |
+| RA-454 | All pictures of a volume, side by side | To find the one map in 600 pages one leafs through them all | They are shown cut out, with their captions, by kind, and each leads to its place on the page |
+| RA-455 | A picture is found by what it shows | A picture without a caption is found by no search | It has been tried on real pictures out of archives whether "ship" or "coat of arms" finds them, in Swedish and English, and what it costs. Only if it does is it built in |
+| RA-456 | Seals, stamps and drawings are found by themselves | The page readers mark pictures on printed pages, and hardly any among handwriting | A small model of our own finds them, trained on open data and on pages that a model marked and a person checked. It is measured on pages that it never saw |
 | RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
 
 ### Correcting a text

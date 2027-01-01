@@ -69,7 +69,7 @@
 <div
 	{id}
 	transition:opensDown
-	class="border-sidebar-border bg-sidebar flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b px-2 py-1 text-xs"
+	class="sheet m-1.5 mt-0 flex min-h-11 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 px-2 py-1 text-xs"
 	role="group"
 	aria-label={t('tags')}
 	data-gallery-tags

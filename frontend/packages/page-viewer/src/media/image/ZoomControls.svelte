@@ -38,6 +38,7 @@
 		className,
 	)}
 	role="toolbar"
+	data-glide
 	aria-label={wording.controls}
 	data-testid="zoom-controls"
 	data-over-canvas

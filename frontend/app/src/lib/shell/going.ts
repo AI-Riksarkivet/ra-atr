@@ -4,6 +4,7 @@
  * person is about to press, and is left out for whoever has asked for less motion, and where the browser cannot do it.
  */
 import type { OnNavigate } from '$app/navigation';
+import { drawsOnCard } from '#lib/ui/draws-on-card.ts';
 import { isLessMotion } from '#lib/ui/less-motion.ts';
 
 /** The name of the picture that grows, on both sides (`app.css`). */
@@ -40,7 +41,8 @@ export function goAlong(navigation: OnNavigate): Promise<void> | undefined {
 
 function moveAlong({ from, to, complete }: OnNavigate): Promise<void> | undefined {
 	if (!to || !document.startViewTransition || !isAnotherPlace(from?.url, to.url)) return;
-	if (isLessMotion()) return;
+	// Without a graphics card the whole window would fade in jerks.
+	if (isLessMotion() || !drawsOnCard()) return;
 	// Whoever presses something else meanwhile goes there instead: this one is given up, and that is no fault.
 	const there = complete.catch(() => {});
 	const picture = pressedPicture(to.url);

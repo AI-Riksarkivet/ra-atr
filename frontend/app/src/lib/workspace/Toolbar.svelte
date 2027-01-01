@@ -47,8 +47,9 @@
 </script>
 
 <div
-	class="border-sidebar-border bg-sidebar @container/tools flex h-11 w-full shrink-0 items-center gap-1 border-b px-2 sm:gap-2"
+	class="sheet @container/tools m-1.5 mb-0 flex h-11 shrink-0 items-center gap-1 px-2 sm:gap-2"
 	role="toolbar"
+	data-glide
 	aria-label={t('tools.label')}
 	data-print="hide"
 >

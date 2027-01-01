@@ -50,7 +50,10 @@
 		>
 			<section
 				class={[
-					'relative flex min-h-[clamp(17rem,79svh-15rem,34rem)] shrink-0 flex-col items-center justify-center gap-[clamp(1rem,3svh,1.75rem)] overflow-hidden p-6',
+					'relative flex shrink-0 flex-col items-center justify-center gap-[clamp(1rem,3svh,1.75rem)] overflow-hidden p-6 pt-18',
+					isFirstVisit
+						? 'min-h-[clamp(17rem,100svh-15rem,50rem)]'
+						: 'min-h-[clamp(17rem,79svh-15rem,34rem)]',
 					isEmpty && 'flex-1',
 				]}
 			>
@@ -72,7 +75,7 @@
 				{#if isEmpty}{@render bringBack()}{/if}
 			</section>
 			{#if !isEmpty}
-				<div class="mx-auto flex w-full max-w-[100rem] flex-col gap-3 px-6 pt-2 pb-6">
+				<div class="mx-auto flex w-full max-w-[100rem] flex-col gap-3 px-6 pt-2 pb-4">
 					<div class="flex min-h-8 items-center gap-3">
 						<h2 class="text-lg font-medium whitespace-nowrap">
 							{#if isFirstVisit}
@@ -106,7 +109,7 @@
 						</div>
 					</div>
 					{#if isFirstVisit}
-						<ul class="grid grid-cols-2 gap-4 @2xl:grid-cols-3 @6xl:grid-cols-6">
+						<ul class="grid grid-cols-3 gap-3 @4xl:grid-cols-6">
 							{#each EXAMPLES as example, i (example.name)}
 								<li class="min-w-0" data-rise style:--n={i}>
 									<ExampleCard {example} number={i + 1} />

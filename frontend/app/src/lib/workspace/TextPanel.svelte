@@ -392,7 +392,7 @@
 {/snippet}
 
 <aside
-	class="border-border bg-card @container/text flex h-full w-full min-w-0 flex-col overflow-hidden md:rounded-lg md:border low:overflow-y-auto"
+	class="sheet @container/text flex h-full w-full min-w-0 flex-col overflow-hidden low:overflow-y-auto"
 	aria-label={t('text.label')}
 	data-print="hide"
 	bind:this={panel}

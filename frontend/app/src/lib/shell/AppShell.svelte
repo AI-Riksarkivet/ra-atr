@@ -2,6 +2,9 @@
 	// The frame that every page stands in: one row on top that says where the person is and what reads, and has help and
 	// the person's own settings.
 	import type { Snippet } from 'svelte';
+	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import * as Tooltip from '@ui-kit/core/tooltip';
 	import { holdBack } from '#lib/held-key.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -11,6 +14,8 @@
 	import DropAnywhere from '#lib/start/DropAnywhere.svelte';
 	import { Tips, tip } from '#lib/ui/tips/index.ts';
 	import AtWork from './AtWork.svelte';
+	import DriftingInk from './DriftingInk.svelte';
+	import { startMovements } from '#lib/ui/movements.ts';
 	import EngineButton from './EngineButton.svelte';
 	import EngineDialog from './EngineDialog.svelte';
 	import EngineNotice from './EngineNotice.svelte';
@@ -26,7 +31,12 @@
 	import VolumeDialogs from './VolumeDialogs.svelte';
 	import WayBack from './WayBack.svelte';
 
+	onMount(startMovements);
+
 	let { children }: { children: Snippet } = $props();
+
+	/** It has a background of its own, which begins at the window's top: the header lies over it. */
+	const isStart = $derived(page.url.pathname === resolve('/'));
 </script>
 
 <svelte:window onkeydowncapture={holdBack} />
@@ -46,8 +56,13 @@
 	<div
 		class="relative flex h-svh min-w-0 flex-col overflow-clip print:h-auto print:overflow-visible"
 	>
+		<!-- One for all the pages: it goes on as it was from each of them to the next. -->
+		{#if !isStart}<DriftingInk />{/if}
 		<header
-			class="border-sidebar-border bg-card flex h-12 min-w-0 shrink-0 items-center gap-2 border-b px-2 in-[:fullscreen]:hidden md:gap-3 md:px-3"
+			class={[
+				'sheet relative m-1.5 mb-0 flex h-12 min-w-0 shrink-0 items-center gap-2 px-2 in-[:fullscreen]:hidden md:gap-3 md:px-3',
+				isStart && 'z-10',
+			]}
 			data-print="hide"
 		>
 			<div class="flex h-full flex-1 basis-0 items-center gap-2 md:gap-3"><Parts /><WayBack /></div>
@@ -67,7 +82,10 @@
 		<main
 			id="main-content"
 			tabindex="-1"
-			class="flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden outline-none print:overflow-visible"
+			class={[
+				'relative flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden outline-none print:overflow-visible',
+				isStart && '-mt-13.5',
+			]}
 		>
 			<EngineNotice />
 			{@render children()}

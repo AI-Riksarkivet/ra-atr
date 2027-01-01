@@ -57,7 +57,6 @@
 	import TextPanel from './TextPanel.svelte';
 	import { TextView } from './text-view.svelte.ts';
 	import Toolbar from './Toolbar.svelte';
-	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 
 	let { volume, page }: { volume: Volume; page: ImageDocument } = $props();
 
@@ -374,7 +373,7 @@
 {/snippet}
 
 {#snippet strip()}
-	<div class="border-border bg-card flex h-full flex-col overflow-hidden rounded-lg border">
+	<div class="sheet flex h-full flex-col overflow-hidden">
 		<PageStrip {volume} {page} />
 	</div>
 {/snippet}
@@ -396,7 +395,6 @@
 
 {#snippet picture()}
 	<div class="border-border relative h-full overflow-hidden md:rounded-lg md:border" data-stage>
-		<DriftingInk />
 		<!-- It is made anew to measure, or to stop measuring, how fast it draws. -->
 		{#key look.measured}
 			<PageStage
@@ -475,7 +473,7 @@
 			onarrange={arrangeable ? (step) => (arranging = step) : null}
 			onexport={() => (exporting = true)}
 		/>
-		<div class="bg-background min-h-0 flex-1 md:p-1.5">
+		<div class="min-h-0 flex-1 md:p-1.5">
 			<Panes
 				name={upright.current ? 'ra-atr-panes-stacked' : 'ra-atr-panes'}
 				stacked={upright.current}

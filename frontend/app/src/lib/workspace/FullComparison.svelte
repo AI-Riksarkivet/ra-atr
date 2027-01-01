@@ -62,7 +62,7 @@
 
 {#snippet map()}<CompareMap {view} />{/snippet}
 
-<div class="bg-background min-h-0 flex-1 md:p-1.5" data-compare-full>
+<div class="min-h-0 flex-1 md:p-1.5" data-compare-full>
 	<Panes
 		name="ra-atr-panes-{isMapped ? 'map' : 'compared'}{stacked ? '-stacked' : ''}"
 		{stacked}

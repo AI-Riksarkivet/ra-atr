@@ -17,7 +17,6 @@
 	import { meaning } from '#lib/search/meaning.svelte.ts';
 	import { replace } from '#lib/search/replace.svelte.ts';
 	import ReplacePlaces from '#lib/search/ReplacePlaces.svelte';
-	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 	import PageTitle from '#lib/shell/PageTitle.svelte';
 	import { opened } from '#lib/opened.ts';
 	import { CHOSEN } from '#lib/ui/chosen.ts';
@@ -177,7 +176,7 @@
 				{#if volume}
 					{#key volume.id}<ReplacePlaces {volume} />{/key}
 				{:else if foundNow && hasFound}
-					<div class="flex w-[26rem] shrink-0 flex-col gap-2 overflow-y-auto p-3">
+					<div class="sheet m-1.5 mr-0 flex w-[26rem] shrink-0 flex-col gap-2 overflow-y-auto p-3">
 						{@render amount()}
 						{#key foundNow}
 							<FoundPages
@@ -188,12 +187,11 @@
 							/>
 						{/key}
 					</div>
-					<div class="min-w-0 flex-1 py-2 pr-2">
+					<div class="min-w-0 flex-1 p-1.5">
 						{#if chosen}<FoundOnPage bind:this={beside} found={chosen} />{/if}
 					</div>
 				{:else}
 					<div class="relative flex min-w-0 flex-1 overflow-hidden">
-						<DriftingInk />
 						<Empty.Root class={[PLATE, 'mt-12']}>
 							<Empty.Header>
 								{#if said}<Empty.Title aria-hidden="true">{said}</Empty.Title>{/if}

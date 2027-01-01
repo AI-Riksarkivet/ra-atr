@@ -7,7 +7,6 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { library } from '#lib/library/library.svelte.ts';
 	import { opened } from '#lib/opened.ts';
-	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 	import PageTitle from '#lib/shell/PageTitle.svelte';
 	import VolumeCard from '#lib/start/VolumeCard.svelte';
 	import { PLATE } from '#lib/ui/plate.ts';
@@ -18,7 +17,6 @@
 <PageTitle of={[t('volumes.title')]} />
 
 <div class="relative flex min-h-0 w-full min-w-0 flex-1 flex-col">
-	<DriftingInk />
 	<div class="relative flex w-full min-w-0 flex-1 flex-col overflow-y-auto" data-volumes>
 		<!-- What this browser keeps is read in a moment; until then nobody knows whether there is a volume. -->
 		{#if library.restored && volumes.length > 0}

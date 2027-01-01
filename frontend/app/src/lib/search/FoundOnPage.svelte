@@ -13,7 +13,6 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { library, titleOf } from '#lib/library/library.svelte.ts';
 	import { numberOf } from '#lib/scans/pages.ts';
-	import DriftingInk from '#lib/shell/DriftingInk.svelte';
 	import { wordPlaces } from '#lib/word-places/word-places.svelte.ts';
 	import { look, stageWording } from '#lib/workspace/look.svelte.ts';
 	import type { FoundPage } from './find.svelte.ts';
@@ -68,8 +67,12 @@
 	}
 </script>
 
-<section class="flex h-full min-w-0 flex-col gap-2" aria-label={t('search.all.page')} data-found-on>
-	<header class="flex min-h-8 items-center gap-2">
+<section
+	class="flex h-full min-w-0 flex-col gap-1.5"
+	aria-label={t('search.all.page')}
+	data-found-on
+>
+	<header class="sheet flex min-h-10 items-center gap-2 pr-1 pl-3">
 		<h2 class="flex min-w-0 items-baseline gap-2">
 			<!-- What can be closed stands beside "Replace in …", which names the volume already. -->
 			{#if !onclose}<span class="truncate text-sm font-medium">{titleOf(volume)}</span>{/if}
@@ -94,7 +97,6 @@
 		{/if}
 	</header>
 	<div class="border-border relative min-h-0 flex-1 overflow-hidden rounded-lg border">
-		<DriftingInk />
 		<PageStage
 			bind:this={stage}
 			{page}

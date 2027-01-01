@@ -29,12 +29,7 @@
 	} = $props();
 </script>
 
-<aside
-	{...rest}
-	{id}
-	class="border-sidebar-border bg-sidebar flex w-64 shrink-0 flex-col border-r"
-	aria-label={t('filter')}
->
+<aside {...rest} {id} class="sheet m-1.5 mr-0 flex w-64 shrink-0 flex-col" aria-label={t('filter')}>
 	<div class="border-sidebar-border flex min-h-11 shrink-0 items-center border-b px-3 py-1">
 		{@render search()}
 	</div>

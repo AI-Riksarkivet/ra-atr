@@ -6,7 +6,7 @@
 </script>
 
 <div
-	class="border-border bg-card/95 text-card-foreground absolute top-3 left-1/2 z-20 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 rounded-md border py-1 pr-1 pl-3 text-xs shadow-sm backdrop-blur"
+	class="glass text-card-foreground absolute top-3 left-1/2 z-20 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 rounded-lg py-1 pr-1 pl-3 text-xs"
 	data-stage-bar
 >
 	<p>{said}</p>

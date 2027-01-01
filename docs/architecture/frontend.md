@@ -320,24 +320,35 @@ has been decided besides:
 
 - **What moves says something.** At the first visit a line of an example is read before one's eyes and its names are
   marked, for that is what the app does, and the lion reads along (`start/start.css`). Then it stands still. Only the writing
-  behind the start page, the volumes, the gallery, the search and every picture of a page drifts on (`shell/DriftingInk.svelte`): in every frame with a graphics
-  card, and in twelve steps a second without one. There it takes 8 to 13 % of a processor core, and sixty took some
-  40 to 60 %. What somebody did is answered
+  behind everything drifts on (`shell/DriftingInk.svelte`): in every frame with a graphics card, and in six steps a second
+  without one. There it takes 8 to 12 % of a processor core, 20 % on the start page, and sixty steps took some 40 to 60 %.
+  What somebody did is answered
   once, where they are looking: a line that was checked, or that Undo changed, lights up, and so do the words that a
   person came to a page for (`ui/answer.svelte.ts`). The icon of a button that copied turns into a tick for a moment. A
   button whose work takes a while says so itself (`ui/WaitButton.svelte`): a ring turns in it, it keeps its width and the
   keyboard, and a second press does nothing. Round the square of every Stop button a ring turns for as long as there is
   something to stop (`ui/StopIcon.svelte`). A panel slides open in 0.16 seconds (`ui/opens.ts`). A menu
-  unfolds from the button it belongs to, a tick is drawn, a switch gives while it is pressed, and the blocks of a progress
-  bar fill one after the other: those four are in the shared design system, for the other apps as well. Pages that are
+  grows out of the button it belongs to, and folds back sooner. A tick is drawn, a switch gives while it is pressed, and the
+  blocks of a progress bar fill one after the other: those three are in the shared design system, for the other apps as well. Pages that are
   sorted, filtered or found again glide to their new places (`ui/glide.ts`): only those in view, and only by their
   `transform`. Where they were is measured as the new order is worked out, for an `$effect.pre` runs too late: with
   Svelte's `experimental.async` the lists are changed before it. With 1,000 pages, sorting them stops for some 0.08
   seconds more than without. The search waits until nobody has typed for 0.25 seconds, and keeps what it found 0.4 seconds
   longer where half a word fits nothing (`search/find.svelte.ts`). From one place to another the line in the
   top bar moves along, and a picture that was pressed grows into its page (`shell/going.ts`, by the browser's own view
-  transitions). From page to page nothing moves. It is CSS without a library, and is left out for whoever has asked their
+  transitions). Without a graphics card the new place is there at once: the whole window fading came to 35 frames a
+  second there, and now it is 60. From page to page nothing moves. It is CSS without a library, and is left out for whoever has asked their
   computer for less motion.
+- **The app answers the pointer** (`ui/movements.ts`, and how it looks in `ui/glass.css`). In the bars, the menus and the lines of a
+  page one light glides to what the pointer is on, where else a light goes out in one place and on in another. A bar of
+  tools gets it by `data-glide`. A button gives way by five pixels while it is pressed, and springs back. What marks the choice
+  in a row of options stretches on its way. One listener serves the whole app, nothing runs while nobody does anything, and
+  only `translate`, `scale` and opacity are moved, besides the size of the light.
+- **Two kinds of surface lie on the writing** (`ui/glass.css`). `sheet`, for the bars and the panels, lets nothing through: letters
+  that drift behind a text disturb whoever reads it. `glass`, for what lies over a page, is clear and blurs what is under it. Blurring is dear without a graphics card: with the bars and
+  panels of glass too, a page that was pointed at came to 17 frames a second. The Contrast theme, and whoever has
+  asked for less transparency, get surfaces that nothing shines through. Light that bends at the edge of the glass was tried
+  and left out: where the buttons can be read, it cannot be seen.
 - **The app has no sidebar, and one start page, at the lion.** The start page says in one line what the app does, and asks
   what to read. Who has no volume yet finds the example pages there. For the others the volume that they were in last comes
   first, with the way back to its page (`opened.ts`, `visits.ts`). All volumes are under **Volumes**, a place of its own, so

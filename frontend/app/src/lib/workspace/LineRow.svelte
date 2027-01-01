@@ -124,7 +124,7 @@
 	class={cn(
 		'group/line flex',
 		isRow ? 'border-border items-stretch border-b' : 'items-start gap-2',
-		hovered && !selected && 'bg-accent/50',
+		hovered && !selected && 'bg-accent/50 in-data-lit:bg-transparent',
 	)}
 	data-block={group.id}
 	data-line={line.id}

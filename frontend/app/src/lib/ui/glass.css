@@ -1,0 +1,183 @@
+/* What the app's surfaces are made of. The old writing drifts behind all of them (`lib/shell/AppShell.svelte`), and two
+   kinds of them lie on it. Nothing shines through a `sheet`: letters that drift behind a text disturb whoever reads it.
+   `glass` is clear and blurs what is under it, which costs a computer without a graphics card a new drawing whenever
+   that changes: it is for what is small and lies over a page, and for menus. */
+:root {
+	/* A glide that comes to rest softly, and the same with a little too much way: for what is let go of. */
+	--ease-glide: linear(
+		0,
+		0.06 4%,
+		0.24 10%,
+		0.62 21%,
+		0.84 30%,
+		0.96 39%,
+		1.012 47%,
+		1.022 54%,
+		1.014 65%,
+		1.002 82%,
+		1
+	);
+	--ease-spring: linear(
+		0,
+		0.035 3%,
+		0.281 9%,
+		0.723 17%,
+		0.95 23%,
+		1.06 29%,
+		1.09 35%,
+		1.07 43%,
+		1.01 58%,
+		0.985 68%,
+		0.995 82%,
+		1
+	);
+
+	--glass: color-mix(in oklab, var(--popover) 62%, transparent);
+	--glass-menu: color-mix(in oklab, var(--popover) 86%, transparent);
+	/* Light falls on it from above. */
+	--lit-edge: inset 0 1px 0 oklch(1 0 0 / 0.9);
+	--sheet-shadow:
+		var(--lit-edge), 0 1px 2px oklch(from var(--shadow-tint) l c h / 0.05),
+		0 4px 14px -4px oklch(from var(--shadow-tint) l c h / 0.1);
+	--glass-shadow:
+		inset 0 1px 1px oklch(1 0 0 / 0.85), inset 0 -1px 2px oklch(1 0 0 / 0.35),
+		var(--shadow-elevated);
+	/* What the pointer is on, in a row of buttons or a list. */
+	--light: oklch(from var(--primary) l c h / 0.075);
+}
+
+.dark {
+	--glass: color-mix(in oklab, var(--popover) 86%, transparent);
+	--glass-menu: color-mix(in oklab, var(--popover) 88%, transparent);
+	--lit-edge: inset 0 1px 0 oklch(1 0 0 / 0.09);
+	--sheet-shadow: var(--lit-edge), 0 4px 14px -4px oklch(0 0 0 / 0.4);
+	--glass-shadow:
+		inset 0 1px 1px oklch(1 0 0 / 0.16), inset 0 -1px 2px oklch(1 0 0 / 0.05),
+		var(--shadow-elevated);
+	--light: oklch(from var(--primary) l c h / 0.12);
+}
+
+/* Whoever wants to see clearly gets surfaces that nothing shines through. */
+[data-theme='contrast'] {
+	--glass: var(--popover);
+	--glass-menu: var(--popover);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+	:root,
+	.dark {
+		--glass: var(--popover);
+		--glass-menu: var(--popover);
+	}
+}
+
+/* A bar or a panel: tinted, and no more. */
+@utility sheet {
+	border-radius: var(--radius-lg);
+	border: 1px solid var(--border);
+	background-color: var(--card);
+	box-shadow: var(--sheet-shadow);
+}
+
+/* What lies over a page: clear, and bright at its edge. */
+@utility glass {
+	background-color: var(--glass);
+	box-shadow: var(--glass-shadow);
+	backdrop-filter: blur(5px) saturate(1.5);
+}
+
+/* The page's own controls, which are made for any app. */
+[data-over-canvas] {
+	background-color: var(--glass);
+	box-shadow: var(--glass-shadow);
+	backdrop-filter: blur(5px) saturate(1.5);
+}
+
+/* The kit's menus. They are read, so less shines through them. */
+.unfolds,
+.shadow-float[role='listbox'] {
+	background-color: var(--glass-menu);
+	box-shadow: var(--glass-shadow);
+	backdrop-filter: blur(14px) saturate(1.5);
+}
+
+/* What moves is told in `lib/ui/movements.ts`, and here how it looks. */
+@layer base {
+	[data-glide],
+	[role='menu'],
+	[role='listbox'],
+	[role='tree'] {
+		position: relative;
+		isolation: isolate;
+	}
+}
+
+.glide-light {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: -1;
+	border-radius: var(--radius-sm);
+	background-color: var(--light);
+	box-shadow: var(--lit-edge);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.glide-light[data-on] {
+	opacity: 1;
+}
+
+/* The light is instead of what each of them has of its own. */
+[data-lit]
+	> :is(button, a):not([aria-pressed='true'], [aria-expanded='true'], [data-variant]):hover,
+:is([role='menu'], [role='listbox'])[data-lit]
+	[data-highlighted]:not([data-variant='destructive']) {
+	background-color: transparent;
+}
+
+[role='tree'] > .glide-light {
+	border-radius: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.glide-light {
+		transition: opacity 160ms ease-out;
+	}
+
+	.glide-light:not([data-comes]) {
+		transition:
+			translate 300ms var(--ease-glide),
+			width 300ms var(--ease-glide),
+			height 300ms var(--ease-glide),
+			opacity 160ms ease-out;
+	}
+
+	[data-slot='toggle-group-indicator'] {
+		transition-duration: 380ms;
+		transition-timing-function: var(--ease-glide);
+	}
+
+	/* A menu grows out of what it belongs to, and a window out of the page. */
+	.unfolds[data-state='open'],
+	[data-slot='select-content'][data-state='open'] {
+		transform-origin: var(--bits-floating-transform-origin);
+		animation: grow 320ms var(--ease-glide);
+	}
+
+	:is([role='dialog'], [role='alertdialog']).shadow-float:not(.unfolds)[data-state='open'] {
+		--grow-from: 0.96;
+		animation: grow 320ms var(--ease-glide);
+	}
+}
+
+@keyframes grow {
+	from {
+		opacity: 0;
+		scale: var(--grow-from, 0.88);
+	}
+
+	35% {
+		opacity: 1;
+	}
+}

@@ -1,4 +1,7 @@
 import { expect, it, vi } from 'vitest';
+
+vi.mock('#lib/ui/draws-on-card.ts', () => ({ drawsOnCard: () => true }));
+
 import type { OnNavigate } from '$app/navigation';
 import { goAlong, isAnotherPlace } from './going.ts';
 
