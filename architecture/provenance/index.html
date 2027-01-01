@@ -1575,6 +1575,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#which-pictures-are-alike" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Which pictures are alike
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#empty-pages" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1874,6 +1885,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#which-pictures-are-alike" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Which pictures are alike
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#empty-pages" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2130,6 +2152,12 @@ page with the app: whoever puts in another version of a model has to say here wh
 <td>ours from start to end</td>
 </tr>
 <tr>
+<td><a href="#which-pictures-are-alike">Which pictures are alike</a></td>
+<td>Google</td>
+<td>not public</td>
+<td>on 300 pictures nearly the same rows</td>
+</tr>
+<tr>
 <td><a href="#empty-pages">Empty pages</a></td>
 <td>us</td>
 <td>not public</td>
@@ -2254,6 +2282,17 @@ in Riksarkivet's own storage together with the training runs. The run numbers be
 <li><strong>Kept:</strong> every picture with its source, licence and checksum, and the programs, in Riksarkivet's storage. The programs are
   also on the model's page.</li>
 <li><strong>Run:</strong> <code>2c7fc14db2394ffabeb23f9882d325d8</code>, registered as <code>ra-atr-picture-kinds</code> version 1.</li>
+</ul>
+<h3 id="which-pictures-are-alike">Which pictures are alike<a class="headerlink" href="#which-pictures-are-alike" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Loaded:</strong> <a href="https://huggingface.co/onnx-community/embeddinggemma-2-ONNX/tree/daa72c51243991dfcaf9f9137d2c573d8f7790c0">onnx-community/embeddinggemma-2-ONNX</a>,
+  the two networks for pictures and text in 4 bits. The weights have the sha256
+  <code>0a9d6c927334f152a33dd90874f65d6ea5228999abe6a450d3f7813677fa704c</code> (pictures) and
+  <code>c3975f2d1ab7a1878ae31a7d7a9b7804a827aff3800b60dfceafce21cac3df49</code> (text).</li>
+<li><strong>Made from:</strong> <a href="https://huggingface.co/google/embeddinggemma-2">google/embeddinggemma-2</a>, of September 2026. Google trained
+  it, and onnx-community made the 4-bit files. We have changed nothing. The licence is Apache 2.0.</li>
+<li><strong>Checked:</strong> on 300 pictures the rows of the 4-bit files were 0.98 like those of the original, where 1 is the same.</li>
+<li><strong>Chosen over SigLIP 2</strong> by a comparison on 1,885 pictures: see <a href="../readers/#which-pictures-are-alike">Which pictures are alike</a>.</li>
 </ul>
 <h3 id="empty-pages">Empty pages<a class="headerlink" href="#empty-pages" title="Permanent link">&para;</a></h3>
 <ul>
