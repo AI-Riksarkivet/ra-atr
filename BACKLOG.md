@@ -31,7 +31,8 @@ As of 1 January 2027.
 - **Similar**, below a picture, puts the volume's pictures in the order of how like it they are (RA-464). A
   server of one's own can do it, for computers without a graphics card (RA-465).
 - **Find pictures of**, above the pictures of a volume, puts those first that show what is written there, such as a ship
-  (RA-455). Of the first 20, 93 % were right in English and 72 % in Swedish, on 1,885 pictures.
+  (RA-455). Of the first 20, 93 % were right in English and 72 % in Swedish, on 1,885 pictures. A picture of one's own
+  finds those like it in the same way (RA-466).
 - The page stands beside a large table, near enough to be read, and above it only where the table needs the width (RA-463).
   It lay in a low strip above, where a page that stands upright was too small to read.
 - Menus and notices are frosted glass, and a menu flows out of its button and back into it. Every place and window was looked

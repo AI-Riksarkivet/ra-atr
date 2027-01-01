@@ -188,10 +188,10 @@ it('puts the pictures first that show what was written, and looks at each once',
 	await all.find('a ship', pictures, cut);
 	expect(asked).toEqual(['“a ship”', 'a', 'b', 'c']);
 	expect(idsOf(all.sorted(pictures))).toEqual(['b', 'c', 'a']);
-	expect(all.wordsAmong(pictures)).toBe('a ship');
+	expect(all.broughtTo(pictures)).toBe('a ship');
 	expect(all.askedAmong(pictures)).toBeUndefined();
 	const others = [picture('x')];
-	expect([all.wordsAmong(others), all.sorted(others)]).toEqual([null, others]);
+	expect([all.broughtTo(others), all.sorted(others)]).toEqual([null, others]);
 
 	await all.find('a seal', pictures, cut);
 	expect(asked.slice(4)).toEqual(['“a seal”']);
@@ -222,4 +222,47 @@ it('has a connected server say what the words are like', async () => {
 	await all.find('a map', pictures, cut);
 	expect(idsOf(all.sorted(pictures))).toEqual(['b', 'a']);
 	expect(start).not.toHaveBeenCalled();
+});
+
+it('puts those first that are like a picture of one’s own', async () => {
+	const pictures = ['a', 'b', 'c'].map((id) => picture(id));
+	const { all, asked, start } = withRows([0, 100], [100, 0], [10, 100], [50, 60]);
+	const own = new File(['mine'], 'mine.jpg');
+	await all.find(own, pictures, cut);
+	expect(asked).toEqual(['mine', 'a', 'b', 'c']);
+	expect(idsOf(all.sorted(pictures))).toEqual(['b', 'c', 'a']);
+	expect(all.broughtTo(pictures)).toBe(own);
+
+	all.clear();
+	await all.find(own, pictures, cut);
+	expect(start).toHaveBeenCalledOnce();
+	expect(idsOf(all.sorted(pictures))).toEqual(['b', 'c', 'a']);
+});
+
+it('answers what was asked for last, however often that changes while it looks', async () => {
+	const pictures = ['a', 'b'].map((id) => picture(id));
+	const { start, asked } = withRows([100, 0], [100, 0], [0, 100], [0, 100], [0, 100]);
+	// Each time that the model begins, the person has written on.
+	const more = ['a map', 'a seal'];
+	const all = new PictureLikeness(() => {
+		const next = more.shift();
+		if (next) void all.find(next, pictures, cut);
+		return start();
+	});
+	await all.find('a ma', pictures, cut);
+	expect(asked).toEqual(['“a ma”', 'a', 'b', '“a map”', '“a seal”']);
+	expect(all.broughtTo(pictures)).toBe('a seal');
+	expect(all.isUnseen).toBe(false);
+	expect(all.isSorted).toBe(true);
+});
+
+it('looks again for what is asked for right after a stop', async () => {
+	const pictures = ['a', 'b'].map((id) => picture(id));
+	const { all } = withRows([100, 0], [100, 0], [0, 100], [0, 100], [0, 100]);
+	const first = all.find('a map', pictures, cut);
+	all.clear();
+	void all.find('a seal', pictures, cut);
+	await first;
+	expect(all.broughtTo(pictures)).toBe('a seal');
+	expect(all.isSorted).toBe(true);
 });

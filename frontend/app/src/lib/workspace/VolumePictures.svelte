@@ -13,7 +13,7 @@
 	import { Near } from '#lib/ui/near.svelte.ts';
 	import { PLATE } from '#lib/ui/plate.ts';
 	import type { GalleryState } from './gallery-state.svelte.ts';
-	import { pictureLikeness as likeness } from './picture-likeness.svelte.ts';
+	import { pictureLikeness as likeness, type Brought } from './picture-likeness.svelte.ts';
 	import PictureSearch from './PictureSearch.svelte';
 	import PictureTile from './PictureTile.svelte';
 	import type { Cuts, VolumePicture } from './volume-pictures.ts';
@@ -69,7 +69,7 @@
 	);
 
 	let list = $state<HTMLElement>();
-	async function find(what: VolumePicture | string): Promise<void> {
+	async function find(what: VolumePicture | Brought): Promise<void> {
 		await likeness.find(what, pictures, (each) => cuts.of(each));
 		if (!likeness.isSorted) return;
 		await tick();

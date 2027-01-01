@@ -141,6 +141,10 @@ a new order: those most like it come first. **Show in page order** brings them b
 Asked for: the portrait with the blue edge
 ///
 
+The picture that you have need not be in the volume. Press **Your own picture**, above the pictures, and choose a file: a
+photograph of a seal that you took in another archive, for example. Those most like it come first. Your picture is not added to
+the volume, and is forgotten when you leave the app.
+
 A model has to look at every picture of the volume first. It is downloaded once, 284 MB, and runs on your computer.
 
 - **With a graphics card** it takes a fraction of a second for each picture.

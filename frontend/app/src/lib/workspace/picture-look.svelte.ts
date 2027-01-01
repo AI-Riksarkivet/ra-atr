@@ -2,11 +2,11 @@
 import { leftInWords, timeLeft } from '#lib/engine/time-left.ts';
 import type { VolumePicture } from './volume-pictures.ts';
 
-export type PictureAsk = { id: number } & (
+export type PictureQuestion =
 	| { picture: Blob }
 	/** `isAlone`: no picture comes after them. */
-	| { words: string; isAlone: boolean }
-);
+	| { words: string; isAlone: boolean };
+export type PictureAsk = { id: number } & PictureQuestion;
 export type PictureAnswer<Said> =
 	/** So much of the model is here. */
 	| { percent: number }
@@ -69,7 +69,7 @@ export class PictureLook<Said> {
 		cut: Cut,
 		said: (picture: VolumePicture, what: Said) => void,
 		/** Asked before the pictures. */
-		first?: { words: string; said: (what: Said) => void },
+		first?: { ask: PictureQuestion; said: (what: Said) => void },
 	): Promise<number> {
 		this.#failed = false;
 		let answered: ((what: Said) => void) | undefined;
@@ -91,8 +91,7 @@ export class PictureLook<Said> {
 			});
 		const all = async (): Promise<'done'> => {
 			if (first) {
-				const { words } = first;
-				first.said(await answerTo({ id: -1, words, isAlone: asked.length === 0 }));
+				first.said(await answerTo({ id: -1, ...first.ask }));
 				if (!this.#stop) return 'done';
 				if (asked.length > 0) this.#looking = { done: 0, of: asked.length, left: null };
 			}

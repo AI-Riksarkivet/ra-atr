@@ -223,3 +223,21 @@ test('the pictures that show what is written come first', async ({ page }, testI
 	await expect(page.getByText(/come first$/)).toHaveCount(0);
 	await expect(pictures(page).first()).toHaveAccessibleName('Picture, Page 1');
 });
+
+test('a picture of one’s own finds those like it, and is not added to the volume', async ({
+	page,
+}, testInfo) => {
+	await serveModel(page);
+	await openPictures(page, (name) => testInfo.outputPath(name));
+	const own = page.locator('[data-own-picture]');
+	await own.setInputFiles({ name: 'notes.png', mimeType: 'image/png', buffer: Buffer.from('no') });
+	await expect(page.getByText('This file could not be opened as a picture')).toBeVisible();
+
+	await own.setInputFiles(scan('letter-1882'));
+	await expect(page.getByText('Those most like your picture come first')).toBeVisible();
+	await expect(page.getByRole('img', { name: 'letter-1882.jpg' })).toBeVisible();
+	await expect(pictures(page)).toHaveCount(3);
+	await page.getByRole('button', { name: 'Show in page order' }).click();
+	await expect(page.getByRole('img', { name: 'letter-1882.jpg' })).toHaveCount(0);
+	await expect(pictures(page).first()).toHaveAccessibleName('Picture, Page 1');
+});

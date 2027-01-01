@@ -2882,6 +2882,19 @@ const translations = {
 		en: 'Those that fit “{words}” best come first',
 		sv: 'De som passar bäst till ”{words}” kommer först',
 	},
+	'pictures.own': { en: 'Your own picture', sv: 'Egen bild' },
+	'pictures.own.about': {
+		en: 'Choose a picture on your computer, and those most like it come first. It is not added to the volume. A model looks at all pictures of the volume, once.',
+		sv: 'Välj en bild på din dator, så kommer de som är mest lika den först. Den läggs inte till i volymen. En modell tittar på volymens alla bilder, en gång.',
+	},
+	'pictures.own.sorted': {
+		en: 'Those most like your picture come first',
+		sv: 'De som är mest lika din bild kommer först',
+	},
+	'pictures.own.none': {
+		en: 'This file could not be opened as a picture',
+		sv: 'Filen gick inte att öppna som en bild',
+	},
 	'pictures.like': { en: 'Similar', sv: 'Liknande' },
 	'pictures.like.about': {
 		en: 'Puts the pictures most like this one first. A model looks at all pictures of the volume, once.',
