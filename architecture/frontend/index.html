@@ -2694,7 +2694,9 @@ has been decided besides:</p>
   in a row of options stretches on its way. One listener serves the whole app, nothing runs while nobody does anything, and
   only <code>translate</code>, <code>scale</code> and opacity are moved, besides the size of the light.</li>
 <li><strong>Two kinds of surface lie on the writing</strong> (<code>ui/glass.css</code>). <code>sheet</code>, for the bars and the panels, lets nothing through: letters
-  that drift behind a text disturb whoever reads it. <code>glass</code>, for what lies over a page, is clear and blurs what is under it. Blurring is dear without a graphics card: with the bars and
+  that drift behind a text disturb whoever reads it. <code>glass</code>, for what
+  opens over a page for a moment, as a menu or a notice, lets hardly anything through: text on it can be read over a black
+  scan too. Blurring is dear without a graphics card: with the bars and
   panels of glass too, a page that was pointed at came to 17 frames a second. The Contrast theme, and whoever has
   asked for less transparency, get surfaces that nothing shines through. Light that bends at the edge of the glass was tried
   and left out: where the buttons can be read, it cannot be seen.</li>
@@ -2705,6 +2707,9 @@ has been decided besides:</p>
   of a window does, and not among the places.</li>
 <li><strong>No text is written over the page.</strong> The picture stays readable: what was found is framed, the text stands beside it, and
   pointing at a line or a word in one lights it in the other.</li>
+<li><strong>Nothing that stays lies over a page.</strong> The buttons for zooming and turning the pages have a row under the scan, what can be
+  done with the selected pages has one under the gallery, and what belongs to a tool stands in the tool bar. The gallery
+  measures its room with its row, so that no page changes its size when the row comes.</li>
 <li><strong>What the app says by itself moves nothing.</strong> Notices lie over the pages in one corner (<code>shell/EngineNotice.svelte</code>), and a
   person can close them. The header still says the same in short.</li>
 <li><strong>A card in the gallery shows the page, not its text.</strong> Pages are recognised by how they look, and the regions on them show
