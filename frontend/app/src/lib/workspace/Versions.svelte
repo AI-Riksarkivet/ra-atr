@@ -155,7 +155,7 @@
 			{/if}
 			{#if !page.imageError}
 				<Button
-					variant="ghost"
+					variant="secondary"
 					size="sm"
 					data-action="read-otherwise"
 					onclick={() => {
@@ -165,7 +165,7 @@
 				>
 			{/if}
 			<Button
-				variant="ghost"
+				variant="secondary"
 				size="sm"
 				data-action="import"
 				onclick={() => {

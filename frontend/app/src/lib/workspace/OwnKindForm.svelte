@@ -46,5 +46,5 @@
 		{@attach field}
 	/>
 	<Button type="submit" size="xs" disabled={kindCalled(name) === null}>{t('tags.kind.add')}</Button>
-	{#if oncancel}<Button size="xs" variant="ghost" onclick={oncancel}>{t('cancel')}</Button>{/if}
+	{#if oncancel}<Button size="xs" variant="secondary" onclick={oncancel}>{t('cancel')}</Button>{/if}
 </form>

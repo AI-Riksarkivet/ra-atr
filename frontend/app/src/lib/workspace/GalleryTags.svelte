@@ -96,7 +96,7 @@
 		>
 	{:else}
 		<Button
-			variant="outline"
+			variant="secondary"
 			size="sm"
 			disabled={todo.length === 0 || lookedFor.chosen.length === 0 || tagRun.now !== null}
 			{...tip(how)}
@@ -124,7 +124,7 @@
 				data-action="suggestions-begin">{t('tags.suggest.begin')}</Button
 			>
 			<Button
-				variant="outline"
+				variant="secondary"
 				size="sm"
 				disabled={run !== null}
 				{...tip(t('tags.suggest.pages.all.how'))}
@@ -134,7 +134,7 @@
 		</div>
 	{/if}
 	<Button
-		variant="ghost"
+		variant="secondary"
 		size="sm"
 		class="ml-auto shrink-0"
 		{...tip(t('tags.index'))}

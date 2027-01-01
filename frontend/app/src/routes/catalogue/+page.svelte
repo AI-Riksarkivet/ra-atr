@@ -130,7 +130,7 @@
 					{error}
 					{#if isUnanswered}
 						<Button
-							variant="outline"
+							variant="secondary"
 							size="sm"
 							disabled={searching}
 							onclick={() => void search()}

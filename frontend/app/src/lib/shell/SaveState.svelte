@@ -18,7 +18,7 @@
 	role="status"
 	{...tip(why)}
 	>{#if lost}<Button
-			variant="outline"
+			variant="secondary"
 			size="xs"
 			onclick={() => tellLost(volume)}
 			data-action="lost-files"><StatusMark {tone} size="sm" />{words}</Button

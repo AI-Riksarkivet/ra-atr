@@ -27,7 +27,7 @@
 <div class="flex shrink-0 items-center">
 	<Button
 		bind:ref={button}
-		variant="ghost"
+		variant="secondary"
 		size="sm"
 		class={open || asked > 0 ? CHOSEN : ''}
 		aria-expanded={open}

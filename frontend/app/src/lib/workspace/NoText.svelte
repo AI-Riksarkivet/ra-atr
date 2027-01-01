@@ -168,7 +168,7 @@
 					<Versions {page} />
 				{:else}
 					<Button
-						variant="ghost"
+						variant="secondary"
 						size="sm"
 						onclick={() => void askForText(page)}
 						data-action="import"><FileInput data-icon="inline-start" />{t('import.page')}</Button

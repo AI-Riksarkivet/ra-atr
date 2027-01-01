@@ -437,7 +437,7 @@
 						<!-- It is of the versions, not a way to show this one. -->
 						{#if !view.isCompared}
 							<Button
-								variant="ghost"
+								variant="secondary"
 								size="sm"
 								class="shrink-0"
 								disabled={view.isWritten}
@@ -615,7 +615,7 @@
 				onclear={() => (look.only = ALL_TEXT)}
 			/>
 			<Button
-				variant="ghost"
+				variant="secondary"
 				size="sm"
 				class={look.tagsOpen && !view.isWritten ? CHOSEN : ''}
 				aria-expanded={look.tagsOpen && !view.isWritten}

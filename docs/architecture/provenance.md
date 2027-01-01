@@ -21,7 +21,7 @@ What the models cost in downloads, memory and time, and their licences, is in
 | [Saga, search by meaning](#saga-search-by-meaning) | NAISS | on its own page | can be made again, byte for byte |
 | [Swedish Lion 2024 and 2026](#swedish-lion) | Riksarkivet | partly public | every weight the same |
 | [Lines and regions](#lines-and-regions) | Riksarkivet | partly public | regions: every weight the same |
-| [MiniCPM-OCR 2026](#minicpm-ocr-2026) | us | not public | compared when it was converted |
+| [MiniCPM-OCR 2026](#minicpm-ocr-2026) | us | not public | every weight the same, but for rounding |
 | [Nemotron](#nemotron) | NVIDIA | on its own page | every weight the same, but for rounding |
 | [Tridis](#tridis) | S. Torres Aguilar and V. Jolivet | public | every weight the same |
 | [multilingual-e5-small](#multilingual-e5-small) | Microsoft | on its own page | every weight the same, but for rounding |
@@ -48,8 +48,9 @@ Reads a page of handwriting.
   `frontend/app/static`. The weights come from the model's page.
 - **Checked** on 1 January 2027: every weight in the ONNX files is the trained model's, but for the rounding to half precision.
   `tools/original-reader/near_weights.py` does it again.
-- **Not known:** the exact state of the training program in the last step, and the command that wrote the ONNX files. The
-  training has not been repeated from the beginning.
+- **The training program:** the run did not write its version down. Worked out on 1 January 2027 from the files' dates and
+  contents: the last step ran with `0a430f69` of our training repository, and NVIDIA's recipe at `4bdc0d7b` with NeMo RL 0.8.0.
+- **Not known:** the command that wrote the small model's ONNX file. The training has not been repeated from the beginning.
 
 ### Names, for suggesting tags
 
@@ -60,6 +61,8 @@ Reads a page of handwriting.
   [the model's page](https://huggingface.co/Gabriel/gliner2.5-swe-historical-ner-onnx#what-it-was-trained-on), with licences and with what
   a model marked and what people marked.
 - **Run:** `aed804bb5eae4139b0b5f9213d78b975`, registered as `ra-atr-names` version 1.
+- **Made again** on 1 January 2027 from the run's weights: all 664 tables of numbers and the vocabulary are the same, byte for
+  byte. Training it again has not been tried.
 
 ### Pages and which way up
 
@@ -86,7 +89,8 @@ Two small networks: where an opening is cut, and which way a page is turned.
   reader, and may share its mistakes.
 - **Tried on** pages of volumes that it had not seen: see [From a scan to its pages](readers.md#from-a-scan-to-its-pages).
 - **Kept:** the pages for training and for trying it, the program and its log, in Riksarkivet's storage.
-- **Not known:** the exact versions of the programs that it was trained with. It is not in MLflow yet.
+- **Run:** `93133c1844bc477ea2b5fbe7241dcd19`, written down afterwards from the log of the training.
+- **Not known:** the exact versions of the programs that it was trained with.
 
 ### MiniCPM-OCR 2026
 
@@ -98,7 +102,8 @@ Reads line by line. The page reader has taken its place; it stays as one to choo
 - **Trained from** openbmb/MiniCPM-OCR-1.0, on 1.5 million lines and 83,000 regions transcribed by people.
 - **Run:** `3b1b9fc5a6af47b9a0babdc7736b93d7`, registered as `diffu-htr-reader-minicpm` version 1.
 - **Checked** when it was converted: the program first tries its way of placing the weights on a model whose answer is known, and
-  then compares what both read. Not compared again since.
+  then compares what both read. Every weight was compared on 1 January 2027: they are the trained model's, but for the rounding
+  to 8 bits and to half precision.
 
 ## Models by others
 

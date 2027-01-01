@@ -24,6 +24,10 @@ As of 1 January 2027.
 
 - A magnifying glass lies under the pointer when it is asked for (RA-459), and the small picture of the page shows which
   part of it is in view, and moves it (RA-460). The bars and panels look like frosted glass on a faint light.
+- Every button with a word on it looks the same, in all bars, windows and panels (RA-462): there were three looks. The large
+  table has the magnifying glass as well.
+- The page stands beside a large table, near enough to be read, and above it only where the table needs the width (RA-463).
+  It lay in a low strip above, where a page that stands upright was too small to read.
 - Menus and notices are frosted glass, and a menu flows out of its button and back into it. Every place and window was looked
   through: the catalogue no longer says that it is empty when it did not answer, and can be asked again, the themes stand in a menu
   beside the settings, and headings stand on a surface of their own.

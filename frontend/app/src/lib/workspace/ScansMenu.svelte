@@ -35,7 +35,7 @@
 		{#snippet child({ props })}
 			<Button
 				{...props}
-				variant="ghost"
+				variant="secondary"
 				size="sm"
 				class="max-w-full"
 				{...tip(t('scan.tally.about'))}

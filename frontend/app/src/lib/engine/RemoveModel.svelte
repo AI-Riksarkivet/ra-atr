@@ -18,7 +18,7 @@
 	}
 </script>
 
-<Button variant="ghost" size="sm" onclick={() => (asking = true)} data-action="remove-model"
+<Button variant="secondary" size="sm" onclick={() => (asking = true)} data-action="remove-model"
 	>{t('engine.remove')}</Button
 >
 

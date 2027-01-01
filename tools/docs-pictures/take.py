@@ -1387,11 +1387,16 @@ def order_all(camera: Camera) -> None:
 def table_large(camera: Camera) -> None:
     """A longer table. One of its rows is broken in two first, as a model may do it."""
     read_in_print(camera, "getting-started/other-models", "which-one", "table", width="230mm", height="330mm")
+    # Wide enough for the page to stand beside the table.
+    camera.page.set_viewport_size({"width": 1360, "height": 820})
+    camera.click("[data-sonner-toast] [data-close-button]")
     camera.page.keyboard.press("Shift+T")
     camera.page.locator("[data-table-list] td", has_text="Apache 2.0").nth(1).click(button="right")
     camera.page.get_by_role("menuitem", name="Start a new row here").click()
     camera.settle()
-    camera.window()
+    camera.part(0, 0, 1360, 820)
+    # And high enough for the whole menu.
+    camera.page.set_viewport_size({"width": 1360, "height": 1080})
     camera.page.locator("[data-table-list] [role=gridcell][aria-selected=true]").click(button="right")
     camera.settle()
     camera.over("[role=menu]", part="menu")

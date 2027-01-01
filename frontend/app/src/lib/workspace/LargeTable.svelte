@@ -1,6 +1,6 @@
 <script lang="ts">
-	// A table with the window to itself: its page above, at the place of the chosen cell, and below all its rows, over the
-	// whole width.
+	// A table with the window to itself: all its rows, and beside them its page, at the place of the chosen cell. Above a
+	// table that needs the whole width the page stands over it.
 	import { tick, untrack, type Snippet } from 'svelte';
 	import { Button } from '@ui-kit/core/button';
 	import * as DropdownMenu from '@ui-kit/core/dropdown-menu';
@@ -30,9 +30,11 @@
 	import { saveCsv } from '#lib/save-csv.ts';
 	import { Panes } from '#lib/ui/panes/index.ts';
 	import { tip } from '#lib/ui/tips/index.ts';
+	import { pageBeside, tableWidth } from './beside-table.ts';
 	import { cellsAsText } from './copied-cells.ts';
 	import { oddRowsInWords } from './fit-in-words.ts';
 	import FullScreenButton from './FullScreenButton.svelte';
+	import LensButton from './LensButton.svelte';
 	import { chooseIn, largeTable, stepOdd, tableOn } from './large-table.svelte.ts';
 	import { notesNow } from './notes-now.svelte.ts';
 	import Pager from './Pager.svelte';
@@ -77,6 +79,15 @@
 		const rows = view.rowsOf(block).length;
 		return `${amountOf('table.rows', rows)} · ${amountOf('table.columns', cells)}`;
 	});
+
+	let wide = $state(0);
+	/** As its text was when it was opened, or had another number of columns: the page does not move while one writes. */
+	const needed = $derived.by(() => {
+		const [own, id] = [view, block];
+		void own.tables.get(id ?? '')?.cells;
+		return untrack(() => tableWidth(id === null ? [] : own.rowsOf(id).map(({ text }) => text)));
+	});
+	const beside = $derived(pageBeside(needed, wide));
 
 	/** The finds of what is searched for in the table, and the number of the one that is stepped to; 0 for none yet. */
 	const finds = $derived(block !== null && view.wanted ? view.findsIn(block) : []);
@@ -187,6 +198,7 @@
 	{/if}
 	{#if block !== null}
 		<TableTools bind:this={tools} {view} {onfollow} onacted={() => grid?.takeKeys()} />
+		<LensButton hasKey={false} narrow="max-xl:px-1.5" narrowWords="max-xl:sr-only" />
 	{/if}
 	<span class="ml-auto flex shrink-0 items-center gap-2">
 		{#if edits.canUndo(page) || edits.canRedo(page)}
@@ -280,113 +292,123 @@
 	>
 </div>
 <div class="min-h-0 flex-1 md:p-1.5" data-large-table>
-	<Panes
-		name="ra-atr-panes-table"
-		stacked
-		least={160}
-		before={{
-			content: picture,
-			usual: ({ height }) => 0.4 * height,
-			least: 96,
-			label: t('panes.page.height'),
-			show: t('panes.page.show'),
-		}}
-		after={null}
-		wording={{ size: (n) => t('panes.pixels', { n }), shut: t('panes.shut') }}
-	>
-		<div class="border-border bg-card flex h-full flex-col overflow-hidden md:rounded-lg md:border">
-			{#if notes.length > 0}
-				<div class="border-border flex shrink-0 flex-col gap-3 border-b p-3">
-					<ReadNotes {page} {notes} />
-				</div>
-			{/if}
-			{#if block === null}
-				<Empty.Root size="sm" class="h-full">
-					<Empty.Header
-						><Empty.Title>{t(isAsked ? 'table.none.yet' : 'table.none')}</Empty.Title></Empty.Header
-					>
-				</Empty.Root>
-			{:else}
+	<div class="h-full" bind:clientWidth={wide}>
+		{#if wide > 0}
+			<Panes
+				name={beside === null ? 'ra-atr-panes-table' : 'ra-atr-panes-table-beside'}
+				stacked={beside === null}
+				least={beside === null ? 160 : 320}
+				before={{
+					content: picture,
+					usual: ({ height }) => beside ?? 0.4 * height,
+					least: beside === null ? 96 : 240,
+					label: t(beside === null ? 'panes.page.height' : 'panes.page.width'),
+					show: t('panes.page.show'),
+				}}
+				after={null}
+				wording={{ size: (n) => t('panes.pixels', { n }), shut: t('panes.shut') }}
+			>
 				<div
-					class="border-border flex h-10 shrink-0 items-center gap-1 border-b px-2 text-xs"
-					role="presentation"
-					onclick={giveKeysBack}
+					class="border-border bg-card flex h-full flex-col overflow-hidden md:rounded-lg md:border"
 				>
-					<!-- Enter goes from find to find. Escape clears the field, and is the way back to the table. -->
-					<span
-						role="presentation"
-						onkeydowncapture={(e) => {
-							// Its button is pressed with Enter itself.
-							if (e.isComposing || e.target !== field) return;
-							const key = keyIn(SEARCH_KEYS, e);
-							if (key) stepFind(key === 'before' ? -1 : 1);
-							else if (e.key === 'Escape') {
-								view.query = '';
-								grid?.takeKeys();
-							} else return;
-							e.preventDefault();
-							e.stopPropagation();
-						}}
-					>
-						<SearchInput
-							bind:ref={field}
-							bind:value={view.query}
-							size="sm"
-							label={t('table.search')}
-							clearLabel={t('search.clear')}
-							aria-keyshortcuts={keyOf(TABLE_KEYS.find)}
-							{...tip(t('search.how'))}
-							class="w-64"
-							data-table-search
-						/>
-					</span>
-					{#if view.wanted}
-						<span
-							class="text-muted-foreground shrink-0 pl-1 tabular-nums"
-							role="status"
-							data-table-finds
-							>{found > 0 ? t('n.of', { n: found, total: finds.length }) : finds.length}</span
-						>
-						<ToolButton
-							label={t('text.find.before')}
-							icon={ChevronUp}
-							key={SEARCH_KEYS.before}
-							isOff={finds.length === 0}
-							onclick={() => stepFind(-1)}
-							data-action="find-before"
-						/>
-						<ToolButton
-							label={t('text.find.next')}
-							icon={ChevronDown}
-							key={SEARCH_KEYS.next}
-							isOff={finds.length === 0}
-							onclick={() => stepFind(1)}
-							data-action="find-next"
-						/>
+					{#if notes.length > 0}
+						<div class="border-border flex shrink-0 flex-col gap-3 border-b p-3">
+							<ReadNotes {page} {notes} />
+						</div>
 					{/if}
-					{#if view.cells.area}
-						<!-- A screen reader hears it below. -->
-						<span class="ml-auto truncate tabular-nums" aria-hidden="true" data-cells-chosen
-							>{view.said}</span
+					{#if block === null}
+						<Empty.Root size="sm" class="h-full">
+							<Empty.Header
+								><Empty.Title>{t(
+									isAsked
+										? 'table.none.yet'
+										: 'table.none',
+								)}</Empty.Title></Empty.Header
+							>
+						</Empty.Root>
+					{:else}
+						<div
+							class="border-border flex h-10 shrink-0 items-center gap-1 border-b px-2 text-xs"
+							role="presentation"
+							onclick={giveKeysBack}
 						>
+							<!-- Enter goes from find to find. Escape clears the field, and is the way back to the table. -->
+							<span
+								role="presentation"
+								onkeydowncapture={(e) => {
+									// Its button is pressed with Enter itself.
+									if (e.isComposing || e.target !== field) return;
+									const key = keyIn(SEARCH_KEYS, e);
+									if (key) stepFind(key === 'before' ? -1 : 1);
+									else if (e.key === 'Escape') {
+										view.query = '';
+										grid?.takeKeys();
+									} else return;
+									e.preventDefault();
+									e.stopPropagation();
+								}}
+							>
+								<SearchInput
+									bind:ref={field}
+									bind:value={view.query}
+									size="sm"
+									label={t('table.search')}
+									clearLabel={t('search.clear')}
+									aria-keyshortcuts={keyOf(TABLE_KEYS.find)}
+									{...tip(t('search.how'))}
+									class="w-64"
+									data-table-search
+								/>
+							</span>
+							{#if view.wanted}
+								<span
+									class="text-muted-foreground shrink-0 pl-1 tabular-nums"
+									role="status"
+									data-table-finds
+									>{found > 0 ? t('n.of', { n: found, total: finds.length }) : finds.length}</span
+								>
+								<ToolButton
+									label={t('text.find.before')}
+									icon={ChevronUp}
+									key={SEARCH_KEYS.before}
+									isOff={finds.length === 0}
+									onclick={() => stepFind(-1)}
+									data-action="find-before"
+								/>
+								<ToolButton
+									label={t('text.find.next')}
+									icon={ChevronDown}
+									key={SEARCH_KEYS.next}
+									isOff={finds.length === 0}
+									onclick={() => stepFind(1)}
+									data-action="find-next"
+								/>
+							{/if}
+							{#if view.cells.area}
+								<!-- A screen reader hears it below. -->
+								<span class="ml-auto truncate tabular-nums" aria-hidden="true" data-cells-chosen
+									>{view.said}</span
+								>
+							{/if}
+						</div>
+						{#key block}
+							<TableGrid
+								bind:this={grid}
+								{view}
+								{block}
+								label="{name}, {amount}"
+								{onfollow}
+								onmenu={(place) => tools?.openAt(place)}
+								onfind={() => {
+									field?.focus();
+									(field as HTMLInputElement | null)?.select();
+								}}
+							/>
+						{/key}
+						<p class="sr-only" aria-live="polite">{view.said}</p>
 					{/if}
 				</div>
-				{#key block}
-					<TableGrid
-						bind:this={grid}
-						{view}
-						{block}
-						label="{name}, {amount}"
-						{onfollow}
-						onmenu={(place) => tools?.openAt(place)}
-						onfind={() => {
-							field?.focus();
-							(field as HTMLInputElement | null)?.select();
-						}}
-					/>
-				{/key}
-				<p class="sr-only" aria-live="polite">{view.said}</p>
-			{/if}
-		</div>
-	</Panes>
+			</Panes>
+		{/if}
+	</div>
 </div>

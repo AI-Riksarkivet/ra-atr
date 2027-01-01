@@ -14,13 +14,15 @@
 		>{t('n.of', { n: pressed.length, total: view.page.groups.length })}</span
 	>
 	<Button
-		variant="ghost"
+		variant="secondary"
 		size="xs"
 		{...tip(t('order.byPlace.how'))}
 		data-action="order-by-place"
 		onclick={() => view.ordering.byPlace()}>{t('order.byPlace')}</Button
 	>
-	<Button variant="ghost" size="xs" onclick={() => view.ordering.end(false)}>{t('cancel')}</Button>
+	<Button variant="secondary" size="xs" onclick={() => view.ordering.end(false)}
+		>{t('cancel')}</Button
+	>
 	<Button size="xs" data-action="order-done" onclick={() => view.ordering.end(true)}
 		>{t('done')}</Button
 	>

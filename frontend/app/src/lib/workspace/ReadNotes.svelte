@@ -83,7 +83,7 @@
 			>
 			<Button
 				size="xs"
-				variant="ghost"
+				variant="secondary"
 				onclick={() => (ownWords.isOpen = true)}
 				data-action="own-words">{t('own.see')}</Button
 			>

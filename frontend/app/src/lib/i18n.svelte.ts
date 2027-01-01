@@ -1746,6 +1746,10 @@ const translations = {
 	},
 	'tools.hand': { en: 'Move the page', sv: 'Flytta sidan' },
 	'tools.lens': { en: 'Magnifier', sv: 'Lupp' },
+	'tools.lens.table': {
+		en: 'Shows the writing larger where the pointer is on the page',
+		sv: 'Visar skriften större där pekaren är på sidan',
+	},
 	'tools.lens.about': {
 		en: 'The scan nearer, where the pointer is. Hold the key for a quick look',
 		sv: 'Bilden närmare, där pekaren är. Håll ned tangenten för en snabb titt',
@@ -2632,8 +2636,8 @@ const translations = {
 	'table.enlarge': { en: 'Enlarge', sv: 'Förstora' },
 	'table.enlarge.this': { en: 'Enlarge the table', sv: 'Förstora tabellen' },
 	'table.enlarge.about': {
-		en: 'The whole table over the window, under its page. There it is corrected cell by cell.',
-		sv: 'Hela tabellen över fönstret, under sin sida. Där rättas den cell för cell.',
+		en: 'The whole table, with its page beside it. There it is corrected cell by cell.',
+		sv: 'Hela tabellen, med sin sida bredvid. Där rättas den cell för cell.',
 	},
 	'table.check': { en: 'Check the table', sv: 'Kontrollera tabellen' },
 	'table.doubt': {

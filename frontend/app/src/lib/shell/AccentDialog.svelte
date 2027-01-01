@@ -25,7 +25,7 @@
 		<div class="flex flex-wrap justify-end gap-2 px-3 pb-1">
 			<!-- Always there: the dialog keeps its size, and the keyboard its place, when there is nothing to take back. -->
 			<Button
-				variant="ghost"
+				variant="secondary"
 				aria-disabled={!appearance.accent}
 				onclick={() => appearance.set({ accent: null })}
 				data-action="as-designed">{t('accent.theme')}</Button

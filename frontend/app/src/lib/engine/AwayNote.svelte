@@ -52,7 +52,7 @@
 			{#if !apart || !reading.busy}
 				<Button
 					size="xs"
-					variant="ghost"
+					variant="secondary"
 					onclick={() => (reading.busy ? reading.stop() : engine.unload())}
 					data-action="give-up">{t(reading.busy ? 'read.stop' : 'cancel')}</Button
 				>

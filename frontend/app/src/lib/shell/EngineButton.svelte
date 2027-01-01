@@ -71,7 +71,7 @@
 		(holds &&= currentTarget.contains(relatedTarget as Node | null))}
 >
 	<Button
-		variant="outline"
+		variant="secondary"
 		onclick={() => engineDialog.show()}
 		aria-label={said}
 		aria-haspopup="dialog"

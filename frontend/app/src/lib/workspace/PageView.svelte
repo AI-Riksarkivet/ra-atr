@@ -199,7 +199,9 @@
 	}
 
 	function follow(to: PageTarget | Rect | null): void {
-		if (to) stage?.follow('group' in to ? view.nearOnPage(to) : to);
+		if (!to) return;
+		const row = largeTable.isOn && 'group' in to ? view.rowOnPage(to) : null;
+		stage?.follow(row ?? ('group' in to ? view.nearOnPage(to) : to));
 	}
 
 	async function arranged(): Promise<void> {

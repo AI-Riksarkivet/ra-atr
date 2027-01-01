@@ -16,6 +16,7 @@
 
 <div
 	{...rest}
+	data-tool-group
 	role={label ? 'group' : undefined}
 	aria-label={label}
 	class={cn(

@@ -46,7 +46,7 @@
 				>
 			{/if}
 			{#if what === 'broken'}
-				<Button variant="outline" onclick={() => (reportDialog.open = true)} data-action="report"
+				<Button variant="secondary" onclick={() => (reportDialog.open = true)} data-action="report"
 					>{t('report.title')}</Button
 				>
 			{/if}

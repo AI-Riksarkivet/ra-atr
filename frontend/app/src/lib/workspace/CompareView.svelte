@@ -144,7 +144,7 @@
 				{#snippet child({ props })}
 					<Button
 						{...props}
-						variant="outline"
+						variant="secondary"
 						class="-my-1 -ml-2 h-auto min-w-0 shrink justify-start gap-2 self-start px-2 py-1 text-left"
 						aria-label="{t(`compare.${side}`)}: {inWords(text, corrected)}"
 						data-action="compare-{side}"

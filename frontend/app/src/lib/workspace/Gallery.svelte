@@ -409,7 +409,7 @@
 					onclear={() => gallery.clearFilter()}
 				/>
 				<Button
-					variant="ghost"
+					variant="secondary"
 					size="sm"
 					class={gallery.tagsOpen ? CHOSEN : ''}
 					aria-expanded={gallery.tagsOpen}
@@ -602,7 +602,7 @@
 								data-action="show-picked">{amountOf('gallery.hidden', hidden)}</Button
 							>
 						{/if}
-						<Button variant="ghost" size="sm" onclick={() => gallery.letGo()}
+						<Button variant="secondary" size="sm" onclick={() => gallery.letGo()}
 							>{t('gallery.unpick')}</Button
 						>
 						{#if again.length > 0}

@@ -38,6 +38,7 @@ import { isHere, type AnyText } from '#lib/library/versions.ts';
 import { textName } from '#lib/text-names.ts';
 import type { ImageDocument, Line, LineGroup, Rect } from '#lib/types.ts';
 import { InView } from '#lib/ui/in-view.svelte.ts';
+import { rowIn } from './beside-table.ts';
 import { ComparedPage, type Pair } from './compared-page.svelte.ts';
 import { comparing, contentOfText } from './comparing.svelte.ts';
 import { largeTable } from './large-table.svelte.ts';
@@ -566,6 +567,19 @@ export class TextView {
 		if (!near) return target;
 		const cell = target.cell ? { line: near.id, cell: target.cell.cell } : null;
 		return { group: group.id, line: near.id, cell, word: null };
+	}
+
+	/** About where that row lies on the page, where no row of its table has a place: at its share of the table. */
+	rowOnPage(target: PageTarget): Rect | null {
+		const group = this.groupOf(target.line);
+		if (!group?.rect || !this.tables.has(group.id)) return null;
+		const rows = this.rowsOf(group.id);
+		if (rows.some((line) => placeOfLine(line, group) !== null)) return null;
+		return rowIn(
+			group.rect,
+			rows.findIndex(({ id }) => id === target.line),
+			rows.length,
+		);
 	}
 
 	/** Nothing is chosen any more, on the page and beside it. */

@@ -171,7 +171,7 @@
 			/>
 		{:else if isLikeTable}
 			<Button
-				variant="outline"
+				variant="secondary"
 				size="xs"
 				{tabindex}
 				{...tip(t('block.likeTable'))}
@@ -191,7 +191,7 @@
 				>{/if}</span
 		>
 		{#if all === 0 && onwrite}
-			<Button size="xs" variant="ghost" {tabindex} onclick={onwrite} data-action="write-line"
+			<Button size="xs" variant="secondary" {tabindex} onclick={onwrite} data-action="write-line"
 				><Pencil />{t('line.write')}</Button
 			>
 		{/if}

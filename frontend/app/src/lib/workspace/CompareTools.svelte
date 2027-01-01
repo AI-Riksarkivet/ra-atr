@@ -69,7 +69,7 @@
 			{/each}
 		</span>
 		<Button
-			variant="ghost"
+			variant="secondary"
 			size="sm"
 			class="@max-[41rem]/text:w-7 @max-[41rem]/text:px-0"
 			data-action="whole"

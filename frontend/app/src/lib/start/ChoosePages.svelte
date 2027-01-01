@@ -169,6 +169,6 @@
 				{t('choose.some')}
 			</Button>
 		{/if}
-		<Button variant="ghost" onclick={oncancel}>{t('cancel')}</Button>
+		<Button variant="secondary" onclick={oncancel}>{t('cancel')}</Button>
 	</div>
 </form>

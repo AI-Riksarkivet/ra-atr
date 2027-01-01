@@ -90,7 +90,7 @@
 			</p>
 			<div class="flex flex-wrap justify-end gap-2">
 				<Button
-					variant="outline"
+					variant="secondary"
 					onclick={() => copy({ text: reportText(report) })}
 					data-action="copy-report"><Copy data-icon="inline-start" />{t('copy')}</Button
 				>

@@ -356,6 +356,11 @@ has been decided besides:
   is blurred, and a page is zoomed and dragged at 60 frames a second without a graphics card, where a real blur on every
   panel came to 40. No letter shines through, for letters that drift behind a text disturb whoever reads it, and the lines of a
   text stand on a plain surface.
+- **Whatever has a word on it and can be pressed has one look:** the button variant `secondary`, which `ui/glass.css` gives a
+  thin edge on the card's colour. Only the main action of a place is filled with blue, what is on is a blue box
+  (`ui/chosen.ts`), and an icon alone is bare (`ghost`). Tools that share a box (`ToolGroup.svelte`) have its edge instead of
+  their own. A light that followed the pointer behind the bars was tried on 1 January 2027 and left out: it shone blue beside
+  the scan.
 - **What opens for a moment is real glass.** What
   opens for a moment, as a menu or a notice, is frosted: the colours behind it come through, and no letter does. Its tint
   is 80 % in the light look and 77 % in the dark one, and its grey text is darker than elsewhere, so that it can be read over a black

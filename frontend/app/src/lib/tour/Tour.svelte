@@ -129,7 +129,7 @@
 				{#if round.isDone}<Check class="size-3.5" aria-hidden="true" />{t('done')}{/if}
 			</span>
 			<Button
-				variant="ghost"
+				variant="secondary"
 				size="sm"
 				class="ml-auto"
 				aria-keyshortcuts={keyOf(TOUR_KEYS.end)}

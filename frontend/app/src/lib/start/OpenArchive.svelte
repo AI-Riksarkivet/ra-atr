@@ -100,7 +100,7 @@
 				isWaiting={opening !== null}
 				waits={t('volume.opening.short')}>{t('archive.open')}</WaitButton
 			>
-			{#if opening !== null}<Button variant="ghost" onclick={giveUp}>{t('cancel')}</Button>{/if}
+			{#if opening !== null}<Button variant="secondary" onclick={giveUp}>{t('cancel')}</Button>{/if}
 		</div>
 		<p id="{id}-how" class="text-muted-foreground text-xs">{t('archive.how')}</p>
 		{#if error}

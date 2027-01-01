@@ -361,7 +361,7 @@
 			{:else if unsure.length > 0}
 				<Button
 					size="xs"
-					variant="outline"
+					variant="secondary"
 					aria-keyshortcuts={keyOf(EDIT_KEYS.other)}
 					onclick={toUnsure}
 					data-action="to-unsure"
@@ -380,7 +380,7 @@
 		onmousedown={(e) => e.preventDefault()}
 	>
 		<Button size="xs" onclick={() => save(0)}><Check />{t('save')}</Button>
-		<Button size="xs" variant="ghost" onclick={cancel}><X />{t('cancel')}</Button>
+		<Button size="xs" variant="secondary" onclick={cancel}><X />{t('cancel')}</Button>
 		{#if own.view.canBreak(own.id)}
 			{@render tool(
 				{ label: t('line.new'), short: t('line.new.short'), about: t('line.new.about') },

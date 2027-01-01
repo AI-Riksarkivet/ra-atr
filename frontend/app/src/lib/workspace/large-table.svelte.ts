@@ -1,5 +1,5 @@
 /**
- * Whether a table of the open page has the window to itself, with its page above it, and which one. It goes on from page
+ * Whether a table of the open page has the window to itself, with its page, and which one. It goes on from page
  * to page, until the person leaves it.
  */
 import type { CellRef, PageTarget } from '@ra-atr/page-viewer';

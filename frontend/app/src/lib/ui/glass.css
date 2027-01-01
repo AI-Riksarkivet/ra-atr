@@ -123,6 +123,26 @@ body {
 	box-shadow: var(--sheet-shadow);
 }
 
+/* Whatever has a word on it and can be pressed has one look: a thin edge. Only what matters most is filled with blue,
+   what is on is a blue box (`lib/ui/chosen.ts`), and an icon alone is bare. */
+[data-slot='button'].bg-control {
+	border-color: var(--border);
+}
+
+[data-tool-group] > [data-slot='button']:not([aria-pressed='true'], [aria-expanded='true']) {
+	color: var(--foreground);
+}
+
+[data-slot='button'].bg-control:not(
+		:hover,
+		:disabled,
+		[aria-disabled='true'],
+		[aria-pressed='true'],
+		[aria-expanded='true']
+	) {
+	background-color: var(--card);
+}
+
 /* What lies over a page: clear, and bright at its edge. */
 @utility glass {
 	background-color: var(--glass);

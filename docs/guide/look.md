@@ -15,7 +15,8 @@ shows the whole page again, and **1:1** the picture in its own size. The four ar
 
 **Magnifier** above the picture, or ++z++, lays a magnifying glass under the pointer. It shows the scan's own detail while
 the rest of the page stays as it is, which helps with one hard word. Press again and it is gone. Hold ++z++ down for a quick
-look: the glass is there for as long as you hold the key.
+look: the glass is there for as long as you hold the key. Over an [enlarged table](tables.md) use the button, for there the
+letters you type go into the cells.
 
 When you have zoomed in, the small picture of the page at the left shows **which part you see**: a blue frame, with the rest
 darkened. Drag the frame, or press somewhere else on the small picture, and the page moves there. A volume with a single

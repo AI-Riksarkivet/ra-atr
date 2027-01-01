@@ -31,7 +31,7 @@
 		{#snippet child({ props })}
 			<Button
 				{...props}
-				variant="ghost"
+				variant="secondary"
 				size="sm"
 				class={isAsUsual ? '' : CHOSEN}
 				{...tip(t('sort.pages'))}

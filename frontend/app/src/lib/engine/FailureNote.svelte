@@ -75,7 +75,7 @@
 				{#if mayReport}
 					<Button
 						size="xs"
-						variant="ghost"
+						variant="secondary"
 						onclick={() => (reportDialog.open = true)}
 						data-action="report">{t('report.title')}</Button
 					>

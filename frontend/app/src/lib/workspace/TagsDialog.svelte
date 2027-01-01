@@ -94,7 +94,7 @@
 						</button>
 					{/each}
 				</div>
-				<Button variant="ghost" size="sm" class="ml-auto" onclick={save} data-action="tags-save"
+				<Button variant="secondary" size="sm" class="ml-auto" onclick={save} data-action="tags-save"
 					><Download data-icon="inline-start" />{t('tags.index.save')}</Button
 				>
 			</div>

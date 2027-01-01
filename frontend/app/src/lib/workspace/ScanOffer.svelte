@@ -34,7 +34,7 @@
 	>
 		{t(`scan.offer.${as}`)}
 		<span class="ml-auto flex gap-1">
-			<Button size="sm" variant="ghost" onclick={leave} data-action="leave-scan"
+			<Button size="sm" variant="secondary" onclick={leave} data-action="leave-scan"
 				>{t('scan.offer.leave')}</Button
 			>
 			<Button size="sm" variant="secondary" onclick={accept} data-action="take-offer"

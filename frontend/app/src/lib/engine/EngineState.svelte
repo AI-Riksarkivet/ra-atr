@@ -82,7 +82,7 @@
 			<Progress value={progress.percent} segments={40} aria-label={progress.step} />
 		{/if}
 		{#if stops}
-			<Button size="sm" variant="ghost" class="self-end" onclick={() => engine.unload()}
+			<Button size="sm" variant="secondary" class="self-end" onclick={() => engine.unload()}
 				>{t('cancel')}</Button
 			>
 		{/if}
@@ -106,7 +106,7 @@
 			{#if engine.model && kept && manages}
 				<div class="flex flex-wrap items-center gap-1">
 					<Button
-						variant="ghost"
+						variant="secondary"
 						size="sm"
 						onclick={() => engine.unload()}
 						data-action="free-memory"

@@ -27,7 +27,7 @@
 	{#each words as word (word)}
 		<Button
 			size="xs"
-			variant="outline"
+			variant="secondary"
 			class={word === now ? CHOSEN : ''}
 			aria-pressed={word === now}
 			onclick={() => ontake(word)}>{word}</Button

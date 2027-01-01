@@ -150,14 +150,14 @@
 		</div>
 		<Sheet.Footer class="border-border flex-row flex-wrap items-center border-t">
 			<Button
-				variant="ghost"
+				variant="secondary"
 				class="mr-auto"
 				disabled={isEmpty}
 				onclick={() => log.clear()}
 				data-action="clear-log">{t('log.clear')}</Button
 			>
 			<Button
-				variant="outline"
+				variant="secondary"
 				disabled={isEmpty}
 				onclick={() => copy({ text: logText(log.visits) })}
 				data-action="copy-log"><Copy data-icon="inline-start" />{t('copy')}</Button

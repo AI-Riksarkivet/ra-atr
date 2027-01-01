@@ -178,3 +178,40 @@ test('a table that is larger than its view moves along while cells are chosen by
 	await page.mouse.up();
 	await expect(chosen(page).first()).toHaveText('1');
 });
+
+test('the page beside an enlarged table can be seen through the magnifying glass', async ({
+	page,
+}) => {
+	await enlarged(page);
+	const lens = page.getByRole('button', { name: 'Magnifier' });
+	await lens.click();
+	// The keys are the table's still, and its letters are written in the cells.
+	await expect(page.getByRole('grid')).toBeFocused();
+	await page.getByTestId('page-stage').hover();
+	await expect(page.getByTestId('lens')).toBeVisible();
+	await lens.click();
+	await expect(page.getByTestId('lens')).toHaveCount(0);
+});
+
+const paneOf = async (page: Page, pane: 'before' | 'main') =>
+	(await page.locator(`[data-large-table] [data-pane=${pane}]`).boundingBox())!;
+
+test('the page stands beside an enlarged table, and has the room that the table leaves', async ({
+	page,
+}) => {
+	await enlarged(page);
+	const [beside, table] = [await paneOf(page, 'before'), await paneOf(page, 'main')];
+	expect(beside.x + beside.width).toBeLessThan(table.x);
+	expect(beside.height).toBeCloseTo(table.height, 0);
+	expect(beside.width).toBeGreaterThan(table.width);
+	await page.getByRole('separator', { name: 'Width of the page' }).press('ArrowLeft');
+	await expect.poll(async () => (await paneOf(page, 'before')).width).toBeLessThan(beside.width);
+});
+
+test('the page stands above an enlarged table that needs the whole width', async ({ page }) => {
+	const wide = Array.from({ length: 24 }, () => 'Anders Persson').join('\t');
+	await enlarged(page, [wide, wide]);
+	const [above, table] = [await paneOf(page, 'before'), await paneOf(page, 'main')];
+	expect(above.y + above.height).toBeLessThan(table.y);
+	expect(above.width).toBeCloseTo(table.width, 0);
+});

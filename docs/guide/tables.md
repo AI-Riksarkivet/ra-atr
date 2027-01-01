@@ -31,8 +31,12 @@ first](correct.md#what-a-region-is-and-what-is-read-first) is easily changed.
 
 ## Give it the whole window
 
-**Enlarge**, or ++shift+t++, gives a table the whole window, with the page above it. The page moves along and marks the
-cell that you are in. The first row and the first column stay in view where there is room for them.
+**Enlarge**, or ++shift+t++, gives a table the whole window, with its page beside it, large enough to be read. If the table
+has many columns, the page stands above it instead, so that both have the whole width. Drag the line between them to give
+one of them more room.
+
+The page moves along and marks the cell that you are in. The first row and the first column stay in view where there is
+room for them.
 
 You write as in a spreadsheet. A letter begins the cell anew, and ++enter++ opens it to be corrected. Then ++enter++
 saves and goes down, and ++tab++ saves and goes on along the row. [Keys](keys.md) has the others.
@@ -52,7 +56,7 @@ pasted here with ++ctrl+v++:
 **Search the table**, or ++ctrl+f++, finds a word without leaving the table. ++enter++ goes to the next cell that has it, and
 ++shift+enter++ to the one before. ++esc++ brings you back to the table, in the cell that was found.
 
-![A printed table above, and the same table in rows and columns below it. Rows 6 and 7 have a warning sign and end in grey. "Apache 2.0" stands in the first column of row 7, and is marked on the page in the third](../images/table-large.webp){ width="1080" height="680" loading=lazy }
+![A printed table, and beside it the same table in rows and columns. Rows 6 and 7 have a warning sign and end in grey. "Apache 2.0" stands in the first column of row 7, and is marked on the page in the third](../images/table-large.webp){ width="1360" height="820" loading=lazy }
 /// caption
 For this picture one row was broken in two. The page shows which column *Apache 2.0* belongs in
 ///

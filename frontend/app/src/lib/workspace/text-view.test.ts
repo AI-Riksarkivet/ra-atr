@@ -834,8 +834,12 @@ describe('a table', () => {
 			cell: null,
 		});
 		// Nobody knows where any of them stands.
+		expect(view.rowOnPage(own)).toBeNull();
 		for (const line of page.lines) line.words = undefined;
 		expect(view.nearOnPage(own)).toBe(own);
+		// The table does, and the last of its three rows lies in the lowest part of it.
+		page.groups.find(({ id }) => id === 'text')!.rect = { x: 0, y: 100, w: 300, h: 120 };
+		expect(view.rowOnPage(own)).toEqual({ x: 0, y: 190, w: 300, h: 20 });
 	});
 
 	it('has both readings in a row that was made of two', () => {

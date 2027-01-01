@@ -534,20 +534,23 @@
 	}
 
 	/** Where the pointer is on the picture, in CSS pixels; null while it is a finger, or not there but on a button. */
-	let pointer = $state.raw<Point | null>(null);
-	function noticePointer(e: PointerEvent): void {
-		if (!image || e.pointerType === 'touch') return void (pointer = null);
-		const { left, top, right, bottom } = image.pointerTarget.getBoundingClientRect();
-		const [x, y] = [e.clientX, e.clientY];
+	let hovered = $state.raw<Point | null>(null);
+	function noticePointer({ target, pointerType, clientX, clientY }: PointerEvent): void {
 		const isOnButton =
-			e.target instanceof Element &&
-			e.target.closest('button, a, input, [role=slider], [data-corner]');
-		const isOn = !isOnButton && x >= left && x < right && y >= top && y < bottom;
-		pointer = isOn ? { x: x - left, y: y - top } : null;
+			target instanceof Element && target.closest('button, a, input, [role=slider], [data-corner]');
+		hovered = pointerType === 'touch' || isOnButton ? null : { x: clientX, y: clientY };
 	}
+	/** The same on the picture. It may have lain still there since before there was one. */
+	const pointer = $derived.by((): Point | null => {
+		if (!image || !hovered || covered || size.width === 0) return null;
+		const { left, top, right, bottom } = image.pointerTarget.getBoundingClientRect();
+		const { x, y } = hovered;
+		const isOn = x >= left && x < right && y >= top && y < bottom;
+		return isOn ? { x: x - left, y: y - top } : null;
+	});
 
 	/** It steps aside while a frame is drawn, which it would cover. */
-	const hasLens = $derived(lens && pointer !== null && !covered && !marking);
+	const hasLens = $derived(lens && pointer !== null && !marking);
 
 	export const zoomIn = (): void => image?.zoomIn();
 	export const zoomOut = (): void => image?.zoomOut();
@@ -571,7 +574,7 @@
 	bind:clientHeight={size.height}
 	role="presentation"
 	onpointermove={noticePointer}
-	onpointerleave={() => (pointer = null)}
+	onpointerleave={() => (hovered = null)}
 	data-testid="page-stage"
 >
 	{#if url !== '' && flat !== null}

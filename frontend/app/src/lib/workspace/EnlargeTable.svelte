@@ -30,7 +30,7 @@
 </script>
 
 <Button
-	variant="outline"
+	variant="secondary"
 	size="xs"
 	class={className}
 	{tabindex}

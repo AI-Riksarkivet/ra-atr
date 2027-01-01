@@ -231,7 +231,7 @@
 						></Button
 					>
 					<Button
-						variant="outline"
+						variant="secondary"
 						size="sm"
 						aria-keyshortcuts="0"
 						onclick={() => decide(null)}
@@ -247,7 +247,7 @@
 				{/if}
 				{#if left > 0}
 					<Button
-						variant="outline"
+						variant="secondary"
 						size="sm"
 						onclick={() =>
 							leadingOn(() => {
