@@ -1590,6 +1590,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../architecture/provenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Where the Models Come From
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../development/adding-a-model/" class="md-nav__link">
         
   
@@ -2075,7 +2102,8 @@ at the top right) and press <strong>Licences</strong>. In the desktop app it is 
 </tr>
 </tbody>
 </table>
-<p>The files of Tridis do not say where they come from: we found the original by comparing 26 of their weights with it.</p>
+<p>The files of Tridis do not say where they come from: we found the original by comparing their weights with it. What each
+model was trained on, and what has been checked, is in <a href="../../architecture/provenance/">Where the Models Come From</a>.</p>
 <p>The line models share two that find where the text is. Both are Riksarkivet's, and lie in
 <a href="https://huggingface.co/Gabriel/htr-finders-onnx">Gabriel/htr-finders-onnx</a>:</p>
 <table>
@@ -2103,7 +2131,9 @@ at the top right) and press <strong>Licences</strong>. In the desktop app it is 
 <a href="https://github.com/ultralytics/ultralytics">Ultralytics</a>. The model's page says CC BY 4.0. We go by the stricter of the two.
 What AGPL-3.0 asks for is there: the original model, and the program that converted it,
 <a href="https://github.com/AI-Riksarkivet/ra-atr/tree/main/tools/export-line-finder"><code>tools/export-line-finder</code></a>. The app downloads
-the model when a line model is chosen; it is not a part of this repository. The file for regions did not say where it came from, and was found in the same way as that of Tridis.</p>
+the model when a line model is chosen; it is not a part of this repository. Nobody wrote down how
+the file for regions was converted. All its weights are those of the original:
+<a href="https://github.com/AI-Riksarkivet/ra-atr/tree/main/tools/region-finder"><code>tools/region-finder</code></a> compares them.</p>
 <p>A model under CC BY 4.0 may be used by anybody who names its maker. If you publish what you made with one, write for example:
 "Read with Swedish Lion 2026, The Swedish National Archives (Riksarkivet), CC BY 4.0". "Read with" names each model's licence.</p>
 <h2 id="cutting-openings">Cutting Openings<a class="headerlink" href="#cutting-openings" title="Permanent link">&para;</a></h2>
