@@ -2255,7 +2255,9 @@ in Riksarkivet's own storage together with the training runs. The run numbers be
   <code>tools/original-reader/near_weights.py</code> does it again.</li>
 <li><strong>The training program:</strong> the run did not write its version down. Worked out on 1 January 2027 from the files' dates and
   contents: the last step ran with <code>0a430f69</code> of our training repository, and NVIDIA's recipe at <code>4bdc0d7b</code> with NeMo RL 0.8.0.</li>
-<li><strong>Not known:</strong> the command that wrote the small model's ONNX file. The training has not been repeated from the beginning.</li>
+<li><strong>The small model's ONNX file</strong> was written by <code>export_draft.py</code> and <code>make_w16.py</code> of our training repository, at <code>a0872fbb</code>.
+  The last two steps of that were done again on 1 January 2027: every number and every step of the graph came out the same.</li>
+<li><strong>Not done:</strong> the training has not been repeated from the beginning.</li>
 </ul>
 <h3 id="names-for-suggesting-tags">Names, for suggesting tags<a class="headerlink" href="#names-for-suggesting-tags" title="Permanent link">&para;</a></h3>
 <ul>
@@ -2332,7 +2334,8 @@ in Riksarkivet's own storage together with the training runs. The run numbers be
 <li><strong>Tried on</strong> pages of volumes that it had not seen: see <a href="../readers/#from-a-scan-to-its-pages">From a scan to its pages</a>.</li>
 <li><strong>Kept:</strong> the pages for training and for trying it, the program and its log, in Riksarkivet's storage.</li>
 <li><strong>Run:</strong> <code>93133c1844bc477ea2b5fbe7241dcd19</code>, written down afterwards from the log of the training.</li>
-<li><strong>Not known:</strong> the exact versions of the programs that it was trained with.</li>
+<li><strong>Trained with</strong> PyTorch 2.16.0, NumPy 2.6.0 and ONNX 1.24.0 on Python 3.14. The run did not write that down: it takes the
+  newest versions, and these were the newest on that day.</li>
 </ul>
 <h3 id="minicpm-ocr-2026">MiniCPM-OCR 2026<a class="headerlink" href="#minicpm-ocr-2026" title="Permanent link">&para;</a></h3>
 <p>Reads line by line. The page reader has taken its place; it stays as one to choose.</p>
@@ -2385,7 +2388,7 @@ in Riksarkivet's own storage together with the training runs. The run numbers be
   <code>tools/original-reader</code> makes the graphs over them.</li>
 <li><strong>Checked</strong> on 1 January 2027: all 684 million numbers are NVIDIA's, but for the rounding to half precision
   (<code>tools/original-reader/near_weights.py</code>).</li>
-<li><strong>Not known:</strong> the program that converted them.</li>
+<li><strong>Not known:</strong> the program that converted them, which was not published. Nothing of the model was lost by it, as the check shows.</li>
 </ul>
 <h3 id="tridis">Tridis<a class="headerlink" href="#tridis" title="Permanent link">&para;</a></h3>
 <p>Reads medieval manuscripts.</p>
@@ -2394,7 +2397,7 @@ in Riksarkivet's own storage together with the training runs. The run numbers be
 <li><strong>Made from</strong> <a href="https://huggingface.co/magistermilitum/tridis_v2_HTR_historical_manuscripts">magistermilitum/tridis_v2_HTR_historical_manuscripts</a>.
   Its page lists the training data, which is public.</li>
 <li><strong>Checked</strong> on 1 January 2027: all 565 million numbers are the original's, bit for bit.</li>
-<li><strong>Not known:</strong> the program that converted it.</li>
+<li><strong>Not known:</strong> the program that converted it, which was not published. Nothing of the model was lost by it, as the check shows.</li>
 </ul>
 <h3 id="multilingual-e5-small">multilingual-e5-small<a class="headerlink" href="#multilingual-e5-small" title="Permanent link">&para;</a></h3>
 <p>Search by meaning on every other computer.</p>
