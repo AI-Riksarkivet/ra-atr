@@ -26,6 +26,8 @@ As of 1 January 2027.
   part of it is in view, and moves it (RA-460). The bars and panels look like frosted glass on a faint light.
 - Every button with a word on it looks the same, in all bars, windows and panels (RA-462): there were three looks. The large
   table has the magnifying glass as well.
+- A picture on a page can be called what it is: a photograph, a drawing or print, a map, a seal or a stamp (first part of
+  RA-453). The gallery's filter finds them, and PAGE XML and ALTO keep it.
 - The page stands beside a large table, near enough to be read, and above it only where the table needs the width (RA-463).
   It lay in a low strip above, where a page that stands upright was too small to read.
 - Menus and notices are frosted glass, and a menu flows out of its button and back into it. Every place and window was looked
@@ -367,7 +369,7 @@ None of these has been begun.
 |---|---|---|---|
 | RA-449 | A table is not missed | Swemotron-HTR often writes a handwritten table as plain text, or stops before it. Whoever wants the figures then has to notice it and ask for the table by hand | It is known why the tables are missed, and whether the app can help or the model has to learn it. On the judged pages clearly fewer tables are missed, and no page without a table gets one |
 | RA-450 | Hard pages are read in parts | Lines read as a part of the page had fewer mistakes than the same lines read with the whole page. A dense page in a hard hand may gain most | Whole pages have been read both ways and compared with the right text, with the time each takes. It is built in only if the gain is clear, and only for the pages that gain |
-| RA-453 | A picture says what it is: a seal, a stamp, a photograph, a drawing, a map | All of them are "Picture" today. Whoever looks for seals goes through the photographs as well | Each kind has a name, a person can choose it, and a model suggests it. How often it is right has been counted on real pages |
+| RA-453 | A model suggests what a picture shows: a seal, a stamp, a photograph, a drawing, a map | A person can say it since 1 January. In a volume with hundreds of pictures that is a lot of work | The model is trained: of 1,885 pictures that it had not seen it named 72 %, and 99.5 % of those rightly. It is asked for, never loaded by itself, and a suggestion looks different from what a person has said |
 | RA-454 | All pictures of a volume, side by side | To find the one map in 600 pages one leafs through them all | They are shown cut out, with their captions, by kind, and each leads to its place on the page |
 | RA-455 | A picture is found by what it shows | A picture without a caption is found by no search | It has been tried on real pictures out of archives whether "ship" or "coat of arms" finds them, in Swedish and English, and what it costs. Only if it does is it built in |
 | RA-456 | Seals, stamps and drawings are found by themselves | The page readers mark pictures on printed pages, and hardly any among handwriting | A small model of our own finds them, trained on open data and on pages that a model marked and a person checked. It is measured on pages that it never saw |

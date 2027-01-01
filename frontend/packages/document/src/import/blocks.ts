@@ -1,6 +1,13 @@
 /** From the blocks that a file has to a page: the other way round from `writtenBlocks`. */
 import { placeBetween } from '../between.ts';
-import { classKey, isRead, keptLines, type WrittenBlock, type WrittenLine } from '../blocks.ts';
+import {
+	classKey,
+	isPicture,
+	isRead,
+	keptLines,
+	type WrittenBlock,
+	type WrittenLine,
+} from '../blocks.ts';
 import {
 	boundsOf,
 	type Line,
@@ -48,8 +55,7 @@ export function pageOf(blocks: readonly ReadBlock[]): Pick<Transcription, 'group
 	const groups = blocks.flatMap((block): LineGroup[] => {
 		const isTable = classKey(block.cls) === 'table';
 		const written = isTable ? keptLines(block.lines) : block.lines.filter(isRead);
-		const isPicture = classKey(block.cls) === 'picture' && block.rect !== null;
-		if (written.length === 0 && !isPicture) return [];
+		if (written.length === 0 && !(isPicture(block) && block.rect)) return [];
 		// Where none of its lines has a place, the file says at most where the block is.
 		const placeOf = ({ place }: ReadLine) => (place?.isEstimate ? null : place);
 		const isWhole = !written.some(placeOf);

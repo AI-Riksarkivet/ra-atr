@@ -179,6 +179,14 @@ test('a picture on the page stands in the Word file and beside the Markdown, and
 	await openFiles(page, scan('letter-1882'), text);
 	await expect(lines(page)).toHaveCount(1);
 
+	// What it shows is for a person to say, and it is a picture all the same.
+	await page.getByRole('button', { name: /^More for 1 Picture/ }).click();
+	await page.getByRole('menuitem', { name: 'Kind of region' }).click();
+	await page.getByRole('menuitemradio', { name: 'Seal' }).click();
+	await expect(page.getByRole('button', { name: /^More for 1 Seal/ })).toBeVisible();
+	const { content: xml } = await saveAs(page, 'PAGE XML');
+	expect(xml.toString()).toMatch(/<ImageRegion [^>]*type:Seal/);
+
 	const inWord = await saveAs(page, 'Word');
 	const files = await unzip(new Blob([new Uint8Array(inWord.content)]));
 	const picture = files.get('word/media/picture1.jpeg')!;

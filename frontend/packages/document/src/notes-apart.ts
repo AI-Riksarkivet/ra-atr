@@ -6,11 +6,11 @@
  * The rule is that of the model's authors (`serving/margin_notes.py` and `paragraphs.py` in its repository). It is made
  * for running text: in a table everything stands beside something, so a page with many figures is left as it is.
  */
-import { classKey } from './blocks.ts';
+import { classKey, isPictureKind } from './blocks.ts';
 import { boundsOf, type Line, type LineGroup, type Page, type Rect } from './page.ts';
 
-/** Kinds of region whose lines are neither the text nor a note beside it. */
-const NO_TEXT = ['table', 'picture', 'page-header', 'page-footer'];
+/** Kinds of region, beside a picture, whose lines are neither the text nor a note beside it. */
+const NO_TEXT = ['table', 'page-header', 'page-footer'];
 /** A page with fewer lines has no column to stand beside. */
 const FEWEST_LINES = 8;
 /** A line of the column is at least so wide, of the width that nine lines in ten keep under. */
@@ -107,7 +107,8 @@ const lettersOf = (lines: readonly Placed[]): number =>
 function placedLines({ groups, lines }: Pick<Page, 'groups' | 'lines'>): Placed[] {
 	const byId = new Map(lines.map((line) => [line.id, line]));
 	return groups.flatMap((group) => {
-		if (NO_TEXT.includes(classKey(group.blockClass))) return [];
+		const kind = classKey(group.blockClass);
+		if (NO_TEXT.includes(kind) || isPictureKind(kind)) return [];
 		return group.lineIds.flatMap((id): Placed[] => {
 			const line = byId.get(id);
 			const words = line?.words?.filter(({ bbox }) => bbox.w > 0) ?? [];

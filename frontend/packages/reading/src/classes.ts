@@ -16,7 +16,12 @@ const NAMES: Readonly<Record<string, string>> = {
 	'Page-footer': 'page-footer footer',
 	'Page-number': 'page-number number',
 	Picture:
-		'picture image figure diagram img header-image footer-image chemical-block logo seal stamp signature',
+		'picture image figure diagram img header-image footer-image chemical-block logo signature',
+	Photograph: 'photograph photo',
+	Drawing: 'drawing illustration sketch engraving',
+	Map: 'map',
+	Seal: 'seal',
+	Stamp: 'stamp',
 	Chart: 'chart',
 	Formula: 'formula equation equation-block display-formula interline-equation math',
 	Code: 'code code-block algorithm',

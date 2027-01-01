@@ -2,6 +2,7 @@
 import {
 	cellOfWords,
 	classKey,
+	isPictureKind,
 	roomFor,
 	type Line,
 	type LineGroup,
@@ -34,12 +35,12 @@ function lineToPlace(page: Lines, line: Line, group: LineGroup): LineToPlace | n
 	const looked = carry(line.text, line.words ?? []).map(({ bbox }) => (drawn(bbox) ? bbox : null));
 	const isLooked = looked.some(Boolean);
 	/** Where only a person has written it, no model has looked for its words anywhere: it follows the line before it. */
-	const follows = !isLooked && kind !== 'picture' && kind !== 'table';
+	const follows = !isLooked && !isPictureKind(kind) && kind !== 'table';
 	const about = follows ? roomFor(page, group, line.id) : null;
 	if (!isLooked && !about) return null;
 	// What is written in a picture may stand anywhere in it: how large the picture is says nothing of it.
 	const block = group.reader &&
-		kind !== 'picture' &&
+		!isPictureKind(kind) &&
 		group.rect && {
 			id: group.id,
 			rect: group.rect,

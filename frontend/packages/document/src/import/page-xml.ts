@@ -1,5 +1,5 @@
 /** Reads PAGE XML, all versions of it: what Transkribus, eScriptorium and other transcription tools write. */
-import { classKey, ESTIMATED } from '../blocks.ts';
+import { classKey, ESTIMATED, isPicture } from '../blocks.ts';
 import { type Point, type Rect } from '../page.ts';
 import { tagKind, withTag, wordsTouched, type Tag } from '../tags.ts';
 import {
@@ -80,8 +80,8 @@ function blocksIn(region: XmlNode, model: string | null): ReadBlock[] {
 		return [{ cls: 'Table', rect, model, lines: rowsIn([...all(region, 'TableCell'), ...inner]) }];
 	if (region.name !== 'TextRegion')
 		return [
-			...(/^(Image|Graphic)Region$/.test(region.name)
-				? [{ cls: 'Picture', rect, model, lines: [] }]
+			...(/^(Image|Graphic|Map)Region$/.test(region.name)
+				? [{ cls: pictureIn(region), rect, model, lines: [] }]
 				: []),
 			...inner.flatMap((child) => blocksIn(child, model)),
 		];
@@ -106,6 +106,13 @@ function classIn({ attributes }: XmlNode): string | null {
 	const [, said] = /structure\s*\{[^}]*?type:\s*([^;}]*)/.exec(attributes['custom'] ?? '') ?? [];
 	const word = (said ?? attributes['type'] ?? '').replace(/\\u([\da-f]{4})/gi, ' ').trim();
 	return NONE.includes(classKey(word)) ? null : (CLASSES[classKey(word)] ?? word);
+}
+
+/** What a picture is said to be. */
+function pictureIn(region: XmlNode): string {
+	const cls = classIn(region);
+	if (cls && isPicture({ cls })) return cls;
+	return region.name === 'MapRegion' ? 'Map' : 'Picture';
 }
 
 /** Its outline is that of what it is somewhere in: where it stands itself was not known when the file was written. */

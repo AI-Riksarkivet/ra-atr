@@ -59,7 +59,21 @@ export const isTable = ({ blockClass }: Pick<LineGroup, 'blockClass'>): boolean 
 export const isHeading = ({ blockClass }: Pick<LineGroup, 'blockClass'>): boolean =>
 	['title', 'section-header'].includes(classKey(blockClass));
 
-export const isPicture = (block: WrittenBlock): boolean => classKey(block.cls) === 'picture';
+/** A picture, and what it can be said to be. A chart is none: what stands in it is read. */
+const PICTURES: ReadonlySet<string> = new Set([
+	'picture',
+	'photograph',
+	'drawing',
+	'map',
+	'seal',
+	'stamp',
+]);
+
+/** Whether a kind of block (`classKey`) is a picture's. */
+export const isPictureKind = (kind: string): boolean => PICTURES.has(kind);
+
+export const isPicture = (block: Pick<WrittenBlock, 'cls'>): boolean =>
+	isPictureKind(classKey(block.cls));
 
 /** Something was read there. A line that was cut off counts: a file has what the page shows. */
 export const isRead = ({ text }: Pick<Line, 'text'>): boolean => text.trim() !== '';

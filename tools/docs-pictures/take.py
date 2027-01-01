@@ -1215,9 +1215,11 @@ def from_menu(camera: Camera, region: int, *entries: str) -> None:
 def kind(camera: Camera) -> None:
     """The note in the margin, which the model took for plain text, and the kinds that it can be given."""
     camera.example("2-right")
+    # High enough for all kinds.
+    camera.page.set_viewport_size({"width": 1080, "height": 760})
     camera.click("[data-testid=block-chips] button >> nth=1")
     from_menu(camera, 2, "Kind of region", "Marginal note")
-    camera.window()
+    camera.part(0, 0, 1080, 760)
 
 
 @shot()

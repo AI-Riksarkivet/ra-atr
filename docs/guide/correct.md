@@ -123,13 +123,17 @@ they are read. Now and then it is wrong about the one or the other. You put both
 **Kind of region** says what it is. The files that you export follow: in Word, a heading becomes a heading, a caption
 stands in italics, and a note in the margin in smaller letters.
 
+**What a picture shows** is a kind too: **Photograph**, **Drawing or print**, **Map**, **Seal** or **Stamp**. The models often
+say no more than **Picture**. Once you have said which pages have a seal, the gallery's filter finds them for you among
+hundreds of others. Choose **Picture** if none of them fits.
+
 **A note in the margin** is often called plain text by the model. When a page is read, ra-atr therefore looks at where each
 region stands. A small one with words in it, at the side of a broad text, becomes a **Marginal note**. ra-atr leaves it as
 it is when it is not sure: a number, an abbreviation, or a note beside a table or on a page with two columns. If it was
 wrong, give the region another kind in the same way: what you have chosen stays. Pages that were read before ra-atr could do
 this, such as the example pages, keep the kinds that they have until you read them again.
 
-![A page of a police report with a note in its margin. The menu of that region is open, and beside "Kind of region" a list with sixteen kinds. "Text" is chosen, and the pointer is on "Marginal note"](../images/kind.webp){ width="1080" height="680" loading=lazy }
+![A page of a police report with a note in its margin. The menu of that region is open, and beside "Kind of region" a list with twenty-one kinds. "Text" is chosen, and the pointer is on "Marginal note"](../images/kind.webp){ width="1080" height="760" loading=lazy }
 /// caption
 This page was read before ra-atr looked for notes in the margin, and the note is called plain text. **Marginal note** says
 what it is

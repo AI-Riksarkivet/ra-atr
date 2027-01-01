@@ -1,5 +1,5 @@
 /** The pictures on a page, cut out of it for a file that shows them among the text: a seal, a photograph, a map. */
-import { blockText, classKey, writtenBlocks, type WrittenBlock } from '../blocks.ts';
+import { blockText, classKey, isPicture, writtenBlocks, type WrittenBlock } from '../blocks.ts';
 import type { Page, Rect } from '../page.ts';
 import type { Cut } from './training.ts';
 
@@ -20,7 +20,7 @@ export type Cutouts = ReadonlyMap<Page, readonly Cutout[]>;
 
 /** A diagram has text in it, and is a picture all the same. */
 const showsPicture = ({ cls, rect }: WrittenBlock): boolean =>
-	['picture', 'chart'].includes(classKey(cls)) && !!rect && rect.w > 0 && rect.h > 0;
+	(isPicture({ cls }) || classKey(cls) === 'chart') && !!rect && rect.w > 0 && rect.h > 0;
 
 /** What a file says of one of `blocks`. A caption mostly stands below its picture. */
 function pictureOf(block: WrittenBlock, i: number, blocks: readonly WrittenBlock[]): PagePicture {

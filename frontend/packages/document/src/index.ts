@@ -42,7 +42,7 @@ export type { Transcription } from './import/blocks.ts';
 export { readPdfText, type PdfPiece } from './import/pdf-text.ts';
 export { readTranscription, TRANSCRIPTIONS } from './import/import.ts';
 export { PICTURE_LISTS, readPictureList, type ListedPicture } from './import/picture-list.ts';
-export { cellOfWords, classKey, isHeading, isTable, tableRows } from './blocks.ts';
+export { cellOfWords, classKey, isHeading, isPictureKind, isTable, tableRows } from './blocks.ts';
 export { lostWords, standInColumns } from './columns.ts';
 export { certaintyOf, certaintyOver, UNSURE_LINE, UNSURE_WORD } from './certainty.ts';
 export { csvOf } from './formats/data.ts';

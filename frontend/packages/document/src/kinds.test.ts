@@ -11,15 +11,16 @@ it('calls a kind of block by a word of the language, else by the one that the mo
 });
 
 it('lists the kinds in one order, whatever is on the page, and last those that only the model has a word for', () => {
-	const kinds = ['stamp', 'page-footer', '', 'text', 'seal', 'title', 'table'];
+	const kinds = ['rune', 'page-footer', '', 'text', 'barcode', 'title', 'seal', 'table'];
 	expect(kinds.toSorted(byKind)).toEqual([
 		'title',
 		'text',
 		'table',
+		'seal',
 		'page-footer',
 		'',
-		'seal',
-		'stamp',
+		'barcode',
+		'rune',
 	]);
 });
 

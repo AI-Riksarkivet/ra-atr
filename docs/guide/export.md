@@ -86,7 +86,7 @@ If the picture of a page could not be fetched, the page has its text only, and t
 
 ## Seals, photographs and maps
 
-If a region of the kind **Picture** or **Chart** is marked on a page, **Word** and **Markdown** can have the picture itself:
+If a picture or a chart is marked on a page, **Word** and **Markdown** can have the picture itself:
 cut out of the scan, where it belongs in the text, above its caption. In Word it is as wide as on the page. Switch off
 **With the pictures on the pages** if you only want the text.
 
@@ -99,7 +99,9 @@ Markdown is text and cannot hold a picture. You then get a ZIP file with the tex
 two together, and the pictures are shown where they belong.
 
 Swemotron-HTR and Nemotron mark pictures on printed pages, and seldom on handwritten ones. Draw a region round a seal
-yourself, and choose **Picture** as its [kind](correct.md).
+yourself, and choose **Seal** as its [kind](correct.md#what-a-region-is-and-what-is-read-first).
+
+PAGE XML, ALTO and hOCR say where each picture stands and of what kind it is. They do not hold the picture itself.
 
 ## The other formats
 
