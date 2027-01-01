@@ -1564,6 +1564,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#what-pictures-show" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What pictures show
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#empty-pages" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1852,6 +1863,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#what-pictures-show" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What pictures show
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#empty-pages" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2102,6 +2124,12 @@ page with the app: whoever puts in another version of a model has to say here wh
 <td>the published weights themselves</td>
 </tr>
 <tr>
+<td><a href="#what-pictures-show">What pictures show</a></td>
+<td>us, on Google's SigLIP 2</td>
+<td>mostly public</td>
+<td>ours from start to end</td>
+</tr>
+<tr>
 <td><a href="#empty-pages">Empty pages</a></td>
 <td>us</td>
 <td>not public</td>
@@ -2213,6 +2241,20 @@ in Riksarkivet's own storage together with the training runs. The run numbers be
 </tr>
 </tbody>
 </table>
+<h3 id="what-pictures-show">What pictures show<a class="headerlink" href="#what-pictures-show" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Loaded:</strong> <a href="https://huggingface.co/Gabriel/picture-kinds-onnx/tree/21d0ff358f94f631c3b337b1eede6f1a2db281da">Gabriel/picture-kinds-onnx</a>,
+  the model of 1 January 2027. Its file has the sha256 <code>ede1abcbecc45a48c9d81774109722a739da5f8fca2ee880598dab5eef498c85</code>.</li>
+<li><strong>Trained from:</strong> the image half of google/siglip2-base-patch16-224, in the 8-bit file of onnx-community. It is as Google
+  made it. Ours is the classifier on top.</li>
+<li><strong>Trained on:</strong> pictures out of six open collections (AnnoPage, YALTAi, S-VED, Bombe, LADaS 2, Beyond Words), and seals on 532
+  medieval charters of Riksarkivet, whose pictures we do not give away. <a href="https://huggingface.co/Gabriel/picture-kinds-onnx">The model's page</a>
+  lists them with their licences.</li>
+<li><strong>Nobody marked the seals.</strong> Another model, OWLv2, found them. The 99 that it was tried on have not been checked one by one.</li>
+<li><strong>Kept:</strong> every picture with its source, licence and checksum, and the programs, in Riksarkivet's storage. The programs are
+  also on the model's page.</li>
+<li><strong>Run:</strong> <code>2c7fc14db2394ffabeb23f9882d325d8</code>, registered as <code>ra-atr-picture-kinds</code> version 1.</li>
+</ul>
 <h3 id="empty-pages">Empty pages<a class="headerlink" href="#empty-pages" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Loaded:</strong> <code>empty.onnx</code>, which comes with the app, weights and all. Its sha256 is
