@@ -4,6 +4,14 @@
 reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place of ++ctrl++. The desktop app has
 [a few more](../getting-started/desktop.md#the-window).
 
+++ctrl+k++ is the one to remember. Type some of a name and press ++enter++: it goes to a volume or a part of the app, runs a
+command such as **Dark mode**, or searches all pages for what you typed. Help has it too, as **Go to**.
+
+| Everywhere | |
+|---|---|
+| ++ctrl+k++ | [Go to a volume](volumes.md), or find a command, by typing some of its name |
+| ++question++ | All keys |
+
 | On a page | |
 |---|---|
 | ++arrow-left++ ++arrow-right++ or ++page-up++ ++page-down++ | The page before, the next one, [in the gallery's order](volumes.md#begin-with-the-pages-that-need-you-most) if you came from there |

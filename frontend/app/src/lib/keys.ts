@@ -175,6 +175,7 @@ export const EDIT_KEYS = {
 } as const satisfies Record<string, Key>;
 
 export const EVERYWHERE = {
+	goTo: { press: ['Mod+K'], does: 'goto.about' },
 	sheet: { press: ['?'], does: 'keys.title' },
 } as const satisfies Record<string, Key>;
 

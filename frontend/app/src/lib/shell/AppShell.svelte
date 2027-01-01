@@ -19,6 +19,7 @@
 	import EngineButton from './EngineButton.svelte';
 	import EngineDialog from './EngineDialog.svelte';
 	import EngineNotice from './EngineNotice.svelte';
+	import { goTo } from './go-to.svelte.ts';
 	import HelpMenu from './HelpMenu.svelte';
 	import KeySheet from './KeySheet.svelte';
 	import OtherWindows from './OtherWindows.svelte';
@@ -32,6 +33,7 @@
 	import WayBack from './WayBack.svelte';
 
 	onMount(startMovements);
+	onMount(() => goTo.prepare());
 
 	let { children }: { children: Snippet } = $props();
 
@@ -39,7 +41,7 @@
 	const isStart = $derived(page.url.pathname === resolve('/'));
 </script>
 
-<svelte:window onkeydowncapture={holdBack} />
+<svelte:window onkeydowncapture={holdBack} onkeydown={goTo.onkeydown} />
 
 <Tooltip.Provider>
 	<a
@@ -99,6 +101,7 @@
 	<AtWork />
 	<ReadingEnds />
 	<KeySheet />
+	{#if goTo.window}<goTo.window />{/if}
 	<LogSheet />
 	<ReportDialog />
 	<Tips />

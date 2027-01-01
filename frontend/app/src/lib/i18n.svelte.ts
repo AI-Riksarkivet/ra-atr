@@ -71,6 +71,19 @@ const translations = {
 	'settings.licences': { en: 'Licences', sv: 'Licenser' },
 	'settings.licences.save': { en: 'Save the licences', sv: 'Spara licenserna' },
 
+	// Going to a volume, a part of the app or a command by typing
+	'goto.title': { en: 'Go to', sv: 'Gå till' },
+	'goto.about': {
+		en: 'Go to a volume, or find a command',
+		sv: 'Gå till en volym, eller hitta ett kommando',
+	},
+	'goto.start': { en: 'Start page', sv: 'Startsidan' },
+	'goto.deeds': { en: 'Commands', sv: 'Kommandon' },
+	'goto.engine': { en: 'Choose the model that reads', sv: 'Välj modell som läser' },
+	'goto.dark': { en: 'Dark mode', sv: 'Mörkt läge' },
+	'goto.light': { en: 'Light mode', sv: 'Ljust läge' },
+	'goto.search': { en: 'Search all pages for “{words}”', sv: 'Sök efter ”{words}” på alla sidor' },
+
 	// The list of all keys
 	'keys.title': { en: 'Keyboard shortcuts', sv: 'Kortkommandon' },
 	'keys.about': {

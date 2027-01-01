@@ -8,6 +8,7 @@
 	import {
 		BookOpen,
 		CircleQuestionMark,
+		Command,
 		Compass,
 		Download,
 		ExternalLink,
@@ -18,12 +19,14 @@
 	} from '@lucide/svelte';
 	import { amountOf } from '#lib/amounts.ts';
 	import { t } from '#lib/i18n.svelte.ts';
+	import { printed } from '@ra-atr/page-viewer/light';
 	import { EVERYWHERE } from '#lib/keys.ts';
 	import { logSheet } from '#lib/log/log-sheet.svelte.ts';
 	import { log } from '#lib/log/log.svelte.ts';
 	import { reportDialog } from '#lib/log/report-dialog.svelte.ts';
 	import { tour } from '#lib/tour/tour.svelte.ts';
 	import { GUIDE, versionText } from '#lib/version.ts';
+	import { goTo } from './go-to.svelte.ts';
 	import { keySheet } from './key-sheet.svelte.ts';
 	import { newer, pageOf } from './newer.svelte.ts';
 </script>
@@ -49,6 +52,11 @@
 					/><span class="sr-only">{t('opensNewTab')}</span>
 				</a>
 			{/snippet}
+		</DropdownMenu.Item>
+		<DropdownMenu.Item onSelect={() => void goTo.show()} data-action="go-to">
+			<Command aria-hidden="true" />{t('goto.title')}…<Kbd class="ml-auto"
+				>{printed(EVERYWHERE.goTo)[0]?.join('+')}</Kbd
+			>
 		</DropdownMenu.Item>
 		<DropdownMenu.Item onSelect={() => (keySheet.open = true)} data-action="keys">
 			<Keyboard aria-hidden="true" />{t('keys.title')}<Kbd class="ml-auto"

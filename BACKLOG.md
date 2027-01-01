@@ -23,6 +23,8 @@ As of 1 January 2027.
 
 **Finished lately** (26 December to 1 January):
 
+- Ctrl+K opens a field in which a person types some of a name, and goes to a volume or a part of the app, runs a command, or
+  searches all pages for it (RA-105).
 - A magnifying glass lies under the pointer when it is asked for (RA-459), and the small picture of the page shows which
   part of it is in view, and moves it (RA-460). The bars and panels look like frosted glass on a faint light.
 - Every button with a word on it looks the same, in all bars, windows and panels (RA-462): there were three looks. The large
@@ -333,13 +335,13 @@ Why, and when each is done, stands under [Planned](#planned).
 
 ## Not planned
 
-- **Thirty-five entries that nobody missed.** The owner went through the whole backlog on 1 January 2027 and took them
+- **Thirty-six entries that nobody missed.** The owner went through the whole backlog on 1 January 2027 and took them
   out, for they help few people or gain little: among them more for the line models, a try with a screen reader,
-  blacking out personal data, text from right to left, notes on a page, a search in all titles of the archive, and the
-  shared packages (D-3, D-7 and D-9). What each said is in this file's history up to `3045154`. Their numbers: RA-117,
-  RA-118, RA-119, RA-120, RA-134, RA-141, RA-146, RA-148, RA-153, RA-169, RA-174, RA-175, RA-181, RA-206, RA-212,
-  RA-213, RA-217, RA-220, RA-221, RA-222, RA-224, RA-225, RA-228, RA-229, RA-230, RA-237, RA-239, RA-302, RA-307,
-  RA-308, RA-311, RA-420, RA-423, RA-426, RA-450.
+  blacking out personal data, text from right to left, notes on a page, a choice of old letters, a search in all
+  titles of the archive, and the shared packages (D-3, D-7 and D-9). What each said is in this file's history up to
+  `3045154`. Their numbers: RA-117, RA-118, RA-119, RA-120, RA-134, RA-141, RA-146, RA-148, RA-153, RA-169, RA-174,
+  RA-175, RA-176, RA-181, RA-206, RA-212, RA-213, RA-217, RA-220, RA-221, RA-222, RA-224, RA-225, RA-228, RA-229,
+  RA-230, RA-237, RA-239, RA-302, RA-307, RA-308, RA-311, RA-420, RA-423, RA-426, RA-450.
 - **Accounts, storage on a server of ours, and several people in one volume at the same time.** Decided on 23 December
   2026: ra-atr keeps nothing outside the person's own computer, and no server of its own holds volumes or a queue. So it
   stays light enough to be a static site, a desktop app and a Hugging Face Space.
@@ -412,9 +414,7 @@ Not begun, and not promised.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-176 | Letters that no keyboard has can be written | `ſ`, `ꝑ` and `ā` have to be copied from somewhere else | The field for a line offers such letters, and those that a person adds |
 | RA-177 | ra-atr finds where a new document begins in a volume | A volume often holds many letters or cases, and the gallery shows nothing but pages | The gallery shows the pages of each together, and a person can move where one begins |
 | RA-171 | A table is filled in from the text | Whoever looks for facts in a volume picks them out of its text by hand. A person would name columns, such as name, date and parish, and fill in one row, and a book of deaths became a table with a row for each person. The models in the browser cannot do it, and nobody has measured how often one on a server is wrong | Claude or a general model fills in a row for each entry. Each cell leads to its place on the page, and a value that is not in the text is marked. It is written in TypeScript after the example of [LangExtract](https://github.com/google/langextract), whose library is Python and too large |
 | RA-143 | Have a folder or a volume read by a script | For thousands of pages, or for work that runs every night, a window is in the way | A command takes a folder, an image ID or a reference code, asks a model server, and writes the files of any export format. The MCP server that was taken out had all but the command: `git show b1784cd:frontend/packages/mcp/README.md` |
-| RA-105 | Any volume and command is reached by typing | Whoever works with the keyboard has to go by way of the menus | Ctrl+K or Cmd+K opens a search over both |
 | RA-227 | Swemotron-HTR and Nemotron write faster in the browser | Of the 25 ms of a round, their drafter takes 15. Its graph hands the graphics card 323 pieces of work, at 0.03 ms each | It hands over fewer, with the same text. Counted by hand, 126 of them would go if attention, the turning of positions and the grouped convolutions were one operation each, where ONNX Runtime has them for WebGPU: about 15 % faster. Running from recorded commands (`enableGraphCapture`) could save more, and needs the model exported anew with sizes that never change |
