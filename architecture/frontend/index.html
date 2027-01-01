@@ -517,6 +517,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../start/more/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Search, Replace, Change the Model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../start/examples/" class="md-nav__link">
         
   
@@ -2668,7 +2695,8 @@ request without it. So the app's address keeps it (<code>private-space.ts</code>
 <li><code>i18n.svelte.ts</code> holds every text in English and Swedish. A text that lacks one of them does not compile.</li>
 <li><code>library/examples.ts</code> is the volume that a first visit finds. <code>static/examples/examples.json</code> says what each page is and
   what to try on it, and <code>tools/sample-reading/README.md</code> how to add one.</li>
-<li><code>tour/</code> is "Show me how it works", on the first of these pages. <code>round.svelte.ts</code> holds its steps, each with what counts as done.
+<li><code>tour/</code> is "Show me how it works", on the first of these pages and then on the search page (<code>TourOn.svelte</code>). <code>round.svelte.ts</code> holds the steps on the
+  page, each with what counts as done.
   All but the button is fetched when somebody presses it. The box finds its place beside the text by CSS alone (anchor
   positioning), and stands in the corner where a browser does not know that or the text leaves no room.</li>
 </ul>
@@ -2736,8 +2764,9 @@ has been decided besides:</p>
   of a window does, and not among the places.</li>
 <li><strong>No text is written over the page.</strong> The picture stays readable: what was found is framed, the text stands beside it, and
   pointing at a line or a word in one lights it in the other.</li>
-<li><strong>Nothing that stays lies over a page.</strong> The buttons for zooming and turning the pages have a row under the scan, what can be
-  done with the selected pages has one under the gallery, and what belongs to a tool stands in the tool bar. The gallery
+<li><strong>Nothing that stays lies over a page.</strong> The one exception is the dock with the buttons for zooming and turning the
+  pages: it floats over the scan's lower edge, so that the scan has the whole height, and a page that is fitted ends above
+  it. What can be done with the selected pages has a row under the gallery, and what belongs to a tool stands in the tool bar. The gallery
   measures its room with its row, so that no page changes its size when the row comes.</li>
 <li><strong>What the app says by itself moves nothing.</strong> Notices lie over the pages in one corner (<code>shell/EngineNotice.svelte</code>), and a
   person can close them. The header still says the same in short.</li>
