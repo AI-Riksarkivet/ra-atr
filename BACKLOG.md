@@ -6,20 +6,20 @@ What we intend to add to ra-atr, and why.
 - **[Next](#next):** what is to be done now, in this order.
 - **[Not planned](#not-planned):** what has been decided against, and why.
 - **[Decisions](#decisions)** that are the owner's. What waits for one names it (`D-…`).
-- **[Planned](#planned):** what is left to do, by subject: eleven entries. Within each, what helps most comes first.
-- **[Ideas](#ideas):** what could be built one day. Nobody works on them, nothing waits for them, and ra-atr is complete without them.
-  One of them is planned when somebody asks for it.
+- **[Planned](#planned):** what is left to do. What helps most comes first.
+- **[Not now](#not-now):** what waits for somebody else.
+- **[Ideas](#ideas):** what could be built one day. Nothing waits for them, and ra-atr is complete without them.
 
 To take something on, say so under [Status](#status), with the name of your branch. Remove it in the pull request that
 finishes it, and name it there under what was finished lately. What you leave out or find on the way becomes a new
-entry, with its reason. The numbers of removed entries are not used again: the next ones are RA-189, RA-242, RA-314 and
-RA-443.
+entry, with its reason. The numbers of removed entries are not used again: the next one is
+RA-475.
 
 ## Status
 
 As of 1 January 2027.
 
-**Being done:** nothing. What comes first stands under [Next](#next).
+**Being done:** RA-449. What comes after it stands under [Next](#next).
 
 **Finished lately** (26 December to 1 January):
 
@@ -327,12 +327,18 @@ As of 1 January 2027.
 
 Why, and when each is done, stands under [Planned](#planned).
 
-1. **RA-442:** open the desktop app without a warning. Waits for Riksarkivet's certificates.
-
-The rest of what is planned waits for somebody else, or is upkeep that goes on.
+1. **RA-449:** handwritten tables are not missed.
+2. **RA-456:** seals, stamps and drawings are found by themselves, also among handwriting.
+3. **RA-461:** a reading takes no more of the graphics card than the app says.
 
 ## Not planned
 
+- **Thirty-three entries that nobody missed.** The owner went through the whole backlog on 1 January 2027 and took them out, for
+  they help few people or gain little: among them more for the line models, a try with a screen reader, blacking out personal
+  data, text from right to left, and the shared packages (D-3, D-7 and D-9). What each said is in this file's history up to
+  `3045154`. Their numbers: RA-117, RA-118, RA-119, RA-120, RA-134, RA-141, RA-148, RA-153, RA-169, RA-174, RA-181,
+  RA-206, RA-212, RA-213, RA-217, RA-220, RA-221, RA-222, RA-224, RA-225, RA-228, RA-229, RA-230, RA-237, RA-239,
+  RA-302, RA-307, RA-308, RA-311, RA-420, RA-423, RA-426, RA-450.
 - **Accounts, storage on a server of ours, and several people in one volume at the same time.** Decided on 23 December
   2026: ra-atr keeps nothing outside the person's own computer, and no server of its own holds volumes or a queue. So it
   stays light enough to be a static site, a desktop app and a Hugging Face Space.
@@ -376,88 +382,40 @@ The rest of what is planned waits for somebody else, or is upkeep that goes on.
 |---|---|---|---|
 | D-13 | Does ra-atr keep the look that it shares with Riksarkivet's other apps, or does it get another? | **It keeps the shared look** (decided on 30 December 2026). Others were built and shown beside it. What makes the app better is finish and not another style: parts that are alike everywhere, a crisp feel, and motion where it says something. On 1 January 2027 surfaces of glass and small movements came on top of it (RA-451); colours, type, sizes and corners stay as they were | RA-182 |
 | D-12 | May the version that the documentation describes go to Riksarkivet's public Space? | **Yes, once the owner has tried it in a private Space** (decided on 29 December 2026). The guide goes with it: its first page leads there. [The Space](https://huggingface.co/spaces/Riksarkivet/ra-atr) has the version of 15 December 2026, which looks different. Until then nobody can use the new version without building it. `make deploy` fills the Space | — |
-| D-7 | Who builds and runs the server that offers the line models? vLLM cannot run them, and the repository that the documentation used to name for it cannot be found | A folder `serving/` in this repository with a Ray Serve application that speaks the workbench's model protocol, so that one server serves both apps | RA-212 |
-| D-9 | Should the app offer the line model of the National Archives of Finland, too? | Yes: on 757 Swedish lines from 1654 to 1899 it got 6.0 % of the characters wrong, against 5.7 % for the newer Swedish Lion and 11.4 % for the older. Nobody knows whether it was trained on some of these lines | RA-230 |
 | D-4 | May ALTO and PAGE hold the places of lines from a page reader, as a PDF does for its search? | **Yes, marked as estimates** (decided on 1 January 2027). Transkribus and eScriptorium work line by line, and a page from Swemotron-HTR came to them without any lines. The places of single words stay out: in handwriting only 482 of them have been measured | — |
-| D-3 | Where do the packages live that other projects can use, `@ra-atr/page-viewer`, `@ra-atr/document` and `@ra-atr/reading`? | In a repository of their own, taken by a pinned commit as the design system is: bun cannot install one folder of another repository, so they cannot be used from here or from the workbench | RA-308 |
 
 ## Planned
 
-None of these has been begun, unless it says so.
-
-### Reading a page
-
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-449 | A table is not missed | Swemotron-HTR often writes a handwritten table as plain text, or stops before it. Whoever wants the figures then has to notice it and ask for the table by hand. Looked into on 1 January 2027: hardly any of the pages that it learned from has a table, so the model has to learn it | On the judged pages clearly fewer tables are missed, and no page without a table gets one |
-| RA-450 | Hard pages are read in parts | Lines read as a part of the page had fewer mistakes than the same lines read with the whole page. A dense page in a hard hand may gain most | Whole pages have been read both ways and compared with the right text, with the time each takes. It is built in only if the gain is clear, and only for the pages that gain |
+| RA-449 | A table is not missed | Swemotron-HTR often writes a handwritten table as plain text, or stops before it. Whoever wants the figures then has to notice it and ask for the table by hand. Looked into on 1 January 2027: hardly any of the pages that it learned from has a table, so the model has to learn it | On the judged pages clearly fewer tables are missed, and no page without a table gets one. Tables with many columns come out right more often as well: today about 30 % of the cells of those with eight and more stand beside the right one |
 | RA-456 | Seals, stamps and drawings are found by themselves | The page readers mark pictures on printed pages, and hardly any among handwriting | A small model of our own finds them, trained on open data and on pages that a model marked and a person checked. It is measured on pages that it never saw |
-| RA-458 | Each model can be made again | Whoever wants to trust, mend or train a model has to know what it learned from, with which program, and how well it does. [Where the Models Come From](docs/architecture/provenance.md) says it for every model in the app, and what is not known | What stands there as not known is filled in: the last training step and the ONNX command of Swemotron-HTR, and a run in MLflow for the network of empty pages. A model's page on Hugging Face names its run |
 | RA-461 | A reading takes no more of the graphics card than the app says | On 1 January one printed page took more than 9 GB of a card with much room, where the model window says 3 to 6 GB. Who has other programs on the card plans by that figure | The cause is known, and the figure holds on a card with much room as on one with little |
-| RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
-
-### Volumes and files
-
-| | What | Why | Done when |
-|---|---|---|---|
+| RA-458 | Each model can be made again | Whoever wants to trust, mend or train a model has to know what it learned from, with which program, and how well it does. [Where the Models Come From](docs/architecture/provenance.md) says it for every model in the app, and what is not known | What stands there as not known is filled in: the last training step and the ONNX command of Swemotron-HTR, and a run in MLflow for the network of empty pages. A model's page on Hugging Face names its run |
+| RA-438 | The browser tests never fail by themselves | On 30 December three failed once each in Chromium, while an image was built on the same computer: a button was "not stable" for ten seconds, a format in the export window was "outside of the viewport", and a file of the app could not be fetched. Each passed when it was run again, 74 of 74. Starting and stopping containers beside them does not bring it back. On 1 January two did in Firefox, both on pages that were slow to open while four browsers ran at once; 30 of 30 passed alone | The cause is seen, and is mended in the app or in the tests |
 | RA-146 | Search all titles in the archive at once | The archive can be looked through by subject and time, one list at a time. Whoever knows a word of the title still has to know which list it is in | Words in the start page's field for the archive find volumes in its catalogue, those with pictures first, without a search server of our own. The picture server has no such search. The catalogue has one, and answers, but does not let a browser of another site read the answer (tried on 1 January 2027). **Waits for Riksarkivet**, who would have to send `Access-Control-Allow-Origin` with it |
 
-### The desktop app
+## Not now
+
+They are wanted, and wait for somebody or something outside this repository.
 
 | | What | Why | Done when |
 |---|---|---|---|
 | RA-442 | Open the desktop app without a warning | Nobody's certificate is on the installers. macOS and Windows warn, and Windows 11 with Smart App Control does not let the app start | The release signs the installers for macOS and Windows where the keys are in the repository's settings. Riksarkivet has to order both certificates: only the organisation can |
 | RA-111 | Read with the graphics card in the desktop app | On the processor a page takes minutes, on a graphics card seconds. On Mac and Windows nobody has tried it with one, for GitHub's computers have none | On a Mac with macOS 26 and on Windows, Swemotron-HTR and Nemotron read a page with WebGPU in the installed app. It takes somebody with a Mac and somebody with Windows: `tools/desktop-trial` has tried the rest |
-
-### Upkeep
-
-| | What | Why | Done when |
-|---|---|---|---|
+| RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
 | RA-305 | The updates that wait are in, or are turned down | One is left | TypeScript 7 checks the app without a fault, but SvelteKit asks it for the settings in a way that only works under Node: Bun does not give a child process's pipe by its number ([oven-sh/bun#39747](https://github.com/oven-sh/bun/issues/39747)). It comes in once Bun does. It needs `@sveltejs/ts-content-mapper` beside it |
-| RA-438 | The browser tests never fail by themselves | On 30 December three failed once each in Chromium, while an image was built on the same computer: a button was "not stable" for ten seconds, a format in the export window was "outside of the viewport", and a file of the app could not be fetched. Each passed when it was run again, 74 of 74. Starting and stopping containers beside them does not bring it back. On 1 January two did in Firefox, both on pages that were slow to open while four browsers ran at once; 30 of 30 passed alone | The cause is seen, and is mended in the app or in the tests |
 
 ## Ideas
 
-Not planned, and not promised.
+Not begun, and not promised.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-311 | The app works with a screen reader, not only by the rules for one | The automatic checks find nothing, but nobody has used it with one. **Decided on 31 December 2026** that it can wait | Someone who uses NVDA and someone who uses VoiceOver have opened a page, read it, corrected a line and exported it, and what stopped them is put right |
-| RA-169 | A table that came back as lines becomes one by itself | A person has to press the button that the app offers. It is not done unasked, for the model is not good enough at it: most tables that came of such regions in a trial lacked words, some of the others were mixed up or no tables, and few were good. Each took as long as several pages | A newer page reader makes good tables of most such regions. Until then the button and the count of missing words are what helps |
-| RA-420 | The parts that show tags are shared with the workbench | Both have coloured words in a text, a row of labels and keys for them, built twice | They come from the `ui` repository, and look and work the same in both. How each app keeps its tags stays its own matter. **Decided on 29 December 2026**, and on 30 December that it can wait: until then the two may differ |
-| RA-148 | Give corrected pages to whoever trains a page reader | Checked lines are saved for the training of TrOCR already. A page reader learns from whole pages, and most pages are read by one: their lines have no place of their own, so none of them is in that file | A volume's checked pages are saved as pictures with their text and its regions. **Waits for** the form that the training takes: nothing in this repository says it |
-| RA-426 | Suggest tags better in texts of the 1600s | Since 30 December 2026 the model has also learned from handwritten records of Swedish and Finnish archives. In a royal letter of 1613 it now finds Gustaf Adolph and Carl Philips among their titles, but takes “Drotning til Sweriges” for a place. The names that it learned from there were marked by another model, not by people | Pages of the 1600s that people have tagged are found nearly as well as those of the 1800s. It needs such pages for the test |
-| RA-423 | Suggest tags faster | On a graphics card a page takes about two seconds, and it has not been measured on a weak computer | It is measured on one, and is faster with the same suggestions |
-| RA-222 | A page takes no more of the graphics card's memory than it needs | The page reader's cache is laid out for the longest answer, also for a page of three lines. Reckoned from its size that is at most 80 MB for Swemotron-HTR and 185 MB for Nemotron, of 2.5 GB or more, twice as much on a card without 16-bit numbers: too little to help an older card | It grows with the text |
-| RA-229 | A page takes less than a minute on the graphics of a laptop | On an Intel Iris Xe, measured by the model's author, it takes 76 to 101 s, 53 to 75 of them before the first word: the picture's encoder, and most of that its attention | It is measured at less than that. Tried by the author and given up: strips, 8 bits, windows without training, the processor. Not tried: the attention for Intel's graphics that the coming ONNX Runtime has ([#32702](https://github.com/microsoft/onnxruntime/pull/32702)) |
-| RA-239 | Know whether a reader inside the desktop program is worth it | The web views of Linux, and of Macs before macOS 26, have no WebGPU: a page takes minutes there, although the computer may have a graphics card. A runtime in the program itself (ONNX Runtime, or MLX on a Mac) could use the card. It would make the program larger, and be a second way of reading that has to give the same text | One page is read with it on one system, and it is known how long that takes, how much larger the program gets, and whether the text is the same. Then it is decided |
-| RA-227 | Swemotron-HTR and Nemotron write about 15 % faster in the browser | Of the 25 ms of a round, their drafter takes 15. Its graph hands the graphics card 323 pieces of work, at 0.03 ms each | It hands over fewer, with the same text. Counted by hand, 126 of them would go if attention, the turning of positions and the grouped convolutions were one operation each, where ONNX Runtime has them for WebGPU |
-| RA-228 | They write faster still where the work is always the same | Handing over the pieces takes about 16 of the 25 ms of a round | The decoder and the drafter run from recorded commands (`enableGraphCapture`), which leaves that out. It needs graphs whose sizes never change, so the model has to be exported anew. **Waits for RA-222** |
-| RA-307 | The design system has what was made here and knows nothing of ra-atr | Riksarkivet's other apps could use these parts, and a fault in one would be mended for all | These are in `@ui-kit/core`, with their stories and tests: the drop zone, the step track, the menu beside an entry of another menu, the tree with rows of one's own, the filter over a distribution, the panes, the one tooltip of an app and the scrolling that leaves the focus alone (`frontend/app/src/lib/ui`), and the styles for high contrast (`frontend/app/src/app.css`). So is the change to the menus of Bits UI (`frontend/patches`), which the workbench needs as well. Its appearance menu and its colour picker take their words from the app, and the picker also the colours a person keeps and ready ones that are no single colour; the app has its own of both only for want of that (`shell/AppearanceItems.svelte`, and `look/ColourPicker.svelte` in `packages/page-viewer`) |
-| RA-120 | Take the certainty of each word into other programs | They could then show which words are in doubt, as ra-atr does | ALTO's `WC` and PAGE's `conf` are filled for words. What is left are the words of a page reader, whose places stay out of these files (D-4) |
-| RA-308 | The viewer is one package for all of Riksarkivet's projects | ra-atr has a copy of the workbench's viewer. What is mended in one has to be carried over to the other | Both draw pages with the same package. **Waits for D-3** |
-| RA-143 | Have a folder or a volume read by a script | For thousands of pages, or for work that runs every night, a window is in the way | A command takes a folder, an image ID or a reference code, asks a model server, and writes the files of any export format. The MCP server that was taken out had all but the command: `git show b1784cd:frontend/packages/mcp/README.md` |
-| RA-119 | Keep what a model writes besides the letters | Nemotron writes what was printed bold or slanted, and formulas. The first is taken out today, and a formula stands there as LaTeX. Looked at again on 31 December 2026: of little use for archive pages. NVIDIA's own helpers leave the marks as the model wrote them, and formulas as LaTeX, so there is nothing to take over from them. The model can also be asked for plain text (`<output_plain>`) | Bold and slanted words are so in Markdown, Word and TEI, and a formula is shown as one |
-| RA-117 | A table that runs over both pages of an opening is saved as one | In a ship register, a row begins on the left page and ends on the right one. The app cannot do it by itself: of 7,390 openings with a grid on both pages, 13 % have as many rows on both, and in 18 of 24 of these that were looked at the pages are two lists of their own. Their rows, joined, would put one person's figures to another | A person says of an opening that its table goes on, sees both halves side by side, sets right where a row is missing, and it is saved with its rows joined |
-| RA-118 | The app chooses between Swemotron-HTR and Nemotron by itself | In a volume that has both handwriting and typed pages, a person chooses page by page. Looked at on 31 December 2026 with 32 printed and typed pages, eight of them read against the picture: Nemotron is better for typed lists, and Swemotron-HTR for old print, so the window now says so. What tells pages apart would have to know typed from old print, which the published network for eleven kinds of page does not, and the second model is another 1.4 GB to download | Each page is read with the better one, and says which it was |
-| RA-171 | A table is filled in from the text | Whoever looks for facts in a volume picks them out of its text by hand. A person would name columns, such as name, date and parish, and fill in one row, and a book of deaths became a table with a row for each person. The models in the browser cannot do it, and nobody has measured how often one on a server is wrong | Claude or a general model fills in a row for each entry. Each cell leads to its place on the page, and a value that is not in the text is marked. It is written in TypeScript after the example of [LangExtract](https://github.com/google/langextract), whose library is Python and too large |
-| RA-174 | Personal data can be blacked out before a page is passed on | A volume can hold what not everybody may see | Words that a person picks are covered in the picture and left out of the text of an export, and the volume keeps both |
 | RA-175 | A person can leave a note at a line or a page | A doubt or a find cannot be written down where it belongs | The note is in the saved volume and in TEI, and the gallery shows which pages have one |
 | RA-176 | Letters that no keyboard has can be written | `ſ`, `ꝑ` and `ā` have to be copied from somewhere else | The field for a line offers such letters, and those that a person adds |
-| RA-181 | Text that runs from right to left is shown and written so | The model for print reads Hebrew and Arabic, but here their lines begin at the left, and a full stop stands at the wrong end | The lines, the field for one, the tables and the comparison run as the text does, and a Word file says of such a text that it does |
 | RA-177 | ra-atr finds where a new document begins in a volume | A volume often holds many letters or cases, and the gallery shows nothing but pages | The gallery shows the pages of each together, and a person can move where one begins |
-| RA-134 | ra-atr can be used where huggingface.co cannot be reached | The models come from there, and without them the app needs a server to read | They are taken from an address that the site's operator names, or from files that a person chooses |
-| RA-212 | The line models can be read with on a server | On the processor a page takes them minutes, and vLLM cannot run them | An application behind Ray Serve finds regions with RTMDet and lines with YOLO, reads them with TrOCR, and answers in the workbench's model protocol. ra-atr reads a page there and shows each line in its place. **Waits for D-7** |
-| RA-230 | Swedish and Finnish handwriting is read with the line model of the National Archives of Finland | On Swedish handwriting it is about as good as the newer Swedish Lion ([D-9](#decisions) has the figures) | `Kansallisarkisto/multicentury-htr-model` (Apache-2.0) can be chosen in the app. It is exported and tried: a page of 30 lines takes 237 s on four cores. **Waits for D-9** |
-| RA-206 | The line models run on the graphics card where it computes right | They run on the processor alone, where a page takes minutes | Regions, lines and TrOCR run on WebGPU after a self-check as the page readers', and on the processor where that fails |
-| RA-217 | The certainty of the line models means what it says | Of the words that Swedish Lion gives 85 %, only 66 in 100 are right | 85 in 100 are |
-| RA-220 | Tables with many columns come out right | In handwritten tables with eight and more columns, each read as a table of its own, about 30 % of the cells come out beside the one that they stand beside on the page. In all tables it is 68 % | They get the score that the others have. The authors of Swemotron-HTR have a model of its own for tables (`serving/README.md` in its repository, "Tables"). With that one, the app could also read tables a second time without being told to. **Waits for that model, which is not published yet** |
-| RA-225 | Printed words have places from every server | Only a server with a plug-in says where each word stands. A page from another shows its regions alone | Words are marked where the rows of a block are clear on the ink. In a trial that put 76 % of all printed words in their place, and on some pages 98 % and more |
-| RA-224 | Words stand in their place where text does not run in rows | The app looks for rows, and there are none in a caption printed up along a picture, in the numbers and names strewn over a chart, or in a heading over several columns of a table | The words of each of these have a box round them |
+| RA-171 | A table is filled in from the text | Whoever looks for facts in a volume picks them out of its text by hand. A person would name columns, such as name, date and parish, and fill in one row, and a book of deaths became a table with a row for each person. The models in the browser cannot do it, and nobody has measured how often one on a server is wrong | Claude or a general model fills in a row for each entry. Each cell leads to its place on the page, and a value that is not in the text is marked. It is written in TypeScript after the example of [LangExtract](https://github.com/google/langextract), whose library is Python and too large |
+| RA-143 | Have a folder or a volume read by a script | For thousands of pages, or for work that runs every night, a window is in the way | A command takes a folder, an image ID or a reference code, asks a model server, and writes the files of any export format. The MCP server that was taken out had all but the command: `git show b1784cd:frontend/packages/mcp/README.md` |
 | RA-105 | Any volume and command is reached by typing | Whoever works with the keyboard has to go by way of the menus | Ctrl+K or Cmd+K opens a search over both |
-| RA-221 | The switch "Attention" works with every engine | Only the page readers show where they looked | The line models show it for each letter group |
-| RA-213 | MiniCPM-OCR reads faster with its drafter, as the page readers do | It writes without one in the browser, for its drafter is published as PyTorch weights only | The drafter runs there as an ONNX graph, with the same text |
-| RA-237 | The page readers run in Firefox on Linux with an NVIDIA card | Firefox refuses their token table, one buffer of 297 MB: it holds every buffer against the smallest part of the card's memory as well, which has 256 MB there. WebGPU is off in Firefox on Linux unless one turns it on | The table goes to the card in parts |
-| RA-302 | The app is checked as strictly as its packages | In the app, the compiler does not warn of a place in a list that may be empty. In the packages it does | `noUncheckedIndexedAccess` is on in `frontend/app/tsconfig.json`. On 28 December 2026 that made 423 errors in the app and 1,447 in its tests |
-| RA-141 | Whoever runs ra-atr for many people hears of trouble | The dashboard shows it only to those who look | There are alert rules beside the dashboard: models that do not start, servers that do not answer, pages that fail more often than usual. For a desktop app that is installed already an administrator can set the collector's address, which is part of the build today |
-| RA-153 | The desktop app keeps to the habits of each system | On a Mac, "Quit" in the Dock and logging out do not ask first as the window's cross does ([Tauri does not tell the app of them](https://github.com/tauri-apps/tauri/issues/9198)). On Linux the window comes back without its size and place ([Tauri's plugin opens it larger by its frame every time](https://github.com/tauri-apps/plugins-workspace/issues/3553)), and with Wayland it stays behind when a notification is pressed | All three are as people know them. For the last one, the desktop sends a token (`ActivationToken` in [the specification](https://specifications.freedesktop.org/notification/latest/protocol.html)), which Tauri's plugin does not pass on. **Waits for Tauri** |
+| RA-227 | Swemotron-HTR and Nemotron write faster in the browser | Of the 25 ms of a round, their drafter takes 15. Its graph hands the graphics card 323 pieces of work, at 0.03 ms each | It hands over fewer, with the same text. Counted by hand, 126 of them would go if attention, the turning of positions and the grouped convolutions were one operation each, where ONNX Runtime has them for WebGPU: about 15 % faster. Running from recorded commands (`enableGraphCapture`) could save more, and needs the model exported anew with sizes that never change |
