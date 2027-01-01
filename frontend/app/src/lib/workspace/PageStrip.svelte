@@ -10,14 +10,27 @@
 	import { reading } from '#lib/engine/reading.svelte.ts';
 	import type { Volume } from '#lib/library/library.svelte.ts';
 	import { byScan, numberOf, sharesOf } from '#lib/scans/pages.ts';
-	import type { ImageDocument } from '#lib/types.ts';
+	import type { ImageDocument, Point, Rect } from '#lib/types.ts';
 	import { bringIntoView } from '#lib/ui/into-view.ts';
 	import { Near } from '#lib/ui/near.svelte.ts';
 	import PageMark from './PageMark.svelte';
 	import PagePicture from './PagePicture.svelte';
 	import { stepFrom } from './page-steps.ts';
+	import SeenPart from './SeenPart.svelte';
 
-	let { volume, page: open }: { volume: Volume; page: ImageDocument } = $props();
+	let {
+		volume,
+		page: open,
+		seen = null,
+		onlook,
+	}: {
+		volume: Volume;
+		page: ImageDocument;
+		/** The part of the open page that is in view, in shares of it; null while all of it is. */
+		seen?: Rect | null;
+		/** Bring this place of it into view. */
+		onlook: (at: Point, isHeld: boolean) => void;
+	} = $props();
 
 	/** The others are drawn when they come near. */
 	const near = new Near();
@@ -106,7 +119,9 @@
 										? 'ring-primary z-10 ring-2 forced-colors:outline-4!'
 										: 'ring-foreground/15 group-hover/page:ring-primary/60 group-hover/page:ring-2',
 								)}
-							/>
+							>
+								{#if here && seen}<SeenPart {seen} {onlook} />{/if}
+							</PagePicture>
 						{/if}
 					</a>
 				{/each}

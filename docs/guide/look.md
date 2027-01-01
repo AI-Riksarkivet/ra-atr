@@ -11,6 +11,21 @@ The wheel zooms at the pointer, dragging moves the page, and two fingers on a tr
 shows the whole page again, and **1:1** the picture in its own size. The four arrows (:lucide-expand:) beside them, or
 ++f++, give ra-atr the whole screen.
 
+## Look closer
+
+**Magnifier** above the picture, or ++z++, lays a magnifying glass under the pointer. It shows the scan's own detail while
+the rest of the page stays as it is, which helps with one hard word. Press again and it is gone. Hold ++z++ down for a quick
+look: the glass is there for as long as you hold the key.
+
+When you have zoomed in, the small picture of the page at the left shows **which part you see**: a blue frame, with the rest
+darkened. Drag the frame, or press somewhere else on the small picture, and the page moves there. A volume with a single
+page has no small pictures, and so no such frame.
+
+![A letter that is zoomed in, with the magnifying glass over a word, and at the left a blue frame on the small picture of the page](../images/look-closer.webp){ width="1080" height="680" loading=lazy }
+/// caption
+The glass over a word, and at the left the part of the page that is in view
+///
+
 ## What is drawn on the page
 
 **Layers** above the picture lists what can be drawn on the page. Each layer has a switch, and several can be on at the

@@ -648,3 +648,86 @@ test('what can be done with a word that was searched for stands below its lines,
 	const all = await page.getByRole('button', { name: 'Show all', exact: true }).boundingBox();
 	expect(similar!.y).toBe(all!.y);
 });
+
+test('while a part of the page is in view its small picture shows which, and moves the page', async ({
+	page,
+}) => {
+	await openExample(page, 1);
+	const map = page.getByTestId('minimap');
+	const part = map.locator('[data-seen]');
+	await expect(zoom(page)).not.toHaveText('');
+	await expect(map).toHaveCount(0);
+
+	await page.keyboard.press('1');
+	await expect(zoom(page)).toHaveText('100%');
+	await expect(part).toBeVisible();
+	const { x, y, width, height } = (await map.boundingBox())!;
+	const middle = async () => {
+		const box = (await part.boundingBox())!;
+		return { x: (box.x + box.width / 2 - x) / width, y: (box.y + box.height / 2 - y) / height };
+	};
+	// A press goes there, and a pull takes the page along. The link that it lies in leads nowhere meanwhile.
+	await page.mouse.click(x + width * 0.5, y + height * 0.75);
+	await expect.poll(async () => (await middle()).y).toBeCloseTo(0.75, 1);
+	await page.mouse.move(x + width * 0.5, y + height * 0.75);
+	await page.mouse.down();
+	await page.mouse.move(x + width * 0.5, y + height * 0.4, { steps: 5 });
+	await page.mouse.up();
+	await expect.poll(async () => (await middle()).y).toBeCloseTo(0.4, 1);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Examples, Page 1');
+
+	await page.keyboard.press('0');
+	await expect(map).toHaveCount(0);
+});
+
+test('the magnifying glass is there when it is asked for, and for as long as its key is held', async ({
+	page,
+}) => {
+	await openExample(page, 1);
+	const glass = page.getByTestId('lens');
+	const button = page.getByRole('button', { name: 'Magnifier' });
+	const stage = (await page.getByTestId('page-stage').boundingBox())!;
+	const overThePage = () =>
+		page.mouse.move(stage.x + stage.width / 2, stage.y + stage.height / 2, { steps: 3 });
+	await overThePage();
+	await expect(glass).toHaveCount(0);
+
+	await button.click();
+	await expect(button).toHaveAttribute('aria-pressed', 'true');
+	await overThePage();
+	await expect(glass).toBeVisible();
+	const at = (await glass.boundingBox())!;
+	expect(at.x + at.width / 2).toBeCloseTo(stage.x + stage.width / 2, -1);
+	// Its cross takes the place of the arrow, which would run ahead of it. On a button the arrow is back.
+	const arrow = () =>
+		page.evaluate(
+			([x, y]) => getComputedStyle(document.elementFromPoint(x!, y!)!).cursor,
+			[at.x + at.width / 2, at.y + at.height / 2],
+		);
+	expect(await arrow()).toBe('none');
+	await button.hover();
+	await expect(glass).toHaveCount(0);
+	await overThePage();
+	await page.keyboard.press('z');
+	await expect(glass).toHaveCount(0);
+	await expect(button).toHaveAttribute('aria-pressed', 'false');
+
+	await page.keyboard.down('z');
+	await expect(glass).toBeVisible();
+	await page.waitForTimeout(500);
+	await page.keyboard.up('z');
+	await expect(glass).toHaveCount(0);
+
+	// Where a frame is to begin is aimed at with it, and then it is out of the way.
+	await button.click();
+	await page.getByRole('radio', { name: 'Draw a region' }).click();
+	await overThePage();
+	await expect(glass).toBeVisible();
+	await page.mouse.down();
+	await page.mouse.move(stage.x + stage.width / 2 + 60, stage.y + stage.height / 2 + 60, {
+		steps: 3,
+	});
+	await expect(glass).toHaveCount(0);
+	await page.keyboard.press('Escape');
+	await page.mouse.up();
+});

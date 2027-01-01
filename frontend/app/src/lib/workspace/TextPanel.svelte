@@ -641,7 +641,7 @@
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div
 		class={[
-			'focus-visible:ring-ring min-h-0 flex-1 overflow-y-auto outline-none focus-visible:ring-2 focus-visible:ring-inset low:flex-none low:overflow-visible',
+			'bg-card focus-visible:ring-ring min-h-0 flex-1 overflow-y-auto outline-none focus-visible:ring-2 focus-visible:ring-inset low:flex-none low:overflow-visible',
 			page.groups.length > 0 && 'border-border border-t',
 			// The line that is written does not stand at the very edge.
 			underWay && 'pb-16',

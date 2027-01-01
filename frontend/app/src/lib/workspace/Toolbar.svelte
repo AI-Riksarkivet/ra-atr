@@ -5,13 +5,21 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { Button } from '@ui-kit/core/button';
 	import * as ToggleGroup from '@ui-kit/core/toggle-group';
-	import { Download, Hand, SquareDashedMousePointer, type LucideProps } from '@lucide/svelte';
+	import {
+		Download,
+		Hand,
+		SquareDashedMousePointer,
+		ZoomIn,
+		type LucideProps,
+	} from '@lucide/svelte';
 	import type { Tool } from '@ra-atr/page-viewer';
 	import { MarksMenu, type Marks } from '@ra-atr/page-viewer/light';
 	import { getLocale, t } from '#lib/i18n.svelte.ts';
 	import { keyOf, PAGE_KEYS } from '#lib/keys.ts';
 	import type { Volume } from '#lib/library/library.svelte.ts';
 	import type { ImageDocument } from '#lib/types.ts';
+	import { CHOSEN } from '#lib/ui/chosen.ts';
+	import { tip } from '#lib/ui/tips/index.ts';
 	import type { Step } from './arrangeable.ts';
 	import { look } from './look.svelte.ts';
 	import PictureMenu from './PictureMenu.svelte';
@@ -84,6 +92,22 @@
 				{/each}
 			</ToggleGroup.Root>
 		{/if}
+	</ToolGroup>
+	<ToolGroup>
+		<Button
+			variant="ghost"
+			size="sm"
+			class={['@max-3xl/tools:px-1.5', look.lens && CHOSEN]}
+			aria-pressed={look.lens}
+			aria-keyshortcuts={keyOf(PAGE_KEYS.lens)}
+			{...tip(t('tools.lens.about'))}
+			onclick={() => (look.lens = !look.lens)}
+			data-tool="lens"
+		>
+			<ZoomIn data-icon="inline-start" /><span class="@max-3xl/tools:sr-only"
+				>{t('tools.lens')}</span
+			>
+		</Button>
 	</ToolGroup>
 	<ToolGroup>
 		<MarksMenu

@@ -1,7 +1,7 @@
 <script lang="ts">
 	// A small picture of a page, whole, and what was read on it sketched over it. It takes the page's own shape within the
 	// room there is.
-	import { untrack } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import type { ClassValue } from 'svelte/elements';
 	import { BlockSketch } from '@ra-atr/page-viewer/light';
 	import { cn } from '@ui-kit/core/utils';
@@ -24,6 +24,7 @@
 		plain = false,
 		found,
 		class: className,
+		children,
 	}: {
 		page: ImageDocument;
 		/** In rem, where there is the width for it. Without one it fills the size container that it stands in. */
@@ -37,6 +38,8 @@
 		/** Where on the page something was found that is searched for: drawn also where the blocks are not. */
 		found?: readonly Rect[];
 		class?: ClassValue;
+		/** Lies over the picture. */
+		children?: Snippet;
 	} = $props();
 
 	const WHOLE: Part = wholeOf({ width: 1, height: 1 });
@@ -89,4 +92,5 @@
 			{found}
 		/>
 	{/if}
+	{@render children?.()}
 </span>

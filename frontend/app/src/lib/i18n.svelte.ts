@@ -1745,6 +1745,11 @@ const translations = {
 		sv: 'Gör sidan lättare att se, dela den, beskär den eller vrid den',
 	},
 	'tools.hand': { en: 'Move the page', sv: 'Flytta sidan' },
+	'tools.lens': { en: 'Magnifier', sv: 'Lupp' },
+	'tools.lens.about': {
+		en: 'The scan nearer, where the pointer is. Hold the key for a quick look',
+		sv: 'Bilden närmare, där pekaren är. Håll ned tangenten för en snabb titt',
+	},
 	'tools.region': { en: 'Draw a region', sv: 'Rita en region' },
 	'tools.region.how': { en: 'Draw a frame', sv: 'Rita en ram' },
 	'tools.region.does': { en: 'What to do with the frame', sv: 'Vad ramen är till för' },

@@ -25,6 +25,7 @@ const TOOLS = {
 	read: { press: ['Mod+Enter'], does: 'keys.read' },
 	region: { press: ['R'], does: 'tools.region' },
 	hand: { press: ['H'], does: 'tools.hand' },
+	lens: { press: ['Z'], does: 'tools.lens' },
 	arrange: { press: ['C'], does: 'tools.arrange' },
 	fullscreen: { press: ['F'], does: 'tools.fullscreen' },
 	print: { press: ['Mod+P'], does: 'tools.print' },

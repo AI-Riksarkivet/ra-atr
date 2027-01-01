@@ -252,4 +252,4 @@ The page downloads the weights from the model's own repository, at a pinned revi
 
 For the networks that cut openings and turn pages, the revision is in `frontend/packages/reading/src/finder.ts`, and
 `uv run tools/page-prep/graphs.py` with a copy of their repository writes the graphs. The one that tells empty
-pages is trained by `tools/page-prep/empty.py`, and has its weights in its graph.
+pages has its weights in its graph, and its training program lies [elsewhere](../architecture/provenance.md#empty-pages).

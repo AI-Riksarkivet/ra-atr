@@ -59,6 +59,21 @@ describe('a step', () => {
 	});
 });
 
+describe('a page that is steered from afar', () => {
+	it('comes after the hand in small steps, and is there soon', () => {
+		const { frames, views, motion } = moving();
+		// A pixel of the small picture is thirty of the page.
+		for (let pull = 1; pull <= 5; pull++) {
+			motion.steer({ ...HERE, panY: HERE.panY - 30 * pull });
+			frames.next();
+		}
+		const steps = views.map(({ panY }, i) => (views[i - 1] ?? HERE).panY - panY);
+		for (const step of steps) expect(step).toBeLessThan(30);
+		expect(frames.toTheEnd()).toBeLessThan(350);
+		expect(views.at(-1)?.panY).toBe(HERE.panY - 150);
+	});
+});
+
 describe('a page that rolls', () => {
 	it('can be caught: where it goes is where it is', () => {
 		const { frames, moved, motion } = moving();

@@ -251,6 +251,20 @@
 		if (has.has(one)) look.turn(one);
 	}
 
+	/** Pressed shortly the key puts the glass there or away, and held longer than this it is there for as long. */
+	const HELD_MS = 350;
+	let lensKey: number | null = null;
+	function holdLens(): void {
+		if (look.lens) return void (look.lens = false);
+		look.lens = true;
+		lensKey = performance.now();
+	}
+	function onkeyup(e: KeyboardEvent): void {
+		if (lensKey === null || keyIn(PAGE_KEYS, e) !== 'lens') return;
+		if (performance.now() - lensKey > HELD_MS) look.lens = false;
+		lensKey = null;
+	}
+
 	const does: Readonly<Record<keyof typeof PAGE_KEYS, () => void>> = {
 		before: () => turn(-1),
 		after: () => turn(1),
@@ -262,6 +276,7 @@
 		},
 		region: () => (look.tool = 'region'),
 		hand: () => (look.tool = 'hand'),
+		lens: () => holdLens(),
 		arrange: () => (arranging = arrangeable ? 'any' : null),
 		fullscreen: () => {
 			if (comparing.isFull) comparing.fill(false);
@@ -316,6 +331,7 @@
 		'read',
 		'region',
 		'hand',
+		'lens',
 		'arrange',
 		'print',
 		'regions',
@@ -342,7 +358,7 @@
 		const isMove = /^(Arrow|Page)/.test(e.key) && !e.altKey;
 		if (isMove && (e.target as Element).closest?.(MOVED)) return;
 		// Held down it would say of line after line that it is right, and nobody would have looked at them.
-		if (key === 'check' && e.repeat) return;
+		if ((key === 'check' || key === 'lens') && e.repeat) return;
 		e.preventDefault();
 		does[key]();
 	}
@@ -358,7 +374,7 @@
 	}
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} {onkeyup} onblur={() => (lensKey = null)} />
 <svelte:document {onkeydowncapture} />
 
 {#snippet boxActions(target: PageTarget)}
@@ -376,7 +392,12 @@
 
 {#snippet strip()}
 	<div class="sheet flex h-full flex-col overflow-hidden">
-		<PageStrip {volume} {page} />
+		<PageStrip
+			{volume}
+			{page}
+			seen={stage?.seen() ?? null}
+			onlook={(at, isHeld) => stage?.turnTo(at, isHeld)}
+		/>
 	</div>
 {/snippet}
 
@@ -427,6 +448,7 @@
 					: null}
 				boxes={ordered ? null : boxes}
 				adjust={look.adjust}
+				lens={look.lens}
 				{status}
 				share={reading.takenIn(page)?.share}
 				onregion={framed}

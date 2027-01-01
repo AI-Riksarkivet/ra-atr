@@ -50,6 +50,8 @@
 	import type { PageFocus } from './focus.svelte.ts';
 	import { follow as followPointer } from './follow.ts';
 	import Frame from './Frame.svelte';
+	import Lens from './Lens.svelte';
+	import { lookAt, seenOf } from './lens.ts';
 	import { frameBetween, movedBy, onPixels, pixelsOf } from './frame.ts';
 	import {
 		AS_DESIGNED,
@@ -93,6 +95,7 @@
 		picking = null,
 		boxes = null,
 		adjust = AS_IT_IS,
+		lens = false,
 		status = null,
 		share,
 		onregion,
@@ -131,6 +134,8 @@
 		/** Null while the boxes stay as they are. */
 		boxes?: Boxes | null;
 		adjust?: Adjust;
+		/** A magnifying glass goes with the pointer. */
+		lens?: boolean;
 		/** What is being done with the page now, said in the stage's corner. */
 		status?: string | null;
 		/** How much of that is done, from 0 to 1, where it is known. */
@@ -511,6 +516,39 @@
 	const [CRAMPED, TINY] = [56, 12];
 	const side = $derived(box ? Math.min(box.w, box.h) * zoom : 0);
 
+	/** The part of the page that is in view, as shares of it; null while all of it is. */
+	export function seen(): Rect | null {
+		void size.width;
+		void size.height;
+		// Where the page is going: what is pulled at on its small picture stays in the hand, and the page comes after.
+		void [zoom, panX, panY];
+		return image && !covered ? seenOf(image.goal, image.stage) : null;
+	}
+
+	/** Bring a place of the page, in shares of it, into the middle: after the hand that holds it, or flown to. */
+	export function turnTo(at: Point, isHeld: boolean): void {
+		if (!image) return;
+		const to = lookAt(at, image.goal, image.stage);
+		if (isHeld) image.steer(to);
+		else image.flyTo(to);
+	}
+
+	/** Where the pointer is on the picture, in CSS pixels; null while it is a finger, or not there but on a button. */
+	let pointer = $state.raw<Point | null>(null);
+	function noticePointer(e: PointerEvent): void {
+		if (!image || e.pointerType === 'touch') return void (pointer = null);
+		const { left, top, right, bottom } = image.pointerTarget.getBoundingClientRect();
+		const [x, y] = [e.clientX, e.clientY];
+		const isOnButton =
+			e.target instanceof Element &&
+			e.target.closest('button, a, input, [role=slider], [data-corner]');
+		const isOn = !isOnButton && x >= left && x < right && y >= top && y < bottom;
+		pointer = isOn ? { x: x - left, y: y - top } : null;
+	}
+
+	/** It steps aside while a frame is drawn, which it would cover. */
+	const hasLens = $derived(lens && pointer !== null && !covered && !marking);
+
 	export const zoomIn = (): void => image?.zoomIn();
 	export const zoomOut = (): void => image?.zoomOut();
 	export const fit = (): void => image?.resetView();
@@ -528,9 +566,12 @@
 </script>
 
 <div
-	class="@container/stage relative h-full min-h-0 w-full"
+	class={['@container/stage relative h-full min-h-0 w-full', hasLens && '**:cursor-none!']}
 	bind:clientWidth={size.width}
 	bind:clientHeight={size.height}
+	role="presentation"
+	onpointermove={noticePointer}
+	onpointerleave={() => (pointer = null)}
 	data-testid="page-stage"
 >
 	{#if url !== '' && flat !== null}
@@ -671,6 +712,9 @@
 								</div>
 							{/if}
 						</div>
+					{/if}
+					{#if hasLens && image && pointer}
+						<Lens {image} view={{ zoom, panX, panY }} at={pointer} {adjust} />
 					{/if}
 				</ImageStage>
 			</div>

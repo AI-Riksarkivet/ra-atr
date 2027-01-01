@@ -22,7 +22,7 @@ person arranged by hand stays, and a scan that has been read is not rearranged w
 According to the networks' author the cut is right on 95.5 % of 9,084 hard scans of volumes that they had not seen, and of
 4,917 pages 7 were turned wrongly. `tools/page-prep/graphs.py` writes their graphs.
 
-Whether a page is empty is told by a network of our own (`tools/page-prep/empty.py`, 178 KB with its weights, about a
+Whether a page is empty is told by a network of our own (178 KB with its weights, about a
 millisecond a page). It was tried on 34,000 pages of 702 volumes that it had not seen, against what a page reader had found
 there. It names 69 % of the empty pages; the others are read as before. Of the 31,202 written pages it took two for empty,
 each with a faint date and nothing else. That is the side it is meant to err on, so its limit is strict (`EMPTY_BELOW` in

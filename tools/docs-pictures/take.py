@@ -593,6 +593,24 @@ def own_open(camera: Camera) -> None:
 
 
 @shot()
+def look_closer(camera: Camera) -> None:
+    """The magnifying glass over a word, and on the small picture the part of the page that is in view."""
+    camera.example("1")
+    stage = camera.page.locator("[data-testid=page-stage]").bounding_box()
+    assert stage
+    middle = (stage["x"] + stage["width"] / 2, stage["y"] + stage["height"] / 2)
+    camera.page.mouse.move(*middle)
+    for _ in range(3):
+        camera.page.mouse.wheel(0, -120)
+        camera.page.wait_for_timeout(120)
+    camera.settle()
+    camera.page.keyboard.press("z")
+    camera.page.mouse.move(middle[0] + 30, middle[1] + 10)
+    camera.page.locator("[data-testid=lens]").wait_for()
+    camera.window()
+
+
+@shot()
 def open_library(camera: Camera) -> None:
     """A volume by its IIIF manifest: a charter of 1423, which Riksarkivet publishes as any library does."""
     camera.volumes()

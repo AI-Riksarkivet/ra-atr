@@ -1,5 +1,7 @@
 /* What the app's surfaces are made of. The old writing drifts behind all of them (`lib/shell/AppShell.svelte`), and two
-   kinds of them lie on it. Nothing shines through a `sheet`: letters that drift behind a text disturb whoever reads it.
+   kinds of them lie on it. A `sheet` looks like frosted glass and is none: it is painted with the light that lies behind
+   it (`--lamps`), which costs nothing, where a blur took a third of the frames from a computer without a graphics card. No
+   letter shines through it, for letters that drift behind a text disturb whoever reads it.
    `glass` is clear and blurs what is under it, which costs a computer without a graphics card a new drawing whenever
    that changes: it is for what is small and lies over a page, and for menus. */
 :root {
@@ -32,6 +34,12 @@
 		1
 	);
 
+	/* Behind everything: warm as old paper at one side, and the app's blue at the other. Faint, for a scan is to be the
+	   strongest colour in the window. */
+	--lamps:
+		radial-gradient(75vw 80vh at 4% 0%, oklch(0.93 0.034 78 / 0.5), transparent 72%),
+		radial-gradient(75vw 90vh at 100% 30%, oklch(0.9 0.034 262 / 0.5), transparent 72%);
+	--sheet: color-mix(in oklab, var(--card) 50%, transparent);
 	/* Hardly seen through: what stands on it is read, over a black scan too. */
 	--glass: color-mix(in oklab, var(--popover) 88%, transparent);
 	/* Frosted: the colours behind it come through, and no letter does. */
@@ -45,8 +53,9 @@
 	/* Light falls on it from above. */
 	--lit-edge: inset 0 1px 0 oklch(1 0 0 / 0.9);
 	--sheet-shadow:
-		var(--lit-edge), 0 1px 2px oklch(from var(--shadow-tint) l c h / 0.05),
-		0 4px 14px -4px oklch(from var(--shadow-tint) l c h / 0.1);
+		inset 0 0 0 1px oklch(1 0 0 / 0.6), inset 0 1.5px 1px oklch(1 0 0),
+		inset 0 -10px 16px -12px oklch(1 0 0 / 0.9), 0 0 0 0.5px oklch(0 0 0 / 0.2),
+		0 8px 24px -10px oklch(0.3 0.05 260 / 0.28);
 	--glass-shadow:
 		inset 0 1px 1px oklch(1 0 0 / 0.85), inset 0 -1px 2px oklch(1 0 0 / 0.35),
 		var(--shadow-elevated);
@@ -55,6 +64,9 @@
 }
 
 .dark {
+	--lamps:
+		radial-gradient(75vw 80vh at 4% 0%, oklch(0.25 0.028 62 / 0.55), transparent 72%),
+		radial-gradient(75vw 90vh at 100% 30%, oklch(0.26 0.04 264 / 0.55), transparent 72%);
 	--glass: color-mix(in oklab, var(--popover) 90%, transparent);
 	--frost: color-mix(in oklab, var(--popover) 77%, transparent);
 	--frost-shadow:
@@ -62,7 +74,9 @@
 		0 0 0 0.5px oklch(0 0 0 / 0.6), 0 14px 34px -8px oklch(0 0 0 / 0.7);
 	--glare: oklch(1 0 0 / 0.95);
 	--lit-edge: inset 0 1px 0 oklch(1 0 0 / 0.09);
-	--sheet-shadow: var(--lit-edge), 0 4px 14px -4px oklch(0 0 0 / 0.4);
+	--sheet-shadow:
+		inset 0 0 0 1px oklch(1 0 0 / 0.1), inset 0 1.5px 1px oklch(1 0 0 / 0.3),
+		0 0 0 0.5px oklch(0 0 0 / 0.6), 0 10px 26px -10px oklch(0 0 0 / 0.7);
 	--glass-shadow:
 		inset 0 1px 1px oklch(1 0 0 / 0.16), inset 0 -1px 2px oklch(1 0 0 / 0.05),
 		var(--shadow-elevated);
@@ -71,6 +85,9 @@
 
 /* Whoever wants to see clearly gets surfaces that nothing shines through. */
 [data-theme='contrast'] {
+	--lamps: linear-gradient(transparent, transparent);
+	--sheet: var(--card);
+	--sheet-shadow: inset 0 0 0 1px var(--border);
 	--glass: var(--popover);
 	--frost: var(--popover);
 	--glare: transparent;
@@ -79,17 +96,30 @@
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
 	:root,
 	.dark {
+		--lamps: linear-gradient(transparent, transparent);
+		--sheet: var(--card);
+		--sheet-shadow: inset 0 0 0 1px var(--border);
 		--glass: var(--popover);
 		--frost: var(--popover);
 		--glare: transparent;
 	}
 }
 
-/* A bar or a panel: tinted, and no more. */
+/* The light stands still, and is the same for the window and for each sheet: so a sheet has what lies behind it. */
+body {
+	background:
+		var(--lamps) fixed,
+		var(--background);
+}
+
+/* A bar or a panel. What is read at length in it stands on a plain surface of its own (`bg-card`). */
 @utility sheet {
 	border-radius: var(--radius-lg);
-	border: 1px solid var(--border);
-	background-color: var(--card);
+	border: 1px solid transparent;
+	background:
+		linear-gradient(var(--sheet), var(--sheet)),
+		var(--lamps) fixed,
+		var(--background);
 	box-shadow: var(--sheet-shadow);
 }
 

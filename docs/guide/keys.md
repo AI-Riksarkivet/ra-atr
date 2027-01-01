@@ -16,6 +16,7 @@ reaches it, and when a finger is held on it. On a Mac, ++cmd++ takes the place o
 | ++f++ | Full screen |
 | ++b++ ++l++ ++w++ ++a++ | Draw a layer on the page, or no longer: regions, lines, words, attention |
 | ++m++ | Hide all layers, or bring them back |
+| ++z++ | The magnifying glass, or no longer; held down, for as long as you hold it |
 | ++plus++ ++minus++ ++0++ ++1++ | Zoom in, out, the whole page, the picture's own size |
 | ++ctrl+p++ | Print the page and its text |
 | ++arrow-up++ ++arrow-down++ | The line before, the next one |

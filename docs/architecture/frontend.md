@@ -350,15 +350,23 @@ has been decided besides:
   letting go of the button would choose what has grown there. What opens without a button, as by a right click, grows
   where it stands. Without a graphics card the letters fade in and are not blurred: menus opened and closed at 57 to 60 frames
   a second then, also with the processor slowed down to a quarter.
-- **Two kinds of surface lie on the writing** (`ui/glass.css`). `sheet`, for the bars and the panels, lets nothing through: letters
-  that drift behind a text disturb whoever reads it. What
+- **A faint light lies behind everything**, warm as old paper at the left and the app's blue at the right (`--lamps` in
+  `ui/glass.css`). It is weak on purpose: the scan is to be the strongest colour in the window. A `sheet`, for the bars and the
+  panels, looks like frosted glass on it and is painted: the same light, fixed to the window, under a thin veil. So nothing
+  is blurred, and a page is zoomed and dragged at 60 frames a second without a graphics card, where a real blur on every
+  panel came to 40. No letter shines through, for letters that drift behind a text disturb whoever reads it, and the lines of a
+  text stand on a plain surface.
+- **What opens for a moment is real glass.** What
   opens for a moment, as a menu or a notice, is frosted: the colours behind it come through, and no letter does. Its tint
   is 80 % in the light look and 77 % in the dark one, and its grey text is darker than elsewhere, so that it can be read over a black
   scan too. Its edge shines where the pointer is near. `glass` lets hardly anything through, and is for what lies over a page
-  until it is answered. Blurring is dear without a graphics card: with the bars and
-  panels of glass too, a page that was pointed at came to 17 frames a second. The Contrast theme, and whoever has
-  asked for less transparency, get surfaces that nothing shines through. Light that bends at the edge of the glass was tried
+  until it is answered. The Contrast theme, and whoever has
+  asked for less transparency, get plain surfaces and no light behind them. Light that bends at the edge of the glass was tried
   and left out: where the buttons can be read, it cannot be seen.
+- **The magnifying glass and the small picture follow the hand** (`viewer/Lens.svelte`, `workspace/SeenPart.svelte`). The glass
+  draws the scan's own pixels, and has a cross in place of the pointer's arrow: the computer draws the arrow by itself, ahead of any
+  page, and beside it the glass would always seem late. On the small picture one pixel is some thirty of the page, so the
+  frame stays in the hand and the page glides after it, within about a tenth of a second.
 - **The app has no sidebar, and one start page, at the lion.** The start page says in one line what the app does, and asks
   what to read. Who has no volume yet finds the example pages there. For the others the volume that they were in last comes
   first, with the way back to its page (`opened.ts`, `visits.ts`). All volumes are under **Volumes**, a place of its own, so

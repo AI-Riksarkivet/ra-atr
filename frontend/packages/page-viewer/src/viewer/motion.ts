@@ -16,6 +16,8 @@ export interface Moved {
 
 /** The time in which a step comes two thirds of its way, in milliseconds. */
 const STEP_MS = 70;
+/** And in which a page follows a hand that moves many of its pixels with each of its own: it glides, and does not jump. */
+const STEER_MS = 45;
 /** And a page that was let go of. */
 const ROLL_MS = 260;
 /** A page that has no more than this left to roll, in CSS pixels, seems to stand: who presses on it means a click. */
@@ -56,8 +58,13 @@ export class Motion {
 	}
 
 	/** To where a step leads. */
-	ease(goal: View): void {
-		this.#go(goal, (now, since) => between(now, goal, 1 - leftAfter(since, STEP_MS)));
+	ease(goal: View, within = STEP_MS): void {
+		this.#go(goal, (now, since) => between(now, goal, 1 - leftAfter(since, within)));
+	}
+
+	/** After a hand that steers from afar. */
+	steer(goal: View): void {
+		this.ease(goal, STEER_MS);
 	}
 
 	/** Lets the page roll out that was let go of at this speed, in CSS pixels a millisecond. */

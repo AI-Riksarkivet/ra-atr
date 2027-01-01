@@ -22,6 +22,8 @@ As of 1 January 2027.
 
 **Finished lately** (26 December to 1 January):
 
+- A magnifying glass lies under the pointer when it is asked for (RA-459), and the small picture of the page shows which
+  part of it is in view, and moves it (RA-460). The bars and panels look like frosted glass on a faint light.
 - Menus and notices are frosted glass, and a menu flows out of its button and back into it. Every place and window was looked
   through: the catalogue no longer says that it is empty when it did not answer, and can be asked again, the themes stand in a menu
   beside the settings, and headings stand on a surface of their own.
@@ -366,6 +368,7 @@ None of these has been begun.
 | RA-455 | A picture is found by what it shows | A picture without a caption is found by no search | It has been tried on real pictures out of archives whether "ship" or "coat of arms" finds them, in Swedish and English, and what it costs. Only if it does is it built in |
 | RA-456 | Seals, stamps and drawings are found by themselves | The page readers mark pictures on printed pages, and hardly any among handwriting | A small model of our own finds them, trained on open data and on pages that a model marked and a person checked. It is measured on pages that it never saw |
 | RA-458 | Each model can be made again | Whoever wants to trust, mend or train a model has to know what it learned from, with which program, and how well it does. [Where the Models Come From](docs/architecture/provenance.md) says it for every model in the app, and what is not known | What stands there as not known is filled in: the last training step and the ONNX command of Swemotron-HTR, and a run in MLflow for the network of empty pages. A model's page on Hugging Face names its run |
+| RA-461 | A reading takes no more of the graphics card than the app says | On 1 January one printed page took more than 9 GB of a card with much room, where the model window says 3 to 6 GB. Who has other programs on the card plans by that figure | The cause is known, and the figure holds on a card with much room as on one with little |
 | RA-186 | Try Claude with a real key | It has only read against a stand-in. What a page costs is reckoned from prices, and nobody knows how well it reads old handwriting or whether its boxes sit right | It has read the example pages and the pages that the other models were measured on. The guide says what it got right, where its boxes sat, and what a page did cost. **Waits for a key, and a yes to what it costs** |
 
 ### Correcting a text

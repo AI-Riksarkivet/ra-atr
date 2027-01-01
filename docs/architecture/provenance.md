@@ -80,7 +80,8 @@ Two small networks: where an opening is cut, and which way a page is turned.
 
 - **Loaded:** `empty.onnx`, which comes with the app, weights and all. Its sha256 is
   `fe0dc8b572e2b4a20f77c87c9e64075329dd00e40beb6e657e4acaf4d3208223`.
-- **Trained** from nothing with `tools/page-prep/empty.py`, on small pictures of 118,997 pages of 2,146 volumes.
+- **Trained** from nothing on small pictures of 118,997 pages of 2,146 volumes. The program lies with our other training
+  programs, in a repository that is not public, as the pages that it learns from are not.
 - **Nobody marked these pages.** A page counted as empty where a page reader had written nothing. So the network agrees with that
   reader, and may share its mistakes.
 - **Tried on** pages of volumes that it had not seen: see [From a scan to its pages](readers.md#from-a-scan-to-its-pages).

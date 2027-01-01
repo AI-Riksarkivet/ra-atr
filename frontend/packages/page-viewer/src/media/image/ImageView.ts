@@ -334,6 +334,12 @@ export class ImageView {
 		this.#motion.ease(view);
 	}
 
+	/** A person moves it from afar, by a small picture of it. */
+	steer(view: View): void {
+		this.viewMoved = true;
+		this.#motion.steer(view);
+	}
+
 	/** What a person holds in their hand is where the hand is. */
 	private hold(view: View): void {
 		this.viewMoved = true;
