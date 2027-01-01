@@ -333,12 +333,13 @@ Why, and when each is done, stands under [Planned](#planned).
 
 ## Not planned
 
-- **Thirty-three entries that nobody missed.** The owner went through the whole backlog on 1 January 2027 and took them out, for
-  they help few people or gain little: among them more for the line models, a try with a screen reader, blacking out personal
-  data, text from right to left, and the shared packages (D-3, D-7 and D-9). What each said is in this file's history up to
-  `3045154`. Their numbers: RA-117, RA-118, RA-119, RA-120, RA-134, RA-141, RA-148, RA-153, RA-169, RA-174, RA-181,
-  RA-206, RA-212, RA-213, RA-217, RA-220, RA-221, RA-222, RA-224, RA-225, RA-228, RA-229, RA-230, RA-237, RA-239,
-  RA-302, RA-307, RA-308, RA-311, RA-420, RA-423, RA-426, RA-450.
+- **Thirty-five entries that nobody missed.** The owner went through the whole backlog on 1 January 2027 and took them
+  out, for they help few people or gain little: among them more for the line models, a try with a screen reader,
+  blacking out personal data, text from right to left, notes on a page, a search in all titles of the archive, and the
+  shared packages (D-3, D-7 and D-9). What each said is in this file's history up to `3045154`. Their numbers: RA-117,
+  RA-118, RA-119, RA-120, RA-134, RA-141, RA-146, RA-148, RA-153, RA-169, RA-174, RA-175, RA-181, RA-206, RA-212,
+  RA-213, RA-217, RA-220, RA-221, RA-222, RA-224, RA-225, RA-228, RA-229, RA-230, RA-237, RA-239, RA-302, RA-307,
+  RA-308, RA-311, RA-420, RA-423, RA-426, RA-450.
 - **Accounts, storage on a server of ours, and several people in one volume at the same time.** Decided on 23 December
   2026: ra-atr keeps nothing outside the person's own computer, and no server of its own holds volumes or a queue. So it
   stays light enough to be a static site, a desktop app and a Hugging Face Space.
@@ -393,7 +394,6 @@ Why, and when each is done, stands under [Planned](#planned).
 | RA-461 | A reading takes no more of the graphics card than the app says | On 1 January one printed page took more than 9 GB of a card with much room, where the model window says 3 to 6 GB. Who has other programs on the card plans by that figure | The cause is known, and the figure holds on a card with much room as on one with little |
 | RA-458 | Each model can be made again | Whoever wants to trust, mend or train a model has to know what it learned from, with which program, and how well it does. [Where the Models Come From](docs/architecture/provenance.md) says it for every model in the app, and what is not known | What stands there as not known is filled in: the last training step and the ONNX command of Swemotron-HTR, and a run in MLflow for the network of empty pages. A model's page on Hugging Face names its run |
 | RA-438 | The browser tests never fail by themselves | On 30 December three failed once each in Chromium, while an image was built on the same computer: a button was "not stable" for ten seconds, a format in the export window was "outside of the viewport", and a file of the app could not be fetched. Each passed when it was run again, 74 of 74. Starting and stopping containers beside them does not bring it back. On 1 January two did in Firefox, both on pages that were slow to open while four browsers ran at once; 30 of 30 passed alone | The cause is seen, and is mended in the app or in the tests |
-| RA-146 | Search all titles in the archive at once | The archive can be looked through by subject and time, one list at a time. Whoever knows a word of the title still has to know which list it is in | Words in the start page's field for the archive find volumes in its catalogue, those with pictures first, without a search server of our own. The picture server has no such search. The catalogue has one, and answers, but does not let a browser of another site read the answer (tried on 1 January 2027). **Waits for Riksarkivet**, who would have to send `Access-Control-Allow-Origin` with it |
 
 ## Not now
 
@@ -412,7 +412,6 @@ Not begun, and not promised.
 
 | | What | Why | Done when |
 |---|---|---|---|
-| RA-175 | A person can leave a note at a line or a page | A doubt or a find cannot be written down where it belongs | The note is in the saved volume and in TEI, and the gallery shows which pages have one |
 | RA-176 | Letters that no keyboard has can be written | `ſ`, `ꝑ` and `ā` have to be copied from somewhere else | The field for a line offers such letters, and those that a person adds |
 | RA-177 | ra-atr finds where a new document begins in a volume | A volume often holds many letters or cases, and the gallery shows nothing but pages | The gallery shows the pages of each together, and a person can move where one begins |
 | RA-171 | A table is filled in from the text | Whoever looks for facts in a volume picks them out of its text by hand. A person would name columns, such as name, date and parish, and fill in one row, and a book of deaths became a table with a row for each person. The models in the browser cannot do it, and nobody has measured how often one on a server is wrong | Claude or a general model fills in a row for each entry. Each cell leads to its place on the page, and a value that is not in the text is marked. It is written in TypeScript after the example of [LangExtract](https://github.com/google/langextract), whose library is Python and too large |
