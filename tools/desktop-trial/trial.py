@@ -81,7 +81,11 @@ class App:
             self.kill()
             raise
         self.at = f"/session/{self._ask('POST', '/session', {'capabilities': {}})['sessionId']}"
-        self._ask("POST", f"{self.at}/timeouts", {"script": 60_000})
+        self.allow(60)
+
+    def allow(self, seconds: int) -> None:
+        """How long a script may take before the driver gives it up."""
+        self._ask("POST", f"{self.at}/timeouts", {"script": seconds * 1000})
 
     def _is_up(self) -> bool:
         if self.process.poll() is not None:
@@ -364,8 +368,13 @@ class Trial:
         self.app = self._start()
 
     def _start(self, file: Path | None = None) -> App:
-        app = App(self.program, self.out / "app.log", file)
+        # Known before it is waited for: when it does not come, the steps after this one ask it, and not the one before.
+        self.app = app = App(self.program, self.out / "app.log", file)
+        # A script that is asked while the page is still loading may be lost with it. It is asked again, and the start
+        # has its 60 seconds all the same.
+        app.allow(5)
         app.wait("[data-start]", 60)
+        app.allow(60)
         return app
 
     def step(self, name: str, does: Callable[[], str | None]) -> bool:
