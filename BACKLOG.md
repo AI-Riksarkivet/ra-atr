@@ -17,12 +17,13 @@ RA-475.
 
 ## Status
 
-As of 1 January 2027.
+As of 2 January 2027.
 
 **Being done:** RA-449. What comes after it stands under [Next](#next).
 
-**Finished lately** (26 December to 1 January):
+**Finished lately** (26 December to 2 January):
 
+- Version 0.2.0: the public Space has the rebuilt app, and the desktop app has a release that says that it is a test version.
 - Ctrl+K opens a field in which a person types some of a name, and goes to a volume or a part of the app, runs a command, or
   searches all pages for it (RA-105).
 - Tags are suggested in a private Space too: the model that finds names was in several files there, and the Space refused one of them.

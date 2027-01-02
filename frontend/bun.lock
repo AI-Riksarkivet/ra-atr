@@ -15,7 +15,7 @@
     },
     "app": {
       "name": "ra-atr",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@huggingface/tokenizers": "0.3.0",
         "@internationalized/date": "^3.12.4",

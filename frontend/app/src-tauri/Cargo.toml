@@ -1,6 +1,6 @@
 [package]
 name = "ra-atr"
-version = "0.1.0"
+version = "0.2.0"
 description = "Reads handwritten and printed documents on this computer or on a server"
 license = "Apache-2.0"
 repository = "https://github.com/AI-Riksarkivet/ra-atr"
